@@ -44,7 +44,6 @@ var notRun = map[string]string{
 	"feedback-assistant": "reads Feedback Assistant live, signed in",
 	"icons":              "reads apple.com live",
 	"tracking":           "reads apple.com live (derive and tables read what it wrote)",
-	"air":                "Safari on air, over ssh",
 }
 
 func TestProbes(t *testing.T) {

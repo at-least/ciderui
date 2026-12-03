@@ -132,7 +132,7 @@ Not measured: the store's checkout pages (the agent's recommendation, which the 
 `go run ./scripts/gate` is the gate. A picture changed on purpose is re-recorded with `UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures`; some of a part's cases run with `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name> -run 'TestCases/<regexp>'`. What the measurements taught the harness, which it keeps:
 
 - **States the protocol cannot force.** DevTools forces neither `:checked` nor `:popover-open`. A checked state is proven by an example with `checked` in its markup, against the probe that measured apple.com's classes on a checked copy (`buy:option.checked`); such a probe says so in its name and its spec. An open popover is proven by a case that clicks (internal/harness's `Click`, `Press`).
-- **What only Safari or iOS can answer** (the system font's tracking, a section's color scheme, the stack's fetching, the nav's popover menu) is measured on macOS (`internal/probe`'s `safari`, `ios`, `chrome`), not assumed from Chromium: Safari on air, a Mac nobody sits at (`reference/air/`), iOS's simulator and Chrome on a Mac with Xcode.
+- **What only Safari or iOS can answer** (the system font's tracking, a section's color scheme, the stack's fetching, the nav's popover menu) is measured on macOS (`internal/probe`'s `safari`, `ios`, `chrome`), not assumed from Chromium: Safari, the iOS simulator and Chrome on the mini, a Mac nobody sits at, its Safari taken by one probe at a time (`BROWSER=safari go run ./reference/<probe>` on its host; `internal/probe`'s lock).
 
 ## Browsers
 

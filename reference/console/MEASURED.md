@@ -7,7 +7,7 @@ Do the console parts crashcart draws (the tabs' phone row, the page column) do i
 | Chromium 151 on Linux | ok | ok (the edge 2px in: red 239 and 228; 12px in: 133 and 122) | ok (54.9px of 54.9px) | ok |
 | Firefox 153.0 (Playwright's) on Linux | ok | ok (the same reds) | ok (54.5px of 54.9px) | ok |
 | Safari 27.0, macOS 27.0 (a tester VM, 2026-10-29) | ok | ok (the edge 2px in: red 229 at the end) | ok (54.5px of 54.9px) | ok |
-| Safari 27.0.1, macOS 27.0.1 (air, `reference/air/`, 2026-11-07) | ok | ok, light and dark (the edge 2px in: 231 and 235 light, 231 and 236 dark) | ok | ok |
+| Safari 27.0.1, macOS 27.0.1 (air, over ssh, 2026-11-07) | ok | ok, light and dark (the edge 2px in: 231 and 235 light, 231 and 236 dark) | ok | ok |
 | Safari 26.5, iOS simulator | not run: the same | | | | |
 | Chrome 156, macOS | not run: the same | | | | |
 
@@ -22,6 +22,6 @@ Claim 2, the tabs' edge fade, went by decision 40, and `main.go` does not read i
 ```sh
 BROWSER=chromium SITE=/tmp/ciderui-console go run ./reference/console
 BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, Xvfb
-BROWSER=safari SITE=/tmp/ciderui-console go run ./reference/air ./reference/console   # on air (reference/air/)
+BROWSER=safari SITE=/tmp/ciderui-console go run ./reference/console   # on the mini's host
 BROWSER=ios SITE=/tmp/ciderui-console go run ./reference/console     # on a Mac with Xcode; and chrome
 ```

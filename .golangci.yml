@@ -104,13 +104,12 @@ linters:
             - "!**/scripts/docker/*.go"
             - "!**/scripts/gate/*.go"
             - "!**/scripts/probe/*.go"
-            - "!**/reference/air/*.go"
             - "!**/internal/pinned/*.go"
             - "!**/internal/probe/*.go"
             - "!**/internal/xcuitest/*.go"
           deny:
             - pkg: os/exec
-              desc: run outside programs only in package main (scripts/{docker,gate,probe}, reference/air) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
+              desc: run outside programs only in package main (scripts/{docker,gate,probe}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
         dbmock:
           files:
             - $all

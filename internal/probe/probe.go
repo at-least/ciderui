@@ -1,6 +1,6 @@
 // Package probe runs reference probes across browsers:
 //
-//	safari    safaridriver over HTTP (requires "Allow remote automation"); quit Safari before running because Safari 27 rejects sessions in externally launched instances
+//	safari    safaridriver over HTTP (requires "Allow remote automation"), on the Mac the command runs on: one probe at a time (safariLock), a running Safari quit first because Safari 27 rejects sessions in externally launched instances
 //	ios       iPhone simulator via safaridriver, defaulting to iOS 26.5 because unpinned selection can pick unreachable runtimes
 //	chrome    installed Google Chrome via Playwright
 //	chromium  Playwright Chromium with --font-render-hinting=none (avoids whole-pixel glyph rounding on Linux)
@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"net"
 	"net/http"
@@ -445,11 +446,53 @@ type safariPage struct {
 	simulator bool
 	launched  bool
 	driver    *exec.Cmd
+	awake     *exec.Cmd
+	unlock    func() error
 	// @external: where the pointer is: WebDriver's starts at the window's corner
 	pointer [2]float64
 }
 
 func safariRunning() bool { return exec.Command("pgrep", "-x", "Safari").Run() == nil }
+
+// @trap: one Safari probe at a time on a host agents share: safaridriver listens on one port, and a
+// run quits Safari first, which would end another run's session. A lock left by a run cut off names
+// the run that made it; remove it with rm -r /tmp/ciderui-safari.lock
+const safariLock = "/tmp/ciderui-safari.lock"
+
+func lockSafari(dir, owner string) (func() error, error) {
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		if !errors.Is(err, fs.ErrExist) {
+			return nil, err
+		}
+		holder := "its owner file unreadable"
+		if who, err := os.ReadFile(filepath.Join(dir, "owner")); err == nil {
+			holder = string(bytes.TrimSpace(who))
+		}
+		return nil, fmt.Errorf("%s is held by another Safari probe (%s); a lock left by a run cut off is removed with rm -r %s", dir, holder, dir)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "owner"), []byte(owner), 0o644); err != nil {
+		return nil, errors.Join(err, os.Remove(dir))
+	}
+	return func() error { return os.RemoveAll(dir) }, nil
+}
+
+// @external: Safari 27 takes no session in a Safari it did not launch ("Safari was not launched for
+// automation"): a running one is quit first, whoever launched it
+func quitSafari() error {
+	if !safariRunning() {
+		return nil
+	}
+	if err := exec.Command("pkill", "-x", "Safari").Run(); err != nil {
+		return err
+	}
+	for i := 0; safariRunning(); i++ {
+		if i > 100 {
+			return errors.New("Safari did not quit")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return nil
+}
 
 func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) {
 	var in io.Reader
@@ -484,13 +527,32 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 
 func viaSafariDriver(capabilities map[string]any, url string) (Page, error) {
 	const port = 4473
-	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
+	cwd, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+	unlock, err := lockSafari(safariLock, fmt.Sprintf("pid %d %s", os.Getpid(), cwd))
+	if err != nil {
+		return nil, fmt.Errorf("probe: %w", err)
+	}
 	simulator := capabilities["safari:useSimulator"] == true
-	s := &safariPage{base: "http://localhost:" + strconv.Itoa(port), simulator: simulator, launched: !simulator && !safariRunning()}
+	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
+	s := &safariPage{base: "http://localhost:" + strconv.Itoa(port), simulator: simulator, launched: !simulator, unlock: unlock}
+	if !simulator {
+		if err := quitSafari(); err != nil {
+			return nil, errors.Join(err, unlock())
+		}
+	}
 	s.driver = exec.Command("/usr/bin/safaridriver", "-p", strconv.Itoa(port))
 	s.driver.Stdout, s.driver.Stderr = os.Stdout, os.Stderr
 	if err := s.driver.Start(); err != nil {
-		return nil, fmt.Errorf("probe: %w", err)
+		return nil, errors.Join(fmt.Errorf("probe: %w", err), unlock())
+	}
+	// @external: with the Mac's display asleep a Safari picture came back all black (on the air,
+	// 2026-11-07): caffeinate keeps it awake as long as safaridriver runs
+	s.awake = exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
+	if err := s.awake.Start(); err != nil {
+		return nil, errors.Join(fmt.Errorf("probe: caffeinate: %w", err), s.Close())
 	}
 	if err := s.open(capabilities, url); err != nil {
 		return nil, errors.Join(err, s.Close())
@@ -714,12 +776,13 @@ func (s *safariPage) Close() error {
 		}
 		for i := 0; safariRunning(); i++ {
 			if i > 100 {
-				return errors.Join(append(errs, errors.New("Safari did not quit"))...)
+				errs = append(errs, errors.New("Safari did not quit"))
+				break
 			}
 			time.Sleep(100 * time.Millisecond)
 		}
 	}
-	return errors.Join(errs...)
+	return errors.Join(append(errs, s.unlock())...)
 }
 
 func (s *safariPage) Playwright() playwright.Page { return nil }

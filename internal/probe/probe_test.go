@@ -3,9 +3,11 @@ package probe
 import (
 	"errors"
 	"io"
+	"io/fs"
 	"maps"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -204,6 +206,58 @@ func TestBrowser(t *testing.T) {
 	}
 	if got != "chromium" {
 		t.Errorf("Browser() = %q, want %q", got, "chromium")
+	}
+}
+
+// @invariant: one Safari probe at a time on a host agents share: a second run fails naming the first
+func TestLockSafari(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "safari.lock")
+	unlock, err := lockSafari(dir, "pid 42 /src/ciderui/reference/scheme")
+	if err != nil {
+		t.Fatalf("lockSafari(%s) error = %v, want nil", dir, err)
+	}
+	_, second := lockSafari(dir, "pid 43 /src/ciderui/reference/console")
+	if second == nil || !strings.Contains(second.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(second.Error(), "rm -r "+dir) {
+		t.Errorf("a second lockSafari(%s) error = %v, want one naming the holder and rm -r %s", dir, second, dir)
+	}
+	err = unlock()
+	if err != nil {
+		t.Fatalf("unlock() error = %v, want nil", err)
+	}
+	if _, statErr := os.Stat(dir); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Errorf("after unlock %s is still there (Stat error = %v)", dir, statErr)
+	}
+	unlock, err = lockSafari(dir, "pid 43")
+	if err != nil {
+		t.Fatalf("lockSafari(%s) after its unlock error = %v, want nil", dir, err)
+	}
+	err = unlock()
+	if err != nil {
+		t.Errorf("unlock() error = %v, want nil", err)
+	}
+	if _, err := lockSafari(filepath.Join(dir, "under", "it"), "x"); err == nil {
+		t.Errorf("lockSafari under a missing directory error = nil, want an error")
+	}
+}
+
+// @invariant: Open takes the lock for a Safari probe: with it taken, Safari is refused and the holder named.
+// It holds the real lock for a moment, so a probe started beside it is refused
+func TestOpenSafariRefusedWhileLocked(t *testing.T) {
+	if _, err := exec.LookPath("safaridriver"); err != nil {
+		t.Skip("no safaridriver on this machine")
+	}
+	unlock, err := lockSafari(safariLock, "pid 42 /src/ciderui/reference/scheme")
+	if err != nil {
+		t.Fatalf("lockSafari(%s) error = %v, want nil", safariLock, err)
+	}
+	t.Cleanup(func() {
+		if unlockErr := unlock(); unlockErr != nil {
+			t.Errorf("unlock() error = %v, want nil", unlockErr)
+		}
+	})
+	_, err = Open("safari", "http://127.0.0.1:1/", nil)
+	if err == nil || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+safariLock) {
+		t.Errorf("Open(safari) under a held lock error = %v, want one naming the holder and rm -r %s", err, safariLock)
 	}
 }
 

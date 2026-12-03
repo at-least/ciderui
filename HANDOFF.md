@@ -69,7 +69,7 @@ before that. A document line a step makes false is corrected in that step's comm
 ### 2. The probes on the mini
 
 - `go run ./scripts/probe` passes, or fails only as a drift (decision 64).
-- The Safari probes of `internal/probe` run on the mini without the hop of `reference/air/`
+- The Safari probes of `internal/probe` run on the mini without the hop of the air runner (removed)
   (question 5). The iOS probes never took that hop. That command also holds the lock that keeps
   two runs from one Safari; agents share the mini's host, so the lock moves with the probes.
   `DESIGN.md` names that Mac and that command where it says how Safari is measured.
