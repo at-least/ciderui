@@ -97,6 +97,50 @@ func TestChromeBaseTag(t *testing.T) {
 	}
 }
 
+func TestImageArch(t *testing.T) {
+	cases := []struct {
+		name    string
+		content string
+		want    string
+	}{
+		{
+			name:    "arm64",
+			content: "ADD --checksum=sha256:339258 https://go.dev/dl/go1.27.4.linux-arm64.tar.gz /tmp/go.tar.gz\n",
+			want:    "arm64",
+		},
+		{
+			name:    "amd64",
+			content: "ADD --checksum=sha256:722673 https://go.dev/dl/go1.27.4.linux-amd64.tar.gz /tmp/go.tar.gz\n",
+			want:    "amd64",
+		},
+		{
+			name:    "noTarball",
+			content: "FROM golang:1.27.4\n",
+			want:    "",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := imageArch(tc.content); got != tc.want {
+				t.Errorf("imageArch(%q) = %q, want %q", tc.content, got, tc.want)
+			}
+		})
+	}
+}
+
+// @invariant: the records in this tree are of the linux/arm64 image, so there is one set of
+// them: the gate runs on the mini
+func TestDockerfileIsArm64(t *testing.T) {
+	path := filepath.Join("..", "..", dockerfile)
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", path, err)
+	}
+	if got := imageArch(string(content)); got != "arm64" {
+		t.Errorf("%s builds its image with Go for linux/%s, want linux/arm64: the pictures and golden values in this tree were recorded in the arm64 image; on another architecture the gate reports pictures that changed, and re-recording them makes a second set of records", dockerfile, got)
+	}
+}
+
 type tarEntrySpec struct {
 	name     string
 	typeflag byte

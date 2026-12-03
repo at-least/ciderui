@@ -46,6 +46,17 @@ var context = []string{"go.mod", "go.sum", "internal/pinned/pinned.go", "scripts
 
 var imageID = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 
+var goTarballArch = regexp.MustCompile(`https://go\.dev/dl/go[0-9.]+\.linux-([a-z0-9]+)\.tar\.gz`)
+
+// @external: go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
+// names its image's architecture. imageArch returns it, "" when the Dockerfile adds none.
+func imageArch(content string) string {
+	if match := goTarballArch.FindStringSubmatch(content); match != nil {
+		return match[1]
+	}
+	return ""
+}
+
 func main() {
 	command := os.Args[1:]
 	if len(command) == 0 {

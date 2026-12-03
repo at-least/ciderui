@@ -83,7 +83,7 @@ func writeSeedFile(t *testing.T, filePath string, data []byte, mode os.FileMode)
 
 func TestUnsupportedPlatform(t *testing.T) {
 	t.Parallel()
-	for _, platform := range []string{"windows/amd64", "linux/arm64", "darwin/amd64"} {
+	for _, platform := range []string{"windows/amd64", "darwin/amd64"} {
 		dir := filepath.Join(t.TempDir(), "cache")
 		testCache := cache{
 			dir:      dir,
