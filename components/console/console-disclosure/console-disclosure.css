@@ -1,0 +1,45 @@
+@layer components {
+  .cui-console-disclosure > :where(summary) {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .cui-console-disclosure-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--cui-c-console-neutral-label-secondary);
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--cui-c-console-neutral-label-primary);
+      }
+    }
+
+    /* @trap: not a larger target drawn round the line: two summaries 15px apart
+       shared a band the lower one won, and an opened one's reached into its
+       content */
+    @media (pointer: coarse) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  .cui-console-disclosure-chevron {
+    flex: none;
+    width: 1em;
+    height: 1em;
+
+    :where(.cui-console-disclosure-summary) > & {
+      color: var(--cui-c-console-neutral-label-secondary);
+    }
+
+    :where(.cui-console-disclosure[open]) > :where(summary) > & {
+      rotate: 90deg;
+    }
+  }
+}

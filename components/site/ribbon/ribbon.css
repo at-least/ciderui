@@ -1,0 +1,15 @@
+@layer components {
+  .cui-ribbon {
+    overflow: hidden;
+  }
+
+  .cui-ribbon-content {
+    padding: 16px 8.3333%;
+    color: var(--cui-c-text);
+    background-color: var(--cui-c-bg-alt);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: var(--cui-tracking-14);
+    text-align: center;
+  }
+}

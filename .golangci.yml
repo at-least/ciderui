@@ -1,0 +1,182 @@
+# Every Go formatter and linter ciderui runs (user 2026-11-27: one config), invoked by scripts/gate.
+version: "2"
+run:
+  tests: true
+  build-tags: [browser]
+  relative-path-mode: gitroot
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+formatters:
+  enable: [gofumpt, gci]
+  settings:
+    gofumpt:
+      module-path: github.com/at-least/ciderui
+    gci:
+      sections: [standard, default, blank]
+  exclusions:
+    # gofumpt rewrites generated files when named; gci would reorder their generated headers and imports
+    generated: lax
+    paths:
+      - ^go/lucide/lucide\.go$
+      - ^reference/.+/results/.*\.go$
+linters:
+  default: none
+  enable: [govet, staticcheck, unused, errcheck, exhaustive, errorlint, nilerr, rowserrcheck, sqlclosecheck, forbidigo, depguard, revive, recvcheck, gocritic, nakedret, containedctx, forcetypeassert, ireturn, perfsprint, gosec, thelper]
+  settings:
+    govet:
+      # go vet's analyzers plus shadow; golangci-lint's default govet adds inline
+      disable: [inline]
+      enable: [shadow]
+    staticcheck:
+      # staticcheck's defaults plus ST1003 and ST1016 (go.md decision 8), less ST1005 (go.md decision 9: messages may open with a tool's name such as Zola or Tailwind); pinned against honnef's NonDefault flags in internal/lintconfig
+      checks: ["all", "-QF*", "-SA9003", "-ST1000", "-ST1020", "-ST1021", "-ST1022", "-ST1023", "-ST1005"]
+    revive:
+      rules:
+        - name: package-naming
+        - name: import-shadowing
+        - name: indent-error-flow
+        - name: context-as-argument
+        - name: use-any
+        - name: exported
+          # go.md decision 3: doc comments that would only restate the name and signature are left out
+          arguments: [disableChecksOnConstants, disableChecksOnFunctions, disableChecksOnMethods, disableChecksOnTypes, disableChecksOnVariables]
+        - name: deep-exit
+    gocritic:
+      disable-all: true
+      enabled-checks: [ifElseChain, sprintfQuotedString]
+    nakedret:
+      max-func-lines: 5
+    ireturn:
+      # gomponents.Node is the kit's HTML node interface in published APIs; ojson.Value is internal/ojson's sealed JSON AST interface; probe.Page abstracts Safari WebDriver and Playwright; playwright-go exposes Page, BrowserContext and Frame only as interfaces
+      allow:
+        - anon
+        - error
+        - empty
+        - stdlib
+        - generic
+        - 'maragu\.dev/gomponents\.Node'
+        - 'github\.com/at-least/ciderui/internal/ojson\.Value'
+        - 'github\.com/at-least/ciderui/internal/probe\.Page'
+        - 'github\.com/mxschmitt/playwright-go\.(Page|BrowserContext|Frame)'
+    perfsprint:
+      int-conversion: false
+      integer-format: false
+      err-error: false
+      errorf: false
+      sprintf1: false
+      strconcat: false
+      bool-format: false
+      hex-format: false
+      concat-loop: true
+    gosec:
+      includes: [G404]
+    errcheck:
+      check-blank: true
+      exclude-functions:
+        # Cleanup calls, excluded by the owner's choice (2026-11-25): errcheck cannot tell a read's Close from a write's, and every write here returns its Close's error on the success path; the unchecked ones are reads, error paths and deferred cleanup.
+        - (*os.File).Close
+        - (io.Closer).Close
+        - (*net/http.Server).Close
+        - (github.com/mxschmitt/playwright-go.BrowserContext).Close
+        - (*github.com/at-least/ciderui/internal/browser.Page).Close
+        - os.Remove
+        - os.RemoveAll
+        # a hash's Write never fails (hash.Hash's contract)
+        - fmt.Fprint(hash.Hash)
+        - fmt.Fprintf(hash.Hash)
+        - fmt.Fprintln(hash.Hash)
+        # stdout writes by name, matching errcheck's built-in fmt.Print* exclusion
+        - fmt.Fprint(os.Stdout)
+        - fmt.Fprintf(os.Stdout)
+        - fmt.Fprintln(os.Stdout)
+        # a reply's body after its status is sent: a failed write is the client gone, and nobody is left to tell
+        - (net/http.ResponseWriter).Write
+    exhaustive:
+      ignore-types: ['^reflect\.Kind$']
+    depguard:
+      rules:
+        programs:
+          files:
+            - $all
+            - "!$test"
+            - "!**/scripts/docker/*.go"
+            - "!**/scripts/gate/*.go"
+            - "!**/scripts/probe/*.go"
+            - "!**/reference/air/*.go"
+            - "!**/internal/pinned/*.go"
+            - "!**/internal/probe/*.go"
+            - "!**/internal/xcuitest/*.go"
+          deny:
+            - pkg: os/exec
+              desc: run outside programs only in package main (scripts/{docker,gate,probe}, reference/air) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
+        dbmock:
+          files:
+            - $all
+          deny:
+            - pkg: github.com/DATA-DOG/go-sqlmock
+              desc: the database is never mocked
+            - pkg: github.com/pashagolub/pgxmock
+              desc: the database is never mocked
+        acceptance:
+          list-mode: strict
+          files:
+            - "**/acceptance/*.go"
+            - "**/acceptance/**/*.go"
+          allow:
+            - $gostd
+            - github.com/at-least/ciderui
+            - github.com/at-least/ciderui/go/site
+            - github.com/at-least/ciderui/go/console
+            - github.com/at-least/ciderui/go/lucide
+            - maragu.dev/gomponents
+            - maragu.dev/gomponents/html
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pkg: ^os$
+          pattern: ^os\.(Getenv|LookupEnv|Environ)$
+          msg: the environment is read in package main alone
+        - pkg: ^context$
+          pattern: ^context\.Background$
+          msg: context.Background starts in main
+        - pkg: ^flag$
+          pattern: ^flag\.
+          msg: flags are defined in package main alone
+        - pkg: ^reflect$
+          pattern: ^reflect\.DeepEqual$
+          msg: compare with == or slices.Equal, maps.Equal
+        - pkg: ^github\.com/mxschmitt/playwright-go$
+          pattern: ^playwright\.Run$
+          msg: launch Playwright only in internal/browser, internal/probe or internal/signedin
+  exclusions:
+    generated: disable
+    rules:
+      # go/console's exported Console* names are published API relied on by external repositories and kept by DESIGN.md decision 59
+      - path: ^go/console/[^/]+\.go$
+        linters: [revive]
+        text: 'stutters; consider calling this'
+      # package main and shared reference CLI runners (internal/probe, internal/signedin, internal/xcuitest) form the command boundary: they read CLI env vars and forward os.Environ to child processes
+      - path: ^(go/cmd/[^/]+|scripts/[^/]+|reference/[^/]+|internal/(probe|signedin|xcuitest))/[^/]+\.go$
+        linters: [forbidigo]
+        text: (package main alone|context\.Background starts in main)
+      # internal/browser, internal/probe and internal/signedin are the three Playwright runners
+      - path: ^internal/(browser|probe|signedin)/[^/]+\.go$
+        linters: [forbidigo]
+        text: launch Playwright only in
+      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, UPDATE_GOLDEN, -test.run); internal/pinned reads os.Environ in userCache so each child tailwindcss gets an isolated TMPDIR
+      - path: ^internal/(browser|harness|pinned)/[^/]+\.go$
+        linters: [forbidigo]
+        text: package main alone
+      # tests read the environment for subprocess setup and golden recording
+      - path: _test\.go$
+        linters: [forbidigo]
+        text: package main alone
+      # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; transition settling in harness/probes and first-match selectors rely on their semantics
+      - path: ^(internal/(harness|probe|signedin)|reference/.+)/[^/]+\.go$
+        linters: [staticcheck]
+        text: 'SA1019: .*playwright-go\.(Page|Frame)\)\.(WaitForTimeout|Click|Dblclick|Hover) is deprecated'
+      # a function literal taking *testing.T is a subtest or table row, where t.Helper() would attribute failures to the loop
+      - linters: [thelper]
+        source: (^|[^A-Za-z0-9_] ?)func\(

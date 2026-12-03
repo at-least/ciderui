@@ -1,0 +1,100 @@
+@layer components {
+  .cui-console-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 15.5rem;
+    color: var(--cui-c-console-neutral-label-primary);
+    letter-spacing: normal;
+
+    &[popover] {
+      /* @trap: the base rule's display beats the browser's hiding of a closed
+         popover, so a closed sheet says it again */
+      @media (width < 1024px) {
+        position: fixed;
+        inset: 11px auto 11px 11px;
+        width: min(15.5rem, calc(100vw - 22px));
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+        border-radius: 26px;
+        background-color: var(--cui-c-console-neutral-background-primary);
+        box-shadow: var(--cui-console-shadow-sidebar);
+
+        @media (forced-colors: active) {
+          border: 1px solid CanvasText;
+        }
+
+        &:not(:popover-open) {
+          display: none;
+        }
+      }
+
+      @media (width >= 1024px) {
+        position: static;
+        display: flex;
+        inset: auto;
+        height: auto;
+        overflow: visible;
+        background-color: transparent;
+      }
+    }
+  }
+
+  .cui-console-sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 1.875rem;
+    padding: 11px 11px 12px;
+  }
+
+  .cui-console-sidebar-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: 6px;
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    text-decoration: none;
+
+    @media (pointer: coarse) {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+      }
+    }
+  }
+
+  .cui-console-sidebar-close {
+    margin-inline: auto 6px;
+
+    @media (width >= 1024px) {
+      display: none;
+    }
+  }
+
+  .cui-console-sidebar-open {
+    @media (width >= 1024px) {
+      display: none;
+    }
+  }
+
+  .cui-console-sidebar-body {
+    flex: 1;
+    padding-inline: 11px;
+  }
+
+  .cui-console-sidebar-footer {
+    margin-top: auto;
+    padding: 3rem 0 9px;
+  }
+}

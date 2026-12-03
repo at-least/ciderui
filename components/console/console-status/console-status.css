@@ -1,0 +1,36 @@
+@layer components {
+  .cui-console-status {
+    --cui-console-status-color: var(--cui-c-console-warning-label-primary);
+
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: normal;
+    color: var(--cui-c-console-neutral-label-primary);
+  }
+
+  .cui-console-status-mark {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background-color: var(--cui-console-status-color);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  .cui-console-status-detail {
+    display: block;
+    margin-top: 5px;
+    padding-left: 18px;
+    font-size: 11px;
+    line-height: 13px;
+    letter-spacing: normal;
+    color: var(--cui-c-console-neutral-label-secondary);
+  }
+}

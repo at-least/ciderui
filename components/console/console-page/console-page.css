@@ -1,0 +1,165 @@
+@layer base {
+  /* @invariant: the system's appearance, as the HIG asks; `cui-light` or `cui-dark` on <html>
+     sets it. In base, after base.css's: a part's layer would beat those classes. */
+  :where(:root) {
+    color-scheme: light dark;
+  }
+}
+
+@layer components {
+  .cui-console-page {
+    color: var(--cui-c-console-neutral-label-primary);
+    background-color: var(--cui-c-console-neutral-background-primary);
+    font-family: var(--cui-font);
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 400;
+    letter-spacing: normal;
+
+    @media (width >= 640px) {
+      font-size: 13px;
+      line-height: 18px;
+    }
+  }
+}
+
+@utility cui-console-h1-plus {
+  font-size: 41px;
+  line-height: 45px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h1-plus-emph {
+  font-size: 41px;
+  line-height: 45px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h1 {
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h1-emph {
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h2 {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h3 {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h3-emph {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h4 {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h4-emph {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h5 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h5-emph {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h6 {
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-h6-emph {
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+@utility cui-console-body {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-body-emph {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+@utility cui-console-small {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-small-emph {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+@utility cui-console-xs {
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+@utility cui-console-xs-emph {
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+@utility cui-console-mono {
+  font-family: var(--cui-font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: normal;
+}

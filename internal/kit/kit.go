@@ -1,0 +1,279 @@
+// Package kit is the repository's layout and its Tailwind builds: the parts, the
+// stylesheets the tests and dist/ compile, and a site's own utilities' sheet.
+package kit
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/at-least/ciderui/internal/pinned"
+)
+
+// Root walks up from the working directory rather than compile path so binaries run in copies or other machines.
+var Root = func() string {
+	dir, err := os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+	for {
+		mod, err := os.ReadFile(filepath.Join(dir, "go.mod"))
+		if err == nil && strings.HasPrefix(string(mod), "module github.com/at-least/ciderui\n") {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			panic("kit: no github.com/at-least/ciderui go.mod above " + dir)
+		}
+		dir = parent
+	}
+}()
+
+var Sets = []string{"site", "console"}
+
+type Surface struct {
+	Name, Open, Close string
+}
+
+// Surfaces defines every scheme/card ground per set so axe audits every example on every surface.
+var Surfaces = map[string][]Surface{
+	"site": {
+		{"page", `<div class="cui-light">`, `</div>`},
+		{"dark", `<div class="cui-dark">`, `</div>`},
+	},
+	"console": {
+		{"page", `<div class="cui-console-page">`, `</div>`},
+		{"dark", `<div class="cui-console-page cui-dark">`, `</div>`},
+		{"card", `<div class="cui-console-page"><div class="cui-console-card">`, `</div></div>`},
+		{"card dark", `<div class="cui-console-page cui-dark"><div class="cui-console-card">`, `</div></div>`},
+	},
+}
+
+type Part struct {
+	Set  string
+	Name string
+	Dir  string
+}
+
+// Parts returns components sorted by name, pinning CSS import order for equal-specificity rules.
+func Parts() ([]Part, error) {
+	var parts []Part
+	for _, set := range Sets {
+		entries, err := os.ReadDir(filepath.Join(Root, "components", set))
+		if err != nil {
+			return nil, fmt.Errorf("kit: parts: %w", err)
+		}
+		for _, entry := range entries {
+			parts = append(parts, Part{Set: set, Name: entry.Name(), Dir: "components/" + set + "/" + entry.Name()})
+		}
+	}
+	slices.SortStableFunc(parts, func(left, right Part) int { return strings.Compare(left.Name, right.Name) })
+	return parts, nil
+}
+
+// @external: entry, a file of its own: `@import` resolves from where it sits. Minified,
+// as a site ships it.
+func tailwind(entry string) (string, error) {
+	dir, err := os.MkdirTemp("", "ciderui-out-")
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	defer os.RemoveAll(dir)
+	out := filepath.Join(dir, "out.css")
+	if err = pinned.RunTailwind(entry, out); err != nil {
+		return "", fmt.Errorf("kit: %s: %w", entry, err)
+	}
+	css, err := os.ReadFile(out)
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	return string(css), nil
+}
+
+type Sheet struct {
+	CSS     string
+	Classes string
+	Sources []string
+}
+
+var importPath = regexp.MustCompile(`@import "([^"]+)"`)
+
+func compileEntry(root string, sheet Sheet) (string, error) {
+	classes, err := json.Marshal(sheet.Classes)
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	var entry strings.Builder
+	// @external: the standalone binary's own Tailwind: dist/ byte-identical to the npm
+	// CLI's build from node_modules/tailwindcss/index.css
+	entry.WriteString(`@import "tailwindcss" source(none);` + "\n")
+	fmt.Fprintf(&entry, "@source inline(%s);\n", classes)
+	for _, src := range sheet.Sources {
+		fmt.Fprintf(&entry, "@source %q;\n", filepath.Join(root, src))
+	}
+	entry.WriteString(importPath.ReplaceAllStringFunc(sheet.CSS, func(match string) string {
+		return fmt.Sprintf("@import %q", filepath.Join(root, importPath.FindStringSubmatch(match)[1]))
+	}))
+	entry.WriteString("\n")
+	return entry.String(), nil
+}
+
+func Compile(sheet Sheet) (string, error) {
+	entry, err := compileEntry(Root, sheet)
+	if err != nil {
+		return "", err
+	}
+	dir, err := os.MkdirTemp("", "ciderui-test-")
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "entry.css")
+	if err := os.WriteFile(path, []byte(entry), 0o644); err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	return tailwind(path)
+}
+
+func OwnSheet(classes string) (string, error) {
+	dir, err := os.MkdirTemp("", "ciderui-own-")
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "entry.css")
+	if err := os.WriteFile(path, []byte(pinned.UtilitiesEntry(filepath.Join(Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes))), 0o644); err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	return tailwind(path)
+}
+
+func Shipped(set string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(Root, "dist", set+".css"))
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	return string(raw), nil
+}
+
+var utilityName = regexp.MustCompile(`(?m)^@utility (cui-[\w-]+)`)
+
+func distInputs(set string, parts []Part) (utilitySheets, imports, sources []string) {
+	utilitySheets = []string{"type.css"}
+	imports = []string{"fonts.css", "index.css"}
+	for _, part := range parts {
+		if part.Set != set {
+			continue
+		}
+		sheet := part.Dir + "/" + part.Name + ".css"
+		utilitySheets = append(utilitySheets, sheet)
+		imports = append(imports, sheet)
+		sources = append(sources, part.Dir+"/examples")
+	}
+	imports = append(imports, set+".css")
+	return utilitySheets, imports, sources
+}
+
+func extractUtilities(css []byte) []string {
+	var names []string
+	for _, match := range utilityName.FindAllSubmatch(css, -1) {
+		names = append(names, string(match[1]))
+	}
+	return names
+}
+
+func distSheet(imports, classes, sources []string) Sheet {
+	css := make([]string, 0, len(imports))
+	for _, sheet := range imports {
+		css = append(css, fmt.Sprintf("@import %q;", sheet))
+	}
+	return Sheet{
+		CSS:     strings.Join(css, "\n"),
+		Classes: strings.Join(classes, " "),
+		Sources: sources,
+	}
+}
+
+// Dist compiles dist/<set>.css with Tailwind base, Inter, set parts, and example utilities.
+func Dist(set string) (string, error) {
+	all, err := Parts()
+	if err != nil {
+		return "", err
+	}
+	utilitySheets, imports, sources := distInputs(set, all)
+	var classes []string
+	for _, sheet := range utilitySheets {
+		raw, err := os.ReadFile(filepath.Join(Root, sheet))
+		if err != nil {
+			return "", fmt.Errorf("kit: %w", err)
+		}
+		classes = append(classes, extractUtilities(raw)...)
+	}
+	return Compile(distSheet(imports, classes, sources))
+}
+
+func ZolaTheme() (string, error) {
+	return tailwind(filepath.Join(Root, "zola/css/ciderui-zola.css"))
+}
+
+func WriteAll() error {
+	return writeAll(Root, Sets, Dist, ZolaTheme)
+}
+
+func writeAll(root string, sets []string, buildDist func(string) (string, error), buildZola func() (string, error)) error {
+	distDir := filepath.Join(root, "dist")
+	if err := os.MkdirAll(distDir, 0o755); err != nil {
+		return fmt.Errorf("kit: %w", err)
+	}
+	for _, set := range sets {
+		css, err := buildDist(set)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(distDir, set+".css"), []byte(css), 0o644); err != nil {
+			return fmt.Errorf("kit: %w", err)
+		}
+	}
+	zolaCSS, err := buildZola()
+	if err != nil {
+		return err
+	}
+	zolaDir := filepath.Join(root, "zola/static")
+	if err := os.MkdirAll(zolaDir, 0o755); err != nil {
+		return fmt.Errorf("kit: %w", err)
+	}
+	if err := os.WriteFile(filepath.Join(zolaDir, "ciderui-zola.css"), []byte(zolaCSS), 0o644); err != nil {
+		return fmt.Errorf("kit: %w", err)
+	}
+	return nil
+}
+
+func ExampleFiles(part Part) ([]string, error) {
+	entries, err := os.ReadDir(filepath.Join(Root, part.Dir, "examples"))
+	if err != nil {
+		return nil, fmt.Errorf("kit: %w", err)
+	}
+	var files []string
+	for _, entry := range entries {
+		if strings.HasSuffix(entry.Name(), ".html") {
+			files = append(files, entry.Name())
+		}
+	}
+	slices.Sort(files)
+	return files, nil
+}
+
+func FramedExampleHTML(part Part, file string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	if part.Set == "console" {
+		return `<div class="cui-console-page">` + string(raw) + `</div>`, nil
+	}
+	return string(raw), nil
+}

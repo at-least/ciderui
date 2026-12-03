@@ -1,0 +1,108 @@
+@layer components {
+  .cui-console-field-input {
+    width: 100%;
+    height: 1.875rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--cui-c-console-field-border);
+    border-radius: 10px;
+    background-color: var(--cui-c-console-neutral-background-primary);
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: normal;
+    appearance: none;
+
+    /* @external: iOS zooms the page into a focused field whose text is under 16px */
+    @media (width < 640px) {
+      font-size: 16px;
+      line-height: 21px;
+    }
+
+    &::placeholder {
+      color: var(--cui-c-console-neutral-label-secondary);
+      opacity: 1;
+    }
+
+    &:focus,
+    &:focus-visible {
+      border-color: var(--cui-c-console-neutral-accent-primary);
+      outline: 3px solid var(--cui-c-console-neutral-accent-quaternary);
+      outline-offset: 0;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--cui-c-console-error-label-primary);
+      background-color: var(--cui-c-console-error-fill-tertiary);
+
+      &:focus,
+      &:focus-visible {
+        border-color: var(--cui-c-console-error-label-primary);
+        background-color: var(--cui-c-console-neutral-background-primary);
+        outline-color: var(--cui-c-console-error-accent-quaternary);
+      }
+    }
+
+    &:disabled {
+      background-color: var(--cui-c-console-neutral-fill-quinary);
+      color: var(--cui-c-console-neutral-label-disabled);
+      cursor: default;
+    }
+
+    /* @trap: the box itself, not a ::after target: an <input> draws no ::after */
+    @media (pointer: coarse) {
+      min-height: 2.75rem;
+    }
+
+    &:is(textarea) {
+      height: auto;
+      padding-block: 6px;
+    }
+  }
+
+  .cui-console-select {
+    position: relative;
+    display: inline-grid;
+    min-width: 0;
+
+    & > :where(select) {
+      padding-inline-end: 1.75rem;
+    }
+  }
+
+  .cui-console-select-chevron {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    width: 13px;
+    height: 13px;
+    translate: 0 -50%;
+    color: var(--cui-c-console-neutral-label-secondary);
+    pointer-events: none;
+  }
+
+  .cui-console-field-label {
+    display: block;
+    margin: 0 0 5px;
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+
+  .cui-console-field-error {
+    margin: 3px 0 0;
+    color: var(--cui-c-console-error-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: normal;
+  }
+
+  .cui-console-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}

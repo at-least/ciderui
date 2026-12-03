@@ -1,0 +1,61 @@
+# ciderui
+
+Every file but `README.md` is written for agents. Put decisions in `DESIGN.md` and values in their
+own files, not here.
+
+## Read first
+
+- `DESIGN.md` — what is decided, and why. Rules 1–14 bind every part. Decisions are numbered and
+  cited across the repository; a new one takes the next number.
+- `.claude/rules/` — loads when its paths are touched: `parts.md` (a part, its CSS, its examples,
+  its Go type).
+
+## Where things are
+
+| Path | Holds |
+| --- | --- |
+| `components/<set>/<name>/` | A part: its stylesheet, its `examples` directory (the one copy of its markup), its browser test and `golden.json` |
+| `go/site/`, `go/console/` | The Go types that write the parts' markup, with gomponents |
+| `zola/` | The Zola theme |
+| `acceptance/` | Boundary tests importing only public entry points and gomponents |
+| `internal/pinned/` | Every tool at one version and checksum: Tailwind, Zola, Node, jsdom, axe, lucide |
+| `internal/kit/` | The repository's layout and the stylesheets' build |
+| `test/` | The browser suite (pictures, rules, surfaces), the host's axe, the probes |
+| `reference/` | What was measured, each value with its probe, page, browser and date |
+| `scripts/` | `gate`, `docker`, `probe`, `build-css`, `build-lucide`, `fetch` |
+
+## Commands
+
+- `go run ./scripts/gate` — the gate: host-only checks first, then the browser half in one Docker
+  image. Run once before a commit. The first run fetches the pinned tools into the user's cache.
+- Iterate narrow before running the gate: `go test ./go/console`, and for a part's browser cases
+  `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`.
+- `UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures`
+  re-records the pictures. A failed run leaves the new ones under `test/pictures-failed` (untracked): look
+  at them before keeping a record.
+- `go run ./scripts/probe` — re-measures the live standard, apart from the gate. Its failure is a
+  drift, not a failing commit (decision 64).
+
+## What the gate refuses
+
+- A comment whose first line carries no `@invariant:`, `@trap:` or `@external:` tag
+  (`comments_test.go`: `.go`, `.css`, `.js`, `Dockerfile`).
+- A literal of a kit type that leaves a field out (`ciderui check`).
+- A statement in `go/site` or `go/console` that no test runs.
+- A stale backticked path, `decision`/`rule` citation, or `cui-*` class in docs (`pointers_test.go`).
+- A picture or a golden value that differs from its record.
+
+## Working here
+
+- Pin wanted behavior with a test named for it; do not record dated user quotes as authority. Keep
+  taste, look, and architecture in `DESIGN.md`, and never renumber existing decisions cited across
+  the codebase.
+- A measured number names its source (`reference/`). A number nobody measured is a guess, and
+  says so.
+- Parallel agents get a worktree each (`git worktree add --detach <dir> main`). Let them iterate
+  with the host-only checks and run the full gate once, at integration: the browser half contends
+  for one Docker. Remove a worktree only after its commits are on `main`.
+- Trace an intermittent browser test failure to its root cause; do not rerun until it passes.
+- `go/internal/…` is importable only from under `go/`. `zola/` and the root's tests use
+  `internal/…`.
+- Pin external tools in `internal/pinned/` (decision 53); do not add package.json or `node_modules`.

@@ -1,0 +1,315 @@
+{
+ "browser": "chrome 156.0.8078.48 on darwin",
+ "date": "2026-10-22T06:29:57.037Z",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+ "rows": [
+  {
+   "size": 12,
+   "weight": 400,
+   "web": 357.9375,
+   "fams": {
+    "system-ui": 357.59375,
+    "-apple-system": 313.109375,
+    "BlinkMacSystemFont": 357.59375,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 357.59375
+   }
+  },
+  {
+   "size": 12,
+   "weight": 600,
+   "web": 372.609375,
+   "fams": {
+    "system-ui": 373.015625,
+    "-apple-system": 327.328125,
+    "BlinkMacSystemFont": 373.015625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 373.015625
+   }
+  },
+  {
+   "size": 14,
+   "weight": 400,
+   "web": 412.71875,
+   "fams": {
+    "system-ui": 412.28125,
+    "-apple-system": 369.109375,
+    "BlinkMacSystemFont": 412.28125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 412.28125
+   }
+  },
+  {
+   "size": 14,
+   "weight": 600,
+   "web": 429.828125,
+   "fams": {
+    "system-ui": 430.265625,
+    "-apple-system": 385.703125,
+    "BlinkMacSystemFont": 430.265625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 430.265625
+   }
+  },
+  {
+   "size": 17,
+   "weight": 400,
+   "web": 495.25,
+   "fams": {
+    "system-ui": 494.765625,
+    "-apple-system": 456.78125,
+    "BlinkMacSystemFont": 494.765625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 494.765625
+   }
+  },
+  {
+   "size": 17,
+   "weight": 600,
+   "web": 516.03125,
+   "fams": {
+    "system-ui": 516.609375,
+    "-apple-system": 476.9375,
+    "BlinkMacSystemFont": 516.609375,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 516.609375
+   }
+  },
+  {
+   "size": 19,
+   "weight": 400,
+   "web": 531.9375,
+   "fams": {
+    "system-ui": 532.375,
+    "-apple-system": 493.109375,
+    "BlinkMacSystemFont": 532.375,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 532.375
+   }
+  },
+  {
+   "size": 19,
+   "weight": 600,
+   "web": 557.46875,
+   "fams": {
+    "system-ui": 556.984375,
+    "-apple-system": 515.625,
+    "BlinkMacSystemFont": 556.984375,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 556.984375
+   }
+  },
+  {
+   "size": 21,
+   "weight": 400,
+   "web": 586.71875,
+   "fams": {
+    "system-ui": 586.890625,
+    "-apple-system": 554.75,
+    "BlinkMacSystemFont": 586.890625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 586.890625
+   }
+  },
+  {
+   "size": 21,
+   "weight": 600,
+   "web": 614.9375,
+   "fams": {
+    "system-ui": 614.859375,
+    "-apple-system": 579.65625,
+    "BlinkMacSystemFont": 614.859375,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 614.859375
+   }
+  },
+  {
+   "size": 24,
+   "weight": 400,
+   "web": 667.734375,
+   "fams": {
+    "system-ui": 667.25,
+    "-apple-system": 635.25,
+    "BlinkMacSystemFont": 667.25,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 667.25
+   }
+  },
+  {
+   "size": 24,
+   "weight": 600,
+   "web": 699.984375,
+   "fams": {
+    "system-ui": 700.515625,
+    "-apple-system": 663.703125,
+    "BlinkMacSystemFont": 700.515625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 700.515625
+   }
+  },
+  {
+   "size": 28,
+   "weight": 400,
+   "web": 775.78125,
+   "fams": {
+    "system-ui": 774.765625,
+    "-apple-system": 735.765625,
+    "BlinkMacSystemFont": 774.765625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 774.765625
+   }
+  },
+  {
+   "size": 28,
+   "weight": 600,
+   "web": 813.40625,
+   "fams": {
+    "system-ui": 814.328125,
+    "-apple-system": 768.96875,
+    "BlinkMacSystemFont": 814.328125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 814.328125
+   }
+  },
+  {
+   "size": 32,
+   "weight": 400,
+   "web": 881.046875,
+   "fams": {
+    "system-ui": 879.921875,
+    "-apple-system": 837.171875,
+    "BlinkMacSystemFont": 879.921875,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 879.921875
+   }
+  },
+  {
+   "size": 32,
+   "weight": 600,
+   "web": 924.046875,
+   "fams": {
+    "system-ui": 925.125,
+    "-apple-system": 875.109375,
+    "BlinkMacSystemFont": 925.125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 925.125
+   }
+  },
+  {
+   "size": 40,
+   "weight": 400,
+   "web": 1092.015625,
+   "fams": {
+    "system-ui": 1090.578125,
+    "-apple-system": 1045.0625,
+    "BlinkMacSystemFont": 1090.578125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1090.578125
+   }
+  },
+  {
+   "size": 40,
+   "weight": 600,
+   "web": 1145.765625,
+   "fams": {
+    "system-ui": 1147.078125,
+    "-apple-system": 1092.484375,
+    "BlinkMacSystemFont": 1147.078125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1147.078125
+   }
+  },
+  {
+   "size": 48,
+   "weight": 400,
+   "web": 1302.0625,
+   "fams": {
+    "system-ui": 1300.46875,
+    "-apple-system": 1251.296875,
+    "BlinkMacSystemFont": 1300.46875,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1300.46875
+   }
+  },
+  {
+   "size": 48,
+   "weight": 600,
+   "web": 1366.5625,
+   "fams": {
+    "system-ui": 1368.28125,
+    "-apple-system": 1308.203125,
+    "BlinkMacSystemFont": 1368.28125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1368.28125
+   }
+  },
+  {
+   "size": 56,
+   "weight": 400,
+   "web": 1512.578125,
+   "fams": {
+    "system-ui": 1510.546875,
+    "-apple-system": 1459.515625,
+    "BlinkMacSystemFont": 1510.546875,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1510.546875
+   }
+  },
+  {
+   "size": 56,
+   "weight": 600,
+   "web": 1587.828125,
+   "fams": {
+    "system-ui": 1589.65625,
+    "-apple-system": 1525.90625,
+    "BlinkMacSystemFont": 1589.65625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1589.65625
+   }
+  },
+  {
+   "size": 64,
+   "weight": 400,
+   "web": 1713.8125,
+   "fams": {
+    "system-ui": 1711.65625,
+    "-apple-system": 1660.59375,
+    "BlinkMacSystemFont": 1711.65625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1711.65625
+   }
+  },
+  {
+   "size": 64,
+   "weight": 600,
+   "web": 1799.8125,
+   "fams": {
+    "system-ui": 1802.078125,
+    "-apple-system": 1736.46875,
+    "BlinkMacSystemFont": 1802.078125,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 1802.078125
+   }
+  },
+  {
+   "size": 80,
+   "weight": 400,
+   "web": 2114.4375,
+   "fams": {
+    "system-ui": 2111.640625,
+    "-apple-system": 2063.671875,
+    "BlinkMacSystemFont": 2111.640625,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2111.640625
+   }
+  },
+  {
+   "size": 80,
+   "weight": 600,
+   "web": 2221.9375,
+   "fams": {
+    "system-ui": 2224.671875,
+    "-apple-system": 2158.515625,
+    "BlinkMacSystemFont": 2224.671875,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2224.671875
+   }
+  },
+  {
+   "size": 96,
+   "weight": 400,
+   "web": 2537.3125,
+   "fams": {
+    "system-ui": 2533.96875,
+    "-apple-system": 2476.40625,
+    "BlinkMacSystemFont": 2533.96875,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2533.96875
+   }
+  },
+  {
+   "size": 96,
+   "weight": 600,
+   "web": 2666.3125,
+   "fams": {
+    "system-ui": 2669.59375,
+    "-apple-system": 2590.21875,
+    "BlinkMacSystemFont": 2669.59375,
+    "-apple-system, BlinkMacSystemFont, Inter, \"Helvetica Neue\", Helvetica, Arial, sans-serif": 2669.59375
+   }
+  }
+ ]
+}

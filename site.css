@@ -1,0 +1,10 @@
+:root {
+  --cui-set-text-body: var(--cui-c-text);
+  --cui-set-text-secondary: var(--cui-c-text-2);
+  --cui-set-text-error: var(--cui-c-error);
+  --cui-set-bg-page: var(--cui-c-bg);
+  --cui-set-bg-alt: var(--cui-c-bg-alt);
+  --cui-set-border: var(--cui-c-border);
+  --cui-set-divider: var(--cui-c-divider);
+  --cui-set-link: var(--cui-c-link);
+}

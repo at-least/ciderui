@@ -1,0 +1,180 @@
+:root {
+  --cui-c-bg: light-dark(#ffffff, #000000);
+  --cui-c-bg-alt: light-dark(#f5f5f7, #1d1d1f);
+  --cui-c-text: light-dark(#1d1d1f, #f5f5f7);
+  --cui-c-text-2: light-dark(#6e6e73, #86868b);
+  /* @invariant: never body text */
+  --cui-c-text-3: light-dark(#86868b, #6e6e73);
+  /* @invariant: a control's edge; a rule is --cui-c-divider */
+  --cui-c-border: light-dark(#86868b, #6e6e73);
+  --cui-c-accent: #0071e3;
+  --cui-c-accent-hover: #0076df;
+  --cui-c-accent-active: #006edb;
+  --cui-c-on-accent: #ffffff;
+  --cui-c-link: light-dark(#0066cc, #2997ff);
+  --cui-c-neutral: light-dark(#1d1d1f, #f5f5f7);
+  --cui-c-neutral-hover: light-dark(#272729, #ffffff);
+  --cui-c-neutral-active: light-dark(#18181a, #ededf2);
+  --cui-c-on-neutral: light-dark(#ffffff, #000000);
+  /* @invariant: the global nav's ground */
+  --cui-c-bar: light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.8));
+  --cui-c-on-bar: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.8));
+  --cui-c-on-bar-hover: light-dark(#000000, #ffffff);
+  /* @invariant: an opened nav menu's ground */
+  --cui-c-menu: light-dark(#fafafc, #161617);
+  --cui-c-on-menu: light-dark(#333336, #e8e8ed);
+  --cui-c-field: rgb(255 255 255 / 0.8);
+  --cui-c-field-error: #fff2f4;
+  --cui-c-field-disabled: rgb(0 0 0 / 0.01);
+  /* @invariant: a field's prefix's ground (a currency sign) */
+  --cui-c-field-prefix: rgb(0 0 0 / 0.02);
+  --cui-c-border-disabled: rgb(134 134 139 / 0.42);
+  --cui-c-error: light-dark(#e30000, #ff453a);
+  --cui-c-divider: light-dark(#d2d2d7, #424245);
+  --cui-c-on-footer: rgb(0 0 0 / 0.56);
+  --cui-c-on-footer-link: rgb(0 0 0 / 0.72);
+  --cui-c-on-footer-title: rgb(0 0 0 / 0.88);
+  --cui-c-footer-separator: rgb(0 0 0 / 0.16);
+  --cui-c-scrim: rgb(0 0 0 / 0.48);
+  --cui-c-video: #000000;
+  --cui-c-on-video: #ffffff;
+  --cui-c-on-video-control: rgb(255 255 255 / 0.9);
+  --cui-c-on-video-time: rgb(255 255 255 / 0.55);
+  /* @invariant: a range's track, under the part played (the on-video white) */
+  --cui-c-video-track: rgb(246 246 246 / 0.36);
+
+  --cui-c-console-neutral-label-primary: light-dark(oklch(0.0% 0.000 0.0 / 0.85), oklch(100.0% 0.000 0 / 0.85));
+  --cui-c-console-neutral-background-primary: light-dark(oklch(100.0% 0.000 0), oklch(0.0% 0.000 0));
+  --cui-c-console-card: light-dark(oklch(96.8% 0.001 286.4), oklch(22.7% 0.004 286.1));
+  --cui-c-console-neutral-label-secondary: light-dark(oklch(35.9% 0.012 285.8 / 0.76), oklch(87.9% 0.015 286.1 / 0.63));
+  --cui-c-console-neutral-label-disabled: light-dark(oklch(35.9% 0.012 285.8 / 0.39), oklch(87.9% 0.015 286.1 / 0.39));
+  --cui-c-console-neutral-fill-quaternary: light-dark(oklch(57.5% 0.012 286.0 / 0.08), oklch(71.0% 0.019 285.9 / 0.08));
+  --cui-c-console-neutral-border-secondary: light-dark(oklch(35.9% 0.012 285.8 / 0.18), oklch(87.9% 0.015 286.1 / 0.18));
+  --cui-c-console-neutral-border-tertiary: light-dark(oklch(35.9% 0.012 285.8 / 0.13), oklch(87.9% 0.015 286.1 / 0.13));
+  --cui-c-console-field-border: light-dark(oklch(35.9% 0.012 285.8 / 0.58), oklch(87.9% 0.015 286.1 / 0.42));
+  --cui-c-console-neutral-fill-quinary: light-dark(oklch(57.5% 0.012 286.0 / 0.03), oklch(71.0% 0.019 285.9 / 0.03));
+  --cui-c-console-brand-fill-quaternary: light-dark(oklch(54.2% 0.162 251.9 / 0.08), oklch(68.3% 0.167 256.6 / 0.08));
+  --cui-c-console-brand-accent-primary: light-dark(oklch(54.2% 0.162 251.9), oklch(51.2% 0.203 260.5));
+  --cui-c-console-brand-accent-tertiary: light-dark(oklch(54.2% 0.162 251.9 / 0.30), oklch(68.3% 0.167 256.6 / 0.30));
+  --cui-c-console-brand-label-primary: light-dark(oklch(54.2% 0.162 251.9), oklch(68.3% 0.167 256.6));
+  --cui-c-console-brand-label-secondary: light-dark(oklch(54.2% 0.162 251.9 / 0.60), oklch(68.3% 0.167 256.6 / 0.60));
+  --cui-c-console-brand-label-on-accent-primary: light-dark(oklch(100.0% 0.000 0.0 / 0.95), oklch(100.0% 0.000 0.0 / 0.95));
+  --cui-c-console-brand-label-on-tint: light-dark(oklch(49.7% 0.209 260.5), oklch(75.6% 0.120 260.5));
+  --cui-c-console-dialog-stroke: light-dark(oklch(84.5% 0.000 0), oklch(40.2% 0.000 0));
+  --cui-c-console-brand-fill-hover: light-dark(oklch(49.7% 0.209 260.5), oklch(43.6% 0.171 260.6));
+  --cui-c-console-brand-fill-press: light-dark(oklch(52.2% 0.156 251.8), oklch(43.6% 0.171 260.6));
+  --cui-c-console-brand-label-hover: light-dark(oklch(49.7% 0.209 260.5), oklch(68.3% 0.167 256.6));
+  --cui-c-console-brand-label-press: light-dark(oklch(46.2% 0.136 251.3), oklch(68.3% 0.167 256.6));
+  --cui-c-console-on-accent-press: light-dark(oklch(96.2% 0.000 0.0 / 0.95), oklch(96.2% 0.000 0.0 / 0.95));
+  --cui-c-console-neutral-fill-secondary: light-dark(oklch(57.5% 0.012 286.0 / 0.16), oklch(71.0% 0.019 285.9 / 0.16));
+  --cui-c-console-neutral-fill-tertiary: light-dark(oklch(57.5% 0.012 286.0 / 0.12), oklch(71.0% 0.019 285.9 / 0.12));
+  --cui-c-console-gray-fill-hover: light-dark(oklch(68.7% 0.009 286.2 / 0.12), oklch(64.8% 0.007 286.2 / 0.12));
+  --cui-c-console-gray-fill-press: light-dark(oklch(55.4% 0.012 286.0 / 0.12), oklch(71.0% 0.019 285.9 / 0.12));
+  --cui-c-console-neutral-label-hover: light-dark(oklch(37.1% 0.000 0.0 / 0.85), oklch(87.9% 0.000 0 / 0.85));
+  --cui-c-console-error-accent-primary: light-dark(oklch(49.5% 0.190 31.5), oklch(50.0% 0.186 31.4));
+  --cui-c-console-error-accent-tertiary: light-dark(oklch(65.4% 0.232 28.8 / 0.30), oklch(65.4% 0.232 28.8 / 0.30));
+  --cui-c-console-error-label-primary: light-dark(oklch(49.5% 0.190 31.5), oklch(70.6% 0.184 29.4));
+  --cui-c-console-error-label-secondary: light-dark(oklch(65.4% 0.232 28.8 / 0.60), oklch(65.4% 0.232 28.8 / 0.60));
+  --cui-c-console-error-fill-hover: light-dark(oklch(37.8% 0.147 29.3), oklch(40.9% 0.152 29.5));
+  --cui-c-console-error-fill-press: light-dark(oklch(37.8% 0.147 29.3), oklch(40.9% 0.152 29.5));
+  --cui-c-console-error-label-hover: light-dark(oklch(49.5% 0.190 31.5), oklch(70.6% 0.184 29.4));
+  --cui-c-console-error-label-press: light-dark(oklch(49.5% 0.190 31.5), oklch(70.6% 0.184 29.4));
+  --cui-c-console-neutral-accent-primary: light-dark(oklch(0.0% 0.000 0), oklch(100.0% 0.000 0));
+  --cui-c-console-neutral-fill-hover: light-dark(oklch(23.8% 0.000 0.0), oklch(94.3% 0.000 0));
+  --cui-c-console-neutral-label-on-accent-primary: light-dark(oklch(100.0% 0.000 0.0 / 0.95), oklch(0.0% 0.000 0 / 0.95));
+  --cui-c-console-neutral-on-accent-press: light-dark(oklch(96.2% 0.000 0.0 / 0.95), oklch(22.6% 0.000 0 / 0.95));
+  --cui-c-console-neutral-accent-quaternary: light-dark(oklch(0.0% 0.000 0.0 / 0.15), oklch(100.0% 0.000 0 / 0.15));
+  --cui-c-console-info-accent-quaternary: light-dark(oklch(60.3% 0.218 257.4 / 0.15), oklch(62.4% 0.206 255.5 / 0.15));
+  --cui-c-console-info-label-primary: light-dark(oklch(49.7% 0.209 260.5), oklch(68.3% 0.167 256.6));
+  --cui-c-console-success-accent-quaternary: light-dark(oklch(73.0% 0.194 147.4 / 0.15), oklch(75.6% 0.208 146.9 / 0.15));
+  --cui-c-console-success-label-primary: light-dark(oklch(38.5% 0.094 150.1), oklch(75.6% 0.208 146.9));
+  --cui-c-console-warning-accent-quaternary: light-dark(oklch(86.5% 0.177 90.4 / 0.15), oklch(88.5% 0.181 94.8 / 0.15));
+  --cui-c-console-warning-label-primary: light-dark(oklch(48.6% 0.112 61.8), oklch(88.5% 0.181 94.8));
+  --cui-c-console-error-accent-quaternary: light-dark(oklch(65.4% 0.232 28.8 / 0.15), oklch(65.4% 0.232 28.8 / 0.15));
+  --cui-c-console-info-fill-tertiary: light-dark(oklch(60.3% 0.218 257.4 / 0.12), oklch(62.4% 0.206 255.5 / 0.12));
+  --cui-c-console-success-fill-tertiary: light-dark(oklch(73.0% 0.194 147.4 / 0.12), oklch(75.6% 0.208 146.9 / 0.12));
+  --cui-c-console-warning-fill-tertiary: light-dark(oklch(86.5% 0.177 90.4 / 0.12), oklch(88.5% 0.181 94.8 / 0.12));
+  --cui-c-console-error-fill-tertiary: light-dark(oklch(65.4% 0.232 28.8 / 0.12), oklch(65.4% 0.232 28.8 / 0.12));
+
+  /* @trap: not system-ui: a font everywhere, so Inter would never be drawn */
+  --cui-font: -apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+
+  /* @external: ui-monospace is Safari's alone; Menlo is Chrome's on a Mac */
+  --cui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --cui-tracking-12: -0.0105em;
+  --cui-tracking-14: -0.0058em;
+  --cui-tracking-17: 0.0029em;
+  --cui-tracking-19: -0.0129em;
+  --cui-tracking-21: -0.0049em;
+  --cui-tracking-24: -0.004em;
+  --cui-tracking-28: -0.0073em;
+  --cui-tracking-32: -0.0093em;
+  --cui-tracking-40: -0.0099em;
+  --cui-tracking-48: -0.0109em;
+  --cui-tracking-64: -0.013em;
+
+  --cui-focus-ring: 2px solid var(--cui-c-accent);
+  --cui-focus-ring-offset: 3px;
+
+  --cui-console-shadow-sidebar: 0px 0px 25px 0px oklch(0.0% 0.000 0 / 0.1),0px 0px 0px 1px inset oklch(100.0% 0.000 0 / 0.10),0px 0px 10px 0px inset oklch(100.0% 0.000 0 / 0.05),0px 0px 24px 0px inset oklch(100.0% 0.000 0 / 0.05);
+  --cui-console-shadow-dialog: 0px 16px 35px oklch(0.0% 0.000 0.0 / 0.04);
+  --cui-console-shadow-popover: 0px 16px 35px oklch(0.0% 0.000 0.0 / 0.04),0px 0px 0px 0.5px oklch(0.0% 0.000 0.0 / 0.15),0px 1px 1px -1px inset oklch(100.0% 0.000 0.0 / 0.24);
+  --cui-console-shadow-switch-knob: 0px 2px 1px 0px oklch(57.5% 0.012 286.0 / 0.16);
+
+  --cui-video-scrim: rgba(0, 0, 0, 0.4);
+  --cui-video-thumb-shadow: inset 0 0 .5px 0 rgba(0, 0, 0, 0.15), 1px 1px 1px 0 rgba(0, 0, 0, 0.1);
+  --cui-video-title-scrim: radial-gradient(ellipse 75% 60% at 0% 100%, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.35) 40%, rgb(0 0 0 / 0));
+  --cui-video-cue-shadow: 0 0.05em 0.1em rgb(0 0 0 / 0.6), 0 0 0.5em rgb(0 0 0 / 0.4);
+  --cui-video-control-fill: rgb(255 255 255 / 0.16);
+  --cui-video-control-fill-hover: rgb(255 255 255 / 0.24);
+  --cui-video-preview-shadow: 0 0 0 1px rgb(255 255 255 / 0.15), 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+/* @external: Traditional Chinese: apple.com/tw's (store-tw). The system's Chinese face has no
+   tracking of its own at any size (1em an ideograph, measured on macOS), so these
+   are its values as they are, where the others are fitted to SF's. On the element
+   with the attribute, not :lang(): that would redeclare them on every element. */
+[lang|="zh"] {
+  --cui-tracking-12: normal;
+  --cui-tracking-14: normal;
+  --cui-tracking-17: normal;
+  --cui-tracking-19: 0.012em;
+  --cui-tracking-21: 0.011em;
+  --cui-tracking-24: 0.009em;
+  --cui-tracking-28: 0.007em;
+  --cui-tracking-32: 0.004em;
+  --cui-tracking-40: normal;
+  --cui-tracking-48: normal;
+  --cui-tracking-64: normal;
+}
+
+/* @external: Reduce Transparency: what scrolls under a bar does not show through
+   (globalnav.css drops the bar's blur) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --cui-c-bar: var(--cui-c-bg);
+  }
+}
+
+/* @trap: Increase Contrast: secondary text and edges at the text's color. An accent's,
+   a link's and a status's keep theirs: hues held to 4.5:1 (decisions 6, 21), and
+   nobody measured stronger ones. Not neutral-border-tertiary: it is also a
+   disabled control's edge, which would then read as enabled. */
+@media (prefers-contrast: more) {
+  :root {
+    --cui-c-text-2: var(--cui-c-text);
+    --cui-c-text-3: var(--cui-c-text);
+    --cui-c-border: var(--cui-c-text);
+    --cui-c-divider: var(--cui-c-text);
+    --cui-c-on-bar: var(--cui-c-on-bar-hover);
+    --cui-c-on-footer: var(--cui-c-on-footer-title);
+    --cui-c-on-footer-link: var(--cui-c-on-footer-title);
+    --cui-c-footer-separator: var(--cui-c-on-footer-title);
+    --cui-c-console-neutral-label-secondary: var(--cui-c-console-neutral-label-primary);
+    --cui-c-console-field-border: var(--cui-c-console-neutral-label-primary);
+    --cui-c-console-neutral-border-secondary: var(--cui-c-console-neutral-label-primary);
+    --cui-c-console-dialog-stroke: var(--cui-c-console-neutral-label-primary);
+    --cui-c-on-video-time: var(--cui-c-on-video);
+  }
+}

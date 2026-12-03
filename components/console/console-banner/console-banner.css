@@ -1,0 +1,91 @@
+@layer components {
+  .cui-console-banner {
+    --cui-console-link-color: var(--cui-c-console-brand-label-on-tint);
+    --cui-console-link-line: underline;
+
+    display: flex;
+    align-items: flex-start;
+    min-height: 46px;
+    padding: 0.75rem 45px 0.75rem 14px;
+    border-radius: 24px;
+    background-color: var(--cui-console-banner-fill);
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: normal;
+
+    @media (width >= 640px) {
+      min-height: 40px;
+      padding-inline-end: 30px;
+    }
+
+    & > :where(div) {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
+  .cui-console-banner[data-color="info"] {
+    --cui-console-banner-fill: var(--cui-c-console-info-fill-tertiary);
+    --cui-console-banner-icon: var(--cui-c-console-info-label-primary);
+  }
+
+  .cui-console-banner[data-color="success"] {
+    --cui-console-banner-fill: var(--cui-c-console-success-fill-tertiary);
+    --cui-console-banner-icon: var(--cui-c-console-success-label-primary);
+  }
+
+  .cui-console-banner[data-color="warning"] {
+    --cui-console-banner-fill: var(--cui-c-console-warning-fill-tertiary);
+    --cui-console-banner-icon: var(--cui-c-console-warning-label-primary);
+  }
+
+  .cui-console-banner[data-color="error"] {
+    --cui-console-banner-fill: var(--cui-c-console-error-fill-tertiary);
+    --cui-console-banner-icon: var(--cui-c-console-error-label-primary);
+  }
+
+  .cui-console-banner-icon {
+    flex: none;
+    width: 32px;
+    height: 20px;
+    margin-block-start: -1px;
+    color: var(--cui-console-banner-icon);
+  }
+
+  .cui-console-banner-title {
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 600;
+
+    @media (width >= 640px) {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+    }
+  }
+
+  .cui-console-banner-body {
+    :where(.cui-console-banner-title) + & {
+      margin-top: 0.625rem;
+
+      @media (width >= 640px) {
+        margin-top: 0.5rem;
+      }
+    }
+  }
+
+  .cui-console-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0.5rem 0 0;
+  }
+}

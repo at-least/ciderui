@@ -1,0 +1,355 @@
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+func TestUsesBrowserTag(t *testing.T) {
+	cases := []struct {
+		name    string
+		command []string
+		want    bool
+	}{
+		{
+			name:    "browserHalf",
+			command: browserHalf,
+			want:    true,
+		},
+		{
+			name:    "singlePackage",
+			command: []string{"go", "test", "-tags", "browser", "./components/site/field"},
+			want:    true,
+		},
+		{
+			name:    "otherTag",
+			command: []string{"go", "test", "-tags", "integration", "./..."},
+			want:    false,
+		},
+		{
+			name:    "trailingTagsFlag",
+			command: []string{"go", "test", "-tags"},
+			want:    false,
+		},
+		{
+			name:    "noTagsFlag",
+			command: []string{"go", "test", "./..."},
+			want:    false,
+		},
+		{
+			name:    "empty",
+			command: nil,
+			want:    false,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := usesBrowserTag(tc.command); got != tc.want {
+				t.Errorf("usesBrowserTag(%q) = %v, want %v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAdmittedByDockerignore(t *testing.T) {
+	cases := []struct {
+		name    string
+		content string
+		want    []string
+	}{
+		{
+			name:    "standardIgnore",
+			content: "*\n!go.mod\n!go.sum\n# comment\n!internal/pinned/pinned.go\n",
+			want:    []string{"go.mod", "go.sum", "internal/pinned/pinned.go"},
+		},
+		{
+			name:    "noAdmittedEntries",
+			content: "*\n*.tmp\n",
+			want:    nil,
+		},
+		{
+			name:    "empty",
+			content: "",
+			want:    nil,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := admittedByDockerignore(tc.content)
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("admittedByDockerignore(%q) = %q, want %q", tc.content, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestChromeBaseTag(t *testing.T) {
+	id := "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	want := "ciderui-test:0123456789ab"
+	if got := chromeBaseTag(id); got != want {
+		t.Errorf("chromeBaseTag(%q) = %q, want %q", id, got, want)
+	}
+}
+
+type tarEntrySpec struct {
+	name     string
+	typeflag byte
+	mode     int64
+	body     string
+	linkname string
+}
+
+func buildTarBytes(t *testing.T, entries []tarEntrySpec) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	writer := tar.NewWriter(&buf)
+	for _, spec := range entries {
+		header := &tar.Header{
+			Typeflag: spec.typeflag,
+			Name:     spec.name,
+			Linkname: spec.linkname,
+			Size:     int64(len(spec.body)),
+			Mode:     spec.mode,
+		}
+		if spec.typeflag != tar.TypeReg {
+			header.Size = 0
+		}
+		if err := writer.WriteHeader(header); err != nil {
+			t.Fatalf("WriteHeader(%s): %v", spec.name, err)
+		}
+		if spec.typeflag == tar.TypeReg {
+			if _, err := writer.Write([]byte(spec.body)); err != nil {
+				t.Fatalf("Write(%s): %v", spec.name, err)
+			}
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("Close tar: %v", err)
+	}
+	return buf.Bytes()
+}
+
+func buildOuterWrittenTar(t *testing.T, innerEntries []tarEntrySpec) *bytes.Buffer {
+	t.Helper()
+	inner := buildTarBytes(t, innerEntries)
+	outer := buildTarBytes(t, []tarEntrySpec{
+		{
+			name:     "written.tar",
+			typeflag: tar.TypeReg,
+			mode:     0o644,
+			body:     string(inner),
+			linkname: "",
+		},
+	})
+	return bytes.NewBuffer(outer)
+}
+
+func TestWriteRepositoryTar(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile(go.mod): %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
+		t.Fatalf("MkdirAll(bin): %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "bin/run.sh"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatalf("WriteFile(bin/run.sh): %v", err)
+	}
+	if err := os.Symlink("go.mod", filepath.Join(root, "go.mod.link")); err != nil {
+		t.Fatalf("Symlink(go.mod.link): %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "emptydir"), 0o755); err != nil {
+		t.Fatalf("MkdirAll(emptydir): %v", err)
+	}
+
+	var archive bytes.Buffer
+	err := writeRepositoryTar(&archive, root, []string{"go.mod", "bin/run.sh", "go.mod.link", "emptydir"})
+	if err != nil {
+		t.Fatalf("writeRepositoryTar() unexpected error: %v", err)
+	}
+
+	type gotEntry struct {
+		name       string
+		typeflag   byte
+		executable bool
+		linkname   string
+		body       string
+	}
+	var got []gotEntry
+	reader := tar.NewReader(&archive)
+	for {
+		header, nextErr := reader.Next()
+		if errors.Is(nextErr, io.EOF) {
+			break
+		}
+		if nextErr != nil {
+			t.Fatalf("tar Next(): %v", nextErr)
+		}
+		if len(header.PAXRecords) != 0 {
+			t.Errorf("header %q PAXRecords = %v, want empty (no xattrs)", header.Name, header.PAXRecords)
+		}
+		if header.Uid != 0 || header.Gid != 0 {
+			t.Errorf("header %q uid:gid = %d:%d, want 0:0", header.Name, header.Uid, header.Gid)
+		}
+		body, readErr := io.ReadAll(reader)
+		if readErr != nil {
+			t.Fatalf("ReadAll(%s): %v", header.Name, readErr)
+		}
+		got = append(got, gotEntry{
+			name:       header.Name,
+			typeflag:   header.Typeflag,
+			executable: header.Typeflag == tar.TypeReg && header.Mode&0o111 != 0,
+			linkname:   header.Linkname,
+			body:       string(body),
+		})
+	}
+
+	want := []gotEntry{
+		{name: "go.mod", typeflag: tar.TypeReg, executable: false, linkname: "", body: "module example\n"},
+		{name: "bin/run.sh", typeflag: tar.TypeReg, executable: true, linkname: "", body: "#!/bin/sh\n"},
+		{name: "go.mod.link", typeflag: tar.TypeSymlink, executable: false, linkname: "go.mod", body: ""},
+		{name: "emptydir/", typeflag: tar.TypeDir, executable: false, linkname: "", body: ""},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("writeRepositoryTar() entries = %+v, want %+v", got, want)
+	}
+
+	var badBuf bytes.Buffer
+	if escapeErr := writeRepositoryTar(&badBuf, root, []string{"../escape"}); escapeErr == nil {
+		t.Error("writeRepositoryTar(../escape) = nil, want error")
+	}
+}
+
+func TestExtractWrittenTar(t *testing.T) {
+	t.Run("extractsGoldenAndPictureOutputs", func(t *testing.T) {
+		dstRoot := t.TempDir()
+		stream := buildOuterWrittenTar(t, []tarEntrySpec{
+			{
+				name:     "./components/site/btn/golden.json",
+				typeflag: tar.TypeReg,
+				mode:     0o644,
+				body:     "{\"a\": 1}\n",
+				linkname: "",
+			},
+			{
+				name:     "./test/pictures.json",
+				typeflag: tar.TypeReg,
+				mode:     0o644,
+				body:     "{\"btn/default.html at 390\": \"abc\"}\n",
+				linkname: "",
+			},
+			{
+				name:     "test/pictures-failed/btn-default-390.png",
+				typeflag: tar.TypeReg,
+				mode:     0o644,
+				body:     "PNGDATA",
+				linkname: "",
+			},
+		})
+		count, err := extractWrittenTar(stream, dstRoot)
+		if err != nil {
+			t.Fatalf("extractWrittenTar() unexpected error: %v", err)
+		}
+		if count != 3 {
+			t.Errorf("extractWrittenTar() count = %d, want 3", count)
+		}
+		wantFiles := map[string]string{
+			"components/site/btn/golden.json":          "{\"a\": 1}\n",
+			"test/pictures.json":                       "{\"btn/default.html at 390\": \"abc\"}\n",
+			"test/pictures-failed/btn-default-390.png": "PNGDATA",
+		}
+		for relPath, wantBody := range wantFiles {
+			gotBytes, readErr := os.ReadFile(filepath.Join(dstRoot, relPath))
+			if readErr != nil {
+				t.Fatalf("ReadFile(%s): %v", relPath, readErr)
+			}
+			if got := string(gotBytes); got != wantBody {
+				t.Errorf("%s = %q, want %q", relPath, got, wantBody)
+			}
+		}
+	})
+
+	t.Run("emptyInnerArchive", func(t *testing.T) {
+		dstRoot := t.TempDir()
+		count, err := extractWrittenTar(buildOuterWrittenTar(t, nil), dstRoot)
+		if err != nil {
+			t.Fatalf("extractWrittenTar(empty) unexpected error: %v", err)
+		}
+		if count != 0 {
+			t.Errorf("extractWrittenTar(empty) count = %d, want 0", count)
+		}
+	})
+
+	t.Run("missingOuterEntry", func(t *testing.T) {
+		outer := buildTarBytes(t, []tarEntrySpec{
+			{name: "other.tar", typeflag: tar.TypeReg, mode: 0o644, body: "", linkname: ""},
+		})
+		if gotCount, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil {
+			t.Errorf("extractWrittenTar(other.tar) = (%d, nil), want error", gotCount)
+		}
+	})
+
+	t.Run("rejectsUnsafePaths", func(t *testing.T) {
+		badPaths := []string{
+			"../escape.json",
+			"./../escape.json",
+			"nested/../../escape.json",
+			"/etc/passwd",
+			".",
+			"",
+			".git/config",
+			"./.git/HEAD",
+		}
+		for _, badPath := range badPaths {
+			t.Run(badPath, func(t *testing.T) {
+				parentDir := t.TempDir()
+				dstRoot := filepath.Join(parentDir, "repo")
+				if err := os.MkdirAll(dstRoot, 0o755); err != nil {
+					t.Fatalf("MkdirAll(repo): %v", err)
+				}
+				stream := buildOuterWrittenTar(t, []tarEntrySpec{
+					{name: badPath, typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
+				})
+				if gotCount, err := extractWrittenTar(stream, dstRoot); err == nil {
+					t.Errorf("extractWrittenTar(%q) = (%d, nil), want error", badPath, gotCount)
+				}
+				if _, statErr := os.Stat(filepath.Join(parentDir, "escape.json")); !errors.Is(statErr, os.ErrNotExist) {
+					t.Errorf("escape.json stat = %v, want os.ErrNotExist", statErr)
+				}
+			})
+		}
+		if gotLocal, err := cleanArchivePath("./"); err == nil {
+			t.Errorf("cleanArchivePath(\"./\") = (%q, nil), want error", gotLocal)
+		}
+	})
+
+	t.Run("rejectsNonRegularAndSymlinkTargets", func(t *testing.T) {
+		dstRoot := t.TempDir()
+		symlinkArchive := buildOuterWrittenTar(t, []tarEntrySpec{
+			{name: "nested/link.json", typeflag: tar.TypeSymlink, mode: 0o777, body: "", linkname: "/etc/passwd"},
+		})
+		if gotCount, err := extractWrittenTar(symlinkArchive, dstRoot); err == nil {
+			t.Errorf("extractWrittenTar(symlink entry) = (%d, nil), want error", gotCount)
+		}
+
+		outside := t.TempDir()
+		if err := os.Symlink(outside, filepath.Join(dstRoot, "linked")); err != nil {
+			t.Fatalf("Symlink(linked): %v", err)
+		}
+		throughLink := buildOuterWrittenTar(t, []tarEntrySpec{
+			{name: "linked/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
+		})
+		if gotCount, err := extractWrittenTar(throughLink, dstRoot); err == nil {
+			t.Errorf("extractWrittenTar(through symlink parent) = (%d, nil), want error", gotCount)
+		}
+		if _, statErr := os.Stat(filepath.Join(outside, "golden.json")); !errors.Is(statErr, os.ErrNotExist) {
+			t.Errorf("outside/golden.json stat = %v, want os.ErrNotExist", statErr)
+		}
+	})
+}

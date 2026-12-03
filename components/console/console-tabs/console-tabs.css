@@ -1,0 +1,136 @@
+@layer components {
+  .cui-console-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 0.5px solid var(--cui-c-console-neutral-border-secondary);
+
+    &[data-variant="filled"] {
+      gap: 8px;
+      border-bottom: 0;
+    }
+
+    /* @trap: not onto a second row: it drew the hairline under each row */
+    &:not([data-variant="filled"]) {
+      @media (width < 640px) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        /* @external: a browser's focus scrolls only a tab it judges out of view:
+           without this one 3px in the row was left clipped (reference/console/) */
+        scroll-padding-inline: 24px;
+
+        & > .cui-console-tab {
+          flex-shrink: 0;
+        }
+
+        & > .cui-console-tab:focus-visible {
+          outline-offset: -2px;
+        }
+      }
+    }
+  }
+
+  .cui-console-tab {
+    --cui-console-tab-fill: transparent;
+    --cui-console-tab-fill-hover: transparent;
+    --cui-console-tab-fill-press: transparent;
+    --cui-console-tab-label: var(--cui-c-console-neutral-label-primary);
+    --cui-console-tab-label-hover: var(--cui-c-console-neutral-label-hover);
+    --cui-console-tab-label-press: var(--cui-console-tab-label);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 1.875rem;
+    min-width: 1.875rem;
+    border-bottom: 2px solid transparent;
+    background-color: var(--cui-console-tab-fill);
+    color: var(--cui-console-tab-label);
+
+    @media (forced-colors: active) {
+      border-bottom-color: Canvas;
+    }
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-decoration: none;
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--cui-console-tab-fill-hover);
+        color: var(--cui-console-tab-label-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--cui-console-tab-fill-press);
+      color: var(--cui-console-tab-label-press);
+    }
+
+    &:is([aria-current]:not([aria-current="false"])) {
+      --cui-console-tab-label-hover: var(--cui-console-tab-label);
+
+      border-bottom-color: currentColor;
+    }
+
+    :where(.cui-console-tabs[data-variant="filled"]) > & {
+      --cui-console-tab-fill: var(--cui-c-console-neutral-fill-tertiary);
+      --cui-console-tab-fill-hover: var(--cui-c-console-gray-fill-hover);
+      --cui-console-tab-fill-press: var(--cui-c-console-gray-fill-press);
+
+      padding-inline: 12px;
+      border-bottom: 0;
+      border-radius: 15px;
+
+      &:has(> :checked) {
+        --cui-console-tab-fill: var(--cui-c-console-neutral-accent-primary);
+        --cui-console-tab-fill-hover: var(--cui-c-console-neutral-fill-hover);
+        --cui-console-tab-fill-press: var(--cui-c-console-neutral-accent-primary);
+        --cui-console-tab-label: var(--cui-c-console-neutral-label-on-accent-primary);
+        --cui-console-tab-label-hover: var(--cui-c-console-neutral-label-on-accent-primary);
+        --cui-console-tab-label-press: var(--cui-c-console-neutral-on-accent-press);
+
+        @media (forced-colors: active) {
+          background-color: Highlight;
+          color: HighlightText;
+        }
+      }
+    }
+  }
+
+  /* @invariant: the form's choice is the page's own radio in a label: the
+     pill is the control's look, so the input is out of the way and its
+     checked and focus are the label's state. The ring moves from the hidden
+     input to the pill (rule 9's restatement to move it); the phone row's
+     outline offset follows it */
+  .cui-console-tab > :where(input) {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cui-console-tab:has(> :focus-visible) {
+    outline: var(--cui-focus-ring);
+    outline-offset: var(--cui-focus-ring-offset);
+
+    @media (pointer: coarse) {
+      outline-offset: -2px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .cui-console-tab {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+
+    :where(.cui-console-tabs[data-variant="filled"]) > .cui-console-tab {
+      border-radius: 22px;
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+ "browser": "firefox 153.0 on linux",
+ "date": "2026-10-23T01:54:19.510Z",
+ "waited": {
+  "click": 0,
+  "question at 1200, 1": 0,
+  "link at 1200, 1": 0,
+  "question at 390, 1": 0,
+  "link at 390, 1": 0
+ },
+ "closed": {
+  "open": false,
+  "item": 56,
+  "answer": 61.59999084472656,
+  "chevron": "none"
+ },
+ "opening": {
+  "open": true,
+  "item": 117.59999084472656,
+  "answer": 61.59999084472656,
+  "chevron": "matrix(1, 0, 0, 0.417145, 0, 0)"
+ },
+ "opened": {
+  "open": true,
+  "item": 117.59999084472656,
+  "answer": 61.59999084472656,
+  "chevron": "matrix(1, 0, 0, -1, 0, 0)"
+ },
+ "interpolateSize": false,
+ "detailsContent": true,
+ "held": {
+  "height": "10px",
+  "laid": 10,
+  "overflow": "visible clip",
+  "box": {
+   "top": 93.6,
+   "height": 20
+  },
+  "scale": 1,
+  "ink": 0
+ },
+ "held-visible": {
+  "height": "10px",
+  "laid": 10,
+  "overflow": "visible visible",
+  "box": {
+   "top": 93.6,
+   "height": 20
+  },
+  "scale": 1,
+  "ink": 855
+ },
+ "held-clip": {
+  "height": "10px",
+  "laid": 10,
+  "overflow": "clip clip",
+  "box": {
+   "top": 93.6,
+   "height": 20
+  },
+  "scale": 1,
+  "ink": 0
+ },
+ "rings": {
+  "question at 1200": {
+   "focused": true,
+   "visible": true,
+   "hasFocus": true,
+   "outline": "2px solid rgb(0, 113, 227) 3px",
+   "box": {
+    "left": 24,
+    "right": 1141,
+    "top": 139.6,
+    "bottom": 194.6
+   },
+   "height": 55,
+   "scale": 1,
+   "left": 142,
+   "right": 142
+  },
+  "link at 1200": {
+   "focused": true,
+   "visible": true,
+   "hasFocus": true,
+   "outline": "2px solid rgb(0, 113, 227) 3px",
+   "box": {
+    "left": 24,
+    "right": 95.62,
+    "top": 412.3,
+    "bottom": 427.3
+   },
+   "height": 15,
+   "scale": 1,
+   "left": 62,
+   "right": 62
+  },
+  "question at 390": {
+   "focused": true,
+   "visible": true,
+   "hasFocus": true,
+   "outline": "2px solid rgb(0, 113, 227) 3px",
+   "box": {
+    "left": 24,
+    "right": 366,
+    "top": 122.6,
+    "bottom": 174.6
+   },
+   "height": 52,
+   "scale": 1,
+   "left": 136,
+   "right": 136
+  },
+  "link at 390": {
+   "focused": true,
+   "visible": true,
+   "hasFocus": true,
+   "outline": "2px solid rgb(0, 113, 227) 3px",
+   "box": {
+    "left": 24,
+    "right": 95.62,
+    "top": 386.3,
+    "bottom": 401.3
+   },
+   "height": 15,
+   "scale": 1,
+   "left": 62,
+   "right": 62
+  }
+ }
+}

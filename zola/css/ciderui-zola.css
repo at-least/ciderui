@@ -1,0 +1,62 @@
+/* @invariant: after dist/site.css on every page (base.html links them in that
+   order), and only what the kit leaves to a page: the column and what follows
+   the markdown. The type is the kit's classes by @apply, so no size, line
+   height or tracking is copied here. */
+
+@import "../../type.css";
+
+@layer components {
+  /* @invariant: the footer's column (cui-footer-content: 980px, 16px and from
+     834px 22px gutters), so the page's left edge and the footer's line up;
+     zola/layout_test.go holds the two edges equal. The 52px and 80px are
+     guessed, not measured. */
+  .cz-main {
+    width: 100%;
+    max-width: 980px;
+    margin-inline: auto;
+    padding: 52px 16px 80px;
+
+    @media (width >= 834px) {
+      padding-inline: 22px;
+    }
+  }
+
+  .cz-header {
+    margin-bottom: 40px;
+  }
+
+  .cz-title {
+    @apply cui-headline;
+  }
+
+  .cz-description {
+    @apply cui-intro;
+    margin-top: 12px;
+    color: var(--cui-c-text-2);
+  }
+
+  .cz-date {
+    @apply cui-caption;
+    display: block;
+    margin-top: 12px;
+    color: var(--cui-c-text-2);
+  }
+
+  /* @invariant: the markdown's measure, 692px, is guessed (apple.com's article
+     width at 735px); its elements are cui-prose's (decision 48) */
+  .cz-prose {
+    max-width: 692px;
+  }
+
+  .cz-pages-heading {
+    @apply cui-eyebrow;
+  }
+
+  :is(.cz-prose, .cz-header) + :is(.cz-pages, .cz-pages-heading) {
+    margin-top: 52px;
+  }
+
+  .cz-pages-heading + .cz-pages {
+    margin-top: 12px;
+  }
+}

@@ -1,0 +1,2846 @@
+{
+ "browser": "safari 27.0.1 on macOS 27.0.1",
+ "date": "2026-10-21T11:33:25.232Z",
+ "closed": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "hidden",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "BODY",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "closedPixels": {
+  "scale": 2,
+  "bar": [
+   200,
+   220,
+   240
+  ],
+  "offset": 0,
+  "spread": 127.26
+ },
+ "hovered": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "none",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "1",
+   "visibility": "visible",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "BODY",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "hoveredWatch": {
+  "entered": [
+   [
+    "store",
+    153
+   ]
+  ],
+  "frames": [
+   [
+    11,
+    [],
+    0
+   ],
+   [
+    30,
+    [],
+    0
+   ],
+   [
+    45,
+    [],
+    0
+   ],
+   [
+    60,
+    [],
+    0
+   ],
+   [
+    77,
+    [],
+    0
+   ],
+   [
+    94,
+    [],
+    0
+   ],
+   [
+    111,
+    [],
+    0
+   ],
+   [
+    127,
+    [],
+    0
+   ],
+   [
+    144,
+    [],
+    0
+   ],
+   [
+    162,
+    [],
+    0
+   ],
+   [
+    177,
+    [],
+    0
+   ],
+   [
+    194,
+    [],
+    0
+   ],
+   [
+    211,
+    [],
+    0
+   ],
+   [
+    234,
+    [],
+    0
+   ],
+   [
+    247,
+    [],
+    0
+   ],
+   [
+    262,
+    [],
+    0
+   ],
+   [
+    280,
+    [
+     "store"
+    ],
+    116.25
+   ],
+   [
+    294,
+    [
+     "store"
+    ],
+    129.15625
+   ],
+   [
+    311,
+    [
+     "store"
+    ],
+    153.703125
+   ],
+   [
+    327,
+    [
+     "store"
+    ],
+    187.375
+   ],
+   [
+    344,
+    [
+     "store"
+    ],
+    220.3125
+   ],
+   [
+    361,
+    [
+     "store"
+    ],
+    246.40625
+   ],
+   [
+    376,
+    [
+     "store"
+    ],
+    267.375
+   ],
+   [
+    393,
+    [
+     "store"
+    ],
+    284.828125
+   ],
+   [
+    411,
+    [
+     "store"
+    ],
+    298.28125
+   ],
+   [
+    426,
+    [
+     "store"
+    ],
+    307.96875
+   ],
+   [
+    444,
+    [
+     "store"
+    ],
+    316.109375
+   ],
+   [
+    461,
+    [
+     "store"
+    ],
+    321.28125
+   ],
+   [
+    477,
+    [
+     "store"
+    ],
+    325.015625
+   ],
+   [
+    494,
+    [
+     "store"
+    ],
+    327.171875
+   ],
+   [
+    511,
+    [
+     "store"
+    ],
+    327.96875
+   ],
+   [
+    527,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    544,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    561,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    577,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    594,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    611,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    627,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    644,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    661,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    677,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    694,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    710,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    727,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    744,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    761,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    777,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    795,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    810,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    827,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    844,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    861,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    877,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    894,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    911,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    928,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    944,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    960,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    977,
+    [
+     "store"
+    ],
+    328
+   ]
+  ]
+ },
+ "hoveredPixels": {
+  "scale": 2,
+  "bar": [
+   250,
+   250,
+   252
+  ],
+  "offset": 0,
+  "spread": 8.4
+ },
+ "switched": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "none",
+  "mac": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "1",
+   "visibility": "visible",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "BODY",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "switchedWatch": {
+  "entered": [
+   [
+    "store",
+    26
+   ],
+   [
+    "store",
+    80
+   ],
+   [
+    "mac",
+    99
+   ]
+  ],
+  "frames": [
+   [
+    7,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    24,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    39,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    56,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    73,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    89,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    106,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    123,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    143,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    160,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    173,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    189,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    206,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    223,
+    [
+     "store"
+    ],
+    328
+   ],
+   [
+    239,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    256,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    273,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    290,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    307,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    322,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    339,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    357,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    372,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    390,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    407,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    422,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    440,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    456,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    473,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    489,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    506,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    522,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    540,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    556,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    573,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    590,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    606,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    622,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    640,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    656,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    671,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    690,
+    [
+     "store",
+     "mac"
+    ],
+    328
+   ],
+   [
+    707,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    723,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    740,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    755,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    772,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    790,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    806,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    822,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    839,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    856,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    873,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    890,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    905,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    922,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    940,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    956,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    972,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    990,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    1006,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    1023,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    1039,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    1056,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    1072,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    1089,
+    [
+     "mac"
+    ],
+    328
+   ]
+  ]
+ },
+ "left": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "hidden",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "BODY",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "leftWatch": {
+  "entered": [
+   [
+    "mac",
+    11
+   ],
+   [
+    "mac",
+    30
+   ]
+  ],
+  "frames": [
+   [
+    3,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    20,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    36,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    57,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    74,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    90,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    111,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    120,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    137,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    155,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    171,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    187,
+    [
+     "mac"
+    ],
+    328
+   ],
+   [
+    205,
+    [
+     "mac"
+    ],
+    321.765625
+   ],
+   [
+    220,
+    [
+     "mac"
+    ],
+    304.890625
+   ],
+   [
+    236,
+    [
+     "mac"
+    ],
+    274.90625
+   ],
+   [
+    253,
+    [
+     "mac"
+    ],
+    240.59375
+   ],
+   [
+    270,
+    [
+     "mac"
+    ],
+    209.640625
+   ],
+   [
+    286,
+    [
+     "mac"
+    ],
+    185.84375
+   ],
+   [
+    304,
+    [
+     "mac"
+    ],
+    165.875
+   ],
+   [
+    321,
+    [
+     "mac"
+    ],
+    150.40625
+   ],
+   [
+    337,
+    [
+     "mac"
+    ],
+    139.171875
+   ],
+   [
+    354,
+    [
+     "mac"
+    ],
+    130.09375
+   ],
+   [
+    369,
+    [
+     "mac"
+    ],
+    123.765625
+   ],
+   [
+    388,
+    [
+     "mac"
+    ],
+    118.765625
+   ],
+   [
+    404,
+    [
+     "mac"
+    ],
+    115.9375
+   ],
+   [
+    421,
+    [
+     "mac"
+    ],
+    114.359375
+   ],
+   [
+    437,
+    [],
+    0
+   ],
+   [
+    452,
+    [],
+    0
+   ],
+   [
+    470,
+    [],
+    0
+   ],
+   [
+    487,
+    [],
+    0
+   ],
+   [
+    504,
+    [],
+    0
+   ],
+   [
+    521,
+    [],
+    0
+   ],
+   [
+    537,
+    [],
+    0
+   ],
+   [
+    553,
+    [],
+    0
+   ],
+   [
+    570,
+    [],
+    0
+   ],
+   [
+    587,
+    [],
+    0
+   ],
+   [
+    602,
+    [],
+    0
+   ],
+   [
+    619,
+    [],
+    0
+   ],
+   [
+    637,
+    [],
+    0
+   ],
+   [
+    653,
+    [],
+    0
+   ],
+   [
+    670,
+    [],
+    0
+   ],
+   [
+    687,
+    [],
+    0
+   ],
+   [
+    703,
+    [],
+    0
+   ],
+   [
+    719,
+    [],
+    0
+   ],
+   [
+    736,
+    [],
+    0
+   ],
+   [
+    753,
+    [],
+    0
+   ],
+   [
+    770,
+    [],
+    0
+   ],
+   [
+    787,
+    [],
+    0
+   ],
+   [
+    804,
+    [],
+    0
+   ],
+   [
+    821,
+    [],
+    0
+   ],
+   [
+    837,
+    [],
+    0
+   ],
+   [
+    854,
+    [],
+    0
+   ],
+   [
+    869,
+    [],
+    0
+   ],
+   [
+    886,
+    [],
+    0
+   ],
+   [
+    903,
+    [],
+    0
+   ],
+   [
+    919,
+    [],
+    0
+   ],
+   [
+    937,
+    [],
+    0
+   ],
+   [
+    954,
+    [],
+    0
+   ],
+   [
+    970,
+    [],
+    0
+   ],
+   [
+    987,
+    [],
+    0
+   ],
+   [
+    1004,
+    [],
+    0
+   ],
+   [
+    1021,
+    [],
+    0
+   ],
+   [
+    1037,
+    [],
+    0
+   ],
+   [
+    1053,
+    [],
+    0
+   ],
+   [
+    1070,
+    [],
+    0
+   ],
+   [
+    1087,
+    [],
+    0
+   ]
+  ]
+ },
+ "swept": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "hidden",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "BODY",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "sweptWatch": {
+  "entered": [
+   [
+    "store",
+    7
+   ],
+   [
+    "mac",
+    41
+   ],
+   [
+    "search",
+    57
+   ]
+  ],
+  "frames": [
+   [
+    1,
+    [],
+    0
+   ],
+   [
+    21,
+    [],
+    0
+   ],
+   [
+    38,
+    [],
+    0
+   ],
+   [
+    54,
+    [],
+    0
+   ],
+   [
+    71,
+    [],
+    0
+   ],
+   [
+    88,
+    [],
+    0
+   ],
+   [
+    103,
+    [],
+    0
+   ],
+   [
+    120,
+    [],
+    0
+   ],
+   [
+    136,
+    [],
+    0
+   ],
+   [
+    153,
+    [],
+    0
+   ],
+   [
+    170,
+    [],
+    0
+   ],
+   [
+    187,
+    [],
+    0
+   ],
+   [
+    204,
+    [],
+    0
+   ],
+   [
+    221,
+    [],
+    0
+   ],
+   [
+    238,
+    [],
+    0
+   ],
+   [
+    254,
+    [],
+    0
+   ],
+   [
+    271,
+    [],
+    0
+   ],
+   [
+    288,
+    [],
+    0
+   ],
+   [
+    305,
+    [],
+    0
+   ],
+   [
+    322,
+    [],
+    0
+   ],
+   [
+    340,
+    [],
+    0
+   ],
+   [
+    354,
+    [],
+    0
+   ],
+   [
+    371,
+    [],
+    0
+   ],
+   [
+    388,
+    [],
+    0
+   ],
+   [
+    405,
+    [],
+    0
+   ],
+   [
+    421,
+    [],
+    0
+   ],
+   [
+    438,
+    [],
+    0
+   ],
+   [
+    455,
+    [],
+    0
+   ],
+   [
+    471,
+    [],
+    0
+   ],
+   [
+    488,
+    [],
+    0
+   ],
+   [
+    505,
+    [],
+    0
+   ],
+   [
+    522,
+    [],
+    0
+   ],
+   [
+    539,
+    [],
+    0
+   ],
+   [
+    556,
+    [],
+    0
+   ],
+   [
+    573,
+    [],
+    0
+   ],
+   [
+    588,
+    [],
+    0
+   ],
+   [
+    605,
+    [],
+    0
+   ],
+   [
+    622,
+    [],
+    0
+   ],
+   [
+    639,
+    [],
+    0
+   ],
+   [
+    656,
+    [],
+    0
+   ],
+   [
+    673,
+    [],
+    0
+   ],
+   [
+    688,
+    [],
+    0
+   ],
+   [
+    704,
+    [],
+    0
+   ],
+   [
+    720,
+    [],
+    0
+   ],
+   [
+    737,
+    [],
+    0
+   ],
+   [
+    754,
+    [],
+    0
+   ],
+   [
+    771,
+    [],
+    0
+   ],
+   [
+    788,
+    [],
+    0
+   ],
+   [
+    805,
+    [],
+    0
+   ],
+   [
+    821,
+    [],
+    0
+   ],
+   [
+    838,
+    [],
+    0
+   ],
+   [
+    854,
+    [],
+    0
+   ],
+   [
+    871,
+    [],
+    0
+   ],
+   [
+    888,
+    [],
+    0
+   ],
+   [
+    906,
+    [],
+    0
+   ],
+   [
+    922,
+    [],
+    0
+   ],
+   [
+    938,
+    [],
+    0
+   ],
+   [
+    955,
+    [],
+    0
+   ],
+   [
+    970,
+    [],
+    0
+   ],
+   [
+    988,
+    [],
+    0
+   ]
+  ]
+ },
+ "popover": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "none",
+  "mac": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 734,
+    "top": 114,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 848
+   },
+   "panel": {
+    "left": 0,
+    "height": 214,
+    "top": 114,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 520,
+    "top": 328,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 848
+   },
+   "open": true,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "hidden",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "mac-button",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "mac-curtain",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "tabbed": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "none",
+  "mac": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 734,
+    "top": 114,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 848
+   },
+   "panel": {
+    "left": 0,
+    "height": 214,
+    "top": 114,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 520,
+    "top": 328,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 848
+   },
+   "open": true,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "hidden",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "mac-first",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "mac-curtain",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "escaped": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "blur(0px)",
+  "mac": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "visible",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "mac-button",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "curtained": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 1423,
+   "right": 1423,
+   "bottom": 114
+  },
+  "barFilter": "blur(0px)",
+  "mac": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "0",
+   "visibility": "visible",
+   "position": "fixed"
+  },
+  "window": {
+   "width": 1440,
+   "height": 848,
+   "page": 1423
+  },
+  "focus": "mac-button",
+  "menu": false,
+  "macHit": "mac",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 44,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 114
+   },
+   "panel": {
+    "left": 0,
+    "height": 258,
+    "top": 70,
+    "width": 1423,
+    "right": 1423,
+    "bottom": 328
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "phoneMenu": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 683,
+   "right": 683,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "1",
+   "visibility": "visible",
+   "position": "static"
+  },
+  "window": {
+   "width": 700,
+   "height": 848,
+   "page": 683
+  },
+  "focus": "menu-button",
+  "menu": true,
+  "macHit": "mac-button",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "menu",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "phoneFlyout": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 683,
+   "right": 683,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": true,
+   "box": {
+    "left": 0,
+    "height": 848,
+    "top": 0,
+    "width": 683,
+    "right": 683,
+    "bottom": 848
+   },
+   "panel": {
+    "left": 0,
+    "height": 190,
+    "top": 0,
+    "width": 683,
+    "right": 683,
+    "bottom": 190
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": true,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "1",
+   "visibility": "visible",
+   "position": "static"
+  },
+  "window": {
+   "width": 700,
+   "height": 848,
+   "page": 683
+  },
+  "focus": "mac-button",
+  "menu": true,
+  "macHit": "A",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "mac-fly",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "phoneBack": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 683,
+   "right": 683,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "1",
+   "visibility": "visible",
+   "position": "static"
+  },
+  "window": {
+   "width": 700,
+   "height": 848,
+   "page": 683
+  },
+  "focus": "BODY",
+  "menu": true,
+  "macHit": "mac-button",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "menu",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ },
+ "phoneClosed": {
+  "hash": "",
+  "bar": {
+   "left": 0,
+   "height": 44,
+   "top": 70,
+   "width": 683,
+   "right": 683,
+   "bottom": 114
+  },
+  "barFilter": "blur(20px)",
+  "mac": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  },
+  "curtain": {
+   "opacity": "1",
+   "visibility": "visible",
+   "position": "static"
+  },
+  "window": {
+   "width": 700,
+   "height": 848,
+   "page": 683
+  },
+  "focus": "menu-button",
+  "menu": false,
+  "macHit": "banner",
+  "media": {
+   "hover": true,
+   "coarse": false,
+   "anchors": true
+  },
+  "pageHit": "under",
+  "clicks": {
+   "under": 0,
+   "followed": 0
+  },
+  "store": {
+   "shown": false,
+   "box": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "panel": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "curtain": {
+    "left": 0,
+    "height": 0,
+    "top": 0,
+    "width": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "open": false,
+   "curtainOpacity": "1"
+  }
+ }
+}

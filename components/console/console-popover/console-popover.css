@@ -1,0 +1,48 @@
+@layer components {
+  .cui-console-popover {
+    width: max-content;
+    min-width: 240px;
+    max-width: min(350px, 85vw);
+    max-height: 435px;
+    margin: auto;
+    border-radius: calc(3.125rem / 2);
+    padding: 16px;
+    overflow: auto;
+    font-family: var(--cui-font);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    color: var(--cui-c-console-neutral-label-primary);
+    background-color: var(--cui-c-console-neutral-background-primary);
+    box-shadow: var(--cui-console-shadow-popover);
+
+    &:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (width < 640px) {
+      border-radius: 14px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  /* @external: without anchor positioning, the UA's popover centered on the page */
+  @supports (position-area: bottom) {
+    .cui-console-popover {
+      inset: auto;
+      /* @trap: not App Store Connect's 14px, which holds its caret: no caret */
+      margin: 8px 16px;
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+    }
+  }
+}

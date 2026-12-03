@@ -1,0 +1,33 @@
+@layer components {
+  .cui-console-card {
+    min-width: 0;
+    padding: 15px;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: var(--cui-c-console-card);
+    color: var(--cui-c-console-neutral-label-primary);
+    letter-spacing: normal;
+    --cui-console-ground: var(--cui-c-console-card);
+    /* @trap: a panel set into it on the page's ground: gray on gray drew no panel */
+    --cui-console-inset: var(--cui-c-console-neutral-background-primary);
+
+    @media (forced-colors: active) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+
+  .cui-console-card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .cui-console-card-title {
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+}

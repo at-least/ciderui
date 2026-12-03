@@ -1,0 +1,253 @@
+@layer components {
+  .cui-prose {
+    color: var(--cui-c-text);
+    font-size: 17px;
+    line-height: 25px;
+    letter-spacing: var(--cui-tracking-17);
+    /* @trap: a consumer's text holds words with no space (a bare URL, a path); at
+       normal one runs past the column and the page scrolls sideways */
+    overflow-wrap: break-word;
+
+    & > :where(* + *) {
+      margin-top: 14px;
+    }
+
+    /* @trap: 1.6 of the text's 17px, DocC's: em on a listing would be its own 15px */
+    & > :where(* + pre, * + blockquote, * + hr) {
+      margin-top: 27.2px;
+    }
+
+    & > :where(* + .footnotes) {
+      margin-top: 32px;
+
+      @media (width >= 735px) {
+        margin-top: 36px;
+      }
+
+      @media (width >= 1069px) {
+        margin-top: 44px;
+      }
+    }
+
+    & :where(h1, h2) {
+      font-size: 28px;
+      line-height: 32px;
+      letter-spacing: var(--cui-tracking-28);
+      font-weight: 600;
+
+      &:where(:lang(zh)) {
+        line-height: 35px;
+      }
+    }
+
+    & > :where(* + h1, * + h2) {
+      margin-top: 40px;
+    }
+
+    & :where(h3) {
+      font-size: 24px;
+      line-height: 28px;
+      letter-spacing: var(--cui-tracking-24);
+      font-weight: 600;
+
+      &:where(:lang(zh)) {
+        line-height: 31px;
+      }
+    }
+
+    & > :where(* + h3) {
+      margin-top: 28px;
+    }
+
+    & :where(h4, h5, h6) {
+      font-weight: 600;
+    }
+
+    & > :where(* + h4, * + h5, * + h6) {
+      margin-top: 28px;
+    }
+
+    @media (width >= 735px) {
+      & :where(h1, h2) {
+        font-size: 32px;
+        line-height: 36px;
+        letter-spacing: var(--cui-tracking-32);
+
+        &:where(:lang(zh)) {
+          line-height: 39px;
+          letter-spacing: normal;
+        }
+      }
+
+      & > :where(* + h1, * + h2) {
+        margin-top: 48px;
+      }
+
+      & :where(h3) {
+        font-size: 28px;
+        line-height: 32px;
+        letter-spacing: var(--cui-tracking-28);
+
+        &:where(:lang(zh)) {
+          line-height: 35px;
+        }
+      }
+    }
+
+    @media (width >= 1069px) {
+      & :where(h1, h2) {
+        font-size: 40px;
+        line-height: 44px;
+        letter-spacing: var(--cui-tracking-40);
+      }
+
+      & > :where(* + h1, * + h2) {
+        margin-top: 52px;
+      }
+
+      & :where(h3) {
+        font-size: 32px;
+        line-height: 36px;
+        letter-spacing: var(--cui-tracking-32);
+
+        &:where(:lang(zh)) {
+          line-height: 39px;
+          letter-spacing: normal;
+        }
+      }
+
+      & > :where(* + h3) {
+        margin-top: 32px;
+      }
+    }
+
+    & :where(ul, ol) {
+      margin-left: 20px;
+      padding-left: 0;
+      list-style-position: outside;
+    }
+
+    & :where(ul) {
+      list-style-type: disc;
+    }
+
+    & :where(ol) {
+      list-style-type: decimal;
+    }
+
+    & :where(li) {
+      margin-top: 0.4em;
+    }
+
+    & :where(b, strong) {
+      font-weight: 600;
+    }
+
+    /* @trap: a part's link (cui-btn, cui-link) keeps its own look: at the same weight as
+       this rule, which comes later, it would take the prose link's color */
+    & :where(a:not([class*="cui-"])) {
+      color: var(--cui-c-link);
+      text-decoration-line: underline;
+    }
+
+    & :where(img) {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin-bottom: 28px;
+
+      @media (width >= 1069px) {
+        margin-bottom: 32px;
+      }
+    }
+
+    & :where(code) {
+      font-family: var(--cui-font-mono);
+      letter-spacing: normal;
+    }
+
+    /* @trap: preflight's sup is 75% of its text, a size with no tracking of the kit's */
+    & :where(sup) {
+      font-size: 12px;
+      letter-spacing: var(--cui-tracking-12);
+    }
+
+    & :where(pre) {
+      padding: 8px 14px;
+      overflow-x: auto;
+      border-radius: 15px;
+      background-color: var(--cui-c-bg-alt);
+      font-family: var(--cui-font-mono);
+      font-size: 15px;
+      line-height: 25px;
+      letter-spacing: normal;
+      tab-size: 4;
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      & :where(code) {
+        font-size: inherit;
+      }
+    }
+
+    & :where(blockquote) {
+      padding: 16px;
+      border-radius: 15px;
+      background-color: var(--cui-c-bg-alt);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      & > :where(* + *) {
+        margin-top: 14px;
+      }
+    }
+
+    & :where(hr) {
+      border: 0;
+      border-top: 1px solid var(--cui-c-divider);
+    }
+
+    /* @external: Zola 0.23.6 writes notes as a section of class footnotes over an
+       ol, each li a p and its way back: Newsroom's numbered notes */
+    & :where(.footnotes) {
+      color: var(--cui-c-text-2);
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: var(--cui-tracking-12);
+
+      & :where(ol) {
+        margin-left: 0;
+        padding-left: 12px;
+      }
+
+      & :where(li) {
+        margin-top: 0;
+      }
+    }
+
+    /* @trap: markdown writes a table with no wrapper, so the table scrolls itself
+       (block, its rows still a table's) where Apple Support wraps it */
+    & :where(table) {
+      display: block;
+      overflow-x: auto;
+      border-collapse: collapse;
+    }
+
+    & :where(th, td) {
+      padding: 14px;
+      border-bottom: 1px solid var(--cui-c-divider);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    & :where(th) {
+      font-weight: 600;
+    }
+  }
+}

@@ -1,0 +1,432 @@
+{
+ "browser": "Safari 26.5, iOS 26.5 simulator (iPhone 17), XCUITest's taps",
+ "date": "2026-10-21T19:57:15.768Z",
+ "tip": "closed",
+ "reports": [
+  {
+   "n": 1,
+   "after": "plain",
+   "events": [
+    {
+     "type": "pointerdown",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "plain",
+     "t": 6781
+    },
+    {
+     "type": "touchstart",
+     "pointer": null,
+     "trusted": true,
+     "on": "plain",
+     "t": 6782
+    },
+    {
+     "type": "pointerup",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "plain",
+     "t": 6843
+    },
+    {
+     "type": "touchend",
+     "pointer": null,
+     "trusted": true,
+     "on": "plain",
+     "t": 6843
+    },
+    {
+     "type": "mouseover",
+     "pointer": null,
+     "trusted": true,
+     "on": "plain",
+     "t": 6847
+    },
+    {
+     "type": "mousemove",
+     "pointer": null,
+     "trusted": true,
+     "on": "plain",
+     "t": 6847
+    },
+    {
+     "type": "mousedown",
+     "pointer": null,
+     "trusted": true,
+     "on": "plain",
+     "t": 6847
+    },
+    {
+     "type": "mouseup",
+     "pointer": null,
+     "trusted": true,
+     "on": "plain",
+     "t": 6848
+    },
+    {
+     "type": "click",
+     "pointer": "mouse",
+     "trusted": true,
+     "on": "plain",
+     "t": 6848
+    }
+   ],
+   "media": {
+    "hover": false,
+    "coarse": true
+   },
+   "plain": {
+    "hover": true,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 118, 223)"
+   },
+   "gated": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuButton": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuOpen": false
+  },
+  {
+   "n": 2,
+   "after": "gated",
+   "events": [
+    {
+     "type": "pointerdown",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "gated",
+     "t": 9520
+    },
+    {
+     "type": "touchstart",
+     "pointer": null,
+     "trusted": true,
+     "on": "gated",
+     "t": 9520
+    },
+    {
+     "type": "pointerup",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "gated",
+     "t": 9592
+    },
+    {
+     "type": "touchend",
+     "pointer": null,
+     "trusted": true,
+     "on": "gated",
+     "t": 9592
+    },
+    {
+     "type": "mouseover",
+     "pointer": null,
+     "trusted": true,
+     "on": "gated",
+     "t": 9595
+    },
+    {
+     "type": "mousemove",
+     "pointer": null,
+     "trusted": true,
+     "on": "gated",
+     "t": 9595
+    },
+    {
+     "type": "mousedown",
+     "pointer": null,
+     "trusted": true,
+     "on": "gated",
+     "t": 9596
+    },
+    {
+     "type": "mouseup",
+     "pointer": null,
+     "trusted": true,
+     "on": "gated",
+     "t": 9596
+    },
+    {
+     "type": "click",
+     "pointer": "mouse",
+     "trusted": true,
+     "on": "gated",
+     "t": 9596
+    }
+   ],
+   "media": {
+    "hover": false,
+    "coarse": true
+   },
+   "plain": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "gated": {
+    "hover": true,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuButton": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuOpen": false
+  },
+  {
+   "n": 3,
+   "after": "elsewhere",
+   "events": [
+    {
+     "type": "pointerdown",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "elsewhere",
+     "t": 12952
+    },
+    {
+     "type": "touchstart",
+     "pointer": null,
+     "trusted": true,
+     "on": "elsewhere",
+     "t": 12952
+    },
+    {
+     "type": "pointerup",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "elsewhere",
+     "t": 13035
+    },
+    {
+     "type": "touchend",
+     "pointer": null,
+     "trusted": true,
+     "on": "elsewhere",
+     "t": 13035
+    }
+   ],
+   "media": {
+    "hover": false,
+    "coarse": true
+   },
+   "plain": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "gated": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuButton": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuOpen": false
+  },
+  {
+   "n": 4,
+   "after": "menu-button",
+   "events": [
+    {
+     "type": "pointerdown",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16592
+    },
+    {
+     "type": "touchstart",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16592
+    },
+    {
+     "type": "pointerup",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16652
+    },
+    {
+     "type": "touchend",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16652
+    },
+    {
+     "type": "mouseover",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16670
+    },
+    {
+     "type": "mousemove",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16670
+    },
+    {
+     "type": "mousedown",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16670
+    },
+    {
+     "type": "mouseup",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16670
+    },
+    {
+     "type": "click",
+     "pointer": "mouse",
+     "trusted": true,
+     "on": "menu-button",
+     "t": 16670
+    }
+   ],
+   "media": {
+    "hover": false,
+    "coarse": true
+   },
+   "plain": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "gated": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuButton": {
+    "hover": true,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuOpen": true
+  },
+  {
+   "n": 5,
+   "after": "menu-close",
+   "events": [
+    {
+     "type": "pointerdown",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19849
+    },
+    {
+     "type": "touchstart",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19849
+    },
+    {
+     "type": "pointerup",
+     "pointer": "touch",
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19947
+    },
+    {
+     "type": "touchend",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19947
+    },
+    {
+     "type": "mouseover",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19953
+    },
+    {
+     "type": "mousemove",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19953
+    },
+    {
+     "type": "mousedown",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19954
+    },
+    {
+     "type": "mouseup",
+     "pointer": null,
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19954
+    },
+    {
+     "type": "click",
+     "pointer": "mouse",
+     "trusted": true,
+     "on": "menu-close",
+     "t": 19954
+    }
+   ],
+   "media": {
+    "hover": false,
+    "coarse": true
+   },
+   "plain": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "gated": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuButton": {
+    "hover": false,
+    "focus": false,
+    "focusVisible": false,
+    "background": "rgb(0, 113, 227)"
+   },
+   "menuOpen": false
+  }
+ ]
+}

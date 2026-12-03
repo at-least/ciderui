@@ -1,0 +1,165 @@
+@layer components {
+  .cui-console-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 400;
+    letter-spacing: normal;
+
+    @media (width >= 640px) {
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    :where(thead th) {
+      height: 2.125rem;
+      padding: 0.5625rem 0.5rem;
+      color: var(--cui-c-console-neutral-label-secondary);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 500;
+      text-align: left;
+      vertical-align: middle;
+
+      @media (width >= 640px) {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+    }
+
+    :where(td, tbody th) {
+      padding: 0.9375rem 0.5rem;
+      border-bottom: 1px solid var(--cui-c-console-neutral-border-tertiary);
+      text-align: left;
+      vertical-align: middle;
+      font-weight: inherit;
+    }
+
+    :where(th, td):first-child {
+      padding-inline-start: 0;
+    }
+
+    :where(th, td):last-child {
+      padding-inline-end: 0;
+    }
+
+    /* @invariant: on the first cell, flush at the table's start: a row draws no border of
+       its own, and forced colors drop a shadow. Its 5px and the bar's 3px are
+       a cell's 8px, so its text stands clear of the bar. Before the checkbox
+       cell's touch padding, which keeps its room */
+    :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
+      padding-inline-start: 5px;
+      border-inline-start: 3px solid var(--cui-c-console-brand-label-primary);
+
+      @media (forced-colors: active) {
+        border-inline-start-color: Highlight;
+      }
+    }
+
+    @media (pointer: coarse) {
+      :where(th, td):has(> .cui-console-checkbox) {
+        padding-inline: 14.5px;
+      }
+    }
+
+    :where(tbody tr:has(.cui-console-table-link)) {
+      position: relative;
+      cursor: pointer;
+    }
+
+    :where(tbody tr:has(.cui-console-table-link)) :where(.cui-console-checkbox, button, a[href]:not(.cui-console-table-link)) {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (hover: hover) {
+      :where(tbody tr:has(a[href])):hover {
+        background-color: var(--cui-c-console-neutral-fill-quinary);
+      }
+    }
+
+    :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) {
+      background-color: var(--cui-c-console-brand-fill-quaternary);
+    }
+
+    :where(a) {
+      text-decoration: none;
+    }
+  }
+
+  .cui-console-table-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .cui-console-table-figure {
+    text-align: right;
+
+    &:where(td) {
+      font-weight: 500;
+    }
+  }
+
+  .cui-console-table-detail {
+    display: block;
+    color: var(--cui-c-console-neutral-label-secondary);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+
+  .cui-console-table-scroll {
+    overflow-x: auto;
+  }
+
+  .cui-console-table[data-stack] {
+    @media (width < 640px) {
+      &,
+      :where(tbody, tr, td) {
+        display: block;
+      }
+
+      :where(thead) {
+        display: none;
+      }
+
+      :where(tbody tr) {
+        padding-block: 12px;
+        border-bottom: 1px solid var(--cui-c-console-neutral-border-tertiary);
+      }
+
+      :where(td) {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 2px 0;
+        border-bottom: 0;
+        text-align: left;
+      }
+
+      :where(td)::before {
+        content: attr(data-label);
+        flex: none;
+        color: var(--cui-c-console-neutral-label-secondary);
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 500;
+      }
+
+      :where(td:not([data-label]), td[data-label=""])::before {
+        content: none;
+      }
+
+      /* @invariant: after :where(td)'s display: same specificity */
+      :where(td[data-empty]) {
+        display: none;
+      }
+    }
+  }
+}

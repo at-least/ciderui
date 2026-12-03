@@ -1,0 +1,30 @@
+/* @trap: also inside a `cui-light` block within a dark one, where the colors are
+   light: for what no token carries (an image's filter) */
+@custom-variant dark (&:where(.cui-dark, .cui-dark *));
+
+/* @external: px, as apple.com's media queries are */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-md: 735px;
+  --breakpoint-lg: 1069px;
+  --breakpoint-xl: 1441px;
+}
+
+/* @trap: --text-color-* and --background-color-*, not --color-*: no bg-secondary,
+   no text-alt. Each reads a --cui-set-*, not a --cui-c-*: a site's own sheet, built
+   once, draws the colors of whichever set's sheet its page links. */
+@theme inline {
+  --font-sans: var(--cui-font);
+
+  --text-color-body: var(--cui-set-text-body);
+  --text-color-secondary: var(--cui-set-text-secondary);
+  --text-color-error: var(--cui-set-text-error);
+
+  --background-color-page: var(--cui-set-bg-page);
+  --background-color-alt: var(--cui-set-bg-alt);
+
+  /* @invariant: border a control's edge; divider a rule's */
+  --color-border: var(--cui-set-border);
+  --color-divider: var(--cui-set-divider);
+  --color-link: var(--cui-set-link);
+}

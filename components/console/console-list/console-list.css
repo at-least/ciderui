@@ -1,0 +1,48 @@
+@layer components {
+  .cui-console-list {
+    display: block;
+    list-style: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--cui-c-console-card);
+  }
+
+  .cui-console-list-row {
+    position: relative;
+    display: block;
+    min-height: 44px;
+    padding: 0.4375rem 1rem;
+    color: var(--cui-c-console-neutral-label-primary);
+
+    & + &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 1rem;
+      border-bottom: 1px solid var(--cui-c-console-neutral-border-tertiary);
+    }
+  }
+
+  .cui-console-list-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--cui-c-console-neutral-label-primary);
+    overflow-wrap: anywhere;
+
+    @media (width < 640px) {
+      font-size: 16px;
+      line-height: 21px;
+    }
+  }
+
+  .cui-console-list-detail {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--cui-c-console-neutral-label-secondary);
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,35 @@
+@layer components {
+  .cui-console-dialog {
+    width: 540px;
+    max-width: min(800px, calc(100vw - 22px));
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--cui-c-console-dialog-stroke);
+    border-radius: 32px;
+    background-color: var(--cui-c-console-neutral-background-primary);
+    box-shadow: var(--cui-console-shadow-dialog);
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: normal;
+
+    &::backdrop {
+      background-color: var(--cui-c-scrim);
+    }
+  }
+
+  .cui-console-dialog-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+  }
+
+  .cui-console-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 9px;
+    margin: 24px 0 0;
+  }
+}

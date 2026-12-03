@@ -1,0 +1,24 @@
+# The accordion's `<details>`
+
+Does the accordion (`cui-accordion-item`) open with no script, and at once (decision 25: no height slide)? `main.go` writes `page.html`, the accordion's example on the kit's CSS compiled as a site compiles it; `main.go` clicks its second question (by the page's script on the iOS simulator, as `../popover/` does) and reads the item 120ms and 700ms on.
+
+And is the focus ring of what is in an open answer shown whole? The ring of what begins a line in the answer, the kit's one ring 3px out (`tokens.css`), is outside the answer's box. `main.go` writes `ring.html` too, 24px in from the window's edge: the bag's structure (the compact example as the large question's answer, opened, as the components' `nested` case) and the compact example with a link beginning its first answer. Where there is a keyboard (not on the simulator), `main.go` presses Tab (Option-Tab in Safari, whose Tab skips links) until the compact question in the large one's answer, then the link, has the focus, at 1200 and 390px, and reads the window's picture in the page (`ring.js`): the accent's pixels in the 8px beside it, left and right, where the ring's sides are drawn. A side is shown with at least a column of the screen's pixels the element's height in the accent.
+
+Run 2026-10-22 in every browser (`results/`), while the answer's height still slid (`::details-content` clipped, `interpolate-size`): the "its height" and "held 10px" columns are of that rule. held.html held an open answer 10px tall, its text 13.6px down, and the ink in its paragraph's box (pixels darker than mid-gray) was read, none where it is clipped; held-visible.html, the same clipping nothing (`overflow: visible`), was the control; held-clip.html clipped both axes (`overflow: clip`).
+
+| browser | opens, answer shown | chevron turned | its height | held 10px: its text | the question's ring in the large one's answer | the ring of a link beginning an answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chromium 151 on Linux | ok | ok | moves (56px, 70.3px at 120ms, 117.6px) | clipped (no ink; 723 pixels of it with nothing clipped) | whole at 1200 and 390px | whole at 1200 and 390px |
+| Chrome 156 on macOS | ok | ok | moves (56px, 75.4px at 120ms, 117.6px) | clipped (no ink; 685) | whole at 1200 and 390px | whole at 1200 and 390px |
+| Safari 27.0.1 on macOS 27.0.1 | ok | ok | at once: no `interpolate-size` (56px, its full 117.6px at 120ms) | clipped (no ink; 2907, its screen's pixels twice the page's) | whole at 1200 and 390px | whole at 1200 and 390px |
+| Safari 26.5 on the iOS 26.5 simulator | ok | ok | at once: no `interpolate-size` (its full height at 120ms) | not clipped, by neither form: 571 pixels of ink held, with `overflow: clip` and with nothing clipped alike | no keyboard | no keyboard |
+| Firefox 153.0 (Playwright's) on Linux | ok | ok | at once: no `interpolate-size` (56px, its full 117.6px at 120ms) | clipped (no ink; 741) | whole at 1200 and 390px | whole at 1200 and 390px |
+
+The ring with the slide: clipping both axes (`overflow: clip`) hid the ring's left side in Chromium and Firefox (0 of the accent's pixels), and its right at 390px, where the answer runs to the window's edge less its 24px; clipping the height alone (`overflow: visible clip`) showed both sides whole (142 of the accent's pixels a side for the question at 1200px, 136 at 390px; 568 and 544 of Safari's, its screen's pixels four to the page's) and still held the height (held-clip.html: no ink). Safari 26.5 on iOS clips no `::details-content` with either rule, though `CSS.supports('selector(::details-content)')` is true there and its height is held (the answer laid out 10px tall; its `getComputedStyle()` of the pseudo-element is the element's own).
+
+Firefox is Playwright's build, Gecko with its automation patched in, in its window on a virtual X display (`internal/probe`). Safari on the Mac clicks the question as Chrome does. A Safari run takes the Mac's front, and Safari matches no `:focus` in a window not in front: in the two runs before the one kept, an app of the owner's (swift-gallery, then gallery) took the front by itself, back and forth with Safari every second or two, no input all the while (the front app's log: `results/front-safari-1.log`, `-2.log`), and every read with no ring had `document.hasFocus()` false (`hasFocus`, read with the ring), the click opening no answer once; every read with the window in front had the ring whole. In the run kept Safari was in front from its launch to its end (`results/front-safari.log`), and nothing waited: `main.go`'s wait for the window in front is not yet tried where it is needed.
+
+```sh
+BROWSER=chromium go run ./reference/details
+BROWSER=safari go run ./reference/details      # Safari quit first (internal/probe); and ios, chrome, firefox
+```

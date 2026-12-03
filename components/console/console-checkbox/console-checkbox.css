@@ -1,0 +1,97 @@
+@layer components {
+  .cui-console-checkbox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5625rem;
+    color: var(--cui-c-console-neutral-label-primary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    letter-spacing: normal;
+    vertical-align: middle;
+
+    &:has(> .cui-console-checkbox-input:disabled) {
+      color: var(--cui-c-console-neutral-label-disabled);
+
+      @media (forced-colors: active) {
+        color: GrayText;
+      }
+    }
+
+    @media (pointer: coarse) {
+      &:where(label) {
+        min-height: 44px;
+      }
+    }
+  }
+
+  .cui-console-checkbox-input {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 15px;
+    height: 15px;
+    margin: -7.5px 0 0;
+    opacity: 0;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    @media (pointer: coarse) {
+      left: -14.5px;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
+    }
+  }
+
+  .cui-console-checkbox-box {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--cui-c-console-field-border);
+    border-radius: 4px;
+    background-color: var(--cui-c-console-neutral-background-primary);
+    color: var(--cui-c-console-brand-label-on-accent-primary);
+    pointer-events: none;
+
+    & > :where(svg) {
+      grid-area: 1 / 1;
+      width: 11px;
+      height: 11px;
+      visibility: hidden;
+    }
+
+    :where(.cui-console-checkbox-input:checked) + &,
+    :where(.cui-console-checkbox-input:indeterminate) + & {
+      border-color: transparent;
+      background-color: var(--cui-c-console-brand-accent-primary);
+    }
+
+    :where(.cui-console-checkbox-input:checked:not(:indeterminate)) + & > :where(svg:first-child),
+    :where(.cui-console-checkbox-input:indeterminate) + & > :where(svg:last-child) {
+      visibility: visible;
+    }
+
+    :where(.cui-console-checkbox-input:disabled) + & {
+      border-color: var(--cui-c-console-neutral-border-tertiary);
+      background-color: var(--cui-c-console-neutral-fill-tertiary);
+      color: var(--cui-c-console-neutral-label-disabled);
+
+      @media (forced-colors: active) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+
+    :where(.cui-console-checkbox-input:focus-visible) + & {
+      outline: var(--cui-focus-ring);
+      outline-offset: var(--cui-focus-ring-offset);
+    }
+  }
+}

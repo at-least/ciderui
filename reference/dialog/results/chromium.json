@@ -1,0 +1,314 @@
+{
+ "browser": "chromium 151.0.7922.34 on linux",
+ "date": "2026-10-22T05:30:58.098Z",
+ "closed": {
+  "open": false,
+  "modal": false,
+  "position": "fixed",
+  "top": 0,
+  "left": 0,
+  "width": 0,
+  "height": 0,
+  "windowWidth": 1440,
+  "windowHeight": 900,
+  "backdrop": "rgba(0, 0, 0, 0.48)",
+  "scrolls": null,
+  "rootOverflow": "visible",
+  "hit": null,
+  "focus": "BODY",
+  "command": true
+ },
+ "opened": {
+  "open": true,
+  "modal": true,
+  "position": "fixed",
+  "top": 0,
+  "left": 0,
+  "width": 1440,
+  "height": 900,
+  "windowWidth": 1440,
+  "windowHeight": 900,
+  "backdrop": "rgba(0, 0, 0, 0.48)",
+  "scrolls": true,
+  "rootOverflow": "hidden",
+  "hit": "modal",
+  "focus": "close",
+  "command": true
+ },
+ "closedAgain": {
+  "open": false,
+  "modal": false,
+  "position": "fixed",
+  "top": 0,
+  "left": 0,
+  "width": 0,
+  "height": 0,
+  "windowWidth": 1440,
+  "windowHeight": 900,
+  "backdrop": "rgba(0, 0, 0, 0.48)",
+  "scrolls": null,
+  "rootOverflow": "visible",
+  "hit": null,
+  "focus": "button",
+  "command": true
+ },
+ "afterEscape": {
+  "open": false,
+  "modal": false,
+  "position": "fixed",
+  "top": 0,
+  "left": 0,
+  "width": 0,
+  "height": 0,
+  "windowWidth": 1440,
+  "windowHeight": 900,
+  "backdrop": "rgba(0, 0, 0, 0.48)",
+  "scrolls": null,
+  "rootOverflow": "visible",
+  "hit": null,
+  "focus": "button",
+  "command": true
+ },
+ "samples": [
+  {
+   "frames": [
+    [
+     0,
+     1,
+     1,
+     false
+    ],
+    [
+     14,
+     1,
+     1,
+     false
+    ],
+    [
+     30,
+     1,
+     1,
+     false
+    ],
+    [
+     47,
+     1,
+     1,
+     false
+    ],
+    [
+     64,
+     0,
+     0,
+     true
+    ],
+    [
+     80,
+     0.0561539,
+     0.0561539,
+     true
+    ],
+    [
+     97,
+     0.230893,
+     0.230893,
+     true
+    ],
+    [
+     114,
+     0.499483,
+     0.499483,
+     true
+    ],
+    [
+     130,
+     0.768272,
+     0.768272,
+     true
+    ],
+    [
+     147,
+     0.94343,
+     0.94343,
+     true
+    ],
+    [
+     164,
+     1,
+     1,
+     true
+    ],
+    [
+     180,
+     1,
+     1,
+     true
+    ],
+    [
+     197,
+     1,
+     1,
+     true
+    ],
+    [
+     214,
+     1,
+     1,
+     true
+    ],
+    [
+     230,
+     1,
+     1,
+     true
+    ],
+    [
+     247,
+     1,
+     1,
+     true
+    ],
+    [
+     264,
+     1,
+     1,
+     true
+    ],
+    [
+     280,
+     1,
+     1,
+     true
+    ],
+    [
+     297,
+     1,
+     1,
+     true
+    ],
+    [
+     314,
+     1,
+     1,
+     true
+    ],
+    [
+     330,
+     1,
+     1,
+     true
+    ],
+    [
+     347,
+     1,
+     1,
+     true
+    ],
+    [
+     364,
+     1,
+     1,
+     true
+    ],
+    [
+     380,
+     1,
+     1,
+     true
+    ],
+    [
+     397,
+     1,
+     1,
+     true
+    ],
+    [
+     414,
+     1,
+     1,
+     true
+    ],
+    [
+     430,
+     1,
+     1,
+     true
+    ],
+    [
+     447,
+     1,
+     1,
+     true
+    ],
+    [
+     464,
+     1,
+     1,
+     true
+    ],
+    [
+     480,
+     1,
+     1,
+     true
+    ],
+    [
+     497,
+     1,
+     1,
+     true
+    ],
+    [
+     514,
+     1,
+     1,
+     true
+    ],
+    [
+     530,
+     1,
+     1,
+     true
+    ],
+    [
+     547,
+     1,
+     1,
+     true
+    ],
+    [
+     564,
+     1,
+     1,
+     true
+    ],
+    [
+     580,
+     1,
+     1,
+     true
+    ],
+    [
+     597,
+     1,
+     1,
+     true
+    ],
+    [
+     614,
+     1,
+     1,
+     true
+    ]
+   ]
+  }
+ ],
+ "formButton": {
+  "open": true,
+  "hash": ""
+ },
+ "formSubmit": {
+  "open": false,
+  "hash": ""
+ }
+}
