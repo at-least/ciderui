@@ -32,7 +32,7 @@ to `DESIGN.md` (the next decision number), `README.md` and `CLAUDE.md`.
 1. The global instructions on the mini may still say no Docker on the Macs, no VMs, and
    everything but Swift on lab. The owner chose this move knowing it crosses them. Those files
    are the owner's to change: have them changed or confirmed before step 1 (Docker, and this
-   project on the mini) and before step 3 (a VM).
+   project on the mini) and before step 1 alone.
 2. Whether colima is the Docker to use, and with how much memory and how many CPUs: the stopped
    profile's 2 GiB is small for Chromium and a Go build. (Answered by the machine: OrbStack, 12 GiB.)
 3. Why Docker left the Macs on 2026-11-20. If that reason still holds, stop and say so. (The owner:
@@ -68,7 +68,7 @@ before that. A document line a step makes false is corrected in that step's comm
 
 - `go run ./scripts/probe` passes, or fails only as a drift (decision 64).
 - The Safari probes of `internal/probe` run on the mini without the hop of the air runner (removed)
-  (question 5). The iOS probes never took that hop. That command also holds the lock that keeps
+   The iOS probes never took that hop. That command also holds the lock that keeps
   two runs from one Safari; agents share the mini's host, so the lock moves with the probes.
   `DESIGN.md` names that Mac and that command where it says how Safari is measured.
 - `reference/chrome.Dockerfile` installs Google Chrome in the image. Whether Chrome has a
@@ -76,14 +76,9 @@ before that. A document line a step makes false is corrected in that step's comm
 
 ### 3. A Safari round of the component cases
 
-Decided as decision 66; built as `scripts/safari` and `internal/harness/safari.go`, its shape and its
-host tests in the tree. What remains:
-
-- Run one part end to end with the mini's screen unlocked, measure a round's time, then record every
-  part's golden.safari.json with `UPDATE_GOLDEN=1 go run ./scripts/safari` and look at what differs
-  from the Chromium records.
-- A failing round stops the work as the gate's does (the owner, 2026-12-03), and Safari runs on the
-  mini's host, not in a VM (the owner, 2026-12-03): `CLAUDE.md`'s commands say the first.
+Done as decision 66: `go run ./scripts/safari` runs every part's cases in Safari on the mini's host in 2m10s,
+with a record of its own beside each part's `golden.json`. It needs the mini's screen unlocked and shown
+(a screen sharing session open, or a display attached). What it found for the owner is in decision 66.
 
 ### 4. Close
 

@@ -28,11 +28,12 @@ var (
 func dark(html string) string { return `<div class="cui-dark">` + html + `</div>` }
 
 // @external: the stylesheet's :-webkit-autofill rules copied onto a class: no script can make
-// a browser autofill. Its reason is the copy's, so a rule dropped fails here
+// a browser autofill. Its reason is the copy's, so a rule dropped fails here. Safari names the
+// selector :autofill in a rule's text (measured 2026-12-03), Chromium :-webkit-autofill: both are found
 const autofilled = `<script>
   const copy = (rules) => { for (const rule of [...rules]) {
     if (rule.cssRules) copy(rule.cssRules);
-    if (rule.selectorText?.includes(':-webkit-autofill')) (rule.parentRule ?? rule.parentStyleSheet).insertRule(rule.cssText.replaceAll(':-webkit-autofill', '.autofilled'));
+    if (/:(-webkit-)?autofill/.test(rule.selectorText ?? '')) (rule.parentRule ?? rule.parentStyleSheet).insertRule(rule.cssText.replace(/:-webkit-autofill|:autofill/g, '.autofilled'));
   } };
   for (const sheet of document.styleSheets) copy(sheet.cssRules);
   document.querySelector('.cui-field-input').classList.add('autofilled');

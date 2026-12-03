@@ -25,6 +25,22 @@ const (
 	safariHint   = "UPDATE_GOLDEN=1 go run ./scripts/safari"
 )
 
+// @trap: after a resize Safari keeps a scroll container's offset and snaps it (scroll-snap-type) at a time of its
+// own (a strip's detail read -176px and -338px in two rounds, 2026-12-03), where Chromium's page is back at its
+// start: safariScrollStill waits until no element's scroll position has moved for three frames, or a second has passed
+const safariScrollStill = `(async () => {
+  const frame = () => new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); });
+  const offsets = () => [...document.querySelectorAll('*')].map((e) => e.scrollLeft + ',' + e.scrollTop).join(';');
+  let last = offsets(), still = 0;
+  while (still < 3) {
+    if (!(await frame())) return false;
+    const now = offsets();
+    still = now === last ? still + 1 : 0;
+    last = now;
+  }
+  return true;
+})()`
+
 // @external: safariRootLight is appended to the sheet in base, after the console page's root rule.
 const safariRootLight = "\n@layer base{:where(:root){color-scheme:light}}"
 
@@ -32,15 +48,16 @@ const safariRootLight = "\n@layer base{:where(:root){color-scheme:light}}"
 // false there), so it is read under that name and reported under the references'
 var safariPrefixed = map[string]string{"user-select": "-webkit-user-select"}
 
-// @external: Safari prints a color function's parts to six decimals where Chromium, which read the references,
-// prints the shortest (oklch(0.542 0.162 251.899994) for oklch(0.542 0.162 251.9), 2026-12-03): each part is rounded
-// to three
+// @external: Safari prints a color function's parts to six decimals where Chromium prints the shortest
+// (oklch(0.542 0.162 251.899994) for oklch(0.542 0.162 251.9), 2026-12-03), and every reference is Chromium's: what is
+// read and what is wanted are each
+// rounded to three before they are compared; a record keeps what was read, Safari's printing
 var (
 	colorFunction = regexp.MustCompile(`^(oklch|oklab|lab|lch|color)\(([^)]*)\)$`)
 	colorPart     = regexp.MustCompile(`-?[0-9]+\.[0-9]{3,}[0-9]*`)
 )
 
-// @external: safariValue is a value as the references read it.
+// @invariant: safariValue is a value with its color function's parts rounded to three.
 func safariValue(value string) string {
 	match := colorFunction.FindStringSubmatch(value)
 	if match == nil {
@@ -108,7 +125,9 @@ func (r *safariReader) Read(selector string, props []string, options browser.Rea
 		return nil, err
 	}
 	for i, prop := range props {
-		values[prop] = safariValue(values[read[i]])
+		if values[prop] = values[read[i]]; read[i] != prop {
+			delete(values, read[i])
+		}
 	}
 	return values, nil
 }
@@ -165,8 +184,8 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	goldenValues, err := loadGolden(filepath.Join(dir, safariGolden))
 	must(t, err)
 	pages, origin := safariServe(t)
-	runner := &safariRunner{left: map[string]int{}, css: css, origin: origin, pages: pages}
-	runner.caseRunner = &caseRunner{part: part}
+	runner := &safariRunner{left: map[string]int{}, setAside: map[string]string{}, css: css, origin: origin, pages: pages}
+	runner.caseRunner = &caseRunner{part: part, value: safariValue}
 	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)
 	t.Cleanup(func() {
@@ -178,9 +197,7 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	// round would hang, or read a value mid-motion. Measured 2026-12-03 on the mini: no requestAnimationFrame in 3 s
 	frames, err := runner.page.Run("new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); })")
 	must(t, err)
-	if drawn, _ := frames.(ojson.Bool); !drawn {
-		t.Fatal("safari: the page draws no animation frame, its screen locked or asleep: unlock the Mac and run the round again (decision 66)")
-	}
+	safariDrawn(t, frames)
 	if update {
 		runner.recorder = &goldenRecorder{entries: nil}
 	} else {
@@ -204,11 +221,22 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 			check.Equal(t, item.name, item.got, item.want)
 		}
 	}
-	// @external: printed, not logged: go test drops a passed test's log lines, and the count is the round's report
-	for _, reason := range []string{"emulation", "input", "state", "known"} {
+	// @external: one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
+	for _, reason := range []string{"emulation", "input", "state"} {
 		if runner.left[reason] > 0 {
 			fmt.Printf("safari: %s: %d %s left to Chromium\n", part, runner.left[reason], reason)
 		}
+	}
+	for key, measured := range runner.setAside {
+		fmt.Printf("safari: %s: set aside: %s\n", key, measured)
+	}
+}
+
+// @trap: safariDrawn fails the part when the page drew no frame: its screen locked or asleep, or none showing it.
+func safariDrawn(t *testing.T, frames ojson.Value) {
+	t.Helper()
+	if drawn, _ := frames.(ojson.Bool); !drawn {
+		t.Fatal("safari: the page draws no animation frame, its screen locked or asleep: unlock the Mac and run the round again (decision 66)")
 	}
 }
 
@@ -236,6 +264,8 @@ type safariRunner struct {
 	css    string
 	n      int
 	left   map[string]int
+	// @external: setAside holds the checks safariKnown listed, read in this part
+	setAside map[string]string
 }
 
 func (r *safariRunner) runCase(t *testing.T, testCase Case) {
@@ -263,18 +293,20 @@ func (r *safariRunner) runCase(t *testing.T, testCase Case) {
 		if inner != ojson.Number(strconv.Itoa(width)) {
 			t.Fatalf("safari: the page is %s wide at the %dpx width", inner, width)
 		}
+		still, err := r.page.Run(safariScrollStill)
+		must(t, err)
+		safariDrawn(t, still)
 		_, err = r.page.Run("(" + browser.SettleScript + ")()")
 		must(t, err)
 		for _, chk := range testCase.Checks {
 			if len(chk.State) > 0 {
 				r.left["state"]++
-				t.Logf("%s: left to Chromium (state): %s is forced through the DevTools protocol", testCase.Name, checkLabel(r.part, testCase.Name, chk, width))
 				continue
 			}
 			rest, known := withoutKnown(r.part, testCase, chk)
 			for _, prop := range known {
-				r.left["known"]++
-				fmt.Printf("safari: %s: %s\n", knownKey(r.part, testCase, chk, prop), safariKnown[knownKey(r.part, testCase, chk, prop)])
+				key := knownKey(r.part, testCase, chk, prop)
+				r.setAside[key] = safariKnown[key]
 			}
 			if len(rest.Props) > 0 {
 				r.check(t, reader, testCase, rest, width)

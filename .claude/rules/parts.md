@@ -18,8 +18,8 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 - `examples/<id>.html` — the **one copy** of the markup. The Go type's test renders equal to it
   (`example.Check`). To change what a part writes, change the example first.
 - `<name>_test.go` (build tag `browser`) — the cases, each naming its source (rule 13), and
-  `golden.json` (Chromium's record; the Safari round, decision 66, records golden.safari.json beside it
-  the same way).
+  `golden.json` (Chromium's record; the Safari round, decision 66, records golden.safari.json beside
+  it, on the host and for every part at once: `CLAUDE.md`'s commands).
 
 ## Changing a part, in order
 
@@ -30,8 +30,8 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    each panic's exact words.
 3. `go test ./go/<set>`, then the part's browser cases
    (`go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`).
-4. A new example has no picture yet: re-record (`UPDATE_GOLDEN=1`, see `CLAUDE.md`) and look at
-   the new pngs.
+4. A new example has no picture and no Safari record yet: re-record each (`UPDATE_GOLDEN=1`, see
+   `CLAUDE.md`) and look at the new pngs and at what differs from `golden.json`.
 5. `go run ./scripts/gate`, then one commit for the step (rule 14).
 
 ## Pitfalls

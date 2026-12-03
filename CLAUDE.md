@@ -36,7 +36,10 @@ own files, not here.
 - `go run ./scripts/probe` — re-measures the live standard, apart from the gate. Its failure is a
   drift, not a failing commit (decision 64).
 - `go run ./scripts/safari` — the parts' cases in Safari, on this Mac's host, once at integration on
-  `main`. Its failure stops the work as the gate's does (decision 66); the screen must be unlocked.
+  `main`. Its failure stops the work as the gate's does (decision 66); the screen must be unlocked
+  and shown. A new case or part has no Safari record yet: `UPDATE_GOLDEN=1 go run ./scripts/safari`
+  records every part's golden.safari.json; look at what differs from `golden.json` before keeping it,
+  then run the verifying round.
 
 ## What the gate refuses
 

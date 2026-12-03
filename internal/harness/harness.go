@@ -184,6 +184,15 @@ type caseRunner struct {
 	part     string
 	recorder *goldenRecorder
 	verifier *goldenVerifier
+	// @external: value maps what is read and what is wanted before they are compared; nil compares as they are
+	value func(string) string
+}
+
+func (r *caseRunner) norm(s string) string {
+	if r.value != nil {
+		return r.value(s)
+	}
+	return s
 }
 
 func (r *caseRunner) runCase(t *testing.T, testCase Case) {
@@ -275,7 +284,7 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 	assertWants := func(wants []propWant, resolveErr error) {
 		must(t, resolveErr)
 		for _, item := range wants {
-			check.Equal(t, item.name, got[item.prop], item.want)
+			check.Equal(t, item.name, r.norm(got[item.prop]), r.norm(item.want))
 		}
 	}
 	switch {
@@ -289,7 +298,7 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 		wants, evalErr := evalTokens(page, chk.Target, queries)
 		must(t, evalErr)
 		for i, query := range queries {
-			check.Equal(t, query.name, got[query.prop], wants[i])
+			check.Equal(t, query.name, r.norm(got[query.prop]), r.norm(wants[i]))
 		}
 	default:
 		if r.recorder != nil {
@@ -299,7 +308,7 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 			return
 		}
 		for _, item := range r.verifier.check(testCase.Name, chk, width, got) {
-			check.Equal(t, item.name, item.got, item.want)
+			check.Equal(t, item.name, r.norm(item.got), r.norm(item.want))
 		}
 	}
 }

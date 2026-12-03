@@ -1,0 +1,17 @@
+{
+ "statuses | .cui-console-status | 1200 | display": "inline-flex",
+ "statuses | .cui-console-status | 1200 | align-items": "center",
+ "statuses | .cui-console-status | 1200 | color": "oklch(0 0 0 / 0.85)",
+ "statuses | .cui-console-status-mark | 1200 | box-width": "12px",
+ "statuses | .cui-console-status-mark | 1200 | background-color": "oklch(0.486 0.112 61.799999)",
+ "statuses | .cui-console-status-mark | 1200 | border-top-left-radius": "50%",
+ "statuses | .cui-console-status | 390 | display": "inline-flex",
+ "statuses | .cui-console-status | 390 | align-items": "center",
+ "statuses | .cui-console-status | 390 | color": "oklch(0 0 0 / 0.85)",
+ "statuses | .cui-console-status-mark | 390 | box-width": "12px",
+ "statuses | .cui-console-status-mark | 390 | background-color": "oklch(0.486 0.112 61.799999)",
+ "statuses | .cui-console-status-mark | 390 | border-top-left-radius": "50%",
+ "status detail | .cui-console-status-detail | 1200 | color": "oklch(0.359 0.012 285.799988 / 0.76)",
+ "status detail | .cui-console-status-detail | 1200 | padding-left": "18px",
+ "statuses dark | .cui-console-status-mark | 1200 | background-color": "oklch(0.885 0.181 94.800003)"
+}

@@ -115,7 +115,7 @@ func TestLeftToChromium(t *testing.T) {
 	}
 }
 
-// @invariant: a color's parts rounded to three decimals, as Chromium printed the references; other values as read
+// @invariant: a color's parts rounded to three decimals, whichever browser printed them; other values as they are
 func TestSafariValue(t *testing.T) {
 	cases := map[string]string{
 		"oklch(0.542 0.162 251.899994)":         "oklch(0.542 0.162 251.9)",
@@ -138,7 +138,7 @@ func TestSafariValue(t *testing.T) {
 func TestSafariReaderReadsPrefixed(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: ojson.String(`{"-webkit-user-select":"none","color":"rgb(0, 0, 0)"}`)}}
 	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"user-select", "color"}, browser.ReadOptions{})
-	if err != nil || got["user-select"] != "none" || got["color"] != "rgb(0, 0, 0)" {
+	if _, extra := got["-webkit-user-select"]; err != nil || len(got) != 2 || extra || got["user-select"] != "none" || got["color"] != "rgb(0, 0, 0)" {
 		t.Errorf("Read = (%v, %v), want user-select none under that name", got, err)
 	}
 	if expr := fake.expressions[0]; !strings.Contains(expr, `["-webkit-user-select","color"]`) {

@@ -1,0 +1,6 @@
+{
+ "card list | .cui-console-card-header | 1200 | display": "flex",
+ "card list | .cui-console-card-header | 1200 | justify-content": "space-between",
+ "card list | .cui-console-card-header | 1200 | align-items": "baseline",
+ "card dark | .cui-console-card | 1200 | background-color": "oklch(0.227 0.004 286.100006)"
+}

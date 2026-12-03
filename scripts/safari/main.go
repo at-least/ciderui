@@ -16,7 +16,7 @@ import (
 const safariEnv = "CIDERUI_SAFARI"
 
 // @invariant: the round's command: one package at a time, since safaridriver drives one Safari on the host
-var round = []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "./components/..."}
+var round = []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-v", "./components/..."}
 
 func main() {
 	if len(os.Args) != 1 {
