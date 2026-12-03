@@ -160,25 +160,25 @@ func TestSiteRouteTarget(t *testing.T) {
 func TestDecodeReadValues(t *testing.T) {
 	t.Run("valid string map", func(t *testing.T) {
 		raw := map[string]any{"color": "rgb(0, 0, 0)", "font-size": "17px"}
-		got, err := decodeReadValues("#hero", raw)
+		got, err := DecodeReadValues("#hero", raw)
 		if err != nil {
-			t.Fatalf("decodeReadValues() unexpected err: %v", err)
+			t.Fatalf("DecodeReadValues() unexpected err: %v", err)
 		}
 		want := map[string]string{"color": "rgb(0, 0, 0)", "font-size": "17px"}
 		if !maps.Equal(got, want) {
-			t.Errorf("decodeReadValues() = %v, want %v", got, want)
+			t.Errorf("DecodeReadValues() = %v, want %v", got, want)
 		}
 	})
 
 	t.Run("non-map payload", func(t *testing.T) {
-		if _, err := decodeReadValues("#hero", "not-a-map"); err == nil {
-			t.Errorf("decodeReadValues(string) err=nil, want error")
+		if _, err := DecodeReadValues("#hero", "not-a-map"); err == nil {
+			t.Errorf("DecodeReadValues(string) err=nil, want error")
 		}
 	})
 
 	t.Run("non-string property value", func(t *testing.T) {
-		if _, err := decodeReadValues("#hero", map[string]any{"width": 42}); err == nil {
-			t.Errorf("decodeReadValues(int value) err=nil, want error")
+		if _, err := DecodeReadValues("#hero", map[string]any{"width": 42}); err == nil {
+			t.Errorf("DecodeReadValues(int value) err=nil, want error")
 		}
 	})
 }

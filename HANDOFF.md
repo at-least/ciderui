@@ -34,11 +34,9 @@ to `DESIGN.md` (the next decision number), `README.md` and `CLAUDE.md`.
    are the owner's to change: have them changed or confirmed before step 1 (Docker, and this
    project on the mini) and before step 3 (a VM).
 2. Whether colima is the Docker to use, and with how much memory and how many CPUs: the stopped
-   profile's 2 GiB is small for Chromium and a Go build.
-3. Why Docker left the Macs on 2026-11-20. If that reason still holds, stop and say so.
-4. Whether a failing Safari round stops the work as a failing gate does. Recommended: it does,
-   since a failure that stops nothing is recorded and not fixed.
-5. Whether the Safari probes and the Safari round run on the mini's host or in a tart VM.
+   profile's 2 GiB is small for Chromium and a Go build. (Answered by the machine: OrbStack, 12 GiB.)
+3. Why Docker left the Macs on 2026-11-20. If that reason still holds, stop and say so. (The owner:
+   develop on the mini, 2026-12-03.)
 
 ## Steps
 
@@ -78,26 +76,14 @@ before that. A document line a step makes false is corrected in that step's comm
 
 ### 3. A Safari round of the component cases
 
-A proposal the owner has seen and not confirmed in detail. Settle questions 1, 4 and 5, then
-write the design as a decision before building it.
+Decided as decision 66; built as `scripts/safari` and `internal/harness/safari.go`, its shape and its
+host tests in the tree. What remains:
 
-- The cases of the parts run in Safari through `internal/probe`'s `Page`, with records of their
-  own beside the Chromium ones. Values only, no pictures.
-- Out of Safari's reach and left to Chromium: emulated touch, forced colors (WebKit has none),
-  reduced motion, request interception, anything through a CDP session.
-- If in a tart VM: its macOS and Safari versions are pinned in `internal/pinned/`, so a system
-  update does not move a record and a version change is a deliberate re-record.
-- A separate command, run once at integration on `main`, not in every worktree's gate.
-- Start with one part end to end and measure a round's time before spreading it.
-
-Unverified, check before relying on any of them:
-
-- that a host runs at most two macOS VMs at once;
-- tart's license terms for this use;
-- that a macOS image at the version wanted exists, or one must be built from an IPSW;
-- that a VM's Safari reads the same values as Safari on hardware (`DESIGN.md` records
-  `reference/console/` read both in a VM and on a Mac: start there);
-- how many golden values differ between Safari with the system font and Chromium with Inter.
+- Run one part end to end with the mini's screen unlocked, measure a round's time, then record every
+  part's golden.safari.json with `UPDATE_GOLDEN=1 go run ./scripts/safari` and look at what differs
+  from the Chromium records.
+- A failing round stops the work as the gate's does (the owner, 2026-12-03), and Safari runs on the
+  mini's host, not in a VM (the owner, 2026-12-03): `CLAUDE.md`'s commands say the first.
 
 ### 4. Close
 

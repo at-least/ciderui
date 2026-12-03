@@ -18,7 +18,8 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 - `examples/<id>.html` — the **one copy** of the markup. The Go type's test renders equal to it
   (`example.Check`). To change what a part writes, change the example first.
 - `<name>_test.go` (build tag `browser`) — the cases, each naming its source (rule 13), and
-  `golden.json`.
+  `golden.json` (Chromium's record; the Safari round, decision 66, records golden.safari.json beside it
+  the same way).
 
 ## Changing a part, in order
 

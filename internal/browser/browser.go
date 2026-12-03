@@ -325,13 +325,19 @@ func (p *Page) Matches(query string) (bool, error) {
 
 func (p *Page) Close() error { return p.context.Close() }
 
+// @external: Evaluate runs script with arg, as Playwright's page does, for the harness's reader
+func (p *Page) Evaluate(script string, arg any) (any, error) {
+	return p.Page.Evaluate(script, arg)
+}
+
 type ReadOptions struct {
 	State  []string
 	On     string
 	Pseudo string
 }
 
-const readValues = `([selector, props, pseudo]) => {
+// ReadValues is the page script Read runs: props of the element selector names, as strings.
+const ReadValues = `([selector, props, pseudo]) => {
   const el = document.querySelector(selector);
   if (!el) throw new Error('no element for ' + selector);
   const cs = getComputedStyle(el, pseudo || null);
@@ -394,7 +400,7 @@ func (p *Page) Read(selector string, props []string, options ReadOptions) (map[s
 			return nil, fmt.Errorf("browser: force %v: %w", options.State, err)
 		}
 	}
-	raw, err := p.Page.Evaluate(readValues, []any{selector, props, options.Pseudo})
+	raw, err := p.Page.Evaluate(ReadValues, []any{selector, props, options.Pseudo})
 	if err != nil {
 		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
 	}
@@ -406,10 +412,11 @@ func (p *Page) Read(selector string, props []string, options ReadOptions) (map[s
 			return nil, fmt.Errorf("browser: still: %w", err)
 		}
 	}
-	return decodeReadValues(selector, raw)
+	return DecodeReadValues(selector, raw)
 }
 
-func decodeReadValues(selector string, raw any) (map[string]string, error) {
+// DecodeReadValues reads what ReadValues gave, through Playwright's Evaluate or another browser's.
+func DecodeReadValues(selector string, raw any) (map[string]string, error) {
 	fields, ok := raw.(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("browser: read %s gave %v", selector, raw)
@@ -425,14 +432,18 @@ func decodeReadValues(selector string, raw any) (map[string]string, error) {
 	return values, nil
 }
 
-func (p *Page) Settle() error {
-	_, err := p.Page.Evaluate(`async () => {
+// @external: SettleScript waits two frames, then every animation that ends, then two frames: a page's
+// transitions are done when it resolves. Safari's round runs it too (internal/harness)
+const SettleScript = `async () => {
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   await frames();
   const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity);
   await Promise.all(running.map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
   await frames();
-}`)
+}`
+
+func (p *Page) Settle() error {
+	_, err := p.Page.Evaluate(SettleScript)
 	if err != nil {
 		return fmt.Errorf("browser: settle: %w", err)
 	}

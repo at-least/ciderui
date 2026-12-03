@@ -104,12 +104,13 @@ linters:
             - "!**/scripts/docker/*.go"
             - "!**/scripts/gate/*.go"
             - "!**/scripts/probe/*.go"
+            - "!**/scripts/safari/*.go"
             - "!**/internal/pinned/*.go"
             - "!**/internal/probe/*.go"
             - "!**/internal/xcuitest/*.go"
           deny:
             - pkg: os/exec
-              desc: run outside programs only in package main (scripts/{docker,gate,probe}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
+              desc: run outside programs only in package main (scripts/{docker,gate,probe,safari}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
         dbmock:
           files:
             - $all
@@ -164,7 +165,7 @@ linters:
       - path: ^internal/(browser|probe|signedin)/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
-      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, UPDATE_GOLDEN, -test.run); internal/pinned reads os.Environ in userCache so each child tailwindcss gets an isolated TMPDIR
+      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run); internal/pinned reads os.Environ in userCache so each child tailwindcss gets an isolated TMPDIR
       - path: ^internal/(browser|harness|pinned)/[^/]+\.go$
         linters: [forbidigo]
         text: package main alone

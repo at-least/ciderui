@@ -76,7 +76,7 @@ copyright = { text = "Copyright © 2026 Example Inc.", href = "/about/" }
 
 ## Developing
 
-Go is the one tool to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: the live standard is re-measured apart, by `go run ./scripts/probe`, whose failure is not a failing commit but a drift.
+Go is the one tool to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: the live standard is re-measured apart, by `go run ./scripts/probe`, whose failure is not a failing commit but a drift. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
 
 ## License
 

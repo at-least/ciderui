@@ -27,6 +27,12 @@ const (
 	scrollSettleMs = 100
 )
 
+// @invariant: reader is a page the checks read: Chromium's, or Safari's (safari.go)
+type reader interface {
+	Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error)
+	Evaluate(script string, arg any) (any, error)
+}
+
 type Case struct {
 	Name string
 	HTML string
@@ -138,6 +144,10 @@ func Run(t *testing.T, cases []Case) {
 	update := os.Getenv("UPDATE_GOLDEN") == "1"
 	runFilter := flag.Lookup("test.run").Value.String()
 	must(t, validateRun(part, cases, update, runFilter))
+	if os.Getenv(safariEnv) == "1" {
+		runSafari(t, part, cases, update, runFilter)
+		return
+	}
 	css, err := sheet()
 	must(t, err)
 	goldenValues, err := loadGolden(goldenPath)
@@ -146,7 +156,7 @@ func Run(t *testing.T, cases []Case) {
 	if update {
 		runner.recorder = &goldenRecorder{entries: nil}
 	} else {
-		runner.verifier = newGoldenVerifier(part, goldenValues)
+		runner.verifier = newGoldenVerifier(part, goldenValues, "golden.json", "UPDATE_GOLDEN=1")
 	}
 	ran := 0
 	for _, testCase := range cases {
@@ -246,56 +256,61 @@ func (r *caseRunner) runCase(t *testing.T, testCase Case) {
 	}
 }
 
-func (r *caseRunner) checkAtWidth(t *testing.T, page *browser.Page, testCase Case, width int) {
+func (r *caseRunner) checkAtWidth(t *testing.T, page reader, testCase Case, width int) {
 	t.Helper()
 	for _, chk := range testCase.Checks {
-		label := checkLabel(r.part, testCase.Name, chk, width)
-		got, err := page.Read(chk.Target, chk.Props, browser.ReadOptions{
-			State:  chk.State,
-			On:     chk.On,
-			Pseudo: chk.Pseudo,
-		})
-		must(t, err)
-		assertWants := func(wants []propWant, resolveErr error) {
-			must(t, resolveErr)
-			for _, item := range wants {
-				check.Equal(t, item.name, got[item.prop], item.want)
-			}
+		r.check(t, page, testCase, chk, width)
+	}
+}
+
+func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, width int) {
+	t.Helper()
+	label := checkLabel(r.part, testCase.Name, chk, width)
+	got, err := page.Read(chk.Target, chk.Props, browser.ReadOptions{
+		State:  chk.State,
+		On:     chk.On,
+		Pseudo: chk.Pseudo,
+	})
+	must(t, err)
+	assertWants := func(wants []propWant, resolveErr error) {
+		must(t, resolveErr)
+		for _, item := range wants {
+			check.Equal(t, item.name, got[item.prop], item.want)
 		}
-		switch {
-		case chk.Apple != nil:
-			assertWants(resolveApple(label, chk, width))
-		case chk.ASC != nil:
-			assertWants(resolveASC(label, chk))
-		case len(chk.TB) > 0:
-			queries, planErr := planTB(label, chk)
-			must(t, planErr)
-			wants, evalErr := evalTokens(page, chk.Target, queries)
-			must(t, evalErr)
-			for i, query := range queries {
-				check.Equal(t, query.name, got[query.prop], wants[i])
+	}
+	switch {
+	case chk.Apple != nil:
+		assertWants(resolveApple(label, chk, width))
+	case chk.ASC != nil:
+		assertWants(resolveASC(label, chk))
+	case len(chk.TB) > 0:
+		queries, planErr := planTB(label, chk)
+		must(t, planErr)
+		wants, evalErr := evalTokens(page, chk.Target, queries)
+		must(t, evalErr)
+		for i, query := range queries {
+			check.Equal(t, query.name, got[query.prop], wants[i])
+		}
+	default:
+		if r.recorder != nil {
+			for _, prop := range chk.Props {
+				r.recorder.record(goldenKey(testCase.Name, chk, width, prop), got[prop])
 			}
-		default:
-			if r.recorder != nil {
-				for _, prop := range chk.Props {
-					r.recorder.record(goldenKey(testCase.Name, chk, width, prop), got[prop])
-				}
-				continue
-			}
-			for _, item := range r.verifier.check(testCase.Name, chk, width, got) {
-				check.Equal(t, item.name, item.got, item.want)
-			}
+			return
+		}
+		for _, item := range r.verifier.check(testCase.Name, chk, width, got) {
+			check.Equal(t, item.name, item.got, item.want)
 		}
 	}
 }
 
 // @trap: probe tokens on a sibling custom element <cui-tb-probe> (not <div>, which matches > div rules) so em inherits from the target's parent.
-func evalTokens(page *browser.Page, target string, queries []tbQuery) ([]string, error) {
+func evalTokens(page reader, target string, queries []tbQuery) ([]string, error) {
 	pairs := make([]map[string]any, len(queries))
 	for i, query := range queries {
 		pairs[i] = map[string]any{"cssProp": query.cssProp, "value": query.value}
 	}
-	raw, err := page.Page.Evaluate(`([selector, pairs]) => {
+	raw, err := page.Evaluate(`([selector, pairs]) => {
   const el = document.querySelector(selector);
   const probe = document.createElement('cui-tb-probe');
   try {

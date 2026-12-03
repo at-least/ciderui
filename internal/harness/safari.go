@@ -1,0 +1,199 @@
+package harness
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/at-least/ciderui/internal/browser"
+	"github.com/at-least/ciderui/internal/check"
+	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/probe"
+)
+
+// @invariant: with CIDERUI_SAFARI=1 Run drives Safari, on the Mac's host, in place of the image's Chromium (decision 66)
+const (
+	safariEnv    = "CIDERUI_SAFARI"
+	safariGolden = "golden.safari.json"
+	safariHint   = "UPDATE_GOLDEN=1 go run ./scripts/safari"
+)
+
+// @external: safariReader reads through internal/probe's Safari page.
+type safariReader struct {
+	page probe.Page
+}
+
+// @external: probe.Page's Run appends ".then(…)" to its expression, so a script runs inside a promise, where a
+// throw is a rejection, and its result crosses as JSON
+func (r *safariReader) Evaluate(script string, arg any) (any, error) {
+	encoded, err := json.Marshal([]any{arg})
+	if err != nil {
+		return nil, err
+	}
+	value, err := r.page.Run(fmt.Sprintf("Promise.resolve().then(() => JSON.stringify((%s)(...%s)))", script, encoded))
+	if err != nil {
+		return nil, fmt.Errorf("safari: %w", err)
+	}
+	return decodeEvaluated(value)
+}
+
+// @external: decodeEvaluated reads the JSON a script's result came as; a script's undefined is nil.
+func decodeEvaluated(value ojson.Value) (any, error) {
+	if value == nil {
+		return nil, nil
+	}
+	text, ok := value.(ojson.String)
+	if !ok {
+		return nil, fmt.Errorf("safari: the script gave %v, want a string", value)
+	}
+	var out any
+	if err := json.Unmarshal([]byte(text), &out); err != nil {
+		return nil, fmt.Errorf("safari: %w", err)
+	}
+	return out, nil
+}
+
+func (r *safariReader) Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error) {
+	raw, err := r.Evaluate(browser.ReadValues, []any{selector, props, options.Pseudo})
+	if err != nil {
+		return nil, fmt.Errorf("safari: read %s: %w", selector, err)
+	}
+	return browser.DecodeReadValues(selector, raw)
+}
+
+// @invariant: leftToChromium says why the round skips a case, "" when it runs it: what safaridriver emulates not, and what the
+// round drives not, a click, a key, a hover, a scroll, a wait or a first frame held.
+func leftToChromium(testCase Case) string {
+	switch {
+	case testCase.Touch, testCase.ReducedMotion, testCase.ForcedColors:
+		return "emulation"
+	case len(testCase.Click) > 0 || len(testCase.Press) > 0 || len(testCase.Hover) > 0 || testCase.FirstFrame || testCase.Wait != 0 || testCase.Scroll != nil:
+		return "input"
+	}
+	return ""
+}
+
+// @invariant: runSafari runs the cases in Safari as Chromium's Run does, and what it leaves to Chromium is skipped
+// and counted: a case that emulates, one that takes input, a check that forces a state
+func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter string) {
+	t.Helper()
+	css, err := sheet()
+	must(t, err)
+	dir, err := os.Getwd()
+	must(t, err)
+	goldenValues, err := loadGolden(filepath.Join(dir, safariGolden))
+	must(t, err)
+	pages, origin := safariServe(t)
+	runner := &safariRunner{left: map[string]int{}, css: css, origin: origin, pages: pages}
+	runner.caseRunner = &caseRunner{part: part}
+	runner.page, err = probe.Open("safari", "about:blank", nil)
+	must(t, err)
+	t.Cleanup(func() {
+		if closeErr := runner.page.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	// @trap: with the Mac's screen locked Safari draws no frame, a transition stays at its first and nothing settles: the
+	// round would hang, or read a value mid-motion. Measured 2026-12-03 on the mini: no requestAnimationFrame in 3 s
+	frames, err := runner.page.Run("new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); })")
+	must(t, err)
+	if drawn, _ := frames.(ojson.Bool); !drawn {
+		t.Fatal("safari: the page draws no animation frame, its screen locked or asleep: unlock the Mac and run the round again (decision 66)")
+	}
+	if update {
+		runner.recorder = &goldenRecorder{entries: nil}
+	} else {
+		runner.verifier = newGoldenVerifier(part, goldenValues, safariGolden, safariHint)
+	}
+	ran := 0
+	for _, testCase := range cases {
+		t.Run(testCase.Name, func(t *testing.T) {
+			ran++
+			runner.runCase(t, testCase)
+		})
+	}
+	if runFilter != "" && ran == 0 {
+		t.Fatalf("components: -run %s matches no case's name", runFilter)
+	}
+	switch {
+	case update:
+		must(t, os.WriteFile(filepath.Join(dir, safariGolden), runner.recorder.bytes(), 0o644))
+	case runFilter == "":
+		for _, item := range runner.verifier.unused() {
+			check.Equal(t, item.name, item.got, item.want)
+		}
+	}
+	// @external: printed, not logged: go test drops a passed test's log lines, and the count is the round's report
+	for _, reason := range []string{"emulation", "input", "state"} {
+		if runner.left[reason] > 0 {
+			fmt.Printf("safari: %s: %d %s left to Chromium\n", part, runner.left[reason], reason)
+		}
+	}
+}
+
+// @external: safariServe serves a directory of the cases' pages over 127.0.0.1, the kit's fonts under its fonts link, and
+// closes with the test
+func safariServe(t *testing.T) (string, string) {
+	t.Helper()
+	dir := t.TempDir()
+	must(t, os.Symlink(filepath.Join(kit.Root, "fonts"), filepath.Join(dir, "fonts")))
+	server, origin, err := probe.Serve(dir, 0)
+	must(t, err)
+	t.Cleanup(func() {
+		if err := server.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return dir, origin
+}
+
+type safariRunner struct {
+	*caseRunner
+	page   probe.Page
+	origin string
+	pages  string
+	css    string
+	n      int
+	left   map[string]int
+}
+
+func (r *safariRunner) runCase(t *testing.T, testCase Case) {
+	t.Helper()
+	if reason := leftToChromium(testCase); reason != "" {
+		r.left[reason]++
+		t.Skipf("left to Chromium (%s)", reason)
+	}
+	widths, height := caseViewport(testCase)
+	r.n++
+	path := fmt.Sprintf("case-%d.html", r.n)
+	html := `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + r.css + `</style></head><body>` + testCase.HTML + `</body></html>`
+	must(t, os.WriteFile(filepath.Join(r.pages, path), []byte(html), 0o644))
+	must(t, r.page.Size(widths[0], height))
+	must(t, r.page.Go(r.origin+"/"+path))
+	_, err := r.page.Run("document.fonts.ready.then(() => true)")
+	must(t, err)
+	reader := &safariReader{page: r.page}
+	for _, width := range widths {
+		// @trap: the window is Safari's, a sidebar or a least width lays the page out at another width than the one set
+		// (decision 66 measured innerWidth the size set): every width is read back
+		must(t, r.page.Size(width, height))
+		inner, err := r.page.Run("innerWidth")
+		must(t, err)
+		if inner != ojson.Number(fmt.Sprint(width)) {
+			t.Fatalf("safari: the page is %s wide at the %dpx width", inner, width)
+		}
+		_, err = r.page.Run("(" + browser.SettleScript + ")()")
+		must(t, err)
+		for _, chk := range testCase.Checks {
+			if len(chk.State) > 0 {
+				r.left["state"]++
+				t.Logf("%s: left to Chromium (state): %s is forced through the DevTools protocol", testCase.Name, checkLabel(r.part, testCase.Name, chk, width))
+				continue
+			}
+			r.check(t, reader, testCase, chk, width)
+		}
+	}
+}

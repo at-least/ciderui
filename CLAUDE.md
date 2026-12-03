@@ -14,7 +14,7 @@ own files, not here.
 
 | Path | Holds |
 | --- | --- |
-| `components/<set>/<name>/` | A part: its stylesheet, its `examples` directory (the one copy of its markup), its browser test and `golden.json` |
+| `components/<set>/<name>/` | A part: its stylesheet, its `examples` directory (the one copy of its markup), its browser test and `golden.json` (Chromium's record; the Safari round writes golden.safari.json beside it) |
 | `go/site/`, `go/console/` | The Go types that write the parts' markup, with gomponents |
 | `zola/` | The Zola theme |
 | `acceptance/` | Boundary tests importing only public entry points and gomponents |
@@ -22,7 +22,7 @@ own files, not here.
 | `internal/kit/` | The repository's layout and the stylesheets' build |
 | `test/` | The browser suite (pictures, rules, surfaces), the host's axe, the probes |
 | `reference/` | What was measured, each value with its probe, page, browser and date |
-| `scripts/` | `gate`, `docker`, `probe`, `build-css`, `build-lucide`, `fetch` |
+| `scripts/` | `gate`, `docker`, `probe`, `safari`, `build-css`, `build-lucide`, `fetch` |
 
 ## Commands
 
@@ -35,6 +35,8 @@ own files, not here.
   at them before keeping a record.
 - `go run ./scripts/probe` — re-measures the live standard, apart from the gate. Its failure is a
   drift, not a failing commit (decision 64).
+- `go run ./scripts/safari` — the parts' cases in Safari, on this Mac's host, once at integration on
+  `main`. Its failure stops the work as the gate's does (decision 66); the screen must be unlocked.
 
 ## What the gate refuses
 

@@ -36,15 +36,20 @@ func (r *goldenRecorder) bytes() []byte {
 	return append(ojson.Marshal(r.entries), '\n')
 }
 
+// @external: goldenVerifier holds the record's file, to name it, and the hint that records it.
 type goldenVerifier struct {
 	part   string
+	file   string
+	hint   string
 	values map[string]string
 	used   map[string]bool
 }
 
-func newGoldenVerifier(part string, values map[string]string) *goldenVerifier {
+func newGoldenVerifier(part string, values map[string]string, file, hint string) *goldenVerifier {
 	return &goldenVerifier{
 		part:   part,
+		file:   file,
+		hint:   hint,
 		values: values,
 		used:   make(map[string]bool, len(values)),
 	}
@@ -59,7 +64,7 @@ func (v *goldenVerifier) check(caseName string, chk Check, width int, got map[st
 		want, ok := v.values[key]
 		if !ok {
 			out[i] = assertion{
-				name: fmt.Sprintf("%s %s has a golden value (UPDATE_GOLDEN=1)", label, prop),
+				name: fmt.Sprintf("%s %s has a golden value (%s)", label, prop, v.hint),
 				got:  "none",
 				want: "recorded",
 			}
@@ -85,7 +90,7 @@ func (v *goldenVerifier) unused() []assertion {
 	out := make([]assertion, len(keys))
 	for i, key := range keys {
 		out[i] = assertion{
-			name: fmt.Sprintf("%s golden.json's %q is read by a check", v.part, key),
+			name: fmt.Sprintf("%s %s's %q is read by a check", v.part, v.file, key),
 			got:  "false",
 			want: "true",
 		}

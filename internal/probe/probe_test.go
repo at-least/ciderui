@@ -248,7 +248,7 @@ func TestOpenSafariRefusedWhileLocked(t *testing.T) {
 	}
 	unlock, err := lockSafari(safariLock, "pid 42 /src/ciderui/reference/scheme")
 	if err != nil {
-		t.Fatalf("lockSafari(%s) error = %v, want nil", safariLock, err)
+		t.Skipf("another Safari probe holds the lock, so Open would be refused for that alone: %v", err)
 	}
 	t.Cleanup(func() {
 		if unlockErr := unlock(); unlockErr != nil {
