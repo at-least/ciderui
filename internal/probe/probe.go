@@ -86,6 +86,10 @@ type Options struct {
 	FirefoxHeadless bool
 	// IOSVersion is the iOS simulator version for browser "ios"; empty defaults to DefaultIOSVersion.
 	IOSVersion string
+	// SafariStays quits no Safari: not a running one before the session (which then needs one automation
+	// launched), nor the session's after it. A round of one session after another keeps its launches down
+	// (measured 2026-12-03: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s).
+	SafariStays bool
 }
 
 func hasPlaywrightOptions(options *Options) bool {
@@ -112,12 +116,12 @@ func Open(name, url string, options *Options) (Page, error) {
 	case "firefox":
 		return viaPlaywright(playwrightTarget{engine: "firefox", channel: ""}, url, options)
 	case "safari":
-		return viaSafariDriver(map[string]any{"browserName": "safari"}, url)
+		return viaSafariDriver(map[string]any{"browserName": "safari"}, url, options != nil && options.SafariStays)
 	case "ios":
 		if iosVersion == "" {
 			iosVersion = DefaultIOSVersion
 		}
-		return viaSafariDriver(map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}, url)
+		return viaSafariDriver(map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}, url, false)
 	}
 	return nil, fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
 }
@@ -525,7 +529,13 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 	return out.Value, nil
 }
 
-func viaSafariDriver(capabilities map[string]any, url string) (Page, error) {
+// @invariant: safariQuits says whether Safari is quit before the session and after it: never the simulator's, which has no
+// Safari on the Mac; never with stays.
+func safariQuits(simulator, stays bool) (before, after bool) {
+	return !simulator && !stays, !simulator && !stays
+}
+
+func viaSafariDriver(capabilities map[string]any, url string, stays bool) (Page, error) {
 	const port = 4473
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -536,9 +546,10 @@ func viaSafariDriver(capabilities map[string]any, url string) (Page, error) {
 		return nil, fmt.Errorf("probe: %w", err)
 	}
 	simulator := capabilities["safari:useSimulator"] == true
+	quitBefore, quitAfter := safariQuits(simulator, stays)
 	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	s := &safariPage{base: "http://localhost:" + strconv.Itoa(port), simulator: simulator, launched: !simulator, unlock: unlock}
-	if !simulator {
+	s := &safariPage{base: "http://localhost:" + strconv.Itoa(port), simulator: simulator, launched: quitAfter, unlock: unlock}
+	if quitBefore {
 		if err := quitSafari(); err != nil {
 			return nil, errors.Join(err, unlock())
 		}

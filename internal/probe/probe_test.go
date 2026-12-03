@@ -261,6 +261,28 @@ func TestOpenSafariRefusedWhileLocked(t *testing.T) {
 	}
 }
 
+// @invariant: with SafariStays no Safari is quit, before a session or after it; the simulator's never
+func TestSafariQuits(t *testing.T) {
+	cases := []struct {
+		name                  string
+		simulator, stays      bool
+		wantBefore, wantAfter bool
+	}{
+		{name: "default", wantBefore: true, wantAfter: true},
+		{name: "stays", stays: true},
+		{name: "simulator", simulator: true},
+		{name: "simulator, stays", simulator: true, stays: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			before, after := safariQuits(tc.simulator, tc.stays)
+			if before != tc.wantBefore || after != tc.wantAfter {
+				t.Errorf("safariQuits(simulator=%v, stays=%v) = (%v, %v), want (%v, %v)", tc.simulator, tc.stays, before, after, tc.wantBefore, tc.wantAfter)
+			}
+		})
+	}
+}
+
 func TestOpenValidation(t *testing.T) {
 	if _, err := Open("unknown", "http://127.0.0.1/", nil); err == nil {
 		t.Errorf("Open(unknown) error = nil, want error")

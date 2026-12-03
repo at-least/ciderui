@@ -3,8 +3,12 @@ package harness
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
@@ -20,6 +24,38 @@ const (
 	safariGolden = "golden.safari.json"
 	safariHint   = "UPDATE_GOLDEN=1 go run ./scripts/safari"
 )
+
+// @external: safariRootLight is appended to the sheet in base, after the console page's root rule.
+const safariRootLight = "\n@layer base{:where(:root){color-scheme:light}}"
+
+// @external: Safari knows user-select as -webkit-user-select (reference/select: CSS.supports("user-select") is
+// false there), so it is read under that name and reported under the references'
+var safariPrefixed = map[string]string{"user-select": "-webkit-user-select"}
+
+// @external: Safari prints a color function's parts to six decimals where Chromium, which read the references,
+// prints the shortest (oklch(0.542 0.162 251.899994) for oklch(0.542 0.162 251.9), 2026-12-03): each part is rounded
+// to three
+var (
+	colorFunction = regexp.MustCompile(`^(oklch|oklab|lab|lch|color)\(([^)]*)\)$`)
+	colorPart     = regexp.MustCompile(`-?[0-9]+\.[0-9]{3,}[0-9]*`)
+)
+
+// @external: safariValue is a value as the references read it.
+func safariValue(value string) string {
+	match := colorFunction.FindStringSubmatch(value)
+	if match == nil {
+		return value
+	}
+	return match[1] + "(" + colorPart.ReplaceAllStringFunc(match[2], round3) + ")"
+}
+
+func round3(part string) string {
+	n, err := strconv.ParseFloat(part, 64)
+	if err != nil {
+		return part
+	}
+	return strconv.FormatFloat(math.Round(n*1000)/1000, 'f', -1, 64)
+}
 
 // @external: safariReader reads through internal/probe's Safari page.
 type safariReader struct {
@@ -57,11 +93,47 @@ func decodeEvaluated(value ojson.Value) (any, error) {
 }
 
 func (r *safariReader) Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error) {
-	raw, err := r.Evaluate(browser.ReadValues, []any{selector, props, options.Pseudo})
+	read := slices.Clone(props)
+	for i, prop := range props {
+		if prefixed, ok := safariPrefixed[prop]; ok {
+			read[i] = prefixed
+		}
+	}
+	raw, err := r.Evaluate(browser.ReadValues, []any{selector, read, options.Pseudo})
 	if err != nil {
 		return nil, fmt.Errorf("safari: read %s: %w", selector, err)
 	}
-	return browser.DecodeReadValues(selector, raw)
+	values, err := browser.DecodeReadValues(selector, raw)
+	if err != nil {
+		return nil, err
+	}
+	for i, prop := range props {
+		values[prop] = safariValue(values[read[i]])
+	}
+	return values, nil
+}
+
+// @invariant: safariKnown lists the checks Safari reads otherwise than Chromium's reference, each with what was measured: the
+// round sets them aside and counts them, and what to do about each is the owner's to decide.
+var safariKnown = map[string]string{
+	"console-strip strip: .cui-console-strip-group:nth-child(1) > .cui-console-strip-item:nth-of-type(1) > img cursor": "Safari's own style sheet gives a link's image cursor: auto, Chromium's pointer, and the kit sets none on a strip item (2026-12-03)",
+}
+
+// @external: knownKey names a check's prop as safariKnown does.
+func knownKey(part string, testCase Case, chk Check, prop string) string {
+	return fmt.Sprintf("%s %s: %s%s %s", part, testCase.Name, chk.Target, chk.Pseudo, prop)
+}
+
+// @invariant: withoutKnown returns chk without the props safariKnown lists for it, and those props.
+func withoutKnown(part string, testCase Case, chk Check) (Check, []string) {
+	var known []string
+	for _, prop := range chk.Props {
+		if _, ok := safariKnown[knownKey(part, testCase, chk, prop)]; ok {
+			known = append(known, prop)
+		}
+	}
+	chk.Props = slices.DeleteFunc(slices.Clone(chk.Props), func(prop string) bool { return slices.Contains(known, prop) })
+	return chk, known
 }
 
 // @invariant: leftToChromium says why the round skips a case, "" when it runs it: what safaridriver emulates not, and what the
@@ -82,6 +154,12 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	t.Helper()
 	css, err := sheet()
 	must(t, err)
+	// @trap: the harness's sheet holds every part, and the console page's makes the root follow the system's
+	// appearance (console-page.css, in base after base.css's light): Chromium's page is a light context, where
+	// light-dark() resolves light either way, but Safari's window is the Mac's, dark on a dark Mac (measured
+	// 2026-12-03 on the mini: btn's disabled secondary read its dark color). The root is held to light as
+	// Chromium's is; cui-dark and cui-light on <html> still win, their specificity higher
+	css += safariRootLight
 	dir, err := os.Getwd()
 	must(t, err)
 	goldenValues, err := loadGolden(filepath.Join(dir, safariGolden))
@@ -89,7 +167,7 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	pages, origin := safariServe(t)
 	runner := &safariRunner{left: map[string]int{}, css: css, origin: origin, pages: pages}
 	runner.caseRunner = &caseRunner{part: part}
-	runner.page, err = probe.Open("safari", "about:blank", nil)
+	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)
 	t.Cleanup(func() {
 		if closeErr := runner.page.Close(); closeErr != nil {
@@ -127,7 +205,7 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 		}
 	}
 	// @external: printed, not logged: go test drops a passed test's log lines, and the count is the round's report
-	for _, reason := range []string{"emulation", "input", "state"} {
+	for _, reason := range []string{"emulation", "input", "state", "known"} {
 		if runner.left[reason] > 0 {
 			fmt.Printf("safari: %s: %d %s left to Chromium\n", part, runner.left[reason], reason)
 		}
@@ -180,9 +258,9 @@ func (r *safariRunner) runCase(t *testing.T, testCase Case) {
 		// @trap: the window is Safari's, a sidebar or a least width lays the page out at another width than the one set
 		// (decision 66 measured innerWidth the size set): every width is read back
 		must(t, r.page.Size(width, height))
-		inner, err := r.page.Run("innerWidth")
+		inner, err := r.page.Run("Promise.resolve(innerWidth)")
 		must(t, err)
-		if inner != ojson.Number(fmt.Sprint(width)) {
+		if inner != ojson.Number(strconv.Itoa(width)) {
 			t.Fatalf("safari: the page is %s wide at the %dpx width", inner, width)
 		}
 		_, err = r.page.Run("(" + browser.SettleScript + ")()")
@@ -193,7 +271,14 @@ func (r *safariRunner) runCase(t *testing.T, testCase Case) {
 				t.Logf("%s: left to Chromium (state): %s is forced through the DevTools protocol", testCase.Name, checkLabel(r.part, testCase.Name, chk, width))
 				continue
 			}
-			r.check(t, reader, testCase, chk, width)
+			rest, known := withoutKnown(r.part, testCase, chk)
+			for _, prop := range known {
+				r.left["known"]++
+				fmt.Printf("safari: %s: %s\n", knownKey(r.part, testCase, chk, prop), safariKnown[knownKey(r.part, testCase, chk, prop)])
+			}
+			if len(rest.Props) > 0 {
+				r.check(t, reader, testCase, rest, width)
+			}
 		}
 	}
 }

@@ -2,6 +2,7 @@ package harness
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -111,5 +112,53 @@ func TestLeftToChromium(t *testing.T) {
 				t.Errorf("leftToChromium = %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// @invariant: a color's parts rounded to three decimals, as Chromium printed the references; other values as read
+func TestSafariValue(t *testing.T) {
+	cases := map[string]string{
+		"oklch(0.542 0.162 251.899994)":         "oklch(0.542 0.162 251.9)",
+		"oklch(0.359 0.012 285.799988 / 0.13)":  "oklch(0.359 0.012 285.8 / 0.13)",
+		"oklch(0.968 0.001 286.399994)":         "oklch(0.968 0.001 286.4)",
+		"rgb(41, 151, 255)":                     "rgb(41, 151, 255)",
+		"rgba(0, 0, 0, 0.13)":                   "rgba(0, 0, 0, 0.13)",
+		"12px":                                  "12px",
+		"oklch(0.7 0.1 200)":                    "oklch(0.7 0.1 200)",
+		"color(display-p3 1 0.50001 0.2 / 0.5)": "color(display-p3 1 0.5 0.2 / 0.5)",
+	}
+	for in, want := range cases {
+		if got := safariValue(in); got != want {
+			t.Errorf("safariValue(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// @invariant: user-select is read under Safari's name and reported under the references'
+func TestSafariReaderReadsPrefixed(t *testing.T) {
+	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: ojson.String(`{"-webkit-user-select":"none","color":"rgb(0, 0, 0)"}`)}}
+	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"user-select", "color"}, browser.ReadOptions{})
+	if err != nil || got["user-select"] != "none" || got["color"] != "rgb(0, 0, 0)" {
+		t.Errorf("Read = (%v, %v), want user-select none under that name", got, err)
+	}
+	if expr := fake.expressions[0]; !strings.Contains(expr, `["-webkit-user-select","color"]`) {
+		t.Errorf("Run: user-select was not read under Safari's name: %q", expr)
+	}
+}
+
+// @invariant: a check the round sets aside loses just the props listed for it, and reports them
+func TestWithoutKnown(t *testing.T) {
+	testCase := Case{Name: "strip"}
+	chk := Check{Target: ".cui-console-strip-group:nth-child(1) > .cui-console-strip-item:nth-of-type(1) > img", Props: []string{"box-width", "cursor", "box-height"}}
+	rest, known := withoutKnown("console-strip", testCase, chk)
+	if len(known) != 1 || known[0] != "cursor" || !slices.Equal(rest.Props, []string{"box-width", "box-height"}) {
+		t.Errorf("withoutKnown = (%v, %v), want cursor alone set aside", rest.Props, known)
+	}
+	if !slices.Equal(chk.Props, []string{"box-width", "cursor", "box-height"}) {
+		t.Errorf("the check itself was changed: %v", chk.Props)
+	}
+	other := Check{Target: ".cui-console-link", Props: []string{"cursor"}}
+	if rest, known = withoutKnown("console-link", testCase, other); len(known) != 0 || !slices.Equal(rest.Props, other.Props) {
+		t.Errorf("withoutKnown(unlisted) = (%v, %v), want nothing set aside", rest.Props, known)
 	}
 }
