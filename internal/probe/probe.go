@@ -1,7 +1,7 @@
 // Package probe runs reference probes across browsers:
 //
 //	safari    safaridriver over HTTP (requires "Allow remote automation"), on the Mac the command runs on: one probe at a time (safariLock), a running Safari quit first because Safari 27 rejects sessions in externally launched instances
-//	ios       iPhone simulator via safaridriver, defaulting to iOS 26.5 because unpinned selection can pick unreachable runtimes
+//	ios       iPhone simulator via safaridriver, defaulting to DefaultIOSVersion because unpinned selection can pick unreachable runtimes
 //	chrome    installed Google Chrome via Playwright
 //	chromium  Playwright Chromium with --font-render-hinting=none (avoids whole-pixel glyph rounding on Linux)
 //	firefox   Playwright Firefox on Xvfb with ImageMagick import screenshots (Playwright Firefox screenshots omit backdrop-filter), or headless when Options.FirefoxHeadless is set
@@ -71,7 +71,7 @@ func Wait(ms int) string {
 }
 
 // DefaultIOSVersion is the iOS simulator version Open uses when Options.IOSVersion is empty.
-const DefaultIOSVersion = "26.5"
+const DefaultIOSVersion = "27.2"
 
 // Options configures Open.
 type Options struct {

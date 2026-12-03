@@ -23,6 +23,7 @@ The menu's button opens the list from beside it, and the list closes from inside
 | Chrome 156.0.8078.48, macOS 27.0.1 | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | Safari 27.0.1, macOS 27.0.1, by its keyboard | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | Safari 26.5, iOS 26.5 simulator | ok | ok | ok | ok | ok | ok | ok | not run | ok | not run | not run |
+| Safari 27.2, iOS 27.2 simulator (2026-12-03) | ok | ok | ok | ok | ok | ok | ok | not run | ok | not run | not run |
 | Chromium 151, Linux | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | Firefox 153.0 (Playwright's), Linux | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 

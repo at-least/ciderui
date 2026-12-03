@@ -25,7 +25,7 @@ The probe behind ciderui's letter-spacing. ciderui cannot ship SF Pro, so its te
 | 80px | Display | −0.0150 | +0.0000 / +0.0000 / +0.0000 | +0.0011 / +0.0012 / +0.0011 | −0.0156 |
 | 96px | Display | −0.0150 | +0.0000 / +0.0000 / +0.0000 | +0.0011 / +0.0012 / +0.0011 | −0.0156 |
 
-Measured 2026-10-19 in Safari 27.0.1 on macOS 27.0.1, Google Chrome 155.0.8059.80 on the same Mac, and Safari 26.5 in the iOS 26.5 simulator. Safari and Chrome are at most 0.00005em apart; iOS is macOS's Safari to the fourth decimal.
+Measured 2026-10-19 in Safari 27.0.1 on macOS 27.0.1, Google Chrome 155.0.8059.80 on the same Mac, and Safari 26.5 in the iOS 26.5 simulator. Safari and Chrome are at most 0.00005em apart; iOS is macOS's Safari to the fourth decimal. iOS again 2026-12-03 in Safari 27.2 on the iOS 27.2 simulator: its tables the same to the fourth decimal, and the kit's stack within 0.0006em a character of apple.com's at every size (`verify`).
 
 What else it showed:
 
@@ -34,7 +34,7 @@ What else it showed:
 - **Safari's font loading.** On apple.com, `document.fonts.ready` never settles in Safari 27 (some of its icon faces stay loading), so the probe loads each face it measures explicitly and fails if one is not `loaded`.
 - **Linux's hinting.** Playwright's Chromium on Linux hints every glyph to a whole-pixel advance (100 of Inter's 17px "a" are 1000px; 942.141px with `--font-render-hinting=none`), so no width measured there means anything without that flag, which `main.go` passes. With it, Linux's widths are the Mac's: the Inter runs below agree with Chrome's and Safari's on macOS within 0.00006em a character.
 
-Not measured: a real iPhone (the simulator's iOS 26.5, not iOS 27), weights other than 400 and 600, Firefox on macOS (SF in Firefox: Playwright's Firefox does not run on the Mac over SSH; on Linux only Inter is measured in it), and the platforms where `system-ui` is not SF.
+Not measured: a real iPhone (two simulators', iOS 26.5 and 27.2, not a device's), weights other than 400 and 600, Firefox on macOS (SF in Firefox: Playwright's Firefox does not run on the Mac over SSH; on Linux only Inter is measured in it), and the platforms where `system-ui` is not SF.
 
 ## Inter, where the system font is not SF
 

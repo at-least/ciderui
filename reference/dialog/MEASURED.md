@@ -26,6 +26,7 @@ And a button in a form:
 | --- | --- | --- | --- | --- |
 | Safari 27.0.1, macOS 27.0.1, by its keyboard | ok | ok | ok | ok |
 | Safari 26.5, iOS 26.5 simulator | ok | not run | not run | ok |
+| Safari 27.2, iOS 27.2 simulator (2026-12-03), clicked by script | ok | not run | not run | ok |
 | Chrome 156.0.8078.48, macOS 27.0.1 | ok | ok | ok | ok |
 | Chromium 151, Linux | ok | ok | ok | ok |
 | Firefox 153.0 (Playwright's), Linux, in its window on a virtual X display | ok | ok | ok | ok |

@@ -23,5 +23,5 @@ Claim 2, the tabs' edge fade, went by decision 40, and `main.go` does not read i
 BROWSER=chromium SITE=/tmp/ciderui-console go run ./reference/console
 BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, Xvfb
 BROWSER=safari SITE=/tmp/ciderui-console go run ./reference/console   # on the mini's host
-BROWSER=ios SITE=/tmp/ciderui-console go run ./reference/console     # on a Mac with Xcode; and chrome
+BROWSER=ios SITE=/tmp/ciderui-console go run ./reference/console     # on the mini: its host, Xcode; and chrome
 ```

@@ -1,7 +1,7 @@
 {
- "browser": "Safari 26.5, iOS 26.5 simulator (iPhone 17), XCUITest's taps",
- "date": "2026-10-21T19:57:15.768Z",
- "tip": "closed",
+ "browser": "Safari 27.2, iOS 27.2 simulator (iPhone 17), XCUITest's taps",
+ "date": "2026-12-03T10:58:09.138Z",
+ "tip": "none",
  "reports": [
   {
    "n": 1,
@@ -12,63 +12,63 @@
      "pointer": "touch",
      "trusted": true,
      "on": "plain",
-     "t": 6781
+     "t": 7451
     },
     {
      "type": "touchstart",
      "pointer": null,
      "trusted": true,
      "on": "plain",
-     "t": 6782
+     "t": 7453
     },
     {
      "type": "pointerup",
      "pointer": "touch",
      "trusted": true,
      "on": "plain",
-     "t": 6843
+     "t": 7509
     },
     {
      "type": "touchend",
      "pointer": null,
      "trusted": true,
      "on": "plain",
-     "t": 6843
+     "t": 7509
     },
     {
      "type": "mouseover",
      "pointer": null,
      "trusted": true,
      "on": "plain",
-     "t": 6847
+     "t": 7514
     },
     {
      "type": "mousemove",
      "pointer": null,
      "trusted": true,
      "on": "plain",
-     "t": 6847
+     "t": 7514
     },
     {
      "type": "mousedown",
      "pointer": null,
      "trusted": true,
      "on": "plain",
-     "t": 6847
+     "t": 7514
     },
     {
      "type": "mouseup",
      "pointer": null,
      "trusted": true,
      "on": "plain",
-     "t": 6848
+     "t": 7514
     },
     {
      "type": "click",
      "pointer": "mouse",
      "trusted": true,
      "on": "plain",
-     "t": 6848
+     "t": 7514
     }
    ],
    "media": {
@@ -104,63 +104,63 @@
      "pointer": "touch",
      "trusted": true,
      "on": "gated",
-     "t": 9520
+     "t": 9897
     },
     {
      "type": "touchstart",
      "pointer": null,
      "trusted": true,
      "on": "gated",
-     "t": 9520
+     "t": 9897
     },
     {
      "type": "pointerup",
      "pointer": "touch",
      "trusted": true,
      "on": "gated",
-     "t": 9592
+     "t": 9975
     },
     {
      "type": "touchend",
      "pointer": null,
      "trusted": true,
      "on": "gated",
-     "t": 9592
+     "t": 9975
     },
     {
      "type": "mouseover",
      "pointer": null,
      "trusted": true,
      "on": "gated",
-     "t": 9595
+     "t": 9978
     },
     {
      "type": "mousemove",
      "pointer": null,
      "trusted": true,
      "on": "gated",
-     "t": 9595
+     "t": 9978
     },
     {
      "type": "mousedown",
      "pointer": null,
      "trusted": true,
      "on": "gated",
-     "t": 9596
+     "t": 9978
     },
     {
      "type": "mouseup",
      "pointer": null,
      "trusted": true,
      "on": "gated",
-     "t": 9596
+     "t": 9978
     },
     {
      "type": "click",
      "pointer": "mouse",
      "trusted": true,
      "on": "gated",
-     "t": 9596
+     "t": 9978
     }
    ],
    "media": {
@@ -196,28 +196,28 @@
      "pointer": "touch",
      "trusted": true,
      "on": "elsewhere",
-     "t": 12952
+     "t": 12364
     },
     {
      "type": "touchstart",
      "pointer": null,
      "trusted": true,
      "on": "elsewhere",
-     "t": 12952
+     "t": 12364
     },
     {
      "type": "pointerup",
      "pointer": "touch",
      "trusted": true,
      "on": "elsewhere",
-     "t": 13035
+     "t": 12441
     },
     {
      "type": "touchend",
      "pointer": null,
      "trusted": true,
      "on": "elsewhere",
-     "t": 13035
+     "t": 12441
     }
    ],
    "media": {
@@ -253,63 +253,63 @@
      "pointer": "touch",
      "trusted": true,
      "on": "menu-button",
-     "t": 16592
+     "t": 14864
     },
     {
      "type": "touchstart",
      "pointer": null,
      "trusted": true,
      "on": "menu-button",
-     "t": 16592
+     "t": 14864
     },
     {
      "type": "pointerup",
      "pointer": "touch",
      "trusted": true,
      "on": "menu-button",
-     "t": 16652
+     "t": 14941
     },
     {
      "type": "touchend",
      "pointer": null,
      "trusted": true,
      "on": "menu-button",
-     "t": 16652
+     "t": 14941
     },
     {
      "type": "mouseover",
      "pointer": null,
      "trusted": true,
      "on": "menu-button",
-     "t": 16670
+     "t": 14942
     },
     {
      "type": "mousemove",
      "pointer": null,
      "trusted": true,
      "on": "menu-button",
-     "t": 16670
+     "t": 14942
     },
     {
      "type": "mousedown",
      "pointer": null,
      "trusted": true,
      "on": "menu-button",
-     "t": 16670
+     "t": 14942
     },
     {
      "type": "mouseup",
      "pointer": null,
      "trusted": true,
      "on": "menu-button",
-     "t": 16670
+     "t": 14942
     },
     {
      "type": "click",
      "pointer": "mouse",
      "trusted": true,
      "on": "menu-button",
-     "t": 16670
+     "t": 14942
     }
    ],
    "media": {
@@ -345,63 +345,63 @@
      "pointer": "touch",
      "trusted": true,
      "on": "menu-close",
-     "t": 19849
+     "t": 17311
     },
     {
      "type": "touchstart",
      "pointer": null,
      "trusted": true,
      "on": "menu-close",
-     "t": 19849
+     "t": 17311
     },
     {
      "type": "pointerup",
      "pointer": "touch",
      "trusted": true,
      "on": "menu-close",
-     "t": 19947
+     "t": 17391
     },
     {
      "type": "touchend",
      "pointer": null,
      "trusted": true,
      "on": "menu-close",
-     "t": 19947
+     "t": 17391
     },
     {
      "type": "mouseover",
      "pointer": null,
      "trusted": true,
      "on": "menu-close",
-     "t": 19953
+     "t": 17392
     },
     {
      "type": "mousemove",
      "pointer": null,
      "trusted": true,
      "on": "menu-close",
-     "t": 19953
+     "t": 17392
     },
     {
      "type": "mousedown",
      "pointer": null,
      "trusted": true,
      "on": "menu-close",
-     "t": 19954
+     "t": 17392
     },
     {
      "type": "mouseup",
      "pointer": null,
      "trusted": true,
      "on": "menu-close",
-     "t": 19954
+     "t": 17392
     },
     {
      "type": "click",
      "pointer": "mouse",
      "trusted": true,
      "on": "menu-close",
-     "t": 19954
+     "t": 17392
     }
    ],
    "media": {

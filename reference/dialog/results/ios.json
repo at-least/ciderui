@@ -1,56 +1,56 @@
 {
- "browser": "safari 26.5 on iOS 26.5",
- "date": "2026-10-22T05:32:34.124Z",
+ "browser": "safari 27.2 on iOS 27.2",
+ "date": "2026-12-03T10:54:40.093Z",
  "closed": {
-  "left": 0,
-  "scrolls": null,
-  "hit": null,
+  "open": false,
+  "modal": false,
   "position": "fixed",
+  "top": 0,
+  "left": 0,
   "width": 0,
+  "height": 0,
+  "windowWidth": 402,
   "windowHeight": 714,
   "backdrop": "rgba(0, 0, 0, 0.48)",
-  "open": false,
+  "scrolls": null,
   "rootOverflow": "visible",
-  "height": 0,
+  "hit": null,
   "focus": "BODY",
-  "command": true,
-  "windowWidth": 402,
-  "modal": false,
-  "top": 0
+  "command": true
  },
  "opened": {
-  "left": 0,
-  "scrolls": true,
-  "hit": "modal",
+  "open": true,
+  "modal": true,
   "position": "fixed",
+  "top": 0,
+  "left": 0,
   "width": 402,
+  "height": 714,
+  "windowWidth": 402,
   "windowHeight": 714,
   "backdrop": "rgba(0, 0, 0, 0.48)",
-  "open": true,
+  "scrolls": true,
   "rootOverflow": "hidden",
-  "height": 714,
+  "hit": "modal",
   "focus": "close",
-  "command": true,
-  "windowWidth": 402,
-  "modal": true,
-  "top": 0
+  "command": true
  },
  "closedAgain": {
-  "left": 0,
-  "scrolls": null,
-  "hit": null,
+  "open": false,
+  "modal": false,
   "position": "fixed",
+  "top": 0,
+  "left": 0,
   "width": 0,
+  "height": 0,
+  "windowWidth": 402,
   "windowHeight": 714,
   "backdrop": "rgba(0, 0, 0, 0.48)",
-  "open": false,
+  "scrolls": null,
   "rootOverflow": "visible",
-  "height": 0,
+  "hit": null,
   "focus": "BODY",
-  "command": true,
-  "windowWidth": 402,
-  "modal": false,
-  "top": 0
+  "command": true
  },
  "samples": [
   {
@@ -62,69 +62,57 @@
      false
     ],
     [
-     0,
+     2,
      1,
      1,
      false
     ],
     [
-     22,
-     1,
-     1,
-     false
-    ],
-    [
-     39,
-     1,
-     1,
-     false
-    ],
-    [
-     56,
-     1,
-     1,
-     false
-    ],
-    [
-     72,
-     1,
-     1,
-     false
-    ],
-    [
-     90,
-     0.015912,
-     0.012521,
+     23,
+     0.065751,
+     0.065751,
      true
     ],
     [
-     110,
-     0.174924,
-     0.174924,
+     93,
+     0.971379,
+     0.971379,
      true
     ],
     [
-     122,
-     0.347974,
-     0.347974,
+     96,
+     0.984088,
+     0.984088,
+     true
+    ],
+    [
+     106,
+     1,
+     1,
+     true
+    ],
+    [
+     123,
+     1,
+     1,
      true
     ],
     [
      139,
-     0.635712,
-     0.635712,
+     1,
+     1,
      true
     ],
     [
      156,
-     0.870838,
-     0.870838,
+     1,
+     1,
      true
     ],
     [
-     172,
-     0.984088,
-     0.984088,
+     173,
+     1,
+     1,
      true
     ],
     [
@@ -170,19 +158,19 @@
      true
     ],
     [
-     306,
+     322,
      1,
      1,
      true
     ],
     [
-     323,
+     328,
      1,
      1,
      true
     ],
     [
-     339,
+     340,
      1,
      1,
      true
@@ -287,11 +275,11 @@
   }
  ],
  "formButton": {
-  "hash": "",
-  "open": true
+  "open": true,
+  "hash": ""
  },
  "formSubmit": {
-  "hash": "",
-  "open": false
+  "open": false,
+  "hash": ""
  }
 }

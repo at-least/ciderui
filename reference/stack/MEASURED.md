@@ -11,6 +11,7 @@ Why these two names and not `system-ui`: `system-ui` is a font on every platform
 | Safari 27.0.1, macOS 27.0.1 | nothing; Inter's 16 faces `unloaded` | 491.896px | 491.896px | 512.845px | the system font |
 | Chrome 155.0.8059.80, macOS 27.0.1 | nothing; Inter's 16 faces `unloaded` | 491.906px | 491.906px | 512.859px | the system font |
 | Safari 26.5, iOS 26.5 simulator | nothing; Inter's 16 faces `unloaded` | 491.896px | 491.896px | 512.845px | the system font |
+| Safari 27.2, iOS 27.2 simulator (2026-12-03) | nothing; Inter's 6 faces `unloaded` | 491.896px | 491.896px | 512.845px | the system font |
 | Chromium 151, Linux | `inter-roman-latin.woff2` alone | 512.813px | 504.797px | 512.813px | Inter |
 | Firefox 153.0 (Playwright's), Linux | `inter-roman-latin.woff2` alone | 512.817px | 504.617px | 512.817px | Inter |
 

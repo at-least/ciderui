@@ -27,6 +27,7 @@ On the iOS simulator, by XCUITest (`internal/xcuitest`: its taps, its keyboard a
 | --- | --- | --- |
 | Safari 27.0.1, macOS 27.0.1, its buttons by its keyboard | ok | not run |
 | Safari 26.5, iOS 26.5 simulator (iPhone 17), XCUITest | not run | ok |
+| Safari 27.2, iOS 27.2 simulator (iPhone 17), XCUITest (2026-12-03) | not run | ok |
 | Chrome 156.0.8078.48, macOS 27.0.1 | ok | not run |
 | Chromium 151, Linux | ok | not run |
 | Firefox 153.0 (Playwright's), Linux, in its window on a virtual X display | ok | not run |

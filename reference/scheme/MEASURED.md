@@ -9,6 +9,7 @@ The probe behind ciderui's dark sections. apple.com's dark is a section's, not t
 | Safari 27.0.1, macOS 27.0.1 | light | dark | dark | light |
 | Chrome 155.0.8059.80, macOS 27.0.1 | light | dark | dark | light |
 | Safari 26.5, iOS 26.5 simulator | light | dark | dark | light |
+| Safari 27.2, iOS 27.2 simulator (2026-12-03) | light | dark | dark | light |
 | Chromium 151, Linux | light | dark | dark | light |
 | Firefox 153.0 (Playwright's), Linux | light | dark | dark | light |
 

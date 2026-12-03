@@ -15,6 +15,7 @@ The probe behind rule 5 (`../../DESIGN.md`): ciderui's hover is `@media (hover: 
 | browser | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Safari 26.5, iOS 26.5 simulator (iPhone 17), XCUITest's taps | ok | ok | ok | ok | ok | ok | ok |
+| Safari 27.2, iOS 27.2 simulator (iPhone 17), XCUITest's taps (2026-12-03) | ok | ok | ok | ok | ok | ok | ok |
 | Chrome 156.0.8078.48, macOS 27.0.1, the DevTools protocol's touch events | ok | ok | ok | ok | ok | ok | ok |
 | Chromium 151, Linux, the same | ok | ok | ok | ok | ok | ok | ok |
 | Firefox 153.0 (Playwright's), Linux, Playwright's touchscreen taps on a page with a touch screen (`hasTouch`) | ok | ok | ok | ok | ok | ok | ok |
