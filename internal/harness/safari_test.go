@@ -2,7 +2,6 @@ package harness
 
 import (
 	"errors"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -143,22 +142,5 @@ func TestSafariReaderReadsPrefixed(t *testing.T) {
 	}
 	if expr := fake.expressions[0]; !strings.Contains(expr, `["-webkit-user-select","color"]`) {
 		t.Errorf("Run: user-select was not read under Safari's name: %q", expr)
-	}
-}
-
-// @invariant: a check the round sets aside loses just the props listed for it, and reports them
-func TestWithoutKnown(t *testing.T) {
-	testCase := Case{Name: "strip"}
-	chk := Check{Target: ".cui-console-strip-group:nth-child(1) > .cui-console-strip-item:nth-of-type(1) > img", Props: []string{"box-width", "cursor", "box-height"}}
-	rest, known := withoutKnown("console-strip", testCase, chk)
-	if len(known) != 1 || known[0] != "cursor" || !slices.Equal(rest.Props, []string{"box-width", "box-height"}) {
-		t.Errorf("withoutKnown = (%v, %v), want cursor alone set aside", rest.Props, known)
-	}
-	if !slices.Equal(chk.Props, []string{"box-width", "cursor", "box-height"}) {
-		t.Errorf("the check itself was changed: %v", chk.Props)
-	}
-	other := Check{Target: ".cui-console-link", Props: []string{"cursor"}}
-	if rest, known = withoutKnown("console-link", testCase, other); len(known) != 0 || !slices.Equal(rest.Props, other.Props) {
-		t.Errorf("withoutKnown(unlisted) = (%v, %v), want nothing set aside", rest.Props, known)
 	}
 }

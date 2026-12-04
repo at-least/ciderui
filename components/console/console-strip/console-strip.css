@@ -58,6 +58,9 @@
     border: 2px solid transparent;
     border-radius: 16px;
     scroll-snap-align: start;
+    /* @external: Safari's own style sheet gives a link cursor: auto where Chromium's gives pointer
+       (measured 2026-12-03): App Store Connect's thumbnail shows the hand in either */
+    cursor: pointer;
 
     @media (forced-colors: active) {
       border-color: Canvas;

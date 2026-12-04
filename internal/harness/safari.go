@@ -25,21 +25,11 @@ const (
 	safariHint   = "UPDATE_GOLDEN=1 go run ./scripts/safari"
 )
 
-// @trap: after a resize Safari keeps a scroll container's offset and snaps it (scroll-snap-type) at a time of its
-// own (a strip's detail read -176px and -338px in two rounds, 2026-12-03), where Chromium's page is back at its
-// start: safariScrollStill waits until no element's scroll position has moved for three frames, or a second has passed
-const safariScrollStill = `(async () => {
-  const frame = () => new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); });
-  const offsets = () => [...document.querySelectorAll('*')].map((e) => e.scrollLeft + ',' + e.scrollTop).join(';');
-  let last = offsets(), still = 0;
-  while (still < 3) {
-    if (!(await frame())) return false;
-    const now = offsets();
-    still = now === last ? still + 1 : 0;
-    last = now;
-  }
-  return true;
-})()`
+// @trap: after a resize Safari keeps a scroll container's offset and snaps it (scroll-snap-type) where it will, not at
+// once and not to its start (a strip's detail read 4px, -176px and -338px at 390px across rounds, 2026-12-03 and
+// 2026-12-04, after a frame wait and a half-second one alike), where Chromium's page is back at its start. A check
+// reads what a resize left, not where a scroller landed: every scroller is parked at its start before the read
+const safariScrollParked = `Promise.resolve([...document.querySelectorAll("*")].forEach((e) => { if (e.scrollLeft) e.scrollLeft = 0; if (e.scrollTop) e.scrollTop = 0; }))`
 
 // @external: safariRootLight is appended to the sheet in base, after the console page's root rule.
 const safariRootLight = "\n@layer base{:where(:root){color-scheme:light}}"
@@ -132,31 +122,8 @@ func (r *safariReader) Read(selector string, props []string, options browser.Rea
 	return values, nil
 }
 
-// @invariant: safariKnown lists the checks Safari reads otherwise than Chromium's reference, each with what was measured: the
-// round sets them aside and counts them, and what to do about each is the owner's to decide.
-var safariKnown = map[string]string{
-	"console-strip strip: .cui-console-strip-group:nth-child(1) > .cui-console-strip-item:nth-of-type(1) > img cursor": "Safari's own style sheet gives a link's image cursor: auto, Chromium's pointer, and the kit sets none on a strip item (2026-12-03)",
-}
-
-// @external: knownKey names a check's prop as safariKnown does.
-func knownKey(part string, testCase Case, chk Check, prop string) string {
-	return fmt.Sprintf("%s %s: %s%s %s", part, testCase.Name, chk.Target, chk.Pseudo, prop)
-}
-
-// @invariant: withoutKnown returns chk without the props safariKnown lists for it, and those props.
-func withoutKnown(part string, testCase Case, chk Check) (Check, []string) {
-	var known []string
-	for _, prop := range chk.Props {
-		if _, ok := safariKnown[knownKey(part, testCase, chk, prop)]; ok {
-			known = append(known, prop)
-		}
-	}
-	chk.Props = slices.DeleteFunc(slices.Clone(chk.Props), func(prop string) bool { return slices.Contains(known, prop) })
-	return chk, known
-}
-
-// @invariant: leftToChromium says why the round skips a case, "" when it runs it: what safaridriver emulates not, and what the
-// round drives not, a click, a key, a hover, a scroll, a wait or a first frame held.
+// @invariant: leftToChromium says why the round skips a case, "" when it runs it: what safaridriver emulates not, and
+// what the round drives not, a click, a key, a hover, a scroll, a wait or a first frame held
 func leftToChromium(testCase Case) string {
 	switch {
 	case testCase.Touch, testCase.ReducedMotion, testCase.ForcedColors:
@@ -184,7 +151,7 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	goldenValues, err := loadGolden(filepath.Join(dir, safariGolden))
 	must(t, err)
 	pages, origin := safariServe(t)
-	runner := &safariRunner{left: map[string]int{}, setAside: map[string]string{}, css: css, origin: origin, pages: pages}
+	runner := &safariRunner{left: map[string]int{}, css: css, origin: origin, pages: pages}
 	runner.caseRunner = &caseRunner{part: part, value: safariValue}
 	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)
@@ -227,9 +194,6 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 			fmt.Printf("safari: %s: %d %s left to Chromium\n", part, runner.left[reason], reason)
 		}
 	}
-	for key, measured := range runner.setAside {
-		fmt.Printf("safari: %s: set aside: %s\n", key, measured)
-	}
 }
 
 // @trap: safariDrawn fails the part when the page drew no frame: its screen locked or asleep, or none showing it.
@@ -264,8 +228,6 @@ type safariRunner struct {
 	css    string
 	n      int
 	left   map[string]int
-	// @external: setAside holds the checks safariKnown listed, read in this part
-	setAside map[string]string
 }
 
 func (r *safariRunner) runCase(t *testing.T, testCase Case) {
@@ -293,9 +255,8 @@ func (r *safariRunner) runCase(t *testing.T, testCase Case) {
 		if inner != ojson.Number(strconv.Itoa(width)) {
 			t.Fatalf("safari: the page is %s wide at the %dpx width", inner, width)
 		}
-		still, err := r.page.Run(safariScrollStill)
+		_, err = r.page.Run(safariScrollParked)
 		must(t, err)
-		safariDrawn(t, still)
 		_, err = r.page.Run("(" + browser.SettleScript + ")()")
 		must(t, err)
 		for _, chk := range testCase.Checks {
@@ -303,14 +264,7 @@ func (r *safariRunner) runCase(t *testing.T, testCase Case) {
 				r.left["state"]++
 				continue
 			}
-			rest, known := withoutKnown(r.part, testCase, chk)
-			for _, prop := range known {
-				key := knownKey(r.part, testCase, chk, prop)
-				r.setAside[key] = safariKnown[key]
-			}
-			if len(rest.Props) > 0 {
-				r.check(t, reader, testCase, rest, width)
-			}
+			r.check(t, reader, testCase, chk, width)
 		}
 	}
 }

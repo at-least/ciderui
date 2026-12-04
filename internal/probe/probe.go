@@ -536,7 +536,6 @@ func safariQuits(simulator, stays bool) (before, after bool) {
 }
 
 func viaSafariDriver(capabilities map[string]any, url string, stays bool) (Page, error) {
-	const port = 4473
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
@@ -548,27 +547,52 @@ func viaSafariDriver(capabilities map[string]any, url string, stays bool) (Page,
 	simulator := capabilities["safari:useSimulator"] == true
 	quitBefore, quitAfter := safariQuits(simulator, stays)
 	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	s := &safariPage{base: "http://localhost:" + strconv.Itoa(port), simulator: simulator, launched: quitAfter, unlock: unlock}
+	s := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), simulator: simulator, launched: quitAfter, unlock: unlock}
 	if quitBefore {
 		if err := quitSafari(); err != nil {
 			return nil, errors.Join(err, unlock())
 		}
 	}
-	s.driver = exec.Command("/usr/bin/safaridriver", "-p", strconv.Itoa(port))
-	s.driver.Stdout, s.driver.Stderr = os.Stdout, os.Stderr
-	if err := s.driver.Start(); err != nil {
-		return nil, errors.Join(fmt.Errorf("probe: %w", err), unlock())
-	}
-	// @external: with the Mac's display asleep a Safari picture came back all black (on the air,
-	// 2026-11-07): caffeinate keeps it awake as long as safaridriver runs
-	s.awake = exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
-	if err := s.awake.Start(); err != nil {
-		return nil, errors.Join(fmt.Errorf("probe: caffeinate: %w", err), s.Close())
+	if err := s.start(); err != nil {
+		return nil, errors.Join(err, unlock())
 	}
 	if err := s.open(capabilities, url); err != nil {
-		return nil, errors.Join(err, s.Close())
+		if !stays || simulator {
+			return nil, errors.Join(err, s.Close())
+		}
+		// @trap: a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
+		// lived through its screen going unseen answered "The session timed out while connecting to a Safari
+		// instance"): it is quit, and the session asked once more
+		first := errors.Join(err, kill(s.driver))
+		if quitErr := quitSafari(); quitErr != nil {
+			return nil, errors.Join(first, quitErr, s.Close())
+		}
+		if startErr := s.start(); startErr != nil {
+			return nil, errors.Join(first, startErr, s.Close())
+		}
+		if err = s.open(capabilities, url); err != nil {
+			return nil, errors.Join(first, err, s.Close())
+		}
 	}
 	return s, nil
+}
+
+// @external: safaridriver listens on the WebDriver port, one on a host
+const safariPort = 4473
+
+// @external: start runs safaridriver, and caffeinate beside it: with the Mac's display asleep a Safari picture came
+// back all black (on the air, 2026-11-07), and caffeinate keeps it awake as long as safaridriver runs
+func (s *safariPage) start() error {
+	s.driver = exec.Command("/usr/bin/safaridriver", "-p", strconv.Itoa(safariPort))
+	s.driver.Stdout, s.driver.Stderr = os.Stdout, os.Stderr
+	if err := s.driver.Start(); err != nil {
+		return fmt.Errorf("probe: %w", err)
+	}
+	s.awake = exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
+	if err := s.awake.Start(); err != nil {
+		return fmt.Errorf("probe: caffeinate: %w", err)
+	}
+	return nil
 }
 
 func (s *safariPage) open(capabilities map[string]any, url string) error {
