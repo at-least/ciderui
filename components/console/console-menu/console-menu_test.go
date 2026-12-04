@@ -66,7 +66,7 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Click:  []string{open},
 			Checks: []h.Check{
-				{Target: "#cui-console-subtitles .cui-console-menu-columns", Props: []string{"display", "align-items"}, Golden: "the columns side by side, the Apple TV app's Audio beside its Subtitles (the owner, 2026-11-05, for muse's player: one button, one panel), each as tall as the menu so the rule runs its height"},
+				{Target: "#cui-console-subtitles .cui-console-menu-columns", Props: []string{"display", "align-items"}, Golden: "the columns side by side, the Apple TV app's Audio beside its Subtitles (for muse's player: one button, one panel), each as tall as the menu so the rule runs its height"},
 				{Target: `#cui-console-subtitles [data-column="voices"]`, Props: []string{"box-x", "box-width"}, Golden: "the first column at the popover's 16px side, as wide as its choices ask"},
 				{Target: `#cui-console-subtitles [data-column="subtitles"]`, Props: []string{"box-x", "border-left-width", "border-left-style", "border-left-color", "margin-left", "padding-left"}, Golden: "the next after a rule, the menu's own 0.5px in its border color (cui-console-menu-rule), in the middle of the popover's 8px gap (cui-console-popover)"},
 				{Target: "#cui-console-subtitles", Props: []string{"box-width", "max-width"}, Golden: "the popover as wide as its columns ask, past the one column's 350px"},

@@ -13,7 +13,7 @@ const (
 	buttonVariant   = "component-Button-variant"
 	paused          = ".cui-console-play-button:not([data-state])"
 	playing         = `.cui-console-play-button[data-state="playing"]`
-	ring            = "playing, a ring round the glyph fills with how much has played (the owner, 2026-11-05: a progress ring round the icon, as Apple's Voice Memos and Podcasts mini buttons; no reference measured, so golden): 0.1875em out from the glyph, its line 0.125em, in the label's color on a track of it at a quarter (color-mix), from the top round clockwise (a conic gradient to --cui-console-play-button-progress, the page's script's)"
+	ring            = "playing, a ring round the glyph fills with how much has played (a progress ring round the icon, as Apple's Voice Memos and Podcasts mini buttons; no reference measured, so golden): 0.1875em out from the glyph, its line 0.125em, in the label's color on a track of it at a quarter (color-mix), from the top round clockwise (a conic gradient to --cui-console-play-button-progress, the page's script's)"
 	labelledPaused  = ".cui-console-play-button:not([data-state])"
 	labelledPlaying = `.cui-console-play-button[data-state="playing"]`
 )
@@ -40,7 +40,7 @@ func TestCases(t *testing.T) {
 				{Target: paused + " .cui-console-play-button-glyph > .cui-console-play-button-playing", Props: []string{"display"}, Golden: "paused: the stop glyph hidden"},
 				{Target: paused + " .cui-console-play-button-glyph", Pseudo: "::before", Props: []string{"content"}, Golden: "paused: no ring"},
 				{Target: playing + " .cui-console-play-button-glyph > .cui-console-play-button-paused", Props: []string{"display"}, Golden: "playing (data-state, the page's script's): the play glyph hidden"},
-				{Target: playing + " .cui-console-play-button-glyph > .cui-console-play-button-playing", Props: []string{"display", "fill", "stroke", "box-width"}, Golden: "playing: Lucide's square, stop (the owner, 2026-11-05: 「■ 停止」, where it was pause: a line replays from its start), filled, not stroked, at 0.625em, inside its ring"},
+				{Target: playing + " .cui-console-play-button-glyph > .cui-console-play-button-playing", Props: []string{"display", "fill", "stroke", "box-width"}, Golden: "playing: Lucide's square, stop (「■ 停止」, where it was pause: a line replays from its start), filled, not stroked, at 0.625em, inside its ring"},
 				{Target: playing + " .cui-console-play-button-glyph", Pseudo: "::before", Props: []string{"content", "position", "top", "left", "width", "height", "border-top-left-radius", "background-image", "mask-image"}, Golden: ring},
 			},
 		},
@@ -49,7 +49,7 @@ func TestCases(t *testing.T) {
 			HTML:   halfway(h.Example("labelled")),
 			Widths: []int{1200},
 			Checks: []h.Check{
-				{Target: labelledPaused, Props: []string{"box-height", "padding-left", "column-gap", "font-size", "border-top-left-radius"}, Golden: "muse's 「▶ 重聽這句」 (the owner, 2026-11-05): a small capsule console button, its glyph and its words, console-btn's small size and gap"},
+				{Target: labelledPaused, Props: []string{"box-height", "padding-left", "column-gap", "font-size", "border-top-left-radius"}, Golden: "muse's 「▶ 重聽這句」: a small capsule console button, its glyph and its words, console-btn's small size and gap"},
 				{Target: labelledPaused + " > span.cui-console-play-button-paused", Props: []string{"display"}, Golden: "paused, its words: what a press does"},
 				{Target: labelledPaused + " > span.cui-console-play-button-playing", Props: []string{"display"}, Golden: "and not the playing ones"},
 				{Target: labelledPaused + " .cui-console-play-button-glyph", Props: []string{"box-width", "box-height"}, Golden: "the glyph the label's size, 1em"},

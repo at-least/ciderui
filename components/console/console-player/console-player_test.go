@@ -18,21 +18,21 @@ const (
 	subtitlesButton  = `.cui-console-player-btn[aria-label="Subtitles"]`
 	scrub            = ".cui-console-player-progress > .cui-console-player-range"
 	volume           = ".cui-console-player-volume > .cui-console-player-range"
-	openWhy          = "the owner's (2026-11-05: only the speaker until hovered, the range opening beside it): tv.apple.com's range is 100px open beside its button with the pointer elsewhere (tv-player:volume.range, the pointer at 800,200), so none of the closing is measured; it opens over 0.3s on the header's own fade curve (tv-player-playing:hidden.header)"
+	openWhy          = "muse's own (only the speaker until hovered, the range opening beside it): tv.apple.com's range is 100px open beside its button with the pointer elsewhere (tv-player:volume.range, the pointer at 800,200), so none of the closing is measured; it opens over 0.3s on the header's own fade curve (tv-player-playing:hidden.header)"
 	layout           = "tv.apple.com's player's room: 30px at the sides, 20px at the top and foot (tv-player:scrim's grid, 20px 36px 699px 125px 20px by 30px 1540px 30px); its rows the header, the centre and the footer, whatever the video's size"
 	stage            = ".cui-console-player > :first-child"
 	line             = ".cui-console-player-subtitles > p"
 	cue              = ".cui-console-player-cue"
-	muse             = "muse's console's subtitles, not tv.apple.com's, whose cues are its <video>'s own text track (shown, none active in the first 22s of its first trailer, 2026-11-05; ::cue unreadable): 2.4% of the width at the least 15px, so it grows with the player (full screen too), 1.6 lines, 500, white under a soft shadow (--cui-video-cue-shadow) and no box (the owner, 2026-11-05, from Apple's view), 42em at its widest, balanced"
+	muse             = "muse's console's subtitles, not tv.apple.com's, whose cues are its <video>'s own text track (shown, none active in the first 22s of its first trailer, 2026-11-05; ::cue unreadable): 2.4% of the width at the least 15px, so it grows with the player (full screen too), 1.6 lines, 500, white under a soft shadow (--cui-video-cue-shadow) and no box (from Apple's view), 42em at its widest, balanced"
 	last             = `#cui-console-subtitles [value="vi"]`
 	preview          = ".cui-console-player-preview"
-	previewWhy       = "muse's, tv.apple.com's trailers scrubbing with no preview (the owner, 2026-11-05: the shot's thumbnail, its scene and the time over the pointer): the storyboard's 320px thumbnail at 160px, sharp at 2x; 12px above the bar, clear of the thumb; the line under it 12px semibold in the times' tabular figures, white under the cue's shadow, on one line however long the scene's name"
+	previewWhy       = "muse's, tv.apple.com's trailers scrubbing with no preview (the shot's thumbnail, its scene and the time over the pointer): the storyboard's 320px thumbnail at 160px, sharp at 2x; 12px above the bar, clear of the thumb; the line under it 12px semibold in the times' tabular figures, white under the cue's shadow, on one line however long the scene's name"
 	textButton       = ".cui-console-player-text-btn"
-	full             = "muse's, for its 回報問題 and 下一個要看 while the player fills the screen (the owner, 2026-11-05); tv.apple.com's bar has no control of words: a 24px capsule, the bar's buttons' height (tv-player:audio), white on a 16% white fill, 24% hovered or pressed, 13px medium, 8px apart; half opacity disabled"
+	full             = "muse's, for its 回報問題 and 下一個要看 while the player fills the screen ; tv.apple.com's bar has no control of words: a 24px capsule, the bar's buttons' height (tv-player:audio), white on a 16% white fill, 24% hovered or pressed, 13px medium, 8px apart; half opacity disabled"
 	heading          = ".cui-console-player-heading"
-	paused           = "muse's (the owner, 2026-11-05: paused, a small line at the picture's top left saying the story, the scene and the shot; gone on play): in tv.apple.com's header's first column, 720px and empty on its trailers (tv-player:header, grid-template-columns 720px 820px), on the header's row; 15px semibold white under the cue's shadow (--cui-video-cue-shadow) so it reads on a bright picture with no box, cut short with an ellipsis before the volume; tv.apple.com shows no such line"
-	intro            = "muse's pre-play layer (the owner, 2026-11-05: over the cover the title large, the demo's length, its description's first sentence, one clear Play; tv.apple.com's pre-play page was not measured, so golden): at the picture's foot in the overlay's room (30px at the sides, tv-player:scrim), on a soft gradient in that corner alone (--cui-video-title-scrim; the owner, 2026-11-08: tv.apple.com's, --cui-video-scrim, darkened the cover's lower half to black), the lines white under the cue's shadow; the length 15px medium and the sentence 17px on 24px in the controls' 90% white, two lines at most, 36em wide"
-	end              = "muse's end layer (the owner, 2026-11-05: on end a 「看完了」 layer fades in over the last picture, the user's next step under it and a small 「重新播放」; tv.apple.com's end of a film was not measured, so golden): the intro's layer, its place, gradient and title, in the other direction; the next step in the length's type (15px medium, the controls' 90% white), its buttons and links one under another 8px apart, 14px under the title as the intro's Play is"
+	paused           = "muse's (paused, a small line at the picture's top left saying the story, the scene and the shot; gone on play): in tv.apple.com's header's first column, 720px and empty on its trailers (tv-player:header, grid-template-columns 720px 820px), on the header's row; 15px semibold white under the cue's shadow (--cui-video-cue-shadow) so it reads on a bright picture with no box, cut short with an ellipsis before the volume; tv.apple.com shows no such line"
+	intro            = "muse's pre-play layer (over the cover the title large, the demo's length, its description's first sentence, one clear Play; tv.apple.com's pre-play page was not measured, so golden): at the picture's foot in the overlay's room (30px at the sides, tv-player:scrim), on a soft gradient in that corner alone (--cui-video-title-scrim; tv.apple.com's, --cui-video-scrim, darkened the cover's lower half to black), the lines white under the cue's shadow; the length 15px medium and the sentence 17px on 24px in the controls' 90% white, two lines at most, 36em wide"
+	end              = "muse's end layer (on end a 「看完了」 layer fades in over the last picture, the user's next step under it and a small 「重新播放」; tv.apple.com's end of a film was not measured, so golden): the intro's layer, its place, gradient and title, in the other direction; the next step in the length's type (15px medium, the controls' 90% white), its buttons and links one under another 8px apart, 14px under the title as the intro's Play is"
 	subtitlesNoSlide = "at its other place at once as the controls show and hide: a slide between the two only draws the eye (DESIGN.md decision 25)"
 	noSlide          = "faded where they are: tv.apple.com's header goes 20px up and its footer 20px down as they hide (tv-player-playing:hidden.*), a slide that only draws the eye (DESIGN.md decision 25); the fades' durations and curves its own"
 )
@@ -182,7 +182,7 @@ func TestCases(t *testing.T) {
 				{Target: scrub, Props: []string{"position"}, Golden: "positioned, over the times' text its target reaches down into: unpositioned, a point on the time played hit the <time>, not the range"},
 				{Target: scrub, Props: []string{"margin-top", "margin-bottom"}, Golden: "its margins give back all but the thumb's 13px, tv.apple.com's row (tv-player:progress.bar 13px 14px): the bar sits where it did, the line as thin"},
 				{Target: ".cui-console-player-progress", Props: []string{"grid-template-rows"}, Apple: h.AppleProbe(apple.TvPlayer, "progress.bar")},
-				{Target: scrub, Props: []string{"--cui-console-player-track"}, State: []string{"active"}, Golden: "held, the line 8px, thicker under the thumb (the owner, 2026-11-05: 「thicker while dragged」); tv.apple.com's forced :active reads 5px (tv-player:scrubber:active), its drag drawn by its script"},
+				{Target: scrub, Props: []string{"--cui-console-player-track"}, State: []string{"active"}, Golden: "held, the line 8px, thicker under the thumb (thicker while dragged); tv.apple.com's forced :active reads 5px (tv-player:scrubber:active), its drag drawn by its script"},
 				{Target: ".cui-console-player-buttons", Props: []string{"z-index", "position"}, Golden: "over the scrubber's target, which reaches 4.5px up into their row: a click on a button's foot is the button's"},
 				{Target: preview, Props: []string{"display", "pointer-events"}, Golden: "the preview hidden until the page's script shows it, and never in the pointer's way"},
 				{Target: volume, Props: []string{"--cui-console-player-track", "--cui-console-player-thumb", "--cui-console-player-thumb-width"}, Apple: &h.Apple{Page: apple.TvPlayer, Probe: "volume.range", As: rangeAsA}},
@@ -275,7 +275,7 @@ func TestCases(t *testing.T) {
 				{Target: volume, On: ".cui-console-player-volume > .cui-console-player-btn", State: []string{"active"}, Props: []string{"margin-right"}, Golden: "its range stays open while a control in it is pressed"},
 				{Target: volume, On: ".cui-console-player-volume > .cui-console-player-btn", State: []string{"active"}, Props: []string{"pointer-events"}, Golden: "but takes no pointer while its button alone is pressed: opening from 0px, its thumb lay over the button, and on a screen with no hover the release landed on it and the speaker did not mute (muse, at 30%)"},
 				{Target: subtitlesButton, State: []string{"active"}, Props: []string{"color"}, Golden: "pressed, full white, as the pointer over it shows on a screen that has one"},
-				{Target: heading, Props: []string{"opacity", "visibility"}, Golden: "gone while playing (the owner, 2026-11-05), the controls shown or not"},
+				{Target: heading, Props: []string{"opacity", "visibility"}, Golden: "gone while playing , the controls shown or not"},
 			},
 		},
 		{
@@ -314,9 +314,9 @@ func TestCases(t *testing.T) {
 			Widths: tv,
 			Height: 900,
 			Checks: []h.Check{
-				{Target: ".cui-console-player-intro-play", State: []string{"active"}, Props: []string{"transform", "background-color"}, Golden: "pressed, the hovered fill, the controls' 90% white (--cui-c-on-video-control), and no scale: the owner, 2026-11-09 (the centre play's scale is tv.apple.com's, measured; this button's had no measure)"},
+				{Target: ".cui-console-player-intro-play", State: []string{"active"}, Props: []string{"transform", "background-color"}, Golden: "pressed, the hovered fill, the controls' 90% white (--cui-c-on-video-control), and no scale (the centre play's scale is tv.apple.com's, measured; this button's had no measure)"},
 				{Target: ".cui-console-player-intro", Props: []string{"display", "flex-direction", "justify-content", "align-items", "padding-left", "padding-bottom", "background-image", "opacity", "visibility"}, Golden: intro},
-				{Target: ".cui-console-player-overlay", Props: []string{"visibility"}, Golden: "its controls hidden under it: one Play, nothing else to press (the owner, 2026-11-05)"},
+				{Target: ".cui-console-player-overlay", Props: []string{"visibility"}, Golden: "its controls hidden under it: one Play, nothing else to press "},
 				{Target: ".cui-console-player-intro-title", Props: []string{"font-size", "line-height", "font-weight", "color", "box-left"}, Golden: intro + "; the title as large as 4% of the player, at the least tv.apple.com's 26px bold title (tv-player:title)"},
 				{Target: ".cui-console-player-intro-detail", Props: []string{"font-size", "line-height", "font-weight", "color"}, Golden: intro},
 				{Target: ".cui-console-player-intro-body", Props: []string{"font-size", "line-height", "color", "max-width", "-webkit-line-clamp"}, Golden: intro},
@@ -516,7 +516,7 @@ func TestCases(t *testing.T) {
 			Height: 900,
 			Click:  []string{`[data-control="subtitles"]`},
 			Checks: []h.Check{
-				{Target: "#cui-console-subtitles", Props: []string{"box-x", "box-y", "box-width", "box-height"}, Golden: "one menu of two columns, muse's voices beside its subtitles (the owner, 2026-11-05: one button, one panel, as the Apple TV app's Audio and Subtitles; tv.apple.com's own menu is one column of groups, its audio a platform <select>, tv-player-menu): inside the player, opening upward, its foot and right edge on its button's centre as one column's"},
+				{Target: "#cui-console-subtitles", Props: []string{"box-x", "box-y", "box-width", "box-height"}, Golden: "one menu of two columns, muse's voices beside its subtitles (one button, one panel, as the Apple TV app's Audio and Subtitles; tv.apple.com's own menu is one column of groups, its audio a platform <select>, tv-player-menu): inside the player, opening upward, its foot and right edge on its button's centre as one column's"},
 				{Target: `#cui-console-subtitles [data-column="voices"]`, Props: []string{"box-x", "box-width", "box-height"}, Golden: "the voices first, at the start, as wide as its longest name asks"},
 				{Target: `#cui-console-subtitles [data-column="subtitles"]`, Props: []string{"box-x", "box-width", "box-height", "border-left-width", "border-left-style", "padding-left", "margin-left"}, Golden: "the subtitles beside them, after a rule in the popover's 8px gap, each column as tall as the menu"},
 			},
@@ -530,7 +530,7 @@ func TestCases(t *testing.T) {
 			Press:  slices.Repeat([]string{"Tab"}, 12),
 			Checks: []h.Check{
 				{Target: ".cui-console-player", Props: []string{"box-width", "box-height"}, Golden: "muse's player at 1440 by 700: 846px wide, too short for twelve choices above its button"},
-				{Target: "#cui-console-subtitles", Props: []string{"box-x", "box-y", "box-width", "box-height", "overflow-y"}, Golden: "above the player's top where its choices need the room, its foot on its button's centre, every choice shown and none scrolled (the owner, 2026-11-14: 「A」; scrolled, WebKit 26.5 put it back to its top on every layout of the player)"},
+				{Target: "#cui-console-subtitles", Props: []string{"box-x", "box-y", "box-width", "box-height", "overflow-y"}, Golden: "above the player's top where its choices need the room, its foot on its button's centre, every choice shown and none scrolled (scrolled, WebKit 26.5 put it back to its top on every layout of the player)"},
 				{Target: last, Props: []string{"focused", "hit"}, Golden: "the last choice reached: the focus Tabbed to it, the pointer finds it there"},
 			},
 		},
@@ -582,7 +582,7 @@ func TestCases(t *testing.T) {
 			Click:  []string{".cui-console-player-play"},
 			Checks: []h.Check{
 				{Target: ".cui-console-player-play", Props: []string{"focused"}, Golden: "the click leaves the focus on Play, as Chrome does"},
-				{Target: ".cui-console-player-overlay", Pseudo: "::before", Props: []string{"opacity"}, Golden: "a click's focus keeps no gradient: one click on Play kept it over the picture for the whole film (muse, the owner 2026-11-05: 「似乎太頻繁了，而不是只有滑鼠hover」)"},
+				{Target: ".cui-console-player-overlay", Pseudo: "::before", Props: []string{"opacity"}, Golden: "a click's focus keeps no gradient: one click on Play kept it over the picture for the whole film (muse: the controls showed too often, not only on hover)"},
 				{Target: ".cui-console-player-footer", Props: []string{"opacity"}, Golden: "nor the controls: only the keyboard's focus keeps them (player hidden focused)"},
 			},
 		},

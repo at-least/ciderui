@@ -20,7 +20,7 @@ const (
 	waiting        = `.cui-console-strip-mark[data-state="waiting"]`
 	working        = `.cui-console-strip-mark[data-state="working"]`
 	currentWorking = current + " > " + working
-	marks          = "two marks only (the owner, 2026-11-05, for muse's storyboard and assets strip): who the shot waits on, the reader or someone at work on it; nothing, no mark"
+	marks          = "two marks only (for muse's storyboard and assets strip): who the shot waits on, the reader or someone at work on it; nothing, no mark"
 )
 
 type stripPos struct {
@@ -61,9 +61,9 @@ func TestCases(t *testing.T) {
 				{Target: strip, Props: []string{"column-gap", "overflow-y"}, Golden: "one row, scrolled sideways only as tv.apple.com's (its grid of columns); a scene's shots twice as close to each other as to the next scene's, so they read as its group: neither site groups its row"},
 				{Target: title, Props: []string{"font-size", "line-height", "font-weight", "color", "text-overflow", "white-space"}, Golden: "the scene's name above its shots in 11px on 13px, the secondary label, cut to its group's width; neither site labels a group of its row"},
 				{Target: group + " > .cui-console-strip-item:first-of-type > img", Props: []string{"box-top", "box-left"}, Golden: "the first picture 18px under its group's top, its name's 13px line and 5px (a thumbnail's label's 5px from it), 4px in from the page's content edge, the items' room for their ring"},
-				{Target: title, Props: []string{"box-top", "box-left", "padding-left", "position", "left"}, Golden: "the scene's name over its first picture's left edge, its text 4px into its box as the picture is into its item; sticky at the scroller's edge, so the name of the scene scrolled half out stays in view (muse's storyboard, the owner, 2026-11-05)"},
+				{Target: title, Props: []string{"box-top", "box-left", "padding-left", "position", "left"}, Golden: "the scene's name over its first picture's left edge, its text 4px into its box as the picture is into its item; sticky at the scroller's edge, so the name of the scene scrolled half out stays in view (muse's storyboard)"},
 				{Target: header, Props: []string{"position", "box-top", "box-left", "box-width", "overflow-x"}, Golden: "the name's track: out of the flow so a long name widens no scene, the group's whole width (528px: three 168px shots, each its picture and 4px of ring room either side, 12px apart), not clipped (a clipping box would be the sticky name's scroller)"},
-				{Target: label, Props: []string{"font-size", "line-height", "font-weight", "color", "text-overflow", "white-space"}, Golden: "the shot's code under it in 11px on 13px, the secondary label, cut to the picture's width: muse's storyboard names each shot under it, not over it (the owner, 2026-11-05)"},
+				{Target: label, Props: []string{"font-size", "line-height", "font-weight", "color", "text-overflow", "white-space"}, Golden: "the shot's code under it in 11px on 13px, the secondary label, cut to the picture's width: muse's storyboard names each shot under it, not over it "},
 				{Target: label, Props: []string{"box-top", "box-left", "box-width"}, Golden: "the label 5px under its picture (the picture's foot at 108px: 18 and 90), as a console thumbnail's label, outside the item's ring, at the picture's left and as wide"},
 				{Target: group, Props: []string{"padding-bottom"}, Golden: "a scene with labels keeps their room under its shots: 1px past the ring and the 13px line, as its name's over them"},
 				{Target: currentWorking, Props: []string{"box-width", "top", "right", "background-color"}, Golden: "the current shot's dot drawn as any shot's, inside its ring"},
@@ -91,7 +91,7 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Hover:  []string{first},
 			Checks: []h.Check{
-				{Target: tip, Props: []string{"visibility", "opacity", "position", "font-size", "line-height", "color", "background-color", "box-shadow", "padding-top", "padding-left", "border-top-left-radius", "max-width"}, Golden: "the shot's first spoken line over it while the pointer is on it (the owner, 2026-11-05, muse's storyboard; its assets strip, the asset's description), after half a second so a pointer passing along the row raises none: the console popover's ground, shadow and 13px on 18px (decision 27, its floating surface), 6px by 10px, its narrow 14px corners, 280px at most; neither site has a hover tip on its row"},
+				{Target: tip, Props: []string{"visibility", "opacity", "position", "font-size", "line-height", "color", "background-color", "box-shadow", "padding-top", "padding-left", "border-top-left-radius", "max-width"}, Golden: "the shot's first spoken line over it while the pointer is on it (muse's storyboard; its assets strip, the asset's description), after half a second so a pointer passing along the row raises none: the console popover's ground, shadow and 13px on 18px (decision 27, its floating surface), 6px by 10px, its narrow 14px corners, 280px at most; neither site has a hover tip on its row"},
 				{Target: tip, Props: []string{"box-left", "box-top", "box-width", "box-height"}, Golden: "centred over the item, 8px above it (the popover's gap), past the scroller's clip (fixed to the item by anchor positioning); at the window's edge it keeps inside"},
 				{Target: first, Props: []string{"box-top", "box-left", "box-width"}, Golden: "the item it is over"},
 				{Target: tip, Props: []string{"transition-property", "transition-duration", "transition-delay"}, Golden: "half a second's wait, then shown at once: the delay alone is the device (a pointer passing along the row raises nothing), a fade on top of it an entrance flourish decision 25 leaves out; leaving hides it at once"},
@@ -147,7 +147,7 @@ func TestCases(t *testing.T) {
 			Checks: []h.Check{
 				{Target: strip, Props: []string{"box-left"}, Golden: "the scroller 15px out of the content edge, its room for the rings (tv.apple.com's row)"},
 				{Target: group, Props: []string{"box-left"}, Golden: "scrolled to the first scene's third shot (it snaps there from 400px, 2 × 180px): the scene's start 360px out of view, its end still in it"},
-				{Target: title, Props: []string{"box-left"}, Golden: "the scene's name stays while its scene is still in view (muse's storyboard, the owner, 2026-11-05), at the content edge, 15px in from the scroller's (Chromium sticks it inside the scroller's padding, its room for the rings), so its text is where the first picture starts at rest; left in the group, it would have scrolled out with the scene's start"},
+				{Target: title, Props: []string{"box-left"}, Golden: "the scene's name stays while its scene is still in view (muse's storyboard), at the content edge, 15px in from the scroller's (Chromium sticks it inside the scroller's padding, its room for the rings), so its text is where the first picture starts at rest; left in the group, it would have scrolled out with the scene's start"},
 				{Target: ".cui-console-strip-group:nth-child(2) > .cui-console-strip-header > .cui-console-strip-title", Props: []string{"box-left"}, Golden: "the next scene's name over its first shot, where its scene starts (24px past the first scene's end)"},
 			},
 		},
@@ -165,7 +165,7 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("assets"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
-				{Target: first + " > .cui-console-strip-detail", Props: []string{"font-size", "line-height", "color", "text-overflow", "white-space", "box-top", "box-left", "box-width"}, Golden: "a second line under the label, in its type, the next line down (126px: the label's 113 and its 13px line), cut to the picture's width: muse's assets page says under each asset's name how many shots use it (the owner, 2026-11-05)"},
+				{Target: first + " > .cui-console-strip-detail", Props: []string{"font-size", "line-height", "color", "text-overflow", "white-space", "box-top", "box-left", "box-width"}, Golden: "a second line under the label, in its type, the next line down (126px: the label's 113 and its 13px line), cut to the picture's width: muse's assets page says under each asset's name how many shots use it "},
 				{Target: group, Props: []string{"padding-bottom"}, Golden: "a strip with a detail line keeps both lines' room under every group's shots: 1px past the ring and two 13px lines"},
 				{Target: first + " > img", Props: []string{"object-position", "object-fit", "box-width", "box-height"}, Golden: "a character sheet cropped to its left edge, where its face is (muse's assets page), at the row's 16:9 and not muse's square: a square would narrow its item, its label and its marks' places in a row of 16:9 shots"},
 				{Target: item(stripPos{group: 2, shot: 1}) + " > img", Props: []string{"object-position"}, Golden: "any other picture cropped round its middle"},
