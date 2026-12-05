@@ -103,16 +103,16 @@ func fontStack() (stack string, families []string, err error) {
 }
 
 type row struct {
-	Size    float64            `json:"size"`
-	Weight  float64            `json:"weight"`
-	Text    float64            `json:"text"`
-	Display float64            `json:"display"`
-	Sys     float64            `json:"sys"`
-	Fams    map[string]float64 `json:"fams"`
-	Web     float64            `json:"web"`
-	Inter   float64            `json:"inter"`
-	Inter0  float64            `json:"inter0"`
-	Web0    float64            `json:"web0"`
+	Size     float64            `json:"size"`
+	Weight   float64            `json:"weight"`
+	Text     float64            `json:"text"`
+	Display  float64            `json:"display"`
+	System   float64            `json:"sys"`
+	Families map[string]float64 `json:"fams"`
+	Web      float64            `json:"web"`
+	Inter    float64            `json:"inter"`
+	Inter0   float64            `json:"inter0"`
+	Web0     float64            `json:"web0"`
 }
 
 type result struct {
@@ -139,7 +139,7 @@ func cutDelta(entry row, cut string) float64 {
 	if cut == "Text" {
 		against = entry.Text
 	}
-	return emDelta(entry.Sys-against, entry.Size)
+	return emDelta(entry.System-against, entry.Size)
 }
 
 // @trap: JavaScript's Number.prototype.toFixed: of the two nearest, the larger in
@@ -211,8 +211,8 @@ func analyze(label string, measured result) (bool, string, error) {
 			padEnd(cut, 8),
 			padStart(signed(ls), 8),
 			padStart(signed(delta), 12),
-			padStart(signed(emDelta(entry.Sys-entry.Text, entry.Size)), 11),
-			padStart(signed(emDelta(entry.Sys-entry.Display, entry.Size)), 14),
+			padStart(signed(emDelta(entry.System-entry.Text, entry.Size)), 11),
+			padStart(signed(emDelta(entry.System-entry.Display, entry.Size)), 14),
 			yes,
 		)
 	}
@@ -243,7 +243,7 @@ func analyzeVerify(label string, measured result, stack string, families []strin
 		for _, family := range families {
 			// @invariant: an unread name is NaN, as JavaScript's undefined made it: its
 			// column prints NaN and the run fails
-			fam, ok := entry.Fams[family]
+			fam, ok := entry.Families[family]
 			if !ok {
 				fam = math.NaN()
 			}

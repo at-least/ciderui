@@ -22,16 +22,16 @@ func syntheticMeasureResult(browser string, deltaEm float64) result {
 				sysWidth = textWidth + offsetPx
 			}
 			rows = append(rows, row{
-				Size:    size,
-				Weight:  float64(weight),
-				Text:    textWidth,
-				Display: displayWidth,
-				Sys:     sysWidth,
-				Fams:    nil,
-				Web:     0,
-				Inter:   0,
-				Inter0:  0,
-				Web0:    0,
+				Size:     size,
+				Weight:   float64(weight),
+				Text:     textWidth,
+				Display:  displayWidth,
+				System:   sysWidth,
+				Families: nil,
+				Web:      0,
+				Inter:    0,
+				Inter0:   0,
+				Web0:     0,
 			})
 		}
 	}
@@ -46,16 +46,16 @@ func syntheticInterResult(deltaEm, inter0DeltaEm float64) result {
 			web := 500.0
 			web0 := 510.0
 			rows = append(rows, row{
-				Size:    size,
-				Weight:  float64(weight),
-				Text:    0,
-				Display: 0,
-				Sys:     0,
-				Fams:    nil,
-				Web:     web,
-				Inter:   web + deltaEm*sampleRunes*size,
-				Inter0:  web0 + inter0DeltaEm*sampleRunes*size,
-				Web0:    web0,
+				Size:     size,
+				Weight:   float64(weight),
+				Text:     0,
+				Display:  0,
+				System:   0,
+				Families: nil,
+				Web:      web,
+				Inter:    web + deltaEm*sampleRunes*size,
+				Inter0:   web0 + inter0DeltaEm*sampleRunes*size,
+				Web0:     web0,
 			})
 		}
 	}
@@ -160,12 +160,12 @@ func TestAnalyzeVerify(t *testing.T) {
 				Weight:  400,
 				Text:    0,
 				Display: 0,
-				Sys:     0,
+				System:  0,
 				Web:     web,
 				Inter:   0,
 				Inter0:  0,
 				Web0:    0,
-				Fams: map[string]float64{
+				Families: map[string]float64{
 					"system-ui":          web + withinPx,
 					"-apple-system":      web + withinPx,
 					"BlinkMacSystemFont": web - withinPx,
@@ -191,12 +191,12 @@ func TestAnalyzeVerify(t *testing.T) {
 				Weight:  400,
 				Text:    0,
 				Display: 0,
-				Sys:     0,
+				System:  0,
 				Web:     web,
 				Inter:   0,
 				Inter0:  0,
 				Web0:    0,
-				Fams: map[string]float64{
+				Families: map[string]float64{
 					"system-ui":          web,
 					"-apple-system":      web,
 					"BlinkMacSystemFont": web,
@@ -222,12 +222,12 @@ func TestAnalyzeVerify(t *testing.T) {
 				Weight:  400,
 				Text:    0,
 				Display: 0,
-				Sys:     0,
+				System:  0,
 				Web:     web,
 				Inter:   0,
 				Inter0:  0,
 				Web0:    0,
-				Fams: map[string]float64{
+				Families: map[string]float64{
 					"system-ui":          web,
 					"-apple-system":      web,
 					"BlinkMacSystemFont": web,
