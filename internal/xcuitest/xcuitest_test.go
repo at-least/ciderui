@@ -47,7 +47,7 @@ func TestSelectRuntime(t *testing.T) {
 
 	t.Run("newest available supporting runtime wins", func(t *testing.T) {
 		t.Parallel()
-		gotID, gotVersion, err := selectRuntime(simctlJSON, iPhone17Type)
+		gotID, gotVersion, err := selectRuntime(simctlJSON, simulatorType)
 		if err != nil {
 			t.Fatalf("selectRuntime error = %v, want nil", err)
 		}
@@ -86,7 +86,7 @@ func TestSelectRuntime(t *testing.T) {
 				}
 			]
 		}`)
-		_, _, err := selectRuntime(unavailableJSON, iPhone17Type)
+		_, _, err := selectRuntime(unavailableJSON, simulatorType)
 		if err == nil {
 			t.Fatalf("selectRuntime error = nil, want error")
 		}
@@ -94,7 +94,7 @@ func TestSelectRuntime(t *testing.T) {
 
 	t.Run("malformed JSON returns error", func(t *testing.T) {
 		t.Parallel()
-		_, _, err := selectRuntime([]byte(`{not json`), iPhone17Type)
+		_, _, err := selectRuntime([]byte(`{not json`), simulatorType)
 		if err == nil {
 			t.Fatalf("selectRuntime error = nil, want error")
 		}

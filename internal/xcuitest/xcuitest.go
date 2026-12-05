@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	iPhone17Type = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
-	iPhone17Name = "iPhone 17"
+	simulatorType = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
+	simulatorName = "iPhone 17"
 )
 
 type Result struct {
@@ -101,11 +101,11 @@ func Taps(url string, steps []string) (result Result, err error) {
 	if err != nil {
 		return Result{}, err
 	}
-	runtimeID, version, err := selectRuntime([]byte(out), iPhone17Type)
+	runtimeID, version, err := selectRuntime([]byte(out), simulatorType)
 	if err != nil {
 		return Result{}, err
 	}
-	out, err = xcrun("simctl", "create", "ciderui-tap", iPhone17Type, runtimeID)
+	out, err = xcrun("simctl", "create", "ciderui-tap", simulatorType, runtimeID)
 	if err != nil {
 		return Result{}, err
 	}
@@ -138,7 +138,7 @@ func Taps(url string, steps []string) (result Result, err error) {
 	if strings.Contains(log, "ciderui-tap: Safari's tip closed") {
 		tip = "closed"
 	}
-	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", version, iPhone17Name), Tip: tip}, nil
+	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", version, simulatorName), Tip: tip}, nil
 }
 
 // @invariant: the simulator shut down if it is booted, then deleted, and the temporary
