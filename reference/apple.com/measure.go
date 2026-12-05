@@ -304,9 +304,9 @@ func (s session) stateNode(frame playwright.Frame) (any, error) {
 	if !ok {
 		return nil, fmt.Errorf("DOM.getDocument root gave %T", whole["root"])
 	}
-	iframeNode, _ := find(wholeRoot, "data-cui-frame", []string{"children", "contentDocument", "shadowRoots"})
+	iframeNode, found := find(wholeRoot, "data-cui-frame", []string{"children", "contentDocument", "shadowRoots"})
 	doc, ok := iframeNode["contentDocument"].(map[string]any)
-	if !ok {
+	if !found || !ok {
 		return nil, fmt.Errorf("the page's session does not reach the document of %s", frame.URL())
 	}
 	q, err := s.send("DOM.querySelector", map[string]any{"nodeId": doc["nodeId"], "selector": "[data-cui-state]"})

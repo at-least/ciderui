@@ -131,19 +131,19 @@ func TestPlanRecordDecidesTheRecordsFateFromTheCounts(t *testing.T) {
 		ran       int
 		failed    int
 		runFilter string
-		update    bool
+		recording bool
 		want      recordPlan
 	}{
 		{name: "-run matching no case", ran: 0, runFilter: "Btn/click", want: refusedRun},
-		{name: "-run matching no case, recording", ran: 0, runFilter: "Btn/click", update: true, want: refusedRun},
-		{name: "every case passed, recording", ran: 3, update: true, want: writeRecord},
-		{name: "a case failed, recording", ran: 3, failed: 1, update: true, want: holdRecord},
-		{name: "no case ran, recording", update: true, want: writeRecord},
+		{name: "-run matching no case, recording", ran: 0, runFilter: "Btn/click", recording: true, want: refusedRun},
+		{name: "every case passed, recording", ran: 3, recording: true, want: writeRecord},
+		{name: "a case failed, recording", ran: 3, failed: 1, recording: true, want: holdRecord},
+		{name: "no case ran, recording", recording: true, want: writeRecord},
 		{name: "whole verification", ran: 3, want: readStale},
 		{name: "whole verification, a case failed", ran: 3, failed: 1, want: readStale},
 		{name: "verification under -run", ran: 2, runFilter: "Btn/click", want: leaveRecord},
 	} {
-		if got := planRecord(tc.ran, tc.failed, tc.runFilter, tc.update); got != tc.want {
+		if got := planRecord(tc.ran, tc.failed, tc.runFilter, tc.recording); got != tc.want {
 			t.Errorf("planRecord(%s) = %d, want %d", tc.name, got, tc.want)
 		}
 	}

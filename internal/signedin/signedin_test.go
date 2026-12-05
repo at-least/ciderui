@@ -88,7 +88,7 @@ func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
 }
 
 // @invariant: a spec with tokens gives the token spec, whatever probes it lists
-func TestSpecGivenGivesTheTokenSpecForATokensSpec(t *testing.T) {
+func TestSpecGivenGivesTheTokensForATokensSpec(t *testing.T) {
 	t.Parallel()
 	spec := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
 	if got, want := stringify(specGiven(spec)), `{"prefixes":["--tb-"],"exclude":["legacy"]}`; got != want {
@@ -104,8 +104,8 @@ func TestScriptCallsTheReaderWithTheSpecsArgument(t *testing.T) {
 	if got, want := script("button", probes), "await ("+reader+`)([{"name":"btn","select":"button","props":["color"]}])`; got != want {
 		t.Errorf("script(button, a probes spec) = %q..., want %q...", got[:60], want[:60])
 	}
-	tokenSpec := signedinspec.Spec{Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{}}}
-	if got, want := script("tokens", tokenSpec), "await ("+tokens+`)({"prefixes":["--tb-"],"exclude":[]}, "tokens.json")`; got != want {
+	tokensSpec := signedinspec.Spec{Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{}}}
+	if got, want := script("tokens", tokensSpec), "await ("+tokens+`)({"prefixes":["--tb-"],"exclude":[]}, "tokens.json")`; got != want {
 		t.Errorf("script(tokens, a tokens spec) = %q..., want %q...", got[:60], want[:60])
 	}
 }

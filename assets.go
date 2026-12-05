@@ -27,7 +27,7 @@ type stylesheet struct {
 	plain, gzipped []byte
 }
 
-func gzipped(plain []byte) []byte {
+func compress(plain []byte) []byte {
 	var out bytes.Buffer
 	zipper := gzip.NewWriter(&out)
 	if _, err := zipper.Write(plain); err != nil {
@@ -45,7 +45,7 @@ func built(set string) stylesheet {
 		panic(err)
 	}
 	sum := sha256.Sum256(plain)
-	return stylesheet{url: AssetsPath + set + "." + hex.EncodeToString(sum[:6]) + ".css", plain: plain, gzipped: gzipped(plain)}
+	return stylesheet{url: AssetsPath + set + "." + hex.EncodeToString(sum[:6]) + ".css", plain: plain, gzipped: compress(plain)}
 }
 
 var (

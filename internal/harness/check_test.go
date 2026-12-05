@@ -64,14 +64,14 @@ func TestValidateRunTakesACheckWithOneSource(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name      string
-		update    bool
+		recording bool
 		runFilter string
 	}{
 		{name: "verifying"},
-		{name: "recording", update: true},
+		{name: "recording", recording: true},
 		{name: "verifying under -run", runFilter: "TestCases/default"},
 	} {
-		if err := validateRun("btn", []Case{{Name: "default", Checks: sourcedChecks()}}, tc.update, tc.runFilter); err != nil {
+		if err := validateRun("btn", []Case{{Name: "default", Checks: sourcedChecks()}}, tc.recording, tc.runFilter); err != nil {
 			t.Errorf("validateRun(one check of each source, %s) = %v, want nil", tc.name, err)
 		}
 	}
@@ -84,14 +84,14 @@ func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
 		checks    []Check
-		update    bool
+		recording bool
 		runFilter string
 		want      string
 	}{
 		{
 			name:      "recording under -run",
 			checks:    sourcedChecks(),
-			update:    true,
+			recording: true,
 			runFilter: "TestCases/default",
 			want:      "UPDATE_GOLDEN=1 runs every case: drop -run",
 		},
@@ -116,7 +116,7 @@ func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
 			want:   "btn default: .cui-btn: on needs a state (on is where the state is forced)",
 		},
 	} {
-		err := validateRun("btn", []Case{{Name: "default", Checks: tc.checks}}, tc.update, tc.runFilter)
+		err := validateRun("btn", []Case{{Name: "default", Checks: tc.checks}}, tc.recording, tc.runFilter)
 		if err == nil || err.Error() != tc.want {
 			t.Errorf("validateRun(%s) = %v, want %q", tc.name, err, tc.want)
 		}

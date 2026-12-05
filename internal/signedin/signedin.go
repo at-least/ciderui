@@ -60,7 +60,7 @@ func probeJSON(probe signedinspec.Probe) ojson.Object {
 	return out
 }
 
-func tokenSpecJSON(spec signedinspec.Tokens) ojson.Object {
+func tokensJSON(spec signedinspec.Tokens) ojson.Object {
 	return ojson.Object{
 		{Key: "prefixes", Value: stringArray(spec.Prefixes)},
 		{Key: "exclude", Value: stringArray(spec.Exclude)},
@@ -71,7 +71,7 @@ func tokenSpecJSON(spec signedinspec.Tokens) ojson.Object {
 // token spec
 func specGiven(spec signedinspec.Spec) ojson.Value {
 	if spec.Tokens != nil {
-		return tokenSpecJSON(*spec.Tokens)
+		return tokensJSON(*spec.Tokens)
 	}
 	probes := make(ojson.Array, 0, len(spec.Probes))
 	for _, item := range spec.Probes {
