@@ -11,7 +11,7 @@ import (
 )
 
 func consoleBtn(label string) console.ConsoleBtn {
-	return console.ConsoleBtn{Href: "", Label: label, Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil, Class: ""}
+	return console.ConsoleBtn{Href: "", Label: label, Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil}
 }
 
 func row(children ...g.Node) g.Node {
@@ -50,13 +50,22 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 		node g.Node
 	}{
 		{"variants", row(withVariant("Compare", gray), withVariant("Resolve", filled), withVariant("See All", plain), destructive("Delete", gray), destructive("Delete Project", filled), destructive("Remove", plain))},
-		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), sized("Large", console.ConsoleBtnSizeLarge))},
+		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), h.Button(h.Class("cui-console-btn"), h.Data("size", "lg"), h.Type("button"), g.Text("Large")))},
 		{"disabled", row(disabled(withVariant("Compare", gray)), disabled(withVariant("Resolve", filled)), disabled(withVariant("See All", plain)), disabled(destructive("Delete", gray)))},
 		{"icon", copyIcon("")},
 		{"busy", busy},
 		{"capsule", row(copyIcon("sm"), copyIcon(""), copyIcon("lg"))},
 	} {
-		example.Check(t, item.node, "console/console-btn/examples/"+item.path+".html", "")
+		example.Check(t, item.node, "console/console-btn/examples/"+item.path+".html")
+	}
+}
+
+func TestConsoleBtnWithAnHrefIsALinkOfTheButtonsLook(t *testing.T) {
+	btn := consoleBtn("Assets")
+	btn.Href, btn.Variant, btn.Attrs = "#assets", console.ConsoleBtnVariantPlain, h.Aria("disabled", "true")
+	want := `<a class="cui-console-btn" data-variant="plain" href="#assets" aria-disabled="true">Assets</a>`
+	if got := example.Render(btn); got != want {
+		t.Errorf("a ConsoleBtn with an Href rendered\n got: %s\nwant: %s", got, want)
 	}
 }
 

@@ -113,14 +113,14 @@ func TestCheckMarkupRefusesADataValueNoRuleSelects(t *testing.T) {
 	checkEach(t, []markupCase{
 		{"each class that takes the attribute", `<div class="cui-console-btn cui-console-empty" data-size="xl">a</div>`, []string{`data-size="xl" on <div class="cui-console-btn cui-console-empty">: cui-console-btn takes data-size "lg" or "sm", or none for its default; cui-console-empty takes data-size "lg" or "sm"`}},
 
-		// @invariant: [data-intro] selects any value, on its own class alone
-		{"a value of an attribute selected bare in a list of selectors", `<div class="cui-console-player" data-intro="x"></div>`, nil},
-		{"an attribute none of its classes takes names those they take, bare and with values", `<div class="cui-console-player" data-color="red"></div>`, []string{`data-color="red" on <div class="cui-console-player">: none of its classes takes data-color; cui-console-player takes data-controls "hidden"; cui-console-player takes data-end; cui-console-player takes data-full-screen; cui-console-player takes data-intro; cui-console-player takes data-muted; cui-console-player takes data-state "playing"`}},
+		// @invariant: [data-stack] selects any value, on its own class alone
+		{"a value of an attribute selected bare", `<table class="cui-console-table" data-stack="x"></table>`, nil},
+		{"an attribute none of its classes takes names those they take, bare and with values", `<table class="cui-console-table cui-console-empty" data-size="sm" data-color="red"></table>`, []string{`data-color="red" on <table class="cui-console-table cui-console-empty">: none of its classes takes data-color; cui-console-table takes data-stack; cui-console-empty takes data-size "lg" or "sm"`}},
 		{"a bare selected attribute on another class", `<div class="cui-console-card" data-stack></div>`, []string{`data-stack on <div class="cui-console-card">: none of its classes takes data-stack`}},
 		{"an empty selected attribute with = on another class", `<div class="cui-console-card" data-stack=""></div>`, []string{`data-stack="" on <div class="cui-console-card">: none of its classes takes data-stack`}},
 
-		// @invariant: .cui-console-player-end > [data-control="replay"] names no class of the element
-		{"an attribute only a rule for another element selects", `<p class="cui-console-player-heading" data-control="heading">x</p>`, nil},
+		// @invariant: td[data-label=""] names no class of the element
+		{"an attribute only a rule that names no class of the element selects", `<td class="cui-console-table-figure" data-label="Duration">x</td>`, nil},
 	})
 }
 
@@ -128,7 +128,6 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWithoutItsAttribute(t *testing.T) 
 	checkEach(t, []markupCase{
 		{"a banner of no color", `<div class="cui-console-banner">a</div>`, []string{`class "cui-console-banner" on <div class="cui-console-banner">: write data-color "error", "info", "success" or "warning"; it has no default`}},
 		{"an empty state of no size", `<div class="cui-console-empty">a</div>`, []string{`class "cui-console-empty" on <div class="cui-console-empty">: write data-size "lg" or "sm"; it has no default`}},
-		{"a mark of no state", `<span class="cui-console-strip-mark">a</span>`, []string{`class "cui-console-strip-mark" on <span class="cui-console-strip-mark">: write data-state "waiting" or "working"; it has no default`}},
 		{"the attribute in capitals", `<div class="cui-console-empty" DATA-SIZE="sm">a</div>`, nil},
 		{"on a page of the other set, the class alone", sitePage(`<div class="cui-console-banner">a</div>`), []string{`class "cui-console-banner" on <div class="cui-console-banner">: a console class; this page links the site stylesheet`}},
 	})

@@ -13,17 +13,14 @@ import (
 type ConsoleSection struct {
 	Title string
 	// Detail: the line under the title, what the section is for.
-	Detail string
-	// Attrs: the root's other attributes, for the page's script (data-*, an
-	// htmx attribute).
-	Attrs    g.Node
+	Detail   string
 	Children g.Node
 }
 
 func (s ConsoleSection) Render(w io.Writer) error {
 	need.Field("console.ConsoleSection", "a Title", s.Title)
-	return h.Section(h.Class("cui-console-section"), s.Attrs,
-		header(h.H2(h.Class("cui-console-h4-emph"), g.Text(s.Title)), s.Detail, nil),
+	return h.Section(h.Class("cui-console-section"),
+		header(h.H2(h.Class("cui-console-h4-emph"), g.Text(s.Title)), s.Detail),
 		s.Children,
 	).Render(w)
 }

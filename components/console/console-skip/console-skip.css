@@ -3,8 +3,8 @@
     position: fixed;
     top: 16px;
     left: 16px;
-    /* @invariant: over the canvas bar's 2000, matching cui-skip's 10000: the
-       keyboard's first stop lands on top of the bar it skips */
+    /* @invariant: matching cui-skip's 10000: the keyboard's first stop lands on top of the
+       sidebar's sheet */
     z-index: 10000;
 
     &:not(:focus) {

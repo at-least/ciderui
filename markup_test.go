@@ -184,7 +184,7 @@ func syntheticKit() markupKit {
 			.cui-console-box[data-flag], .cui-console-box[data-mode="compact"] { display: block; }
 			.cui-console-box[data-mode="compact"] { padding: 0; }
 			.cui-console-flags:not([data-empty-only]) { opacity: 0; }
-			.cui-console-strip[data-tone='warm']>.cui-console-icon[data-size="sm"] { display: block; }
+			.cui-console-shelf[data-tone='warm']>.cui-console-icon[data-size="sm"] { display: block; }
 			.cui-console-tag[data-kind="new"]:where(.cui-console-chip[data-tone="warm"]) { border: 0; }
 			.cui-console-tile { @media (width < 640px) { &[data-align="start"] { gap: 0; } } }
 			.cui-console-list[data-density="compact"] { .cui-console-row[data-size="sm"] { display: flex; } }
@@ -391,8 +391,8 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 		},
 		{
 			name: "the left side of a descendant rule, its value single-quoted",
-			html: `<div class="cui-console-strip" data-tone="cold"></div>`,
-			want: []string{`data-tone="cold" on <div class="cui-console-strip">: cui-console-strip takes data-tone "warm", or none for its default`},
+			html: `<div class="cui-console-shelf" data-tone="cold"></div>`,
+			want: []string{`data-tone="cold" on <div class="cui-console-shelf">: cui-console-shelf takes data-tone "warm", or none for its default`},
 		},
 		{
 			name: "the right side of a descendant rule",
@@ -645,17 +645,17 @@ func TestRequiredDataAttrsFailOnAClassNoRuleSelectsAValueOn(t *testing.T) {
 	}{
 		{
 			name:       "two classes without a rule, named in order",
-			consoleCSS: `.cui-console-banner[data-color="info"] { display: flex; }`,
-			panicsWith: head + `cui-console-empty's data-size, cui-console-strip-mark's data-state` + tail,
+			consoleCSS: `.cui-console-card { display: flex; }`,
+			panicsWith: head + `cui-console-banner's data-color, cui-console-empty's data-size` + tail,
 		},
 		{
 			name:       "a rule that selects the attribute but no value",
-			consoleCSS: `.cui-console-banner[data-color="info"], .cui-console-empty[data-size], .cui-console-strip-mark[data-state="on"] { display: flex; }`,
+			consoleCSS: `.cui-console-banner[data-color="info"], .cui-console-empty[data-size] { display: flex; }`,
 			panicsWith: head + `cui-console-empty's data-size` + tail,
 		},
 		{
 			name:       "a rule that selects a value on each",
-			consoleCSS: `.cui-console-banner[data-color="info"], .cui-console-empty[data-size="sm"], .cui-console-strip-mark[data-state="on"] { display: flex; }`,
+			consoleCSS: `.cui-console-banner[data-color="info"], .cui-console-empty[data-size="sm"] { display: flex; }`,
 			panicsWith: "",
 		},
 	} {

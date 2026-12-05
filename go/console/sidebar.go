@@ -28,9 +28,6 @@ type ConsoleSidebar struct {
 	SkipLabel      string
 	OpenAriaLabel  string
 	CloseAriaLabel string
-	// Top: the body's first content, before the sections (a jump list to a
-	// page's parts).
-	Top g.Node
 	// Footer: at the sidebar's foot (a sign-out form).
 	Footer g.Node
 	// Sections: each one's Title above its items; a section after the first
@@ -52,8 +49,6 @@ type ConsoleMenuItem struct {
 	// Icon: the item's icon before its label; its zero value is none, as nil
 	// is for a node.
 	Icon lucide.Icon
-	// Children: under the item's link, in the list (its counts, an error).
-	Children g.Node
 }
 
 func (s ConsoleSidebar) Render(w io.Writer) error {
@@ -80,20 +75,19 @@ func (s ConsoleSidebar) node() g.Node {
 			menu = append(menu, h.Hr(h.Class("cui-console-menu-rule")))
 		}
 		for j, item := range section.Items {
-			menu = append(menu, menuItem(need.At(path+".Items", j), item, item.Href == s.Current),
-				g.If(item.Children != nil, item.Children))
+			menu = append(menu, menuItem(need.At(path+".Items", j), item, item.Href == s.Current))
 			hrefs.add(item.Href)
 		}
 	}
 	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent("console.ConsoleSidebar.Current", s.Current)
 	return g.Group{
-		ConsoleBtn{Href: "#main", Label: s.SkipLabel, Submit: false, Variant: ConsoleBtnVariantFilled, Size: ConsoleBtnSizeMedium, Destructive: false, Attrs: nil, Class: "cui-console-skip"},
+		skipLink(s.SkipLabel),
 		h.Nav(h.Class("cui-console-sidebar"), h.ID(ConsoleSidebarID), h.Popover(), h.Aria("label", s.AriaLabel),
 			h.Div(h.Class("cui-console-sidebar-header"),
 				h.A(h.Class("cui-console-sidebar-wordmark"), h.Href(s.Home), g.Text(s.Wordmark)),
 				iconButton(lucide.X, s.CloseAriaLabel, g.Group{h.PopoverTarget(ConsoleSidebarID), h.PopoverTargetAction("hide"), h.AutoFocus()}, "cui-console-sidebar-close"),
 			),
-			h.Div(h.Class("cui-console-sidebar-body cui-console-menu"), h.Data("variant", "sidebar"), s.Top, menu),
+			h.Div(h.Class("cui-console-sidebar-body cui-console-menu"), h.Data("variant", "sidebar"), menu),
 			h.Div(h.Class("cui-console-sidebar-footer"), s.Footer),
 		),
 	}

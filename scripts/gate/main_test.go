@@ -175,7 +175,6 @@ func TestCheckButtonClassAllowsExemptFilesAndOtherClasses(t *testing.T) {
 		content string
 	}{
 		{name: "site btn.go", file: "pkg/btn.go", content: `Class("cui-btn")`},
-		{name: "site play_button.go", file: "pkg/play_button.go", content: `Class("cui-btn cui-play")`},
 		{name: "console btn.go", file: "btn.go", content: `Class("cui-console-btn")`},
 		{name: "test file", file: "pkg/card_test.go", content: `Class("cui-btn")`},
 		{name: "non-go file", file: "pkg/notes.txt", content: `"cui-btn"`},

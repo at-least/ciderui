@@ -17,7 +17,7 @@ func accordion() site.Accordion {
 }
 
 func TestAccordionRendersTheExamples(t *testing.T) {
-	example.Check(t, accordion(), "site/accordion/examples/accordion.html", "")
+	example.Check(t, accordion(), "site/accordion/examples/accordion.html")
 }
 
 func TestAccordionPanics(t *testing.T) {

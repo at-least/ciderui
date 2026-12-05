@@ -16,8 +16,8 @@ import (
 
 func TestReadmesGoExampleCompiles(t *testing.T) {
 	types := map[string]any{
-		"console.ConsolePage":    console.ConsolePage{Lang: "", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Actions: nil, Children: nil}, Overlays: nil},
-		"console.ConsoleContent": console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Actions: nil, Children: nil},
+		"console.ConsolePage":    console.ConsolePage{Lang: "", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Children: nil}, Overlays: nil},
+		"console.ConsoleContent": console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Children: nil},
 		"site.Page":              site.Page{Lang: "", Title: "", Head: nil, Children: nil},
 	}
 	raw, err := os.ReadFile("README.md")

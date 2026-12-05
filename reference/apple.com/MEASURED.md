@@ -73,7 +73,7 @@ Each is read at 1600, 1200, 900 and 390px wide (one width inside each of apple.c
 
 ## Read again 2026-11-13
 
-Every spec was read again in the same browsers. The results stay those of the dates above, except `tv-player*`, `ribbon` and `giftcard`, written again: every value a check reads matched today but tv.apple.com's player's (decision 28, followed) and the ribbon's ground (a page's own, now held to `bag:ribbon`). These no longer read whole, apple.com's pages having moved; no check reads what they miss, so their results stand as the record of their date:
+Every spec was read again in the same browsers. The results stay those of the dates above, except `tv-player*`, `ribbon` and `giftcard`, written again: every value a check reads matched today but tv.apple.com's player's (decision 28, followed then; withdrawn by decision 69) and the ribbon's ground (a page's own, now held to `bag:ribbon`). These no longer read whole, apple.com's pages having moved; no check reads what they miss, so their results stand as the record of their date:
 
 | spec | what is gone |
 | --- | --- |

@@ -10,12 +10,12 @@ import (
 )
 
 func TestFieldRendersTheExamples(t *testing.T) {
-	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "email", Label: "Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site/field/examples/field.html", "")
-	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "zip", Label: "ZIP Code", Autocomplete: "postal-code", Value: "10001", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site/field/examples/filled.html", "")
-	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "recipient", Label: "Recipient Email Address", Autocomplete: "email", Value: "", Error: "Please enter a valid email address.", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site/field/examples/error.html", "")
-	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "sender", Label: "Sender Name", Autocomplete: "name", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: h.Disabled()}, "site/field/examples/disabled.html", "")
-	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "amount", Label: "Other Amount", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "$", Attrs: nil}, "site/field/examples/prefix.html", "")
-	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "account", Label: "Account Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "The same one you use in the app.", Prefix: "", Attrs: nil}, "site/field/examples/help.html", "")
+	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "email", Label: "Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site/field/examples/field.html")
+	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "zip", Label: "ZIP Code", Autocomplete: "postal-code", Value: "10001", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site/field/examples/filled.html")
+	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "recipient", Label: "Recipient Email Address", Autocomplete: "email", Value: "", Error: "Please enter a valid email address.", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site/field/examples/error.html")
+	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "sender", Label: "Sender Name", Autocomplete: "name", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: h.Disabled()}, "site/field/examples/disabled.html")
+	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "amount", Label: "Other Amount", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "$", Attrs: nil}, "site/field/examples/prefix.html")
+	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "account", Label: "Account Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "The same one you use in the app.", Prefix: "", Attrs: nil}, "site/field/examples/help.html")
 }
 
 func TestFieldIsDescribedByItsPrefixThenItsHelpThenItsError(t *testing.T) {

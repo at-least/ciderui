@@ -145,7 +145,6 @@ var contrast = []struct {
 	}},
 	{"console", []slot{
 		{"--cui-c-console-neutral-label-primary", []string{"--cui-c-console-neutral-label-secondary", "--cui-c-console-field-border", "--cui-c-console-neutral-border-secondary", "--cui-c-console-dialog-stroke"}},
-		{"--cui-c-on-video", []string{"--cui-c-on-video-time"}},
 	}},
 }
 

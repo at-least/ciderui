@@ -38,14 +38,8 @@ type oneOf struct {
 	values     []string
 }
 
-func (o oneOf) needOneOf(field, value string) {
-	if !slices.Contains(o.values, value) {
-		panic(field + " " + strconv.Quote(value) + " matches no " + o.matchField)
-	}
-}
-
 func (o oneOf) needCurrent(field, value string) {
-	if value != "" {
-		o.needOneOf(field, value)
+	if value != "" && !slices.Contains(o.values, value) {
+		panic(field + " " + strconv.Quote(value) + " matches no " + o.matchField)
 	}
 }

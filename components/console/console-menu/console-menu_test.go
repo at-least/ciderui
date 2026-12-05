@@ -15,9 +15,6 @@ const (
 	current   = `.cui-console-menu > [aria-current="page"]`
 	groupItem = `.cui-console-menu > a[href="#sources"]`
 	plain     = `.cui-console-menu > a[href="#shop"]`
-	open      = ".cui-console-btn[popovertarget]"
-	checked   = `[role="menuitemradio"][aria-checked="true"]`
-	unchecked = `[role="menuitemradio"][aria-checked="false"]`
 )
 
 var (
@@ -27,8 +24,6 @@ var (
 	label   = []string{"font-size", "line-height", "font-weight", "letter-spacing", "color"}
 )
 
-func page(html string) string { return `<div style="padding:24px 24px 320px">` + html + `</div>` }
-
 func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
@@ -37,80 +32,6 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-menu-label", Props: []string{"box-height"}, Golden: "a long label on two lines, whole, not cut with an ellipsis"},
-			},
-		},
-		{
-			Name:   "menu choices",
-			HTML:   page(h.Example("choices")),
-			Widths: []int{1200},
-			Click:  []string{open},
-			Checks: []h.Check{
-				{Target: "#cui-console-subtitles", Props: []string{"display"}, Golden: "its button opens it, a console popover (decision 27)"},
-				{Target: unchecked, Props: []string{"box-height", "border-top-left-radius", "padding-left", "padding-right"}, ASC: h.ASCProbe(asc.HoverMenu, "menu.item")},
-				{Target: unchecked + " .cui-console-menu-label", Props: label, ASC: h.ASCProbe(asc.Analytics, "menu.item.label")},
-				{Target: unchecked, Props: []string{"background-color", "border-top-width", "text-align", "font-family"}, Golden: "a <button> drawn as the menu's <a>: no ground, no edge, its label at its start in the page's face"},
-				{Target: checked, Props: []string{"background-color"}, Golden: "the chosen one unfilled, its check alone marking it, as tv.apple.com's chosen subtitles (tv-player-menu:chosen, no fill): a fill is the current page's"},
-				{Target: unchecked, Props: []string{"background-color"}, State: []string{"hover"}, ASC: h.ASCProbe(asc.HoverMenu, "menu.item")},
-				{Target: checked, Props: h.Outline, State: []string{"focus-visible"}, Golden: "a menu choice focused from the keyboard, the toolkit's halo as every console control's (rule 9, decision 68), on the popover's ground; the sidebar's items are links of the same class and keep the ring"},
-				{Target: unchecked, Props: []string{"box-width"}, Golden: "a row the menu's width, as an <a> item is"},
-				{Target: checked + " .cui-console-menu-icon", Props: []string{"box-width", "margin-left"}, TB: []string{"component-DisplayList-anatomy-Item-anatomy-Indicator-variant-inlinePosition-start-width", "component-DisplayList-anatomy-Item-anatomy-Indicator-variant-inlinePosition-start-marginInlineStart"}},
-				{Target: checked + " .cui-console-menu-icon", Props: []string{"visibility", "color"}, Golden: "the check in the toolkit's indicator's place at its start, where tv.apple.com draws its own (tv-player-menu:chosen.check, 10px in); Lucide's check (decision 17); " + fitted},
-				{Target: unchecked + " .cui-console-menu-icon", Props: []string{"visibility", "box-width"}, Golden: "unchecked, its check hidden in its place: every label lines up, as tv.apple.com's (its text 36px in on every row)"},
-				{Target: unchecked + " .cui-console-menu-label", Props: []string{"box-left"}, Golden: "each label at the same start"},
-				{Target: checked + " .cui-console-menu-label", Props: []string{"box-left"}, Golden: "each label at the same start"},
-				{Target: "#cui-console-subtitles .cui-console-menu-title", Props: []string{"font-size", "line-height", "font-weight", "padding-top", "padding-left"}, TB: []string{menu + "-desktop-variant-menu-anatomy-Heading-textStyle-fontSize", menu + "-desktop-variant-menu-anatomy-Heading-textStyle-lineHeight", menu + "-desktop-variant-menu-anatomy-Heading-textStyle-fontWeight", menu + "-desktop-variant-menu-anatomy-Header-paddingBlockStart", menu + "-desktop-variant-menu-anatomy-Header-paddingInline"}},
-			},
-		},
-		{
-			Name:   "menu choices columns",
-			HTML:   page(h.Example("columns")),
-			Widths: []int{1200},
-			Click:  []string{open},
-			Checks: []h.Check{
-				{Target: "#cui-console-subtitles .cui-console-menu-columns", Props: []string{"display", "align-items"}, Golden: "the columns side by side, the Apple TV app's Audio beside its Subtitles (for muse's player: one button, one panel), each as tall as the menu so the rule runs its height"},
-				{Target: `#cui-console-subtitles [data-column="voices"]`, Props: []string{"box-x", "box-width"}, Golden: "the first column at the popover's 16px side, as wide as its choices ask"},
-				{Target: `#cui-console-subtitles [data-column="subtitles"]`, Props: []string{"box-x", "border-left-width", "border-left-style", "border-left-color", "margin-left", "padding-left"}, Golden: "the next after a rule, the menu's own 0.5px in its border color (cui-console-menu-rule), in the middle of the popover's 8px gap (cui-console-popover)"},
-				{Target: "#cui-console-subtitles", Props: []string{"box-width", "max-width"}, Golden: "the popover as wide as its columns ask, past the one column's 350px"},
-				{Target: `[data-column="subtitles"] ` + unchecked + " .cui-console-menu-label", Props: label, ASC: h.ASCProbe(asc.Analytics, "menu.item.label")},
-				{Target: `[data-column="voices"] ` + checked + " .cui-console-menu-icon", Props: []string{"visibility"}, Golden: "each column its own check"},
-			},
-		},
-		{
-			Name:   "menu choices columns phone",
-			HTML:   page(h.Example("columns")),
-			Widths: []int{390},
-			Click:  []string{open},
-			Checks: []h.Check{
-				{Target: "#cui-console-subtitles", Props: []string{"box-width"}, Golden: "no wider than 85% of a phone's window, the popover's own cap"},
-				{Target: `#cui-console-subtitles [data-column="subtitles"]`, Props: []string{"box-right"}, Golden: "both columns inside it"},
-			},
-		},
-		{
-			Name:   "menu choices chosen",
-			HTML:   page(h.Example("choices")),
-			Widths: []int{1200},
-			Click:  []string{open, `[role="menuitemradio"][value="ja"]`},
-			Checks: []h.Check{
-				{Target: "#cui-console-subtitles", Props: []string{"display"}, Golden: `a choice closes its popover with no script (popovertargetaction="hide"); its check is the page's script's to move`},
-			},
-		},
-		{
-			Name:   "menu choices phone",
-			HTML:   page(h.Example("choices")),
-			Widths: []int{390},
-			Click:  []string{open},
-			Checks: []h.Check{
-				{Target: unchecked, Props: []string{"padding-top", "padding-left", "border-top-left-radius", "column-gap"}, TB: []string{menu + "-mobile-variant-menu-anatomy-Item-paddingBlock", menu + "-mobile-variant-menu-anatomy-Item-paddingInline", menu + "-mobile-variant-menu-anatomy-Item-borderRadius", menu + "-mobile-variant-menu-anatomy-Item-gap"}},
-			},
-		},
-		{
-			Name:   "menu choices dark",
-			HTML:   `<div class="cui-dark">` + page(h.Example("choices")) + `</div>`,
-			Widths: []int{1200},
-			Click:  []string{open},
-			Checks: []h.Check{
-				{Target: "#cui-console-subtitles", Props: []string{"background-color", "color"}, Golden: "dark over a dark page: the console popover's derived dark (decision 18), a menu over the video in muse's dark console"},
-				{Target: checked + " .cui-console-menu-icon", Props: []string{"color"}, Golden: "the check in the dark secondary label"},
 			},
 		},
 		{

@@ -13,7 +13,7 @@ import (
 )
 
 func consoleContent() console.ConsoleContent {
-	return console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Jobs", Detail: "", Actions: nil, Children: nil}
+	return console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Jobs", Detail: "", Children: nil}
 }
 
 func consolePage() console.ConsolePage {
@@ -37,7 +37,6 @@ func TestConsolePageWritesItsScheme(t *testing.T) {
 	}{
 		{"the system's appearance", console.ConsoleSchemeSystem, `<html lang="en">`},
 		{"light", console.ConsoleSchemeLight, `<html lang="en" class="cui-light">`},
-		{"dark", console.ConsoleSchemeDark, `<html lang="en" class="cui-dark">`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			page := consolePage()
@@ -50,8 +49,8 @@ func TestConsolePageWritesItsScheme(t *testing.T) {
 }
 
 func TestConsolePageTitleAddsTheSidebarsWordmarkUnlessItIsTheTitle(t *testing.T) {
-	sidebar := console.ConsoleSidebar{AriaLabel: "Main", Home: "/", Wordmark: "CrashCart", SkipLabel: "Skip", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Top: nil, Footer: nil, Current: "/jobs", Sections: []console.ConsoleMenuSection{
-		{Title: "", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: lucide.Icon{}, Children: nil}}},
+	sidebar := console.ConsoleSidebar{AriaLabel: "Main", Home: "/", Wordmark: "CrashCart", SkipLabel: "Skip", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Footer: nil, Current: "/jobs", Sections: []console.ConsoleMenuSection{
+		{Title: "", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: lucide.Icon{}}}},
 	}}
 	for _, tc := range []struct {
 		name    string
@@ -82,14 +81,10 @@ func TestConsolePagePanics(t *testing.T) {
 		want   string
 	}{
 		{"no Lang", func(p *console.ConsolePage) { p.Lang = "" }, "console.ConsolePage needs a Lang"},
-		{"no Content", func(p *console.ConsolePage) { p.Content = nil }, "console.ConsolePage needs a Content"},
 		{"a Content with no Title", func(p *console.ConsolePage) {
 			content := consoleContent()
 			content.Title = ""
 			p.Content = content
-		}, "console.ConsolePage.Content needs a Title"},
-		{"a Canvas with no Title", func(p *console.ConsolePage) {
-			p.Content = console.ConsoleCanvas{Back: nil, Title: "", Actions: nil, Children: nil}
 		}, "console.ConsolePage.Content needs a Title"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -97,51 +92,6 @@ func TestConsolePagePanics(t *testing.T) {
 			tc.change(&shown)
 			if got := panicOf(shown); got != tc.want {
 				t.Errorf("a Page with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}
-
-func canvasBar() console.ConsoleCanvas {
-	return console.ConsoleCanvas{
-		Back:  &console.ConsoleContentBack{Href: "#story", Label: "Shore Story"},
-		Title: "Episode 1",
-		Actions: g.Group{
-			console.ConsoleSwitch{Label: "Only what needs you", Control: input(h.Name("todo"))},
-			console.ConsoleBtn{Href: "#assets", Label: "Assets", Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil, Class: ""},
-		},
-		Children: h.P(g.Text("The film")),
-	}
-}
-
-func TestCanvasRendersTheExample(t *testing.T) {
-	example.Check(t, canvasBar(), "console/console-canvas/examples/bar.html", "")
-}
-
-func TestCanvasWritesItsBackLinkWithNoActions(t *testing.T) {
-	canvas := canvasBar()
-	canvas.Actions = nil
-	want := `<header class="cui-console-canvas-bar"><a class="cui-console-link cui-console-link-back" href="#story">`
-	if got := example.Render(canvas); !strings.Contains(got, want) {
-		t.Errorf("a canvas with a Back and no Actions did not write its back link first in the bar:\n got: %s\nwant: …%s…", got, want)
-	}
-}
-
-func TestCanvasPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleCanvas)
-		want   string
-	}{
-		{"no Title", func(c *console.ConsoleCanvas) { c.Title = "" }, "console.ConsoleCanvas needs a Title"},
-		{"a Back with no Href", func(c *console.ConsoleCanvas) { c.Back.Href = "" }, "console.ConsoleCanvas.Back needs an Href"},
-		{"a Back with no Label", func(c *console.ConsoleCanvas) { c.Back.Label = "" }, "console.ConsoleCanvas.Back needs a Label"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := canvasBar()
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a Canvas with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
 			}
 		})
 	}

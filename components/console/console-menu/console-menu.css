@@ -12,29 +12,6 @@
     }
   }
 
-  /* @invariant: each column as wide as the popover alone, the one menu's: 350px less its 16px
-     sides */
-  .cui-console-menu-columns {
-    display: flex;
-    align-items: stretch;
-
-    > .cui-console-menu {
-      flex: 1 0 auto;
-      min-width: 0;
-      max-width: calc(350px - 32px);
-    }
-
-    > .cui-console-menu + .cui-console-menu {
-      margin-inline-start: 8px;
-      padding-inline-start: 8px;
-      border-inline-start: 0.5px solid var(--cui-c-console-neutral-border-secondary);
-    }
-  }
-
-  .cui-console-popover:has(> .cui-console-menu-columns > .cui-console-menu + .cui-console-menu) {
-    max-width: 85vw;
-  }
-
   .cui-console-menu-item {
     display: flex;
     align-items: center;
@@ -50,11 +27,6 @@
     text-decoration: none;
     cursor: pointer;
     list-style: none;
-
-    &[role="menuitemradio"] {
-      width: 100%;
-      text-align: start;
-    }
 
     @media (width >= 640px) {
       gap: 0.5rem;
@@ -117,11 +89,6 @@
     height: 1em;
     margin-inline-start: -2.34px;
     color: var(--cui-c-console-neutral-label-secondary);
-
-    /* @trap: a choice's check: unchecked, kept in its place, so the labels line up */
-    :where(.cui-console-menu-item[aria-checked="false"]) > & {
-      visibility: hidden;
-    }
 
     :where(.cui-console-menu[data-variant="sidebar"]) & {
       width: 24px;

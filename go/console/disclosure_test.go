@@ -14,7 +14,7 @@ func TestDisclosureRendersTheExamples(t *testing.T) {
 		console.ConsoleDisclosure{Summary: "12 system frames", Children: h.P(g.Text("libsystem_kernel.dylib __pthread_kill + 8"))},
 		console.ConsoleDisclosure{Summary: "Source", Children: h.P(g.Text("let total = items.reduce(0, +)"))},
 	)
-	example.Check(t, lines, "console/console-disclosure/examples/disclosure.html", "")
+	example.Check(t, lines, "console/console-disclosure/examples/disclosure.html")
 }
 
 func TestDisclosurePanicsWithoutASummary(t *testing.T) {

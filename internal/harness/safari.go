@@ -23,7 +23,7 @@ const (
 )
 
 // @trap: after a resize Safari keeps a scroll container's offset and snaps it (scroll-snap-type) where it will, not at
-// once and not to its start (a strip's detail read 4px, -176px and -338px at 390px across rounds, 2026-12-03 and
+// once and not to its start (a strip of thumbnails' detail read 4px, -176px and -338px at 390px across rounds, 2026-12-03 and
 // 2026-12-04, after a frame wait and a half-second one alike), where Chromium's page is back at its start. A check
 // reads what a resize left, not where a scroller landed: every scroller is parked at its start before the read
 const safariScrollParked = `Promise.resolve([...document.querySelectorAll("*")].forEach((e) => { if (e.scrollLeft) e.scrollLeft = 0; if (e.scrollTop) e.scrollTop = 0; }))`

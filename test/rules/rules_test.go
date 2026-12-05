@@ -53,16 +53,11 @@ func hoverOutsideItsQuery(text string) []string {
 // edge or halo in the ring's place
 var noRing = []string{"cui-console-field-input", "cui-field-input"}
 
-// @invariant: the console set's controls that keep apple.com's ring: the player's, over a
-// picture that is dark on any page, where the halo is black in light (decision 28)
-var keepsRing = []string{"cui-console-player-btn", "cui-console-player-text-btn", "cui-console-player-play", "cui-console-player-intro-play"}
-
 // @external: read out of base.css, not spelled here, so the list has one copy
 var haloRule = regexp.MustCompile(`(?s):is\(([^)]*)\):focus-visible\s*\{[^}]*outline: var\(--cui-focus-halo\)`)
 
 // @invariant: one control base.css's halo rule selects: its class, and the element it must
-// be where the rule names one (a menu choice is a button; a sidebar's item of the same class
-// is a link, and keeps the ring)
+// be where the rule names one
 type haloControl struct {
 	Tag   string
 	Class string
@@ -95,15 +90,14 @@ type stop struct {
 }
 
 // @invariant: a console example's stop draws the toolkit's halo when it carries one of
-// base.css's controls as the element the rule names, or is a button or a summary that is none
-// of the player's; every
+// base.css's controls as the element the rule names, or is a button or a summary; every
 // other stop, a link's or a scroller's, keeps apple.com's ring. A halo drawn on another
 // element, a checkbox's box or a tab's pill, is read in its part's test.
 func consoleHalo(s stop, controls []haloControl) bool {
 	if slices.ContainsFunc(controls, func(c haloControl) bool { return (c.Tag == "" || c.Tag == s.Tag) && slices.Contains(s.Own, c.Class) }) {
 		return true
 	}
-	return (s.Tag == "button" || s.Tag == "summary") && !slices.ContainsFunc(s.Own, func(c string) bool { return slices.Contains(keepsRing, c) })
+	return s.Tag == "button" || s.Tag == "summary"
 }
 
 // @invariant: the halo is read as the page ships it, not as this test spells it: an
@@ -196,7 +190,6 @@ func TestRules(t *testing.T) {
 		mu                 sync.Mutex
 		noRingUsed         = map[string]bool{}
 		haloUsed           = map[string]bool{}
-		keepsRingUsed      = map[string]bool{}
 		examples, controls int
 		texts              int
 	)
@@ -209,18 +202,16 @@ func TestRules(t *testing.T) {
 		for _, c := range haloControls(t) {
 			haloClasses = append(haloClasses, c.Class)
 		}
-		for _, c := range slices.Concat(noRing, keepsRing, haloClasses) {
+		for _, c := range slices.Concat(noRing, haloClasses) {
 			used := noRingUsed
-			if slices.Contains(keepsRing, c) {
-				used = keepsRingUsed
-			} else if !slices.Contains(noRing, c) {
+			if !slices.Contains(noRing, c) {
 				used = haloUsed
 			}
 			if !used[c] {
 				idle = append(idle, c)
 			}
 		}
-		check.Equal(t, "every part that sets the ring aside or keeps it, and every control base.css's halo lists, is still read in an example", strings.Join(idle, " "), "")
+		check.Equal(t, "every part that sets the ring aside, and every control base.css's halo lists, is still read in an example", strings.Join(idle, " "), "")
 		// @trap: a rule read off nothing would pass having held nothing
 		check.Equal(t, fmt.Sprintf("the rules read every example (%d), its controls (%d) and its text (%d)", examples, controls, texts), strconv.FormatBool(examples > 0 && controls > 0 && texts > 0), "true")
 	})
@@ -346,9 +337,6 @@ func TestRules(t *testing.T) {
 						halo := consoleHalo(s, haloClasses)
 						mu.Lock()
 						for _, c := range own {
-							if slices.Contains(keepsRing, c) {
-								keepsRingUsed[c] = true
-							}
 							haloUsed[c] = haloUsed[c] || halo
 						}
 						mu.Unlock()

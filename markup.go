@@ -22,9 +22,8 @@ var ariaValues = map[string][]string{
 
 // @trap: cannot be inferred from stylesheets because these classes lack a default look without their data-* attribute (decision 51).
 var requiredDataAttr = map[string]string{
-	"cui-console-banner":     "data-color",
-	"cui-console-empty":      "data-size",
-	"cui-console-strip-mark": "data-state",
+	"cui-console-banner": "data-color",
+	"cui-console-empty":  "data-size",
 }
 
 // CheckMarkup returns a line for each problem in html, nil when there is none.

@@ -23,11 +23,11 @@ func optionGroup() site.OptionGroup {
 
 func TestOptionGroupRendersTheExamples(t *testing.T) {
 	unchecked := site.OptionGroup{Name: "storage", Value: "", Options: []site.Option{{Value: "256", Title: "256GB", Detail: ""}}, Attrs: nil}
-	example.Check(t, unchecked, "site/option/examples/option.html", "")
+	example.Check(t, unchecked, "site/option/examples/option.html")
 
 	checked := optionGroup()
 	checked.Options = checked.Options[:1]
-	example.Check(t, checked, "site/option/examples/checked.html", "")
+	example.Check(t, checked, "site/option/examples/checked.html")
 }
 
 func TestOptionGroupChecksTheOptionItsValueNames(t *testing.T) {

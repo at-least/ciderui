@@ -95,13 +95,6 @@ var contract = []struct {
 	// @external: the store's overlay (iPhone 18 Pro's buy page, its Show more opened): one
 	// value each, read at a wide window and a phone's
 	{"--cui-c-scrim", appleAt(apple.Overlay, "overlay", desktopWidth, "background-color"), appleAt(apple.Overlay, "overlay", 390, "background-color")},
-	// @external: tv.apple.com's video player, paused (decision 28): one value each, a
-	// video dark on any page
-	{"--cui-c-video", appleAt(apple.TvPlayer, "dialog", desktopWidth, "background-color"), appleAt(apple.TvPlayer, "dialog", 1600, "background-color")},
-	{"--cui-c-on-video", appleAt(apple.TvPlayer, "play", desktopWidth, "color"), appleAt(apple.TvPlayer, "play", 1600, "color")},
-	{"--cui-c-on-video-control", appleAt(apple.TvPlayer, "subtitles", desktopWidth, "color"), appleAt(apple.TvPlayer, "fullscreen", desktopWidth, "color")},
-	{"--cui-c-on-video-time", appleAt(apple.TvPlayer, "elapsed", desktopWidth, "color"), appleAt(apple.TvPlayer, "remaining", desktopWidth, "color")},
-	{"--cui-c-video-track", appleAt(apple.TvPlayer, "volume.range", desktopWidth, "--progress-track-color"), appleAt(apple.TvPlayer, "volume.range", 1600, "--progress-track-color")},
 }
 
 // @invariant: the console's colors: light the toolkit's, dark derived (decision 18:
@@ -109,24 +102,22 @@ var contract = []struct {
 // fittedConsole's value, a step of the same ramp (or the same step at another alpha),
 // held by the contrast checks.
 var sources = map[string]string{
-	"--cui-c-console-brand-fill-hover":        "component-Button-variant-colorRole-brand-effect-hover-variant-filled-backgroundColor",
-	"--cui-c-console-brand-fill-press":        "component-Button-variant-colorRole-brand-effect-press-variant-filled-backgroundColor",
-	"--cui-c-console-brand-label-hover":       "component-Button-variant-colorRole-brand-effect-hover-variant-gray-color",
-	"--cui-c-console-brand-label-press":       "component-Button-variant-colorRole-brand-effect-press-variant-plain-color",
-	"--cui-c-console-on-accent-press":         "component-Button-variant-colorRole-brand-effect-press-variant-filled-color",
-	"--cui-c-console-gray-fill-hover":         "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-backgroundColor",
-	"--cui-c-console-gray-fill-press":         "component-Button-variant-colorRole-neutral-effect-press-variant-gray-backgroundColor",
-	"--cui-c-console-neutral-label-hover":     "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-color",
-	"--cui-c-console-neutral-fill-hover":      "component-Button-variant-colorRole-neutral-effect-hover-variant-filled-backgroundColor",
-	"--cui-c-console-neutral-on-accent-press": "component-Button-variant-colorRole-neutral-effect-press-variant-filled-color",
-	"--cui-c-console-error-fill-hover":        "component-Button-variant-colorRole-error-effect-hover-variant-filled-backgroundColor",
-	"--cui-c-console-error-fill-press":        "component-Button-variant-colorRole-error-effect-press-variant-filled-backgroundColor",
-	"--cui-c-console-error-label-hover":       "component-Button-variant-colorRole-error-effect-hover-variant-gray-color",
-	"--cui-c-console-error-label-press":       "component-Button-variant-colorRole-error-effect-press-variant-gray-color",
-	"--cui-c-console-card":                    "color-v2-bgPlaceholder",
-	"--cui-c-console-field-border":            "component-TextInput-variant-colorRole-neutral-focus-off-variant-stroked-border-color",
-	"--cui-c-console-brand-label-on-tint":     "component-Link-variant-colorRole-brand-effect-default-variant-inline-color",
-	"--cui-c-console-dialog-stroke":           "component-Modal-variant-variant-modal-stroke",
+	"--cui-c-console-brand-fill-hover":    "component-Button-variant-colorRole-brand-effect-hover-variant-filled-backgroundColor",
+	"--cui-c-console-brand-fill-press":    "component-Button-variant-colorRole-brand-effect-press-variant-filled-backgroundColor",
+	"--cui-c-console-brand-label-hover":   "component-Button-variant-colorRole-brand-effect-hover-variant-gray-color",
+	"--cui-c-console-brand-label-press":   "component-Button-variant-colorRole-brand-effect-press-variant-plain-color",
+	"--cui-c-console-on-accent-press":     "component-Button-variant-colorRole-brand-effect-press-variant-filled-color",
+	"--cui-c-console-gray-fill-hover":     "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-backgroundColor",
+	"--cui-c-console-gray-fill-press":     "component-Button-variant-colorRole-neutral-effect-press-variant-gray-backgroundColor",
+	"--cui-c-console-neutral-label-hover": "component-Button-variant-colorRole-neutral-effect-hover-variant-gray-color",
+	"--cui-c-console-error-fill-hover":    "component-Button-variant-colorRole-error-effect-hover-variant-filled-backgroundColor",
+	"--cui-c-console-error-fill-press":    "component-Button-variant-colorRole-error-effect-press-variant-filled-backgroundColor",
+	"--cui-c-console-error-label-hover":   "component-Button-variant-colorRole-error-effect-hover-variant-gray-color",
+	"--cui-c-console-error-label-press":   "component-Button-variant-colorRole-error-effect-press-variant-gray-color",
+	"--cui-c-console-card":                "color-v2-bgPlaceholder",
+	"--cui-c-console-field-border":        "component-TextInput-variant-colorRole-neutral-focus-off-variant-stroked-border-color",
+	"--cui-c-console-brand-label-on-tint": "component-Link-variant-colorRole-brand-effect-default-variant-inline-color",
+	"--cui-c-console-dialog-stroke":       "component-Modal-variant-variant-modal-stroke",
 }
 
 type fit struct{ name, light, dark, why string }
@@ -171,7 +162,6 @@ var (
 	important   = regexp.MustCompile(`(?i)!\s*important`)
 	reducedMove = regexp.MustCompile(`(?s)@media \(prefers-reduced-motion: reduce\) \{.*?\n\}`)
 	colorRead   = regexp.MustCompile(`var\((--cui-c-[\w-]+)`)
-	videoName   = regexp.MustCompile(`^--cui-c-(on-)?video`)
 )
 
 func jsRound(x float64) float64 { return math.Floor(x + 0.5) }
@@ -589,9 +579,6 @@ func TestTokens(t *testing.T) {
 		// @invariant: a field's message on the page
 		{"--cui-c-error", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 4.5},
 		{"--cui-c-border", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 3},
-		// @invariant: the player's text and controls on its video
-		{"--cui-c-on-video-control", []string{"--cui-c-video"}, 4.5},
-		{"--cui-c-on-video-time", []string{"--cui-c-video"}, 4.5},
 	} {
 		for _, bg := range minCheck.grounds {
 			for i := 0; i < 2; i++ {
@@ -643,9 +630,6 @@ func TestTokens(t *testing.T) {
 		{"--cui-c-console-brand-label-on-accent-primary", cat(each(onFills), [][]string{{"--cui-c-console-brand-fill-press"}, {"--cui-c-console-error-fill-press"}}), 4.5},
 		{"--cui-c-console-on-accent-press", [][]string{{"--cui-c-console-brand-fill-press"}, {"--cui-c-console-error-fill-press"}}, 4.5},
 		{"--cui-c-console-neutral-label-hover", [][]string{{"--cui-c-console-gray-fill-hover"}}, 4.5},
-		// @invariant: a picked segment's label on its black (white in dark), at rest, hovered and pressed
-		{"--cui-c-console-neutral-label-on-accent-primary", [][]string{{"--cui-c-console-neutral-accent-primary"}, {"--cui-c-console-neutral-fill-hover"}}, 4.5},
-		{"--cui-c-console-neutral-on-accent-press", [][]string{{"--cui-c-console-neutral-accent-primary"}}, 4.5},
 	}
 	// @invariant: a badge's label on the base, on its own tint and on the gray fill
 	for _, role := range roles {
@@ -804,20 +788,6 @@ func TestTokens(t *testing.T) {
 
 	check.Equal(t, "--cui-console-shadow-sidebar is App Store Connect's --tb-component-Sidebar-variant-variant-opaque-boxShadow", varOf("--cui-console-shadow-sidebar"), ascToken("--tb-component-Sidebar-variant-variant-opaque-boxShadow"))
 	check.Equal(t, "--cui-console-shadow-dialog is App Store Connect's --tb-component-Modal-variant-variant-modal-boxShadow", varOf("--cui-console-shadow-dialog"), ascToken("--tb-component-Modal-variant-variant-modal-boxShadow"))
-	check.Equal(t, "--cui-console-shadow-popover is App Store Connect's --tb-component-Popover-variant-variant-stroked-boxShadow", varOf("--cui-console-shadow-popover"), ascToken("--tb-component-Popover-variant-variant-stroked-boxShadow"))
-	check.Equal(t, "--cui-console-shadow-switch-knob is App Store Connect's --tb-component-Toggle-anatomy-knob-boxShadow", varOf("--cui-console-shadow-switch-knob"), ascToken("--tb-component-Toggle-anatomy-knob-boxShadow"))
-
-	check.Equal(t, "--cui-video-scrim is tv.apple.com's tv-player:scrim.gradient background-color", varOf("--cui-video-scrim"), ref(appleAt(apple.TvPlayer, "scrim.gradient", desktopWidth, "background-color")))
-	// @trap: golden because tv.apple.com cues use native <video> text tracks; two-layer shadow edges white text without a box.
-	check.Equal(t, "--cui-video-cue-shadow is muse's golden", varOf("--cui-video-cue-shadow"), "0 0.05em 0.1em rgb(0 0 0 / 0.6), 0 0 0.5em rgb(0 0 0 / 0.4)")
-	// @trap: golden because tv.apple.com's flat 40% scrim dims the whole cover; radial gradient darkens only behind bottom-left text.
-	check.Equal(t, "--cui-video-title-scrim is muse's golden", varOf("--cui-video-title-scrim"), "radial-gradient(ellipse 75% 60% at 0% 100%, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.35) 40%, rgb(0 0 0 / 0))")
-	// @trap: golden because tv.apple.com trailers have no scrubber preview; hairline and drop shadow separate it over dark or bright frames.
-	check.Equal(t, "--cui-video-preview-shadow is muse's golden", varOf("--cui-video-preview-shadow"), "0 0 0 1px rgb(255 255 255 / 0.15), 0 4px 12px rgb(0 0 0 / 0.4)")
-	// @trap: golden because tv.apple.com's bar has no full-screen text controls; faint translucent white reads over dark or bright frames.
-	check.Equal(t, "--cui-video-control-fill is muse's golden", varOf("--cui-video-control-fill"), "rgb(255 255 255 / 0.16)")
-	check.Equal(t, "--cui-video-control-fill-hover is muse's golden", varOf("--cui-video-control-fill-hover"), "rgb(255 255 255 / 0.24)")
-	check.Equal(t, "--cui-video-thumb-shadow is tv.apple.com's tv-player:volume.range --volume-thumb-box-shadow", varOf("--cui-video-thumb-shadow"), ref(appleAt(apple.TvPlayer, "volume.range", desktopWidth, "--volume-thumb-box-shadow")))
 
 	for _, sheet := range inputs.sheets {
 		file := sheet.path
@@ -851,13 +821,12 @@ func TestTokens(t *testing.T) {
 		}
 		check.Equal(t, file+" writes nothing !important (rule 1)", has, "none")
 		// @invariant: a console part reads the console's slots alone; the dialog's backdrop the
-		// scrim, which the toolkit names none of, and the player the video's
-		// (decision 28)
+		// scrim, which the toolkit names none of
 		if strings.HasPrefix(file, filepath.Join("components", "console")) {
 			var other []string
 			for _, match := range colorRead.FindAllStringSubmatch(text, -1) {
 				name := match[1]
-				if !strings.HasPrefix(name, "--cui-c-console-") && name != "--cui-c-scrim" && !videoName.MatchString(name) {
+				if !strings.HasPrefix(name, "--cui-c-console-") && name != "--cui-c-scrim" {
 					other = append(other, name)
 				}
 			}

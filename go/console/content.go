@@ -10,16 +10,15 @@ import (
 )
 
 // ConsoleContentBack is the way back to the page a page is under, named by
-// that page (iOS's back button): over a column's title, at the start of a
-// canvas's bar.
+// that page (iOS's back button), over the page's title.
 type ConsoleContentBack struct {
 	Href  string
 	Label string
 }
 
-func (b ConsoleContentBack) link(path string) g.Node {
-	need.Field(path, "an Href", b.Href)
-	need.Field(path, "a Label", b.Label)
+func (b ConsoleContentBack) link() g.Node {
+	need.Field("console.ConsoleContent.Back", "an Href", b.Href)
+	need.Field("console.ConsoleContent.Back", "a Label", b.Label)
 	return h.A(h.Class("cui-console-link cui-console-link-back"), h.Href(b.Href), lucide.ChevronLeft, g.Text(b.Label))
 }
 
@@ -32,9 +31,7 @@ type ConsoleContent struct {
 	Back    *ConsoleContentBack
 	Title   string
 	// Detail: the line under the title, what the page is for.
-	Detail string
-	// Actions: the buttons, links or tabs at the header's end.
-	Actions  g.Node
+	Detail   string
 	Children g.Node
 }
 
@@ -45,7 +42,7 @@ func (c ConsoleContent) Render(w io.Writer) error {
 		sidebar, open = c.Sidebar.node(), sidebarOpenButton(c.Sidebar.OpenAriaLabel)
 	}
 	if c.Back != nil {
-		back = c.Back.link("console.ConsoleContent.Back")
+		back = c.Back.link()
 	}
 	return h.Div(h.Class("cui-console-content"),
 		sidebar,
@@ -54,7 +51,7 @@ func (c ConsoleContent) Render(w io.Writer) error {
 			header(g.Group{
 				back,
 				h.H1(h.Class("cui-console-h2"), g.Text(c.Title)),
-			}, c.Detail, c.Actions),
+			}, c.Detail),
 			c.Children,
 		),
 	).Render(w)

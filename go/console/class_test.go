@@ -8,21 +8,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/at-least/ciderui/go/console"
-	"github.com/at-least/ciderui/go/internal/example"
 )
 
-func TestEachPartWritesThePagesClass(t *testing.T) {
-	const page = example.PageClass
-	example.PagesClass(t, ".", []example.ClassRow{
-		{Root: "cui-console-btn", Node: console.ConsoleBtn{Href: "", Label: "x", Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil, Class: page}},
-	})
-}
-
-// @invariant: a page's attributes go on two parts alone, the button and the section (decision 68): a third type
-// that grows an Attrs back fails here, where its own test would only miss it
-func TestOnlyTheButtonAndTheSectionTakeAttrs(t *testing.T) {
+// @invariant: a page's attributes go on the button alone (decisions 68, 69): another type that
+// grows an Attrs back fails here, where its own test would only miss it
+func TestOnlyTheButtonTakesAttrs(t *testing.T) {
 	entries, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +46,7 @@ func TestOnlyTheButtonAndTheSectionTakeAttrs(t *testing.T) {
 		})
 	}
 	slices.Sort(with)
-	if want := []string{"ConsoleBtn", "ConsoleSection"}; !slices.Equal(with, want) {
+	if want := []string{"ConsoleBtn"}; !slices.Equal(with, want) {
 		t.Errorf("types with an Attrs field: %v, want %v", with, want)
 	}
 }

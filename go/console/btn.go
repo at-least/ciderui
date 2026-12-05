@@ -23,7 +23,6 @@ type ConsoleBtnSize struct{ value string }
 var (
 	ConsoleBtnSizeSmall  = ConsoleBtnSize{"sm"}
 	ConsoleBtnSizeMedium = ConsoleBtnSize{value: ""}
-	ConsoleBtnSizeLarge  = ConsoleBtnSize{"lg"}
 )
 
 // ConsoleBtn is the console's button: a link with an Href, otherwise a <button>.
@@ -37,7 +36,6 @@ type ConsoleBtn struct {
 	Destructive bool
 	// Attrs: disabled, aria-*, an htmx attribute.
 	Attrs g.Node
-	Class string
 }
 
 func (b ConsoleBtn) Render(w io.Writer) error {
@@ -45,7 +43,7 @@ func (b ConsoleBtn) Render(w io.Writer) error {
 		panic("console.ConsoleBtn has an Href and Submit: a link sends no form")
 	}
 	need.Field("console.ConsoleBtn", "a Label", b.Label)
-	attrs := g.Group{attr.Class("cui-console-btn", b.Class), attr.Optional("data-variant", b.Variant.value), g.If(b.Destructive, h.Data("color", "error")), attr.Optional("data-size", b.Size.value)}
+	attrs := g.Group{h.Class("cui-console-btn"), attr.Optional("data-variant", b.Variant.value), g.If(b.Destructive, h.Data("color", "error")), attr.Optional("data-size", b.Size.value)}
 	rest := g.Group{b.Attrs, g.Text(b.Label)}
 	if b.Href != "" {
 		return h.A(attrs, h.Href(b.Href), rest).Render(w)
@@ -57,12 +55,12 @@ func (b ConsoleBtn) Render(w io.Writer) error {
 	return h.Button(attrs, h.Type(kind), rest).Render(w)
 }
 
-// @invariant: iconButton and viewerCloseButton write the button's classes, cui-console-btn and
-// cui-console-btn-icon, so they sit in the button's file, not in the part's that uses them.
+// @invariant: iconButton and skipLink write the button's classes, so they sit in the button's
+// file, not in the part's that uses them.
 func iconButton(icon lucide.Icon, ariaLabel string, attrs g.Node, class string) g.Node {
 	return h.Button(attr.Class("cui-console-btn cui-console-btn-icon", class), h.Data("variant", "plain"), h.Type("button"), h.Aria("label", ariaLabel), attrs, icon)
 }
 
-func viewerCloseButton(ariaLabel string) g.Node {
-	return h.Button(h.Class("cui-console-btn cui-console-btn-icon"), h.Data("size", "sm"), h.Data("shape", "capsule"), h.Type("submit"), h.Aria("label", ariaLabel), lucide.X)
+func skipLink(label string) g.Node {
+	return h.A(h.Class("cui-console-btn cui-console-skip"), h.Data("variant", "filled"), h.Href("#main"), g.Text(label))
 }

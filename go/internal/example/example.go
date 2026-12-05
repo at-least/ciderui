@@ -31,25 +31,19 @@ func Render(node g.Node) string {
 	return html
 }
 
-// Check fails when node does not render as the example at path, under components/. Check
-// writes nothing itself: a caller whose test re-writes its examples passes the command that
-// does in command, and a mismatch ends with it.
-func Check(tb testing.TB, node g.Node, path, command string) {
+// Check fails when node does not render as the example at path, under components/.
+func Check(tb testing.TB, node g.Node, path string) {
 	tb.Helper()
 	raw, err := os.ReadFile(filepath.Join(kit.Root, "components", path))
 	if err != nil {
 		panic(err)
 	}
 	if got, want := Render(node), markup.Trimmed(string(raw)); got != want {
-		way := "\n" + command
-		if command == "" {
-			way = ""
-		}
 		at := 0
 		for at < min(len(got), len(want)) && got[at] == want[at] {
 			at++
 		}
-		tb.Errorf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q%s", path, got, want, at, around(got, at), around(want, at), way)
+		tb.Errorf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q", path, got, want, at, around(got, at), around(want, at))
 	}
 }
 

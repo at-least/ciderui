@@ -42,7 +42,7 @@ func TestCheckComparesTheExamplesLinesTrimmedAndJoined(t *testing.T) {
 		{"markup as long as the example's, not it", g.Raw("<p><b>a c</b></p>"), 1},
 	} {
 		var rec recorder
-		example.Check(&rec, testCase.node, path, "")
+		example.Check(&rec, testCase.node, path)
 		if rec.failures != testCase.failures {
 			t.Errorf("%s: Check failed %d times, want %d", testCase.name, rec.failures, testCase.failures)
 		}
@@ -79,25 +79,16 @@ func TestCheckNamesTheExampleBothMarkupsAndWhereTheyFirstDiffer(t *testing.T) {
 		path := exampleOf(t, row.example)
 		want := fmt.Sprintf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q", path, row.got, row.example, row.at, row.gotAround, row.exampleAround)
 		var rec recorder
-		example.Check(&rec, g.Raw(row.got), path, "")
+		example.Check(&rec, g.Raw(row.got), path)
 		if rec.message != want {
 			t.Errorf("%s: Check's failure is\n%s\nwant\n%s", row.name, rec.message, want)
 		}
 	}
 }
 
-func TestCheckEndsAMismatchWithTheCallersWay(t *testing.T) {
-	path := exampleOf(t, "<p><b>a b</b></p>")
-	var rec recorder
-	example.Check(&rec, g.Raw("<p><b>a c</b></p>"), path, "UPDATE_GOLDEN=1 go test ./go/console writes the player's examples")
-	if want := `want: "<p><b>a b</b></p>"` + "\n" + "UPDATE_GOLDEN=1 go test ./go/console writes the player's examples"; !strings.HasSuffix(rec.message, want) {
-		t.Errorf("Check's failure is %q, want it to end with the way", rec.message)
-	}
-}
-
 func TestCheckPanicsOnAnExampleThatIsNotThere(t *testing.T) {
 	var rec recorder
-	if got, panicked := panicOf(func() { example.Check(&rec, g.Raw(""), "no-such/example.html", "") }); !panicked || !strings.Contains(got, "no-such/example.html") {
+	if got, panicked := panicOf(func() { example.Check(&rec, g.Raw(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {
 		t.Errorf("Check of an example that is not there panicked with %q, want the missing file named", got)
 	}
 }

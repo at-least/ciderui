@@ -6,25 +6,18 @@
     gap: 12px;
     border-bottom: 0.5px solid var(--cui-c-console-neutral-border-secondary);
 
-    &[data-variant="filled"] {
-      gap: 8px;
-      border-bottom: 0;
-    }
+    @media (width < 640px) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-padding-inline: 24px;
 
-    &:not([data-variant="filled"]) {
-      @media (width < 640px) {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        scroll-padding-inline: 24px;
+      & > .cui-console-tab {
+        flex-shrink: 0;
+      }
 
-        & > .cui-console-tab {
-          flex-shrink: 0;
-        }
-
-        & > .cui-console-tab:focus-visible {
-          outline-offset: -3px;
-        }
+      & > .cui-console-tab:focus-visible {
+        outline-offset: -3px;
       }
     }
   }
@@ -74,54 +67,12 @@
 
       border-bottom-color: currentColor;
     }
-
-    :where(.cui-console-tabs[data-variant="filled"]) > & {
-      --cui-console-tab-fill: var(--cui-c-console-neutral-fill-tertiary);
-      --cui-console-tab-fill-hover: var(--cui-c-console-gray-fill-hover);
-      --cui-console-tab-fill-press: var(--cui-c-console-gray-fill-press);
-
-      padding-inline: 12px;
-      border-bottom: 0;
-      border-radius: 15px;
-
-      &:has(> :checked) {
-        --cui-console-tab-fill: var(--cui-c-console-neutral-accent-primary);
-        --cui-console-tab-fill-hover: var(--cui-c-console-neutral-fill-hover);
-        --cui-console-tab-fill-press: var(--cui-c-console-neutral-accent-primary);
-        --cui-console-tab-label: var(--cui-c-console-neutral-label-on-accent-primary);
-        --cui-console-tab-label-hover: var(--cui-c-console-neutral-label-on-accent-primary);
-        --cui-console-tab-label-press: var(--cui-c-console-neutral-on-accent-press);
-
-        @media (forced-colors: active) {
-          background-color: Highlight;
-          color: HighlightText;
-        }
-      }
-    }
-  }
-
-  .cui-console-tab > :where(input) {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .cui-console-tab:has(> :focus-visible) {
-    outline: var(--cui-focus-halo);
-
-    @media (pointer: coarse) {
-      outline-offset: -3px;
-    }
   }
 
   @media (pointer: coarse) {
     .cui-console-tab {
       min-height: 2.75rem;
       min-width: 2.75rem;
-    }
-
-    :where(.cui-console-tabs[data-variant="filled"]) > .cui-console-tab {
-      border-radius: 22px;
     }
   }
 }

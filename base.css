@@ -54,7 +54,7 @@
 
   /* @invariant: the console set's controls, which rule 9 gives the toolkit's halo in place of
      apple.com's ring */
-  :is(.cui-console-btn, button.cui-console-menu-item, .cui-console-disclosure-summary, .cui-console-tab):focus-visible {
+  :is(.cui-console-btn, .cui-console-disclosure-summary, .cui-console-tab):focus-visible {
     outline: var(--cui-focus-halo);
     outline-offset: 0;
   }

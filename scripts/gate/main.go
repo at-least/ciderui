@@ -80,9 +80,8 @@ func run(name string, args ...string) (string, error) {
 }
 
 // @trap: a part's button class is a compile error, not a string: btn.go alone writes it.
-// play_button.go's two glyphs and labels are no <button> the type can hold.
 var (
-	ownButton    = regexp.MustCompile(`(^|/)(btn|play_button)\.go$`)
+	ownButton    = regexp.MustCompile(`(^|/)btn\.go$`)
 	buttonClass  = regexp.MustCompile(`"cui-(console-)?btn[" ]`)
 	statementsOf = []string{"go/site", "go/console"}
 )
