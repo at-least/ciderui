@@ -512,7 +512,7 @@ func TestGoldenCodecRecorderAndVerifier(t *testing.T) {
 		"z-unused | .cui-btn | 1200 | color":    "rgb(0, 0, 0)",
 		"default | .cui-btn | 1200 | display":   "inline-flex",
 		"a-unused | .cui-btn | 390 | font-size": "14px",
-	}, "golden.json", "UPDATE_GOLDEN=1")
+	}, chromiumGolden, chromiumHint(filepath.Join(kit.Root, "components", "console", "btn")))
 
 	gotChecks := verifier.check(
 		"default",
@@ -522,12 +522,12 @@ func TestGoldenCodecRecorderAndVerifier(t *testing.T) {
 	)
 	wantChecks := []assertion{
 		{
-			name: "btn default: .cui-btn at 1200px display is golden (kit layout)",
+			name: "btn default: .cui-btn at 1200px display is held to its recorded value in golden.json (kit layout)",
 			got:  "flex",
 			want: "inline-flex",
 		},
 		{
-			name: "btn default: .cui-btn at 1200px gap has a golden value (UPDATE_GOLDEN=1)",
+			name: "btn default: .cui-btn at 1200px gap has a value recorded in golden.json (UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./components/console/btn)",
 			got:  "none",
 			want: "recorded",
 		},
@@ -536,12 +536,11 @@ func TestGoldenCodecRecorderAndVerifier(t *testing.T) {
 		t.Errorf("verifier.check() = %+v, want %+v", gotChecks, wantChecks)
 	}
 
-	gotUnused := verifier.unused()
-	wantUnused := []assertion{
-		{name: `btn golden.json's "a-unused | .cui-btn | 390 | font-size" is read by a check`, got: "false", want: "true"},
-		{name: `btn golden.json's "z-unused | .cui-btn | 1200 | color" is read by a check`, got: "false", want: "true"},
+	wantUnused := []string{
+		`btn golden.json holds "a-unused | .cui-btn | 390 | font-size", which no check reads (a check was removed or renamed): re-record the file with UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./components/console/btn`,
+		`btn golden.json holds "z-unused | .cui-btn | 1200 | color", which no check reads (a check was removed or renamed): re-record the file with UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./components/console/btn`,
 	}
-	if !slices.Equal(gotUnused, wantUnused) {
-		t.Errorf("verifier.unused() = %+v, want %+v", gotUnused, wantUnused)
+	if gotUnused := verifier.unused(); !slices.Equal(gotUnused, wantUnused) {
+		t.Errorf("verifier.unused() = %q, want %q", gotUnused, wantUnused)
 	}
 }

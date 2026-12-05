@@ -116,6 +116,20 @@ func Example(id string) string {
 	return strings.TrimSpace(string(raw))
 }
 
+const chromiumGolden = "golden.json"
+
+// @invariant: chromiumHint is the whole command that re-records a part, with its package as scripts/docker takes
+// it, relative to the repository's root where the command runs: a missing record's failure is read inside that
+// package's own test output, where the reader may know neither the script nor the package
+func chromiumHint(dir string) string {
+	const record = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./"
+	rel, err := filepath.Rel(kit.Root, dir)
+	if err != nil {
+		panic(fmt.Sprintf("harness: %s is under no repository root: %v", dir, err))
+	}
+	return record + filepath.ToSlash(rel)
+}
+
 var sheet = sync.OnceValues(func() (string, error) {
 	parts, err := kit.Parts()
 	if err != nil {
@@ -156,7 +170,7 @@ func Run(t *testing.T, cases []Case) {
 	if update {
 		runner.recorder = &goldenRecorder{entries: nil}
 	} else {
-		runner.verifier = newGoldenVerifier(part, goldenValues, "golden.json", "UPDATE_GOLDEN=1")
+		runner.verifier = newGoldenVerifier(part, goldenValues, chromiumGolden, chromiumHint(dir))
 	}
 	ran := 0
 	for _, testCase := range cases {
@@ -172,8 +186,8 @@ func Run(t *testing.T, cases []Case) {
 	case update:
 		must(t, os.WriteFile(goldenPath, runner.recorder.bytes(), 0o644))
 	case runFilter == "":
-		for _, item := range runner.verifier.unused() {
-			check.Equal(t, item.name, item.got, item.want)
+		for _, message := range runner.verifier.unused() {
+			check.Hold(t, false, message)
 		}
 	}
 }

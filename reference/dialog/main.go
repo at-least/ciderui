@@ -122,7 +122,7 @@ func run() (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("listen address %T is not *net.TCPAddr", listener.Addr())
 	}
-	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), &probe.Options{IOSVersion: os.Getenv("IOS")})
+	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), nil)
 	if err != nil {
 		return false, err
 	}

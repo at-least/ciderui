@@ -117,7 +117,7 @@ func run() (bool, error) {
 	if !isTCP {
 		return false, fmt.Errorf("listen addr: %T", listener.Addr())
 	}
-	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), &probe.Options{IOSVersion: os.Getenv("IOS")})
+	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), nil)
 	if err != nil {
 		return false, err
 	}

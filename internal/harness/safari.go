@@ -184,8 +184,8 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	case update:
 		must(t, os.WriteFile(filepath.Join(dir, safariGolden), runner.recorder.bytes(), 0o644))
 	case runFilter == "":
-		for _, item := range runner.verifier.unused() {
-			check.Equal(t, item.name, item.got, item.want)
+		for _, message := range runner.verifier.unused() {
+			check.Hold(t, false, message)
 		}
 	}
 	// @external: one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
@@ -253,7 +253,7 @@ func (r *safariRunner) runCase(t *testing.T, testCase Case) {
 		inner, err := r.page.Run("Promise.resolve(innerWidth)")
 		must(t, err)
 		if inner != ojson.Number(strconv.Itoa(width)) {
-			t.Fatalf("safari: the page is %s wide at the %dpx width", inner, width)
+			t.Fatalf("safari: the page is %s wide at the %dpx width: Safari's window laid it out at another width (a sidebar open, or the Mac's least window width, decision 66); quit Safari and run the round again", inner, width)
 		}
 		_, err = r.page.Run(safariScrollParked)
 		must(t, err)

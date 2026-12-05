@@ -80,7 +80,7 @@ func run() (bool, error) {
 	}
 	defer server.Close()
 
-	page, err := probe.Open(browser, origin+"/index.html", &probe.Options{IOSVersion: os.Getenv("IOS")})
+	page, err := probe.Open(browser, origin+"/index.html", nil)
 	if err != nil {
 		return false, err
 	}

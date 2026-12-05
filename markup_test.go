@@ -318,6 +318,29 @@ func TestNearestClassAndHints(t *testing.T) {
 	}
 }
 
+// @invariant: the kit loads a required attribute no rule selects a value on only to fail naming each part and
+// attribute, with what to do: the author added the class to requiredDataAttr, or renamed or removed its rule
+func TestRequiredDataAttrNamesThePartAndTheAttribute(t *testing.T) {
+	t.Parallel()
+
+	built := buildKit(kitSources{
+		siteHref:    "/s.css",
+		consoleHref: "/c.css",
+		consoleCSS: []string{
+			`.cui-console-banner[data-color="error"], .cui-console-banner[data-color="info"] { display: flex; }`,
+		},
+	})
+	defer func() {
+		recovered := recover()
+		want := `a part's class names a required attribute that no rule of the kit's stylesheets selects a value on: cui-console-empty's data-size, cui-console-strip-mark's data-state (requiredDataAttr in markup.go): write a rule that selects one, .<class>[<attribute>="…"], or take the class out of requiredDataAttr`
+		if recovered != want {
+			t.Errorf("requireDataAttrs() panicked with %v, want %s", recovered, want)
+		}
+	}()
+	requireDataAttrs(built.sets[setBoth])
+	t.Error("requireDataAttrs() did not panic on a class no rule selects a value on")
+}
+
 func TestCheckMarkupSyntheticKit(t *testing.T) {
 	t.Parallel()
 

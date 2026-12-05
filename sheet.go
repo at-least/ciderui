@@ -2,6 +2,7 @@ package ciderui
 
 import (
 	"cmp"
+	"fmt"
 	"maps"
 	"slices"
 	"strconv"
@@ -81,14 +82,25 @@ func loadEmbeddedKit() markupKit {
 		siteSetCSS:    string(siteSheet.plain),
 		consoleSetCSS: string(consoleSheet.plain),
 	})
-	both := builtKit.sets[setBoth]
+	requireDataAttrs(builtKit.sets[setBoth])
+	return builtKit
+}
+
+// @invariant: CheckMarkup says what to write on a class with no default (markup.go's requiredDataAttr) by the
+// values the kit's rules select, so each required attribute needs a rule that selects a value on its class: a
+// class added to the map, or a rule renamed or removed, fails here at load, naming every class at once
+func requireDataAttrs(both vocab) {
+	var problems []string
 	for class, needed := range requiredDataAttr {
-		spec, ok := findDataSpec(both.classData[class], needed)
-		if !ok || len(spec.values) == 0 {
-			panic("requiredDataAttr: no rule selects a " + needed + " value on " + class)
+		if spec, ok := findDataSpec(both.classData[class], needed); !ok || len(spec.values) == 0 {
+			problems = append(problems, fmt.Sprintf("%s's %s", class, needed))
 		}
 	}
-	return builtKit
+	if len(problems) == 0 {
+		return
+	}
+	slices.Sort(problems)
+	panic(fmt.Sprintf("a part's class names a required attribute that no rule of the kit's stylesheets selects a value on: %s (requiredDataAttr in markup.go): write a rule that selects one, .<class>[<attribute>=\"…\"], or take the class out of requiredDataAttr", strings.Join(problems, ", ")))
 }
 
 func buildKit(src kitSources) markupKit {

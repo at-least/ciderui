@@ -330,7 +330,7 @@ func (s session) frameOf(p pagespec.Probe) (playwright.Frame, error) {
 	return nil, fmt.Errorf("no frame whose URL holds %s", p.Frame)
 }
 
-func measure(name, iosVersion string) (int, error) {
+func measure(name string) (int, error) {
 	build, ok := pages.Specs[name]
 	if !ok {
 		return 0, fmt.Errorf("PAGE=%q names no spec in pages/", name)
@@ -341,7 +341,7 @@ func measure(name, iosVersion string) (int, error) {
 	if browser == "" {
 		browser = "chromium"
 	}
-	page, err := probe.Open(browser, spec.URL, &probe.Options{IOSVersion: iosVersion})
+	page, err := probe.Open(browser, spec.URL, nil)
 	if err != nil {
 		return 0, err
 	}

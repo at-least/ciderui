@@ -83,7 +83,12 @@ func writeSeedFile(t *testing.T, filePath string, data []byte, mode os.FileMode)
 
 func TestUnsupportedPlatform(t *testing.T) {
 	t.Parallel()
-	for _, platform := range []string{"windows/amd64", "darwin/amd64"} {
+	// @invariant: linux/amd64 is lab, which runs `ciderui css` alone: Tailwind is pinned there and no other
+	// tool, the image being linux/arm64 and the host darwin/arm64
+	if asset, err := resolvePlatform("Tailwind", tailwindAssets, "linux/amd64"); err != nil || asset.url == "" {
+		t.Errorf("resolvePlatform(Tailwind, linux/amd64) = (%+v, %v), want a pin", asset, err)
+	}
+	for _, platform := range []string{"windows/amd64", "darwin/amd64", "linux/amd64"} {
 		dir := filepath.Join(t.TempDir(), "cache")
 		testCache := cache{
 			dir:      dir,
@@ -99,6 +104,9 @@ func TestUnsupportedPlatform(t *testing.T) {
 			{tool: "Zola", fn: testCache.zola},
 			{tool: "Node", fn: testCache.node},
 		} {
+			if tc.tool == "Tailwind" && platform == "linux/amd64" {
+				continue
+			}
 			got, err := tc.fn()
 			wantErr := fmt.Sprintf("pinned: no %s binary pinned for %s", tc.tool, platform)
 			if err == nil || err.Error() != wantErr || got != "" {
@@ -226,13 +234,13 @@ func TestUserCache(t *testing.T) {
 
 func TestFetchErrorsAndWarmCacheReadOnlySafety(t *testing.T) {
 	t.Parallel()
-	twAsset := tailwindAssets["linux/amd64"]
+	twAsset := tailwindAssets["linux/arm64"]
 
 	// @invariant: non-200 HTTP status fails naming the URL and status without creating Dir
 	statusDir := filepath.Join(t.TempDir(), "status-cache")
 	statusCache := cache{
 		dir:      statusDir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client: &http.Client{
 			Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 				return &http.Response{
@@ -258,7 +266,7 @@ func TestFetchErrorsAndWarmCacheReadOnlySafety(t *testing.T) {
 	mismatchDir := t.TempDir()
 	mismatchCache := cache{
 		dir:      mismatchDir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client: &http.Client{
 			Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 				return &http.Response{
@@ -290,7 +298,7 @@ func TestFetchErrorsAndWarmCacheReadOnlySafety(t *testing.T) {
 	warmDir := t.TempDir()
 	coldCache := cache{
 		dir:      warmDir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client: &http.Client{
 			Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 				hits.Add(1)
@@ -337,7 +345,7 @@ func TestFetchErrorsAndWarmCacheReadOnlySafety(t *testing.T) {
 
 	roCache := cache{
 		dir:      warmDir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client:   forbidHTTP(t),
 		env:      nil,
 	}
@@ -352,12 +360,12 @@ func TestUnpackFileZolaAndNode(t *testing.T) {
 	dir := t.TempDir()
 	testCache := cache{
 		dir:      dir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client:   forbidHTTP(t),
 		env:      nil,
 	}
 
-	zolaPin := zolaAssets["linux/amd64"]
+	zolaPin := zolaAssets["linux/arm64"]
 	zolaTgz := filepath.Join(dir, zolaPin.sha256, path.Base(zolaPin.url))
 	writeSeedFile(t, zolaTgz, makeTarGz(t, []tarEntry{
 		{name: "LICENSE", body: "MIT"},
@@ -384,15 +392,18 @@ func TestUnpackFileZolaAndNode(t *testing.T) {
 		t.Errorf("warm zola() without tarball = (%q, %v), want (%q, nil)", got, zolaErr, wantZola)
 	}
 
-	nodePin := nodeAssets["linux/amd64"]
+	// @invariant: Node is pinned for the host alone, where test/axe runs it
+	hostCache := cache{dir: dir, platform: "darwin/arm64", client: forbidHTTP(t), env: nil}
+	nodePin := nodeAssets["darwin/arm64"]
 	nodeTgz := filepath.Join(dir, nodePin.sha256, path.Base(nodePin.url))
+	nodeRoot := path.Dir(nodePin.member)
 	writeSeedFile(t, nodeTgz, makeTarGz(t, []tarEntry{
-		{name: "node-v" + nodeVersion + "-linux-x64/README.md", body: "docs"},
-		{name: "node-v" + nodeVersion + "-linux-x64/bin/node", body: "fake-node-bin"},
-		{name: "node-v" + nodeVersion + "-linux-x64/include/node.h", body: "headers"},
+		{name: nodeRoot + "/README.md", body: "docs"},
+		{name: nodePin.member, body: "fake-node-bin"},
+		{name: nodeRoot + "/include/node.h", body: "headers"},
 	}), 0o644)
 
-	nodeBin, err := testCache.node()
+	nodeBin, err := hostCache.node()
 	wantNode := filepath.Join(dir, nodePin.sha256, "node")
 	if err != nil || nodeBin != wantNode {
 		t.Fatalf("Node() = (%q, %v), want (%q, nil)", nodeBin, err, wantNode)
@@ -413,50 +424,73 @@ func TestUnpackFileZolaAndNode(t *testing.T) {
 	}
 }
 
-func TestUnpackDirPackagesJSDomAndFetchBundle(t *testing.T) {
+// @invariant: the image's list fetches the browser half's tools with none of the host's present (no request is
+// made for Node, Lucide or jsdom), and the host's list every tool: a missing one fails naming its URL
+func TestUnpackDirPackagesJSDomAndFetchLists(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	testCache := cache{
 		dir:      dir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client:   forbidHTTP(t),
 		env:      nil,
 	}
 
-	twPin := tailwindAssets["linux/amd64"]
+	twPin := tailwindAssets["linux/arm64"]
 	writeSeedFile(t, filepath.Join(dir, twPin.sha256, path.Base(twPin.url)), []byte("tw"), 0o755)
-	zolaPin := zolaAssets["linux/amd64"]
+	zolaPin := zolaAssets["linux/arm64"]
 	writeSeedFile(t, filepath.Join(dir, zolaPin.sha256, "zola"), []byte("zola"), 0o755)
-
-	writeSeedFile(t, filepath.Join(dir, lucidePkg.sha256, path.Base(npmURL(lucidePkg.name, lucidePkg.version))), makeTarGz(t, []tarEntry{
-		{name: "package/package.json", body: `{"version":"1.61.0"}`},
-		{name: "package/icons/check.svg", body: "<svg/>"},
-	}), 0o644)
 	writeSeedFile(t, filepath.Join(dir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, []tarEntry{
 		{name: "./package/axe.min.js", body: "window.axe={}"},
 	}), 0o644)
 
-	if err := testCache.fetchImage(); err != nil {
-		t.Fatalf("fetchImage() error = %v, want nil", err)
+	if err := testCache.fetchTools(); err != nil {
+		t.Fatalf("fetchTools() error = %v, want nil", err)
 	}
-	lucideDir, err := testCache.lucide()
-	if err != nil {
-		t.Fatalf("lucide() error = %v, want nil", err)
-	}
-	if data, readErr := os.ReadFile(filepath.Join(lucideDir, "icons", "check.svg")); readErr != nil || string(data) != "<svg/>" {
-		t.Errorf("Lucide check.svg = (%q, %v), want (\"<svg/>\", nil)", data, readErr)
-	}
-	axeDir, err := testCache.axe()
-	if err != nil {
-		t.Fatalf("axe() error = %v, want nil", err)
+	axeDir, axeErr := testCache.axe()
+	if axeErr != nil {
+		t.Fatalf("axe() error = %v, want nil", axeErr)
 	}
 	if data, readErr := os.ReadFile(filepath.Join(axeDir, "axe.min.js")); readErr != nil || string(data) != "window.axe={}" {
 		t.Errorf("Axe axe.min.js = (%q, %v), want (\"window.axe={}\", nil)", data, readErr)
 	}
 
+	// @invariant: the host reads every tool: one its list lacks fails naming the URL, nothing downloaded
+	hostDir := t.TempDir()
+	host := func(client *http.Client) cache {
+		return cache{dir: hostDir, platform: "darwin/arm64", client: client, env: nil}
+	}
+	hostCache := host(forbidHTTP(t))
+	writeSeedFile(t, filepath.Join(hostDir, tailwindAssets["darwin/arm64"].sha256, path.Base(tailwindAssets["darwin/arm64"].url)), []byte("tw"), 0o755)
+	writeSeedFile(t, filepath.Join(hostDir, zolaAssets["darwin/arm64"].sha256, "zola"), []byte("zola"), 0o755)
+	writeSeedFile(t, filepath.Join(hostDir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, []tarEntry{
+		{name: "./package/axe.min.js", body: "window.axe={}"},
+	}), 0o644)
+	lucideURL := npmURL(lucidePkg.name, lucidePkg.version)
+	var hits atomic.Int32
+	shortCache := host(&http.Client{
+		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			hits.Add(1)
+			return nil, errors.New("offline")
+		}),
+	})
+	wantShort := `pinned: Get "` + lucideURL + `": offline`
+	if err := shortCache.fetchHost(); err == nil || err.Error() != wantShort {
+		t.Errorf("fetchHost() without Lucide = %v, want %q", err, wantShort)
+	}
+	if got := hits.Load(); got != 1 {
+		t.Errorf("fetchHost() without Lucide made %d requests, want 1", got)
+	}
+
+	writeSeedFile(t, filepath.Join(hostDir, lucidePkg.sha256, path.Base(lucideURL)), makeTarGz(t, []tarEntry{
+		{name: "package/package.json", body: `{"version":"1.61.0"}`},
+		{name: "package/icons/check.svg", body: "<svg/>"},
+	}), 0o644)
+	writeSeedFile(t, filepath.Join(hostDir, nodeAssets["darwin/arm64"].sha256, "node"), []byte("node"), 0o755)
+
 	// @invariant: pre-existing node_modules/<pkg> skips fetch and tar extraction, while
 	// non-"package" single top-level archive directories unpack cleanly to node_modules/<pkg>
-	treeDir := filepath.Join(dir, "jsdom-"+jsdomVersion)
+	treeDir := filepath.Join(hostDir, "jsdom-"+jsdomVersion)
 	for i, pkg := range jsdomPkgs {
 		if i == 0 {
 			writeSeedFile(t, filepath.Join(treeDir, "node_modules", pkg.name, "index.js"), []byte("warm-"+pkg.name), 0o644)
@@ -466,13 +500,23 @@ func TestUnpackDirPackagesJSDomAndFetchBundle(t *testing.T) {
 		if i%2 == 1 {
 			rootName = "custom-root"
 		}
-		tgz := filepath.Join(dir, pkg.sha256, path.Base(npmURL(pkg.name, pkg.version)))
+		tgz := filepath.Join(hostDir, pkg.sha256, path.Base(npmURL(pkg.name, pkg.version)))
 		writeSeedFile(t, tgz, makeTarGz(t, []tarEntry{
 			{name: rootName + "/index.js", body: "mod-" + pkg.name},
 		}), 0o644)
 	}
 
-	gotTree, err := testCache.jsdom()
+	if err := hostCache.fetchHost(); err != nil {
+		t.Fatalf("fetchHost() error = %v, want nil", err)
+	}
+	lucideDir, err := hostCache.lucide()
+	if err != nil {
+		t.Fatalf("lucide() error = %v, want nil", err)
+	}
+	if data, readErr := os.ReadFile(filepath.Join(lucideDir, "icons", "check.svg")); readErr != nil || string(data) != "<svg/>" {
+		t.Errorf("Lucide check.svg = (%q, %v), want (\"<svg/>\", nil)", data, readErr)
+	}
+	gotTree, err := hostCache.jsdom()
 	if err != nil || gotTree != treeDir {
 		t.Fatalf("JSDom() = (%q, %v), want (%q, nil)", gotTree, err, treeDir)
 	}
@@ -536,7 +580,7 @@ func TestConcurrentFetchAndUnpackDir(t *testing.T) {
 	wantFetchPath := filepath.Join(fetchDir, sumHex, "race-tool")
 	testCache := cache{
 		dir:      fetchDir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client: &http.Client{
 			Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 				return &http.Response{
@@ -635,7 +679,7 @@ func TestConcurrentFetchAndUnpackDir(t *testing.T) {
 func TestRunTailwindSuccessAndFailure(t *testing.T) {
 	cacheDir := t.TempDir()
 	callerTmp := t.TempDir()
-	twPin := tailwindAssets["linux/amd64"]
+	twPin := tailwindAssets["linux/arm64"]
 	fakeBin := filepath.Join(cacheDir, twPin.sha256, path.Base(twPin.url))
 
 	// @invariant: uses POSIX /bin/sh builtins only so the test needs no PATH on NixOS
@@ -660,7 +704,7 @@ printf '/* tmpdir=%s keep=%s */.px-8{padding-inline:2rem}' "$TMPDIR" "$KEEP_VAR"
 
 	testCache := cache{
 		dir:      cacheDir,
-		platform: "linux/amd64",
+		platform: "linux/arm64",
 		client:   forbidHTTP(t),
 		env:      []string{"TMPDIR=" + callerTmp, "KEEP_VAR=present"},
 	}

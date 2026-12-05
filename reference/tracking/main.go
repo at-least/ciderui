@@ -442,7 +442,7 @@ func run() (bool, error) {
 		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intNumbers(weights), ojson.String(sample), ojson.String(base64.StdEncoding.EncodeToString(fontBytes))}
 	}
 	expr := fmt.Sprintf("(async () => {\n%s\nreturn %s(...%s);\n})()", src, runMode, ojson.Marshal(args))
-	page, err := probe.Open(browser, "https://www.apple.com/", &probe.Options{IOSVersion: os.Getenv("IOS")})
+	page, err := probe.Open(browser, "https://www.apple.com/", nil)
 	if err != nil {
 		return false, err
 	}

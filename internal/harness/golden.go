@@ -64,14 +64,14 @@ func (v *goldenVerifier) check(caseName string, chk Check, width int, got map[st
 		want, ok := v.values[key]
 		if !ok {
 			out[i] = assertion{
-				name: fmt.Sprintf("%s %s has a golden value (%s)", label, prop, v.hint),
+				name: fmt.Sprintf("%s %s has a value recorded in %s (%s)", label, prop, v.file, v.hint),
 				got:  "none",
 				want: "recorded",
 			}
 			continue
 		}
 		out[i] = assertion{
-			name: fmt.Sprintf("%s %s is golden (%s)", label, prop, chk.Golden),
+			name: fmt.Sprintf("%s %s is held to its recorded value in %s (%s)", label, prop, v.file, chk.Golden),
 			got:  got[prop],
 			want: want,
 		}
@@ -79,21 +79,16 @@ func (v *goldenVerifier) check(caseName string, chk Check, width int, got map[st
 	return out
 }
 
-func (v *goldenVerifier) unused() []assertion {
-	var keys []string
+// @invariant: unused names each recorded value no check read, with the command that records the file anew: a
+// stale record's failure is the one place its reader learns that a check was removed or renamed
+func (v *goldenVerifier) unused() []string {
+	var messages []string
 	for key := range maps.Keys(v.values) {
-		if !v.used[key] {
-			keys = append(keys, key)
+		if v.used[key] {
+			continue
 		}
+		messages = append(messages, fmt.Sprintf("%s %s holds %q, which no check reads (a check was removed or renamed): re-record the file with %s", v.part, v.file, key, v.hint))
 	}
-	slices.Sort(keys)
-	out := make([]assertion, len(keys))
-	for i, key := range keys {
-		out[i] = assertion{
-			name: fmt.Sprintf("%s %s's %q is read by a check", v.part, v.file, key),
-			got:  "false",
-			want: "true",
-		}
-	}
-	return out
+	slices.Sort(messages)
+	return messages
 }

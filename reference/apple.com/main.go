@@ -55,7 +55,7 @@ func main() {
 		os.Exit(2)
 	default:
 		var nulls int
-		nulls, err = measure(os.Getenv("PAGE"), os.Getenv("IOS"))
+		nulls, err = measure(os.Getenv("PAGE"))
 		if err == nil && nulls > 0 {
 			os.Exit(1)
 		}

@@ -57,12 +57,10 @@ var (
 		"darwin/arm64": {url: "https://github.com/tailwindlabs/tailwindcss/releases/download/v" + tailwindVersion + "/tailwindcss-macos-arm64", sha256: "cdf646702987a743464dff4d9c60fd4480d1c1e73dd819a9a67f1078815dce9d"},
 	}
 	zolaAssets = map[string]binAsset{
-		"linux/amd64":  {url: "https://github.com/getzola/zola/releases/download/v" + zolaVersion + "/zola-v" + zolaVersion + "-x86_64-unknown-linux-gnu.tar.gz", sha256: "8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4", member: "zola"},
 		"linux/arm64":  {url: "https://github.com/getzola/zola/releases/download/v" + zolaVersion + "/zola-v" + zolaVersion + "-aarch64-unknown-linux-gnu.tar.gz", sha256: "266448fffbf7c7004ca399d0e76dd699541771096d8a42aede98cebe2a029d02", member: "zola"},
 		"darwin/arm64": {url: "https://github.com/getzola/zola/releases/download/v" + zolaVersion + "/zola-v" + zolaVersion + "-aarch64-apple-darwin.tar.gz", sha256: "cbffbd29b3f59c3f52633507c8cb945a7a02d8b1399b43b235f5932912297aa3", member: "zola"},
 	}
 	nodeAssets = map[string]binAsset{
-		"linux/amd64":  {url: "https://nodejs.org/dist/v" + nodeVersion + "/node-v" + nodeVersion + "-linux-x64.tar.gz", sha256: "518674de2b621728a5e4486f5fb3b7d2900bb3cc4aa97969edaa463db99f9778", member: "node-v" + nodeVersion + "-linux-x64/bin/node"},
 		"darwin/arm64": {url: "https://nodejs.org/dist/v" + nodeVersion + "/node-v" + nodeVersion + "-darwin-arm64.tar.gz", sha256: "aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735", member: "node-v" + nodeVersion + "-darwin-arm64/bin/node"},
 	}
 	lucidePkg = npmPkg{name: "lucide-static", version: LucideVersion, sha256: "62773cd2ee411ad2e37c1973d1e4c4b49f9a6c57da6b5d5d0abca08756ba75f1"}
@@ -152,9 +150,20 @@ func (c cache) jsdom() (string, error) {
 	return tree, nil
 }
 
-func (c cache) fetchImage() error {
-	for _, fn := range []func() (string, error){c.tailwind, c.zola, c.lucide, c.axe} {
-		if _, err := fn(); err != nil {
+// @invariant: two lists, one fetch. The test image (Linux) runs the browser half alone, which reads Tailwind,
+// Zola and axe: Node, Lucide and jsdom it could not run. The host (a Mac) runs the gate's own checks too,
+// which read all six
+func (c cache) fetchTools() error {
+	return fetchEach(c.tailwind, c.zola, c.axe)
+}
+
+func (c cache) fetchHost() error {
+	return fetchEach(c.tailwind, c.zola, c.lucide, c.axe, c.node, c.jsdom)
+}
+
+func fetchEach(tools ...func() (string, error)) error {
+	for _, tool := range tools {
+		if _, err := tool(); err != nil {
 			return err
 		}
 	}
@@ -203,12 +212,17 @@ func Axe() (string, error) { return userPath(cache.axe) }
 
 func JSDom() (string, error) { return userPath(cache.jsdom) }
 
+// Fetch fetches what scripts/fetch names: every tool this machine's checks read, the host's (a Mac) or
+// the image's, so that no check downloads one in the middle of its run.
 func Fetch() error {
 	user, err := userCache()
 	if err != nil {
 		return err
 	}
-	return user.fetchImage()
+	if runtime.GOOS == "darwin" {
+		return user.fetchHost()
+	}
+	return user.fetchTools()
 }
 
 func RunTailwind(entryPath, outPath string) error {

@@ -117,7 +117,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	page, err := probe.Open(browser, pageURL, &probe.Options{IOSVersion: os.Getenv("IOS")})
+	page, err := probe.Open(browser, pageURL, nil)
 	if err != nil {
 		return false, err
 	}

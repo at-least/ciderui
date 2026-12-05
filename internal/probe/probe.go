@@ -1,7 +1,7 @@
 // Package probe runs reference probes across browsers:
 //
 //	safari    safaridriver over HTTP (requires "Allow remote automation"), on the Mac the command runs on: one probe at a time (safariLock), a running Safari quit first because Safari 27 rejects sessions in externally launched instances
-//	ios       iPhone simulator via safaridriver, defaulting to DefaultIOSVersion because unpinned selection can pick unreachable runtimes
+//	ios       the iPhone simulator on its 27.2 runtime (the mini's, decision 67), via safaridriver
 //	chrome    installed Google Chrome via Playwright
 //	chromium  Playwright Chromium with --font-render-hinting=none (avoids whole-pixel glyph rounding on Linux)
 //	firefox   Playwright Firefox on Xvfb with ImageMagick import screenshots (Playwright Firefox screenshots omit backdrop-filter), or headless when Options.FirefoxHeadless is set
@@ -70,8 +70,9 @@ func Wait(ms int) string {
 	return fmt.Sprintf("new Promise(r => setTimeout(() => r(true), %d))", ms)
 }
 
-// DefaultIOSVersion is the iOS simulator version Open uses when Options.IOSVersion is empty.
-const DefaultIOSVersion = "27.2"
+// @invariant: the simulator's runtime is named, never left to safaridriver's selection: unpinned selection can pick
+// unreachable runtimes. 27.2 is the mini's, the one machine the probes run on (decision 67)
+const iosVersion = "27.2"
 
 // Options configures Open.
 type Options struct {
@@ -84,8 +85,6 @@ type Options struct {
 	Dark bool
 	// FirefoxHeadless runs Firefox headlessly without Xvfb when backdrop-filter screenshots are not needed.
 	FirefoxHeadless bool
-	// IOSVersion is the iOS simulator version for browser "ios"; empty defaults to DefaultIOSVersion.
-	IOSVersion string
 	// SafariStays quits no Safari: not a running one before the session (which then needs one automation
 	// launched), nor the session's after it. A round of one session after another keeps its launches down
 	// (measured 2026-12-03: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s).
@@ -98,10 +97,6 @@ func hasPlaywrightOptions(options *Options) bool {
 
 // Open opens url in the browser named; call Page.Close to stop the browser.
 func Open(name, url string, options *Options) (Page, error) {
-	var iosVersion string
-	if options != nil {
-		iosVersion = options.IOSVersion
-	}
 	if hasPlaywrightOptions(options) && (name == "safari" || name == "ios") {
 		return nil, fmt.Errorf("no Playwright options in %s", name)
 	}
@@ -118,9 +113,6 @@ func Open(name, url string, options *Options) (Page, error) {
 	case "safari":
 		return viaSafariDriver(map[string]any{"browserName": "safari"}, url, options != nil && options.SafariStays)
 	case "ios":
-		if iosVersion == "" {
-			iosVersion = DefaultIOSVersion
-		}
 		return viaSafariDriver(map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}, url, false)
 	}
 	return nil, fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
