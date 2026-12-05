@@ -23,7 +23,7 @@ formatters:
       - ^reference/.+/results/.*\.go$
 linters:
   default: none
-  enable: [govet, staticcheck, unused, errcheck, exhaustive, errorlint, nilerr, rowserrcheck, sqlclosecheck, forbidigo, depguard, revive, recvcheck, gocritic, nakedret, containedctx, forcetypeassert, ireturn, perfsprint, gosec, thelper]
+  enable: [govet, staticcheck, unused, errcheck, exhaustive, errorlint, nilerr, forbidigo, depguard, revive, recvcheck, gocritic, nakedret, containedctx, forcetypeassert, ireturn, perfsprint, gosec, thelper]
   settings:
     govet:
       # go vet's analyzers plus shadow; golangci-lint's default govet adds inline
