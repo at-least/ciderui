@@ -252,3 +252,109 @@ func TestSiteFieldAndOptionWireAccessibilityAndCheckedState(t *testing.T) {
 		}
 	}
 }
+
+// @external: a browser reads <meta charset> before the title and scales the page by the viewport
+func TestSitePageWritesTheDocumentAroundItsParts(t *testing.T) {
+	got, err := renderHTML(site.Page{Lang: "en", Title: "Home", Head: nil, Children: nil})
+	if err != nil {
+		t.Fatalf("site.Page.Render: %v", err)
+	}
+	want := `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><link rel="stylesheet" href="` + ciderui.SiteStylesheet() + `"></head><body></body></html>`
+	if got != want {
+		t.Errorf("site.Page = %q, want %q", got, want)
+	}
+}
+
+type refused struct {
+	name string
+	node g.Node
+	want string
+}
+
+// @invariant: a row's panic is compared whole, the words a page's test reads, as checkEach compares CheckMarkup's
+func refuseEach(t *testing.T, cases []refused) {
+	t.Helper()
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, panicked, err := renderPanic(tc.node)
+			if err != nil {
+				t.Fatalf("%s.Render: %v", tc.name, err)
+			}
+			if !panicked || got != tc.want {
+				t.Errorf("%s = (%q, panicked=%v), want (%q, panicked=true)", tc.name, got, panicked, tc.want)
+			}
+		})
+	}
+}
+
+func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
+	refuseEach(t, []refused{
+		{"a page with no Lang", site.Page{Lang: "", Title: "Home", Head: nil, Children: nil}, "site.Page needs a Lang"},
+		{"a page with no Title", site.Page{Lang: "en", Title: "", Head: nil, Children: nil}, "site.Page needs a Title"},
+		{"a nav with no Links", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: nil, AriaLabel: "Global", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs Links"},
+		{"a nav with no AriaLabel", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: []site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}}, AriaLabel: "", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs an AriaLabel"},
+		{"a button with no Label", site.Btn{Href: "", Label: "", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}, "site.Btn needs a Label"},
+		{"a field with no Name", site.Field{Type: site.FieldTypeText, Name: "", Label: "Query", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site.Field needs a Name"},
+		{"an option with no Value", site.Option{Name: "plan", Value: "", Title: "Pro", Detail: "", Checked: false, Attrs: nil}, "site.Option needs a Value"},
+	})
+}
+
+type written struct {
+	name  string
+	node  g.Node
+	wants []string
+}
+
+// @invariant: a row's wants are read in what Render wrote, never in a part's example: acceptance imports no internal package
+func containsEach(t *testing.T, cases []written) {
+	t.Helper()
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := renderHTML(tc.node)
+			if err != nil {
+				t.Fatalf("%s.Render: %v", tc.name, err)
+			}
+			for _, want := range tc.wants {
+				if !strings.Contains(got, want) {
+					t.Errorf("%s = %q, missing %q", tc.name, got, want)
+				}
+			}
+		})
+	}
+}
+
+func TestSiteBtnFieldAndOptionWriteWhatTheirFieldsSay(t *testing.T) {
+	containsEach(t, []written{
+		{"a button that sends no form", site.Btn{Href: "", Label: "More", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}, []string{`<button class="cui-btn" type="button">More</button>`}},
+		{"a button takes the page's Attrs", site.Btn{Href: "", Label: "More", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: h.Disabled(), Class: ""}, []string{`<button class="cui-btn" type="button" disabled>More</button>`}},
+		{"a text field with no message", site.Field{Type: site.FieldTypeText, Name: "q", Label: "Query", Autocomplete: "off", Value: "x", Error: "", Invalid: true, Help: "", Prefix: "", Attrs: h.Required()}, []string{
+			`<div class="cui-field"><input class="cui-field-input" id="q" type="text" name="q" placeholder=" " autocomplete="off" value="x" aria-invalid="true" required><label class="cui-field-label" for="q">Query</label></div>`,
+		}},
+		{"an option takes the page's Attrs", site.Option{Name: "plan", Value: "free", Title: "Free", Detail: "", Checked: false, Attrs: h.Required()}, []string{`<input class="cui-option-input" type="radio" id="plan-free" name="plan" value="free" required>`}},
+	})
+}
+
+// @external: the menu opens as a popover from the bar's button, the browser moving focus into it
+func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
+	nav := site.GlobalNav{
+		Wordmark:       "Cider",
+		Home:           "/home",
+		Links:          []site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}},
+		AriaLabel:      "Global",
+		SkipLabel:      "Skip to content",
+		OpenAriaLabel:  "Menu",
+		CloseAriaLabel: "Close",
+	}
+	containsEach(t, []written{{"the global nav", nav, []string{
+		`<nav class="cui-globalnav" aria-label="Global">`,
+		`<li><a class="cui-globalnav-wordmark" href="/home">Cider</a></li>`,
+		`<ul class="cui-globalnav-list" id="` + site.GlobalNavMenuID + `" popover>`,
+		`<button class="cui-globalnav-open" popovertarget="` + site.GlobalNavMenuID + `" aria-label="Menu"><svg aria-hidden="true"`,
+	}}})
+}
+
+func TestSiteFooterIsAFooterElementAroundItsLegalRow(t *testing.T) {
+	containsEach(t, []written{
+		{"the footer", site.Footer{Copyright: g.Text("Example Inc.")}, []string{`<footer class="cui-footer"><div class="cui-footer-content"><div class="cui-footer-legal"><p class="cui-footer-copyright">Example Inc.</p></div></div></footer>`}},
+	})
+}

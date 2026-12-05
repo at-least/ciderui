@@ -484,3 +484,162 @@ func TestConsolePlayButtonPlayerAndChoiceMenu(t *testing.T) {
 		}
 	}
 }
+
+func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
+	var noSize console.ConsoleEmptySize
+	refuseEach(t, []refused{
+		{"a page with no Content", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: nil, Overlays: nil}, "console.ConsolePage needs a Content"},
+		{"a page whose content has no Title", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Actions: nil, Children: nil}, Overlays: nil}, "console.ConsolePage.Content needs a Title"},
+		{"a sidebar with no Sections", console.ConsoleSidebar{AriaLabel: "Navigation", Home: "/", Wordmark: "Acme", SkipLabel: "Skip to content", OpenAriaLabel: "Open navigation", CloseAriaLabel: "Close navigation", Top: nil, Footer: nil, Sections: nil, Current: ""}, "console.ConsoleSidebar needs Sections"},
+		{"a button that is both a link and a submit", console.ConsoleBtn{Href: "/x", Label: "Go", Submit: true, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil, Class: ""}, "console.ConsoleBtn has an Href and Submit: a link sends no form"},
+		{"a field with no ID", console.ConsoleField{ID: "", Label: "Role", Error: "", Control: func(attrs g.Node) g.Node { return h.Input(attrs) }}, "console.ConsoleField needs an ID"},
+		{"a field with no Control", console.ConsoleField{ID: "role", Label: "Role", Error: "", Control: nil}, "console.ConsoleField needs a Control"},
+		{"a checkbox with no Label", console.ConsoleCheckbox{Label: "", Control: func(attrs g.Node) g.Node { return h.Input(attrs) }}, "console.ConsoleCheckbox needs a Label"},
+		{"a segmented control of one segment", console.ConsoleSegmentedControl{AriaLabel: "Range", Name: "range", Segments: []console.ConsoleSegment{{Value: "7d", Label: "7 Days"}}, Value: "7d"}, "console.ConsoleSegmentedControl needs two Segments at least: one is no choice"},
+		{"a table row with a cell too few", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: []console.ConsoleTableRow{{Cells: []g.Node{h.Td()}}}, BodyAttrs: nil}, "console.ConsoleTable.Rows[0] needs a cell for each column: 2 columns, 1 cells"},
+		{"a strip item with a Detail and no Label", console.ConsoleStrip{AriaLabel: "Shots", Groups: []console.ConsoleStripGroup{{Title: "", Items: []console.ConsoleStripItem{{Href: "/1", Src: "", Alt: "", Crop: console.ConsoleStripItemCropCenter, Label: "", Detail: "2 s", Unused: false, Tip: "", Mark: nil}}}}, Current: ""}, "console.ConsoleStrip.Groups[0].Items[0] needs a Label with a Detail"},
+		{"a player with no Video", console.ConsolePlayer{Video: nil, PlayAriaLabel: "Play", VolumeAriaLabel: "Volume", MuteAriaLabel: "Mute", ScrubberAriaLabel: "Position", SubtitlesMenu: nil, FullScreenAriaLabel: "Full Screen", FullScreenControls: nil, Intro: nil, End: nil, Popovers: nil}, "console.ConsolePlayer needs a Video"},
+		{"a play button with an AriaLabel and Words", console.ConsolePlayButton{AriaLabel: "Play", Words: &console.ConsolePlayButtonWords{Paused: "Listen", Playing: "Stop"}}, "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words"},
+		{"a play button with neither", console.ConsolePlayButton{AriaLabel: "", Words: nil}, "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words"},
+		{"play words with no Paused", console.ConsolePlayButton{AriaLabel: "", Words: &console.ConsolePlayButtonWords{Paused: "", Playing: "Stop"}}, "console.ConsolePlayButtonWords needs a Paused"},
+		{"a choice menu whose Checked names no option", console.ConsoleChoiceMenu{AriaLabel: "Audio", Columns: []console.ConsoleChoiceColumn{{Column: "audio", Title: "Audio", Options: []console.ConsoleChoiceOption{{Label: "English", Value: "en", Lang: "en"}}}}, Checked: "zz"}, `console.ConsoleChoiceMenu.Checked "zz" matches no option's Value`},
+		{"a disclosure with no Summary", console.ConsoleDisclosure{Summary: "", Children: nil}, "console.ConsoleDisclosure needs a Summary"},
+		{"an empty state with no Size", console.ConsoleEmpty{Size: noSize, Title: "No builds", Body: ""}, "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)"},
+		{"a table cell with no Label", console.ConsoleTableCell{Href: "", Label: "", Detail: ""}, "console.ConsoleTableCell needs a Label"},
+		{"a chart with no AriaLabel", console.ConsoleChart{AriaLabel: "", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Children: nil}, "console.ConsoleChart needs an AriaLabel"},
+		{"a list with no Rows", console.ConsoleList{Rows: nil}, "console.ConsoleList needs Rows: a page with none shows a ConsoleEmpty"},
+		{"an artwork with no Label", console.ConsoleArtwork{Src: "/a.jpg", Label: ""}, "console.ConsoleArtwork needs a Label"},
+		{"a badge with no Label", console.ConsoleBadge{Label: "", Color: console.ConsoleColorNeutral}, "console.ConsoleBadge needs a Label"},
+		{"a banner of no color", console.ConsoleBanner{Color: console.ConsoleColorNeutral, Title: "Queued", Body: nil, Actions: nil}, "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
+		{"a banner with nothing to show", console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "", Body: nil, Actions: nil}, "console.ConsoleBanner needs a Title, a Body or Actions"},
+		{"a status with no Label", console.ConsoleStatus{Label: "", Detail: "10 s"}, "console.ConsoleStatus needs a Label"},
+		{"a section with no Title", console.ConsoleSection{Title: "", Detail: "", Attrs: nil, Children: nil}, "console.ConsoleSection needs a Title"},
+	})
+}
+
+func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
+	sidebar := console.ConsoleSidebar{
+		AriaLabel:      "Navigation",
+		Home:           "/home",
+		Wordmark:       "Acme",
+		SkipLabel:      "Skip to content",
+		OpenAriaLabel:  "Open navigation",
+		CloseAriaLabel: "Close navigation",
+		Top:            nil,
+		Footer:         h.P(g.Text("v1")),
+		Sections: []console.ConsoleMenuSection{
+			{Title: "Work", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: lucide.Activity, Children: nil}}},
+			{Title: "", Items: []console.ConsoleMenuItem{{Href: "/settings", Label: "Settings", Icon: lucide.Icon{}, Children: nil}}},
+		},
+		Current: "/jobs",
+	}
+	menu := console.ConsoleChoiceMenu{
+		AriaLabel: "Audio",
+		Columns: []console.ConsoleChoiceColumn{
+			{Column: "audio", Title: "Audio", Options: []console.ConsoleChoiceOption{{Label: "Japanese", Value: "ja", Lang: "ja"}}},
+		},
+		Checked: "ja",
+	}
+	containsEach(t, []written{
+		{"the page's body and the canvas", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleCanvas{Back: nil, Title: "Review", Actions: nil, Children: nil}, Overlays: nil}, []string{
+			`<body class="cui-console-page">`,
+			`<main id="main" tabindex="-1"></main>`,
+			`<h1 class="cui-console-h6-emph">Review</h1>`,
+		}},
+		{"the content's main, open button and back link", console.ConsoleContent{
+			Sidebar: &sidebar, Back: &console.ConsoleContentBack{Href: "/projects", Label: "Projects"}, Title: "Builds", Detail: "", Actions: nil, Children: nil,
+		}, []string{
+			`<main id="main" tabindex="-1" class="cui-console-content-main">`,
+			`<button class="cui-console-btn cui-console-btn-icon cui-console-sidebar-open" data-variant="plain" type="button" aria-label="Open navigation" popovertarget="` + console.ConsoleSidebarID + `"><svg aria-hidden="true"`,
+			`<a class="cui-console-link cui-console-link-back" href="/projects"><svg aria-hidden="true"`,
+		}},
+		{"the sidebar's skip link, menu and footer", sidebar, []string{
+			`<a class="cui-console-btn cui-console-skip" data-variant="filled" href="#main">Skip to content</a>`,
+			`<nav class="cui-console-sidebar" id="` + console.ConsoleSidebarID + `" popover aria-label="Navigation">`,
+			`<div class="cui-console-sidebar-header"><a class="cui-console-sidebar-wordmark" href="/home">Acme</a>`,
+			`<button class="cui-console-btn cui-console-btn-icon cui-console-sidebar-close" data-variant="plain" type="button" aria-label="Close navigation" popovertarget="` + console.ConsoleSidebarID + `" popovertargetaction="hide" autofocus>`,
+			`<div class="cui-console-sidebar-body cui-console-menu" data-variant="sidebar">`,
+			`<a class="cui-console-menu-item" href="/jobs" aria-current="page"><svg class="cui-console-menu-icon" aria-hidden="true"`,
+			`<span class="cui-console-menu-label">Jobs</span>`,
+			`<div class="cui-console-sidebar-footer"><p>v1</p></div>`,
+		}},
+		{"a link button of the page's class with the page's Attrs", console.ConsoleBtn{Href: "/x", Label: "More", Submit: false, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: h.Aria("disabled", "true"), Class: "mt-2"}, []string{
+			`<a class="cui-console-btn mt-2" data-variant="plain" href="/x" aria-disabled="true">More</a>`,
+		}},
+		{"a button that sends no form, with the page's Attrs", console.ConsoleBtn{Href: "", Label: "Go", Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeSmall, Destructive: false, Attrs: h.Disabled(), Class: ""}, []string{
+			`<button class="cui-console-btn" data-size="sm" type="button" disabled>Go</button>`,
+		}},
+		{"a field's label and its select's chevron", console.ConsoleField{ID: "role", Label: "Role", Error: "", Control: func(attrs g.Node) g.Node {
+			return console.ConsoleSelect{Children: h.Select(attrs, h.Option(g.Text("Admin")))}
+		}}, []string{
+			`<label class="cui-console-field-label" for="role">Role</label>`,
+			`<select class="cui-console-field-input" id="role"><option>Admin</option></select><svg class="cui-console-select-chevron" aria-hidden="true"`,
+		}},
+		{"a checkbox", console.ConsoleCheckbox{Label: "Notify team", Control: func(attrs g.Node) g.Node { return h.Input(attrs) }}, []string{
+			`<label class="cui-console-checkbox"><input class="cui-console-checkbox-input" type="checkbox"><span class="cui-console-checkbox-box" aria-hidden="true">`,
+		}},
+		{"a switch", console.ConsoleSwitch{Label: "Auto-deploy", Control: func(attrs g.Node) g.Node { return h.Input(attrs) }}, []string{
+			`<label class="cui-console-switch"><input class="cui-console-switch-input" type="checkbox" role="switch"><span class="cui-console-switch-track" aria-hidden="true"></span>Auto-deploy</label>`,
+		}},
+		{"tabs", console.ConsoleTabs{AriaLabel: "Sections", Tabs: []console.ConsoleTab{{Label: "Overview", Href: "/overview"}, {Label: "Logs", Href: "/logs"}}, Current: "/logs"}, []string{
+			`<nav class="cui-console-tabs" aria-label="Sections">`,
+			`<a class="cui-console-tab" href="/overview">Overview</a>`,
+		}},
+		{"a segmented control's unchecked segment", console.ConsoleSegmentedControl{AriaLabel: "Range", Name: "range", Segments: []console.ConsoleSegment{{Value: "7d", Label: "7 Days"}, {Value: "30d", Label: "30 Days"}}, Value: "30d"}, []string{
+			`<div class="cui-console-tabs" data-variant="filled" role="group" aria-label="Range">`,
+			`<label class="cui-console-tab"><input type="radio" name="range" value="7d">7 Days</label>`,
+		}},
+		{"a table with a class on its body", console.ConsoleTable{
+			Columns:   []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+			Rows:      []console.ConsoleTableRow{{Cells: []g.Node{console.ConsoleTableCell{Href: "", Label: "Build", Detail: ""}, h.Time(g.Text("2 s"))}}},
+			BodyAttrs: h.Class("rows"),
+		}, []string{
+			`<table class="cui-console-table" data-stack><thead><tr><th scope="col">Job</th><th scope="col" class="cui-console-table-figure">Duration</th></tr></thead><tbody class="rows">`,
+			`<td class="cui-console-table-figure" data-label="Duration"><time>2 s</time></td>`,
+		}},
+		{"a strip and its unused item", console.ConsoleStrip{AriaLabel: "Shots", Groups: []console.ConsoleStripGroup{{Title: "Scene 1", Items: []console.ConsoleStripItem{{Href: "#shot-2", Src: "", Alt: "", Crop: console.ConsoleStripItemCropLeading, Label: "", Detail: "", Unused: true, Tip: "", Mark: nil}}}}, Current: ""}, []string{
+			`<nav class="cui-console-strip" aria-label="Shots">`,
+			`<p class="cui-console-strip-header"><span class="cui-console-strip-title">Scene 1</span></p>`,
+			`<a class="cui-console-strip-item" href="#shot-2" data-crop="leading" data-state="unused"><img loading="lazy"></a>`,
+		}},
+		{"the player's play button and ranges", console.ConsolePlayer{
+			Video: h.Video(h.Src("/clip.mp4")), PlayAriaLabel: "Play", VolumeAriaLabel: "Volume", MuteAriaLabel: "Mute", ScrubberAriaLabel: "Position", SubtitlesMenu: nil,
+			FullScreenAriaLabel: "Full Screen", FullScreenControls: nil, Intro: &console.ConsolePlayerIntro{Title: "Episode 1", Detail: "", Body: "", StartLabel: "Play", RestartLabel: "Start Over"}, End: nil, Popovers: nil,
+		}, []string{
+			`<button class="cui-console-player-play" type="button" data-control="play" aria-label="Play">`,
+			`<input class="cui-console-player-range" type="range" data-control="volume" min="0" max="100" value="100" aria-label="Volume" style="--cui-console-player-value: 100%">`,
+			`<button class="cui-console-player-intro-play" type="button" data-control="start"><svg aria-hidden="true"`,
+		}},
+		{"an icon play button", console.ConsolePlayButton{AriaLabel: "Play", Words: nil}, []string{
+			`<button class="cui-console-btn cui-console-btn-icon cui-console-play-button" data-size="lg" data-shape="capsule" type="button" aria-label="Play"><span class="cui-console-play-button-glyph">`,
+		}},
+		{"a choice menu", menu, []string{
+			`<div class="cui-console-popover" id="` + console.ConsoleSubtitlesMenuID + `" popover>`,
+			`<div class="cui-console-menu" data-column="audio">`,
+			`<button class="cui-console-menu-item" type="button" role="menuitemradio" aria-checked="true" value="ja" popovertarget="` + console.ConsoleSubtitlesMenuID + `" popovertargetaction="hide">`,
+			`<span class="cui-console-menu-label" lang="ja">Japanese</span>`,
+		}},
+		{"the viewer and its close button", console.ConsoleViewer{AriaLabel: "Preview", CloseAriaLabel: "Close preview", Src: "/frame.png", Label: "Frame 1", Children: nil}, []string{
+			`<dialog class="cui-console-viewer" id="` + console.ConsoleViewerID + `" aria-label="Preview"><form method="dialog" class="cui-console-viewer-close"><button class="cui-console-btn cui-console-btn-icon" data-size="sm" data-shape="capsule" type="submit" aria-label="Close preview"><svg aria-hidden="true"`,
+		}},
+		{"a disclosure", console.ConsoleDisclosure{Summary: "Advanced", Children: h.P(g.Text("Retries: 3"))}, []string{
+			`<details class="cui-console-disclosure"><summary class="cui-console-disclosure-summary"><svg class="cui-console-disclosure-chevron" aria-hidden="true"`,
+		}},
+		{"an empty state of a card", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No builds", Body: ""}, []string{
+			`<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No builds</p></div>`,
+		}},
+		{"an empty state of a whole page", console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No builds", Body: ""}, []string{
+			`<div class="cui-console-empty" data-size="lg"><svg class="cui-console-empty-icon" aria-hidden="true"`,
+		}},
+		{"a chart", console.ConsoleChart{AriaLabel: "Requests", Scale: &console.ConsoleChartScale{Peak: "20", Half: "10"}, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Children: nil}, []string{
+			`<figure class="cui-console-chart" aria-label="Requests">`,
+			`<line x1="0" x2="100%" y1="0" y2="0"></line><line x1="0" x2="100%" y1="50%" y2="50%"></line>`,
+		}},
+		{"a list of a row's words and a row's children", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "Region", Detail: "ap-northeast-1", Children: nil}, {Label: "", Detail: "", Children: h.Button(h.Type("button"), g.Text("Go"))}}}, []string{
+			`<div class="cui-console-list"><div class="cui-console-list-row"><span class="cui-console-list-label">Region</span><span class="cui-console-list-detail">ap-northeast-1</span></div><div class="cui-console-list-row"><button type="button">Go</button></div></div>`,
+		}},
+		{"a banner's icon", console.ConsoleBanner{Color: console.ConsoleColorWarning, Title: "Slow", Body: nil, Actions: nil}, []string{
+			`<div class="cui-console-banner" data-color="warning" role="status"><svg class="cui-console-banner-icon" aria-hidden="true"`,
+		}},
+	})
+}
