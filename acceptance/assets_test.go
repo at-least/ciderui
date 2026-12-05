@@ -5,7 +5,9 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -183,9 +185,14 @@ func TestWriteCSSErrorsNameTheDir(t *testing.T) {
 	if err := os.WriteFile(blocked, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	err := ciderui.WriteCSS(filepath.Join(blocked, "under"))
-	if err == nil || !strings.Contains(err.Error(), filepath.Join(blocked, "under")) {
-		t.Errorf("WriteCSS under a file gave %v, want an error naming %s", err, filepath.Join(blocked, "under"))
+	dir := filepath.Join(blocked, "under")
+	err := ciderui.WriteCSS(dir)
+	if err == nil || !strings.HasPrefix(err.Error(), "write "+dir+": ") {
+		t.Errorf("WriteCSS under a file gave %v, want an error that begins \"write %s: \"", err, dir)
+	}
+	var cause *fs.PathError
+	if !errors.As(err, &cause) {
+		t.Errorf("WriteCSS under a file gave %v, want it to wrap the file system's error", err)
 	}
 }
 

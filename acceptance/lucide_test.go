@@ -34,9 +34,9 @@ func TestLucideIconRendersInlineSVGAndEscapesClass(t *testing.T) {
 	if err != nil {
 		t.Fatalf("lucide.Check.Render: %v", err)
 	}
-	wantPrefix := `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path `
-	if !strings.HasPrefix(plain, wantPrefix) || !strings.HasSuffix(plain, "</svg>") {
-		t.Errorf("lucide.Check = %q, want prefix %q and suffix </svg>", plain, wantPrefix)
+	wantPlain := `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+	if plain != wantPlain {
+		t.Errorf("lucide.Check = %q, want %q", plain, wantPlain)
 	}
 
 	classed, err := renderHTML(lucide.Check.Class(`inline "a&b"`))

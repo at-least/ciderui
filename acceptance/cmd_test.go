@@ -69,6 +69,11 @@ func TestCideruiCommandRefusesFlagsAndChecksStructLiterals(t *testing.T) {
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "-h"); code != 2 || stdout != "" || stderr != cideruiUsage {
 		t.Errorf("ciderui check -h = (code %d, stdout %q, stderr %q), want (2, \"\", usage)", code, stdout, stderr)
 	}
+	for _, args := range [][]string{nil, {"check"}, {"css", "out.css"}, {"fmt", "./..."}} {
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, args...); code != 2 || stdout != "" || stderr != cideruiUsage {
+			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", usage)", args, code, stdout, stderr)
+		}
+	}
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "./..."); code != 0 || stdout != "" || stderr != "" {
 		t.Errorf("ciderui check(complete) = (code %d, stdout %q, stderr %q), want (0, \"\", \"\")", code, stdout, stderr)
 	}
@@ -99,6 +104,9 @@ func TestCideruiCommandCSSCompilesUtilitiesAndRefusesInvalidInputs(t *testing.T)
 
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "./..."); code != 1 || stdout != "" || stderr != "css: ./...: name each package directory, not a ... pattern\n" {
 		t.Errorf("ciderui css ./... = (code %d, stdout %q, stderr %q), want (1, \"\", css: ... pattern message)", code, stdout, stderr)
+	}
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "pages", "missing"); code != 1 || stdout != "" || !strings.HasPrefix(stderr, "css: stat missing: ") {
+		t.Errorf("ciderui css pages missing = (code %d, stdout %q, stderr %q), want (1, \"\", stderr that begins \"css: stat missing: \")", code, stdout, stderr)
 	}
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "onlytest"); code != 1 || stdout != "" || stderr != "css: onlytest holds no non-test Go files; name each package directory\n" {
 		t.Errorf("ciderui css onlytest = (code %d, stdout %q, stderr %q), want (1, \"\", no non-test Go files message)", code, stdout, stderr)

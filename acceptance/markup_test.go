@@ -14,17 +14,6 @@ type markupCase struct {
 	want       []string
 }
 
-func checkEach(t *testing.T, cases []markupCase) {
-	t.Helper()
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
-				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
-			}
-		})
-	}
-}
-
 type pageDoc struct {
 	stylesheet, body string
 }
@@ -57,17 +46,24 @@ func TestEveryExamplePasses(t *testing.T) {
 }
 
 func TestCheckMarkupRefusesAClassTheKitLacks(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"a misspelt class of a part names the nearest class", `<li class="cui-list-detial">a</li>`, []string{`class "cui-list-detial" on <li class="cui-list-detial">: ciderui has no such class; did you mean cui-list-detail`}},
 		{"a class of a part with none near names its part's classes", `<li class="cui-list-zzzzzz">a</li>`, []string{`class "cui-list-zzzzzz" on <li class="cui-list-zzzzzz">: ciderui has no such class; the cui-list classes are cui-list, cui-list-aside, cui-list-detail, cui-list-row and cui-list-title`}},
 		{"a class of a part of one class with none near names that class", `<span class="cui-console-tab-zzzzzz">a</span>`, []string{`class "cui-console-tab-zzzzzz" on <span class="cui-console-tab-zzzzzz">: ciderui has no such class; the only cui-console-tab class is cui-console-tab`}},
 		{"the prefix alone", `<p class="cui-">a</p>`, []string{`class "cui-" on <p class="cui-">: ciderui has no such class; did you mean cui-dl`}},
 		{"a misspelt class among others, lines between them", "<p>a</p><b class=\"cui-console-badge\n\tcui-console-badg mt-1\">a</b>", []string{"class \"cui-console-badg\" on <b class=\"cui-console-badge\\n\\tcui-console-badg mt-1\">: ciderui has no such class; did you mean cui-console-badge"}},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupNamesTheNearestClass(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"three edits away", `<span class="cui-console-bnagx">a</span>`, []string{`class "cui-console-bnagx" on <span class="cui-console-bnagx">: ciderui has no such class`}},
 		{"two letters replaced", `<span class="cui-console-bxxge">a</span>`, []string{`class "cui-console-bxxge" on <span class="cui-console-bxxge">: ciderui has no such class; did you mean cui-console-badge`}},
 		{"two letters too many", `<span class="cui-console-baddgee">a</span>`, []string{`class "cui-console-baddgee" on <span class="cui-console-baddgee">: ciderui has no such class; did you mean cui-console-badge`}},
@@ -75,7 +71,14 @@ func TestCheckMarkupNamesTheNearestClass(t *testing.T) {
 		{"a class after other letters", `<a class="cui-cui-btn">a</a>`, []string{`class "cui-cui-btn" on <a class="cui-cui-btn">: ciderui has no such class`}},
 		{"on a page, not the other set's nearest", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet(), body: `<a class="cui-bnt">a</a>`}), []string{`class "cui-bnt" on <a class="cui-bnt">: the console stylesheet this page links has no such class`}},
 		{"on a page, not the other set's part", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet(), body: `<li class="cui-list-zzzzzz">a</li>`}), []string{`class "cui-list-zzzzzz" on <li class="cui-list-zzzzzz">: the console stylesheet this page links has no such class`}},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 // @invariant: cui-console-tab and cui-console-tabs are one edit from it; a
@@ -95,7 +98,7 @@ func TestCheckMarkupNamesASlotsUtility(t *testing.T) {
 		class := prefix + "-(--cui-c-console-brand-label-primary)"
 		cases = append(cases, markupCase{"a --color-* slot under " + prefix, `<p class="` + class + `">a</p>`, []string{`class "` + class + `" on <p class="` + class + `">: write ` + prefix + `-link, the set's name for this color`}})
 	}
-	checkEach(t, append(cases, []markupCase{
+	cases = append(cases, []markupCase{
 		{"a --color-* slot, under two variants and with an opacity", `<hr class="dark:md:border-(--cui-c-console-neutral-border-tertiary)/50">`, []string{`class "dark:md:border-(--cui-c-console-neutral-border-tertiary)/50" on <hr class="dark:md:border-(--cui-c-console-neutral-border-tertiary)/50">: write dark:md:border-divider/50, the set's name for this color`}},
 		{"a site page's slot", page(pageDoc{stylesheet: ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-text-2)">a</p>`}), []string{`class "text-(--cui-c-text-2)" on <p class="text-(--cui-c-text-2)">: write text-secondary, the set's name for this color`}},
 		{"a site page's error slot", page(pageDoc{stylesheet: ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-error)">a</p>`}), []string{`class "text-(--cui-c-error)" on <p class="text-(--cui-c-error)">: write text-error, the set's name for this color`}},
@@ -105,13 +108,23 @@ func TestCheckMarkupNamesASlotsUtility(t *testing.T) {
 		{"a slot left open", `<p class="text-(--cui-c-text-2">a</p>`, nil},
 		{"a slot with no utility name, under a variant and with an opacity", `<p class="md:text-(--cui-c-console-brand-label-secondary)/50">a</p>`, nil},
 		{"a text color's slot as a ground, which no utility names", `<p class="bg-(--cui-c-console-neutral-label-secondary)">a</p>`, nil},
+		{"the other set's slot on a console page", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-text-2)">a</p>`}), nil},
 		{"the other set's slot on a page", page(pageDoc{stylesheet: ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-console-neutral-label-secondary)">a</p>`}), nil},
-	}...))
+	}...)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupRefusesADataValueNoRuleSelects(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"each class that takes the attribute", `<div class="cui-console-btn cui-console-empty" data-size="xl">a</div>`, []string{`data-size="xl" on <div class="cui-console-btn cui-console-empty">: cui-console-btn takes data-size "lg" or "sm", or none for its default; cui-console-empty takes data-size "lg" or "sm"`}},
+		{"a value of an attribute a nested rule selects", `<span class="cui-console-chart-scale" data-at="quarter">a</span>`, []string{`data-at="quarter" on <span class="cui-console-chart-scale">: cui-console-chart-scale takes data-at "half", or none for its default`}},
+		{"an attribute its class does not take names each it takes, by name", `<a class="cui-console-btn" data-stack>a</a>`, []string{`data-stack on <a class="cui-console-btn">: none of its classes takes data-stack; cui-console-btn takes data-color "error"; cui-console-btn takes data-shape "capsule"; cui-console-btn takes data-size "lg" or "sm"; cui-console-btn takes data-variant "filled" or "plain"`}},
 
 		// @invariant: [data-stack] selects any value, on its own class alone
 		{"a value of an attribute selected bare", `<table class="cui-console-table" data-stack="x"></table>`, nil},
@@ -121,16 +134,30 @@ func TestCheckMarkupRefusesADataValueNoRuleSelects(t *testing.T) {
 
 		// @invariant: td[data-label=""] names no class of the element
 		{"an attribute only a rule that names no class of the element selects", `<td class="cui-console-table-figure" data-label="Duration">x</td>`, nil},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupRefusesAClassWithNoDefaultWithoutItsAttribute(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"a banner of no color", `<div class="cui-console-banner">a</div>`, []string{`class "cui-console-banner" on <div class="cui-console-banner">: write data-color "error", "info", "success" or "warning"; it has no default`}},
 		{"an empty state of no size", `<div class="cui-console-empty">a</div>`, []string{`class "cui-console-empty" on <div class="cui-console-empty">: write data-size "lg" or "sm"; it has no default`}},
 		{"the attribute in capitals", `<div class="cui-console-empty" DATA-SIZE="sm">a</div>`, nil},
 		{"on a page of the other set, the class alone", sitePage(`<div class="cui-console-banner">a</div>`), []string{`class "cui-console-banner" on <div class="cui-console-banner">: a console class; this page links the site stylesheet`}},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 // @external: ARIA's values of each stateful attribute, in the order the problem lists them
@@ -151,14 +178,20 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 	} {
 		cases = append(cases, markupCase{"a typo in " + name, `<li class="cui-console-menu-item" ` + name + `="typo">a</li>`, []string{name + `="typo" on <li class="cui-console-menu-item">: not a value of ` + name + " (" + values + ")"}})
 	}
-	checkEach(t, cases)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupReadsHTMLAsABrowserDoes(t *testing.T) {
 	noClass := func(tag string) []string {
 		return []string{`class "cui-console-badg" on <` + tag + ` class="cui-console-badg">: ciderui has no such class; did you mean cui-console-badge`}
 	}
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"after a comment", `<!-- a --><b class="cui-console-badg">a</b>`, noClass("b")},
 		{"a comment left open", `<!-- <b class="cui-console-badg">`, nil},
 		{"a > in a comment", `<!-- a > <b class="cui-console-badg"> -->`, nil},
@@ -166,6 +199,7 @@ func TestCheckMarkupReadsHTMLAsABrowserDoes(t *testing.T) {
 		{"a style in capitals", `<STYLE>/* <a class="cui-console-badg"> */</STYLE>`, nil},
 		{"a script left open", `<SCRIPT>let s = '<a class="cui-console-badg">';`, nil},
 		{"after a script closed in another case", `<SCRIPT>a</script><b class="cui-console-badg">a</b>`, noClass("b")},
+		{"after a script closed in capitals", `<script>a</SCRIPT><b class="cui-console-badg">a</b>`, noClass("b")},
 		{"after a script", `<script>a</script><b class="cui-console-badg">a</b>`, noClass("b")},
 		{"a < in text", `1 < 2 <3 <b class="cui-console-badg">a</b>`, noClass("b")},
 		{"a < at the end", `<b class="cui-console-badg">a</b><`, noClass("b")},
@@ -179,34 +213,64 @@ func TestCheckMarkupReadsHTMLAsABrowserDoes(t *testing.T) {
 		{"lines between attributes", "<b\nid=\"x\"\nclass=\"cui-console-badg\">a</b>", noClass("b")},
 		{"carriage returns between attributes", "<b\rid=\"x\"\rclass=\"cui-console-badg\">a</b>", noClass("b")},
 		{"form feeds between attributes", "<b\fid=\"x\"\fclass=\"cui-console-badg\">a</b>", noClass("b")},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupReadsAnAttributeNameInAnyCase(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"an aria state in capitals", `<li class="cui-console-menu-item" ARIA-CURRENT="pgae">a</li>`, []string{`ARIA-CURRENT="pgae" on <li class="cui-console-menu-item">: not a value of aria-current ("date", "false", "location", "page", "step", "time" or "true")`}},
 		{"a data-* in capitals", `<span class="cui-console-badge" DATA-COLOR="purple">b</span>`, []string{`DATA-COLOR="purple" on <span class="cui-console-badge">: cui-console-badge takes data-color "error", "info", "success" or "warning", or none for its default`}},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupReadsThePagesStylesheet(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"a data-* only the other set selects is the page's own", sitePage(`<a class="cui-btn" data-color="purple">a</a>`), nil},
+		{"on a site page, the site stylesheet named", sitePage(`<li class="cui-zzzzzz">a</li>`), []string{`class "cui-zzzzzz" on <li class="cui-zzzzzz">: the site stylesheet this page links has no such class`}},
 		{"a link in the text to a stylesheet is not the page's", `<a href="` + ciderui.ConsoleStylesheet() + `">a</a><button class="cui-btn">a</button>`, nil},
 		{"a site part on a console page in capitals", `<!doctype html><HTML><HEAD><LINK rel="stylesheet" href="` + ciderui.ConsoleStylesheet() + `"></HEAD><BODY><button class="cui-btn">a</button></BODY></HTML>`, []string{`class "cui-btn" on <button class="cui-btn">: a site class; this page links the console stylesheet`}},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 // @external: the browser keeps an attribute's first copy and drops the rest
 // with no error: a part's own aria-invalid and the page's through Attrs
 func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"each copy in another case", `<b CLASS="cui-body" id="a" Class="x">a</b>`, []string{`Class on <b class="cui-body">: written twice, and the browser keeps the first`}},
-	})
+		{"a third copy is a second line", `<b class="cui-body" id="a" id="b" id="c">a</b>`, []string{`id on <b class="cui-body">: written twice, and the browser keeps the first`, `id on <b class="cui-body">: written twice, and the browser keeps the first`}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupRefusesAReferenceToNoIDOnAPage(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"a link to the top", sitePage(`<a href="#">Top</a>`), nil},
 		{"a link to another page", sitePage(`<a href="/a#b">a</a>`), nil},
 		{"a value that begins with #", sitePage(`<input value="#ffffff">`), nil},
@@ -216,6 +280,7 @@ func TestCheckMarkupRefusesAReferenceToNoIDOnAPage(t *testing.T) {
 		{"a button's form on the page", sitePage(`<button type="submit" form="f1">Sign Out</button><form id="f1" action="/signout" method="post" hidden></form>`), nil},
 		{"a button's form with no form", sitePage(`<button type="submit" form="missing">Sign Out</button>`), []string{`form="missing" on <button>: this page has no id "missing"`}},
 		{"a button's form is one id, not a list", sitePage(`<button type="submit" form="a b">Sign Out</button><form id="a"></form><form id="b"></form>`), []string{`form="a b" on <button>: this page has no id "a b"`}},
+		{"a label's for is one id, not a list", sitePage(`<label for="a b">Name</label><input id="a"><input id="b">`), []string{`for="a b" on <label>: this page has no id "a b"`}},
 		{"an output's for is a list of ids", sitePage(`<output for="a b"></output><input id="a"><input id="b">`), nil},
 		{"a section labelled by no heading", sitePage(`<section aria-labelledby="t"><h2>a</h2></section>`), []string{`aria-labelledby="t" on <section>: this page has no id "t"`}},
 		{"a controlled element", sitePage(`<button aria-controls="p">a</button>`), []string{`aria-controls="p" on <button>: this page has no id "p"`}},
@@ -223,16 +288,30 @@ func TestCheckMarkupRefusesAReferenceToNoIDOnAPage(t *testing.T) {
 		{"a page in capitals", `<!DOCTYPE html><HTML><BODY><LABEL FOR="name">Name</LABEL></BODY></HTML>`, []string{`FOR="name" on <LABEL>: this page has no id "name"`}},
 		{"an ID in capitals", sitePage(`<label for="name">Name</label><input ID="name">`), nil},
 		{"a fragment's may be on the page around it", `<button popovertarget="menu">a</button><label for="name">Name</label>`, nil},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestCheckMarkupRefusesADuplicateIDOnAPage(t *testing.T) {
-	checkEach(t, []markupCase{
+	cases := []markupCase{
 		{"an id on two elements", sitePage(`<main id="main">a</main><section id="main">b</section>`), []string{`id="main" on <section>: already on <main>`}},
 		{"a third copy in capitals still names the first", sitePage(`<h2 class="cui-headline" id="a">1</h2><p id="a">2</p><DIV ID="a">3</DIV>`), []string{`id="a" on <p>: already on <h2 class="cui-headline">`, `ID="a" on <DIV>: already on <h2 class="cui-headline">`}},
 		{"a reference to a duplicate id is not also reported missing", sitePage(`<a href="#main">Skip</a><main id="main">a</main><div id="main">b</div>`), []string{`id="main" on <div>: already on <main>`}},
 		{"empty ids are not reported as duplicates", sitePage(`<div id="">a</div><p id="">b</p>`), nil},
 		{"id written twice on one element is reported once", sitePage(`<div id="a" id="a">a</div>`), []string{`id on <div>: written twice, and the browser keeps the first`}},
 		{"a fragment may hold two specimens", `<input id="a"><input id="a">`, nil},
-	})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
 }
