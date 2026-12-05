@@ -54,7 +54,7 @@ var goTarballArch = regexp.MustCompile(`https://go\.dev/dl/go[0-9.]+\.linux-([a-
 // @external: go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
 // names its image's architecture
 func imageArch(content string) string {
-	if match := goTarballArch.FindStringSubmatch(content); match != nil {
+	if match := goTarballArch.FindStringSubmatch(content); len(match) > 0 {
 		return match[1]
 	}
 	return ""
