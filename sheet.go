@@ -122,32 +122,45 @@ func buildKit(src kitSources) markupKit {
 		siteHref:    src.siteHref,
 		consoleHref: src.consoleHref,
 		sets: [3]vocab{
-			setBoth: newVocab(
-				"ciderui", "",
-				nil, bothSlots, slices.Concat(sharedRules, siteRules, consoleRules),
-				sharedClasses, siteClasses, consoleClasses,
-			),
-			setSite: newVocab(
-				"the site stylesheet this page links",
-				"a console class; this page links the site stylesheet",
-				consoleClasses, siteSlots, slices.Concat(sharedRules, siteRules),
-				sharedClasses, siteClasses,
-			),
-			setConsole: newVocab(
-				"the console stylesheet this page links",
-				"a site class; this page links the console stylesheet",
-				siteClasses, consoleSlots, slices.Concat(sharedRules, consoleRules),
-				sharedClasses, consoleClasses,
-			),
+			setBoth: newVocab(vocabSources{
+				sheetLabel: "ciderui",
+				slots:      bothSlots,
+				rules:      slices.Concat(sharedRules, siteRules, consoleRules),
+				classes:    []map[string]bool{sharedClasses, siteClasses, consoleClasses},
+			}),
+			setSite: newVocab(vocabSources{
+				sheetLabel:      "the site stylesheet this page links",
+				crossSetRefusal: "a console class; this page links the site stylesheet",
+				otherClasses:    consoleClasses,
+				slots:           siteSlots,
+				rules:           slices.Concat(sharedRules, siteRules),
+				classes:         []map[string]bool{sharedClasses, siteClasses},
+			}),
+			setConsole: newVocab(vocabSources{
+				sheetLabel:      "the console stylesheet this page links",
+				crossSetRefusal: "a site class; this page links the console stylesheet",
+				otherClasses:    siteClasses,
+				slots:           consoleSlots,
+				rules:           slices.Concat(sharedRules, consoleRules),
+				classes:         []map[string]bool{sharedClasses, consoleClasses},
+			}),
 		},
 	}
 }
 
-func newVocab(sheetLabel, crossSetRefusal string, otherClasses map[string]bool, slots map[slotKey]string, rules []selectedRule, groups ...map[string]bool) vocab {
+type vocabSources struct {
+	sheetLabel, crossSetRefusal string
+	otherClasses                map[string]bool
+	slots                       map[slotKey]string
+	rules                       []selectedRule
+	classes                     []map[string]bool
+}
+
+func newVocab(src vocabSources) vocab {
 	classSet := map[string]bool{}
-	for _, group := range groups {
+	for _, group := range src.classes {
 		for class := range group {
-			if !otherClasses[class] {
+			if !src.otherClasses[class] {
 				classSet[class] = true
 			}
 		}
@@ -159,7 +172,7 @@ func newVocab(sheetLabel, crossSetRefusal string, otherClasses map[string]bool, 
 		values   []string
 	}
 	entries := map[classAttrKey]*rawEntry{}
-	for _, rule := range rules {
+	for _, rule := range src.rules {
 		if !classSet[rule.class] {
 			continue
 		}
@@ -207,12 +220,12 @@ func newVocab(sheetLabel, crossSetRefusal string, otherClasses map[string]bool, 
 	}
 
 	return vocab{
-		sheetLabel:          sheetLabel,
-		crossSetRefusal:     crossSetRefusal,
+		sheetLabel:          src.sheetLabel,
+		crossSetRefusal:     src.crossSetRefusal,
 		classSet:            classSet,
 		sortedClasses:       slices.Sorted(maps.Keys(classSet)),
-		otherClasses:        otherClasses,
-		slotUtilities:       slots,
+		otherClasses:        src.otherClasses,
+		slotUtilities:       src.slots,
 		controlledDataAttrs: controlled,
 		classData:           classData,
 	}

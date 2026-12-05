@@ -4,8 +4,9 @@ import (
 	"fmt"
 )
 
-// SignedInPage holds one signed-in reference page's probes or tokens and integrity digests.
-// @external: App Store Connect's pages were read at 1920px.
+// SignedInPage holds one signed-in site's reference page (reference/<site>/results/), its
+// probes or tokens and integrity digests.
+// @external: every signed-in site's pages were read at 1920px.
 type SignedInPage struct {
 	Name, Path, Browser, Date          string
 	Window                             Window
@@ -35,7 +36,7 @@ func (p SignedInPage) Value(name, prop string) (string, error) {
 		}
 		if prop == "box-height" || prop == "box-width" {
 			if pr.Box == nil {
-				return "", fmt.Errorf("reference asc %s:%s has no box", p.Name, name)
+				return "", fmt.Errorf("reference %s:%s has no box", p.Name, name)
 			}
 			if prop == "box-height" {
 				return px(pr.Box.Height), nil
@@ -47,9 +48,9 @@ func (p SignedInPage) Value(name, prop string) (string, error) {
 				return s.Text, nil
 			}
 		}
-		return "", fmt.Errorf("reference asc %s:%s has no %s", p.Name, name, prop)
+		return "", fmt.Errorf("reference %s:%s has no %s", p.Name, name, prop)
 	}
-	return "", fmt.Errorf("reference asc %s has no probe %s", p.Name, name)
+	return "", fmt.Errorf("reference %s has no probe %s", p.Name, name)
 }
 
 // Token is the token --tb-<name> as the page computed it.
@@ -59,5 +60,5 @@ func (p SignedInPage) Token(name string) (string, error) {
 			return t.Value, nil
 		}
 	}
-	return "", fmt.Errorf("reference asc %s has no --tb-%s", p.Name, name)
+	return "", fmt.Errorf("reference %s has no --tb-%s", p.Name, name)
 }

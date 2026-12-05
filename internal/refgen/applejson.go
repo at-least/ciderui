@@ -8,9 +8,9 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-// @invariant: a record's members in the order the probe writes them; reading one
-// fails on a key or a type this order does not hold, so nothing a record carries
-// is dropped on its way to Go
+// @invariant: reading a record fails on a key no list of its object's keys holds,
+// on a listed key left out (a ! before it) and on a value of another type, so
+// nothing a record carries is dropped on its way to Go
 type reader struct {
 	at  string
 	err error
@@ -224,14 +224,14 @@ func (r *reader) probe(name string, v ojson.Value) reference.Probe {
 func fromJSON(name string, v ojson.Value) (reference.Page, error) {
 	dec := &reader{at: name, err: nil}
 	page := reference.Page{Name: name, URL: "", FinalURL: "", Browser: "", Date: "", Widths: nil}
-	o := dec.object(v, "!url", "!finalUrl", "!browser", "!date", "!widths")
-	if o == nil {
+	fields := dec.object(v, "!url", "!finalUrl", "!browser", "!date", "!widths")
+	if fields == nil {
 		return page, dec.err
 	}
-	page.URL, page.FinalURL, page.Browser, page.Date = dec.text(o["url"]), dec.text(o["finalUrl"]), dec.text(o["browser"]), dec.text(o["date"])
-	widths, ok := o["widths"].(ojson.Object)
+	page.URL, page.FinalURL, page.Browser, page.Date = dec.text(fields["url"]), dec.text(fields["finalUrl"]), dec.text(fields["browser"]), dec.text(fields["date"])
+	widths, ok := fields["widths"].(ojson.Object)
 	if !ok {
-		return page, fmt.Errorf("%s: widths: %T", name, o["widths"])
+		return page, fmt.Errorf("%s: widths: %T", name, fields["widths"])
 	}
 	for _, w := range widths {
 		width, err := strconv.Atoi(w.Key)

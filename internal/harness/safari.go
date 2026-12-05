@@ -40,8 +40,7 @@ var safariPrefixed = map[string]string{"user-select": "-webkit-user-select"}
 
 // @external: Safari prints a color function's parts to six decimals where Chromium prints the shortest
 // (oklch(0.542 0.162 251.899994) for oklch(0.542 0.162 251.9), 2026-12-03), and every reference is Chromium's: what is
-// read and what is wanted are each
-// rounded to three before they are compared; a record keeps what was read, Safari's printing
+// read and what is wanted are each rounded to three before they are compared; a record keeps what was read, Safari's printing
 var (
 	colorFunction = regexp.MustCompile(`^(oklch|oklab|lab|lch|color)\(([^)]*)\)$`)
 	colorPart     = regexp.MustCompile(`-?[0-9]+\.[0-9]{3,}[0-9]*`)

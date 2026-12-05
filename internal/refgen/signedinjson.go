@@ -26,21 +26,21 @@ func (r *reader) digest(v ojson.Value) [32]byte {
 
 func (r *reader) signedInProbe(name string, v ojson.Value) reference.SignedInProbe {
 	probe := reference.SignedInProbe{Name: name, HTML: "", Styles: nil, Box: nil}
-	o := r.object(v, "!html", "!styles", "box")
-	if o == nil {
+	fields := r.object(v, "!html", "!styles", "box")
+	if fields == nil {
 		return probe
 	}
-	probe.HTML = r.text(o["html"])
-	styles, ok := o["styles"].(ojson.Object)
+	probe.HTML = r.text(fields["html"])
+	styles, ok := fields["styles"].(ojson.Object)
 	if !ok {
-		r.fail("styles: %T, not an object", o["styles"])
+		r.fail("styles: %T, not an object", fields["styles"])
 		return probe
 	}
 	probe.Styles = []reference.Style{}
 	for _, m := range styles {
 		probe.Styles = append(probe.Styles, reference.Style{Name: m.Key, Text: r.text(m.Value), Image: nil})
 	}
-	if b, ok := o["box"]; ok {
+	if b, ok := fields["box"]; ok {
 		box := r.object(b, "!width", "!height")
 		probe.Box = &reference.Box{Width: r.number(box["width"]), Height: r.number(box["height"]), At: nil}
 	}

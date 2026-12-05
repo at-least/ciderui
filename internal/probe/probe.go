@@ -111,9 +111,9 @@ func Open(name, url string, options *Options) (Page, error) {
 	case "firefox":
 		return viaPlaywright(playwrightTarget{engine: "firefox", channel: ""}, url, options)
 	case "safari":
-		return viaSafariDriver(map[string]any{"browserName": "safari"}, url, options != nil && options.SafariStays)
+		return viaSafariDriver(map[string]any{"browserName": "safari"}, url, options)
 	case "ios":
-		return viaSafariDriver(map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}, url, false)
+		return viaSafariDriver(map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}, url, nil)
 	}
 	return nil, fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
 }
@@ -527,7 +527,7 @@ func safariQuits(simulator, stays bool) (before, after bool) {
 	return !simulator && !stays, !simulator && !stays
 }
 
-func viaSafariDriver(capabilities map[string]any, url string, stays bool) (Page, error) {
+func viaSafariDriver(capabilities map[string]any, url string, options *Options) (Page, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
@@ -537,6 +537,10 @@ func viaSafariDriver(capabilities map[string]any, url string, stays bool) (Page,
 		return nil, fmt.Errorf("probe: %w", err)
 	}
 	simulator := capabilities["safari:useSimulator"] == true
+	var stays bool
+	if options != nil {
+		stays = options.SafariStays
+	}
 	quitBefore, quitAfter := safariQuits(simulator, stays)
 	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
 	s := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), simulator: simulator, launched: quitAfter, unlock: unlock}
@@ -831,7 +835,7 @@ func Record(name, file string, value ojson.Value) error {
 	return os.WriteFile(filepath.Join(dir, file), ojson.Marshal(value), 0o644)
 }
 
-// ErrNoBrowser is returned by Browser when the BROWSER environment variable is unset.
+// ErrNoBrowser is returned by Browser when the BROWSER environment variable is unset or empty.
 var ErrNoBrowser = errors.New("BROWSER=safari|ios|chrome|chromium|firefox names the browser")
 
 // Browser is the browser BROWSER names, which a probe requires.
