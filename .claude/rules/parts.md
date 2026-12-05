@@ -19,7 +19,7 @@ One directory per part, `components/<set>/<name>/` (rule 1):
   (`example.Check`). To change what a part writes, change the example first.
 - `<name>_test.go` (build tag `browser`) — the cases, each naming its source (rule 13), and
   `golden.json` (Chromium's record; the Safari round, decision 66, records golden.safari.json beside
-  it, on the host and for every part at once: `CLAUDE.md`'s commands).
+  it, on the host, for every part at once or for the packages named: `CLAUDE.md`'s commands).
 
 ## Changing a part, in order
 
@@ -30,8 +30,10 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    each panic's exact words.
 3. `go test ./go/<set>`, then the part's browser cases
    (`go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`).
-4. A new example has no picture and no Safari record yet: re-record each (`UPDATE_GOLDEN=1`, see
-   `CLAUDE.md`) and look at the new pngs and at what differs from `golden.json`.
+4. A new example has no picture and no Safari record yet: re-record each with `UPDATE_GOLDEN=1`
+   (every picture by `CLAUDE.md`'s command; the part's Safari record alone by
+   `go run ./scripts/safari ./components/<set>/<name>`, then the same without the variable) and look
+   at the new pngs and at what differs from `golden.json`.
 5. `go run ./scripts/gate`, then one commit for the step (rule 14).
 
 ## Pitfalls
@@ -41,3 +43,4 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 - Prefix every kit-written id with `cui-` and export it (`console.ConsoleSidebarID`).
 - The player and the states a page's script sets are written at rest (decision 11): those
   examples are the browser suite's, not a Go render's.
+- The player's examples are re-written by `UPDATE_GOLDEN=1 go test ./go/console`.

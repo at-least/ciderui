@@ -22,7 +22,7 @@ own files, not here.
 | `internal/kit/` | The repository's layout and the stylesheets' build |
 | `test/` | The browser suite (pictures, rules, surfaces), the host's axe, the probes |
 | `reference/` | What was measured, each value with its probe, page, browser and date |
-| `scripts/` | `gate`, `docker`, `probe`, `safari`, `build-css`, `build-lucide`, `fetch` |
+| `scripts/` | `gate`, `docker`, `safari`, `build-lucide`, `fetch` |
 
 ## Commands
 
@@ -33,13 +33,16 @@ own files, not here.
 - `UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures`
   re-records the pictures. A failed run leaves the new ones under `test/pictures-failed` (untracked): look
   at them before keeping a record.
-- `go run ./scripts/probe` — re-measures the live standard, apart from the gate. Its failure is a
-  drift, not a failing commit (decision 64).
-- `go run ./scripts/safari` — the parts' cases in Safari, on this Mac's host, once at integration on
-  `main`. Its failure stops the work as the gate's does (decision 66); the screen must be unlocked
-  and shown. A new case or part has no Safari record yet: `UPDATE_GOLDEN=1 go run ./scripts/safari`
-  records every part's golden.safari.json; look at what differs from `golden.json` before keeping it,
-  then run the verifying round.
+- `go run ./scripts/docker go test -count=1 -tags browser ./test/probes` — re-measures apple.com's
+  pages with `reference/`'s probes, apart from the gate. Its failure is a drift, not a failing
+  commit (decision 64).
+- `go run ./scripts/safari [<package>...]` — the parts' cases in Safari, on this Mac's host, once at
+  integration on `main`; with packages named, those alone. Its failure stops the work as the gate's
+  does (decision 66); the screen must be unlocked and shown. A new case or part has no Safari record
+  yet: record and verify its package alone, `UPDATE_GOLDEN=1 go run ./scripts/safari
+  ./components/<set>/<name>` then the same without the variable; look at what differs from
+  `golden.json` before keeping it. With no package the round is every part's, recording or verifying
+  all of them.
 
 ## What the gate refuses
 

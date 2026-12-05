@@ -1,6 +1,6 @@
 # ciderui
 
-This project is agent-native: written and maintained entirely by AI agents, and fully optimized for autonomous development (vibe coding), deterministic debugging, and recursive self-improvement (RSI). This README is the only file written for people; every other document, comment and line of code is written for the agents that read and change them. What is decided, and why, is in [DESIGN.md](DESIGN.md).
+AI agents wrote and maintain ciderui. This README is the only file written for people; every other document, comment and line of code is written for the agents that read and change them. What is decided, and why, is in [DESIGN.md](DESIGN.md).
 
 ## What it is
 
@@ -14,7 +14,7 @@ apple.com, measured (reference/: each value's probe, page, browser, date)
         ▼
 tokens.css · theme.css · base.css · type.css · components/<set>/<part>/
         │
-        │  scripts/build-css builds each set
+        │  the gate builds each set
         ▼
 dist/site.css, dist/console.css — embedded in the Go module
         │  ciderui.Assets serves; site.Page, console.ConsolePage link;
@@ -72,11 +72,11 @@ copyright = { text = "Copyright © 2026 Example Inc.", href = "/about/" }
 | `directory` | the footer's link columns, `[{ title, links = [{ text, href }] }]`, folded under their titles on a phone; `[]` for none |
 | `words` | what the theme writes (Skip to Content, Menu, the date's format, …), in English; a site in another language sets the ones it changes. `zola/theme.toml` lists them all |
 
-`index.html` is the home and `section.html` a section: its title, description and markdown, then its pages as rows (with `[extra] heading`, a heading over them). `page.html` is a page, and `404.html` a headline with a link home. `[extra] dark = true` on a page or a section makes the whole page dark. There is no pager, so the build stops on `paginate_by`.
+`index.html` is the home and `section.html` a section: its title, description and markdown, then its pages as rows (with `[extra] heading`, a heading over them). `page.html` is a page, and `404.html` a headline with a link home. There is no pager, so the build stops on `paginate_by`.
 
 ## Developing
 
-Go is the one tool to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: the live standard is re-measured apart, by `go run ./scripts/probe`, whose failure is not a failing commit but a drift. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
+Go is the one tool to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: apple.com's pages are measured again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; when they have changed, that run says so and the commit still passes. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
 
 ## License
 

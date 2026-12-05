@@ -81,14 +81,12 @@ var (
 )
 
 func host() error {
+	if _, err := run("go", "run", "./scripts/build-lucide", "--check"); err != nil {
+		return err
+	}
 	// @invariant: dist/ is regenerated rather than checked so CSS edits need only one gate run.
-	for _, step := range [][]string{
-		{"go", "run", "./scripts/build-lucide", "--check"},
-		{"go", "run", "./scripts/build-css"},
-	} {
-		if _, stepErr := run(step[0], step[1:]...); stepErr != nil {
-			return stepErr
-		}
+	if err := kit.WriteAll(); err != nil {
+		return fmt.Errorf("dist: %w", err)
 	}
 	unformatted, err := run("go", "tool", "golangci-lint", "fmt", "--diff")
 	if err != nil {

@@ -1,12 +1,13 @@
 // Command safari runs the parts' cases in Safari, on this Mac's host, apart from the gate:
 //
-//	go run ./scripts/safari
+//	go run ./scripts/safari [<package>...]
 //
-// One package at a time: safaridriver drives one Safari on the host (internal/probe's lock).
+// With no package, every part (./components/...); a new part's record is made and verified
+// for its package alone (CLAUDE.md's commands). One package at a time: safaridriver drives
+// one Safari on the host (internal/probe's lock).
 package main
 
 import (
-	"fmt"
 	"os"
 	"os/exec"
 
@@ -15,15 +16,24 @@ import (
 
 const safariEnv = "CIDERUI_SAFARI"
 
-// @invariant: the round's command: one package at a time, since safaridriver drives one Safari on the host
-var round = []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-v", "./components/..."}
+// @invariant: the round's command: one package at a time, since safaridriver drives one Safari on the host;
+// -count=1 (no passed result from a cache that knows nothing of the browser), the browser tag (the cases
+// are tagged) and -v (a passed package's printed counts are dropped without it)
+var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-v"}
+
+// @invariant: the round's packages: every part unless packages are named
+var everyPart = []string{"./components/..."}
+
+func round(packages []string) []string {
+	if len(packages) == 0 {
+		packages = everyPart
+	}
+	return append(append([]string{"go"}, roundFlags...), packages...)
+}
 
 func main() {
-	if len(os.Args) != 1 {
-		fmt.Fprintln(os.Stderr, "usage: go run ./scripts/safari")
-		os.Exit(2)
-	}
-	cmd := exec.Command(round[0], round[1:]...)
+	args := round(os.Args[1:])
+	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Dir = kit.Root
 	cmd.Env = append(os.Environ(), safariEnv+"=1")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr

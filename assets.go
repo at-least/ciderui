@@ -12,7 +12,7 @@ import (
 	"sync"
 )
 
-// @external: written by scripts/build-css, which every gate run runs
+// @external: written by the gate and by scripts/docker, as every run begins
 //
 //go:embed dist
 var dist embed.FS

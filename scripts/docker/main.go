@@ -3,8 +3,9 @@
 //
 //	go run ./scripts/docker go test -count=1 -tags browser ./components/site/field
 //
-// With no command it runs the browser half of the gate. A browser test first rebuilds
-// dist/ on the host (kit.WriteAll): a part's test alone would read a stale one.
+// With no command it runs the browser half of the gate. A command that names a package
+// reading dist/ rebuilds it on the host first (kit.WriteAll), so its test reads no stale
+// one; a part's cases compile their sheet from the sources.
 //
 // @invariant: Nothing is bind-mounted: the container works on a copy, and what it wrote
 // comes back as the files newer than its start.
@@ -36,7 +37,8 @@ const (
 // @external: the browser half of the gate. -count=1: go test would serve a passed
 // package's result from its cache, which knows nothing of the browser.
 // @invariant: the test directories are named, `./test/...` apart: test/probes
-// re-measures the live standard, not this tree, and runs by scripts/probe —
+// re-measures apple.com's pages, not this tree, and runs apart
+// (`go run ./scripts/docker go test -count=1 -tags browser ./test/probes`) —
 // an upstream change or a slow machine must not fail a commit's gate.
 var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 
@@ -82,9 +84,9 @@ func docker(args ...string) (string, error) {
 
 func run(command []string) (int, error) {
 	root := kit.Root
-	if usesBrowserTag(command) {
+	if readsDist(command) {
 		if err := kit.WriteAll(); err != nil {
-			return 0, fmt.Errorf("build-css: %w", err)
+			return 0, fmt.Errorf("dist: %w", err)
 		}
 	}
 	// @external: CIDERUI_CHROME=1: the image with Google Chrome too
@@ -419,9 +421,29 @@ func repositoryFiles(root string) ([]string, error) {
 	return files, nil
 }
 
-func usesBrowserTag(command []string) bool {
-	flagIndex := slices.Index(command, "-tags")
-	return flagIndex >= 0 && flagIndex+1 < len(command) && command[flagIndex+1] == "browser"
+// @invariant: the packages that read dist/ as written: the tests under test/ that serve it (kit.Shipped), the
+// theme's test site, and the packages embedding it (the module's own and its acceptance tests)
+var distReaders = []string{"./acceptance", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/touch", "./zola"}
+
+// @external: readsDist says whether a command's packages read dist/. A package is an argument from ./ (the
+// repository's own, `.` and `./` among them); a pattern's part before ... counts for every package under
+// it. With none named the command is not read: dist/ is rebuilt, since a stale one fails a test silently
+// and a rebuild costs two seconds (measured on the mini).
+func readsDist(command []string) bool {
+	named := false
+	for _, arg := range command {
+		if !strings.HasPrefix(arg, "./") {
+			continue
+		}
+		named = true
+		base, _, _ := strings.Cut(arg, "...")
+		if slices.ContainsFunc(distReaders, func(reader string) bool {
+			return strings.HasPrefix(base, reader) || strings.HasPrefix(reader, base)
+		}) {
+			return true
+		}
+	}
+	return !named
 }
 
 func admittedByDockerignore(content string) []string {

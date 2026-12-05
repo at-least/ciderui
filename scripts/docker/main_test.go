@@ -6,12 +6,15 @@ import (
 	"errors"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
-func TestUsesBrowserTag(t *testing.T) {
+// @invariant: dist/ is rebuilt for a package that reads it, for a pattern that may name one, and for a command naming no package; a part's own cases compile their sheet from the sources
+func TestReadsDist(t *testing.T) {
 	cases := []struct {
 		name    string
 		command []string
@@ -23,37 +26,88 @@ func TestUsesBrowserTag(t *testing.T) {
 			want:    true,
 		},
 		{
-			name:    "singlePackage",
+			name:    "aPartCompilesItsSheet",
 			command: []string{"go", "test", "-tags", "browser", "./components/site/field"},
+			want:    false,
+		},
+		{
+			name:    "aPartBesideAReader",
+			command: []string{"go", "test", "-tags", "browser", "./components/site/field", "./test/pictures"},
 			want:    true,
 		},
 		{
-			name:    "otherTag",
-			command: []string{"go", "test", "-tags", "integration", "./..."},
+			name:    "aReaderUnderTest",
+			command: []string{"go", "test", "-tags", "browser", "./test/surfaces"},
+			want:    true,
+		},
+		{
+			name:    "theTheme",
+			command: []string{"go", "test", "-tags", "browser", "./zola/"},
+			want:    true,
+		},
+		{
+			name:    "aProbingPackageReadsNoDist",
+			command: []string{"go", "test", "-count=1", "-tags", "browser", "./test/probes"},
 			want:    false,
 		},
 		{
-			name:    "trailingTagsFlag",
+			name:    "aPatternOverTheReaders",
+			command: []string{"go", "test", "-tags", "browser", "./test/"},
+			want:    true,
+		},
+		{
+			name:    "aPatternOverEverything",
+			command: []string{"go", "test", "-tags", "integration", "./"},
+			want:    true,
+		},
+		{
+			name:    "noPackageNamed",
 			command: []string{"go", "test", "-tags"},
-			want:    false,
+			want:    true,
 		},
 		{
 			name:    "noTagsFlag",
-			command: []string{"go", "test", "./..."},
-			want:    false,
+			command: []string{"go", "test"},
+			want:    true,
+		},
+		{
+			name:    "theModuleEmbedsDist",
+			command: []string{"go", "test", "."},
+			want:    true,
 		},
 		{
 			name:    "empty",
 			command: nil,
-			want:    false,
+			want:    true,
 		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := usesBrowserTag(tc.command); got != tc.want {
-				t.Errorf("usesBrowserTag(%q) = %v, want %v", tc.command, got, tc.want)
+			if got := readsDist(tc.command); got != tc.want {
+				t.Errorf("readsDist(%q) = %v, want %v", tc.command, got, tc.want)
 			}
 		})
+	}
+}
+
+// @invariant: every test under test/ and zola/ that reads dist/ is in distReaders, so none reads a stale
+// one: a package left out fails here, and its own cases in a narrow run read the last build's sheet
+func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
+	grep := exec.Command("git", "grep", "-lE", `kit\.Shipped|"dist/`, "--", "test", "zola")
+	grep.Dir = filepath.Join("..", "..")
+	out, err := grep.Output()
+	if err != nil {
+		t.Fatalf("git grep the readers of dist/: %v", err)
+	}
+	var want []string
+	for file := range strings.SplitSeq(strings.TrimSpace(string(out)), "\n") {
+		want = append(want, "./"+filepath.Dir(file))
+	}
+	// @external: the module embeds dist/ (assets.go), and its acceptance tests serve it through that
+	want = append(want, "./acceptance")
+	want = slices.Compact(slices.Sorted(slices.Values(want)))
+	if got := slices.Clone(distReaders); !slices.Equal(got, want) {
+		t.Errorf("distReaders = %q, want %q: the packages whose tests read dist/", got, want)
 	}
 }
 
