@@ -26,7 +26,7 @@ func siteOrigin(t *testing.T) string {
 		t.Fatal(err)
 	}
 	found := baseURL.FindSubmatch(config)
-	if found == nil {
+	if len(found) == 0 {
 		t.Fatal("zola/test/site/config.toml has no base_url line")
 	}
 	return string(found[1]) + "/"
