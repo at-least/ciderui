@@ -36,26 +36,26 @@ func main() {
 
 // @invariant: what the page sent to /report, in the order it came
 type reports struct {
-	mu   sync.Mutex
-	list []ojson.Value
+	mu     sync.Mutex
+	values []ojson.Value
 }
 
 func (r *reports) add(val ojson.Value) {
 	r.mu.Lock()
-	r.list = append(r.list, val)
+	r.values = append(r.values, val)
 	r.mu.Unlock()
 }
 
 func (r *reports) since(from int) ojson.Array {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return append(ojson.Array{}, r.list[from:]...)
+	return append(ojson.Array{}, r.values[from:]...)
 }
 
 func (r *reports) len() int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return len(r.list)
+	return len(r.values)
 }
 
 type claim struct {
@@ -74,7 +74,7 @@ func run() (bool, error) {
 		return false, err
 	}
 	html := string(raw)
-	sent := &reports{mu: sync.Mutex{}, list: nil}
+	sent := &reports{mu: sync.Mutex{}, values: nil}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return false, err

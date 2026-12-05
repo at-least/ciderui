@@ -175,18 +175,6 @@ func passLine(pass bool, failing string) {
 	}
 }
 
-// @external: form: the store's form icons, apple.com's read live (never stored) and ciderui's
-// own drawn from their numbers: the share of ink each pair has in common. The error's
-// mark, SF Pro Icons U+F312 before a field's message (the gift card's page,
-// giftcard:error.icon), drawn at 400px against ciderui's ALERT drawn on the same
-// canvas, and where its ink sits in the message's row (the page at four device pixels
-// to the CSS pixel, an empty required field the focus has left: nothing typed); the
-// dropdown's chevron, the SVG its background draws (iPhone 18 Pro's buy page, its
-// trade-in, tradein:dropdown.chevron), rasterized at 20 pixels to the unit (svg.js)
-// against ciderui's DROPDOWN, recorded alone: no part draws it (decision 36). Fails if
-// the mark shares below 0.85 (intersection over union), a mark set before the run, or
-// if the field's error example draws another. The result is results/form.json.
-//
 // @invariant: ciderui's, drawn from MEASURED.md's numbers: alert in thousandths of an
 // em, its box the glyph's advance (1.171em) by its ink's height (0.995em, from
 // 0.85em above the baseline); dropdown in apple.com's 21 by 21.
@@ -215,6 +203,17 @@ const alertPlace = `async ([png, textLeft]) => {
       return { scale: k, ink: { left: l / k, right: (r + 1) / k, top: t / k, bottom: (b + 1) / k }, textLeft: textLeft.at };
     }`
 
+// @external: form: the store's form icons, apple.com's read live (never stored) and ciderui's
+// own drawn from their numbers: the share of ink each pair has in common. The error's
+// mark, SF Pro Icons U+F312 before a field's message (the gift card's page,
+// giftcard:error.icon), drawn at 400px against ciderui's ALERT drawn on the same
+// canvas, and where its ink sits in the message's row (the page at four device pixels
+// to the CSS pixel, an empty required field the focus has left: nothing typed); the
+// dropdown's chevron, the SVG its background draws (iPhone 18 Pro's buy page, its
+// trade-in, tradein:dropdown.chevron), rasterized at 20 pixels to the unit (svg.js)
+// against ciderui's DROPDOWN, recorded alone: no part draws it (decision 36). Fails if
+// the mark shares below 0.85 (intersection over union), a mark set before the run, or
+// if the field's error example draws another. The result is results/form.json.
 func form() (bool, error) {
 	src, srcErr := svgJS()
 	if srcErr != nil {

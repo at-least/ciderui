@@ -27,7 +27,8 @@ type shown struct {
 
 var undefined = shown{text: "undefined", object: false}
 
-// Run writes each matching probe's values across widths for page name to out.
+// Run writes to out, for the page name, each probe whose name begins with prefix: its values
+// across the widths of its record.
 func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) error {
 	page, ok := pages[name]
 	if !ok {
@@ -108,21 +109,21 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 			}
 		}
 		for _, width := range widths {
-			probeObj := entry(width, probeName)
-			if probeObj == nil {
+			probe := entry(width, probeName)
+			if probe == nil {
 				continue
 			}
-			styles, _ := probeObj.Get("styles").(ojson.Object)
+			styles, _ := probe.Get("styles").(ojson.Object)
 			for _, member := range styles {
 				add(member.Key)
 			}
-			if probeObj.Get("box") != nil {
+			if probe.Get("box") != nil {
 				add("box.width")
 				add("box.height")
 			}
 			// @external: a state's value only where it differs from rest, and never its transition
 			// (the harness turns transitions off while it forces a state)
-			states, _ := probeObj.Get("states").(ojson.Object)
+			states, _ := probe.Get("states").(ojson.Object)
 			for _, stateMember := range states {
 				stateStyles, _ := stateMember.Value.(ojson.Object)
 				for _, propMember := range stateStyles {
@@ -131,13 +132,13 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 						continue
 					}
 					for _, otherWidth := range widths {
-						otherObj := entry(otherWidth, probeName)
-						if otherObj == nil {
+						other := entry(otherWidth, probeName)
+						if other == nil {
 							continue
 						}
-						otherStates, _ := otherObj.Get("states").(ojson.Object)
+						otherStates, _ := other.Get("states").(ojson.Object)
 						otherStateStyles, _ := otherStates.Get(stateMember.Key).(ojson.Object)
-						otherBaseStyles, _ := otherObj.Get("styles").(ojson.Object)
+						otherBaseStyles, _ := other.Get("styles").(ojson.Object)
 						if strictlyDiffer(otherStateStyles.Get(propKey), otherBaseStyles.Get(propKey)) {
 							add(":" + stateMember.Key + " " + propKey)
 							break
@@ -149,12 +150,12 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 		for _, key := range keys {
 			vals := make([]shown, len(widths))
 			for i, width := range widths {
-				probeObj := entry(width, probeName)
+				probe := entry(width, probeName)
 				switch {
-				case probeObj == nil:
+				case probe == nil:
 					vals[i] = shown{text: "null", object: false}
 				case strings.HasPrefix(key, "box."):
-					box, ok := probeObj.Get("box").(ojson.Object)
+					box, ok := probe.Get("box").(ojson.Object)
 					if !ok {
 						return fmt.Errorf("%s at %s: no box to read %s", probeName, width, key)
 					}
@@ -169,11 +170,11 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 					vals[i] = shown{text: formatted, object: false}
 				case strings.HasPrefix(key, ":"):
 					state, prop, _ := strings.Cut(key[1:], " ")
-					states, _ := probeObj.Get("states").(ojson.Object)
+					states, _ := probe.Get("states").(ojson.Object)
 					stateStyles, _ := states.Get(state).(ojson.Object)
 					vals[i] = templatedOr(stateStyles.Get(prop), "-")
 				default:
-					styles, _ := probeObj.Get("styles").(ojson.Object)
+					styles, _ := probe.Get("styles").(ojson.Object)
 					// @invariant: a picture read as what it draws (`image`) prints as that
 					switch styleVal := styles.Get(key).(type) {
 					case nil:

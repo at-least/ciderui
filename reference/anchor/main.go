@@ -101,12 +101,12 @@ func landingVerdict(noteTop, navBottom float64, atPageEnd bool) string {
 	}
 }
 
-func formatSummary(pageName string, width int, entry ojson.Object) string {
+func formatSummary(name string, width int, entry ojson.Object) string {
 	nav, _ := entry.Get("nav").(ojson.Object)
-	rulesObj, _ := entry.Get("rules").(ojson.Object)
-	ruleList, _ := rulesObj.Get("found").(ojson.Array)
+	matched, _ := entry.Get("rules").(ojson.Object)
+	matchedRules, _ := matched.Get("found").(ojson.Array)
 	var declarations []string
-	for _, item := range ruleList {
+	for _, item := range matchedRules {
 		rule, _ := item.(ojson.Object)
 		declarations = append(declarations, fmt.Sprintf("%s { %s }", text(rule.Get("selector")), text(rule.Get("value"))))
 	}
@@ -119,8 +119,8 @@ func formatSummary(pageName string, width int, entry ojson.Object) string {
 		inline = "none"
 	}
 	return fmt.Sprintf("%s at %dpx (%s, %s, %spx): the note %s, its top %spx, the nav's foot %spx; scroll-margin-top %s before the click, %s after (inline: %s; set by %s; %s sheets unreadable); the root's scroll-padding-top %s",
-		pageName, width, text(nav.Get("id")), text(nav.Get("position")), text(nav.Get("height")), text(entry.Get("lands")), text(entry.Get("note")), text(nav.Get("bottom")),
-		text(entry.Get("noteScrollMarginTopBefore")), text(entry.Get("noteScrollMarginTop")), inline, setBy, text(rulesObj.Get("unreadable")), text(entry.Get("rootScrollPaddingTop")))
+		name, width, text(nav.Get("id")), text(nav.Get("position")), text(nav.Get("height")), text(entry.Get("lands")), text(entry.Get("note")), text(nav.Get("bottom")),
+		text(entry.Get("noteScrollMarginTopBefore")), text(entry.Get("noteScrollMarginTop")), inline, setBy, text(matched.Get("unreadable")), text(entry.Get("rootScrollPaddingTop")))
 }
 
 func run() (bool, error) {

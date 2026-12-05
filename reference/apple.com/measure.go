@@ -368,7 +368,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 	if pwPage == nil {
 		return nil, nil, fmt.Errorf("%s: measure needs Playwright's page", page.Label())
 	}
-	main := pwPage.MainFrame()
+	mainFrame := pwPage.MainFrame()
 	reload := func() error {
 		_, err := pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad})
 		return err
@@ -401,7 +401,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 			return nil, nil, err
 		}
 		var hover ojson.Value
-		hover, err = call(main, `() => matchMedia('(hover: hover)').matches`, nil)
+		hover, err = call(mainFrame, `() => matchMedia('(hover: hover)').matches`, nil)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -432,7 +432,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 	var nulls []string
 	var used []playwright.Frame
 	settle := func() error {
-		_, err := call(main, settleFor, 900)
+		_, err := call(mainFrame, settleFor, 900)
 		return err
 	}
 	pointer := func(p pagespec.Probe, width int) error {
@@ -453,7 +453,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 		if err := pwPage.SetViewportSize(width, 900); err != nil {
 			return nil, nil, err
 		}
-		if _, err := call(main, settleFor, settleMs); err != nil {
+		if _, err := call(mainFrame, settleFor, settleMs); err != nil {
 			return nil, nil, err
 		}
 		got := ojson.Object{}

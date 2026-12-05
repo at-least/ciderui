@@ -42,14 +42,14 @@ func main() {
 
 // @invariant: what the page sent to /report, in the order it came
 type reports struct {
-	mu   sync.Mutex
-	list ojson.Array
+	mu     sync.Mutex
+	values ojson.Array
 }
 
 func (r *reports) all() ojson.Array {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return append(ojson.Array{}, r.list...)
+	return append(ojson.Array{}, r.values...)
 }
 
 // @invariant: the page's report of the i-th tap
@@ -113,7 +113,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	sent := &reports{mu: sync.Mutex{}, list: nil}
+	sent := &reports{mu: sync.Mutex{}, values: nil}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return false, err
@@ -131,7 +131,7 @@ func run() (bool, error) {
 				return
 			}
 			sent.mu.Lock()
-			sent.list = append(sent.list, val)
+			sent.values = append(sent.values, val)
 			sent.mu.Unlock()
 			w.WriteHeader(http.StatusNoContent)
 			return

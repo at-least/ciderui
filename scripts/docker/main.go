@@ -427,9 +427,9 @@ func repositoryFiles(root string) ([]string, error) {
 var distReaders = []string{"./acceptance", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/touch", "./zola"}
 
 // @external: readsDist says whether a command's packages read dist/. A package is an argument from ./ (the
-// repository's own, `.` and `./` among them); a pattern's part before ... counts for every package under
-// it. With none named the command is not read: dist/ is rebuilt, since a stale one fails a test silently
-// and a rebuild costs two seconds (measured on the mini).
+// repository's own; `./` counts for every package under it, a pattern's part before ... for every package
+// under it; `.` names none). With none named the command is not read: dist/ is rebuilt, since a stale one
+// fails a test silently and a rebuild costs two seconds (measured on the mini).
 func readsDist(command []string) bool {
 	named := false
 	for _, arg := range command {

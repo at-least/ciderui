@@ -372,7 +372,7 @@ func tableJSON(rows []reference.Tracking) ojson.Object {
 	return obj
 }
 
-func intNumbers(values []int) ojson.Array {
+func intArray(values []int) ojson.Array {
 	arr := ojson.Array{}
 	for _, value := range values {
 		arr = append(arr, ojson.Float(float64(value)))
@@ -422,13 +422,13 @@ func run() (bool, error) {
 		for _, entry := range scale {
 			sizes = append(sizes, entry.size)
 		}
-		args = ojson.Array{intNumbers(sizes), intNumbers(weights), ojson.String(sample)}
+		args = ojson.Array{intArray(sizes), intArray(weights), ojson.String(sample)}
 	case "verify":
 		stack, families, err = fontStack()
 		if err != nil {
 			return false, err
 		}
-		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intNumbers(weights), ojson.String(sample), stringArray(families)}
+		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intArray(weights), ojson.String(sample), stringArray(families)}
 	case "inter":
 		// @invariant: INTER names the font file, by default the kit's Latin subset
 		font := os.Getenv("INTER")
@@ -439,7 +439,7 @@ func run() (bool, error) {
 		if fontErr != nil {
 			return false, fontErr
 		}
-		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intNumbers(weights), ojson.String(sample), ojson.String(base64.StdEncoding.EncodeToString(fontBytes))}
+		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intArray(weights), ojson.String(sample), ojson.String(base64.StdEncoding.EncodeToString(fontBytes))}
 	}
 	expr := fmt.Sprintf("(async () => {\n%s\nreturn %s(...%s);\n})()", src, runMode, ojson.Marshal(args))
 	page, err := probe.Open(browser, "https://www.apple.com/", nil)
@@ -592,8 +592,8 @@ func formatTables(safari, chrome, ios, inter result, tracking []reference.Tracki
 		var cells []string
 		for _, weight := range weights {
 			var browsers []string
-			for _, run := range measured {
-				found, err := run.find(float64(entry.size), float64(weight))
+			for _, browser := range measured {
+				found, err := browser.find(float64(entry.size), float64(weight))
 				if err != nil {
 					return "", err
 				}
