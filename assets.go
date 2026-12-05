@@ -23,8 +23,8 @@ var dist embed.FS
 const AssetsPath = "/ciderui/"
 
 type stylesheet struct {
-	url          string
-	plain, gzipd []byte
+	url            string
+	plain, gzipped []byte
 }
 
 func gzipped(plain []byte) []byte {
@@ -45,7 +45,7 @@ func built(set string) stylesheet {
 		panic(err)
 	}
 	sum := sha256.Sum256(plain)
-	return stylesheet{url: AssetsPath + set + "." + hex.EncodeToString(sum[:6]) + ".css", plain: plain, gzipd: gzipped(plain)}
+	return stylesheet{url: AssetsPath + set + "." + hex.EncodeToString(sum[:6]) + ".css", plain: plain, gzipped: gzipped(plain)}
 }
 
 var (
@@ -67,7 +67,7 @@ func (s stylesheet) serve(w http.ResponseWriter, r *http.Request) {
 	body := s.plain
 	if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
 		w.Header().Set("Content-Encoding", "gzip")
-		body = s.gzipd
+		body = s.gzipped
 	}
 	// @trap: a client gone mid-response has nothing to be told
 	w.Write(body)

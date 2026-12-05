@@ -283,8 +283,8 @@ type selectedRule struct {
 }
 
 type compound struct {
-	classes []string
-	conds   []selectedRule
+	classes    []string
+	conditions []selectedRule
 }
 
 func parseCSSGroup(stylesheets []string) (map[string]bool, []selectedRule) {
@@ -312,7 +312,7 @@ func parseCSSGroup(stylesheets []string) (map[string]bool, []selectedRule) {
 					if !strings.HasPrefix(cls, "cui-") {
 						continue
 					}
-					for _, cond := range elem.conds {
+					for _, cond := range elem.conditions {
 						cond.class = cls
 						rules = append(rules, cond)
 					}
@@ -402,16 +402,16 @@ func cssRules(cssText string) (selectors, utilities []string) {
 
 func selectorSubjects(selector string, polarity selectorPolarity) (subjects, others []compound) {
 	for _, part := range splitSelector(selector) {
-		ways := []compound{{classes: nil, conds: nil}}
+		ways := []compound{{classes: nil, conditions: nil}}
 		for i := 0; i < len(part); {
 			switch ch := part[i]; {
 			case isASCIISpace(ch) || ch == '>' || ch == '+' || ch == '~':
 				for _, way := range ways {
-					if len(way.classes)+len(way.conds) > 0 {
+					if len(way.classes)+len(way.conditions) > 0 {
 						others = append(others, way)
 					}
 				}
-				ways = []compound{{classes: nil, conds: nil}}
+				ways = []compound{{classes: nil, conditions: nil}}
 				i++
 			case ch == '.':
 				cls := identPrefix(part[i+1:])
@@ -426,7 +426,7 @@ func selectorSubjects(selector string, polarity selectorPolarity) (subjects, oth
 					attr, val, hasVal := strings.Cut(inside, "=")
 					cond := selectedRule{class: "", attr: strings.TrimSpace(attr), value: strings.Trim(strings.TrimSpace(val), `"'`), anyValue: !hasVal && polarity == positiveSelector}
 					for w := range ways {
-						ways[w].conds = append(ways[w].conds, cond)
+						ways[w].conditions = append(ways[w].conditions, cond)
 					}
 				}
 				i = min(i+end+1, len(part))
@@ -473,8 +473,8 @@ func mergeCompounds(left, right []compound) []compound {
 	for _, lhs := range left {
 		for _, rhs := range right {
 			out = append(out, compound{
-				classes: slices.Concat(lhs.classes, rhs.classes),
-				conds:   slices.Concat(lhs.conds, rhs.conds),
+				classes:    slices.Concat(lhs.classes, rhs.classes),
+				conditions: slices.Concat(lhs.conditions, rhs.conditions),
 			})
 		}
 	}
@@ -486,8 +486,8 @@ func mergeNegated(left, negated []compound) []compound {
 	for _, lhs := range left {
 		for _, rhs := range negated {
 			out = append(out, compound{
-				classes: slices.Clone(lhs.classes),
-				conds:   slices.Concat(lhs.conds, rhs.conds),
+				classes:    slices.Clone(lhs.classes),
+				conditions: slices.Concat(lhs.conditions, rhs.conditions),
 			})
 		}
 	}
