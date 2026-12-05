@@ -54,12 +54,12 @@ func signedInGoFile(site string, page reference.SignedInPage) ([]byte, error) {
 	return out, nil
 }
 
-// WriteSignedIn writes p to dir/<p.Name>.go, and dir/pages.go from the records dir
+// WriteSignedIn writes page to dir/<page.Name>.go, and dir/pages.go from the records dir
 // then holds; site is the command that writes them, reference/<site>.
-func WriteSignedIn(dir, site string, p reference.SignedInPage) error {
-	src, err := signedInGoFile(site, p)
+func WriteSignedIn(dir, site string, page reference.SignedInPage) error {
+	src, err := signedInGoFile(site, page)
 	if err != nil {
 		return err
 	}
-	return writeResult(resultFile{dir: dir, site: site, typ: "reference.SignedInPage", name: p.Name, src: src})
+	return writeResult(resultFile{dir: dir, site: site, typ: "reference.SignedInPage", name: page.Name, src: src})
 }

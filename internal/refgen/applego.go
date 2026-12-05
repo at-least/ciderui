@@ -224,10 +224,10 @@ func mergeRecordNames(files []string, name string) []string {
 	return names
 }
 
-// @invariant: r.dir/<r.name>.go is r.src, and r.dir/pages.go the registry of
-// every record r.dir then holds; registry collisions fail before any write
-func writeResult(r resultFile) error {
-	entries, err := os.ReadDir(r.dir)
+// @invariant: result.dir/<result.name>.go is result.src, and result.dir/pages.go the
+// registry of every record result.dir then holds; registry collisions fail before any write
+func writeResult(result resultFile) error {
+	entries, err := os.ReadDir(result.dir)
 	if err != nil {
 		return err
 	}
@@ -237,13 +237,13 @@ func writeResult(r resultFile) error {
 			files = append(files, entry.Name())
 		}
 	}
-	names := mergeRecordNames(files, r.name)
-	registry, err := goRegistry(r.site, r.typ, names)
+	names := mergeRecordNames(files, result.name)
+	registry, err := goRegistry(result.site, result.typ, names)
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(r.dir, r.name+".go"), r.src, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(result.dir, result.name+".go"), result.src, 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(r.dir, "pages.go"), registry, 0o644)
+	return os.WriteFile(filepath.Join(result.dir, "pages.go"), registry, 0o644)
 }

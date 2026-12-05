@@ -252,9 +252,9 @@ func fromJSON(name string, v ojson.Value) (reference.Page, error) {
 	return page, dec.err
 }
 
-func styles(items []reference.Style) ojson.Object {
+func stylesJSON(styles []reference.Style) ojson.Object {
 	out := ojson.Object{}
-	for _, s := range items {
+	for _, s := range styles {
 		if s.Image == nil {
 			out = append(out, ojson.Member{Key: s.Name, Value: ojson.String(s.Text)})
 			continue
@@ -268,14 +268,14 @@ func styles(items []reference.Style) ojson.Object {
 	return out
 }
 
-func probeJSON(p reference.Probe) ojson.Value {
-	if p.Missing {
+func probeJSON(probe reference.Probe) ojson.Value {
+	if probe.Missing {
 		return ojson.Null{}
 	}
-	out := ojson.Object{{Key: "html", Value: ojson.String(p.HTML)}, {Key: "styles", Value: styles(p.Styles)}}
-	if p.Keyframes != nil {
+	out := ojson.Object{{Key: "html", Value: ojson.String(probe.HTML)}, {Key: "styles", Value: stylesJSON(probe.Styles)}}
+	if probe.Keyframes != nil {
 		rules := ojson.Object{}
-		for _, k := range p.Keyframes {
+		for _, k := range probe.Keyframes {
 			frames := ojson.Array{}
 			for _, f := range k.Frames {
 				frames = append(frames, ojson.Object{{Key: "at", Value: ojson.String(f.At)}, {Key: "style", Value: ojson.String(f.Style)}})
@@ -284,30 +284,30 @@ func probeJSON(p reference.Probe) ojson.Value {
 		}
 		out = append(out, ojson.Member{Key: "keyframes", Value: rules})
 	}
-	if p.Sections != nil {
+	if probe.Sections != nil {
 		sections := ojson.Array{}
-		for _, s := range p.Sections {
+		for _, s := range probe.Sections {
 			sections = append(sections, ojson.Array{ojson.String(s.Name), ojson.Number(strconv.Itoa(s.Rows))})
 		}
 		out = append(out, ojson.Member{Key: "sections", Value: sections})
 	}
-	if p.Matches != nil {
+	if probe.Matches != nil {
 		matches := ojson.Object{}
-		for _, m := range p.Matches {
+		for _, m := range probe.Matches {
 			matches = append(matches, ojson.Member{Key: m.Selector, Value: ojson.Bool(m.Matches)})
 		}
 		out = append(out, ojson.Member{Key: "matches", Value: matches})
 	}
-	if p.Box != nil {
-		box := ojson.Object{{Key: "width", Value: ojson.Float(p.Box.Width)}, {Key: "height", Value: ojson.Float(p.Box.Height)}}
-		if p.Box.At != nil {
-			box = append(box, ojson.Member{Key: "top", Value: ojson.Float(p.Box.At.Top)}, ojson.Member{Key: "left", Value: ojson.Float(p.Box.At.Left)})
+	if probe.Box != nil {
+		box := ojson.Object{{Key: "width", Value: ojson.Float(probe.Box.Width)}, {Key: "height", Value: ojson.Float(probe.Box.Height)}}
+		if probe.Box.At != nil {
+			box = append(box, ojson.Member{Key: "top", Value: ojson.Float(probe.Box.At.Top)}, ojson.Member{Key: "left", Value: ojson.Float(probe.Box.At.Left)})
 		}
 		out = append(out, ojson.Member{Key: "box", Value: box})
 	}
-	if p.Animations != nil {
+	if probe.Animations != nil {
 		animations := ojson.Array{}
-		for _, a := range p.Animations {
+		for _, a := range probe.Animations {
 			an := ojson.Object{{Key: "kind", Value: ojson.String(a.Kind)}, {Key: "what", Value: ojson.String(a.What)}, {Key: "on", Value: ojson.String(a.On)}, {Key: "duration", Value: ojson.Float(a.Duration)}, {Key: "delay", Value: ojson.Float(a.Delay)}}
 			if a.Observed != nil {
 				an = append(an, ojson.Member{Key: "direction", Value: ojson.String(a.Observed.Direction)})
@@ -320,10 +320,10 @@ func probeJSON(p reference.Probe) ojson.Value {
 		}
 		out = append(out, ojson.Member{Key: "animations", Value: animations})
 	}
-	if p.States != nil {
+	if probe.States != nil {
 		states := ojson.Object{}
-		for _, s := range p.States {
-			states = append(states, ojson.Member{Key: s.Name, Value: styles(s.Styles)})
+		for _, s := range probe.States {
+			states = append(states, ojson.Member{Key: s.Name, Value: stylesJSON(s.Styles)})
 		}
 		out = append(out, ojson.Member{Key: "states", Value: states})
 	}
