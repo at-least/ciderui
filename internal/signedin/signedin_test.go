@@ -2,6 +2,7 @@ package signedin
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"math"
 	"os"
@@ -15,50 +16,117 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-func TestStringifyAndCanonical(t *testing.T) {
+// @invariant: the text JSON.stringify writes: the keys in their order, a nil member left out, a number as
+// JavaScript writes the one it parsed
+func TestStringifyWritesJSONStringifysText(t *testing.T) {
 	t.Parallel()
-
 	sample := ojson.Object{
 		{Key: "b", Value: ojson.Number("1.0")},
 		{Key: "drop", Value: nil},
 		{Key: "a", Value: ojson.Array{
-			ojson.Object{
-				{Key: "\uFF00", Value: ojson.Bool(true)},
-				{Key: "\U00010000", Value: ojson.Bool(false)},
-			},
+			ojson.Object{{Key: "k", Value: ojson.Bool(true)}},
 			ojson.Number("0.500"),
 			ojson.Null{},
 		}},
 	}
-
-	gotStringify := stringify(sample)
-	wantStringify := `{"b":1,"a":[{"` + "\uFF00" + `":true,"` + "\U00010000" + `":false},0.5,null]}`
-	if gotStringify != wantStringify {
-		t.Errorf("stringify() = %q, want %q", gotStringify, wantStringify)
-	}
-
-	// @invariant: U+10000 encodes as surrogate pair 0xD800 0xDC00, which sorts
-	// before U+FF00 in JavaScript's UTF-16 key order
-	gotCanonical := canonical(sample)
-	wantCanonical := `{"a":[{"` + "\U00010000" + `":false,"` + "\uFF00" + `":true},0.5,null],"b":1}`
-	if gotCanonical != wantCanonical {
-		t.Errorf("canonical() = %q, want %q", gotCanonical, wantCanonical)
+	want := `{"b":1,"a":[{"k":true},0.5,null]}`
+	if got := stringify(sample); got != want {
+		t.Errorf("stringify(%s) = %q, want %q", ojson.MarshalCompact(sample), got, want)
 	}
 }
 
-func TestDigest(t *testing.T) {
+// @invariant: canonical sorts each object's keys in UTF-16 code units, the in-page reader's canon(): U+10000,
+// a surrogate pair, sorts before U+FF00
+func TestCanonicalSortsKeysAsUTF16Units(t *testing.T) {
 	t.Parallel()
+	sample := ojson.Object{
+		{Key: "b", Value: ojson.Number("1.0")},
+		{Key: "a", Value: ojson.Object{
+			{Key: "＀", Value: ojson.Bool(true)},
+			{Key: "\U00010000", Value: ojson.Bool(false)},
+		}},
+	}
+	want := `{"a":{"` + "\U00010000" + `":false,"` + "＀" + `":true},"b":1}`
+	if got := canonical(sample); got != want {
+		t.Errorf("canonical(%s) = %q, want %q", ojson.MarshalCompact(sample), got, want)
+	}
+}
 
+// @invariant: digest is SHA-256's bytes as JSON numbers, the in-page reader's sha()
+func TestDigestIsSHA256AsNumbers(t *testing.T) {
+	t.Parallel()
 	input := `{"path":"/apps/<app>"}`
 	got := digest(input)
 	sum := sha256.Sum256([]byte(input))
 	if len(got) != len(sum) {
-		t.Fatalf("len(digest()) = %d, want %d", len(got), len(sum))
+		t.Fatalf("len(digest(%q)) = %d, want %d", input, len(got), len(sum))
 	}
 	for i, wantByte := range sum {
-		want := ojson.Float(float64(wantByte))
-		if got[i] != want {
-			t.Errorf("digest()[%d] = %v, want %v", i, got[i], want)
+		if want := ojson.Float(float64(wantByte)); got[i] != want {
+			t.Errorf("digest(%q)[%d] = %v, want %v", input, i, got[i], want)
+		}
+	}
+}
+
+// @invariant: the reader's argument: each member a probe has, in their order
+func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name  string
+		probe signedinspec.Probe
+		want  string
+	}{
+		{name: "a name and a selector alone", probe: signedinspec.Probe{Name: "title", Select: "h1"}, want: `[{"name":"title","select":"h1","props":[]}]`},
+		{name: "everything", probe: signedinspec.Probe{Name: "tab", Shadow: "amp-nav", Select: "a", Text: "Apps", Nth: 2, Up: 1, Unseen: true, Pseudo: "::before", Props: []string{"color"}, Box: true}, want: `[{"name":"tab","shadow":"amp-nav","select":"a","text":"Apps","nth":2,"up":1,"unseen":true,"pseudo":"::before","props":["color"],"box":true}]`},
+	}
+	for _, tc := range cases {
+		spec := signedinspec.Spec{Probes: []signedinspec.Probe{tc.probe}}
+		if got := stringify(specGiven(spec)); got != tc.want {
+			t.Errorf("%s: the reader's argument = %s, want %s", tc.name, got, tc.want)
+		}
+	}
+}
+
+// @invariant: a spec with tokens gives the token spec, whatever probes it lists
+func TestSpecGivenGivesTheTokenSpecForATokensSpec(t *testing.T) {
+	t.Parallel()
+	spec := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
+	if got, want := stringify(specGiven(spec)), `{"prefixes":["--tb-"],"exclude":["legacy"]}`; got != want {
+		t.Errorf("a tokens spec's argument = %s, want %s", got, want)
+	}
+}
+
+// @invariant: the script the page runs is the reader called with the spec's own argument, the tokens reader
+// with the download's name too
+func TestScriptCallsTheReaderWithTheSpecsArgument(t *testing.T) {
+	t.Parallel()
+	probes := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "btn", Select: "button", Props: []string{"color"}}}}
+	if got, want := script("button", probes), "await ("+reader+`)([{"name":"btn","select":"button","props":["color"]}])`; got != want {
+		t.Errorf("script(button, a probes spec) = %q..., want %q...", got[:60], want[:60])
+	}
+	tokenSpec := signedinspec.Spec{Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-"}, Exclude: []string{}}}
+	if got, want := script("tokens", tokenSpec), "await ("+tokens+`)({"prefixes":["--tb-"],"exclude":[]}, "tokens.json")`; got != want {
+		t.Errorf("script(tokens, a tokens spec) = %q..., want %q...", got[:60], want[:60])
+	}
+}
+
+// @invariant: a value as a template literal writes it: a string as itself, undefined for none, an array joined
+// by commas
+func TestTextWritesAValueAsATemplateLiteralDoes(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name  string
+		value ojson.Value
+		want  string
+	}{
+		{name: "a string", value: ojson.String("/apps/<app>"), want: "/apps/<app>"},
+		{name: "none, which a template literal writes undefined", value: nil, want: "undefined"},
+		{name: "an array, joined by commas", value: ojson.Array{ojson.Float(1920), ojson.Float(907), ojson.Float(2)}, want: "1920,907,2"},
+		{name: "a number", value: ojson.Number("1.50"), want: "1.5"},
+	}
+	for _, tc := range cases {
+		if got := text(tc.value); got != tc.want {
+			t.Errorf("text(%s) = %q, want %q", tc.name, got, tc.want)
 		}
 	}
 }
@@ -135,6 +203,7 @@ func TestSubstitutePath(t *testing.T) {
 		{name: "team and app", path: "/teams/<team>/apps/<app>", ids: ids, want: "/teams/11111111-2222-3333-4444-555555555555/apps/1234567890"},
 		{name: "missing app", path: "/apps/<app>/overview", ids: map[string]string{}, wantErr: "ids.json has no asc.app for /apps/<app>/overview"},
 		{name: "missing team", path: "/teams/<team>", ids: map[string]string{"app": "123456"}, wantErr: "ids.json has no asc.team for /teams/<team>"},
+		{name: "the first missing of two is named", path: "/teams/<team>/apps/<app>", ids: map[string]string{}, wantErr: "ids.json has no asc.team for /teams/<team>/apps/<app>"},
 	}
 
 	for _, tc := range cases {
@@ -142,11 +211,11 @@ func TestSubstitutePath(t *testing.T) {
 			t.Parallel()
 			got, err := substitutePath(tc.path, "asc", "ids.json", tc.ids)
 			if tc.wantErr != "" {
-				if err == nil {
-					t.Fatalf("substitutePath(%q) = %q, want error %q", tc.path, got, tc.wantErr)
+				if err == nil || err.Error() != tc.wantErr {
+					t.Fatalf("substitutePath(%q) error = %v, want %q", tc.path, err, tc.wantErr)
 				}
-				if err.Error() != tc.wantErr {
-					t.Errorf("substitutePath(%q) error = %q, want %q", tc.path, err.Error(), tc.wantErr)
+				if got != "" {
+					t.Errorf("substitutePath(%q) = %q with an error, want nothing", tc.path, got)
 				}
 				return
 			}
@@ -160,31 +229,47 @@ func TestSubstitutePath(t *testing.T) {
 	}
 }
 
-func TestMaskPathIDsAndCheckPageURL(t *testing.T) {
+// @invariant: the message to the user names no id: a team's UUID and an app's digits become their placeholders
+func TestMaskPathIDsHidesTheTeamsAndAppsIDs(t *testing.T) {
 	t.Parallel()
-
-	masked := maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/6443829102/v12345")
-	wantMasked := "/teams/<team>/apps/<app>/v12345"
-	if masked != wantMasked {
-		t.Errorf("maskPathIDs() = %q, want %q", masked, wantMasked)
+	got := maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/6443829102/v12345")
+	if want := "/teams/<team>/apps/<app>/v12345"; got != want {
+		t.Errorf("maskPathIDs(...) = %q, want %q", got, want)
 	}
+}
 
-	if err := checkPageURL("https://appstoreconnect.apple.com/apps/6443829102/overview", "/apps/6443829102/overview", "/apps/<app>/overview", "overview", "asc"); err != nil {
-		t.Errorf("checkPageURL(matching) = %v, want nil", err)
+func TestCheckPageURL(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name    string
+		url     string
+		wantErr string
+	}{
+		{name: "on the path resolved", url: "https://appstoreconnect.apple.com/apps/6443829102/overview"},
+		{name: "sent to the sign-in page, its ids masked", url: "https://idmsa.apple.com/auth/12345678/11111111-2222-3333-4444-555555555555", wantErr: "overview: not on /apps/<app>/overview (sent to idmsa.apple.com/auth/<app>/<team>): sign in again (go run ./reference/asc --login)"},
+		{name: "another host on the same path", url: "https://example.com/apps/6443829102/overview"},
 	}
+	for _, tc := range cases {
+		err := checkPageURL(tc.url, "/apps/6443829102/overview", "/apps/<app>/overview", "overview", "asc")
+		if got, want := errText(err), tc.wantErr; got != want {
+			t.Errorf("%s: checkPageURL(%q) error = %q, want %q", tc.name, tc.url, got, want)
+		}
+	}
+}
 
-	err := checkPageURL("https://idmsa.apple.com/auth/12345678/11111111-2222-3333-4444-555555555555", "/apps/6443829102/overview", "/apps/<app>/overview", "overview", "asc")
-	if err == nil {
-		t.Fatal("checkPageURL(redirect) = nil, want error")
-	}
-	wantErr := "overview: not on /apps/<app>/overview (sent to idmsa.apple.com/auth/<app>/<team>): sign in again (go run ./reference/asc --login)"
-	if err.Error() != wantErr {
-		t.Errorf("checkPageURL(redirect) error = %q, want %q", err.Error(), wantErr)
-	}
-
+// @invariant: a URL that does not parse is the error, not a message of this package's
+func TestCheckPageURLRefusesAURLThatDoesNotParse(t *testing.T) {
+	t.Parallel()
 	if err := checkPageURL("://bad-url", "/apps", "/apps", "apps", "asc"); err == nil {
-		t.Error("checkPageURL(invalid URL) = nil, want error")
+		t.Error("checkPageURL(://bad-url) = nil, want an error")
 	}
+}
+
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
 }
 
 func TestHasPrivateData(t *testing.T) {
@@ -198,6 +283,7 @@ func TestHasPrivateData(t *testing.T) {
 		{name: "clean styles", input: `/apps/<app>{"font-size":"14px","line-height":"1.428571"}`, want: false},
 		{name: "five digits allowed", input: `height: 12345px`, want: false},
 		{name: "six digits flagged", input: `/apps/123456`, want: true},
+		{name: "six digits after a point are a fraction's", input: `line-height: 1.428571`, want: false},
 		{name: "uuid flagged", input: `11111111-2222-3333-4444-555555555555`, want: true},
 		{name: "email flagged", input: `owner@example.com`, want: true},
 	}
@@ -212,6 +298,8 @@ func TestHasPrivateData(t *testing.T) {
 	}
 }
 
+// @external: a record as the reader hands a probes page back: every probe one, in a 1920x907 window at 2x,
+// read on the spec's path by the reader
 func buildSignedRecord(spec signedinspec.Spec, path string, payloadKey string, payload ojson.Value, readerSrc string) ojson.Object {
 	result := ojson.Object{
 		{Key: "path", Value: ojson.String(path)},
@@ -225,162 +313,281 @@ func buildSignedRecord(spec signedinspec.Spec, path string, payloadKey string, p
 	return result.With(ojson.Member{Key: "sha256", Value: digest(canonical(result))})
 }
 
-func TestVerifyRecord(t *testing.T) {
-	t.Parallel()
-
-	probeSpec := signedinspec.Spec{
+// @external: one probe on App Store Connect's overview page, and what the reader read of it
+var (
+	probeSpec = signedinspec.Spec{
 		Path: "/apps/<app>/overview",
 		Probes: []signedinspec.Probe{
 			{Name: "title", Select: "h1", Props: []string{"font-size"}, Box: true},
 		},
 	}
-	validProbes := ojson.Object{
+	validProbes = ojson.Object{
 		{Key: "title", Value: ojson.Object{
 			{Key: "html", Value: ojson.String("h1")},
 			{Key: "styles", Value: ojson.Object{{Key: "font-size", Value: ojson.String("24px")}}},
 		}},
 	}
+)
 
-	t.Run("valid probe record", func(t *testing.T) {
-		t.Parallel()
-		record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
-		summary, fails := verifyRecord("overview", probeSpec, record)
-		if len(fails) != 0 {
-			t.Fatalf("verifyRecord(valid) fails = %q, want none", fails)
-		}
-		wantSummary := "ok overview: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z"
-		if summary != wantSummary {
-			t.Errorf("verifyRecord(valid) summary = %q, want %q", summary, wantSummary)
-		}
-	})
-
-	t.Run("valid token record", func(t *testing.T) {
-		t.Parallel()
-		tokenSpec := signedinspec.Spec{
-			Path:   "/apps/<app>/overview",
-			Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-color-"}, Exclude: []string{"legacy"}},
-		}
-		validTokens := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("rgb(255, 255, 255)")}}
-		record := buildSignedRecord(tokenSpec, tokenSpec.Path, "tokens", validTokens, tokens)
-		summary, fails := verifyRecord("tokens", tokenSpec, record)
-		if len(fails) != 0 {
-			t.Fatalf("verifyRecord(valid tokens) fails = %q, want none", fails)
-		}
-		wantSummary := "ok tokens: 1 tokens, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z"
-		if summary != wantSummary {
-			t.Errorf("verifyRecord(valid tokens) summary = %q, want %q", summary, wantSummary)
-		}
-	})
-
-	t.Run("tampered digest", func(t *testing.T) {
-		t.Parallel()
-		record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
-		record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
-		_, fails := verifyRecord("overview", probeSpec, record)
-		want := []string{"the result is not what the page handed back (its digest differs)"}
-		if !slices.Equal(fails, want) {
-			t.Errorf("verifyRecord(tampered) fails = %q, want %q", fails, want)
-		}
-	})
-
-	t.Run("wrong path, reader, null probe, and private data", func(t *testing.T) {
-		t.Parallel()
-		badProbes := ojson.Object{
-			{Key: "title", Value: ojson.Null{}},
-			{Key: "leak", Value: ojson.String("user@example.com")},
-		}
-		record := buildSignedRecord(probeSpec, "/apps/123456/other", "probes", badProbes, "other-reader")
-		_, fails := verifyRecord("overview", probeSpec, record)
-		want := []string{
-			"the page ran another reader than READER",
-			"read on /apps/123456/other, not /apps/<app>/overview",
-			"title matched nothing",
-			"it holds what may be the account's: an id or an address",
-		}
-		if !slices.Equal(fails, want) {
-			t.Errorf("verifyRecord(bad) fails = %q, want %q", fails, want)
-		}
-	})
-
-	t.Run("missing token prefix and empty value", func(t *testing.T) {
-		t.Parallel()
-		tokenSpec := signedinspec.Spec{
-			Path:   "/apps/<app>/overview",
-			Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-color-", "--tb-font-"}},
-		}
-		badTokens := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("")}}
-		record := buildSignedRecord(tokenSpec, tokenSpec.Path, "tokens", badTokens, tokens)
-		_, fails := verifyRecord("tokens", tokenSpec, record)
-		want := []string{
-			"--tb-color-bg matched nothing",
-			"no token begins --tb-font-",
-		}
-		if !slices.Equal(fails, want) {
-			t.Errorf("verifyRecord(missing prefix) fails = %q, want %q", fails, want)
-		}
-	})
+// @invariant: a record the page handed back for the spec's own probes passes, and its summary names the count,
+// the kind, the path, the browser, the window and the date
+func TestVerifyRecordPassesAProbesRecordThePageHandedBack(t *testing.T) {
+	t.Parallel()
+	summary, fails := verifyRecord("overview", probeSpec, buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader))
+	if len(fails) != 0 {
+		t.Fatalf("verifyRecord(valid) fails = %q, want none", fails)
+	}
+	want := "ok overview: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z"
+	if summary != want {
+		t.Errorf("verifyRecord(valid) summary = %q, want %q", summary, want)
+	}
 }
 
-func TestUnwrapReaderOutput(t *testing.T) {
+// @invariant: a tokens record passes for the spec's own token spec
+func TestVerifyRecordPassesATokensRecordThePageHandedBack(t *testing.T) {
 	t.Parallel()
+	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-color-"}}}
+	read := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("rgb(255, 255, 255)")}}
+	summary, fails := verifyRecord("tokens", spec, buildSignedRecord(spec, spec.Path, "tokens", read, tokens))
+	if len(fails) != 0 {
+		t.Fatalf("verifyRecord(valid tokens) fails = %q, want none", fails)
+	}
+	if want := "ok tokens: 1 tokens, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z"; summary != want {
+		t.Errorf("verifyRecord(valid tokens) summary = %q, want %q", summary, want)
+	}
+}
 
-	raw := []byte(`{"result":{"path":"/apps","probes":{}},"sha256":[1,2,3]}`)
-	got, err := unwrapReaderOutput("apps", raw)
+// @invariant: a result edited after the page handed it back fails on its digest alone
+func TestVerifyRecordFailsAResultWhoseDigestDiffers(t *testing.T) {
+	t.Parallel()
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
+	_, fails := verifyRecord("overview", probeSpec, record)
+	want := []string{"the result is not what the page handed back (its digest differs)"}
+	if !slices.Equal(fails, want) {
+		t.Errorf("verifyRecord(tampered) fails = %q, want %q", fails, want)
+	}
+}
+
+// @invariant: another reader, another path, a probe that matched nothing and the account's own are each
+// named, all in one answer
+func TestVerifyRecordNamesEachFailOfABadRecord(t *testing.T) {
+	t.Parallel()
+	badProbes := ojson.Object{
+		{Key: "title", Value: ojson.Null{}},
+		{Key: "leak", Value: ojson.String("user@example.com")},
+	}
+	record := buildSignedRecord(probeSpec, "/apps/123456/other", "probes", badProbes, "other-reader")
+	_, fails := verifyRecord("overview", probeSpec, record)
+	want := []string{
+		"the page ran another reader than READER",
+		"read on /apps/123456/other, not /apps/<app>/overview",
+		"title matched nothing",
+		"it holds what may be the account's: an id or an address",
+	}
+	if !slices.Equal(fails, want) {
+		t.Errorf("verifyRecord(bad) fails = %q, want %q", fails, want)
+	}
+}
+
+// @invariant: a record read with other probes than the spec's fails naming what was given
+func TestVerifyRecordFailsARecordReadWithOtherProbes(t *testing.T) {
+	t.Parallel()
+	other := probeSpec
+	other.Probes = []signedinspec.Probe{{Name: "title", Select: "h2"}}
+	_, fails := verifyRecord("overview", probeSpec, buildSignedRecord(other, probeSpec.Path, "probes", validProbes, reader))
+	want := []string{"the page was given other probes than pages/overview's"}
+	if !slices.Equal(fails, want) {
+		t.Errorf("verifyRecord(other probes) fails = %q, want %q", fails, want)
+	}
+}
+
+// @invariant: an empty token matched nothing, and a prefix no token begins is named
+func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
+	t.Parallel()
+	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-color-", "--tb-font-"}}}
+	read := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("")}}
+	_, fails := verifyRecord("tokens", spec, buildSignedRecord(spec, spec.Path, "tokens", read, tokens))
+	want := []string{"--tb-color-bg matched nothing", "no token begins --tb-font-"}
+	if !slices.Equal(fails, want) {
+		t.Errorf("verifyRecord(missing prefix) fails = %q, want %q", fails, want)
+	}
+}
+
+// @invariant: check returns 1 for a record that fails, and 0 for one that passes
+func TestCheckReturnsOneForAFailingRecordAndZeroForOneThatPasses(t *testing.T) {
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	if got := check("overview", probeSpec, record); got != 0 {
+		t.Errorf("check(a passing record) = %d, want 0", got)
+	}
+	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
+	if got := check("overview", probeSpec, record); got != 1 {
+		t.Errorf("check(a failing record) = %d, want 1", got)
+	}
+}
+
+// @invariant: the reader's output, unwrapped: the result's members and sha256 as an ojson file
+func TestUnwrapReaderOutputGivesTheResultWithItsDigest(t *testing.T) {
+	t.Parallel()
+	got, err := unwrapReaderOutput("apps", []byte(`{"result":{"path":"/apps","probes":{}},"sha256":[1,2,3]}`))
 	if err != nil {
 		t.Fatalf("unwrapReaderOutput(valid) unexpected error: %v", err)
 	}
-	want := "{\n \"path\": \"/apps\",\n \"probes\": {},\n \"sha256\": [\n  1,\n  2,\n  3\n ]\n}\n"
-	if string(got) != want {
-		t.Errorf("unwrapReaderOutput(valid) = %q, want %q", string(got), want)
-	}
-
-	if _, err := unwrapReaderOutput("apps", []byte(`[]`)); err == nil {
-		t.Error("unwrapReaderOutput(array) = nil error, want error")
-	}
-	if _, err := unwrapReaderOutput("apps", []byte(`{"sha256":[1]}`)); err == nil {
-		t.Error("unwrapReaderOutput(no result) = nil error, want error")
+	want := ojson.Object{{Key: "path", Value: ojson.String("/apps")}, {Key: "probes", Value: ojson.Object{}}, {Key: "sha256", Value: ojson.Array{ojson.Float(1), ojson.Float(2), ojson.Float(3)}}}
+	if string(ojson.MarshalCompact(gotValue(t, got))) != string(ojson.MarshalCompact(want)) {
+		t.Errorf("unwrapReaderOutput(valid) = %s, want the result's members then sha256", got)
 	}
 }
 
-func TestScript(t *testing.T) {
+// @invariant: output that is no object, or has no result, is refused naming the spec
+func TestUnwrapReaderOutputRefusesOutputWithNoResult(t *testing.T) {
 	t.Parallel()
-
-	probeScript := script("button", signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "btn", Select: "button", Props: []string{"color"}}}})
-	if !strings.HasPrefix(probeScript, "await (async function reader(probes)") {
-		t.Errorf("script(probes) prefix = %q, want reader invocation", probeScript[:min(len(probeScript), 40)])
+	cases := []struct {
+		name, raw, wantErr string
+	}{
+		{name: "an array", raw: `[]`, wantErr: "apps: reader output is not an object"},
+		{name: "no result", raw: `{"sha256":[1]}`, wantErr: "apps: reader output has no result object"},
 	}
+	for _, tc := range cases {
+		if got, err := unwrapReaderOutput("apps", []byte(tc.raw)); err == nil || err.Error() != tc.wantErr {
+			t.Errorf("%s: unwrapReaderOutput(%s) = (%s, %v), want (nothing, %q)", tc.name, tc.raw, got, err, tc.wantErr)
+		}
+	}
+}
 
-	tokenScript := script("tokens", signedinspec.Spec{Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-"}, Exclude: []string{}}})
-	if !strings.HasPrefix(tokenScript, "await (async function tokens(spec, file)") || !strings.HasSuffix(tokenScript, `, "tokens.json")`) {
-		t.Errorf("script(tokens) = %q, want tokens invocation with filename", tokenScript)
+// @invariant: a record is written only once it passes check: one that fails returns check's status and
+// writes nothing into the results
+func TestSaveWritesNothingForAFailingRecord(t *testing.T) {
+	t.Parallel()
+	results := t.TempDir()
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
+	status, err := (siteCLI{resultsDir: results}).save("overview", probeSpec, ojson.Marshal(record))
+	if err != nil || status != 1 {
+		t.Errorf("save(a failing record) = (%d, %v), want (1, nil)", status, err)
+	}
+	entries, readErr := os.ReadDir(results)
+	if readErr != nil {
+		t.Fatalf("ReadDir(%s): %v", results, readErr)
+	}
+	if len(entries) != 0 {
+		t.Errorf("save(a failing record) wrote %v, want nothing", entries)
+	}
+}
+
+// @invariant: a record that passes is written as results/overview.go and pages.go's entry
+func TestSaveWritesTheRecordThatPasses(t *testing.T) {
+	t.Parallel()
+	results := t.TempDir()
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	status, err := (siteCLI{site: "asc", resultsDir: results}).save("overview", probeSpec, ojson.Marshal(record))
+	if err != nil || status != 0 {
+		t.Fatalf("save(a passing record) = (%d, %v), want (0, nil)", status, err)
+	}
+	for _, file := range []string{"overview.go", "pages.go"} {
+		if data := string(readFile(t, filepath.Join(results, file))); !strings.Contains(data, `"overview"`) {
+			t.Errorf("save wrote %s without the record's name:\n%s", file, data)
+		}
+	}
+}
+
+// @invariant: what is no JSON, or no object, is refused naming the spec
+func TestSaveRefusesWhatIsNoRecord(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name, raw, wantErr string
+	}{
+		{name: "torn JSON", raw: `{"path":`, wantErr: "overview: ojson: "},
+		{name: "an array", raw: `[]`, wantErr: "overview holds no object"},
+	}
+	for _, tc := range cases {
+		if status, err := (siteCLI{resultsDir: t.TempDir()}).save("overview", probeSpec, []byte(tc.raw)); err == nil || !strings.HasPrefix(err.Error(), tc.wantErr) || status != 0 {
+			t.Errorf("%s: save(%s) = (%d, %v), want (0, an error naming the spec)", tc.name, tc.raw, status, err)
+		}
+	}
+}
+
+// @invariant: --save reads the file and writes the record in it, as --run would have
+func TestCLISaveWritesTheRecordInTheFile(t *testing.T) {
+	t.Parallel()
+	results := t.TempDir()
+	file := filepath.Join(t.TempDir(), "button.json")
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	if writeErr := os.WriteFile(file, ojson.Marshal(record), 0o644); writeErr != nil {
+		t.Fatalf("WriteFile(%s): %v", file, writeErr)
+	}
+	specs := map[string]signedinspec.Spec{"button": probeSpec}
+	status, err := (siteCLI{site: "asc", specs: specs, resultsDir: results}).cli([]string{"--save", "button", file})
+	if err != nil || status != 0 {
+		t.Errorf("cli(--save button file) = (%d, %v), want (0, nil)", status, err)
+	}
+	if _, statErr := os.Stat(filepath.Join(results, "button.go")); statErr != nil {
+		t.Errorf("--save wrote no button.go: %v", statErr)
+	}
+}
+
+// @invariant: a spec the site has none of is refused naming where the specs are
+func TestCLIFailsASpecTheSiteHasNoneFor(t *testing.T) {
+	t.Parallel()
+	for _, args := range [][]string{{"nowhere"}, {"--run", "nowhere"}, {"--save", "nowhere", "f.json"}, {"--check", "nowhere"}} {
+		if status, err := (siteCLI{site: "asc"}).cli(args); err == nil || err.Error() != `no spec "nowhere" in reference/asc/pages` || status != 0 {
+			t.Errorf("cli(%q) = (%d, %v), want (0, no spec \"nowhere\" in reference/asc/pages)", args, status, err)
+		}
+	}
+}
+
+// @invariant: a check of a spec that has no record yet is refused naming where the records are
+func TestCLIFailsARecordTheSiteHasNoneFor(t *testing.T) {
+	t.Parallel()
+	specs := map[string]signedinspec.Spec{"button": probeSpec}
+	status, err := (siteCLI{site: "asc", specs: specs}).cli([]string{"--check", "button"})
+	if err == nil || err.Error() != `no record "button" in reference/asc/results` || status != 0 {
+		t.Errorf("cli(--check button) with no record = (%d, %v), want (0, no record \"button\" in reference/asc/results)", status, err)
+	}
+}
+
+// @invariant: --save of a file that is not there is the read's error
+func TestCLISaveFailsWhenTheFileIsNotThere(t *testing.T) {
+	t.Parallel()
+	specs := map[string]signedinspec.Spec{"button": probeSpec}
+	if _, err := (siteCLI{site: "asc", specs: specs, resultsDir: t.TempDir()}).cli([]string{"--save", "button", filepath.Join(t.TempDir(), "missing.json")}); err == nil {
+		t.Error("cli(--save button missing.json) error = nil, want the read's error")
 	}
 }
 
 // @invariant: cookies.json is read once the command that launches Chrome starts: none before --login's
-// first save, what the file holds after it, and a file Chrome cannot read back from is said with its path
-func TestCookies(t *testing.T) {
-	profileDir := t.TempDir()
-	missing := siteCLI{profileDir: profileDir}
-	got, err := missing.cookies()
+// first save
+func TestCookiesAreNoneBeforeTheFirstLogin(t *testing.T) {
+	t.Parallel()
+	got, err := (siteCLI{profileDir: t.TempDir()}).cookies()
 	if err != nil || got != nil {
 		t.Errorf("cookies() before --login = (%v, %v), want (nil, nil)", got, err)
 	}
-	path := filepath.Join(profileDir, "cookies.json")
+}
+
+// @invariant: what the file holds is given back, each cookie as it was saved
+func TestCookiesGiveWhatTheFileHolds(t *testing.T) {
+	t.Parallel()
+	profileDir := t.TempDir()
 	const savedJSON = `[{"name":"myacinfo","value":"secret","domain":".apple.com","path":"/"}]`
-	if writeErr := os.WriteFile(path, []byte(savedJSON), 0o600); writeErr != nil {
-		t.Fatalf("WriteFile(%s): %v", savedJSON, writeErr)
+	if writeErr := os.WriteFile(filepath.Join(profileDir, "cookies.json"), []byte(savedJSON), 0o600); writeErr != nil {
+		t.Fatalf("WriteFile(cookies.json): %v", writeErr)
 	}
-	saved := siteCLI{profileDir: profileDir}
-	got, err = saved.cookies()
+	got, err := (siteCLI{profileDir: profileDir}).cookies()
 	if err != nil || len(got) != 1 || got[0].Name != "myacinfo" || got[0].Value != "secret" || got[0].Domain == nil || *got[0].Domain != ".apple.com" || got[0].Path == nil || *got[0].Path != "/" {
 		t.Errorf("cookies() after --login = (%+v, %v), want myacinfo=secret for .apple.com at / and nil", got, err)
 	}
-	const tornJSON = `[{"name":`
-	if writeErr := os.WriteFile(path, []byte(tornJSON), 0o600); writeErr != nil {
-		t.Fatalf("WriteFile(%s): %v", tornJSON, writeErr)
+}
+
+// @invariant: a file Chrome cannot be given back is said with its path
+func TestCookiesFailWithAFileThatIsNoJSON(t *testing.T) {
+	t.Parallel()
+	profileDir := t.TempDir()
+	path := filepath.Join(profileDir, "cookies.json")
+	if writeErr := os.WriteFile(path, []byte(`[{"name":`), 0o600); writeErr != nil {
+		t.Fatalf("WriteFile(cookies.json): %v", writeErr)
 	}
-	torn := siteCLI{profileDir: profileDir}
-	if _, err = torn.cookies(); err == nil || !strings.HasPrefix(err.Error(), path+": ") {
+	if _, err := (siteCLI{profileDir: profileDir}).cookies(); err == nil || !strings.HasPrefix(err.Error(), path+": ") {
 		t.Errorf("cookies() of a torn file = %v, want an error naming %s", err, path)
 	}
 }
@@ -418,10 +625,31 @@ func TestKeepCookies(t *testing.T) {
 			if readErr != nil {
 				t.Fatalf("ReadFile(%s): %v", tc.path, readErr)
 			}
-			const want = `[{"name":"myacinfo","value":"secret","domain":".apple.com","path":"/","expires":0,"httpOnly":false,"secure":false,"sameSite":null,"partitionKey":null}]`
-			if string(got) != want {
-				t.Errorf("keepCookies wrote %s, want %s", got, want)
+			var cookies []playwright.Cookie
+			if jsonErr := json.Unmarshal(got, &cookies); jsonErr != nil || len(cookies) != 1 || cookies[0].Name != "myacinfo" || cookies[0].Value != "secret" {
+				t.Errorf("keepCookies wrote %s, want myacinfo=secret: %v", got, jsonErr)
+			}
+			if info, statErr := os.Stat(tc.path); statErr != nil || info.Mode().Perm() != 0o600 {
+				t.Errorf("the cookies file's mode = %v (%v), want 0600: the session's own", info, statErr)
 			}
 		})
 	}
+}
+
+func gotValue(t *testing.T, raw []byte) ojson.Value {
+	t.Helper()
+	value, err := ojson.Parse(raw)
+	if err != nil {
+		t.Fatalf("the unwrapped output is no JSON: %v\n%s", err, raw)
+	}
+	return value
+}
+
+func readFile(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", path, err)
+	}
+	return data
 }

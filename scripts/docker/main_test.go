@@ -5,9 +5,11 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -47,7 +49,8 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 // before an image is looked for, with the command that re-records
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0", ""} {
-		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value}, "go", "test", "./components/site/btn")
+		// @external: no docker on the subprocess's PATH: were the refusal dropped, nothing could start
+		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./components/site/btn")
 		if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "docker: ") || !strings.Contains(stderr, "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>") {
 			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and the re-record command on stderr", value, code, stdout, stderr, "")
 		}
@@ -195,24 +198,133 @@ func TestReadsDist(t *testing.T) {
 	}
 }
 
-// @invariant: every test under test/ and zola/ that reads dist/ is in distReaders, so none reads a stale
-// one: a package left out fails here, and its own cases in a narrow run read the last build's sheet
-func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
-	grep := exec.Command("git", "grep", "-lE", `kit\.Shipped|"dist/`, "--", "test", "zola")
-	grep.Dir = filepath.Join("..", "..")
-	out, err := grep.Output()
-	if err != nil {
-		t.Fatalf("git grep the readers of dist/: %v", err)
-	}
+// @external: the packages whose tests read dist/ as the tree holds them: every file under test/ and zola/ that names
+// kit.Shipped or "dist/, in process (git grep would be an outside program run for its answer alone)
+func distReadersInTree(t *testing.T) []string {
+	t.Helper()
+	reads := regexp.MustCompile(`kit\.Shipped|"dist/`)
 	var want []string
-	for file := range strings.SplitSeq(strings.TrimSpace(string(out)), "\n") {
-		want = append(want, "./"+filepath.Dir(file))
+	root := filepath.Join("..", "..")
+	for _, dir := range []string{"test", "zola"} {
+		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, entry fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if !entry.Type().IsRegular() {
+				return nil
+			}
+			data, readErr := os.ReadFile(path)
+			if readErr != nil {
+				return readErr
+			}
+			if reads.Match(data) {
+				rel, relErr := filepath.Rel(root, path)
+				if relErr != nil {
+					return relErr
+				}
+				want = append(want, "./"+filepath.ToSlash(filepath.Dir(rel)))
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("walk %s for the readers of dist/: %v", dir, err)
+		}
 	}
 	// @external: the module embeds dist/ (assets.go), and its acceptance tests serve it through that
 	want = append(want, "./acceptance")
-	want = slices.Compact(slices.Sorted(slices.Values(want)))
+	return slices.Compact(slices.Sorted(slices.Values(want)))
+}
+
+// @invariant: every test under test/ and zola/ that reads dist/ is in distReaders, so none reads a stale
+// one: a package left out fails here, and its own cases in a narrow run read the last build's sheet
+func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
+	want := distReadersInTree(t)
 	if got := slices.Clone(distReaders); !slices.Equal(got, want) {
 		t.Errorf("distReaders = %q, want %q: the packages whose tests read dist/", got, want)
+	}
+}
+
+// @invariant: with no command the browser half of the gate runs: every browser-tagged package but the probes',
+// each run once (-count=1)
+func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
+	want := []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
+	if !slices.Equal(browserHalf, want) {
+		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
+	}
+	if slices.Contains(browserHalf, "./test/...") || slices.Contains(browserHalf, "./test/probes") {
+		t.Errorf("browserHalf %q names test/probes, which re-measures apple.com apart from the gate", browserHalf)
+	}
+}
+
+// @invariant: an entry of no permission bits is written readable by its owner, as a record is
+func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
+	dstRoot := t.TempDir()
+	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0, body: "{\"a\": 1}\n", linkname: ""}})
+	if count, err := extractWrittenTar(stream, dstRoot); err != nil || count != 1 {
+		t.Fatalf("extractWrittenTar(an entry of mode 0) = (%d, %v), want (1, nil)", count, err)
+	}
+	info, err := os.Stat(filepath.Join(dstRoot, "components", "site", "btn", "golden.json"))
+	if err != nil {
+		t.Fatalf("Stat(golden.json): %v", err)
+	}
+	if got := info.Mode().Perm(); got != 0o644 {
+		t.Errorf("the entry's mode on disk = %#o, want 0644", got)
+	}
+}
+
+// @external: the one git call repositoryFiles makes is `ls-files -z -co --exclude-standard`, answered from a file
+func fakeGit(t *testing.T, listing string) {
+	t.Helper()
+	bin := t.TempDir()
+	fake := "#!/bin/sh\nPATH=/usr/bin:/bin\n[ \"$1\" = ls-files ] && cat \"$FAKE_LS_FILE\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(fake), 0o755); err != nil {
+		t.Fatalf("WriteFile(git): %v", err)
+	}
+	t.Setenv("PATH", bin)
+	list := filepath.Join(bin, "listing")
+	if err := os.WriteFile(list, []byte(listing), 0o644); err != nil {
+		t.Fatalf("WriteFile(the listing): %v", err)
+	}
+	t.Setenv("FAKE_LS_FILE", list)
+}
+
+// @invariant: the files sent are the ones git lists, as they are on disk: a file deleted on disk stays out, and
+// test/pictures-failed too (the copy back fills it)
+func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
+	root := t.TempDir()
+	for _, file := range []string{"go.mod", "components/site/btn/btn.css", "test/pictures-failed/btn-390.png"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o755); err != nil {
+			t.Fatalf("MkdirAll(%s): %v", file, err)
+		}
+		if err := os.WriteFile(filepath.Join(root, file), []byte("x"), 0o644); err != nil {
+			t.Fatalf("WriteFile(%s): %v", file, err)
+		}
+	}
+	fakeGit(t, "go.mod\x00components/site/btn/btn.css\x00deleted.go\x00test/pictures-failed/btn-390.png\x00")
+	got, err := repositoryFiles(root)
+	if err != nil {
+		t.Fatalf("repositoryFiles() error = %v, want nil", err)
+	}
+	if want := []string{"go.mod", "components/site/btn/btn.css"}; !slices.Equal(got, want) {
+		t.Errorf("repositoryFiles() = %q, want %q", got, want)
+	}
+}
+
+// @invariant: the image is looked for only once the Dockerfile's ignore file admits just the files the image's
+// hash reads: another list is refused before any docker call, naming both
+func TestEnsureTestImageRefusesAnIgnoreFileAdmittingMoreThanTheHashReads(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "test"), 0o755); err != nil {
+		t.Fatalf("MkdirAll(%s/test): %v", root, err)
+	}
+	ignore := "*\n!go.mod\n"
+	if err := os.WriteFile(filepath.Join(root, dockerfile+".dockerignore"), []byte(ignore), 0o755); err != nil {
+		t.Fatalf("WriteFile(%s.dockerignore): %v", dockerfile, err)
+	}
+	_, err := ensureTestImage(root, false)
+	want := "test/Dockerfile.dockerignore admits [go.mod], the hash reads [go.mod go.sum internal/pinned/pinned.go scripts/fetch/main.go]"
+	if err == nil || err.Error() != want {
+		t.Errorf("ensureTestImage(another ignore list) error = %v, want %q", err, want)
 	}
 }
 
@@ -422,137 +534,116 @@ func TestWriteRepositoryTar(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("writeRepositoryTar() entries = %+v, want %+v", got, want)
 	}
+}
 
-	var badBuf bytes.Buffer
-	if escapeErr := writeRepositoryTar(&badBuf, root, []string{"../escape"}); escapeErr == nil {
-		t.Error("writeRepositoryTar(../escape) = nil, want error")
+// @invariant: a path out of the root is refused before anything is written
+func TestWriteRepositoryTarRefusesAPathOutOfTheRoot(t *testing.T) {
+	var archive bytes.Buffer
+	if err := writeRepositoryTar(&archive, t.TempDir(), []string{"../escape"}); err == nil || err.Error() != `unsafe archive path "../escape"` {
+		t.Errorf("writeRepositoryTar(../escape) error = %v, want the path refused", err)
 	}
 }
 
-func TestExtractWrittenTar(t *testing.T) {
-	t.Run("extractsGoldenAndPictureOutputs", func(t *testing.T) {
-		dstRoot := t.TempDir()
-		stream := buildOuterWrittenTar(t, []tarEntrySpec{
-			{
-				name:     "./components/site/btn/golden.json",
-				typeflag: tar.TypeReg,
-				mode:     0o644,
-				body:     "{\"a\": 1}\n",
-				linkname: "",
-			},
-			{
-				name:     "./test/pictures.json",
-				typeflag: tar.TypeReg,
-				mode:     0o644,
-				body:     "{\"btn/default.html at 390\": \"abc\"}\n",
-				linkname: "",
-			},
-			{
-				name:     "test/pictures-failed/btn-default-390.png",
-				typeflag: tar.TypeReg,
-				mode:     0o644,
-				body:     "PNGDATA",
-				linkname: "",
-			},
-		})
-		count, err := extractWrittenTar(stream, dstRoot)
-		if err != nil {
-			t.Fatalf("extractWrittenTar() unexpected error: %v", err)
+// @invariant: what the container wrote comes back under the root: a golden record, a picture's list, a failed
+// picture, each as the entry's bytes, and the count says how many
+func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
+	dstRoot := t.TempDir()
+	stream := buildOuterWrittenTar(t, []tarEntrySpec{
+		{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+		{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
+		{name: "test/pictures-failed/btn-default-390.png", typeflag: tar.TypeReg, mode: 0o644, body: "PNGDATA", linkname: ""},
+	})
+	count, err := extractWrittenTar(stream, dstRoot)
+	if err != nil {
+		t.Fatalf("extractWrittenTar() unexpected error: %v", err)
+	}
+	if count != 3 {
+		t.Errorf("extractWrittenTar() count = %d, want 3", count)
+	}
+	wantFiles := map[string]string{
+		"components/site/btn/golden.json":          "{\"a\": 1}\n",
+		"test/pictures.json":                       "{\"btn/default.html at 390\": \"abc\"}\n",
+		"test/pictures-failed/btn-default-390.png": "PNGDATA",
+	}
+	for relPath, wantBody := range wantFiles {
+		if got := string(readFile(t, filepath.Join(dstRoot, relPath))); got != wantBody {
+			t.Errorf("%s = %q, want %q", relPath, got, wantBody)
 		}
-		if count != 3 {
-			t.Errorf("extractWrittenTar() count = %d, want 3", count)
-		}
-		wantFiles := map[string]string{
-			"components/site/btn/golden.json":          "{\"a\": 1}\n",
-			"test/pictures.json":                       "{\"btn/default.html at 390\": \"abc\"}\n",
-			"test/pictures-failed/btn-default-390.png": "PNGDATA",
-		}
-		for relPath, wantBody := range wantFiles {
-			gotBytes, readErr := os.ReadFile(filepath.Join(dstRoot, relPath))
-			if readErr != nil {
-				t.Fatalf("ReadFile(%s): %v", relPath, readErr)
+	}
+}
+
+// @invariant: an empty written.tar copies nothing back
+func TestExtractWrittenTarOfAnEmptyInnerArchiveCopiesNothing(t *testing.T) {
+	count, err := extractWrittenTar(buildOuterWrittenTar(t, nil), t.TempDir())
+	if err != nil || count != 0 {
+		t.Errorf("extractWrittenTar(empty) = (%d, %v), want (0, nil)", count, err)
+	}
+}
+
+// @invariant: a docker cp stream without written.tar is an error: the container's wrapper always writes it
+func TestExtractWrittenTarRefusesAStreamWithoutWrittenTar(t *testing.T) {
+	outer := buildTarBytes(t, []tarEntrySpec{{name: "other.tar", typeflag: tar.TypeReg, mode: 0o644, body: "", linkname: ""}})
+	if gotCount, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil || err.Error() != "written.tar missing from docker cp archive" || gotCount != 0 {
+		t.Errorf("extractWrittenTar(other.tar) = (%d, %v), want (0, written.tar missing from docker cp archive)", gotCount, err)
+	}
+}
+
+// @invariant: a path that could leave the root, or name the repository's own .git, is refused and writes nothing
+func TestExtractWrittenTarRefusesAnUnsafePath(t *testing.T) {
+	for _, badPath := range []string{"../escape.json", "./../escape.json", "nested/../../escape.json", "/etc/passwd", ".", "", ".git/config", "./.git/HEAD"} {
+		t.Run(badPath, func(t *testing.T) {
+			parentDir := t.TempDir()
+			dstRoot := filepath.Join(parentDir, "repo")
+			if err := os.MkdirAll(dstRoot, 0o755); err != nil {
+				t.Fatalf("MkdirAll(repo): %v", err)
 			}
-			if got := string(gotBytes); got != wantBody {
-				t.Errorf("%s = %q, want %q", relPath, got, wantBody)
+			stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: badPath, typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""}})
+			if gotCount, err := extractWrittenTar(stream, dstRoot); err == nil {
+				t.Errorf("extractWrittenTar(%q) = (%d, nil), want an error", badPath, gotCount)
 			}
-		}
-	})
-
-	t.Run("emptyInnerArchive", func(t *testing.T) {
-		dstRoot := t.TempDir()
-		count, err := extractWrittenTar(buildOuterWrittenTar(t, nil), dstRoot)
-		if err != nil {
-			t.Fatalf("extractWrittenTar(empty) unexpected error: %v", err)
-		}
-		if count != 0 {
-			t.Errorf("extractWrittenTar(empty) count = %d, want 0", count)
-		}
-	})
-
-	t.Run("missingOuterEntry", func(t *testing.T) {
-		outer := buildTarBytes(t, []tarEntrySpec{
-			{name: "other.tar", typeflag: tar.TypeReg, mode: 0o644, body: "", linkname: ""},
+			if _, statErr := os.Stat(filepath.Join(parentDir, "escape.json")); !errors.Is(statErr, os.ErrNotExist) {
+				t.Errorf("escape.json stat = %v, want os.ErrNotExist", statErr)
+			}
 		})
-		if gotCount, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil {
-			t.Errorf("extractWrittenTar(other.tar) = (%d, nil), want error", gotCount)
-		}
-	})
+	}
+}
 
-	t.Run("rejectsUnsafePaths", func(t *testing.T) {
-		badPaths := []string{
-			"../escape.json",
-			"./../escape.json",
-			"nested/../../escape.json",
-			"/etc/passwd",
-			".",
-			"",
-			".git/config",
-			"./.git/HEAD",
-		}
-		for _, badPath := range badPaths {
-			t.Run(badPath, func(t *testing.T) {
-				parentDir := t.TempDir()
-				dstRoot := filepath.Join(parentDir, "repo")
-				if err := os.MkdirAll(dstRoot, 0o755); err != nil {
-					t.Fatalf("MkdirAll(repo): %v", err)
-				}
-				stream := buildOuterWrittenTar(t, []tarEntrySpec{
-					{name: badPath, typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
-				})
-				if gotCount, err := extractWrittenTar(stream, dstRoot); err == nil {
-					t.Errorf("extractWrittenTar(%q) = (%d, nil), want error", badPath, gotCount)
-				}
-				if _, statErr := os.Stat(filepath.Join(parentDir, "escape.json")); !errors.Is(statErr, os.ErrNotExist) {
-					t.Errorf("escape.json stat = %v, want os.ErrNotExist", statErr)
-				}
-			})
-		}
-		if gotLocal, err := cleanArchivePath("./"); err == nil {
-			t.Errorf("cleanArchivePath(\"./\") = (%q, nil), want error", gotLocal)
-		}
-	})
+// @invariant: the root itself, as "./", is no path to write
+func TestCleanArchivePathRefusesTheRootItself(t *testing.T) {
+	if got, err := cleanArchivePath("./"); err == nil || err.Error() != `unsafe archive path "./"` {
+		t.Errorf("cleanArchivePath(\"./\") = (%q, %v), want the path refused", got, err)
+	}
+}
 
-	t.Run("rejectsNonRegularAndSymlinkTargets", func(t *testing.T) {
-		dstRoot := t.TempDir()
-		symlinkArchive := buildOuterWrittenTar(t, []tarEntrySpec{
-			{name: "nested/link.json", typeflag: tar.TypeSymlink, mode: 0o777, body: "", linkname: "/etc/passwd"},
-		})
-		if gotCount, err := extractWrittenTar(symlinkArchive, dstRoot); err == nil {
-			t.Errorf("extractWrittenTar(symlink entry) = (%d, nil), want error", gotCount)
-		}
+// @invariant: written.tar holds regular files alone: a symlink entry is refused
+func TestExtractWrittenTarRefusesASymlinkEntry(t *testing.T) {
+	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "nested/link.json", typeflag: tar.TypeSymlink, mode: 0o777, body: "", linkname: "/etc/passwd"}})
+	if gotCount, err := extractWrittenTar(stream, t.TempDir()); err == nil || err.Error() != `written.tar entry "nested/link.json": non-regular type 50` || gotCount != 0 {
+		t.Errorf("extractWrittenTar(a symlink entry) = (%d, %v), want (0, the entry named non-regular)", gotCount, err)
+	}
+}
 
-		outside := t.TempDir()
-		if err := os.Symlink(outside, filepath.Join(dstRoot, "linked")); err != nil {
-			t.Fatalf("Symlink(linked): %v", err)
-		}
-		throughLink := buildOuterWrittenTar(t, []tarEntrySpec{
-			{name: "linked/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
-		})
-		if gotCount, err := extractWrittenTar(throughLink, dstRoot); err == nil {
-			t.Errorf("extractWrittenTar(through symlink parent) = (%d, nil), want error", gotCount)
-		}
-		if _, statErr := os.Stat(filepath.Join(outside, "golden.json")); !errors.Is(statErr, os.ErrNotExist) {
-			t.Errorf("outside/golden.json stat = %v, want os.ErrNotExist", statErr)
-		}
-	})
+// @invariant: a file is not written through a symlinked directory: it would land outside the root
+func TestExtractWrittenTarRefusesAPathThroughASymlinkedDirectory(t *testing.T) {
+	dstRoot := t.TempDir()
+	outside := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(dstRoot, "linked")); err != nil {
+		t.Fatalf("Symlink(linked): %v", err)
+	}
+	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "linked/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""}})
+	if gotCount, err := extractWrittenTar(stream, dstRoot); err == nil || err.Error() != "refusing symlink path linked/golden.json" {
+		t.Errorf("extractWrittenTar(through a symlinked directory) = (%d, %v), want the path refused", gotCount, err)
+	}
+	if _, statErr := os.Stat(filepath.Join(outside, "golden.json")); !errors.Is(statErr, os.ErrNotExist) {
+		t.Errorf("outside/golden.json stat = %v, want os.ErrNotExist", statErr)
+	}
+}
+
+func readFile(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", path, err)
+	}
+	return data
 }

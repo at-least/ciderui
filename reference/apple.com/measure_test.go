@@ -7,22 +7,25 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// TestStrip holds strip to the Node probe's: each want is what its strip gave.
+// @invariant: strip holds strip to the Node probe's: each want is what its strip gave. The head as a result
+// records it without the page's words
 func TestStrip(t *testing.T) {
-	for head, want := range map[string]string{
-		`<nav id="g" aria-label="Global">x</nav>`:                `<nav id="g" aria-label="…"></nav>`,
-		`<a title="Hi there" alt="A">b</a><img placeholder="cut`: `<a title="…" alt="…"></a><img placeholder="…`,
-		`<p class="x">text<span aria-label="">y`:                 `<p class="x"><span aria-label="">`,
-	} {
-		if got := strip(head); got != want {
-			t.Errorf("strip(%q) = %q, want %q", head, got, want)
-		}
+	cases := []struct{ name, head, want string }{
+		{name: "a labelled element", head: `<nav id="g" aria-label="Global">x</nav>`, want: `<nav id="g" aria-label="…"></nav>`},
+		{name: "two attributes and a cut one", head: `<a title="Hi there" alt="A">b</a><img placeholder="cut`, want: `<a title="…" alt="…"></a><img placeholder="…`},
+		{name: "an empty label is no word", head: `<p class="x">text<span aria-label="">y`, want: `<p class="x"><span aria-label="">`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := strip(tc.head); got != tc.want {
+				t.Errorf("strip(%q) = %q, want %q", tc.head, got, tc.want)
+			}
+		})
 	}
 }
 
-// TestAction holds action to what the browser loop performed for each field:
-// every kind, both refusals, the first kind a probe names alone, and a point
-// over a selector.
+// @invariant: action holds action to what the browser loop performed for each field: every kind, both
+// refusals, the first kind a probe names alone, and a point over a selector
 func TestAction(t *testing.T) {
 	at := pagespec.At(120, 44)
 	cases := []struct {

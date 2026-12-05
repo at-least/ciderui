@@ -33,15 +33,15 @@ func TestParseSVG(t *testing.T) {
 		{key: "stroke-width", value: "2"},
 	}
 	if !slices.Equal(got.attributes, wantAttrs) {
-		t.Errorf("attributes: got %v, want %v", got.attributes, wantAttrs)
+		t.Errorf("parseSVG(check) attributes = %v, want %v", got.attributes, wantAttrs)
 	}
 	wantRoot := `viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"`
 	if got.root != wantRoot {
-		t.Errorf("root: got %q, want %q", got.root, wantRoot)
+		t.Errorf("parseSVG(check) root = %q, want %q", got.root, wantRoot)
 	}
 	wantInner := `<path d="M20 6 9 17l-5-5"/><circle cx="12" cy="12" r="10"/>`
 	if got.inner != wantInner {
-		t.Errorf("inner: got %q, want %q", got.inner, wantInner)
+		t.Errorf("parseSVG(check) inner = %q, want %q", got.inner, wantInner)
 	}
 }
 
@@ -51,7 +51,7 @@ func TestParseSVGMalformed(t *testing.T) {
 		t.Fatal("got nil error, want error for missing <svg>")
 	}
 	if !strings.Contains(err.Error(), "icons/broken.svg holds no <svg>") {
-		t.Errorf("error: got %q, want substring %q", err.Error(), "icons/broken.svg holds no <svg>")
+		t.Errorf("parseSVG(broken, a div) error = %q, want icons/broken.svg holds no <svg>", err)
 	}
 }
 
@@ -260,7 +260,7 @@ func TestRenderSourceErrors(t *testing.T) {
 				t.Fatalf("got nil error, want error containing %q", tc.wantErr)
 			}
 			if !strings.Contains(err.Error(), tc.wantErr) {
-				t.Errorf("error: got %q, want substring %q", err.Error(), tc.wantErr)
+				t.Errorf("renderSource(%s) error = %q, want it to say %q", tc.name, err, tc.wantErr)
 			}
 		})
 	}
@@ -277,6 +277,20 @@ func TestIconNodesPreservesOrder(t *testing.T) {
 	}
 	wantAttrs := []attribute{{key: "z", value: "1"}, {key: "a", value: "2"}}
 	if !slices.Equal(got[0].elements[0].attributes, wantAttrs) {
-		t.Errorf("attribute order: got %v, want %v", got[0].elements[0].attributes, wantAttrs)
+		t.Errorf("iconNodes(z-icon) attribute order = %v, want %v", got[0].elements[0].attributes, wantAttrs)
+	}
+}
+
+// @invariant: a file of no icons is refused, not rendered as a package of none
+func TestIconNodesRefusesAFileOfNoIcons(t *testing.T) {
+	if got, err := iconNodes([]byte(`{}`)); err == nil || err.Error() != "no icons" || got != nil {
+		t.Errorf("iconNodes({}) = (%v, %v), want (nil, no icons)", got, err)
+	}
+}
+
+// @invariant: a file that is no icon table is refused where it goes wrong
+func TestIconNodesRefusesAFileThatIsNoTable(t *testing.T) {
+	if _, err := iconNodes([]byte(`["check"]`)); err == nil || err.Error() != "[ where { belongs" {
+		t.Errorf("iconNodes([check]) error = %v, want [ where { belongs", err)
 	}
 }

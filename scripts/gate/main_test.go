@@ -63,7 +63,8 @@ func TestRunErrorIncludesStdoutAndStderr(t *testing.T) {
 }
 
 func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
-	code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1"}, "check")
+	// @external: no go on the subprocess's PATH: were a refusal dropped, no check could start
+	code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", "PATH=" + t.TempDir()}, "check")
 	if want := "usage: go run ./scripts/gate\n"; code != 2 || stdout != "" || stderr != want {
 		t.Errorf("gate check: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", code, stdout, stderr, "", want)
 	}
@@ -84,7 +85,7 @@ func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T)
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", tc.value})
+			code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", tc.value, "PATH=" + t.TempDir()})
 			if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "gate: ") || !strings.Contains(stderr, tc.want) {
 				t.Errorf("%s: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and %q on stderr", tc.value, code, stdout, stderr, "", tc.want)
 			}
@@ -108,7 +109,7 @@ func TestSummarizeBrowserDropsPassingAndNoTestLines(t *testing.T) {
 }
 
 func TestSummarizeBrowserStreamsAndListsEveryFailedPackage(t *testing.T) {
-	input := "ok  \texample.com/a\t0.1s\n--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\t0.3s\n"
+	input := "ok  \texample.com/a\t0.1s\n--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\n"
 	var streamed strings.Builder
 	stdout, stderr, code := summarizeBrowser(
 		strings.NewReader(input),
@@ -116,7 +117,7 @@ func TestSummarizeBrowserStreamsAndListsEveryFailedPackage(t *testing.T) {
 		func() error { return errors.New("exit status 1") },
 		func() time.Duration { return 12 * time.Second },
 	)
-	wantStreamed := "--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\t0.3s\n"
+	wantStreamed := "--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\n"
 	wantStderr := "gate: 1 browser packages passed, failed: example.com/b example.com/c, in 12s (exit status 1)\n"
 	if code != 1 || streamed.String() != wantStreamed || stdout != "" || stderr != wantStderr {
 		t.Errorf("summarizeBrowser(failing packages) = code=%d streamed=%q stdout=%q stderr=%q, want code=1 streamed=%q stdout=%q stderr=%q",
