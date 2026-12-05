@@ -376,9 +376,9 @@ func (c cache) fetch(url, sha256Hex string, mode fs.FileMode) (string, error) {
 	return dest, nil
 }
 
-func unpackFile(tarballPath, member, destPath string, mode fs.FileMode) (string, error) {
-	if _, statErr := os.Stat(destPath); statErr == nil {
-		return destPath, nil
+func unpackFile(tarballPath, member, dest string, mode fs.FileMode) (string, error) {
+	if _, statErr := os.Stat(dest); statErr == nil {
+		return dest, nil
 	} else if !errors.Is(statErr, os.ErrNotExist) {
 		return "", fmt.Errorf("pinned: %w", statErr)
 	}
@@ -392,9 +392,9 @@ func unpackFile(tarballPath, member, destPath string, mode fs.FileMode) (string,
 	if err != nil {
 		return "", fmt.Errorf("pinned: unpack %s: %w", tarballPath, err)
 	}
-	tr := tar.NewReader(gz)
+	archive := tar.NewReader(gz)
 	for {
-		hdr, err := tr.Next()
+		hdr, err := archive.Next()
 		if errors.Is(err, io.EOF) {
 			return "", fmt.Errorf("pinned: unpack %s: %s not found in archive", tarballPath, member)
 		}
@@ -407,16 +407,16 @@ func unpackFile(tarballPath, member, destPath string, mode fs.FileMode) (string,
 		if filepath.ToSlash(strings.TrimPrefix(hdr.Name, "./")) != member {
 			continue
 		}
-		if err = os.MkdirAll(filepath.Dir(destPath), 0o755); err != nil {
+		if err = os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 			return "", fmt.Errorf("pinned: %w", err)
 		}
-		tmp, err := os.CreateTemp(filepath.Dir(destPath), ".unpack-*")
+		tmp, err := os.CreateTemp(filepath.Dir(dest), ".unpack-*")
 		if err != nil {
 			return "", fmt.Errorf("pinned: %w", err)
 		}
 		tmpName := tmp.Name()
 		defer os.Remove(tmpName)
-		if _, err := io.Copy(tmp, tr); err != nil {
+		if _, err := io.Copy(tmp, archive); err != nil {
 			tmp.Close()
 			return "", fmt.Errorf("pinned: unpack %s: %w", tarballPath, err)
 		}
@@ -427,10 +427,10 @@ func unpackFile(tarballPath, member, destPath string, mode fs.FileMode) (string,
 		if err := tmp.Close(); err != nil {
 			return "", fmt.Errorf("pinned: %w", err)
 		}
-		if err := publishFile(tmpName, destPath); err != nil {
+		if err := publishFile(tmpName, dest); err != nil {
 			return "", fmt.Errorf("pinned: %w", err)
 		}
-		return destPath, nil
+		return dest, nil
 	}
 }
 
@@ -468,9 +468,9 @@ func unpackDir(tarballPath, destDir string) (string, error) {
 	defer os.RemoveAll(tmpRoot)
 
 	var topDir string
-	tr := tar.NewReader(gz)
+	archive := tar.NewReader(gz)
 	for {
-		hdr, err := tr.Next()
+		hdr, err := archive.Next()
 		if errors.Is(err, io.EOF) {
 			break
 		}
@@ -498,7 +498,7 @@ func unpackDir(tarballPath, destDir string) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("pinned: %w", err)
 		}
-		if _, err := io.Copy(outHandle, tr); err != nil {
+		if _, err := io.Copy(outHandle, archive); err != nil {
 			outHandle.Close()
 			return "", fmt.Errorf("pinned: unpack %s: %w", tarballPath, err)
 		}
