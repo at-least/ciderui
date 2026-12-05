@@ -307,8 +307,8 @@ func TestValueHelpers(t *testing.T) {
 	if err != nil {
 		t.Fatalf("js(object) error = %v, want nil", err)
 	}
-	if got := num(at(gotObj, "n")); got != 48 {
-		t.Errorf("num(at(obj, \"n\")) = %v, want 48", got)
+	if got := number(at(gotObj, "n")); got != 48 {
+		t.Errorf("number(at(obj, \"n\")) = %v, want 48", got)
 	}
 	if got := at(gotObj, "arr", 0); got != "a" {
 		t.Errorf("at(obj, \"arr\", 0) = %v, want \"a\"", got)
@@ -322,8 +322,8 @@ func TestValueHelpers(t *testing.T) {
 	if got := at("not-a-map", "key"); got != nil {
 		t.Errorf("at(non-map, \"key\") = %v, want nil", got)
 	}
-	if got := num("48"); !math.IsNaN(got) {
-		t.Errorf("num(\"48\") = %v, want NaN", got)
+	if got := number("48"); !math.IsNaN(got) {
+		t.Errorf("number(\"48\") = %v, want NaN", got)
 	}
 	if got := list("not-a-slice"); got != nil {
 		t.Errorf("list(non-slice) = %v, want nil", got)

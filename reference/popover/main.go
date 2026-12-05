@@ -37,19 +37,19 @@ type claim struct {
 }
 
 func claimsOf(parsed any, ios, keyboard bool) []claim {
-	near := func(have any, want float64) bool { return math.Abs(num(have)-want) <= 0.05 }
+	near := func(have any, want float64) bool { return math.Abs(number(have)-want) <= 0.05 }
 	wantLines := [][]float64{{3.5, 3.5, 11.5, 11.5}, {3.5, 3.5, 11.5, 11.5}}
 	open1, close1 := at(parsed, "samples", 0), at(parsed, "samples", 1)
 	opened := at(parsed, "opened")
 	growing := false
 	for _, frame := range list(at(open1, "frames")) {
-		if height := num(at(frame, 1)); height > 48.5 && height < num(at(opened, "windowHeight"))-0.5 {
+		if height := number(at(frame, 1)); height > 48.5 && height < number(at(opened, "windowHeight"))-0.5 {
 			growing = true
 		}
 	}
 	underOne := false
 	for _, frame := range list(at(open1, "frames")) {
-		if at(frame, 3) != nil && num(at(frame, 3)) < 1 {
+		if at(frame, 3) != nil && number(at(frame, 3)) < 1 {
 			underOne = true
 		}
 	}
@@ -70,14 +70,14 @@ func claimsOf(parsed any, ios, keyboard bool) []claim {
 	}
 	closedFlat := true
 	for _, frame := range list(at(close1, "frames")) {
-		closedFlat = closedFlat && num(at(frame, 1)) == 48
+		closedFlat = closedFlat && number(at(frame, 1)) == 48
 	}
 	closed, again, tabbed, escaped := at(parsed, "closed"), at(parsed, "closedAgain"), at(parsed, "tabbed"), at(parsed, "afterEscape")
 	claims := []claim{
-		{"closed, the page shows the list as its row", at(closed, "open") == false && at(closed, "display") == "flex" && at(closed, "position") == "static" && num(at(closed, "height")) == 48},
-		{"its button opens it over the window", at(opened, "open") == true && at(opened, "position") == "fixed" && num(at(opened, "top")) == 0 && num(at(opened, "height")) == num(at(opened, "windowHeight"))},
+		{"closed, the page shows the list as its row", at(closed, "open") == false && at(closed, "display") == "flex" && at(closed, "position") == "static" && number(at(closed, "height")) == 48},
+		{"its button opens it over the window", at(opened, "open") == true && at(opened, "position") == "fixed" && number(at(opened, "top")) == 0 && number(at(opened, "height")) == number(at(opened, "windowHeight"))},
 		{"it grows from the bar: a frame between 48px and the window", at(open1, "to") == "open" && growing},
-		{"its rows come in from transparent", num(at(open1, "frames", 0, 2)) == 0 && num(at(opened, "rowOpacity")) == 1},
+		{"its rows come in from transparent", number(at(open1, "frames", 0, 2)) == 0 && number(at(opened, "rowOpacity")) == 1},
 		{"the page is held while it is open", at(opened, "rootOverflow") == "hidden" && at(again, "rootOverflow") != "hidden"},
 		{"the focus is on its close button", at(opened, "focus") == "close"},
 		{"the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", underOne && anX},
@@ -89,7 +89,7 @@ func claimsOf(parsed any, ios, keyboard bool) []claim {
 		}
 		claims = append(claims, claim{key + " goes from the close button to the first link", at(tabbed, "focus") == "one"})
 	}
-	claims = append(claims, claim{"the close button closes it at once", at(again, "open") == false && at(again, "position") == "static" && num(at(again, "height")) == 48 && at(close1, "to") == "closed" && closedFlat})
+	claims = append(claims, claim{"the close button closes it at once", at(again, "open") == false && at(again, "position") == "static" && number(at(again, "height")) == 48 && at(close1, "to") == "closed" && closedFlat})
 	if !ios {
 		claims = append(claims,
 			claim{"the focus is back on the button", at(again, "focus") == "button"},
@@ -115,17 +115,17 @@ func run() (bool, error) {
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		w.Write(html)
 	})}
-	var serveWG sync.WaitGroup
-	serveWG.Add(1)
+	var serving sync.WaitGroup
+	serving.Add(1)
 	go func() {
-		defer serveWG.Done()
+		defer serving.Done()
 		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", serveErr)
 		}
 	}()
 	defer func() {
 		server.Close()
-		serveWG.Wait()
+		serving.Wait()
 	}()
 	src, err := os.ReadFile(filepath.Join(probe.Dir("popover"), "popover.js"))
 	if err != nil {
@@ -299,7 +299,7 @@ func at(value any, path ...any) any {
 
 // @invariant: NaN where value is no number, so every comparison with it is false, as
 // with undefined in JavaScript
-func num(value any) float64 {
+func number(value any) float64 {
 	parsed, ok := value.(float64)
 	if !ok {
 		return math.NaN()
