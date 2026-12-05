@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/document"
 	g "maragu.dev/gomponents"
 	h "maragu.dev/gomponents/html"
@@ -13,23 +14,20 @@ import (
 
 var errDiskFull = errors.New("disk full")
 
-func basePage(title string, children g.Node) document.Page {
-	return document.Page{
-		Owner:      "Page",
-		Lang:       "en",
-		Title:      title,
-		Stylesheet: "/ciderui.css",
-		Head:       nil,
-		Class:      "",
-		BodyClass:  "",
-		Children:   children,
-	}
+var home = document.Page{
+	Owner:      "site.Page",
+	Lang:       "en",
+	Title:      "Home",
+	Stylesheet: "/ciderui.css",
+	Head:       nil,
+	Class:      "",
+	BodyClass:  "",
+	Children:   nil,
 }
 
-func catchPanic(run func()) (recovered any) {
-	defer func() {
-		recovered = recover()
-	}()
+// @invariant: panicOf returns what run panicked with, nil when it returned, so the test judges the value
+func panicOf(run func()) (recovered any) {
+	defer func() { recovered = recover() }()
 	run()
 	return nil
 }
@@ -42,111 +40,56 @@ type failingWriter struct{}
 
 func (failingWriter) Write([]byte) (int, error) { return 0, errDiskFull }
 
-func TestPageRenderWritesDoctypeAndLang(t *testing.T) {
-	page := basePage("Home", nil)
-	page.Lang = "fr"
+func render(t *testing.T, page document.Page) string {
+	t.Helper()
 	var out strings.Builder
 	if err := page.Render(&out); err != nil {
-		t.Fatalf("Page.Render() unexpected error: %v", err)
+		t.Fatalf("Page.Render() = %v, want no error", err)
 	}
-	got := out.String()
-	wantPrefix := `<!doctype html><html lang="fr">`
-	if !strings.HasPrefix(got, wantPrefix) {
-		t.Errorf("Page.Render() = %q, want prefix %q", got, wantPrefix)
-	}
+	return out.String()
 }
 
-func TestPageRenderWritesCharsetAndViewportMeta(t *testing.T) {
-	var out strings.Builder
-	if err := basePage("Home", nil).Render(&out); err != nil {
-		t.Fatalf("Page.Render() unexpected error: %v", err)
-	}
-	got := out.String()
-	for _, want := range []string{
-		`<meta charset="utf-8">`,
-		`<meta name="viewport" content="width=device-width, initial-scale=1">`,
+func TestPageRendersTheDocumentAroundItsParts(t *testing.T) {
+	t.Parallel()
+
+	siteSheet := h.Link(h.Rel("stylesheet"), h.Href("/site.css"))
+	for _, row := range []struct {
+		name string
+		page document.Page
+		want string
+	}{
+		{
+			name: "every field written, the kit's stylesheet before the head's, the title escaped",
+			page: document.Page{
+				Owner:      "site.Page",
+				Lang:       "fr",
+				Title:      "Tom & Jerry <3",
+				Stylesheet: "/ciderui.css",
+				Head:       siteSheet,
+				Class:      "theme-dark",
+				BodyClass:  "app-shell",
+				Children:   h.Main(g.Text("Hello")),
+			},
+			want: `<!doctype html><html lang="fr" class="theme-dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tom &amp; Jerry &lt;3</title><link rel="stylesheet" href="/ciderui.css"><link rel="stylesheet" href="/site.css"></head><body class="app-shell"><main>Hello</main></body></html>`,
+		},
+		{
+			name: "no class, head or children writes no attribute or node for them",
+			page: home,
+			want: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><link rel="stylesheet" href="/ciderui.css"></head><body></body></html>`,
+		},
 	} {
-		if !strings.Contains(got, want) {
-			t.Errorf("Page.Render() = %q, want substring %q", got, want)
-		}
+		t.Run(row.name, func(t *testing.T) {
+			t.Parallel()
+			if got := render(t, row.page); got != row.want {
+				t.Errorf("Page.Render() =\n%s\nwant\n%s", got, row.want)
+			}
+		})
 	}
 }
 
-func TestPageRenderEscapesTitleText(t *testing.T) {
-	var out strings.Builder
-	if err := basePage("Tom & Jerry <3", nil).Render(&out); err != nil {
-		t.Fatalf("Page.Render() unexpected error: %v", err)
-	}
-	got := out.String()
-	want := "<title>Tom &amp; Jerry &lt;3</title>"
-	if !strings.Contains(got, want) {
-		t.Errorf("Page.Render() = %q, want escaped title %q", got, want)
-	}
-}
+func TestPagePanicsOnAnEmptyField(t *testing.T) {
+	t.Parallel()
 
-func TestPageRenderPlacesStylesheetBeforeHead(t *testing.T) {
-	page := basePage("Home", nil)
-	page.Head = h.Link(h.Rel("stylesheet"), h.Href("/site.css"))
-	var out strings.Builder
-	if err := page.Render(&out); err != nil {
-		t.Fatalf("Page.Render() unexpected error: %v", err)
-	}
-	got := out.String()
-	sheetLink := `<link rel="stylesheet" href="/ciderui.css">`
-	headLink := `<link rel="stylesheet" href="/site.css">`
-	sheetPos := strings.Index(got, sheetLink)
-	headPos := strings.Index(got, headLink)
-	if sheetPos < 0 {
-		t.Errorf("Page.Render() = %q, want stylesheet link %q", got, sheetLink)
-	}
-	if headPos < 0 {
-		t.Errorf("Page.Render() = %q, want head node %q", got, headLink)
-	}
-	if sheetPos >= 0 && headPos >= 0 && sheetPos >= headPos {
-		t.Errorf("Page.Render() placed stylesheet at %d after head at %d, want stylesheet before head", sheetPos, headPos)
-	}
-}
-
-func TestPageRenderAppliesOptionalClasses(t *testing.T) {
-	styled := basePage("Home", nil)
-	styled.Class = "theme-dark"
-	styled.BodyClass = "app-shell"
-	var styledOut strings.Builder
-	if err := styled.Render(&styledOut); err != nil {
-		t.Fatalf("Page.Render() with classes unexpected error: %v", err)
-	}
-	gotStyled := styledOut.String()
-	for _, want := range []string{`<html lang="en" class="theme-dark">`, `<body class="app-shell">`} {
-		if !strings.Contains(gotStyled, want) {
-			t.Errorf("Page.Render() with classes = %q, want substring %q", gotStyled, want)
-		}
-	}
-
-	var plainOut strings.Builder
-	if err := basePage("Home", nil).Render(&plainOut); err != nil {
-		t.Fatalf("Page.Render() without classes unexpected error: %v", err)
-	}
-	gotPlain := plainOut.String()
-	for _, want := range []string{`<html lang="en">`, `<body>`} {
-		if !strings.Contains(gotPlain, want) {
-			t.Errorf("Page.Render() without classes = %q, want substring %q", gotPlain, want)
-		}
-	}
-}
-
-func TestPageRenderWritesBodyChildren(t *testing.T) {
-	var out strings.Builder
-	if err := basePage("Home", h.Main(g.Text("Hello"))).Render(&out); err != nil {
-		t.Fatalf("Page.Render() unexpected error: %v", err)
-	}
-	got := out.String()
-	want := "<body><main>Hello</main></body>"
-	if !strings.Contains(got, want) {
-		t.Errorf("Page.Render() = %q, want body %q", got, want)
-	}
-}
-
-func TestPageRenderPanicsOnAnEmptyField(t *testing.T) {
 	for _, row := range []struct {
 		name   string
 		blank  func(*document.Page)
@@ -156,49 +99,50 @@ func TestPageRenderPanicsOnAnEmptyField(t *testing.T) {
 		{"Title", func(page *document.Page) { page.Title = "" }, "site.Page needs a Title"},
 		{"Stylesheet", func(page *document.Page) { page.Stylesheet = "" }, "site.Page needs a Stylesheet"},
 	} {
-		page := basePage("Home", nil)
-		page.Owner = "site.Page"
-		row.blank(&page)
-		got := catchPanic(func() {
-			if err := page.Render(io.Discard); err != nil {
-				t.Errorf("Page.Render() with empty %s returned error %v, want panic", row.name, err)
+		t.Run(row.name, func(t *testing.T) {
+			t.Parallel()
+			page := home
+			row.blank(&page)
+			got := panicOf(func() {
+				if err := page.Render(io.Discard); err != nil {
+					t.Errorf("Page.Render() with an empty %s returned %v, want a panic", row.name, err)
+				}
+			})
+			if got != row.panics {
+				t.Errorf("Page.Render() with an empty %s panicked with %v, want %q", row.name, got, row.panics)
 			}
 		})
-		if got != row.panics {
-			t.Errorf("Page.Render() with empty %s panicked with %v, want %q", row.name, got, row.panics)
-		}
 	}
 }
 
-func TestPageRenderPanicsOnRefusedMarkup(t *testing.T) {
-	page := basePage("Home", g.Group{
-		h.Div(h.Class("cui-unknown-a")),
-		h.Div(h.Class("cui-unknown-b")),
-	})
-	page.Owner = "site.Page"
-	got := catchPanic(func() {
+func TestPagePanicsWhenCheckMarkupRefusesItsMarkup(t *testing.T) {
+	t.Parallel()
+
+	const markup = `<div class="cui-no-such-a"></div><div class="cui-no-such-b"></div>`
+	problems := ciderui.CheckMarkup(markup)
+	if len(problems) != 2 {
+		t.Fatalf("CheckMarkup(%s) found %d problems, want 2: %q", markup, len(problems), problems)
+	}
+	page := home
+	page.Children = g.Raw(markup)
+	want := "site.Page, refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n")
+	got := panicOf(func() {
 		if err := page.Render(io.Discard); err != nil {
-			t.Errorf("Page.Render() with refused markup returned error %v, want panic", err)
+			t.Errorf("Page.Render() of refused markup returned %v, want a panic", err)
 		}
 	})
-	gotMsg, ok := got.(string)
-	wantPrefix := "site.Page, refused by ciderui.CheckMarkup under go test: "
-	if !ok || !strings.HasPrefix(gotMsg, wantPrefix) {
-		t.Errorf("Page.Render() with refused markup panicked with %v, want prefix %q", got, wantPrefix)
+	if got != want {
+		t.Errorf("Page.Render() of refused markup panicked with %v, want %q", got, want)
 	}
 }
 
-func TestPageRenderReturnsChildRenderError(t *testing.T) {
-	err := basePage("Saved", failingNode{}).Render(io.Discard)
-	if !errors.Is(err, errDiskFull) {
-		t.Errorf("Page.Render() with failing child = %v, want %v", err, errDiskFull)
-	}
-}
+func TestPageReturnsAChildsErrorAndWritesNothing(t *testing.T) {
+	t.Parallel()
 
-func TestPageRenderWritesNothingWhenAChildFails(t *testing.T) {
+	page := home
+	page.Children = g.Group{h.Main(g.Text("Saved")), failingNode{}}
 	var out strings.Builder
-	err := basePage("Saved", g.Group{h.Main(g.Text("Saved")), failingNode{}}).Render(&out)
-	if !errors.Is(err, errDiskFull) {
+	if err := page.Render(&out); !errors.Is(err, errDiskFull) {
 		t.Errorf("Page.Render() with a failing child = %v, want %v", err, errDiskFull)
 	}
 	if out.Len() != 0 {
@@ -206,20 +150,27 @@ func TestPageRenderWritesNothingWhenAChildFails(t *testing.T) {
 	}
 }
 
-func TestPageRenderReturnsWriterError(t *testing.T) {
-	err := basePage("Saved", nil).Render(failingWriter{})
-	if !errors.Is(err, errDiskFull) {
-		t.Errorf("Page.Render() to failing writer = %v, want %v", err, errDiskFull)
+func TestPageReturnsTheWritersError(t *testing.T) {
+	t.Parallel()
+
+	if err := home.Render(failingWriter{}); !errors.Is(err, errDiskFull) {
+		t.Errorf("Page.Render() to a failing writer = %v, want %v", err, errDiskFull)
 	}
 }
 
-func TestCheckPanicsOnRefusedMarkup(t *testing.T) {
-	got := catchPanic(func() {
-		document.Check("Example", `<div class="cui-unknown"></div>`)
-	})
-	gotMsg, ok := got.(string)
-	wantPrefix := "Example, refused by ciderui.CheckMarkup under go test: "
-	if !ok || !strings.HasPrefix(gotMsg, wantPrefix) || !strings.Contains(gotMsg, "cui-unknown") {
-		t.Errorf("Check() on refused markup panicked with %v, want prefix %q mentioning %q", got, wantPrefix, "cui-unknown")
+func TestCheckPanicsWithTheOwnerAndTheProblem(t *testing.T) {
+	t.Parallel()
+
+	const markup = `<div class="cui-no-such"></div>`
+	problems := ciderui.CheckMarkup(markup)
+	if len(problems) != 1 {
+		t.Fatalf("CheckMarkup(%s) found %d problems, want 1: %q", markup, len(problems), problems)
+	}
+	want := "Example, refused by ciderui.CheckMarkup under go test: " + problems[0]
+	if got := panicOf(func() { document.Check("Example", markup) }); got != want {
+		t.Errorf("Check(%q) panicked with %v, want %q", markup, got, want)
+	}
+	if got := panicOf(func() { document.Check("Example", "<p></p>") }); got != nil {
+		t.Errorf("Check of a clean page panicked with %v, want no panic", got)
 	}
 }

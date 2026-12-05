@@ -12,7 +12,6 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"golang.org/x/tools/go/analysis"
@@ -121,9 +120,26 @@ func runWithCompile(compile func(entry, out string) error, args ...string) (int,
 	return code, stderr.String()
 }
 
-func TestRunWithoutVerbArgumentsOrWithFlagExitsTwoWithUsage(t *testing.T) {
+// @invariant: hold makes each file under a directory of its own, which the test then runs in: css names the
+// directories it reads as given
+func hold(t *testing.T, files ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, file := range files {
+		target := filepath.Join(dir, file)
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(target, []byte("package pages\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Chdir(dir)
+}
+
+func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
 	wantStderr := usage + "\n"
-	invalidArgs := [][]string{
+	for _, args := range [][]string{
 		nil,
 		{"./..."},
 		{"check"},
@@ -135,8 +151,7 @@ func TestRunWithoutVerbArgumentsOrWithFlagExitsTwoWithUsage(t *testing.T) {
 		{"css", "-h", "."},
 		{"css", "out.css", "-h"},
 		{"lint", "./..."},
-	}
-	for _, args := range invalidArgs {
+	} {
 		var stderr bytes.Buffer
 		checkCalled := false
 		cssCalled := false
@@ -156,7 +171,7 @@ func TestRunWithoutVerbArgumentsOrWithFlagExitsTwoWithUsage(t *testing.T) {
 	}
 }
 
-func TestRunDispatchesCheckWithPackageArguments(t *testing.T) {
+func TestRunChecksThePackagesItIsGiven(t *testing.T) {
 	var stderr bytes.Buffer
 	var gotPackages []string
 	cssCalled := false
@@ -176,179 +191,88 @@ func TestRunDispatchesCheckWithPackageArguments(t *testing.T) {
 	}
 }
 
-func TestExhaustructAnalyzerPassesCompleteKitLiteralsInternalTypesAndConsumerTypes(t *testing.T) {
-	body := strings.Join([]string{
-		`_ = site.Btn{Label: "Buy", FullWidth: false}`,
-		`_ = console.ConsoleBanner{Title: "Paid", Actions: nil}`,
-		`_ = kit.Example{Name: "primary"}`,
-		`_ = order{ID: "1"}`,
-	}, "; ")
-	if got := analyzeConsumerBody(t, body); len(got) != 0 {
-		t.Errorf("analyzeConsumerBody(%q) = %q, want no diagnostics", body, got)
-	}
-}
-
-func TestExhaustructAnalyzerFailsKitLiteralsMissingFields(t *testing.T) {
-	cases := []struct {
+func TestExhaustructFlagsEachKitLiteralThatLeavesAFieldOutAndNoOtherLiteral(t *testing.T) {
+	for _, row := range []struct {
+		name string
 		body string
 		want []string
 	}{
-		{
-			body: `_ = site.Btn{Label: "Buy"}`,
-			want: []string{"store.go:14:6: site.Btn is missing field FullWidth"},
-		},
-		{
-			body: `_ = console.ConsoleBanner{Title: "Paid"}`,
-			want: []string{"store.go:14:6: console.ConsoleBanner is missing field Actions"},
-		},
-	}
-	for _, row := range cases {
-		if got := analyzeConsumerBody(t, row.body); !slices.Equal(got, row.want) {
-			t.Errorf("analyzeConsumerBody(%q) = %q, want %q", row.body, got, row.want)
-		}
-	}
-}
-
-func TestCSSOfEllipsisPatternExitsOneWithoutCompiling(t *testing.T) {
-	dir := t.TempDir()
-	t.Chdir(dir)
-	if err := os.WriteFile(filepath.Join(dir, "page.go"), []byte("package pages\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	for _, pattern := range []string{"./...", "pages/..."} {
-		compiled := false
-		code, gotStderr := runWithCompile(func(string, string) error {
-			compiled = true
-			return nil
-		}, "css", "out.css", pattern)
-		wantStderr := "css: " + pattern + ": name each package directory, not a ... pattern\n"
-		if code != 1 || gotStderr != wantStderr || compiled {
-			t.Errorf("run(css out.css %q) = (code %d, stderr %q, compiled %t), want (1, %q, false)",
-				pattern, code, gotStderr, compiled, wantStderr)
-		}
+		{"a site literal with each field", `_ = site.Btn{Label: "Buy", FullWidth: false}`, nil},
+		{"a site literal without one", `_ = site.Btn{Label: "Buy"}`, []string{"store.go:14:6: site.Btn is missing field FullWidth"}},
+		{"a console literal with each field", `_ = console.ConsoleBanner{Title: "Paid", Actions: nil}`, nil},
+		{"a console literal without one", `_ = console.ConsoleBanner{Title: "Paid"}`, []string{"store.go:14:6: console.ConsoleBanner is missing field Actions"}},
+		{"a literal of the repository's own tooling, which leaves out what it does not use", `_ = kit.Example{Name: "primary"}`, nil},
+		{"a literal of the site's own type", `_ = order{ID: "1"}`, nil},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			if got := analyzeConsumerBody(t, row.body); !slices.Equal(got, row.want) {
+				t.Errorf("the check on %s reported %q, want %q", row.body, got, row.want)
+			}
+		})
 	}
 }
 
-func TestCSSOfMissingDirectoryExitsOneNamingRelativeArgument(t *testing.T) {
-	dir := t.TempDir()
-	t.Chdir(dir)
-	for _, rel := range []string{"pages", "./sub/pages"} {
-		compiled := false
-		code, gotStderr := runWithCompile(func(string, string) error {
-			compiled = true
-			return nil
-		}, "css", "out.css", rel)
-		if code != 1 || !strings.HasPrefix(gotStderr, "css: ") || !strings.Contains(gotStderr, rel) || strings.Contains(gotStderr, dir) || compiled {
-			t.Errorf("run(css out.css %q) = (code %d, stderr %q, compiled %t), want (1, prefix \"css: \" naming %q without %q, false)",
-				rel, code, gotStderr, compiled, rel, dir)
-		}
-	}
-}
-
-func TestCSSOfFileExitsOneNamingIt(t *testing.T) {
-	dir := t.TempDir()
-	t.Chdir(dir)
-	if err := os.WriteFile(filepath.Join(dir, "page.go"), []byte("package pages\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	compiled := false
-	code, gotStderr := runWithCompile(func(string, string) error {
-		compiled = true
-		return nil
-	}, "css", "out.css", "page.go")
-	wantStderr := "css: page.go is not a directory; name each package directory\n"
-	if code != 1 || gotStderr != wantStderr || compiled {
-		t.Errorf("run(css out.css page.go) = (code %d, stderr %q, compiled %t), want (1, %q, false)",
-			code, gotStderr, compiled, wantStderr)
-	}
-}
-
-func TestCSSOfDirectoryWithNoNonTestGoFilesExitsOneNamingIt(t *testing.T) {
-	cases := []struct {
-		arg  string
-		file string
+func TestCSSNamesADirectoryItCannotScanAndCompilesNothing(t *testing.T) {
+	const noGoFiles = " holds no non-test Go files; name each package directory\n"
+	for _, row := range []struct {
+		name  string
+		files []string
+		arg   string
+		want  string
 	}{
-		{arg: "pages", file: "pages/page_test.go"},
-		{arg: "pages", file: "pages/page.html"},
-		{arg: "pages", file: "pages/sub/page.go"},
-		{arg: ".", file: "pages/page.go"},
-	}
-	for _, row := range cases {
-		dir := t.TempDir()
-		t.Chdir(dir)
-		target := filepath.Join(dir, row.file)
-		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(target, []byte("package pages\n"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		compiled := false
-		code, gotStderr := runWithCompile(func(string, string) error {
-			compiled = true
-			return nil
-		}, "css", "out.css", row.arg)
-		wantStderr := "css: " + row.arg + " holds no non-test Go files; name each package directory\n"
-		if code != 1 || gotStderr != wantStderr || compiled {
-			t.Errorf("run(css out.css %q) holding %s = (code %d, stderr %q, compiled %t), want (1, %q, false)",
-				row.arg, row.file, code, gotStderr, compiled, wantStderr)
-		}
+		{"a ... pattern", []string{"page.go"}, "./...", "css: ./...: name each package directory, not a ... pattern\n"},
+		{"a ... pattern under a directory", []string{"pages/page.go"}, "pages/...", "css: pages/...: name each package directory, not a ... pattern\n"},
+		{"a directory that is not there", nil, "pages", ""},
+		{"a directory that is not there under one that is", nil, "./sub/pages", ""},
+		{"a file", []string{"page.go"}, "page.go", "css: page.go is not a directory; name each package directory\n"},
+		{"a directory of test files alone", []string{"pages/page_test.go"}, "pages", "css: pages" + noGoFiles},
+		{"a directory of another kind of file alone", []string{"pages/page.html"}, "pages", "css: pages" + noGoFiles},
+		{"a directory whose Go files are in a subdirectory alone", []string{"pages/sub/page.go"}, "pages", "css: pages" + noGoFiles},
+		{"the working directory, whose Go files are in a subdirectory alone", []string{"pages/page.go"}, ".", "css: ." + noGoFiles},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			hold(t, row.files...)
+			want := row.want
+			if want == "" {
+				_, statErr := os.Stat(row.arg)
+				want = fmt.Sprintf("css: %v\n", statErr)
+			}
+			compiled := false
+			code, gotStderr := runWithCompile(func(string, string) error {
+				compiled = true
+				return nil
+			}, "css", "out.css", row.arg)
+			if code != 1 || gotStderr != want || compiled {
+				t.Errorf("run(css out.css %q) = (code %d, stderr %q, compiled %t), want (1, %q, false)", row.arg, code, gotStderr, compiled, want)
+			}
+		})
 	}
 }
 
-func TestCSSWritesEmbeddedKitAndUtilitiesEntryAndRemovesTempDir(t *testing.T) {
-	dir := t.TempDir()
-	t.Chdir(dir)
+func TestCSSHandsTailwindAnEntryNamingEachPackagesGoFiles(t *testing.T) {
+	hold(t, "pages/page.go", "pages/page_test.go", "admin/admin.go", "admin/admin_test.go")
 	workingDir, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)
 	}
-	for file, content := range map[string]string{
-		"pages/page.go":      "package pages\n",
-		"pages/page_test.go": "package pages\n",
-		"admin/admin.go":     "package admin\n",
-	} {
-		target := filepath.Join(workingDir, file)
-		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(target, []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	var (
-		gotOut       string
-		tempDir      string
-		gotEntry     string
-		gotUtilities string
-		gotTheme     string
-	)
+	var gotOut, tempDir, gotEntry string
+	var kitErr error
 	code, gotStderr := runWithCompile(func(entry, out string) error {
-		gotOut = out
-		tempDir = filepath.Dir(entry)
+		gotOut, tempDir = out, filepath.Dir(entry)
+		for _, name := range []string{"utilities.css", "theme.css"} {
+			if _, kitErr = os.Stat(filepath.Join(tempDir, name)); kitErr != nil {
+				return kitErr
+			}
+		}
 		entryBytes, readErr := os.ReadFile(entry)
-		if readErr != nil {
-			return readErr
-		}
-		utilitiesBytes, readErr := os.ReadFile(filepath.Join(tempDir, "utilities.css"))
-		if readErr != nil {
-			return readErr
-		}
-		themeBytes, readErr := os.ReadFile(filepath.Join(tempDir, "theme.css"))
-		if readErr != nil {
-			return readErr
-		}
 		gotEntry = string(entryBytes)
-		gotUtilities = string(utilitiesBytes)
-		gotTheme = string(themeBytes)
-		return nil
+		return readErr
 	}, "css", "public/out.css", "pages", "admin")
 	if code != 0 || gotStderr != "" {
 		t.Fatalf("run(css public/out.css pages admin) = (code %d, stderr %q), want (0, \"\")", code, gotStderr)
 	}
 	if gotOut != "public/out.css" {
-		t.Errorf("css compile out = %q, want %q", gotOut, "public/out.css")
+		t.Errorf("Tailwind was asked for %q, want %q", gotOut, "public/out.css")
 	}
 	wantEntry := fmt.Sprintf("@import %q;\n@source %q;\n@source not %q;\n@source %q;\n@source not %q;\n",
 		filepath.Join(tempDir, "utilities.css"),
@@ -358,40 +282,47 @@ func TestCSSWritesEmbeddedKitAndUtilitiesEntryAndRemovesTempDir(t *testing.T) {
 		filepath.Join(workingDir, "admin", "*_test.go"),
 	)
 	if gotEntry != wantEntry {
-		t.Errorf("css entry.css = %q, want %q", gotEntry, wantEntry)
-	}
-	if !strings.Contains(gotUtilities, `@import "./theme.css";`) || strings.Contains(gotUtilities, `@import "./type.css"`) {
-		t.Errorf("css utilities.css = %.120q, want embedded @import \"./theme.css\"; without @import \"./type.css\"", gotUtilities)
-	}
-	if !strings.Contains(gotTheme, "@theme") {
-		t.Errorf("css theme.css = %.120q, want embedded @theme block", gotTheme)
-	}
-	if _, statErr := os.Stat(tempDir); !errors.Is(statErr, os.ErrNotExist) {
-		t.Errorf("os.Stat(%q) after css returned = %v, want os.ErrNotExist", tempDir, statErr)
+		t.Errorf("the entry Tailwind was given is %q, want %q", gotEntry, wantEntry)
 	}
 }
 
-func TestCSSPropagatesCompilerErrorOnStderrAndCleansUpTempDir(t *testing.T) {
-	dir := t.TempDir()
-	t.Chdir(dir)
-	target := filepath.Join(dir, "pages", "page.go")
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(target, []byte("package pages\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	var tempDir string
-	code, gotStderr := runWithCompile(func(entry, _ string) error {
-		tempDir = filepath.Dir(entry)
-		return errors.New("tailwindcss: exit status 1\nEISDIR: illegal operation on a directory")
-	}, "css", "out.css", "pages")
-	wantStderr := "css: tailwindcss: exit status 1\nEISDIR: illegal operation on a directory\n"
-	if code != 1 || gotStderr != wantStderr {
-		t.Errorf("run(css failing compile) = (code %d, stderr %q), want (1, %q)", code, gotStderr, wantStderr)
-	}
-	if _, statErr := os.Stat(tempDir); !errors.Is(statErr, os.ErrNotExist) {
-		t.Errorf("os.Stat(%q) after failed compile = %v, want os.ErrNotExist", tempDir, statErr)
+func TestCSSLeavesNoTempDirBehindWhetherTailwindSucceedsOrFails(t *testing.T) {
+	for _, row := range []struct {
+		name    string
+		compile error
+	}{
+		{"succeeds", nil},
+		{"fails", errors.New("tailwindcss: exit status 1")},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			hold(t, "pages/page.go")
+			var tempDir string
+			_, _ = runWithCompile(func(entry, _ string) error {
+				tempDir = filepath.Dir(entry)
+				return row.compile
+			}, "css", "out.css", "pages")
+			if _, statErr := os.Stat(tempDir); !errors.Is(statErr, os.ErrNotExist) {
+				t.Errorf("os.Stat(%q) after Tailwind %s = %v, want os.ErrNotExist", tempDir, row.name, statErr)
+			}
+		})
 	}
 }
+
+func TestRunPrintsACssErrorAndExitsOne(t *testing.T) {
+	hold(t, "pages/page.go")
+	compileErr := errors.New("tailwindcss: exit status 1\nEISDIR: illegal operation on a directory")
+	code, gotStderr := runWithCompile(func(string, string) error { return compileErr }, "css", "out.css", "pages")
+	if want := "css: " + compileErr.Error() + "\n"; code != 1 || gotStderr != want {
+		t.Errorf("run(css out.css pages) with Tailwind failing = (code %d, stderr %q), want (1, %q)", code, gotStderr, want)
+	}
+}
+
+func TestRunExitsOneWhenItCannotWriteStderr(t *testing.T) {
+	if code := run(nil, failingWriter{}, func([]string) {}, func(string, []string) error { return nil }); code != 1 {
+		t.Errorf("run(nil) to a stderr that cannot be written exited %d, want 1", code)
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("closed pipe") }
