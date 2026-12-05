@@ -72,7 +72,7 @@ func TestCases(t *testing.T) {
 				{Target: waiting, Props: []string{"box-width", "box-height", "top", "right", "border-top-width", "border-top-color", "background-color", "border-top-left-radius"}, Golden: "waiting for the reader: a dot in console-status's warning mark's color (its 12px), ringed 2px in the page's ground so it shows on any picture, 8px in from the item (6px from the picture). " + marks},
 				{Target: working, Props: []string{"box-width", "box-height", "top", "right", "border-top-width", "border-top-color", "background-color"}, Golden: "someone at work on it: the same dot in console-status's neutral mark's color (the secondary label). " + marks},
 				{Target: tip, Props: []string{"visibility", "opacity", "position"}, Golden: "its line hidden until the pointer is on it"},
-				{Target: current, Pseudo: "::after", Props: []string{"content"}, Golden: "the current shot draws no progress line, so its picture shows whole: the player's scrubber says how far it has played (muse's owner, 2026-11-07)"},
+				{Target: current, Pseudo: "::after", Props: []string{"content"}, Golden: "the current shot draws no progress line, so its picture shows whole: the player's scrubber says how far it has played"},
 			},
 		},
 		{
