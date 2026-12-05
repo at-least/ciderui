@@ -152,18 +152,48 @@ func (c cache) jsdom() (string, error) {
 
 // @invariant: two lists, one fetch. The test image (Linux) runs the browser half alone, which reads Tailwind,
 // Zola and axe: Node, Lucide and jsdom it could not run. The host (a Mac) runs the gate's own checks too,
-// which read all six
+// which read all six. A tool is named beside its fetch so a test can read a list
+type tool struct {
+	name  string
+	fetch func(cache) (string, error)
+}
+
+var imageTools = toolList{
+	{name: "tailwind", fetch: cache.tailwind},
+	{name: "zola", fetch: cache.zola},
+	{name: "axe", fetch: cache.axe},
+}
+
+var hostTools = toolList{
+	{name: "tailwind", fetch: cache.tailwind},
+	{name: "zola", fetch: cache.zola},
+	{name: "lucide", fetch: cache.lucide},
+	{name: "axe", fetch: cache.axe},
+	{name: "node", fetch: cache.node},
+	{name: "jsdom", fetch: cache.jsdom},
+}
+
+type toolList []tool
+
+func (l toolList) names() []string {
+	names := make([]string, len(l))
+	for i, tool := range l {
+		names[i] = tool.name
+	}
+	return names
+}
+
 func (c cache) fetchTools() error {
-	return fetchEach(c.tailwind, c.zola, c.axe)
+	return c.fetchEach(imageTools)
 }
 
 func (c cache) fetchHost() error {
-	return fetchEach(c.tailwind, c.zola, c.lucide, c.axe, c.node, c.jsdom)
+	return c.fetchEach(hostTools)
 }
 
-func fetchEach(tools ...func() (string, error)) error {
+func (c cache) fetchEach(tools toolList) error {
 	for _, tool := range tools {
-		if _, err := tool(); err != nil {
+		if _, err := tool.fetch(c); err != nil {
 			return err
 		}
 	}
@@ -219,10 +249,15 @@ func Fetch() error {
 	if err != nil {
 		return err
 	}
-	if runtime.GOOS == "darwin" {
-		return user.fetchHost()
+	return user.fetchEach(toolsFor(runtime.GOOS))
+}
+
+// @invariant: the host (a Mac) fetches the host's list, the image (Linux) the image's: no other system runs a check
+func toolsFor(goos string) toolList {
+	if goos == "darwin" {
+		return hostTools
 	}
-	return user.fetchTools()
+	return imageTools
 }
 
 func RunTailwind(entryPath, outPath string) error {

@@ -81,7 +81,7 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("option"),
 			Widths: []int{1200},
 			Checks: []h.Check{
-				{Target: ".cui-option", Props: []string{"position"}, Golden: "what its input is placed against"},
+				{Target: ".cui-option", Props: []string{"position"}, Golden: "relative: the ground its input is placed against"},
 				{Target: input, Props: []string{"cursor"}, Golden: "the pointer over a tile, apple.com's (its enabled tiles' labels and inputs pointer, read 2026-10-31); the input over the tile takes it"},
 				{Target: label, Props: []string{"hit"}, Golden: "the radio over the whole tile: the pointer finds it at the tile's corners and middle, so it takes the click"},
 			},

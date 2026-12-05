@@ -38,7 +38,7 @@ func (p ConsolePlayButton) Render(w io.Writer) error {
 		panic("console.ConsolePlayButton needs an AriaLabel without Words, and none with Words")
 	}
 	root, size, words := "cui-console-btn cui-console-btn-icon cui-console-play-button", ConsoleBtnSizeLarge, g.Node(nil)
-	if p.Words != nil {
+	if labelled {
 		need.Field("console.ConsolePlayButtonWords", "a Paused", p.Words.Paused)
 		need.Field("console.ConsolePlayButtonWords", "a Playing", p.Words.Playing)
 		root, size, words = "cui-console-btn cui-console-play-button", ConsoleBtnSizeSmall, g.Group{

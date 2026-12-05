@@ -351,7 +351,7 @@ func TestRules(t *testing.T) {
 							if slices.Contains(keepsRing, c) {
 								keepsRingUsed[c] = true
 							}
-							haloUsed[c] = halo
+							haloUsed[c] = haloUsed[c] || halo
 						}
 						mu.Unlock()
 						if halo {

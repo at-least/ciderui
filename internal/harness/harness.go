@@ -118,11 +118,13 @@ func Example(id string) string {
 
 const chromiumGolden = "golden.json"
 
-// @invariant: chromiumHint is the whole command that re-records a part, with its package as scripts/docker takes
-// it, relative to the repository's root where the command runs: a missing record's failure is read inside that
+// @external: the commands that re-record a part, in the image's Chromium and in the round's Safari (scripts/safari)
+const chromiumRecord = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./"
+
+// @invariant: recordHint is the whole command that re-records a part, with its package as the script takes it,
+// relative to the repository's root where the command runs: a missing record's failure is read inside that
 // package's own test output, where the reader may know neither the script nor the package
-func chromiumHint(dir string) string {
-	const record = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./"
+func recordHint(record, dir string) string {
 	rel, err := filepath.Rel(kit.Root, dir)
 	if err != nil {
 		panic(fmt.Sprintf("harness: %s is under no repository root: %v", dir, err))
@@ -170,7 +172,7 @@ func Run(t *testing.T, cases []Case) {
 	if update {
 		runner.recorder = &goldenRecorder{entries: nil}
 	} else {
-		runner.verifier = newGoldenVerifier(part, goldenValues, chromiumGolden, chromiumHint(dir))
+		runner.verifier = newGoldenVerifier(part, goldenValues, chromiumGolden, recordHint(chromiumRecord, dir))
 	}
 	ran := 0
 	for _, testCase := range cases {

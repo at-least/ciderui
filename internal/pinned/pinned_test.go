@@ -424,6 +424,18 @@ func TestUnpackFileZolaAndNode(t *testing.T) {
 	}
 }
 
+// @invariant: each list names its tools in order, the host's every one the gate's checks read (a tool left off
+// downloads in the middle of a test) and the image's none it cannot run
+func TestFetchLists(t *testing.T) {
+	t.Parallel()
+	if got, want := toolsFor("darwin").names(), []string{"tailwind", "zola", "lucide", "axe", "node", "jsdom"}; !slices.Equal(got, want) {
+		t.Errorf("the host's list: %v, want %v", got, want)
+	}
+	if got, want := toolsFor("linux").names(), []string{"tailwind", "zola", "axe"}; !slices.Equal(got, want) {
+		t.Errorf("the image's list: %v, want %v", got, want)
+	}
+}
+
 // @invariant: the image's list fetches the browser half's tools with none of the host's present (no request is
 // made for Node, Lucide or jsdom), and the host's list every tool: a missing one fails naming its URL
 func TestUnpackDirPackagesJSDomAndFetchLists(t *testing.T) {

@@ -93,7 +93,7 @@ func TestCases(t *testing.T) {
 			Checks: []h.Check{
 				{Target: tip, Props: []string{"visibility", "opacity", "position", "font-size", "line-height", "color", "background-color", "box-shadow", "padding-top", "padding-left", "border-top-left-radius", "max-width"}, Golden: "the shot's first spoken line over it while the pointer is on it (muse's storyboard; its assets strip, the asset's description), after half a second so a pointer passing along the row raises none: the console popover's ground, shadow and 13px on 18px (decision 27, its floating surface), 6px by 10px, its narrow 14px corners, 280px at most; neither site has a hover tip on its row"},
 				{Target: tip, Props: []string{"box-left", "box-top", "box-width", "box-height"}, Golden: "centred over the item, 8px above it (the popover's gap), past the scroller's clip (fixed to the item by anchor positioning); at the window's edge it keeps inside"},
-				{Target: first, Props: []string{"box-top", "box-left", "box-width"}, Golden: "the item it is over"},
+				{Target: first, Props: []string{"box-top", "box-left", "box-width"}, Golden: "the first item, which the tip is over: read beside it, the tip's place is its item's"},
 				{Target: tip, Props: []string{"transition-property", "transition-duration", "transition-delay"}, Golden: "half a second's wait, then shown at once: the delay alone is the device (a pointer passing along the row raises nothing), a fade on top of it an entrance flourish decision 25 leaves out; leaving hides it at once"},
 			},
 		},

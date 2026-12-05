@@ -512,7 +512,7 @@ func TestGoldenCodecRecorderAndVerifier(t *testing.T) {
 		"z-unused | .cui-btn | 1200 | color":    "rgb(0, 0, 0)",
 		"default | .cui-btn | 1200 | display":   "inline-flex",
 		"a-unused | .cui-btn | 390 | font-size": "14px",
-	}, chromiumGolden, chromiumHint(filepath.Join(kit.Root, "components", "console", "btn")))
+	}, chromiumGolden, recordHint(chromiumRecord, filepath.Join(kit.Root, "components", "console", "btn")))
 
 	gotChecks := verifier.check(
 		"default",

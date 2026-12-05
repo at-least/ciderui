@@ -166,7 +166,7 @@ func TestCases(t *testing.T) {
 			ForcedColors: true,
 			Checks: []h.Check{
 				{Target: current, Props: []string{"background-color", "color"}, Golden: "the current page the theme's Highlight under HighlightText: forced colors drop the fill, and it read as the others"},
-				{Target: plain, Props: []string{"background-color"}, Golden: "another item no ground"},
+				{Target: plain, Props: []string{"background-color"}, Golden: "a choice that is not the current one has no fill of its own, forced colors or not"},
 				{Target: ".cui-console-menu-rule", Props: []string{"background-color"}, Golden: "the rule CanvasText: forced colors drew its fill in the ground's color, at its alpha"},
 			},
 		},

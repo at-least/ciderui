@@ -119,7 +119,7 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 			{title.MatchString(html), "a title"},
 			{description.MatchString(html), "a description"},
 			{stylesheets.MatchString(html), "dist/site.css, then the theme's stylesheet"},
-			{!strings.Contains(htmlTag.FindString(html), "class"), "a light page: nothing set on <html>"},
+			{htmlTag.MatchString(html) && !strings.Contains(htmlTag.FindString(html), "class"), "a light page: an <html> with nothing set on it"},
 			{!tera.MatchString(text), "no Tera showing"},
 			{!markdown.MatchString(text), "no markdown showing"},
 		} {

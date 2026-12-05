@@ -422,7 +422,8 @@ func repositoryFiles(root string) ([]string, error) {
 }
 
 // @invariant: the packages that read dist/ as written: the tests under test/ that serve it (kit.Shipped), the
-// theme's test site, and the packages embedding it (the module's own and its acceptance tests)
+// theme's test site, and the acceptance tests embedding it (the root package is `.` or plain, and reaches the list
+// through a command that names no package of ./)
 var distReaders = []string{"./acceptance", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/touch", "./zola"}
 
 // @external: readsDist says whether a command's packages read dist/. A package is an argument from ./ (the
