@@ -165,7 +165,7 @@ func parse(decoder *json.Decoder) (Value, error) {
 // valid UTF-8.
 func Marshal(val Value) []byte {
 	var buf bytes.Buffer
-	write(&buf, val, 0, true)
+	encoder{buf: &buf, indented: true}.write(val, 0)
 	return buf.Bytes()
 }
 
@@ -173,18 +173,24 @@ func Marshal(val Value) []byte {
 // or String is not valid UTF-8.
 func MarshalCompact(val Value) []byte {
 	var buf bytes.Buffer
-	write(&buf, val, 0, false)
+	encoder{buf: &buf}.write(val, 0)
 	return buf.Bytes()
 }
 
-func write(buf *bytes.Buffer, val Value, depth int, indented bool) {
-	indent := func(level int) {
-		if !indented {
-			return
-		}
-		buf.WriteByte('\n')
-		buf.WriteString(strings.Repeat(" ", level))
+type encoder struct {
+	buf      *bytes.Buffer
+	indented bool
+}
+
+func (e encoder) indent(level int) {
+	if !e.indented {
+		return
 	}
+	e.buf.WriteByte('\n')
+	e.buf.WriteString(strings.Repeat(" ", level))
+}
+
+func (e encoder) write(val Value, depth int) {
 	switch typed := val.(type) {
 	case Object:
 		var defined Object
@@ -194,48 +200,48 @@ func write(buf *bytes.Buffer, val Value, depth int, indented bool) {
 			}
 		}
 		if len(defined) == 0 {
-			buf.WriteString("{}")
+			e.buf.WriteString("{}")
 			return
 		}
-		buf.WriteByte('{')
+		e.buf.WriteByte('{')
 		for i, member := range defined {
 			if i > 0 {
-				buf.WriteByte(',')
+				e.buf.WriteByte(',')
 			}
-			indent(depth + 1)
-			quote(buf, member.Key)
-			if indented {
-				buf.WriteString(": ")
+			e.indent(depth + 1)
+			quote(e.buf, member.Key)
+			if e.indented {
+				e.buf.WriteString(": ")
 			} else {
-				buf.WriteByte(':')
+				e.buf.WriteByte(':')
 			}
-			write(buf, member.Value, depth+1, indented)
+			e.write(member.Value, depth+1)
 		}
-		indent(depth)
-		buf.WriteByte('}')
+		e.indent(depth)
+		e.buf.WriteByte('}')
 	case Array:
 		if len(typed) == 0 {
-			buf.WriteString("[]")
+			e.buf.WriteString("[]")
 			return
 		}
-		buf.WriteByte('[')
+		e.buf.WriteByte('[')
 		for i, elem := range typed {
 			if i > 0 {
-				buf.WriteByte(',')
+				e.buf.WriteByte(',')
 			}
-			indent(depth + 1)
-			write(buf, elem, depth+1, indented)
+			e.indent(depth + 1)
+			e.write(elem, depth+1)
 		}
-		indent(depth)
-		buf.WriteByte(']')
+		e.indent(depth)
+		e.buf.WriteByte(']')
 	case String:
-		quote(buf, string(typed))
+		quote(e.buf, string(typed))
 	case Number:
-		buf.WriteString(string(typed))
+		e.buf.WriteString(string(typed))
 	case Bool:
-		buf.WriteString(strconv.FormatBool(bool(typed)))
+		e.buf.WriteString(strconv.FormatBool(bool(typed)))
 	case Null, nil:
-		buf.WriteString("null")
+		e.buf.WriteString("null")
 	default:
 		panic(fmt.Sprintf("ojson: %T is no Value", typed))
 	}

@@ -28,7 +28,7 @@ var root = func() string {
 	return filepath.Join(filepath.Dir(file), "../../..")
 }()
 
-// Render returns node's HTML with ' and &quot; matching example files, panicking on ciderui.CheckMarkup errors.
+// Render returns node's HTML with ' and &quot; matching example files, panicking when ciderui.CheckMarkup refuses it.
 func Render(node g.Node) string {
 	var buf strings.Builder
 	if err := node.Render(&buf); err != nil {
