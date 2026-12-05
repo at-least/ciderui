@@ -24,7 +24,11 @@ func open(t *testing.T, b *browser.Browser, set, html string) *browser.Page {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { p.Close() })
+	t.Cleanup(func() {
+		if err := p.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	return p
 }
 

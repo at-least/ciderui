@@ -11,26 +11,24 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
-	"time"
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-const (
-	hoverSteps   = 8
-	scrollSettle = 100 * time.Millisecond
-)
-
-// @invariant: reader is a page the checks read: Chromium's, or Safari's (safari.go)
-type reader interface {
+// @invariant: casePage is the page of one case, Chromium's or Safari's (safari.go): Resize returns with the page
+// settled at the width, and Inputs runs the case's clicks and keys and leaves it settled or at its first frame
+type casePage interface {
+	Resize(width int) error
+	Inputs(testCase Case) error
 	Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error)
 	Evaluate(script string, arg any) (any, error)
+	Close() error
 }
 
 type Case struct {
@@ -42,20 +40,11 @@ type Case struct {
 	Touch         bool
 	ReducedMotion bool
 	ForcedColors  bool
-	// Click runs once at the first width, followed by Press, then settles unless Wait or FirstFrame is set.
-	Click []string
-	Press []string
-	// Wait overrides Settle after clicks, presses, and hovers.
-	Wait       time.Duration
+	// Click runs once at the first width, followed by Press, then settles unless FirstFrame is set.
+	Click      []string
+	Press      []string
 	FirstFrame bool
-	Scroll     *Scroll
-	Hover      []string
 	Checks     []Check
-}
-
-type Scroll struct {
-	Selector string
-	X        int
 }
 
 type Check struct {
@@ -129,14 +118,6 @@ func recordHint(command, dir string) string {
 	return command + " ./" + filepath.ToSlash(rel)
 }
 
-var sheet = sync.OnceValues(func() (string, error) {
-	parts, err := kit.Parts()
-	if err != nil {
-		return "", err
-	}
-	return kit.Compile(kitSheet(parts))
-})
-
 func loadGolden(path string) (map[string]string, error) {
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -152,33 +133,40 @@ func Run(t *testing.T, cases []Case) {
 	t.Helper()
 	dir, err := os.Getwd()
 	must(t, err)
-	part := filepath.Base(dir)
-	goldenPath := filepath.Join(dir, "golden.json")
 	inSafari := os.Getenv(records.SafariEnv) == "1"
-	command := records.ChromiumRecord
-	if inSafari {
-		command = records.SafariRecord
-	}
-	recording, err := records.Recording(os.Getenv(records.UpdateEnv), recordHint(command, dir))
-	must(t, err)
+	update := os.Getenv(records.UpdateEnv)
 	runFilter := flag.Lookup("test.run").Value.String()
-	must(t, validateRun(part, cases, recording, runFilter))
+
+	part := filepath.Base(dir)
+	file, command := chromiumGolden, records.ChromiumRecord
 	if inSafari {
-		runSafari(t, part, dir, cases, recording, runFilter)
-		return
+		file, command = safariGolden, records.SafariRecord
 	}
-	css, err := sheet()
+	hint := recordHint(command, dir)
+	recording, err := records.Recording(update, hint)
 	must(t, err)
-	goldenValues, err := loadGolden(goldenPath)
+	must(t, validateRun(part, cases, recording, runFilter))
+	parts, err := kit.Parts()
 	must(t, err)
-	runner := caseRunner{
-		browser: browser.Launch(t),
-		css:     css,
-		part:    part,
-		record:  newRecord(recording, part, goldenValues, chromiumGolden, recordHint(records.ChromiumRecord, dir)),
+	css, err := kit.Compile(kitSheet(parts))
+	must(t, err)
+	recorded, err := loadGolden(filepath.Join(dir, file))
+	must(t, err)
+	var open func(Case) (casePage, error)
+	if inSafari {
+		open = safariOpener(t, css)
+	} else {
+		open = chromiumOpener(browser.Launch(t), css)
 	}
-	ran, failed := runCases(t, cases, runner.runCase)
-	runner.record.endRun(t, ran, failed, runFilter, goldenPath)
+	current := &run{part: part, safari: inSafari, recording: recording, open: open, file: file, hint: hint, recorded: recorded, left: map[string]int{}}
+	ran, failed := runCases(t, cases, current.runCase)
+	current.end(t, ran, failed, runFilter, filepath.Join(dir, file))
+	// @external: one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
+	for _, reason := range []string{"emulation", "input", "state"} {
+		if current.left[reason] > 0 {
+			fmt.Printf("safari: %s: %d %s left to Chromium\n", current.part, current.left[reason], reason)
+		}
+	}
 }
 
 // @invariant: runCases runs each case as a subtest of t, as -run lets them, and counts those that ran and those that
@@ -224,33 +212,85 @@ func planRecord(ran, failed int, runFilter string, recording bool) recordPlan {
 	return writeRecord
 }
 
-type caseRunner struct {
-	browser *browser.Browser
-	css     string
-	part    string
-	record  record
-	// @external: value maps what is read and what is wanted before they are compared; nil compares as they are
-	value func(string) string
+// @invariant: run is one part's cases run once, in the image's Chromium or, with safari set, in Safari on the
+// host. safari alone decides what the round leaves to Chromium and how a color is compared; open gives each
+// case a page of its browser
+type run struct {
+	part      string
+	safari    bool
+	recording bool
+	open      func(testCase Case) (casePage, error)
+	// @invariant: file names the record and hint is the command that records it, as a failure gives them
+	file, hint string
+	// @invariant: recorded is the record as the run found it and read is what the golden checks read, in the
+	// order first read: a recording writes read, a verification holds each read to recorded, and a key of
+	// recorded that read lacks is stale
+	recorded map[string]string
+	read     ojson.Object
+	left     map[string]int
 }
 
-func (r *caseRunner) normalized(s string) string {
-	if r.value != nil {
-		return r.value(s)
+type chromiumPage struct {
+	*browser.Page
+	height int
+}
+
+func chromiumOpener(launched *browser.Browser, css string) func(Case) (casePage, error) {
+	return func(testCase Case) (casePage, error) {
+		_, height := caseViewport(testCase)
+		page, err := launched.Open(css, testCase.HTML, browser.Options{
+			Width:         defaultWidth,
+			Height:        height,
+			Touch:         testCase.Touch,
+			ReducedMotion: testCase.ReducedMotion,
+			ForcedColors:  testCase.ForcedColors,
+			Dark:          false,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return chromiumPage{Page: page, height: height}, nil
 	}
-	return s
 }
 
-func (r *caseRunner) runCase(t *testing.T, testCase Case) {
+func (p chromiumPage) Inputs(testCase Case) error {
+	if len(testCase.Click) == 0 && len(testCase.Press) == 0 && !testCase.FirstFrame {
+		return nil
+	}
+	for _, selector := range testCase.Click {
+		if err := p.Click(selector); err != nil {
+			return err
+		}
+	}
+	// @invariant: the pointer moves off after the last click, so a hover is drawn only where a check forces it.
+	if len(testCase.Click) > 0 {
+		if err := p.Move(0, float64(p.height-1)); err != nil {
+			return err
+		}
+	}
+	for _, key := range testCase.Press {
+		if err := p.Press(key); err != nil {
+			return err
+		}
+	}
+	// @trap: a first frame is held by pausing every animation at its start, so the round trips after a click cannot advance a transition before the read.
+	if testCase.FirstFrame {
+		_, err := p.Evaluate(`() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; } }`, nil)
+		return err
+	}
+	return p.Settle()
+}
+
+// @invariant: the one order of a case in either browser: a page of its own, then each width in turn, the inputs
+// once after the first resize, and every check read at every width
+func (r *run) runCase(t *testing.T, testCase Case) {
 	t.Helper()
-	widths, height := caseViewport(testCase)
-	page, err := r.browser.Open(r.css, testCase.HTML, browser.Options{
-		Width:         defaultWidth,
-		Height:        height,
-		Touch:         testCase.Touch,
-		ReducedMotion: testCase.ReducedMotion,
-		ForcedColors:  testCase.ForcedColors,
-		Dark:          false,
-	})
+	if reason := leftToChromium(testCase); r.safari && reason != "" {
+		r.left[reason]++
+		t.Skipf("left to Chromium (%s)", reason)
+	}
+	widths, _ := caseViewport(testCase)
+	page, err := r.open(testCase)
 	must(t, err)
 	defer func() {
 		if closeErr := page.Close(); closeErr != nil {
@@ -259,78 +299,39 @@ func (r *caseRunner) runCase(t *testing.T, testCase Case) {
 	}()
 	for i, width := range widths {
 		must(t, page.Resize(width))
-		// @invariant: the pointer moves off after the last click, so a hover is drawn only where a check forces it.
-		if i == 0 && (len(testCase.Click) > 0 || len(testCase.Press) > 0 || testCase.Wait != 0 || testCase.FirstFrame) {
-			for _, selector := range testCase.Click {
-				must(t, page.Click(selector))
-			}
-			if len(testCase.Click) > 0 {
-				must(t, page.Move(0, float64(height-1), 1))
-			}
-			for _, key := range testCase.Press {
-				must(t, page.Press(key))
-			}
-			// @trap: a first frame is held by pausing every animation at its start, so the round trips after a click cannot advance a transition before the read.
-			if testCase.FirstFrame {
-				_, evalErr := page.Evaluate(`() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; } }`, nil)
-				must(t, evalErr)
-			} else {
-				waitSettled(t, page, testCase.Wait)
-			}
+		if i == 0 {
+			must(t, page.Inputs(testCase))
 		}
-		// @external: at every width: what the pointer shows a resize may hide. In steps,
-		// as a hand moves it.
-		if len(testCase.Hover) > 0 {
-			must(t, page.Move(0, float64(height-1), 1))
-			must(t, page.Settle())
-			for _, target := range testCase.Hover {
-				box, boxErr := page.BoundingBox(target)
-				must(t, boxErr)
-				if box == nil {
-					t.Fatalf("%s %s: %s has no box to hover", r.part, testCase.Name, target)
-				}
-				must(t, page.Move(box.X+box.Width/2, box.Y+box.Height/2, hoverSteps))
-				waitSettled(t, page, testCase.Wait)
+		for _, chk := range testCase.Checks {
+			if r.safari && len(chk.State) > 0 {
+				r.left["state"]++
+				continue
 			}
+			r.check(t, page, testCase, chk, width)
 		}
-		if testCase.Scroll != nil {
-			_, scrollErr := page.Evaluate(`([selector, x]) => { document.querySelector(selector).scrollLeft = x; }`, []any{testCase.Scroll.Selector, testCase.Scroll.X})
-			must(t, scrollErr)
-			page.Wait(scrollSettle)
-		}
-		r.checkAtWidth(t, page, testCase, width)
 	}
 }
 
-func waitSettled(t *testing.T, page *browser.Page, wait time.Duration) {
-	t.Helper()
-	if wait != 0 {
-		page.Wait(wait)
-		return
+func (r *run) compared(value string) string {
+	if r.safari {
+		return safariValue(value)
 	}
-	must(t, page.Settle())
+	return value
 }
 
-func (r *caseRunner) checkAtWidth(t *testing.T, page reader, testCase Case, width int) {
-	t.Helper()
-	for _, chk := range testCase.Checks {
-		r.check(t, page, testCase, chk, width)
-	}
-}
-
-func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, width int) {
-	t.Helper()
+func (r *run) check(tb testing.TB, page casePage, testCase Case, chk Check, width int) {
+	tb.Helper()
 	label := checkLabel(r.part, testCase.Name, chk, width)
 	got, err := page.Read(chk.Target, chk.Props, browser.ReadOptions{
 		State:  chk.State,
 		On:     chk.On,
 		Pseudo: chk.Pseudo,
 	})
-	must(t, err)
+	must(tb, err)
 	assertWants := func(wants []propWant, resolveErr error) {
-		must(t, resolveErr)
+		must(tb, resolveErr)
 		for _, item := range wants {
-			check.Equal(t, item.name, r.normalized(got[item.prop]), r.normalized(item.want))
+			check.Equal(tb, item.name, r.compared(got[item.prop]), r.compared(item.want))
 		}
 	}
 	switch {
@@ -340,21 +341,19 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 		assertWants(resolveASC(label, chk))
 	case len(chk.TB) > 0:
 		queries, planErr := planTB(label, chk)
-		must(t, planErr)
+		must(tb, planErr)
 		wants, evalErr := evalTokens(page, chk.Target, queries)
-		must(t, evalErr)
+		must(tb, evalErr)
 		for i, query := range queries {
-			check.Equal(t, query.name, r.normalized(got[query.prop]), r.normalized(wants[i]))
+			check.Equal(tb, query.name, r.compared(got[query.prop]), r.compared(wants[i]))
 		}
 	default:
-		for _, item := range r.record.take(testCase.Name, chk, width, got) {
-			check.Equal(t, item.name, r.normalized(item.got), r.normalized(item.want))
-		}
+		r.holdToRecord(tb, label, testCase.Name, chk, width, got)
 	}
 }
 
 // @trap: probe tokens on a sibling custom element <cui-tb-probe> (not <div>, which matches > div rules) so em inherits from the target's parent.
-func evalTokens(page reader, target string, queries []tbQuery) ([]string, error) {
+func evalTokens(page casePage, target string, queries []tbQuery) ([]string, error) {
 	pairs := make([]map[string]any, len(queries))
 	for i, query := range queries {
 		pairs[i] = map[string]any{"cssProp": query.cssProp, "value": query.value}
@@ -383,9 +382,9 @@ func evalTokens(page reader, target string, queries []tbQuery) ([]string, error)
 	return out, nil
 }
 
-func must(t *testing.T, err error) {
-	t.Helper()
+func must(tb testing.TB, err error) {
+	tb.Helper()
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 }

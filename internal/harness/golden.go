@@ -13,12 +13,6 @@ import (
 	"github.com/at-least/ciderui/internal/ojson"
 )
 
-type assertion struct {
-	name string
-	got  string
-	want string
-}
-
 func parseGolden(path string, raw []byte) (map[string]string, error) {
 	values := map[string]string{}
 	if err := json.Unmarshal(raw, &values); err != nil {
@@ -27,111 +21,53 @@ func parseGolden(path string, raw []byte) (map[string]string, error) {
 	return values, nil
 }
 
-// @invariant: golden.json keeps the shape the Node probes wrote, JSON.stringify(values, null, 1) plus a newline, so a record is rewritten byte for byte (decision 53).
-type goldenRecorder struct {
-	entries ojson.Object
-}
-
-func (r *goldenRecorder) record(key, val string) {
-	r.entries = r.entries.With(ojson.Member{Key: key, Value: ojson.String(val)})
-}
-
-func (r *goldenRecorder) bytes() []byte {
-	return append(ojson.Marshal(r.entries), '\n')
-}
-
-// @invariant: exactly one of recorder and verifier is set, the run's one mode: recording writes the file from what the checks read, verifying holds each read to it
-type record struct {
-	recorder *goldenRecorder
-	verifier *goldenVerifier
-}
-
-func newRecord(recording bool, part string, values map[string]string, file, hint string) record {
-	if recording {
-		return record{recorder: &goldenRecorder{}}
-	}
-	return record{verifier: newGoldenVerifier(part, values, file, hint)}
-}
-
-func (r record) take(caseName string, chk Check, width int, got map[string]string) []assertion {
-	if r.recorder == nil {
-		return r.verifier.check(caseName, chk, width, got)
-	}
+// @invariant: a golden check's reads are kept under their keys, recording or not: a key read again keeps its place
+// and takes the later value. A verification alone holds each to the record
+func (r *run) holdToRecord(tb testing.TB, label, caseName string, chk Check, width int, got map[string]string) {
+	tb.Helper()
 	for _, prop := range chk.Props {
-		r.recorder.record(goldenKey(caseName, chk, width, prop), got[prop])
+		key := goldenKey(caseName, chk, width, prop)
+		r.read = r.read.With(ojson.Member{Key: key, Value: ojson.String(got[prop])})
+		if r.recording {
+			continue
+		}
+		want, held := r.recorded[key]
+		if !held {
+			check.Equal(tb, fmt.Sprintf("%s %s has a value recorded in %s (%s)", label, prop, r.file, r.hint), "none", "recorded")
+			continue
+		}
+		check.Equal(tb, fmt.Sprintf("%s %s is held to its recorded value in %s (%s)", label, prop, r.file, chk.Golden), r.compared(got[prop]), r.compared(want))
 	}
-	return nil
 }
 
-func (r record) endRun(t *testing.T, ran, failed int, runFilter, path string) {
-	t.Helper()
-	switch planRecord(ran, failed, runFilter, r.recorder != nil) {
+// @invariant: staleLines names each recorded value no check read, with the command that records the file anew: a
+// stale record's failure is the one place its reader learns that a check was removed or renamed
+func staleLines(part, file, hint string, recorded map[string]string, read ojson.Object) []string {
+	var lines []string
+	for key := range maps.Keys(recorded) {
+		if read.Get(key) != nil {
+			continue
+		}
+		lines = append(lines, fmt.Sprintf("%s %s holds %q, which no check reads (a check was removed or renamed): re-record the file with %s", part, file, key, hint))
+	}
+	slices.Sort(lines)
+	return lines
+}
+
+func (r *run) end(tb testing.TB, ran, failed int, runFilter, path string) {
+	tb.Helper()
+	switch planRecord(ran, failed, runFilter, r.recording) {
 	case refusedRun:
-		t.Fatalf("components: -run %s matches no case's name", runFilter)
+		tb.Fatalf("components: -run %s matches no case's name", runFilter)
 	case holdRecord:
-		t.Errorf("components: %s not written: %d case(s) failed", filepath.Base(path), failed)
+		tb.Errorf("components: %s not written: %d case(s) failed", filepath.Base(path), failed)
 	case writeRecord:
-		must(t, os.WriteFile(path, r.recorder.bytes(), 0o644))
+		// @invariant: golden.json keeps the shape the Node probes wrote, JSON.stringify(values, null, 1) plus a newline, so a record is rewritten byte for byte (decision 53).
+		must(tb, os.WriteFile(path, append(ojson.Marshal(r.read), '\n'), 0o644))
 	case readStale:
-		for _, message := range r.verifier.unused() {
-			check.Hold(t, false, message)
+		for _, line := range staleLines(r.part, r.file, r.hint, r.recorded, r.read) {
+			check.Hold(tb, false, line)
 		}
 	case leaveRecord:
 	}
-}
-
-type goldenVerifier struct {
-	part   string
-	file   string
-	hint   string
-	values map[string]string
-	used   map[string]bool
-}
-
-func newGoldenVerifier(part string, values map[string]string, file, hint string) *goldenVerifier {
-	return &goldenVerifier{
-		part:   part,
-		file:   file,
-		hint:   hint,
-		values: values,
-		used:   make(map[string]bool, len(values)),
-	}
-}
-
-func (v *goldenVerifier) check(caseName string, chk Check, width int, got map[string]string) []assertion {
-	label := checkLabel(v.part, caseName, chk, width)
-	out := make([]assertion, len(chk.Props))
-	for i, prop := range chk.Props {
-		key := goldenKey(caseName, chk, width, prop)
-		v.used[key] = true
-		want, ok := v.values[key]
-		if !ok {
-			out[i] = assertion{
-				name: fmt.Sprintf("%s %s has a value recorded in %s (%s)", label, prop, v.file, v.hint),
-				got:  "none",
-				want: "recorded",
-			}
-			continue
-		}
-		out[i] = assertion{
-			name: fmt.Sprintf("%s %s is held to its recorded value in %s (%s)", label, prop, v.file, chk.Golden),
-			got:  got[prop],
-			want: want,
-		}
-	}
-	return out
-}
-
-// @invariant: unused names each recorded value no check read, with the command that records the file anew: a
-// stale record's failure is the one place its reader learns that a check was removed or renamed
-func (v *goldenVerifier) unused() []string {
-	var messages []string
-	for key := range maps.Keys(v.values) {
-		if v.used[key] {
-			continue
-		}
-		messages = append(messages, fmt.Sprintf("%s %s holds %q, which no check reads (a check was removed or renamed): re-record the file with %s", v.part, v.file, key, v.hint))
-	}
-	slices.Sort(messages)
-	return messages
 }

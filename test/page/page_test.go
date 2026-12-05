@@ -71,7 +71,11 @@ func open(t *testing.T, b *browser.Browser, doc pageDoc, o browser.Options) page
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { p.Close() })
+	t.Cleanup(func() {
+		if err := p.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	return page{t: t, Page: p}
 }
 

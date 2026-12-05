@@ -20,6 +20,7 @@ own files, not here.
 | `acceptance/` | Boundary tests importing only public entry points and gomponents |
 | `internal/pinned/` | Every tool at one version and checksum: Tailwind, Zola, Node, jsdom, axe, lucide |
 | `internal/kit/` | The repository's layout and the stylesheets' build |
+| `internal/harness/`, `internal/browser/` | What runs a part's cases (`harness.Run`) and the Chromium pages under it and under the suites; `internal/browser/`'s own browser-tagged test runs in the gate's browser half |
 | `test/` | The browser suite (pictures, rules, surfaces, settings, tokens, touch, type), the kit's own tests (`assets`, `page`), the host's axe, the probes, the image's Dockerfile |
 | `reference/` | What was measured, each value with its probe, page, browser and date |
 | `scripts/` | `gate`, `docker`, `safari`, `build-lucide`, `fetch` |

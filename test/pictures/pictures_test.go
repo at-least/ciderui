@@ -125,16 +125,10 @@ func TestPictures(t *testing.T) {
 		}
 	}
 	var (
-		mu         sync.Mutex
-		workerErrs []error
+		workerErrs = make([]error, workerCount)
 		shots      = make([][]shot, len(examples))
 		errs       = make([]error, len(examples))
 	)
-	recordWorkerErr := func(err error) {
-		mu.Lock()
-		workerErrs = append(workerErrs, err)
-		mu.Unlock()
-	}
 	jobs := make(chan int, len(examples))
 	for i := range examples {
 		jobs <- i
@@ -142,47 +136,45 @@ func TestPictures(t *testing.T) {
 	close(jobs)
 	pool := browser.NewPool(t, workerCount)
 	var workers sync.WaitGroup
-	for range workerCount {
+	for workerIndex := range workerCount {
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
-			instance, err := pool.Take()
-			if err != nil {
-				recordWorkerErr(err)
-				return
-			}
-			pages := map[string]*browser.Page{}
-			defer func() {
-				for _, page := range pages {
-					if closeErr := page.Close(); closeErr != nil {
-						recordWorkerErr(closeErr)
+			workerErrs[workerIndex] = pool.Use(func(instance *browser.Browser) (closeErr error) {
+				pages := map[string]*browser.Page{}
+				defer func() {
+					for _, page := range pages {
+						closeErr = errors.Join(closeErr, page.Close())
 					}
-				}
-				pool.Give(instance)
-			}()
-			for i := range jobs {
-				item := examples[i]
-				page := pages[item.part.Set]
-				if page == nil {
-					page, err = openExamplePage(instance, item.part.Set)
+				}()
+				for i := range jobs {
+					item := examples[i]
+					page := pages[item.part.Set]
+					if page == nil {
+						opened, err := openExamplePage(instance, item.part.Set)
+						if err != nil {
+							errs[i] = err
+							return nil
+						}
+						pages[item.part.Set] = opened
+						page = opened
+					}
+					taken, err := captureExample(page, item, golden)
 					if err != nil {
 						errs[i] = err
-						return
+						return nil
 					}
-					pages[item.part.Set] = page
+					shots[i] = taken
 				}
-				taken, err := captureExample(page, item, golden)
-				if err != nil {
-					errs[i] = err
-					return
-				}
-				shots[i] = taken
-			}
+				return nil
+			})
 		}()
 	}
 	workers.Wait()
 	for _, err := range workerErrs {
-		t.Fatal(err)
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	for _, err := range errs {
 		if err != nil {

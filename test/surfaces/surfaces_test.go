@@ -120,39 +120,34 @@ func TestSurfaces(t *testing.T) {
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
-			instance, takeErr := pool.Take()
-			if takeErr != nil {
-				workerErrs[workerIndex] = takeErr
-				return
-			}
-			pages := map[string]*browser.Page{}
-			defer func() {
-				for _, page := range pages {
-					if closeErr := page.Close(); closeErr != nil {
-						workerErrs[workerIndex] = errors.Join(workerErrs[workerIndex], closeErr)
+			workerErrs[workerIndex] = pool.Use(func(instance *browser.Browser) (closeErr error) {
+				pages := map[string]*browser.Page{}
+				defer func() {
+					for _, page := range pages {
+						closeErr = errors.Join(closeErr, page.Close())
 					}
-				}
-				pool.Give(instance)
-			}()
-			for i := range jobs {
-				item := cases[i]
-				page := pages[item.part.Set]
-				if page == nil {
-					opened, openErr := openSurfacePage(instance, item.part.Set, axeScript)
-					if openErr != nil {
-						errs[i] = openErr
-						return
+				}()
+				for i := range jobs {
+					item := cases[i]
+					page := pages[item.part.Set]
+					if page == nil {
+						opened, openErr := openSurfacePage(instance, item.part.Set, axeScript)
+						if openErr != nil {
+							errs[i] = openErr
+							return nil
+						}
+						pages[item.part.Set] = opened
+						page = opened
 					}
-					pages[item.part.Set] = opened
-					page = opened
+					violations, auditErr := auditSurfaceCase(page, item, rules)
+					if auditErr != nil {
+						errs[i] = auditErr
+						return nil
+					}
+					found[i] = violations
 				}
-				violations, auditErr := auditSurfaceCase(page, item, rules)
-				if auditErr != nil {
-					errs[i] = auditErr
-					return
-				}
-				found[i] = violations
-			}
+				return nil
+			})
 		}()
 	}
 	workers.Wait()

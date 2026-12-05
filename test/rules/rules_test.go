@@ -263,112 +263,112 @@ func TestRules(t *testing.T) {
 		for _, file := range files {
 			t.Run(part.Name+"/"+file, func(t *testing.T) {
 				t.Parallel()
-				b, err := pool.Take()
-				if err != nil {
-					t.Fatal(err)
-				}
-				defer pool.Give(b)
-				page := pageFor(t, b, part.Set)
-				name := part.Name + "/" + file
-				html, err := kit.FramedExampleHTML(part, file)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if _, evalErr := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, html); evalErr != nil {
-					t.Fatal(evalErr)
-				}
-				mu.Lock()
-				examples++
-				mu.Unlock()
-				for _, width := range []int{390, 900, 1200} {
-					if resizeErr := page.Resize(width); resizeErr != nil {
-						t.Fatal(resizeErr)
-					}
-					wv, evalErr := page.Page.Evaluate(readTextAndMotion, []any{part.Set, tracking})
-					if evalErr != nil {
-						t.Fatal(evalErr)
-					}
-					var f found
-					if decodeErr := browser.Decode(wv, &f); decodeErr != nil {
-						t.Fatal(decodeErr)
-					}
-					mu.Lock()
-					texts += f.Texts
-					mu.Unlock()
-					check.Equal(t, fmt.Sprintf("%s at %dpx: no color moves (rule 10)", name, width), strings.Join(f.Motion, " | "), "")
-					what := "each size its fitted letter-spacing (tokens.css)"
-					if part.Set == "console" {
-						what = "the font tracks itself"
-					}
-					check.Equal(t, fmt.Sprintf("%s at %dpx: %s", name, width, what), strings.Join(f.Spacing, " | "), "")
-				}
-				v, err := page.Page.Evaluate(`(selector) => [...document.body.querySelectorAll(selector)].map((e, i) => {
-  e.setAttribute('data-cui-control', i);
-  return { tag: e.tagName.toLowerCase(), own: [...e.classList], scheme: getComputedStyle(e).colorScheme };
-})`, keyboardReachable)
-				if err != nil {
-					t.Fatal(err)
-				}
-				var stops []stop
-				if err := browser.Decode(v, &stops); err != nil {
-					t.Fatal(err)
-				}
-				haloed := haloControls(t)
-				halos := map[string]map[string]string{}
-				for i, tabStop := range stops {
-					mu.Lock()
-					controls++
-					mu.Unlock()
-					own := tabStop.Own
-					var exempt []string
-					for _, c := range noRing {
-						if slices.Contains(own, c) {
-							exempt = append(exempt, c)
-						}
-					}
-					selector := fmt.Sprintf(`[data-cui-control="%d"]`, i)
-					// @trap: both, as a keyboard's focus is: a field's :focus sets the ring aside
-					got, err := page.Read(selector, harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
+				if err := pool.Use(func(b *browser.Browser) error {
+					page := pageFor(t, b, part.Set)
+					name := part.Name + "/" + file
+					html, err := kit.FramedExampleHTML(part, file)
 					if err != nil {
 						t.Fatal(err)
 					}
-					want, what := ring, "base.css's one ring, apple.com's (rule 9)"
-					if part.Set == "console" {
-						halo := consoleHalo(tabStop, haloed)
+					if _, evalErr := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, html); evalErr != nil {
+						t.Fatal(evalErr)
+					}
+					mu.Lock()
+					examples++
+					mu.Unlock()
+					for _, width := range []int{390, 900, 1200} {
+						if resizeErr := page.Resize(width); resizeErr != nil {
+							t.Fatal(resizeErr)
+						}
+						wv, evalErr := page.Page.Evaluate(readTextAndMotion, []any{part.Set, tracking})
+						if evalErr != nil {
+							t.Fatal(evalErr)
+						}
+						var f found
+						if decodeErr := browser.Decode(wv, &f); decodeErr != nil {
+							t.Fatal(decodeErr)
+						}
 						mu.Lock()
-						for _, c := range own {
-							haloUsed[c] = haloUsed[c] || halo
-						}
+						texts += f.Texts
 						mu.Unlock()
-						if halo {
-							want, err = haloAsShipped(page, selector, tabStop.Scheme, halos)
-							if err != nil {
-								t.Fatal(err)
+						check.Equal(t, fmt.Sprintf("%s at %dpx: no color moves (rule 10)", name, width), strings.Join(f.Motion, " | "), "")
+						what := "each size its fitted letter-spacing (tokens.css)"
+						if part.Set == "console" {
+							what = "the font tracks itself"
+						}
+						check.Equal(t, fmt.Sprintf("%s at %dpx: %s", name, width, what), strings.Join(f.Spacing, " | "), "")
+					}
+					v, err := page.Page.Evaluate(`(selector) => [...document.body.querySelectorAll(selector)].map((e, i) => {
+  e.setAttribute('data-cui-control', i);
+  return { tag: e.tagName.toLowerCase(), own: [...e.classList], scheme: getComputedStyle(e).colorScheme };
+})`, keyboardReachable)
+					if err != nil {
+						t.Fatal(err)
+					}
+					var stops []stop
+					if err := browser.Decode(v, &stops); err != nil {
+						t.Fatal(err)
+					}
+					haloed := haloControls(t)
+					halos := map[string]map[string]string{}
+					for i, tabStop := range stops {
+						mu.Lock()
+						controls++
+						mu.Unlock()
+						own := tabStop.Own
+						var exempt []string
+						for _, c := range noRing {
+							if slices.Contains(own, c) {
+								exempt = append(exempt, c)
 							}
-							what = "the toolkit's halo, one token's value (rule 9, decision 68)"
 						}
-					}
-					var off []string
-					for _, prop := range harness.Outline {
-						if got[prop] != want[prop] {
-							off = append(off, prop+" "+got[prop])
+						selector := fmt.Sprintf(`[data-cui-control="%d"]`, i)
+						// @trap: both, as a keyboard's focus is: a field's :focus sets the ring aside
+						got, err := page.Read(selector, harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
+						if err != nil {
+							t.Fatal(err)
 						}
-					}
-					if len(exempt) > 0 {
-						if len(off) > 0 {
+						want, what := ring, "base.css's one ring, apple.com's (rule 9)"
+						if part.Set == "console" {
+							halo := consoleHalo(tabStop, haloed)
 							mu.Lock()
-							for _, c := range exempt {
-								noRingUsed[c] = true
+							for _, c := range own {
+								haloUsed[c] = haloUsed[c] || halo
 							}
 							mu.Unlock()
+							if halo {
+								want, err = haloAsShipped(page, selector, tabStop.Scheme, halos)
+								if err != nil {
+									t.Fatal(err)
+								}
+								what = "the toolkit's halo, one token's value (rule 9, decision 68)"
+							}
 						}
-						continue
+						var off []string
+						for _, prop := range harness.Outline {
+							if got[prop] != want[prop] {
+								off = append(off, prop+" "+got[prop])
+							}
+						}
+						if len(exempt) > 0 {
+							if len(off) > 0 {
+								mu.Lock()
+								for _, c := range exempt {
+									noRingUsed[c] = true
+								}
+								mu.Unlock()
+							}
+							continue
+						}
+						control := "no class"
+						if len(own) > 0 {
+							control = "." + strings.Join(own, ".")
+						}
+						check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is %s", name, i, control, what), strings.Join(off, " "), "")
 					}
-					control := "no class"
-					if len(own) > 0 {
-						control = "." + strings.Join(own, ".")
-					}
-					check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is %s", name, i, control, what), strings.Join(off, " "), "")
+					return nil
+				}); err != nil {
+					t.Fatal(err)
 				}
 			})
 		}

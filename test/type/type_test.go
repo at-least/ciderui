@@ -51,7 +51,11 @@ func TestType(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer opened.Close()
+	t.Cleanup(func() {
+		if err := opened.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 
 	// @external: the store defines no t-body: cui-body is the page's body text
 	reading := func(page reference.Page, name string, width int, prop string) string {

@@ -18,6 +18,7 @@ import (
 // JSON its Run gives a script's result
 type fakeSafari struct {
 	expressions []string
+	sizes       [][2]int
 	answers     map[string]ojson.Value
 }
 
@@ -39,8 +40,11 @@ func (f *fakeSafari) Type(string) error     { return nil }
 func (f *fakeSafari) Move(_, _ float64, _ time.Duration) error {
 	return nil
 }
-func (f *fakeSafari) Go(string) error             { return nil }
-func (f *fakeSafari) Size(_, _ int) error         { return nil }
+func (f *fakeSafari) Go(string) error { return nil }
+func (f *fakeSafari) Size(width, height int) error {
+	f.sizes = append(f.sizes, [2]int{width, height})
+	return nil
+}
 func (f *fakeSafari) Shot() (string, error)       { return "", errors.New("no picture") }
 func (f *fakeSafari) Close() error                { return nil }
 func (f *fakeSafari) Playwright() playwright.Page { return nil }
@@ -57,18 +61,57 @@ func (f *fakeSafari) Run(expr string) (ojson.Value, error) {
 
 var _ probe.Page = (*fakeSafari)(nil)
 
+// @invariant: a resize returns with the window sized at the page's height, its width read back, every scroller
+// parked and the page settled, in that order
+func TestSafariPageResizeSizesReadsTheWidthBackParksTheScrollersThenSettles(t *testing.T) {
+	fake := &fakeSafari{answers: map[string]ojson.Value{"innerWidth": answer(t, `390`), "scrollLeft": nil, "getAnimations": nil}}
+	if err := (&safariPage{page: fake, height: 900}).Resize(390); err != nil {
+		t.Fatalf("Resize(390) of a page Safari lays out 390 wide = %v, want nil", err)
+	}
+	if want := [][2]int{{390, 900}}; !slices.Equal(fake.sizes, want) {
+		t.Errorf("Resize(390) of a page 900 high sized the window %v, want %v", fake.sizes, want)
+	}
+	want := []string{"Promise.resolve(innerWidth)", safariScrollParked, "(" + browser.SettleScript + ")()"}
+	if !slices.Equal(fake.expressions, want) {
+		t.Errorf("Resize(390) ran %q, want %q", fake.expressions, want)
+	}
+}
+
+// @trap: Safari's window lays a page out at another width than the one set (a sidebar, the Mac's least width)
+func TestSafariPageResizeRefusesAWidthSafariLaidOutOtherwise(t *testing.T) {
+	fake := &fakeSafari{answers: map[string]ojson.Value{"innerWidth": answer(t, `1223`)}}
+	err := (&safariPage{page: fake, height: 800}).Resize(1200)
+	want := "safari: the page is 1223 wide at the 1200px width: Safari's window laid it out at another width (a sidebar open, or the Mac's least window width, decision 66); quit Safari and run the round again"
+	if err == nil || err.Error() != want {
+		t.Errorf("Resize(1200) of a page Safari lays out 1223 wide = %v, want %q", err, want)
+	}
+}
+
+// @invariant: the round drives no input, and a case that has one read without it would be recorded as if it had run:
+// Safari's page refuses the case leftToChromium names, should the run ever hand it one
+func TestSafariPageInputsRefusesACaseLeftToChromium(t *testing.T) {
+	page := &safariPage{page: &fakeSafari{}}
+	if err := page.Inputs(Case{Name: "plain"}); err != nil {
+		t.Errorf("Inputs(a case with no input) = %v, want nil", err)
+	}
+	want := "safari: menu is left to Chromium (input): Safari's page runs no such case"
+	if err := page.Inputs(Case{Name: "menu", Click: []string{"button"}}); err == nil || err.Error() != want {
+		t.Errorf("Inputs(a case with a click) = %v, want %q", err, want)
+	}
+}
+
 // @invariant: a script runs inside a promise, as probe.Page's Run needs, and its result comes back decoded
-func TestSafariReaderEvaluate(t *testing.T) {
+func TestSafariPageEvaluate(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{
 		"a + b":           answer(t, `12`),
 		"() => undefined": nil,
 	}}
-	reader := &safariReader{page: fake}
-	got, err := reader.Evaluate("([a, b]) => a + b", []any{1, 2})
+	page := &safariPage{page: fake}
+	got, err := page.Evaluate("([a, b]) => a + b", []any{1, 2})
 	if err != nil || got != float64(12) {
 		t.Errorf(`Evaluate("([a, b]) => a + b", [1, 2]) = (%#v, %v), want (12, nil)`, got, err)
 	}
-	if got, err = reader.Evaluate("() => undefined", nil); err != nil || got != nil {
+	if got, err = page.Evaluate("() => undefined", nil); err != nil || got != nil {
 		t.Errorf(`Evaluate("() => undefined") = (%#v, %v), want (nil, nil)`, got, err)
 	}
 	if len(fake.expressions) != 2 {
@@ -85,11 +128,11 @@ func TestSafariReaderEvaluate(t *testing.T) {
 }
 
 // @invariant: a read gives each prop as a string, as Chromium's page does
-func TestSafariReaderRead(t *testing.T) {
+func TestSafariPageRead(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{
 		browser.ReadValues: answer(t, `{"color":"rgb(0, 0, 0)","box-width":"12px"}`),
 	}}
-	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"color", "box-width"}, browser.ReadOptions{})
+	got, err := (&safariPage{page: fake}).Read(".cui-x", []string{"color", "box-width"}, browser.ReadOptions{})
 	want := map[string]string{"color": "rgb(0, 0, 0)", "box-width": "12px"}
 	if !maps.Equal(got, want) {
 		t.Errorf("Read(.cui-x, color, box-width) = (%v, %v), want (%v, nil)", got, err, want)
@@ -100,11 +143,11 @@ func TestSafariReaderRead(t *testing.T) {
 }
 
 // @invariant: a pseudo element is read in place of the element, as Chromium's page reads it
-func TestSafariReaderReadsThePseudoElement(t *testing.T) {
+func TestSafariPageReadsThePseudoElement(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{
 		browser.ReadValues: answer(t, `{"content":"\"x\""}`),
 	}}
-	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"content"}, browser.ReadOptions{Pseudo: "::before"})
+	got, err := (&safariPage{page: fake}).Read(".cui-x", []string{"content"}, browser.ReadOptions{Pseudo: "::before"})
 	want := map[string]string{"content": `"x"`}
 	if err != nil || !maps.Equal(got, want) {
 		t.Errorf("Read(.cui-x, content, ::before) = (%v, %v), want (%v, nil)", got, err, want)
@@ -115,9 +158,9 @@ func TestSafariReaderReadsThePseudoElement(t *testing.T) {
 }
 
 // @invariant: a read that fails names the selector it read
-func TestSafariReaderReadNamesTheSelectorWhenSafariFails(t *testing.T) {
+func TestSafariPageReadNamesTheSelectorWhenSafariFails(t *testing.T) {
 	fake := &fakeSafari{}
-	_, err := (&safariReader{page: fake}).Read(".cui-x", []string{"color"}, browser.ReadOptions{})
+	_, err := (&safariPage{page: fake}).Read(".cui-x", []string{"color"}, browser.ReadOptions{})
 	want := "safari: read .cui-x: "
 	if err == nil || !strings.HasPrefix(err.Error(), want) {
 		t.Errorf("Read(.cui-x) without an answer = %v, want an error starting %q", err, want)
@@ -138,9 +181,6 @@ func TestLeftToChromium(t *testing.T) {
 		{name: "forced colors", testCase: Case{ForcedColors: true}, want: "emulation"},
 		{name: "click", testCase: Case{Click: []string{"a"}}, want: "input"},
 		{name: "press", testCase: Case{Press: []string{"Tab"}}, want: "input"},
-		{name: "hover", testCase: Case{Hover: []string{"a"}}, want: "input"},
-		{name: "scroll", testCase: Case{Scroll: &Scroll{Selector: "div"}}, want: "input"},
-		{name: "wait", testCase: Case{Wait: time.Second}, want: "input"},
 		{name: "first frame", testCase: Case{FirstFrame: true}, want: "input"},
 	}
 	for _, tc := range cases {
@@ -173,9 +213,9 @@ func TestSafariValue(t *testing.T) {
 }
 
 // @invariant: user-select is read under Safari's name and reported under the references'
-func TestSafariReaderReadsPrefixed(t *testing.T) {
+func TestSafariPageReadsPrefixed(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: answer(t, `{"-webkit-user-select":"none","color":"rgb(0, 0, 0)"}`)}}
-	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"user-select", "color"}, browser.ReadOptions{})
+	got, err := (&safariPage{page: fake}).Read(".cui-x", []string{"user-select", "color"}, browser.ReadOptions{})
 	want := map[string]string{"user-select": "none", "color": "rgb(0, 0, 0)"}
 	if err != nil || !maps.Equal(got, want) {
 		t.Errorf("Read(.cui-x, user-select, color) = (%v, %v), want (%v, nil)", got, err, want)
@@ -186,10 +226,10 @@ func TestSafariReaderReadsPrefixed(t *testing.T) {
 }
 
 // @invariant: a read leaves the props it was given as they were: they are a case's own
-func TestSafariReaderReadLeavesThePropsItWasGiven(t *testing.T) {
+func TestSafariPageReadLeavesThePropsItWasGiven(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: answer(t, `{"-webkit-user-select":"none"}`)}}
 	props := []string{"user-select"}
-	if _, err := (&safariReader{page: fake}).Read(".cui-x", props, browser.ReadOptions{}); err != nil || !slices.Equal(props, []string{"user-select"}) {
+	if _, err := (&safariPage{page: fake}).Read(".cui-x", props, browser.ReadOptions{}); err != nil || !slices.Equal(props, []string{"user-select"}) {
 		t.Errorf("after Read(.cui-x, user-select) the props are (%q, %v), want [user-select] and no error", props, err)
 	}
 }

@@ -14,7 +14,6 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
-	"github.com/at-least/ciderui/internal/records"
 )
 
 const safariGolden = "golden.safari.json"
@@ -55,22 +54,55 @@ func round3(part string) string {
 	return strconv.FormatFloat(math.Round(n*1000)/1000, 'f', -1, 64)
 }
 
-type safariReader struct {
-	page probe.Page
+// @invariant: safariPage is a case's document in the round's one Safari session, its window height high
+type safariPage struct {
+	page   probe.Page
+	height int
 }
 
-func (r *safariReader) Evaluate(script string, arg any) (any, error) {
-	return probe.Evaluate(r.page, script, arg)
+func (p *safariPage) Resize(width int) error {
+	// @trap: the window is Safari's, a sidebar or a least width lays the page out at another width than the one set
+	// (decision 66 measured innerWidth the size set): every width is read back
+	if err := p.page.Size(width, p.height); err != nil {
+		return err
+	}
+	inner, err := p.page.Run("Promise.resolve(innerWidth)")
+	if err != nil {
+		return err
+	}
+	if inner != ojson.Number(strconv.Itoa(width)) {
+		return fmt.Errorf("safari: the page is %s wide at the %dpx width: Safari's window laid it out at another width (a sidebar open, or the Mac's least window width, decision 66); quit Safari and run the round again", inner, width)
+	}
+	if _, err = p.page.Run(safariScrollParked); err != nil {
+		return err
+	}
+	_, err = p.page.Run("(" + browser.SettleScript + ")()")
+	return err
 }
 
-func (r *safariReader) Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error) {
+// @trap: the round drives no input, and a case read without its input would pass or be recorded as if it had run
+func (p *safariPage) Inputs(testCase Case) error {
+	if reason := leftToChromium(testCase); reason != "" {
+		return fmt.Errorf("safari: %s is left to Chromium (%s): Safari's page runs no such case", testCase.Name, reason)
+	}
+	return nil
+}
+
+// @invariant: the session is the round's, closed with it: a case's document is left for the next to replace
+func (p *safariPage) Close() error { return nil }
+
+func (p *safariPage) Evaluate(script string, arg any) (any, error) {
+	return probe.Evaluate(p.page, script, arg)
+}
+
+func (p *safariPage) Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error) {
 	read := slices.Clone(props)
 	for i, prop := range props {
 		if prefixed, ok := safariPrefixed[prop]; ok {
 			read[i] = prefixed
 		}
 	}
-	raw, err := r.Evaluate(browser.ReadValues, []any{selector, read, options.Pseudo})
+	raw, err := p.Evaluate(browser.ReadValues, []any{selector, read, options.Pseudo})
 	if err != nil {
 		return nil, fmt.Errorf("safari: read %s: %w", selector, err)
 	}
@@ -87,55 +119,58 @@ func (r *safariReader) Read(selector string, props []string, options browser.Rea
 }
 
 // @invariant: leftToChromium says why the round skips a case, "" when it runs it: what safaridriver emulates not, and
-// what the round drives not, a click, a key, a hover, a scroll, a wait or a first frame held
+// what the round drives not, a click, a key or a first frame held
 func leftToChromium(testCase Case) string {
 	switch {
 	case testCase.Touch, testCase.ReducedMotion, testCase.ForcedColors:
 		return "emulation"
-	case len(testCase.Click) > 0 || len(testCase.Press) > 0 || len(testCase.Hover) > 0 || testCase.FirstFrame || testCase.Wait != 0 || testCase.Scroll != nil:
+	case len(testCase.Click) > 0 || len(testCase.Press) > 0 || testCase.FirstFrame:
 		return "input"
 	}
 	return ""
 }
 
-func runSafari(t *testing.T, part, dir string, cases []Case, recording bool, runFilter string) {
+// @invariant: safariOpener starts the round's one session for t's test and gives each case its document in it,
+// served beside the kit's fonts and loaded at the case's first width
+func safariOpener(t *testing.T, css string) func(Case) (casePage, error) {
 	t.Helper()
-	css, err := sheet()
-	must(t, err)
 	// @trap: the harness's sheet holds every part, and the console page's makes the root follow the system's
 	// appearance (console-page.css, in base after base.css's light): Chromium's page is a light context, where
 	// light-dark() resolves light either way, but Safari's window is the Mac's, dark on a dark Mac (measured
 	// 2026-12-03 on the mini: btn's disabled secondary read its dark color). The root is held to light as
 	// Chromium's is; cui-dark and cui-light on <html> still win, their specificity higher
 	css += safariRootLight
-	goldenValues, err := loadGolden(filepath.Join(dir, safariGolden))
-	must(t, err)
 	pages, origin := safariServe(t)
-	runner := &safariRunner{left: map[string]int{}, css: css, origin: origin, pages: pages}
-	runner.caseRunner = &caseRunner{
-		part:   part,
-		value:  safariValue,
-		record: newRecord(recording, part, goldenValues, safariGolden, recordHint(records.SafariRecord, dir)),
-	}
-	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
+	session, err := probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)
 	t.Cleanup(func() {
-		if closeErr := runner.page.Close(); closeErr != nil {
+		if closeErr := session.Close(); closeErr != nil {
 			t.Error(closeErr)
 		}
 	})
 	// @trap: with the Mac's screen locked Safari draws no frame, a transition stays at its first and nothing settles: the
 	// round would hang, or read a value mid-motion. Measured 2026-12-03 on the mini: no requestAnimationFrame in 3 s
-	frames, err := runner.page.Run("new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); })")
+	frames, err := session.Run("new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); })")
 	must(t, err)
 	safariDrawn(t, frames)
-	ran, failed := runCases(t, cases, runner.runCase)
-	runner.record.endRun(t, ran, failed, runFilter, filepath.Join(dir, safariGolden))
-	// @external: one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
-	for _, reason := range []string{"emulation", "input", "state"} {
-		if runner.left[reason] > 0 {
-			fmt.Printf("safari: %s: %d %s left to Chromium\n", part, runner.left[reason], reason)
+	opened := 0
+	return func(testCase Case) (casePage, error) {
+		widths, height := caseViewport(testCase)
+		opened++
+		path := fmt.Sprintf("case-%d.html", opened)
+		if err := os.WriteFile(filepath.Join(pages, path), []byte(browser.Document(css, testCase.HTML)), 0o644); err != nil {
+			return nil, err
 		}
+		if err := session.Size(widths[0], height); err != nil {
+			return nil, err
+		}
+		if err := session.Go(origin + "/" + path); err != nil {
+			return nil, err
+		}
+		if _, err := session.Run("document.fonts.ready.then(() => true)"); err != nil {
+			return nil, err
+		}
+		return &safariPage{page: session, height: height}, nil
 	}
 }
 
@@ -158,53 +193,4 @@ func safariServe(t *testing.T) (string, string) {
 		}
 	})
 	return dir, origin
-}
-
-type safariRunner struct {
-	*caseRunner
-	page   probe.Page
-	origin string
-	pages  string
-	css    string
-	n      int
-	left   map[string]int
-}
-
-func (r *safariRunner) runCase(t *testing.T, testCase Case) {
-	t.Helper()
-	if reason := leftToChromium(testCase); reason != "" {
-		r.left[reason]++
-		t.Skipf("left to Chromium (%s)", reason)
-	}
-	widths, height := caseViewport(testCase)
-	r.n++
-	path := fmt.Sprintf("case-%d.html", r.n)
-	html := `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + r.css + `</style></head><body>` + testCase.HTML + `</body></html>`
-	must(t, os.WriteFile(filepath.Join(r.pages, path), []byte(html), 0o644))
-	must(t, r.page.Size(widths[0], height))
-	must(t, r.page.Go(r.origin+"/"+path))
-	_, err := r.page.Run("document.fonts.ready.then(() => true)")
-	must(t, err)
-	reader := &safariReader{page: r.page}
-	for _, width := range widths {
-		// @trap: the window is Safari's, a sidebar or a least width lays the page out at another width than the one set
-		// (decision 66 measured innerWidth the size set): every width is read back
-		must(t, r.page.Size(width, height))
-		inner, err := r.page.Run("Promise.resolve(innerWidth)")
-		must(t, err)
-		if inner != ojson.Number(strconv.Itoa(width)) {
-			t.Fatalf("safari: the page is %s wide at the %dpx width: Safari's window laid it out at another width (a sidebar open, or the Mac's least window width, decision 66); quit Safari and run the round again", inner, width)
-		}
-		_, err = r.page.Run(safariScrollParked)
-		must(t, err)
-		_, err = r.page.Run("(" + browser.SettleScript + ")()")
-		must(t, err)
-		for _, chk := range testCase.Checks {
-			if len(chk.State) > 0 {
-				r.left["state"]++
-				continue
-			}
-			r.check(t, reader, testCase, chk, width)
-		}
-	}
 }

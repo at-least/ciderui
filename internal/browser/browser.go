@@ -12,7 +12,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/records"
@@ -25,7 +24,6 @@ const (
 )
 
 type Browser struct {
-	owner   testing.TB
 	pw      *playwright.Playwright
 	browser playwright.Browser
 }
@@ -40,8 +38,8 @@ func Launch(tb testing.TB) *Browser {
 	return launched
 }
 
-// @invariant: a browser is stopped by the test that owns it (tb), where an
-// error to start one is the caller's to report, from its own goroutine
+// @invariant: a browser is stopped by tb's test, where an error to start one
+// is the caller's to report, from its own goroutine
 func launch(tb testing.TB) (*Browser, error) {
 	tb.Helper()
 	if os.Getenv("CIDERUI_CONTAINER") != "1" {
@@ -68,17 +66,15 @@ func launch(tb testing.TB) (*Browser, error) {
 			tb.Errorf("browser: stop: %v", err)
 		}
 	})
-	return &Browser{owner: tb, pw: driver, browser: launched}, nil
+	return &Browser{pw: driver, browser: launched}, nil
 }
 
-// Pool manages up to limit browsers, each with a playwright-go pipe of its own.
+// Pool lends up to limit browsers, each with a playwright-go pipe of its own.
 // @trap: playwright-go's pipe Send holds no lock, so concurrent messages over 4 KiB on one pipe interleave.
 type Pool struct {
-	owner testing.TB
-	limit int
-	mu    sync.Mutex
-	live  int
-	free  chan *Browser
+	idle     chan *Browser
+	launches chan struct{}
+	launch   func() (*Browser, error)
 }
 
 func NewPool(tb testing.TB, limit int) *Pool {
@@ -86,36 +82,48 @@ func NewPool(tb testing.TB, limit int) *Pool {
 	if limit <= 0 {
 		tb.Fatalf("browser: pool limit %d must be positive", limit)
 	}
-	return &Pool{owner: tb, limit: limit, free: make(chan *Browser, limit)}
+	return newPool(limit, func() (*Browser, error) { return launch(tb) })
 }
 
-// Take gives an idle browser, launches one while fewer than limit are live, and otherwise waits for a Give; call Give to return it.
-func (p *Pool) Take() (*Browser, error) {
+// @invariant: launches holds one right for each browser not yet launched, and nothing counts the live ones: a
+// launch that fails puts its right back, so a caller waiting behind it launches in its turn and hears why
+func newPool(limit int, launch func() (*Browser, error)) *Pool {
+	pool := &Pool{idle: make(chan *Browser, limit), launches: make(chan struct{}, limit), launch: launch}
+	for range limit {
+		pool.launches <- struct{}{}
+	}
+	return pool
+}
+
+// Use lends use a browser no other caller holds, an idle one before a new one, waiting while limit are lent; it
+// returns use's error, or the launch's.
+func (p *Pool) Use(use func(*Browser) error) error {
+	lent, err := p.take()
+	if err != nil {
+		return err
+	}
+	defer func() { p.idle <- lent }()
+	return use(lent)
+}
+
+func (p *Pool) take() (*Browser, error) {
 	select {
-	case idle := <-p.free:
+	case idle := <-p.idle:
 		return idle, nil
 	default:
 	}
-	p.mu.Lock()
-	grow := p.live < p.limit
-	if grow {
-		p.live++
+	select {
+	case idle := <-p.idle:
+		return idle, nil
+	case <-p.launches:
 	}
-	p.mu.Unlock()
-	if !grow {
-		return <-p.free, nil
-	}
-	launched, err := launch(p.owner)
+	launched, err := p.launch()
 	if err != nil {
-		p.mu.Lock()
-		p.live--
-		p.mu.Unlock()
+		p.launches <- struct{}{}
 		return nil, err
 	}
 	return launched, nil
 }
-
-func (p *Pool) Give(inst *Browser) { p.free <- inst }
 
 // Options configures a page's viewport and media; Open refuses a Width or Height that is not positive.
 type Options struct {
@@ -131,6 +139,25 @@ type Page struct {
 	cdp     playwright.CDPSession
 	context playwright.BrowserContext
 	height  int
+	// @invariant: unserved is why each request of the page that got no answer got none. Playwright's goroutine
+	// writes it, and the next call on the page takes it off and returns it, once, to the page's user: a page that
+	// drew without a file it asked for is not one to read
+	mu       sync.Mutex
+	unserved []error
+}
+
+func (p *Page) noteUnserved(err error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.unserved = append(p.unserved, err)
+}
+
+func (p *Page) withUnserved(err error) error {
+	p.mu.Lock()
+	unserved := p.unserved
+	p.unserved = nil
+	p.mu.Unlock()
+	return errors.Join(errors.Join(unserved...), err)
 }
 
 // @trap: fonts are served from an in-memory origin while the page stays about:blank so (0, 0) never hovers content and #fragment links stay local.
@@ -172,19 +199,19 @@ func rewriteFontURLs(css string) (string, error) {
 	return served, nil
 }
 
+// Document is the page of a stylesheet and a body's markup, as Open sets it and Safari's round serves it.
+func Document(css, body string) string {
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + css + `</style></head><body>` + body + `</body></html>`
+}
+
 // Open opens a page of css and html in a new BrowserContext; call Page.Close to close it.
 func (b *Browser) Open(css, html string, options Options) (*Page, error) {
-	ctxOptions, err := buildContextOptions(options)
+	opened, err := b.newPage(options)
 	if err != nil {
 		return nil, err
 	}
-	context, err := b.browser.NewContext(ctxOptions)
-	if err != nil {
-		return nil, fmt.Errorf("browser: context: %w", err)
-	}
-	opened, err := b.open(context, css, html, options)
-	if err != nil {
-		context.Close()
+	if err := opened.load(css, html, options); err != nil {
+		opened.context.Close()
 		return nil, err
 	}
 	return opened, nil
@@ -208,94 +235,120 @@ func siteRouteTarget(origin, rawURL string) (string, string, error) {
 	return relPath, contentType, nil
 }
 
-func (b *Browser) abortRoute(route playwright.Route, format string, args ...any) {
-	b.owner.Errorf(format, args...)
-	if err := route.Abort(); err != nil && !errors.Is(err, playwright.ErrTargetClosed) {
-		b.owner.Errorf("browser: abort %s: %v", route.Request().URL(), err)
+func (p *Page) abort(route playwright.Route, err error) {
+	p.noteUnserved(err)
+	if abortErr := route.Abort(); abortErr != nil && !errors.Is(abortErr, playwright.ErrTargetClosed) {
+		p.noteUnserved(fmt.Errorf("browser: abort %s: %w", route.Request().URL(), abortErr))
+	}
+}
+
+func (p *Page) serve(route playwright.Route, what, path string, answer playwright.RouteFulfillOptions) {
+	body, err := os.ReadFile(path)
+	if err != nil {
+		p.abort(route, fmt.Errorf("browser: %s: %w", what, err))
+		return
+	}
+	answer.Body = body
+	// @trap: a page or context closed while an async font or asset fetch is in flight
+	// returns ErrTargetClosed, which is the caller's close, not a broken route
+	if err := route.Fulfill(answer); err != nil && !errors.Is(err, playwright.ErrTargetClosed) {
+		p.noteUnserved(fmt.Errorf("browser: %s: %w", what, err))
 	}
 }
 
 // OpenSite opens a blank page at width by height whose context serves the built
 // site in dir at origin (its base_url, ending in /), a directory's path its
-// index.html, for the caller to Goto; closing its context closes it.
-func (b *Browser) OpenSite(origin, dir string, width, height int) (playwright.Page, error) {
-	if err := validateViewport(width, height); err != nil {
+// index.html, for the caller to Goto with Playwright's page, whose calls return
+// none of the page's unserved requests: call Page.Close to close it and to hear them.
+func (b *Browser) OpenSite(origin, dir string, width, height int) (*Page, error) {
+	opened, err := b.newPage(Options{Width: width, Height: height})
+	if err != nil {
 		return nil, err
 	}
-	context, err := b.browser.NewContext(playwright.BrowserNewContextOptions{Viewport: &playwright.Size{Width: width, Height: height}})
+	err = opened.context.Route(origin+"**", func(route playwright.Route) {
+		relPath, contentType, targetErr := siteRouteTarget(origin, route.Request().URL())
+		if targetErr != nil {
+			opened.abort(route, targetErr)
+			return
+		}
+		opened.serve(route, "site "+relPath, filepath.Join(dir, relPath), playwright.RouteFulfillOptions{ContentType: playwright.String(contentType)})
+	})
+	if err != nil {
+		opened.context.Close()
+		return nil, fmt.Errorf("browser: route: %w", err)
+	}
+	return opened, nil
+}
+
+func (b *Browser) newPage(options Options) (*Page, error) {
+	ctxOptions, err := buildContextOptions(options)
+	if err != nil {
+		return nil, err
+	}
+	context, err := b.browser.NewContext(ctxOptions)
 	if err != nil {
 		return nil, fmt.Errorf("browser: context: %w", err)
 	}
-	err = context.Route(origin+"**", func(route playwright.Route) {
-		relPath, contentType, targetErr := siteRouteTarget(origin, route.Request().URL())
-		if targetErr != nil {
-			b.abortRoute(route, "%v", targetErr)
-			return
-		}
-		body, readErr := os.ReadFile(filepath.Join(dir, relPath))
-		if readErr != nil {
-			b.abortRoute(route, "browser: site %s: %v", relPath, readErr)
-			return
-		}
-		// @trap: a page or context closed while an async font or asset fetch is in flight
-		// returns ErrTargetClosed, which is the caller's close, not a broken route
-		if fulfillErr := route.Fulfill(playwright.RouteFulfillOptions{ContentType: playwright.String(contentType), Body: body}); fulfillErr != nil && !errors.Is(fulfillErr, playwright.ErrTargetClosed) {
-			b.owner.Errorf("browser: site %s: %v", relPath, fulfillErr)
-		}
-	})
-	if err != nil {
-		context.Close()
-		return nil, fmt.Errorf("browser: route: %w", err)
-	}
 	page, err := context.NewPage()
 	if err != nil {
 		context.Close()
-		return nil, fmt.Errorf("browser: page: %w", err)
-	}
-	return page, nil
-}
-
-func (b *Browser) open(context playwright.BrowserContext, css, html string, options Options) (*Page, error) {
-	page, err := context.NewPage()
-	if err != nil {
 		return nil, fmt.Errorf("browser: page: %w", err)
 	}
 	cdp, err := context.NewCDPSession(page)
 	if err != nil {
+		context.Close()
 		return nil, fmt.Errorf("browser: cdp: %w", err)
 	}
+	for _, domain := range []string{"DOM.enable", "CSS.enable"} {
+		if _, err := cdp.Send(domain, nil); err != nil {
+			context.Close()
+			return nil, fmt.Errorf("browser: %s: %w", domain, err)
+		}
+	}
+	return &Page{Page: page, cdp: cdp, context: context, height: options.Height}, nil
+}
+
+const failedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
+
+func (p *Page) load(css, html string, options Options) error {
 	// @external: the DevTools protocol's touch emulation is what makes (hover: none)
 	// match: Chromium ignores an emulated hover media feature
 	if options.Touch {
-		if _, err = cdp.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
-			return nil, fmt.Errorf("browser: touch: %w", err)
+		if _, err := p.cdp.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
+			return fmt.Errorf("browser: touch: %w", err)
 		}
 	}
 	// @external: about:blank's origin is opaque: a font from another needs CORS
-	err = context.Route(fontsOrigin+"*", func(route playwright.Route) {
+	err := p.context.Route(fontsOrigin+"*", func(route playwright.Route) {
 		name := strings.TrimPrefix(route.Request().URL(), fontsOrigin)
-		body, readErr := os.ReadFile(filepath.Join(kit.Root, "fonts", name))
-		if readErr != nil {
-			b.abortRoute(route, "browser: font %s: %v", name, readErr)
-			return
-		}
-		if fulfillErr := route.Fulfill(playwright.RouteFulfillOptions{ContentType: playwright.String("font/woff2"), Headers: map[string]string{"access-control-allow-origin": "*"}, Body: body}); fulfillErr != nil && !errors.Is(fulfillErr, playwright.ErrTargetClosed) {
-			b.owner.Errorf("browser: font %s: %v", name, fulfillErr)
-		}
+		p.serve(route, "font "+name, filepath.Join(kit.Root, "fonts", name), playwright.RouteFulfillOptions{ContentType: playwright.String("font/woff2"), Headers: map[string]string{"access-control-allow-origin": "*"}})
 	})
 	if err != nil {
-		return nil, fmt.Errorf("browser: route: %w", err)
+		return fmt.Errorf("browser: route: %w", err)
 	}
 	served, err := rewriteFontURLs(css)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if err := page.SetContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + served + `</style></head><body>` + html + `</body></html>`); err != nil {
-		return nil, fmt.Errorf("browser: content: %w", err)
+	if err = p.Page.SetContent(Document(served, html)); err != nil {
+		return fmt.Errorf("browser: content: %w", err)
 	}
-	opened := &Page{Page: page, cdp: cdp, context: context, height: options.Height}
-	if _, err := page.Evaluate(`() => document.fonts.ready`); err != nil {
-		return nil, fmt.Errorf("browser: fonts: %w", err)
+	// @trap: document.fonts.ready resolves when a face failed too, its text then drawn in a fallback face: a file
+	// served whole that is no font leaves no unserved request, only its face's status
+	raw, err := p.Page.Evaluate(failedFaces)
+	if err != nil {
+		return fmt.Errorf("browser: fonts: %w", err)
+	}
+	var failed []string
+	if err = Decode(raw, &failed); err != nil {
+		return err
+	}
+	faces := make([]error, len(failed))
+	for i, face := range failed {
+		faces[i] = fmt.Errorf("browser: font face %s did not load", face)
+	}
+	if err = p.withUnserved(errors.Join(faces...)); err != nil {
+		return err
 	}
 	for _, media := range []struct {
 		query string
@@ -304,58 +357,45 @@ func (b *Browser) open(context playwright.BrowserContext, css, html string, opti
 		{"(hover: hover)", !options.Touch},
 		{"(forced-colors: active)", options.ForcedColors},
 	} {
-		got, err := opened.Matches(media.query)
+		got, err := p.Matches(media.query)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if got != media.want {
-			return nil, fmt.Errorf("browser: %s is %v on a page of %+v", media.query, got, options)
+			return fmt.Errorf("browser: %s is %v on a page of %+v", media.query, got, options)
 		}
 	}
-	for _, domain := range []string{"DOM.enable", "CSS.enable"} {
-		if _, err := cdp.Send(domain, nil); err != nil {
-			return nil, fmt.Errorf("browser: %s: %w", domain, err)
-		}
-	}
-	return opened, nil
+	return nil
 }
 
 func (p *Page) Matches(query string) (bool, error) {
 	raw, err := p.Page.Evaluate(`(q) => matchMedia(q).matches`, query)
 	if err != nil {
-		return false, fmt.Errorf("browser: matchMedia %s: %w", query, err)
+		return false, p.withUnserved(fmt.Errorf("browser: matchMedia %s: %w", query, err))
 	}
 	matches, ok := raw.(bool)
 	if !ok {
-		return false, fmt.Errorf("browser: matchMedia %s gave %v", query, raw)
+		return false, p.withUnserved(fmt.Errorf("browser: matchMedia %s gave %v", query, raw))
 	}
-	return matches, nil
+	return matches, p.withUnserved(nil)
 }
 
-func (p *Page) Close() error { return p.context.Close() }
+func (p *Page) Close() error { return p.withUnserved(p.context.Close()) }
 
-// @external: Evaluate runs script with arg, as Playwright's page does, for the harness's reader
+// @external: Evaluate runs script with arg, as Playwright's page does, for the harness's case page
 func (p *Page) Evaluate(script string, arg any) (any, error) {
-	return p.Page.Evaluate(script, arg)
+	value, err := p.Page.Evaluate(script, arg)
+	return value, p.withUnserved(err)
 }
 
 // Click clicks the first element selector names.
-func (p *Page) Click(selector string) error { return p.Page.Click(selector) }
+func (p *Page) Click(selector string) error { return p.withUnserved(p.Page.Click(selector)) }
 
 // Press presses a key, or keys held together as Playwright writes them (Alt+Tab).
-func (p *Page) Press(key string) error { return p.Page.Keyboard().Press(key) }
+func (p *Page) Press(key string) error { return p.withUnserved(p.Page.Keyboard().Press(key)) }
 
-// Move moves the pointer to (x, y) in steps moves on the way: one is a jump.
-func (p *Page) Move(x, y float64, steps int) error {
-	return p.Page.Mouse().Move(x, y, playwright.MouseMoveOptions{Steps: playwright.Int(steps)})
-}
-
-func (p *Page) Wait(d time.Duration) { time.Sleep(d) }
-
-// BoundingBox is the box of the first element selector names; nil where it matches none.
-func (p *Page) BoundingBox(selector string) (*playwright.Rect, error) {
-	return p.Page.Locator(selector).BoundingBox()
-}
+// Move jumps the pointer to (x, y).
+func (p *Page) Move(x, y float64) error { return p.withUnserved(p.Page.Mouse().Move(x, y)) }
 
 type ReadOptions struct {
 	State  []string
@@ -383,6 +423,14 @@ const ReadValues = `([selector, props, pseudo]) => {
 // box-height, box-width, box-top, box-left, box-right, box-x, box-y (from its
 // parent's); `focused`; or `hit`, what the pointer finds at five points of it.
 func (p *Page) Read(selector string, props []string, options ReadOptions) (map[string]string, error) {
+	values, err := p.read(selector, props, options)
+	if err = p.withUnserved(err); err != nil {
+		return nil, err
+	}
+	return values, nil
+}
+
+func (p *Page) read(selector string, props []string, options ReadOptions) (map[string]string, error) {
 	var node any
 	if len(options.State) > 0 {
 		stateTarget := selector
@@ -470,20 +518,19 @@ const SettleScript = `async () => {
 }`
 
 func (p *Page) Settle() error {
-	_, err := p.Page.Evaluate(SettleScript)
-	if err != nil {
-		return fmt.Errorf("browser: settle: %w", err)
+	if _, err := p.Page.Evaluate(SettleScript); err != nil {
+		return p.withUnserved(fmt.Errorf("browser: settle: %w", err))
 	}
-	return nil
+	return p.withUnserved(nil)
 }
 
 // Resize waits for width-driven transitions (such as field label max-width) to settle before returning.
 func (p *Page) Resize(width int) error {
 	if width <= 0 {
-		return fmt.Errorf("browser: resize width %d must be positive", width)
+		return p.withUnserved(fmt.Errorf("browser: resize width %d must be positive", width))
 	}
 	if err := p.Page.SetViewportSize(width, p.height); err != nil {
-		return fmt.Errorf("browser: resize %d: %w", width, err)
+		return p.withUnserved(fmt.Errorf("browser: resize %d: %w", width, err))
 	}
 	return p.Settle()
 }

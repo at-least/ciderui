@@ -1,10 +1,13 @@
 package browser
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/mxschmitt/playwright-go"
 )
@@ -213,15 +216,89 @@ func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
 	}
 }
 
-// @invariant: a browser given back to the pool is taken again before one is launched
-func TestPoolTakeTakesABrowserGivenBack(t *testing.T) {
+// @invariant: a taker waiting behind a launch that fails is not left waiting for a browser nobody gives back: the
+// right to launch comes back to it, and it returns its own launch's error
+func TestPoolUseReturnsTheLaunchErrorToATakerWaitingBehindIt(t *testing.T) {
 	t.Parallel()
-	pool := &Pool{limit: 1, free: make(chan *Browser, 1)}
-	given := &Browser{}
-	pool.Give(given)
-	got, err := pool.Take()
-	if err != nil || got != given {
-		t.Errorf("Pool.Take() after Give = (%p, %v), want the browser given back (%p, nil)", got, err, given)
+	synctest.Test(t, func(t *testing.T) {
+		noBrowser := errors.New("launch: no browser")
+		release := make(chan struct{})
+		pool := newPool(1, func() (*Browser, error) {
+			<-release
+			return nil, noBrowser
+		})
+		results := make(chan error, 2)
+		for range 2 {
+			go func() { results <- pool.Use(func(*Browser) error { return nil }) }()
+		}
+		synctest.Wait()
+		close(release)
+		for returned := range 2 {
+			select {
+			case err := <-results:
+				if !errors.Is(err, noBrowser) {
+					t.Errorf("Use on a pool of 1 whose launch fails = %v, want %v", err, noBrowser)
+				}
+			case <-time.After(time.Minute):
+				t.Fatalf("Use on a pool of 1 whose launch fails: %d of 2 takers returned a minute after it failed, want both with %v", returned, noBrowser)
+			}
+		}
+	})
+}
+
+// @invariant: a browser given back is lent again while the pool could still launch another: a select between an
+// idle browser and a right to launch takes either, so twenty-one uses of the one browser are not luck
+func TestPoolUseLendsABrowserGivenBackBeforeItLaunchesAnother(t *testing.T) {
+	t.Parallel()
+	launched := 0
+	pool := newPool(2, func() (*Browser, error) {
+		launched++
+		return &Browser{}, nil
+	})
+	for range 21 {
+		if err := pool.Use(func(*Browser) error { return nil }); err != nil {
+			t.Fatalf("Use on a pool of 2 whose launch succeeds = %v, want nil", err)
+		}
+	}
+	if launched != 1 {
+		t.Errorf("21 uses in turn of a pool of 2 launched %d browsers, want 1", launched)
+	}
+}
+
+// @invariant: a user that fails still gives its browser back: the next use of a pool of 1 gets it
+func TestPoolUseReturnsItsUsersErrorAndTakesTheBrowserBack(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		pool := newPool(1, func() (*Browser, error) { return &Browser{}, nil })
+		spoilt := errors.New("the page was spoilt")
+		if err := pool.Use(func(*Browser) error { return spoilt }); !errors.Is(err, spoilt) {
+			t.Errorf("Use(a user that fails) = %v, want %v", err, spoilt)
+		}
+		if err := pool.Use(func(*Browser) error { return nil }); err != nil {
+			t.Errorf("Use after a user that failed = %v, want nil", err)
+		}
+	})
+}
+
+// @invariant: why a request went unanswered comes back once, from the next call on its page and before that call's
+// own error: the call after it returns its own alone, so one failure is one line of a test's output
+func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) {
+	t.Parallel()
+	page := &Page{}
+	if err := page.withUnserved(nil); err != nil {
+		t.Errorf("withUnserved(nil) on a page that served every request = %v, want nil", err)
+	}
+	page.noteUnserved(errors.New("browser: font inter.woff2: no such file"))
+	page.noteUnserved(errors.New("browser: site app.js: no content type for its extension"))
+	const refused = "browser: resize width 0 must be positive"
+	if got, want := errString(page.Resize(0)), "browser: font inter.woff2: no such file\nbrowser: site app.js: no content type for its extension\n"+refused; got != want {
+		t.Errorf("Resize(0) after two requests went unanswered = %q, want %q", got, want)
+	}
+	if got := errString(page.Resize(0)); got != refused {
+		t.Errorf("Resize(0) again = %q, want %q alone", got, refused)
+	}
+	if err := page.withUnserved(nil); err != nil {
+		t.Errorf("withUnserved(nil) after the unanswered requests were returned = %v, want nil", err)
 	}
 }
 

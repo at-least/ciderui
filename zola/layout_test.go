@@ -53,11 +53,16 @@ func TestNoPageScrollsSideways(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		t.Cleanup(func() {
+			if closeErr := page.Close(); closeErr != nil {
+				t.Error(closeErr)
+			}
+		})
 		for _, path := range paths {
-			if _, err := page.Goto(origin + path); err != nil {
+			if _, err := page.Page.Goto(origin + path); err != nil {
 				t.Fatal(err)
 			}
-			v, err := page.Evaluate(`() => {
+			v, err := page.Page.Evaluate(`() => {
 				const left = (el) => el && Math.round(el.getBoundingClientRect().left);
 				const read = (sheet) => { try { return sheet.cssRules.length > 0; } catch { return false; } };
 				return {
@@ -83,9 +88,6 @@ func TestNoPageScrollsSideways(t *testing.T) {
 			if got.First != got.Footer {
 				t.Errorf("/%s at %dpx: its content starts at %dpx, the footer's text at %dpx", path, width, got.First, got.Footer)
 			}
-		}
-		if err := page.Context().Close(); err != nil {
-			t.Fatal(err)
 		}
 	}
 }

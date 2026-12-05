@@ -80,7 +80,6 @@ linters:
         - (io.Closer).Close
         - (*net/http.Server).Close
         - (github.com/mxschmitt/playwright-go.BrowserContext).Close
-        - (*github.com/at-least/ciderui/internal/browser.Page).Close
         - os.Remove
         - os.RemoveAll
         # a hash's Write never fails (hash.Hash's contract)
@@ -172,8 +171,8 @@ linters:
       - path: _test\.go$
         linters: [forbidigo]
         text: package main alone
-      # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; transition settling in harness/probes and first-match selectors rely on their semantics
-      - path: ^(internal/(browser|harness|probe|signedin)|reference/.+)/[^/]+\.go$
+      # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; transition settling in the probes and first-match selectors rely on their semantics
+      - path: ^(internal/(browser|probe|signedin)|reference/.+)/[^/]+\.go$
         linters: [staticcheck]
         text: 'SA1019: .*playwright-go\.(Page|Frame)\)\.(WaitForTimeout|Click|Dblclick|Hover) is deprecated'
       # a function literal taking *testing.T is a subtest or table row, where t.Helper() would attribute failures to the loop

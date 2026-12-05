@@ -41,7 +41,7 @@ const (
 // re-measures apple.com's pages, not this tree, and runs apart
 // (`go run ./scripts/docker go test -count=1 -tags browser ./test/probes`) —
 // an upstream change or a slow machine must not fail a commit's gate.
-var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
+var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 
 // @invariant: the files the image's build reads: test/Dockerfile.dockerignore admits these
 // alone, and their bytes name the image

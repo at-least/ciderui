@@ -10,6 +10,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/reference"
 )
 
@@ -149,18 +150,164 @@ func TestPlanRecordDecidesTheRecordsFateFromTheCounts(t *testing.T) {
 	}
 }
 
-// @external: fakeReader is a page as a check reads it: Read gives what the test set for each prop, Evaluate what it
-// set once, as the tokens' values
-type fakeReader struct {
+// @external: fakePage is a case's page: Read gives what the test set for each prop, Evaluate what it set once, as the
+// tokens' values, and calls holds what runCase asked of it, in order
+type fakePage struct {
 	read      map[string]string
 	evaluated any
+	calls     []string
 }
 
-func (r fakeReader) Read(string, []string, browser.ReadOptions) (map[string]string, error) {
-	return r.read, nil
+func (p *fakePage) Resize(width int) error {
+	p.calls = append(p.calls, fmt.Sprintf("resize %d", width))
+	return nil
 }
 
-func (r fakeReader) Evaluate(string, any) (any, error) { return r.evaluated, nil }
+func (p *fakePage) Inputs(Case) error {
+	p.calls = append(p.calls, "inputs")
+	return nil
+}
+
+func (p *fakePage) Read(selector string, _ []string, options browser.ReadOptions) (map[string]string, error) {
+	p.calls = append(p.calls, "read "+selector+stateSuffix(options.State))
+	return p.read, nil
+}
+
+func (p *fakePage) Evaluate(string, any) (any, error) { return p.evaluated, nil }
+
+func (p *fakePage) Close() error {
+	p.calls = append(p.calls, "close")
+	return nil
+}
+
+// @external: failures is a testing.TB that keeps each failure's line, a Fatal stopping its caller as it would a test
+type failures struct {
+	testing.TB
+	lines []string
+}
+
+// @external: halted is what a Fatal panics with in failures, ending its caller as a Fatal ends a test.
+var halted = new(int)
+
+func (f *failures) Helper()           {}
+func (f *failures) Error(args ...any) { f.lines = append(f.lines, fmt.Sprint(args...)) }
+func (f *failures) Errorf(format string, args ...any) {
+	f.lines = append(f.lines, fmt.Sprintf(format, args...))
+}
+
+func (f *failures) Fatal(args ...any) {
+	f.lines = append(f.lines, fmt.Sprint(args...))
+	panic(halted)
+}
+
+func (f *failures) Fatalf(format string, args ...any) {
+	f.lines = append(f.lines, fmt.Sprintf(format, args...))
+	panic(halted)
+}
+
+// @external: hoverCase is a case of two widths whose second check forces a state, with the record of all it reads
+func hoverCase() (Case, map[string]string) {
+	testCase := Case{Name: "default", Widths: []int{1200, 390}, Checks: []Check{
+		{Target: ".cui-btn", Props: []string{"color"}, Golden: "kit color"},
+		{Target: ".cui-row", Props: []string{"color"}, State: []string{"hover"}, Golden: "kit color"},
+	}}
+	return testCase, map[string]string{
+		"default | .cui-btn | 1200 | color":       "red",
+		"default | .cui-row:hover | 1200 | color": "red",
+		"default | .cui-btn | 390 | color":        "red",
+		"default | .cui-row:hover | 390 | color":  "red",
+	}
+}
+
+func keysOf(read ojson.Object) []string {
+	keys := make([]string, len(read))
+	for i, member := range read {
+		keys[i] = member.Key
+	}
+	return keys
+}
+
+// @invariant: the order a record's values depend on: each width in turn, the inputs once after the first resize, every
+// check read at every width in the order written, and the page closed last
+func TestRunCaseResizesTakesTheInputsOnceAndReadsEveryCheckAtEachWidth(t *testing.T) {
+	testCase, recorded := hoverCase()
+	page := &fakePage{read: map[string]string{"color": "red"}}
+	current := &run{part: "btn", recorded: recorded, file: chromiumGolden, left: map[string]int{}, open: func(Case) (casePage, error) { return page, nil }}
+	current.runCase(t, testCase)
+	wantCalls := []string{"resize 1200", "inputs", "read .cui-btn", "read .cui-row:hover", "resize 390", "read .cui-btn", "read .cui-row:hover", "close"}
+	if !slices.Equal(page.calls, wantCalls) {
+		t.Errorf("runCase(two widths, two checks) asked its page %q, want %q", page.calls, wantCalls)
+	}
+	wantRead := []string{
+		"default | .cui-btn | 1200 | color",
+		"default | .cui-row:hover | 1200 | color",
+		"default | .cui-btn | 390 | color",
+		"default | .cui-row:hover | 390 | color",
+	}
+	if got := keysOf(current.read); !slices.Equal(got, wantRead) {
+		t.Errorf("runCase(two widths, two checks) read the keys %q, want %q", got, wantRead)
+	}
+}
+
+// @invariant: Safari's round passes over a check that forces a state, which the DevTools protocol does, and counts
+// it once for each width it would have been read at
+func TestRunCaseUnderSafariPassesOverACheckThatForcesAStateAndCountsIt(t *testing.T) {
+	testCase, recorded := hoverCase()
+	page := &fakePage{read: map[string]string{"color": "red"}}
+	current := &run{part: "btn", safari: true, recorded: recorded, file: safariGolden, left: map[string]int{}, open: func(Case) (casePage, error) { return page, nil }}
+	current.runCase(t, testCase)
+	wantCalls := []string{"resize 1200", "inputs", "read .cui-btn", "resize 390", "read .cui-btn", "close"}
+	if !slices.Equal(page.calls, wantCalls) {
+		t.Errorf("runCase under Safari asked its page %q, want %q", page.calls, wantCalls)
+	}
+	if got := current.left["state"]; got != 2 || len(current.left) != 1 {
+		t.Errorf("runCase under Safari left %v to Chromium, want 2 state alone", current.left)
+	}
+}
+
+// @invariant: a case Safari's round cannot drive is skipped before any page is opened and counted under its reason;
+// Chromium's run opens it
+func TestRunCaseSkipsACaseLeftToChromiumUnderSafariAlone(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		safari     bool
+		wantOpened int
+		wantLeft   int
+	}{
+		{name: "chromium", safari: false, wantOpened: 1, wantLeft: 0},
+		{name: "safari", safari: true, wantOpened: 0, wantLeft: 1},
+	} {
+		opened := 0
+		current := &run{part: "btn", safari: tc.safari, left: map[string]int{}, open: func(Case) (casePage, error) {
+			opened++
+			return &fakePage{}, nil
+		}}
+		t.Run(tc.name, func(t *testing.T) { current.runCase(t, Case{Name: "touch", Touch: true, Widths: []int{390}}) })
+		if opened != tc.wantOpened || current.left["emulation"] != tc.wantLeft {
+			t.Errorf("runCase(a touch case) in %s opened %d pages and left %v to Chromium, want %d pages and %d emulation", tc.name, opened, current.left, tc.wantOpened, tc.wantLeft)
+		}
+	}
+}
+
+// @invariant: a recording keeps each prop a golden check read under its key and holds none to the record it will
+// replace: this test's own t would fail on the differing display
+func TestRunCaseRecordingKeepsEachReadAndComparesNothing(t *testing.T) {
+	testCase := Case{Name: "default", Widths: []int{1200}, Checks: []Check{{Target: ".cui-btn", Props: []string{"color", "display"}, Golden: "kit layout"}}}
+	page := &fakePage{read: map[string]string{"color": "red", "display": "flex", "gap": "8px"}}
+	current := &run{
+		part: "btn", recording: true, file: chromiumGolden, hint: btnHint,
+		recorded: map[string]string{"default | .cui-btn | 1200 | display": "inline-flex"},
+		open:     func(Case) (casePage, error) { return page, nil },
+	}
+	current.runCase(t, testCase)
+	want := ojson.Object{
+		{Key: "default | .cui-btn | 1200 | color", Value: ojson.String("red")},
+		{Key: "default | .cui-btn | 1200 | display", Value: ojson.String("flex")},
+	}
+	if !slices.Equal(current.read, want) {
+		t.Errorf("runCase(recording) kept %+v, want %+v", current.read, want)
+	}
+}
 
 // @invariant: a check that fails fails t itself, as the browser suite's cases do: a host test holds that each source
 // passes a read equal to its want, with a record holding no golden value for it, so a branch that compares another
@@ -168,19 +315,19 @@ func (r fakeReader) Evaluate(string, any) (any, error) { return r.evaluated, nil
 func TestCheckPassesAGoldenReadEqualToItsRecord(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-btn", Props: []string{"color", "display"}, Golden: "kit layout"}
-	rec := newRecord(false, "btn", map[string]string{
+	current := &run{part: "btn", file: chromiumGolden, recorded: map[string]string{
 		"default | .cui-btn | 1200 | color":   "red",
 		"default | .cui-btn | 1200 | display": "flex",
-	}, chromiumGolden, "record it again")
-	(&caseRunner{part: "btn", record: rec}).check(t, fakeReader{read: map[string]string{"color": "red", "display": "flex"}}, Case{Name: "default"}, chk, 1200)
+	}}
+	current.check(t, &fakePage{read: map[string]string{"color": "red", "display": "flex"}}, Case{Name: "default"}, chk, 1200)
 }
 
 func TestCheckPassesATBReadEqualToItsTokens(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-console-btn", Props: []string{"outline-width", "box-height"}, TB: []string{"border-focus-brand-width", "border-rule-width"}}
-	(&caseRunner{part: "console-btn", record: newRecord(false, "console-btn", nil, chromiumGolden, "record it again")}).check(
+	(&run{part: "console-btn", file: chromiumGolden}).check(
 		t,
-		fakeReader{read: map[string]string{"outline-width": "3px", "box-height": "0.5px"}, evaluated: []string{"3px", "0.5px"}},
+		&fakePage{read: map[string]string{"outline-width": "3px", "box-height": "0.5px"}, evaluated: []string{"3px", "0.5px"}},
 		Case{Name: "default"},
 		chk,
 		1200,
@@ -190,9 +337,9 @@ func TestCheckPassesATBReadEqualToItsTokens(t *testing.T) {
 func TestCheckPassesAnAppleReadEqualToTheProbes(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-btn", Props: []string{"font-size"}, Apple: &Apple{Page: appleHome(), Probe: "cta"}}
-	(&caseRunner{part: "btn", record: newRecord(false, "btn", nil, chromiumGolden, "record it again")}).check(
+	(&run{part: "btn", file: chromiumGolden}).check(
 		t,
-		fakeReader{read: map[string]string{"font-size": "17px"}},
+		&fakePage{read: map[string]string{"font-size": "17px"}},
 		Case{Name: "default"},
 		chk,
 		1200,
@@ -202,40 +349,27 @@ func TestCheckPassesAnAppleReadEqualToTheProbes(t *testing.T) {
 func TestCheckPassesAnASCReadEqualToTheProbes(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-console-menu-item", Props: []string{"color", "box-height"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}
-	(&caseRunner{part: "console-menu", record: newRecord(false, "console-menu", nil, chromiumGolden, "record it again")}).check(
+	(&run{part: "console-menu", file: chromiumGolden}).check(
 		t,
-		fakeReader{read: map[string]string{"color": "rgb(0, 0, 0)", "box-height": "36px"}},
+		&fakePage{read: map[string]string{"color": "rgb(0, 0, 0)", "box-height": "36px"}},
 		Case{Name: "default"},
 		chk,
 		1200,
 	)
 }
 
-// @invariant: what is read and what is wanted are each mapped through the runner's value before they are compared,
-// as Safari's round rounds both a color's parts
-func TestCheckMapsWhatItReadsThroughTheRunnersValue(t *testing.T) {
+// @invariant: under Safari what is read and what is wanted are each rounded, a color's parts to three decimals,
+// before they are compared; Chromium's run compares them as they are, and fails on the same pair
+func TestCheckRoundsAColorsPartsUnderSafariAlone(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-x", Props: []string{"color"}, Golden: "safari's printing"}
-	rec := newRecord(false, "btn", map[string]string{"default | .cui-x | 1200 | color": "oklch(0.542 0.162 251.9)"}, chromiumGolden, "record it again")
-	(&caseRunner{part: "btn", record: rec, value: safariValue}).check(
-		t,
-		fakeReader{read: map[string]string{"color": "oklch(0.542 0.162 251.899994)"}},
-		Case{Name: "default"},
-		chk,
-		1200,
-	)
-}
-
-// @invariant: every check of a case is read at the width it is given, by the key its record holds
-func TestCheckAtWidthReadsEveryCheckAtTheWidth(t *testing.T) {
-	t.Parallel()
-	testCase := Case{Name: "default", Checks: []Check{
-		{Target: ".cui-btn", Props: []string{"color"}, Golden: "kit layout"},
-		{Target: ".cui-console-btn", Props: []string{"outline-width"}, TB: []string{"border-focus-brand-width"}},
-	}}
-	rec := newRecord(false, "btn", map[string]string{"default | .cui-btn | 1200 | color": "red"}, chromiumGolden, "record it again")
-	(&caseRunner{part: "btn", record: rec}).checkAtWidth(t, fakeReader{read: map[string]string{"color": "red", "outline-width": "3px"}, evaluated: []string{"3px"}}, testCase, 1200)
-	if !rec.verifier.used["default | .cui-btn | 1200 | color"] {
-		t.Errorf("checkAtWidth: the record's %q was not read at 1200px", "default | .cui-btn | 1200 | color")
+	recorded := map[string]string{"default | .cui-x | 1200 | color": "oklch(0.542 0.162 251.9)"}
+	read := map[string]string{"color": "oklch(0.542 0.162 251.899994)"}
+	(&run{part: "btn", safari: true, file: safariGolden, recorded: recorded}).check(t, &fakePage{read: read}, Case{Name: "default"}, chk, 1200)
+	heard := &failures{}
+	(&run{part: "btn", file: chromiumGolden, recorded: recorded}).check(heard, &fakePage{read: read}, Case{Name: "default"}, chk, 1200)
+	want := []string{"btn default: .cui-x at 1200px color is held to its recorded value in golden.json (safari's printing): oklch(0.542 0.162 251.899994) (want oklch(0.542 0.162 251.9))"}
+	if !slices.Equal(heard.lines, want) {
+		t.Errorf("check(Safari's printing of a color) in Chromium failed with %q, want %q", heard.lines, want)
 	}
 }
