@@ -794,6 +794,16 @@ func TestTokens(t *testing.T) {
 	check.Equal(t, "the focus ring is apple.com's color", computedRgb(sides("--cui-c-accent")[0]), ref(appleAt(apple.Home, "button", desktopWidth, "outline-color").in("focus-visible")))
 	check.Equal(t, "--cui-focus-ring-offset is apple.com's", varOf("--cui-focus-ring-offset"), ref(appleAt(apple.Home, "button", desktopWidth, "outline-offset").in("focus-visible")))
 
+	// @external: the toolkit gives each control's focus a 3px solid outline in its own color
+	// role (Button's gray, Checkbox's, Toggle's and a tab's in the brand's at 0.15, TextInput's
+	// and Radio's in the neutral's): one halo for the console set takes TextInput's
+	check.Equal(t, "--cui-focus-halo is 3px solid in the console's neutral accent quaternary", varOf("--cui-focus-halo"), "3px solid var(--cui-c-console-neutral-accent-quaternary)")
+	check.Equal(t, "the halo's light color is App Store Connect's TextInput focus-on outline color", sides("--cui-c-console-neutral-accent-quaternary")[0], ascToken("--tb-component-TextInput-variant-colorRole-neutral-focus-on-outline-color"))
+	for _, control := range []string{"Button-variant-colorRole-neutral", "Checkbox-variant-colorRole-neutral", "Radio-variant-colorRole-neutral", "TextInput-variant-colorRole-neutral", "Toggle-variant", "Tabs-variant-colorRole-neutral-anatomy-Tab-variant"} {
+		check.Equal(t, "the halo is the toolkit's "+control+" focus-on outline width", "3px", ascToken("--tb-component-"+control+"-focus-on-outline-width"))
+		check.Equal(t, "the halo is the toolkit's "+control+" focus-on outline style", "solid", ascToken("--tb-component-"+control+"-focus-on-outline-style"))
+	}
+
 	check.Equal(t, "--cui-console-shadow-sidebar is App Store Connect's --tb-component-Sidebar-variant-variant-opaque-boxShadow", varOf("--cui-console-shadow-sidebar"), ascToken("--tb-component-Sidebar-variant-variant-opaque-boxShadow"))
 	check.Equal(t, "--cui-console-shadow-dialog is App Store Connect's --tb-component-Modal-variant-variant-modal-boxShadow", varOf("--cui-console-shadow-dialog"), ascToken("--tb-component-Modal-variant-variant-modal-boxShadow"))
 	check.Equal(t, "--cui-console-shadow-popover is App Store Connect's --tb-component-Popover-variant-variant-stroked-boxShadow", varOf("--cui-console-shadow-popover"), ascToken("--tb-component-Popover-variant-variant-stroked-boxShadow"))

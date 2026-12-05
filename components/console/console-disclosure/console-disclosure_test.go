@@ -50,5 +50,13 @@ func TestCases(t *testing.T) {
 				{Target: closed + " > summary", Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
 			},
 		},
+		{
+			Name:   "disclosure focus",
+			HTML:   h.Example("disclosure"),
+			Widths: []int{1200},
+			Checks: []h.Check{
+				{Target: closed + " > summary", Props: h.Outline, State: []string{"focus-visible"}, Golden: "the summary focused from the keyboard, the toolkit's halo, as every console control's (rule 9, decision 68) round its line: a control, as a button"},
+			},
+		},
 	})
 }

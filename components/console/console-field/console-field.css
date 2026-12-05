@@ -27,7 +27,7 @@
     &:focus,
     &:focus-visible {
       border-color: var(--cui-c-console-neutral-accent-primary);
-      outline: 3px solid var(--cui-c-console-neutral-accent-quaternary);
+      outline: var(--cui-focus-halo);
       outline-offset: 0;
     }
 

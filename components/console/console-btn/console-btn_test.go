@@ -202,5 +202,16 @@ func TestCases(t *testing.T) {
 				{Target: ".cui-console-btn", Pseudo: "::before", Props: []string{"width", "height", "border-top-width", "border-top-color", "border-right-color", "border-top-left-radius", "animation-name", "animation-duration", "animation-iteration-count"}, Golden: "a spinner before the label, at the label's size, a ring open on one side so its turn shows, the label kept so the button keeps its width and its name; under Reduce Motion it keeps turning, as iOS's activity indicator does (base.css)"},
 			},
 		},
+		{
+			Name:   "button focus",
+			HTML:   h.Example("variants"),
+			Widths: []int{1200},
+			Checks: []h.Check{
+				{Target: gray, Props: []string{"outline-style", "outline-width", "outline-color"}, State: []string{"focus-visible"}, TB: []string{buttonVariant + "-colorRole-neutral-focus-on-outline-style", buttonVariant + "-colorRole-neutral-focus-on-outline-width", buttonVariant + "-colorRole-neutral-focus-on-outline-color"}},
+				{Target: gray, Props: []string{"outline-offset"}, State: []string{"focus-visible"}, Golden: "the gray button's halo at its edge, as every console control's (rule 9, decision 68): the toolkit stands its gray Button's 1px off (component-Button-variant-variant-gray-outlineOffset)"},
+				{Target: filled, Props: []string{"outline-style", "outline-width", "outline-color", "outline-offset"}, State: []string{"focus-visible"}, Golden: "the filled button's the same halo: one color for every console control, the neutral's, where the toolkit's brand Button takes the brand's at 0.15 (rule 9, decision 68)"},
+				{Target: plain, Props: []string{"outline-style", "outline-width", "outline-color", "outline-offset"}, State: []string{"focus-visible"}, Golden: "the plain button's the same halo, round its label alone (rule 9, decision 68)"},
+			},
+		},
 	})
 }

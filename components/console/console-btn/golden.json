@@ -87,5 +87,14 @@
  "busy | .cui-console-btn::before | 390 | border-top-left-radius": "50%",
  "busy | .cui-console-btn::before | 390 | animation-name": "cui-busy",
  "busy | .cui-console-btn::before | 390 | animation-duration": "1s",
- "busy | .cui-console-btn::before | 390 | animation-iteration-count": "infinite"
+ "busy | .cui-console-btn::before | 390 | animation-iteration-count": "infinite",
+ "button focus | .flex > :nth-child(1):focus-visible | 1200 | outline-offset": "0px",
+ "button focus | .flex > :nth-child(2):focus-visible | 1200 | outline-style": "solid",
+ "button focus | .flex > :nth-child(2):focus-visible | 1200 | outline-width": "3px",
+ "button focus | .flex > :nth-child(2):focus-visible | 1200 | outline-color": "oklch(0 0 0 / 0.15)",
+ "button focus | .flex > :nth-child(2):focus-visible | 1200 | outline-offset": "0px",
+ "button focus | .flex > :nth-child(3):focus-visible | 1200 | outline-style": "solid",
+ "button focus | .flex > :nth-child(3):focus-visible | 1200 | outline-width": "3px",
+ "button focus | .flex > :nth-child(3):focus-visible | 1200 | outline-color": "oklch(0 0 0 / 0.15)",
+ "button focus | .flex > :nth-child(3):focus-visible | 1200 | outline-offset": "0px"
 }

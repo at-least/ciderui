@@ -6,6 +6,9 @@ package rules
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -49,6 +52,87 @@ func hoverOutsideItsQuery(text string) []string {
 // @invariant: rule 9's exceptions, each read in its part's test: a text field draws its
 // edge or halo in the ring's place
 var noRing = []string{"cui-console-field-input", "cui-field-input"}
+
+// @invariant: the console set's controls that keep apple.com's ring: the player's, over a
+// picture that is dark on any page, where the halo is black in light (decision 28)
+var keepsRing = []string{"cui-console-player-btn", "cui-console-player-text-btn", "cui-console-player-play", "cui-console-player-intro-play"}
+
+// @external: read out of base.css, not spelled here, so the list has one copy
+var haloRule = regexp.MustCompile(`(?s):is\(([^)]*)\):focus-visible\s*\{[^}]*outline: var\(--cui-focus-halo\)`)
+
+// @invariant: one control base.css's halo rule selects: its class, and the element it must
+// be where the rule names one (a menu choice is a button; a sidebar's item of the same class
+// is a link, and keeps the ring)
+type haloControl struct {
+	Tag   string
+	Class string
+}
+
+// @invariant: the console set's controls, base.css's own list, so a control the list and this
+// test disagree on fails one of them
+func haloControls(t *testing.T) []haloControl {
+	t.Helper()
+	text, err := os.ReadFile(filepath.Join(kit.Root, "base.css"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	match := haloRule.FindStringSubmatch(string(text))
+	if match == nil {
+		t.Fatal("base.css: no :is(...):focus-visible rule draws --cui-focus-halo")
+	}
+	var controls []haloControl
+	for _, entry := range strings.Split(match[1], ",") {
+		tag, class, _ := strings.Cut(strings.TrimSpace(entry), ".")
+		controls = append(controls, haloControl{Tag: tag, Class: class})
+	}
+	return controls
+}
+
+// @invariant: one keyboard's stop in an example, as the rules read it: its element, its
+// classes and the color scheme it sits in
+type stop struct {
+	Tag    string   `json:"tag"`
+	Own    []string `json:"own"`
+	Scheme string   `json:"scheme"`
+}
+
+// @invariant: a console example's stop draws the toolkit's halo when it carries one of
+// base.css's controls as the element the rule names, or is a button or a summary that is none
+// of the player's; every
+// other stop, a link's or a scroller's, keeps apple.com's ring. A halo drawn on another
+// element, a checkbox's box or a tab's pill, is read in its part's test.
+func consoleHalo(s stop, controls []haloControl) bool {
+	if slices.ContainsFunc(controls, func(c haloControl) bool { return (c.Tag == "" || c.Tag == s.Tag) && slices.Contains(s.Own, c.Class) }) {
+		return true
+	}
+	return (s.Tag == "button" || s.Tag == "summary") && !slices.ContainsFunc(s.Own, func(c string) bool { return slices.Contains(keepsRing, c) })
+}
+
+// @invariant: the halo is read as the page ships it, not as this test spells it: an
+// element beside a stop, the token as its outline, resolved in the stop's own color scheme
+// and read once a scheme.
+func haloAsShipped(page *browser.Page, selector, scheme string, halos map[string]map[string]string) (map[string]string, error) {
+	if halo, ok := halos[scheme]; ok {
+		return halo, nil
+	}
+	if _, err := page.Page.Evaluate(`(selector) => {
+  const probe = document.createElement("i");
+  probe.id = "cui-halo-probe";
+  probe.style.outline = "var(--cui-focus-halo)";
+  document.querySelector(selector).before(probe);
+}`, selector); err != nil {
+		return nil, err
+	}
+	halo, err := page.Read("#cui-halo-probe", harness.Outline, browser.ReadOptions{})
+	if _, removeErr := page.Page.Evaluate(`() => document.querySelector("#cui-halo-probe").remove()`, nil); err == nil {
+		err = removeErr
+	}
+	if err != nil {
+		return nil, err
+	}
+	halos[scheme] = halo
+	return halo, nil
+}
 
 const keyboardReachable = `a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])`
 
@@ -113,6 +197,8 @@ func TestRules(t *testing.T) {
 	var (
 		mu                 sync.Mutex
 		noRingUsed         = map[string]bool{}
+		haloUsed           = map[string]bool{}
+		keepsRingUsed      = map[string]bool{}
 		examples, controls int
 		texts              int
 	)
@@ -121,12 +207,22 @@ func TestRules(t *testing.T) {
 	t.Cleanup(func() {
 		// @invariant: an exception nothing needs is a part let off for nothing
 		var idle []string
-		for _, c := range noRing {
-			if !noRingUsed[c] {
+		var haloClasses []string
+		for _, c := range haloControls(t) {
+			haloClasses = append(haloClasses, c.Class)
+		}
+		for _, c := range slices.Concat(noRing, keepsRing, haloClasses) {
+			used := noRingUsed
+			if slices.Contains(keepsRing, c) {
+				used = keepsRingUsed
+			} else if !slices.Contains(noRing, c) {
+				used = haloUsed
+			}
+			if !used[c] {
 				idle = append(idle, c)
 			}
 		}
-		check.Equal(t, "every part that sets the ring aside still does", strings.Join(idle, " "), "")
+		check.Equal(t, "every part that sets the ring aside or keeps it, and every control base.css's halo lists, is still read in an example", strings.Join(idle, " "), "")
 		// @trap: a rule read off nothing would pass having held nothing
 		check.Equal(t, fmt.Sprintf("the rules read every example (%d), its controls (%d) and its text (%d)", examples, controls, texts), strconv.FormatBool(examples > 0 && controls > 0 && texts > 0), "true")
 	})
@@ -218,34 +314,57 @@ func TestRules(t *testing.T) {
 					check.Equal(t, fmt.Sprintf("%s at %dpx: %s", name, width, what), strings.Join(f.Spacing, " | "), "")
 				}
 				v, err := page.Page.Evaluate(`(selector) => [...document.body.querySelectorAll(selector)].map((e, i) => {
-	  e.setAttribute('data-cui-control', i);
-	  return [...e.classList];
-	})`, keyboardReachable)
+  e.setAttribute('data-cui-control', i);
+  return { tag: e.tagName.toLowerCase(), own: [...e.classList], scheme: getComputedStyle(e).colorScheme };
+})`, keyboardReachable)
 				if err != nil {
 					t.Fatal(err)
 				}
-				var classes [][]string
-				if err := browser.Decode(v, &classes); err != nil {
+				var stops []stop
+				if err := browser.Decode(v, &stops); err != nil {
 					t.Fatal(err)
 				}
-				for i, own := range classes {
+				haloClasses := haloControls(t)
+				halos := map[string]map[string]string{}
+				for i, s := range stops {
 					mu.Lock()
 					controls++
 					mu.Unlock()
+					own := s.Own
 					var exempt []string
 					for _, c := range noRing {
 						if slices.Contains(own, c) {
 							exempt = append(exempt, c)
 						}
 					}
+					selector := fmt.Sprintf(`[data-cui-control="%d"]`, i)
 					// @trap: both, as a keyboard's focus is: a field's :focus sets the ring aside
-					got, err := page.Read(fmt.Sprintf(`[data-cui-control="%d"]`, i), harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
+					got, err := page.Read(selector, harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
 					if err != nil {
 						t.Fatal(err)
 					}
+					want, what := ring, "base.css's one ring, apple.com's (rule 9)"
+					if part.Set == "console" {
+						halo := consoleHalo(s, haloClasses)
+						mu.Lock()
+						for _, c := range own {
+							if slices.Contains(keepsRing, c) {
+								keepsRingUsed[c] = true
+							}
+							haloUsed[c] = halo
+						}
+						mu.Unlock()
+						if halo {
+							want, err = haloAsShipped(page, selector, s.Scheme, halos)
+							if err != nil {
+								t.Fatal(err)
+							}
+							what = "the toolkit's halo, one token's value (rule 9, decision 68)"
+						}
+					}
 					var off []string
 					for _, prop := range harness.Outline {
-						if got[prop] != ring[prop] {
+						if got[prop] != want[prop] {
 							off = append(off, prop+" "+got[prop])
 						}
 					}
@@ -263,7 +382,7 @@ func TestRules(t *testing.T) {
 					if len(own) > 0 {
 						control = "." + strings.Join(own, ".")
 					}
-					check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is base.css's one ring, apple.com's (rule 9)", name, i, control), strings.Join(off, " "), "")
+					check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is %s", name, i, control, what), strings.Join(off, " "), "")
 				}
 			})
 		}

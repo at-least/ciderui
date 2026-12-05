@@ -52,6 +52,14 @@
     outline-offset: var(--cui-focus-ring-offset);
   }
 
+  /* @invariant: the console set's controls draw the toolkit's halo where every other element
+     draws apple.com's ring (rule 9); a control that shows it on another element, a checkbox's
+     box or a tab's pill, restates the same token in its part */
+  :is(.cui-console-btn, button.cui-console-menu-item, .cui-console-disclosure-summary, .cui-console-tab):focus-visible {
+    outline: var(--cui-focus-halo);
+    outline-offset: 0;
+  }
+
   /* @trap: a control that grows to 44px itself is not listed: a target round a
      control closer than 44px to the next covers the next one's */
   @media (pointer: coarse) {

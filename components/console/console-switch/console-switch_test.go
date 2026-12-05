@@ -44,7 +44,8 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Press:  []string{"Tab"},
 			Checks: []h.Check{
-				{Target: off + " .cui-console-switch-track", Props: []string{"outline-style", "outline-width", "outline-color", "outline-offset"}, Golden: "focused from the keyboard, base.css's ring on the track (rule 9; the toolkit's is 3px of the blue at 0.15)"},
+				{Target: off + " .cui-console-switch-track", Props: []string{"outline-style", "outline-width"}, TB: []string{"component-Toggle-variant-focus-on-outline-style", "component-Toggle-variant-focus-on-outline-width"}},
+				{Target: off + " .cui-console-switch-track", Props: []string{"outline-color", "outline-offset"}, Golden: "focused from the keyboard, the toolkit's halo, as every console control's (rule 9, decision 68): App Store Connect's Toggle draws it in the brand's 0.15, the one halo in the neutral's, from the track's edge"},
 			},
 		},
 		{
