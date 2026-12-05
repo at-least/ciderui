@@ -46,7 +46,7 @@ func CheckMarkup(html string) []string {
 	return checkMarkup(embeddedKit(), html)
 }
 
-func checkMarkup(sheets markupKit, html string) []string {
+func checkMarkup(sheets facts, html string) []string {
 	tags := scanHTML(html)
 	active := &sheets.sets[detectSet(sheets, tags)]
 	var problems []string
@@ -59,7 +59,7 @@ func checkMarkup(sheets markupKit, html string) []string {
 	return problems
 }
 
-func detectSet(sheets markupKit, tags []startTag) sheetSet {
+func detectSet(sheets facts, tags []startTag) sheetSet {
 	for _, tag := range tags {
 		if tag.lower != "link" {
 			continue

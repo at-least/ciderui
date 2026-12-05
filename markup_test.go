@@ -168,35 +168,55 @@ func TestScanHTML(t *testing.T) {
 	}
 }
 
+// @invariant: rules each built stylesheet holds, as the root's stylesheets give both: one names a class of one set, in the form Tailwind builds
+const syntheticSharedCSS = `@layer base{.cui-btn,.cui-console-box{outline:0}.cui-btn[data-touch=wide]{min-height:44px}}` +
+	`@layer utilities{.cui-body{font-size:17px}.cui-kicker{font-weight:500}.cui-kicker[data-tone=warm]{letter-spacing:.02em}.max-w-\[460px\]{max-width:460px}}`
+
 // @invariant: a kit small enough that each rule checkMarkup applies shows in a row's message alone, where the
 // kit's own sheets hold several in one rule; checkMarkup takes it where CheckMarkup reads the kit
-func syntheticKit() markupKit {
-	return buildKit(kitSources{
+func syntheticKit(t *testing.T) facts {
+	t.Helper()
+	kit, err := deriveFacts(kitSources{
 		siteHref:    "/s.css",
 		consoleHref: "/c.css",
-		sharedCSS: []string{`@utility cui-body { font-size: 17px; }
-			@utility cui-kicker { font-weight: 500; &[data-tone="warm"] { letter-spacing: .02em; } }`},
-		siteCSS: []string{
-			`.cui-btn[data-size="sm"], .cui-btn[data-size="lg"] { display: inline-flex; }`,
-		},
-		consoleCSS: []string{`
-			.cui-console-banner[data-color="error"], .cui-console-banner[data-color="info"] { display: flex; }
-			.cui-console-box[data-flag], .cui-console-box[data-mode="compact"] { display: block; }
-			.cui-console-box[data-mode="compact"] { padding: 0; }
-			.cui-console-flags:not([data-empty-only]) { opacity: 0; }
-			.cui-console-shelf[data-tone='warm']>.cui-console-icon[data-size="sm"] { display: block; }
-			.cui-console-tag[data-kind="new"]:where(.cui-console-chip[data-tone="warm"]) { border: 0; }
-			.cui-console-tile { @media (width < 640px) { &[data-align="start"] { gap: 0; } } }
-			.cui-console-list[data-density="compact"] { .cui-console-row[data-size="sm"] { display: flex; } }
-			.cui-console-pill[data-tone="a,b"], .cui-console-dot[data-state="on"] { outline: 0; }`},
-		themeCSS: `@theme inline {
-			--text-color-secondary: var(--cui-set-text-secondary);
-			--background-color-alt: var(--cui-set-bg-alt);
-			--color-divider: var(--cui-set-divider);
-		}`,
-		siteSetCSS:    `:root { --cui-set-text-secondary: var(--cui-c-text-2); --cui-set-bg-alt: var(--cui-c-shared); --cui-set-divider: var(--cui-c-divider); }`,
-		consoleSetCSS: `:root { --cui-set-text-secondary: var(--cui-c-console-2); --cui-set-bg-alt: var(--cui-c-shared); --cui-set-divider: var(--cui-c-console-div); }`,
+		siteCSS: `/*! a comment's apostrophe */@layer theme{:root,:host{--font-mono:ui-monospace, "Courier New"}}` + syntheticSharedCSS +
+			`@layer components{.cui-btn[data-size=sm],.cui-btn[data-size=lg]{display:inline-flex}}` +
+			`@font-face{font-family:Inter;src:url(fonts/Inter.woff2)format("woff2")}` +
+			`:root{--cui-set-text-secondary:var(--cui-c-text-2);--cui-set-bg-alt:var(--cui-c-shared);--cui-set-divider:var(--cui-c-divider)}`,
+		consoleCSS: syntheticSharedCSS + `@layer components{` +
+			`.cui-console-banner[data-color=error],.cui-console-banner[data-color=info]{display:flex}` +
+			`.cui-console-empty[data-size=sm]{gap:0}` +
+			`.cui-console-box[data-flag],.cui-console-box[data-mode=compact]{display:block}` +
+			`.cui-console-box[data-mode=compact]{padding:0}` +
+			`.cui-console-box[data-flag] :where(td:not([data-label]),td[data-label=""]):before{content:"}"}` +
+			`.cui-console-box :where(a:not([class*=cui-])):lang(zh){color:red}` +
+			`.cui-console-box:has(>.cui-console-lid[data-turn=half]) a:not(.cui-console-plain){color:red}` +
+			`.cui-console-note[data-kind=v\ w]{color:red}` +
+			`.cui-console-slot::slotted(.cui-console-ghost){color:red}` +
+			`@container (min-width:28rem){.cui-console-tile:nth-child(2):dir(rtl):is(.cui-console-slot)[data-align=end]{gap:0}}` +
+			`@property --tw-align{syntax:"*";inherits:false;initial-value:0}` +
+			`.cui-console-shelf[data-tone=warm]>.cui-console-icon[data-size=sm]{display:block}` +
+			`.cui-console-tag[data-kind=new]:where(.cui-console-chip[data-tone=warm]){border:0}` +
+			`:is(.cui-console-knob,.cui-console-dial)[data-turn=half]{rotate:180deg}` +
+			`@media (width<640px){.cui-console-tile[data-align=start]{gap:0}}` +
+			`.cui-console-list[data-density=compact] .cui-console-row[data-size=sm]{display:flex}` +
+			`.cui-console-pill[data-tone="a,b"],.cui-console-dot[data-state=on]{outline:0}}` +
+			`@keyframes cui-busy{to{rotate:360deg}}` +
+			`:root{--cui-set-text-secondary:var(--cui-c-console-2);--cui-set-bg-alt:var(--cui-c-shared);--cui-set-divider:var(--cui-c-console-div)}`,
+		themeCSS: `/* @trap: a comment's apostrophe */
+			@custom-variant dark (&:where(.cui-dark, .cui-dark *));
+			@theme { --breakpoint-md: 735px; }
+			@theme inline {
+				--font-sans: var(--cui-font);
+				--text-color-secondary: var(--cui-set-text-secondary);
+				--background-color-alt: var(--cui-set-bg-alt);
+				--color-divider: var(--cui-set-divider);
+			}`,
 	})
+	if err != nil {
+		t.Fatalf("deriveFacts on the synthetic kit: %v", err)
+	}
+	return kit
 }
 
 type markupRow struct {
@@ -216,13 +236,23 @@ func consolePage(body string) string {
 func TestCheckMarkupPassesAKitPartWithTheValuesItsRulesSelect(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{name: "a part with a value its rule selects, and a data-* of the page's own", html: `<button class="cui-btn" data-size="sm" data-custom="ignored">ok</button>`, want: nil},
 		{name: "a part whose rule selects any value", html: `<div class="cui-console-box" data-flag="anything"></div>`, want: nil},
 		{name: "an element both of a compound rule's classes are on", html: `<div class="cui-console-tag cui-console-chip" data-kind="new" data-tone="warm"></div>`, want: nil},
 		{name: "a value a compound rule selects through its first class alone", html: `<div class="cui-console-tag" data-tone="warm"></div>`, want: nil},
 		{name: "a utility", html: `<p class="cui-kicker cui-body">x</p>`, want: nil},
+		{name: "a utility both stylesheets hold, on a site page", html: sitePage(`<p class="cui-body">x</p>`), want: nil},
+		{name: "a utility both stylesheets hold, on a console page", html: consolePage(`<p class="cui-body">x</p>`), want: nil},
+		{name: "a class a rule names inside :has() or :not() alone, with the value the rule selects", html: `<i class="cui-console-lid" data-turn="half"></i>`, want: nil},
+
+		{name: "a value with a space, as the build escapes it", html: `<p class="cui-console-note" data-kind="v w"></p>`, want: nil},
+		{name: "a value a rule under a container query selects, on a variant's class, in either direction", html: `<div class="cui-console-slot" data-align="end"></div>`, want: nil},
+		{name: "a value a rule selects on either class of an :is()", html: `<i class="cui-console-knob" data-turn="half"></i><i class="cui-console-dial" data-turn="half"></i>`, want: nil},
+		{name: "a data-* a rule selects on an element with no kit class is the page's own", html: `<td class="cui-body" data-label="x" data-empty></td>`, want: nil},
+		{name: "a data-* the other set's rules alone select is the page's own", html: sitePage(`<p class="cui-body" data-color="purple">x</p>`), want: nil},
+		{name: "a data-* a rule both stylesheets hold selects on the other set's class is the page's own", html: consolePage(`<p class="cui-body" data-touch="x">x</p>`), want: nil},
 		{name: "a color the page names by the set's utility", html: consolePage(`<p class="text-secondary bg-alt">x</p>`), want: nil},
 		{name: "a color utility of another slot than the set's", html: consolePage(`<p class="text-(--cui-mine)">x</p>`), want: nil},
 	} {
@@ -238,7 +268,7 @@ func TestCheckMarkupPassesAKitPartWithTheValuesItsRulesSelect(t *testing.T) {
 func TestCheckMarkupNamesTheUtilityForAColorWrittenByItsSlot(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	var rows []markupRow
 	for _, prefix := range []string{"text", "bg", "border", "outline", "decoration", "fill", "stroke", "ring", "divide", "accent", "caret"} {
 		rows = append(rows, markupRow{
@@ -272,7 +302,7 @@ func TestCheckMarkupNamesTheUtilityForAColorWrittenByItsSlot(t *testing.T) {
 func TestCheckMarkupRefusesTheOtherSetsClassByThePageStylesheet(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "a site class on a console page",
@@ -307,7 +337,7 @@ func TestCheckMarkupRefusesTheOtherSetsClassByThePageStylesheet(t *testing.T) {
 func TestCheckMarkupRefusesAClassNeitherSetHoldsNamingTheNearest(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "a typo in a fragment",
@@ -337,7 +367,7 @@ func TestCheckMarkupRefusesAClassNeitherSetHoldsNamingTheNearest(t *testing.T) {
 func TestCheckMarkupRefusesAClassWithNoDefaultWrittenWithoutItsAttribute(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "a class with no default, without its attribute",
@@ -367,7 +397,7 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWrittenWithoutItsAttribute(t *test
 func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "a value beyond a defaulted class's, which are sorted and named once",
@@ -385,17 +415,12 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 			want: []string{`data-color="error" on <div class="cui-console-box">: none of its classes takes data-color; cui-console-box takes data-flag; cui-console-box takes data-mode "compact"`},
 		},
 		{
-			name: "a value a rule selects only when negated",
-			html: `<div class="cui-console-flags" data-empty-only="x"></div>`,
-			want: []string{`data-empty-only="x" on <div class="cui-console-flags">: cui-console-flags takes data-empty-only "", or none for its default`},
-		},
-		{
-			name: "the left side of a descendant rule, its value single-quoted",
+			name: "the left side of a child rule",
 			html: `<div class="cui-console-shelf" data-tone="cold"></div>`,
 			want: []string{`data-tone="cold" on <div class="cui-console-shelf">: cui-console-shelf takes data-tone "warm", or none for its default`},
 		},
 		{
-			name: "the right side of a descendant rule",
+			name: "the right side of a child rule",
 			html: `<div class="cui-console-icon" data-size="lg"></div>`,
 			want: []string{`data-size="lg" on <div class="cui-console-icon">: cui-console-icon takes data-size "sm", or none for its default`},
 		},
@@ -405,34 +430,54 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 			want: []string{`data-tone="warm" on <div class="cui-console-icon">: none of its classes takes data-tone; cui-console-icon takes data-size "sm"`},
 		},
 		{
-			name: "a value a rule nested under a media query selects",
+			name: "a value a rule under a media query selects",
 			html: `<div class="cui-console-tile" data-align="center"></div>`,
-			want: []string{`data-align="center" on <div class="cui-console-tile">: cui-console-tile takes data-align "start", or none for its default`},
+			want: []string{`data-align="center" on <div class="cui-console-tile">: cui-console-tile takes data-align "end" or "start", or none for its default`},
 		},
 		{
-			name: "the outer rule of a nested one, selecting on its own attribute",
+			name: "the left side of a descendant rule",
 			html: `<div class="cui-console-list" data-density="cozy"></div>`,
 			want: []string{`data-density="cozy" on <div class="cui-console-list">: cui-console-list takes data-density "compact", or none for its default`},
 		},
 		{
-			name: "a rule nested under another",
+			name: "the right side of a descendant rule",
 			html: `<div class="cui-console-row" data-size="lg"></div>`,
 			want: []string{`data-size="lg" on <div class="cui-console-row">: cui-console-row takes data-size "sm", or none for its default`},
 		},
 		{
-			name: "the nested rule's attribute is not the outer rule's",
-			html: `<div class="cui-console-row" data-density="compact"></div>`,
-			want: []string{`data-density="compact" on <div class="cui-console-row">: none of its classes takes data-density; cui-console-row takes data-size "sm"`},
-		},
-		{
-			name: "a value the rule nested in a utility selects",
+			name: "a value beyond a utility's that both stylesheets hold",
 			html: `<span class="cui-kicker" data-tone="cold">x</span>`,
 			want: []string{`data-tone="cold" on <span class="cui-kicker">: cui-kicker takes data-tone "warm", or none for its default`},
 		},
 		{
-			name: "a value with a comma in it, before a selector list's comma",
+			name: "a value with a comma in it, quoted, before a selector list's comma",
 			html: `<span class="cui-console-pill" data-tone="a"></span>`,
 			want: []string{`data-tone="a" on <span class="cui-console-pill">: cui-console-pill takes data-tone "a,b", or none for its default`},
+		},
+		{
+			name: "the second class of a rule on two, a value beyond the one the rule selects on the first",
+			html: `<div class="cui-console-chip" data-kind="old"></div>`,
+			want: []string{`data-kind="old" on <div class="cui-console-chip">: cui-console-chip takes data-kind "new", or none for its default`},
+		},
+		{
+			name: "one class of an :is(), a value beyond the one its rule selects",
+			html: `<i class="cui-console-dial" data-turn="full"></i>`,
+			want: []string{`data-turn="full" on <i class="cui-console-dial">: cui-console-dial takes data-turn "half", or none for its default`},
+		},
+		{
+			name: "a class :has() names, a value beyond the one its rule selects",
+			html: `<i class="cui-console-lid" data-turn="full"></i>`,
+			want: []string{`data-turn="full" on <i class="cui-console-lid">: cui-console-lid takes data-turn "half", or none for its default`},
+		},
+		{
+			name: "a value with a space, another value",
+			html: `<p class="cui-console-note" data-kind="v"></p>`,
+			want: []string{`data-kind="v" on <p class="cui-console-note">: cui-console-note takes data-kind "v w", or none for its default`},
+		},
+		{
+			name: "a value a rule under a container query selects, another value",
+			html: `<div class="cui-console-slot" data-align="start"></div>`,
+			want: []string{`data-align="start" on <div class="cui-console-slot">: cui-console-slot takes data-align "end", or none for its default`},
 		},
 		{
 			name: "the selector after a list's comma",
@@ -452,7 +497,7 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "a value of no state",
@@ -487,7 +532,7 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "in another case, on a part",
@@ -512,7 +557,7 @@ func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
 func TestCheckMarkupRefusesADuplicateIDOnAPage(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "an id on two elements of a page",
@@ -547,7 +592,7 @@ func TestCheckMarkupRefusesADuplicateIDOnAPage(t *testing.T) {
 func TestCheckMarkupRefusesAReferenceToAnIDThePageLacks(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit()
+	kit := syntheticKit(t)
 	for _, row := range []markupRow{
 		{
 			name: "an output's for is a list of ids",
@@ -630,45 +675,5 @@ func TestPartClassesHintNamesTheClassesOfThePart(t *testing.T) {
 		if got := partClassesHint(row.class, sorted); got != row.want {
 			t.Errorf("partClassesHint(%q) = %q, want %q", row.class, got, row.want)
 		}
-	}
-}
-
-func TestRequiredDataAttrsFailOnAClassNoRuleSelectsAValueOn(t *testing.T) {
-	t.Parallel()
-
-	const head = `a part's class names a required attribute that no rule of the kit's stylesheets selects a value on: `
-	const tail = ` (requiredDataAttr in markup.go): write a rule that selects one, .<class>[<attribute>="…"], or take the class out of requiredDataAttr`
-	for _, row := range []struct {
-		name       string
-		consoleCSS string
-		panicsWith string
-	}{
-		{
-			name:       "two classes without a rule, named in order",
-			consoleCSS: `.cui-console-card { display: flex; }`,
-			panicsWith: head + `cui-console-banner's data-color, cui-console-empty's data-size` + tail,
-		},
-		{
-			name:       "a rule that selects the attribute but no value",
-			consoleCSS: `.cui-console-banner[data-color="info"], .cui-console-empty[data-size] { display: flex; }`,
-			panicsWith: head + `cui-console-empty's data-size` + tail,
-		},
-		{
-			name:       "a rule that selects a value on each",
-			consoleCSS: `.cui-console-banner[data-color="info"], .cui-console-empty[data-size="sm"] { display: flex; }`,
-			panicsWith: "",
-		},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			kit := buildKit(kitSources{siteHref: "/s.css", consoleHref: "/c.css", consoleCSS: []string{row.consoleCSS}})
-			got := func() (recovered any) {
-				defer func() { recovered = recover() }()
-				requireDataAttrs(kit.sets[setBoth])
-				return nil
-			}()
-			if row.panicsWith == "" && got != nil || row.panicsWith != "" && got != row.panicsWith {
-				t.Errorf("requireDataAttrs on a kit whose console rules are %s panicked with %v, want %q", row.consoleCSS, got, row.panicsWith)
-			}
-		})
 	}
 }

@@ -7,34 +7,15 @@ package ciderui
 import (
 	"embed"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 // @trap: the root's stylesheets by name, not *.css: a pattern would embed a stray
 // file there too.
 //
-//go:embed theme.css base.css type.css utilities.css components/*/*/*.css fonts
+//go:embed theme.css utilities.css fonts
 var kit embed.FS
-
-func cssFiles() []string {
-	var paths []string
-	err := fs.WalkDir(kit, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if strings.HasSuffix(path, ".css") {
-			paths = append(paths, path)
-		}
-		return nil
-	})
-	if err != nil {
-		panic(err)
-	}
-	return paths
-}
 
 func css(path string) string {
 	b, err := kit.ReadFile(path)

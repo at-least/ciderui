@@ -44,51 +44,106 @@ type vocab struct {
 	classData           map[string][]dataSpec
 }
 
-// @invariant: immutable once returned by buildKit; safe for concurrent readers without locks.
-type markupKit struct {
+// @invariant: immutable once returned by deriveFacts; safe for concurrent readers without locks.
+type facts struct {
 	siteHref    string
 	consoleHref string
 	sets        [3]vocab
 }
 
+// @trap: the built stylesheets, not the parts' sources: the bytes Assets serves are flat CSS, and a class,
+// a value or a color read from them cannot differ from what the page draws
 type kitSources struct {
-	siteHref, consoleHref               string
-	sharedCSS, siteCSS, consoleCSS      []string
-	themeCSS, siteSetCSS, consoleSetCSS string
+	siteHref, consoleHref         string
+	siteCSS, consoleCSS, themeCSS string
 }
 
-var embeddedKit = sync.OnceValue(loadEmbeddedKit)
+var embeddedKit = sync.OnceValue(loadFacts)
 
-func loadEmbeddedKit() markupKit {
-	var sharedCSS, siteCSS, consoleCSS []string
-	for _, filePath := range cssFiles() {
-		switch {
-		case strings.HasPrefix(filePath, "components/site/"):
-			siteCSS = append(siteCSS, css(filePath))
-		case strings.HasPrefix(filePath, "components/console/"):
-			consoleCSS = append(consoleCSS, css(filePath))
-		default:
-			sharedCSS = append(sharedCSS, css(filePath))
-		}
-	}
+func loadFacts() facts {
 	siteSheet, consoleSheet := site(), console()
-	builtKit := buildKit(kitSources{
-		siteHref:      siteSheet.url,
-		consoleHref:   consoleSheet.url,
-		sharedCSS:     sharedCSS,
-		siteCSS:       siteCSS,
-		consoleCSS:    consoleCSS,
-		themeCSS:      css("theme.css"),
-		siteSetCSS:    string(siteSheet.plain),
-		consoleSetCSS: string(consoleSheet.plain),
+	derived, err := deriveFacts(kitSources{
+		siteHref:    siteSheet.url,
+		consoleHref: consoleSheet.url,
+		siteCSS:     string(siteSheet.plain),
+		consoleCSS:  string(consoleSheet.plain),
+		themeCSS:    css("theme.css"),
 	})
-	requireDataAttrs(builtKit.sets[setBoth])
-	return builtKit
+	if err != nil {
+		panic(err)
+	}
+	return derived
+}
+
+func deriveFacts(src kitSources) (facts, error) {
+	siteSheet, err := readBuiltSheet(src.siteCSS)
+	if err != nil {
+		return facts{}, fmt.Errorf("the site stylesheet: %w", err)
+	}
+	consoleSheet, err := readBuiltSheet(src.consoleCSS)
+	if err != nil {
+		return facts{}, fmt.Errorf("the console stylesheet: %w", err)
+	}
+	colors, err := themeColors(src.themeCSS)
+	if err != nil {
+		return facts{}, fmt.Errorf("theme.css: %w", err)
+	}
+	siteSlots, err := slotUtilities(colors, siteSheet.slots)
+	if err != nil {
+		return facts{}, fmt.Errorf("the site stylesheet: %w", err)
+	}
+	consoleSlots, err := slotUtilities(colors, consoleSheet.slots)
+	if err != nil {
+		return facts{}, fmt.Errorf("the console stylesheet: %w", err)
+	}
+	bothSlots, err := slotUtilities(colors, siteSheet.slots, consoleSheet.slots)
+	if err != nil {
+		return facts{}, fmt.Errorf("the two stylesheets together: %w", err)
+	}
+
+	siteAlone := classesOfOneSet(siteSheet.namedOutsideBase, consoleSheet.namedOutsideBase)
+	consoleAlone := classesOfOneSet(consoleSheet.namedOutsideBase, siteSheet.namedOutsideBase)
+	bothClasses := maps.Clone(siteSheet.namedOutsideBase)
+	maps.Copy(bothClasses, consoleSheet.namedOutsideBase)
+	derived := facts{
+		siteHref:    src.siteHref,
+		consoleHref: src.consoleHref,
+		sets: [3]vocab{
+			setBoth: newVocab(vocabSources{
+				sheetLabel:      "ciderui",
+				crossSetRefusal: "",
+				named:           bothClasses,
+				otherClasses:    nil,
+				slots:           bothSlots,
+				takes:           slices.Concat(siteSheet.takes, consoleSheet.takes),
+			}),
+			setSite: newVocab(vocabSources{
+				sheetLabel:      "the site stylesheet this page links",
+				crossSetRefusal: "a console class; this page links the site stylesheet",
+				named:           siteSheet.namedOutsideBase,
+				otherClasses:    consoleAlone,
+				slots:           siteSlots,
+				takes:           siteSheet.takes,
+			}),
+			setConsole: newVocab(vocabSources{
+				sheetLabel:      "the console stylesheet this page links",
+				crossSetRefusal: "a site class; this page links the console stylesheet",
+				named:           consoleSheet.namedOutsideBase,
+				otherClasses:    siteAlone,
+				slots:           consoleSlots,
+				takes:           consoleSheet.takes,
+			}),
+		},
+	}
+	if err := requireDataAttrs(derived.sets[setBoth]); err != nil {
+		return facts{}, err
+	}
+	return derived, nil
 }
 
 // @invariant: CheckMarkup says what to write on a class with no default (markup.go's requiredDataAttr) by the
 // values the kit's rules select, so a required attribute no rule selects a value for would leave that message unsaid
-func requireDataAttrs(both vocab) {
+func requireDataAttrs(both vocab) error {
 	var problems []string
 	for class, needed := range requiredDataAttr {
 		if spec, ok := findDataSpec(both.classData[class], needed); !ok || len(spec.values) == 0 {
@@ -96,70 +151,75 @@ func requireDataAttrs(both vocab) {
 		}
 	}
 	if len(problems) == 0 {
-		return
+		return nil
 	}
 	slices.Sort(problems)
-	panic(fmt.Sprintf("a part's class names a required attribute that no rule of the kit's stylesheets selects a value on: %s (requiredDataAttr in markup.go): write a rule that selects one, .<class>[<attribute>=\"…\"], or take the class out of requiredDataAttr", strings.Join(problems, ", ")))
+	return fmt.Errorf("a part's class names a required attribute that no rule of the kit's stylesheets selects a value on: %s (requiredDataAttr in markup.go): write a rule that selects one, .<class>[<attribute>=\"…\"], or take the class out of requiredDataAttr", strings.Join(problems, ", "))
 }
 
-func buildKit(src kitSources) markupKit {
-	sharedClasses, sharedRules := parseCSSGroup(src.sharedCSS)
-	siteClasses, siteRules := parseCSSGroup(src.siteCSS)
-	consoleClasses, consoleRules := parseCSSGroup(src.consoleCSS)
+type builtSheet struct {
+	namedOutsideBase map[string]bool
+	takes            []taking
+	slots            map[string]string
+}
 
-	themeVars := varBindings(src.themeCSS)
-	siteSlots := slotUtilitiesForSet(themeVars, src.siteSetCSS)
-	consoleSlots := slotUtilitiesForSet(themeVars, src.consoleSetCSS)
-	bothSlots := make(map[slotKey]string, len(consoleSlots)+len(siteSlots))
-	maps.Copy(bothSlots, consoleSlots)
-	maps.Copy(bothSlots, siteSlots)
-
-	// @trap: base.css's coarse-pointer touch target names classes of both sets, so the other set's are subtracted here.
-	return markupKit{
-		siteHref:    src.siteHref,
-		consoleHref: src.consoleHref,
-		sets: [3]vocab{
-			setBoth: newVocab(vocabSources{
-				sheetLabel: "ciderui",
-				slots:      bothSlots,
-				rules:      slices.Concat(sharedRules, siteRules, consoleRules),
-				classes:    []map[string]bool{sharedClasses, siteClasses, consoleClasses},
-			}),
-			setSite: newVocab(vocabSources{
-				sheetLabel:      "the site stylesheet this page links",
-				crossSetRefusal: "a console class; this page links the site stylesheet",
-				otherClasses:    consoleClasses,
-				slots:           siteSlots,
-				rules:           slices.Concat(sharedRules, siteRules),
-				classes:         []map[string]bool{sharedClasses, siteClasses},
-			}),
-			setConsole: newVocab(vocabSources{
-				sheetLabel:      "the console stylesheet this page links",
-				crossSetRefusal: "a site class; this page links the console stylesheet",
-				otherClasses:    siteClasses,
-				slots:           consoleSlots,
-				rules:           slices.Concat(sharedRules, consoleRules),
-				classes:         []map[string]bool{sharedClasses, consoleClasses},
-			}),
-		},
+func readBuiltSheet(cssText string) (builtSheet, error) {
+	sheet := builtSheet{namedOutsideBase: map[string]bool{}, takes: nil, slots: map[string]string{}}
+	rules, err := cssRules(cssText)
+	if err != nil {
+		return sheet, err
 	}
+	for _, rule := range rules {
+		named, takes, err := readSelector(rule.selector)
+		if err != nil {
+			return sheet, err
+		}
+		for _, class := range named {
+			sheet.namedOutsideBase[class] = sheet.namedOutsideBase[class] || !rule.inBaseLayer
+		}
+		sheet.takes = append(sheet.takes, takes...)
+		decls, err := cssDeclarations(rule.body)
+		if err != nil {
+			return sheet, err
+		}
+		for _, decl := range decls {
+			slot, isVar := varTarget(decl.value)
+			if !isVar || !strings.HasPrefix(decl.name, "--cui-set-") || !strings.HasPrefix(slot, "--cui-c-") {
+				continue
+			}
+			if other, bound := sheet.slots[decl.name]; bound && other != slot {
+				return sheet, fmt.Errorf("%s is bound to two slots, %s and %s", decl.name, other, slot)
+			}
+			sheet.slots[decl.name] = slot
+		}
+	}
+	return sheet, nil
+}
+
+// @trap: base.css's coarse-pointer touch target names classes of both sets in both built stylesheets, inside
+// @layer base, so a class both name is the set's whose own rules name it outside that layer
+func classesOfOneSet(named, otherNamed map[string]bool) map[string]bool {
+	alone := map[string]bool{}
+	for class, outsideBase := range named {
+		if otherOutsideBase, inOther := otherNamed[class]; !inOther || outsideBase && !otherOutsideBase {
+			alone[class] = true
+		}
+	}
+	return alone
 }
 
 type vocabSources struct {
 	sheetLabel, crossSetRefusal string
-	otherClasses                map[string]bool
+	named, otherClasses         map[string]bool
 	slots                       map[slotKey]string
-	rules                       []selectedRule
-	classes                     []map[string]bool
+	takes                       []taking
 }
 
 func newVocab(src vocabSources) vocab {
 	classSet := map[string]bool{}
-	for _, group := range src.classes {
-		for class := range group {
-			if !src.otherClasses[class] {
-				classSet[class] = true
-			}
+	for class := range src.named {
+		if !src.otherClasses[class] {
+			classSet[class] = true
 		}
 	}
 
@@ -169,20 +229,20 @@ func newVocab(src vocabSources) vocab {
 		values   []string
 	}
 	entries := map[classAttrKey]*rawEntry{}
-	for _, rule := range src.rules {
-		if !classSet[rule.class] {
+	for _, taken := range src.takes {
+		if !classSet[taken.class] {
 			continue
 		}
-		key := classAttrKey{class: rule.class, attr: rule.attr}
+		key := classAttrKey{class: taken.class, attr: taken.attr}
 		entry := entries[key]
 		if entry == nil {
 			entry = &rawEntry{anyValue: false, values: nil}
 			entries[key] = entry
 		}
-		if rule.anyValue {
+		if taken.anyValue {
 			entry.anyValue = true
 		} else {
-			entry.values = append(entry.values, rule.value)
+			entry.values = append(entry.values, taken.value)
 		}
 	}
 
@@ -239,302 +299,53 @@ var themeUtilities = []struct {
 	{variablePrefix: "--color-", prefixes: []string{"text", "bg", "border", "outline", "decoration", "fill", "stroke", "ring", "divide", "accent", "caret"}},
 }
 
-func slotUtilitiesForSet(themeVars map[string]string, setCSS string) map[slotKey]string {
-	setVars := varBindings(setCSS)
-	utilities := map[slotKey]string{}
-	for themeVar, setVar := range themeVars {
-		slot := setVars[setVar]
-		if !strings.HasPrefix(setVar, "--cui-set-") || !strings.HasPrefix(slot, "--cui-c-") {
+type themeColor struct{ themeVar, utility, prefix, setVar string }
+
+func themeColors(themeCSS string) ([]themeColor, error) {
+	rules, err := cssRules(themeCSS)
+	if err != nil {
+		return nil, err
+	}
+	var colors []themeColor
+	for _, rule := range rules {
+		if !strings.HasPrefix(rule.selector, "@theme") {
 			continue
 		}
-		for _, ns := range themeUtilities {
-			if name, ok := strings.CutPrefix(themeVar, ns.variablePrefix); ok && name != "" {
-				for _, prefix := range ns.prefixes {
-					utilities[slotKey{prefix: prefix, slot: slot}] = prefix + "-" + name
-				}
-			}
+		decls, err := cssDeclarations(rule.body)
+		if err != nil {
+			return nil, err
 		}
-	}
-	return utilities
-}
-
-func varBindings(cssText string) map[string]string {
-	bindings := map[string]string{}
-	for _, decl := range strings.FieldsFunc(stripCSSComments(cssText), func(r rune) bool { return r == ';' || r == '{' || r == '}' }) {
-		variable, value, ok := strings.Cut(strings.TrimSpace(decl), ":")
-		target, isVar := strings.CutPrefix(strings.TrimSpace(value), "var(")
-		if ok && isVar {
-			bindings[strings.TrimSpace(variable)] = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(target), ")"))
-		}
-	}
-	return bindings
-}
-
-type selectorPolarity uint8
-
-const (
-	positiveSelector selectorPolarity = iota
-	negatedSelector
-)
-
-type selectedRule struct {
-	class, attr, value string
-	anyValue           bool
-}
-
-type compound struct {
-	classes    []string
-	conditions []selectedRule
-}
-
-func parseCSSGroup(stylesheets []string) (map[string]bool, []selectedRule) {
-	classes := map[string]bool{}
-	var rules []selectedRule
-	for _, sheet := range stylesheets {
-		selectors, utilities := cssRules(sheet)
-		for _, utility := range utilities {
-			if strings.HasPrefix(utility, "cui-") {
-				classes[utility] = true
-			}
-		}
-		for _, selector := range selectors {
-			for i := 0; i < len(selector); i++ {
-				if selector[i] == '.' {
-					if cls := identPrefix(selector[i+1:]); strings.HasPrefix(cls, "cui-") {
-						classes[cls] = true
-					}
-				}
-			}
-			subjects, others := selectorSubjects(selector, positiveSelector)
-			elems := append(subjects, others...)
-			for _, elem := range elems {
-				for _, cls := range elem.classes {
-					if !strings.HasPrefix(cls, "cui-") {
-						continue
-					}
-					for _, cond := range elem.conditions {
-						cond.class = cls
-						rules = append(rules, cond)
-					}
-				}
-			}
-		}
-	}
-	return classes, rules
-}
-
-func stripCSSComments(cssText string) string {
-	var out strings.Builder
-	rest := cssText
-	for {
-		before, comment, found := strings.Cut(rest, "/*")
-		out.WriteString(before)
-		if !found {
-			return out.String()
-		}
-		_, rest, found = strings.Cut(comment, "*/")
-		if !found {
-			return out.String()
-		}
-	}
-}
-
-func cssRules(cssText string) (selectors, utilities []string) {
-	clean := stripCSSComments(cssText)
-	stack := []string{""}
-	var head strings.Builder
-	skipDepth := 0
-	for i := 0; i < len(clean); i++ {
-		switch ch := clean[i]; ch {
-		case '{':
-			prelude := strings.TrimSpace(head.String())
-			head.Reset()
-			if skipDepth > 0 || strings.HasPrefix(prelude, "@keyframes") {
-				skipDepth++
+		for _, decl := range decls {
+			setVar, isVar := varTarget(decl.value)
+			if !isVar || !strings.HasPrefix(setVar, "--cui-set-") {
 				continue
 			}
-			parent := stack[len(stack)-1]
-			if strings.HasPrefix(prelude, "@") {
-				if utility, ok := strings.CutPrefix(prelude, "@utility "); ok {
-					utility = strings.TrimSpace(utility)
-					utilities = append(utilities, utility)
-					stack = append(stack, ":is(."+utility+")")
-				} else {
-					stack = append(stack, parent)
-				}
-				continue
-			}
-			var full []string
-			for _, part := range splitSelector(prelude) {
-				if part == "" {
-					continue
-				}
-				switch {
-				case parent == "":
-				case strings.Contains(part, "&"):
-					part = strings.ReplaceAll(part, "&", parent)
-				default:
-					part = parent + " " + part
-				}
-				full = append(full, part)
-			}
-			selectors = append(selectors, full...)
-			next := parent
-			if len(full) > 0 {
-				next = ":is(" + strings.Join(full, ", ") + ")"
-			}
-			stack = append(stack, next)
-		case '}':
-			head.Reset()
-			if skipDepth > 0 {
-				skipDepth--
-			} else if len(stack) > 1 {
-				stack = stack[:len(stack)-1]
-			}
-		case ';':
-			head.Reset()
-		default:
-			head.WriteByte(ch)
-		}
-	}
-	return selectors, utilities
-}
-
-func selectorSubjects(selector string, polarity selectorPolarity) (subjects, others []compound) {
-	for _, part := range splitSelector(selector) {
-		ways := []compound{{classes: nil, conditions: nil}}
-		for i := 0; i < len(part); {
-			switch ch := part[i]; {
-			case isASCIISpace(ch) || ch == '>' || ch == '+' || ch == '~':
-				for _, way := range ways {
-					if len(way.classes)+len(way.conditions) > 0 {
-						others = append(others, way)
+			for _, namespace := range themeUtilities {
+				if name, ok := strings.CutPrefix(decl.name, namespace.variablePrefix); ok && name != "" {
+					for _, prefix := range namespace.prefixes {
+						colors = append(colors, themeColor{themeVar: decl.name, utility: prefix + "-" + name, prefix: prefix, setVar: setVar})
 					}
 				}
-				ways = []compound{{classes: nil, conditions: nil}}
-				i++
-			case ch == '.':
-				cls := identPrefix(part[i+1:])
-				for w := range ways {
-					ways[w].classes = append(ways[w].classes, cls)
-				}
-				i += 1 + len(cls)
-			case ch == '[':
-				end := scanUntil(part[i:], func(b byte) bool { return b == ']' })
-				inside := strings.TrimSpace(part[i+1 : i+end])
-				if strings.HasPrefix(inside, "data-") {
-					attr, val, hasVal := strings.Cut(inside, "=")
-					cond := selectedRule{class: "", attr: strings.TrimSpace(attr), value: strings.Trim(strings.TrimSpace(val), `"'`), anyValue: !hasVal && polarity == positiveSelector}
-					for w := range ways {
-						ways[w].conditions = append(ways[w].conditions, cond)
-					}
-				}
-				i = min(i+end+1, len(part))
-			case ch == ':':
-				i++
-				pseudoElem := i < len(part) && part[i] == ':'
-				for i < len(part) && part[i] == ':' {
-					i++
-				}
-				pseudo := identPrefix(part[i:])
-				i += len(pseudo)
-				if i >= len(part) || part[i] != '(' {
-					continue
-				}
-				end := closingParen(part, i)
-				args := part[i+1 : end]
-				i = min(end+1, len(part))
-				if pseudoElem {
-					continue
-				}
-				switch pseudo {
-				case "is", "where":
-					inside, _ := selectorSubjects(args, polarity)
-					ways = mergeCompounds(ways, inside)
-				case "not":
-					inside, _ := selectorSubjects(args, negatedSelector)
-					ways = mergeNegated(ways, inside)
-				case "has":
-					inside, nested := selectorSubjects(args, positiveSelector)
-					others = append(others, nested...)
-					others = append(others, inside...)
-				}
-			default:
-				i++
-			}
-		}
-		subjects = append(subjects, ways...)
-	}
-	return subjects, others
-}
-
-func mergeCompounds(left, right []compound) []compound {
-	out := make([]compound, 0, len(left)*len(right))
-	for _, lhs := range left {
-		for _, rhs := range right {
-			out = append(out, compound{
-				classes:    slices.Concat(lhs.classes, rhs.classes),
-				conditions: slices.Concat(lhs.conditions, rhs.conditions),
-			})
-		}
-	}
-	return out
-}
-
-func mergeNegated(left, negated []compound) []compound {
-	out := make([]compound, 0, len(left)*len(negated))
-	for _, lhs := range left {
-		for _, rhs := range negated {
-			out = append(out, compound{
-				classes:    slices.Clone(lhs.classes),
-				conditions: slices.Concat(lhs.conditions, rhs.conditions),
-			})
-		}
-	}
-	return out
-}
-
-func closingParen(selector string, open int) int {
-	depth := 0
-	for i := open; i < len(selector); i++ {
-		switch selector[i] {
-		case '(':
-			depth++
-		case ')':
-			depth--
-			if depth == 0 {
-				return i
 			}
 		}
 	}
-	return len(selector)
+	return colors, nil
 }
 
-func splitSelector(selector string) []string {
-	var parts []string
-	depth, start := 0, 0
-	for i := 0; i < len(selector); i++ {
-		switch selector[i] {
-		case '(', '[':
-			depth++
-		case ')', ']':
-			if depth > 0 {
-				depth--
+func slotUtilities(colors []themeColor, bindings ...map[string]string) (map[slotKey]string, error) {
+	utilities := map[slotKey]string{}
+	for _, slots := range bindings {
+		for _, color := range colors {
+			slot, bound := slots[color.setVar]
+			if !bound {
+				return nil, fmt.Errorf("it binds no --cui-c-* slot to %s, which theme.css's %s reads: bind one in that stylesheet, or take the variable out of theme.css", color.setVar, color.themeVar)
 			}
-		case ',':
-			if depth == 0 {
-				parts = append(parts, strings.TrimSpace(selector[start:i]))
-				start = i + 1
+			key := slotKey{prefix: color.prefix, slot: slot}
+			if other, named := utilities[key]; named && other != color.utility {
+				return nil, fmt.Errorf("%s-(%s) has two utilities, %s and %s: give the two variables different slots", color.prefix, slot, other, color.utility)
 			}
+			utilities[key] = color.utility
 		}
 	}
-	return append(parts, strings.TrimSpace(selector[start:]))
-}
-
-func identPrefix(text string) string {
-	return text[:scanUntil(text, func(ch byte) bool { return !isNameByte(ch) })]
-}
-
-func isNameByte(ch byte) bool {
-	return ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' || ch >= '0' && ch <= '9' || ch == '-'
+	return utilities, nil
 }
