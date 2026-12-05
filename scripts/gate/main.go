@@ -52,6 +52,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "gate: UPDATE_GOLDEN is refused: gate verifies records; re-record a package with UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>")
 		os.Exit(2)
 	}
+	// @trap: scripts/docker builds the image with Google Chrome too under CIDERUI_CHROME=1, for a
+	// probe of a page Playwright's Chromium cannot play; the gate's tests would run in an image
+	// no record was made in
+	if os.Getenv("CIDERUI_CHROME") != "" {
+		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>")
+		os.Exit(2)
+	}
 	if err := host(); err != nil {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
@@ -187,7 +194,8 @@ func browser() int {
 }
 
 // @invariant: a passed package's line is dropped and a failed one's output printed whole:
-// the last line names every failed package, the one a reader of the tail sees
+// the last line names every failed package, the one a reader of the tail sees, with go test's
+// exit error beside them
 func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, elapsed func() time.Duration) (stdout, stderr string, code int) {
 	passed, failed := 0, []string{}
 	lines := bufio.NewScanner(pipe)
@@ -221,7 +229,7 @@ func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, el
 	err := wait()
 	seconds := int(elapsed().Seconds())
 	if len(failed) > 0 {
-		return "", fmt.Sprintf("gate: %d browser packages passed, failed: %s, in %ds\n", passed, strings.Join(failed, " "), seconds), 1
+		return "", fmt.Sprintf("gate: %d browser packages passed, failed: %s, in %ds (%v)\n", passed, strings.Join(failed, " "), seconds, err), 1
 	}
 	if err != nil {
 		return "", fmt.Sprintf("gate: browser failed in %ds (%v)\n", seconds, err), 1

@@ -25,7 +25,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	cmd := exec.Command(os.Args[0], args...)
 	var env []string
 	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, runGateMain+"=") {
+		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runGateMain+"=") {
 			env = append(env, entry)
 		}
 	}
@@ -69,12 +69,26 @@ func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-func TestMainRefusesUpdateGoldenOnStderrAndExitsTwo(t *testing.T) {
-	for _, value := range []string{"1", "true"} {
-		code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", "UPDATE_GOLDEN=" + value})
-		if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "gate: ") || !strings.Contains(stderr, "UPDATE_GOLDEN=1 go run ./scripts/docker go test") {
-			t.Errorf("UPDATE_GOLDEN=%s: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and docker re-record guidance on stderr", value, code, stdout, stderr, "")
-		}
+// @invariant: a variable scripts/docker would carry into the browser half is refused before any check runs, each
+// with the command that sets it on purpose (decision 64: the gate reads this tree alone)
+func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T) {
+	cases := []struct {
+		name  string
+		value string
+		want  string
+	}{
+		{name: "UPDATE_GOLDEN=1", value: "UPDATE_GOLDEN=1", want: "UPDATE_GOLDEN=1 go run ./scripts/docker go test"},
+		{name: "UPDATE_GOLDEN=true", value: "UPDATE_GOLDEN=true", want: "UPDATE_GOLDEN=1 go run ./scripts/docker go test"},
+		{name: "CIDERUI_CHROME=1", value: "CIDERUI_CHROME=1", want: "CIDERUI_CHROME is refused"},
+		{name: "CIDERUI_CHROME=true", value: "CIDERUI_CHROME=true", want: "CIDERUI_CHROME is refused"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", tc.value})
+			if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "gate: ") || !strings.Contains(stderr, tc.want) {
+				t.Errorf("%s: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and %q on stderr", tc.value, code, stdout, stderr, "", tc.want)
+			}
+		})
 	}
 }
 
@@ -103,7 +117,7 @@ func TestSummarizeBrowserStreamsAndListsEveryFailedPackage(t *testing.T) {
 		func() time.Duration { return 12 * time.Second },
 	)
 	wantStreamed := "--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\t0.3s\n"
-	wantStderr := "gate: 1 browser packages passed, failed: example.com/b example.com/c, in 12s\n"
+	wantStderr := "gate: 1 browser packages passed, failed: example.com/b example.com/c, in 12s (exit status 1)\n"
 	if code != 1 || streamed.String() != wantStreamed || stdout != "" || stderr != wantStderr {
 		t.Errorf("summarizeBrowser(failing packages) = code=%d streamed=%q stdout=%q stderr=%q, want code=1 streamed=%q stdout=%q stderr=%q",
 			code, streamed.String(), stdout, stderr, wantStreamed, "", wantStderr)

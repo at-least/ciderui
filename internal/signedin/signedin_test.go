@@ -2,12 +2,17 @@ package signedin
 
 import (
 	"crypto/sha256"
+	"errors"
+	"math"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/signedinspec"
+	"github.com/mxschmitt/playwright-go"
 )
 
 func TestStringifyAndCanonical(t *testing.T) {
@@ -348,5 +353,75 @@ func TestScript(t *testing.T) {
 	tokenScript := script("tokens", signedinspec.Spec{Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-"}, Exclude: []string{}}})
 	if !strings.HasPrefix(tokenScript, "await (async function tokens(spec, file)") || !strings.HasSuffix(tokenScript, `, "tokens.json")`) {
 		t.Errorf("script(tokens) = %q, want tokens invocation with filename", tokenScript)
+	}
+}
+
+// @invariant: cookies.json is read once the command that launches Chrome starts: none before --login's
+// first save, what the file holds after it, and a file Chrome cannot read back from is said with its path
+func TestCookies(t *testing.T) {
+	profileDir := t.TempDir()
+	missing := siteCLI{profileDir: profileDir}
+	got, err := missing.cookies()
+	if err != nil || got != nil {
+		t.Errorf("cookies() before --login = (%v, %v), want (nil, nil)", got, err)
+	}
+	path := filepath.Join(profileDir, "cookies.json")
+	const savedJSON = `[{"name":"myacinfo","value":"secret","domain":".apple.com","path":"/"}]`
+	if writeErr := os.WriteFile(path, []byte(savedJSON), 0o600); writeErr != nil {
+		t.Fatalf("WriteFile(%s): %v", savedJSON, writeErr)
+	}
+	saved := siteCLI{profileDir: profileDir}
+	got, err = saved.cookies()
+	if err != nil || len(got) != 1 || got[0].Name != "myacinfo" || got[0].Value != "secret" || got[0].Domain == nil || *got[0].Domain != ".apple.com" || got[0].Path == nil || *got[0].Path != "/" {
+		t.Errorf("cookies() after --login = (%+v, %v), want myacinfo=secret for .apple.com at / and nil", got, err)
+	}
+	const tornJSON = `[{"name":`
+	if writeErr := os.WriteFile(path, []byte(tornJSON), 0o600); writeErr != nil {
+		t.Fatalf("WriteFile(%s): %v", tornJSON, writeErr)
+	}
+	torn := siteCLI{profileDir: profileDir}
+	if _, err = torn.cookies(); err == nil || !strings.HasPrefix(err.Error(), path+": ") {
+		t.Errorf("cookies() of a torn file = %v, want an error naming %s", err, path)
+	}
+}
+
+// @invariant: each failure of the 5s save is returned for --login to print: the window may never close, and a
+// silent one leaves the next run signed out with no cause shown
+func TestKeepCookies(t *testing.T) {
+	nan := math.NaN()
+	readFails := errors.New("chrome closed its connection")
+	cases := []struct {
+		name    string
+		read    func(urls ...string) ([]playwright.Cookie, error)
+		path    string
+		wantErr bool
+	}{
+		{name: "readFails", read: func(urls ...string) ([]playwright.Cookie, error) { return nil, readFails }, path: filepath.Join(t.TempDir(), "cookies.json"), wantErr: true},
+		{name: "aCookieNoJSONHolds", read: func(urls ...string) ([]playwright.Cookie, error) {
+			return []playwright.Cookie{{Name: "myacinfo", Expires: nan}}, nil
+		}, path: filepath.Join(t.TempDir(), "cookies.json"), wantErr: true},
+		{name: "noDirectoryToWriteTo", read: func(urls ...string) ([]playwright.Cookie, error) { return []playwright.Cookie{}, nil }, path: filepath.Join(t.TempDir(), "missing", "cookies.json"), wantErr: true},
+		{name: "written", read: func(urls ...string) ([]playwright.Cookie, error) {
+			return []playwright.Cookie{{Name: "myacinfo", Value: "secret", Domain: ".apple.com", Path: "/"}}, nil
+		}, path: filepath.Join(t.TempDir(), "cookies.json")},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := keepCookies(tc.read, tc.path)
+			if (err != nil) != tc.wantErr {
+				t.Errorf("keepCookies(%s) = %v, wantErr %v", tc.name, err, tc.wantErr)
+			}
+			if tc.wantErr {
+				return
+			}
+			got, readErr := os.ReadFile(tc.path)
+			if readErr != nil {
+				t.Fatalf("ReadFile(%s): %v", tc.path, readErr)
+			}
+			const want = `[{"name":"myacinfo","value":"secret","domain":".apple.com","path":"/","expires":0,"httpOnly":false,"secure":false,"sameSite":null,"partitionKey":null}]`
+			if string(got) != want {
+				t.Errorf("keepCookies wrote %s, want %s", got, want)
+			}
+		})
 	}
 }

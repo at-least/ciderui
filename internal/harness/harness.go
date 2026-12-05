@@ -159,7 +159,7 @@ func Run(t *testing.T, cases []Case) {
 	update := os.Getenv("UPDATE_GOLDEN") == "1"
 	runFilter := flag.Lookup("test.run").Value.String()
 	must(t, validateRun(part, cases, update, runFilter))
-	if os.Getenv(safariEnv) == "1" {
+	if os.Getenv(SafariEnv) == "1" {
 		runSafari(t, part, dir, cases, update, runFilter)
 		return
 	}

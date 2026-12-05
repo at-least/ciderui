@@ -13,6 +13,111 @@ import (
 	"testing"
 )
 
+const runDockerMain = "DOCKER_RUN_MAIN"
+
+func TestMain(m *testing.M) {
+	if os.Getenv(runDockerMain) == "1" {
+		main()
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
+
+func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	cmd := exec.Command(os.Args[0], args...)
+	var env []string
+	for _, entry := range os.Environ() {
+		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, runDockerMain+"=") {
+			env = append(env, entry)
+		}
+	}
+	cmd.Env = append(env, extraEnv...)
+	var out, errOut bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	err := cmd.Run()
+	var exitErr *exec.ExitError
+	if err != nil && !errors.As(err, &exitErr) {
+		t.Fatalf("run subprocess %v: %v", args, err)
+	}
+	return cmd.ProcessState.ExitCode(), out.String(), errOut.String()
+}
+
+// @invariant: UPDATE_GOLDEN reaches the container as 1 alone, the value its recorders test: any other is refused
+// before an image is looked for, with the command that re-records
+func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
+	for _, value := range []string{"true", "0", ""} {
+		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value}, "go", "test", "./components/site/btn")
+		if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "docker: ") || !strings.Contains(stderr, "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>") {
+			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and the re-record command on stderr", value, code, stdout, stderr, "")
+		}
+	}
+}
+
+// @invariant: the image sets CIDERUI_CONTAINER to the value internal/browser launches under: two spellings in
+// two files, tied here since nothing else reads both
+func TestCheckContainerValue(t *testing.T) {
+	dockerfileBytes, err := os.ReadFile(filepath.Join("..", "..", dockerfile))
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", dockerfile, err)
+	}
+	browserPath := filepath.Join("..", "..", "internal", "browser", "browser.go")
+	browserBytes, err := os.ReadFile(browserPath)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", browserPath, err)
+	}
+	cases := []struct {
+		name       string
+		dockerfile string
+		browser    string
+		want       string
+	}{
+		{name: "the repository's files", dockerfile: string(dockerfileBytes), browser: string(browserBytes), want: ""},
+		{name: "another value", dockerfile: "ENV CIDERUI_CONTAINER=1 PATH=/bin", browser: `if os.Getenv("CIDERUI_CONTAINER") != "0" {`, want: `test/Dockerfile sets CIDERUI_CONTAINER="1", internal/browser/browser.go launches under "0", want one value`},
+		{name: "a spelling moved on", dockerfile: "ENV CIDERUI_CONTAINER=1 PATH=/bin", browser: `if os.Getenv("CIDERUI_IMAGE") != "1" {`, want: `test/Dockerfile sets CIDERUI_CONTAINER="1", internal/browser/browser.go launches under "", want one value`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var got string
+			if err := checkContainerValue([]byte(tc.dockerfile), []byte(tc.browser)); err != nil {
+				got = err.Error()
+			}
+			if got != tc.want {
+				t.Errorf("checkContainerValue(%s) = %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
+}
+
+// @invariant: a refused entry leaves the files copied before it on disk, and the error says how many that is
+func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
+	root := t.TempDir()
+	archive := buildOuterWrittenTar(t, []tarEntrySpec{
+		{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+		{name: "./.git/config", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
+	})
+	archivePath := filepath.Join(t.TempDir(), "written.tar")
+	if err := os.WriteFile(archivePath, archive.Bytes(), 0o600); err != nil {
+		t.Fatalf("WriteFile(written.tar): %v", err)
+	}
+	bin := t.TempDir()
+	// @external: the one docker call copyBack makes is `cp <container>:/tmp/written.tar -`, answered from a file
+	fake := "#!/bin/sh\nPATH=/usr/bin:/bin\n[ \"$1\" = cp ] && [ \"$3\" = - ] && cat \"$FAKE_WRITTEN_TAR\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(fake), 0o755); err != nil {
+		t.Fatalf("WriteFile(docker): %v", err)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("FAKE_WRITTEN_TAR", archivePath)
+	err := copyBack("container", root)
+	want := `copy back: 1 file(s) copied, then unsafe archive path "./.git/config"`
+	if err == nil || err.Error() != want {
+		t.Errorf("copyBack(refused entry) = %v, want %q", err, want)
+	}
+	if copied, readErr := os.ReadFile(filepath.Join(root, "components", "site", "btn", "golden.json")); readErr != nil || string(copied) != "{\"a\": 1}\n" {
+		t.Errorf("golden.json copied before the refusal = (%q, %v), want the entry's bytes", copied, readErr)
+	}
+}
+
 // @invariant: dist/ is rebuilt for a package that reads it, for a pattern that may name one, and for a command naming no package; a part's own cases compile their sheet from the sources
 func TestReadsDist(t *testing.T) {
 	cases := []struct {

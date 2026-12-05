@@ -60,6 +60,12 @@ func imageArch(content string) string {
 }
 
 func main() {
+	// @trap: scripts/docker forwards UPDATE_GOLDEN into the container, and its recorders re-record under "1" alone:
+	// "true" would verify a case against the record it was told to rewrite, so it is refused as the gate refuses the variable
+	if value, set := os.LookupEnv("UPDATE_GOLDEN"); set && value != "1" {
+		fmt.Fprintf(os.Stderr, "docker: UPDATE_GOLDEN=%s is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>\n", value)
+		os.Exit(2)
+	}
 	command := os.Args[1:]
 	if len(command) == 0 {
 		command = browserHalf
@@ -102,8 +108,8 @@ func run(command []string) (int, error) {
 		// not the whole module
 		"-v", "ciderui-gocache:/root/.cache/go-build",
 	}
-	if updateGolden, ok := os.LookupEnv("UPDATE_GOLDEN"); ok {
-		args = append(args, "-e", "UPDATE_GOLDEN="+updateGolden)
+	if _, set := os.LookupEnv("UPDATE_GOLDEN"); set {
+		args = append(args, "-e", "UPDATE_GOLDEN=1")
 	}
 	// @invariant: run as image root (tar restores caller ownership) and timestamp before the command so only newly written files are copied back.
 	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
@@ -227,7 +233,7 @@ func copyBack(container, root string) error {
 	_, drainErr := io.Copy(io.Discard, stdout)
 	waitErr := cmd.Wait()
 	if extractErr != nil {
-		return fmt.Errorf("copy back: %w", extractErr)
+		return fmt.Errorf("copy back: %d file(s) copied, then %w", written, extractErr)
 	}
 	if drainErr != nil {
 		return fmt.Errorf("copy back: %w", drainErr)
@@ -365,6 +371,29 @@ func extractInnerTar(innerStream io.Reader, root string) (int, error) {
 		}
 		written++
 	}
+}
+
+var (
+	containerInDockerfile = regexp.MustCompile(`(?:^|\s)CIDERUI_CONTAINER=(\S*)`)
+	containerBrowserReads = regexp.MustCompile(`os\.Getenv\("CIDERUI_CONTAINER"\) != "([^"]*)"`)
+)
+
+// @invariant: the image sets CIDERUI_CONTAINER to the value internal/browser launches under: two spellings in
+// two files that nothing else reads together
+func checkContainerValue(dockerfileBytes, browserBytes []byte) error {
+	set := containerInDockerfile.FindSubmatch(dockerfileBytes)
+	read := containerBrowserReads.FindSubmatch(browserBytes)
+	if len(set) != 2 || len(read) != 2 || string(set[1]) == "" || string(set[1]) != string(read[1]) {
+		return fmt.Errorf("test/Dockerfile sets CIDERUI_CONTAINER=%q, internal/browser/browser.go launches under %q, want one value", captured(set), captured(read))
+	}
+	return nil
+}
+
+func captured(match [][]byte) string {
+	if len(match) < 2 {
+		return ""
+	}
+	return string(match[1])
 }
 
 func cleanArchivePath(entryName string) (string, error) {

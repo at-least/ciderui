@@ -18,7 +18,7 @@ import (
 
 // @invariant: with CIDERUI_SAFARI=1 Run drives Safari, on the Mac's host, in place of the image's Chromium (decision 66)
 const (
-	safariEnv    = "CIDERUI_SAFARI"
+	SafariEnv    = "CIDERUI_SAFARI"
 	safariGolden = "golden.safari.json"
 	safariRecord = "UPDATE_GOLDEN=1 go run ./scripts/safari ./"
 )

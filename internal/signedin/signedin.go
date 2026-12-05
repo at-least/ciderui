@@ -23,8 +23,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
-	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/reference"
 	"github.com/at-least/ciderui/internal/refgen"
 	"github.com/at-least/ciderui/internal/signedinspec"
@@ -182,6 +182,7 @@ type siteCLI struct {
 	site       string
 	origin     string
 	profileDir string
+	resultsDir string
 	specs      map[string]signedinspec.Spec
 	records    map[string]reference.SignedInPage
 }
@@ -191,6 +192,7 @@ func (c siteCLI) cookiesFile() string { return filepath.Join(c.profileDir, "cook
 
 // CLI is the command line over reference/<site>'s specs and its records (results/
 // pages.go's Pages), so every signed-in site is read and checked by the one reader.
+// resultsDir is reference/<site>/results, where --run and --save write a record.
 // origin is the site's. It returns the process exit code.
 func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[string]reference.SignedInPage) int {
 	homeDir, err := os.UserHomeDir()
@@ -202,6 +204,7 @@ func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[st
 		site:       site,
 		origin:     origin,
 		profileDir: filepath.Join(homeDir, "Library", "Application Support", "ciderui-signed-in"),
+		resultsDir: filepath.Join(kit.Root, "reference", site, "results"),
 		specs:      specs,
 		records:    records,
 	}
@@ -253,7 +256,11 @@ func (c siteCLI) cli(args []string) (int, error) {
 		return 0, err
 	}
 	if cmd.flag == "--login" {
-		return 0, c.login()
+		cookies, err := c.cookies()
+		if err != nil {
+			return 0, err
+		}
+		return 0, c.login(cookies)
 	}
 	spec, ok := c.specs[cmd.name]
 	if !ok {
@@ -261,7 +268,11 @@ func (c siteCLI) cli(args []string) (int, error) {
 	}
 	switch cmd.flag {
 	case "--run":
-		raw, err := c.run(cmd.name, spec)
+		cookies, err := c.cookies()
+		if err != nil {
+			return 0, err
+		}
+		raw, err := c.run(cmd.name, spec, cookies)
 		if err != nil {
 			return 0, err
 		}
@@ -301,7 +312,7 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	if err != nil {
 		return 0, err
 	}
-	return 0, refgen.WriteSignedIn(filepath.Join(probe.Dir(c.site), "results"), c.site, page)
+	return 0, refgen.WriteSignedIn(c.resultsDir, c.site, page)
 }
 
 // @invariant: the script the page runs: its reader called with the spec's own
@@ -471,7 +482,8 @@ func unwrapReaderOutput(name string, raw []byte) ([]byte, error) {
 }
 
 // @external: Apple's session cookies have no expiry and Chrome drops them on quit, so --login saves them to cookies.json and each launch restores them.
-func (c siteCLI) chrome() (*playwright.Playwright, playwright.BrowserContext, error) {
+// cookies is what the file held; none before the first --login.
+func (c siteCLI) chrome(cookies []playwright.OptionalCookie) (*playwright.Playwright, playwright.BrowserContext, error) {
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {
 		return nil, nil, fmt.Errorf("playwright: %w", err)
@@ -485,24 +497,27 @@ func (c siteCLI) chrome() (*playwright.Playwright, playwright.BrowserContext, er
 	if err != nil {
 		return nil, nil, errors.Join(fmt.Errorf("launch chrome: %w", err), driver.Stop())
 	}
+	if err := context.AddCookies(cookies); err != nil {
+		context.Close()
+		return nil, nil, errors.Join(fmt.Errorf("add cookies: %w", err), driver.Stop())
+	}
+	return driver, context, nil
+}
+
+func (c siteCLI) cookies() ([]playwright.OptionalCookie, error) {
 	cookiesPath := c.cookiesFile()
 	raw, err := os.ReadFile(cookiesPath)
 	if errors.Is(err, os.ErrNotExist) {
-		return driver, context, nil
+		return nil, nil
 	}
 	if err != nil {
-		context.Close()
-		return nil, nil, errors.Join(err, driver.Stop())
+		return nil, err
 	}
 	var cookies []playwright.OptionalCookie
-	if err = json.Unmarshal(raw, &cookies); err == nil {
-		err = context.AddCookies(cookies)
+	if err := json.Unmarshal(raw, &cookies); err != nil {
+		return nil, fmt.Errorf("%s: %w", cookiesPath, err)
 	}
-	if err != nil {
-		context.Close()
-		return nil, nil, errors.Join(fmt.Errorf("%s: %w", cookiesPath, err), driver.Stop())
-	}
-	return driver, context, nil
+	return cookies, nil
 }
 
 func firstPage(context playwright.BrowserContext) (playwright.Page, error) {
@@ -512,8 +527,8 @@ func firstPage(context playwright.BrowserContext) (playwright.Page, error) {
 	return context.NewPage()
 }
 
-func (c siteCLI) login() (err error) {
-	pw, context, err := c.chrome()
+func (c siteCLI) login(cookies []playwright.OptionalCookie) (err error) {
+	pw, context, err := c.chrome(cookies)
 	if err != nil {
 		return err
 	}
@@ -529,33 +544,37 @@ func (c siteCLI) login() (err error) {
 	closed := make(chan struct{})
 	context.OnClose(func(playwright.BrowserContext) { close(closed) })
 	cookiesPath := c.cookiesFile()
-	// @external: save cookies every 5s because closing a macOS Chrome window leaves the process alive without triggering close.
-	keep := func() {
-		cookies, cookieErr := context.Cookies()
-		if cookieErr != nil {
-			return
-		}
-		raw, marshalErr := json.Marshal(cookies)
-		if marshalErr != nil {
-			return
-		}
-		if writeErr := os.WriteFile(cookiesPath, raw, 0o600); writeErr != nil {
-			fmt.Fprintln(os.Stderr, "keep cookies:", writeErr)
-		}
-	}
 	tick := time.NewTicker(5 * time.Second)
 	defer tick.Stop()
 	for {
 		select {
 		case <-tick.C:
-			keep()
+			if keepErr := keepCookies(context.Cookies, cookiesPath); keepErr != nil {
+				fmt.Fprintln(os.Stderr, "keep cookies:", keepErr)
+			}
 		case <-closed:
 			return nil
 		}
 	}
 }
 
-func (c siteCLI) run(name string, spec signedinspec.Spec) (out []byte, err error) {
+// @external: called every 5s while --login's window is open, because closing a macOS Chrome
+// window leaves the process alive without triggering close.
+// @invariant: each failure is returned for login to print: a silent one leaves the next run
+// signed out with no cause shown
+func keepCookies(read func(urls ...string) ([]playwright.Cookie, error), cookiesPath string) error {
+	cookies, err := read()
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(cookies)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(cookiesPath, raw, 0o600)
+}
+
+func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.OptionalCookie) (out []byte, err error) {
 	idsPath := c.idsFile()
 	ids := map[string]string{}
 	if raw, readErr := os.ReadFile(idsPath); readErr == nil {
@@ -573,7 +592,11 @@ func (c siteCLI) run(name string, spec signedinspec.Spec) (out []byte, err error
 	if err != nil {
 		return nil, err
 	}
-	pw, context, err := c.chrome()
+	wait := spec.Wait
+	if wait == 0 {
+		wait = 3000
+	}
+	pw, context, err := c.chrome(cookies)
 	if err != nil {
 		return nil, err
 	}
@@ -589,10 +612,6 @@ func (c siteCLI) run(name string, spec signedinspec.Spec) (out []byte, err error
 	// @external: App Store Connect renders its body via script ~2s after load.
 	if _, err = page.WaitForFunction("() => document.body.innerText.trim().length > 0", nil, playwright.PageWaitForFunctionOptions{Timeout: playwright.Float(60000)}); err != nil {
 		return nil, err
-	}
-	wait := spec.Wait
-	if wait == 0 {
-		wait = 3000
 	}
 	page.WaitForTimeout(float64(wait))
 	// @external: the sign-in redirect can come after the load; nothing is written then.

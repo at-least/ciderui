@@ -11,10 +11,9 @@ import (
 	"os"
 	"os/exec"
 
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 )
-
-const safariEnv = "CIDERUI_SAFARI"
 
 // @invariant: the round's command: one package at a time, since safaridriver drives one Safari on the host;
 // -count=1 (no passed result from a cache that knows nothing of the browser), the browser tag (the cases
@@ -35,7 +34,7 @@ func main() {
 	args := round(os.Args[1:])
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Dir = kit.Root
-	cmd.Env = append(os.Environ(), safariEnv+"=1")
+	cmd.Env = append(os.Environ(), harness.SafariEnv+"=1")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		os.Exit(1)
