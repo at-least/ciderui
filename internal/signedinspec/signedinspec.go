@@ -18,9 +18,9 @@ type Probe struct {
 	Box    bool
 }
 
-// TokenSpec names the tokens a spec reads: those beginning with one of Prefixes and
+// Tokens names the tokens a spec reads: those beginning with one of Prefixes and
 // matching none of Exclude (regular expressions, the page's).
-type TokenSpec struct {
+type Tokens struct {
 	Prefixes []string
 	Exclude  []string
 }
@@ -34,7 +34,7 @@ type Spec struct {
 	Click  string
 	Hover  string
 	Probes []Probe
-	Tokens *TokenSpec
+	Tokens *Tokens
 }
 
 // The property lists the specs read, apple.com's specs' own.

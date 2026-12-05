@@ -29,7 +29,7 @@ var tokens = func() signedinspec.Spec {
 	}
 	return signedinspec.Spec{
 		Path: "/apps/<app>/analytics/overview",
-		Tokens: &signedinspec.TokenSpec{
+		Tokens: &signedinspec.Tokens{
 			Prefixes: prefixes,
 			Exclude: []string{
 				"^--tb-component-DisplayList-.*-(grouped|groupedGray|plain)-",

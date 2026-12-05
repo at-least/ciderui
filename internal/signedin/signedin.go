@@ -60,7 +60,7 @@ func probeJSON(p signedinspec.Probe) ojson.Object {
 	return out
 }
 
-func tokenSpecJSON(spec signedinspec.TokenSpec) ojson.Object {
+func tokenSpecJSON(spec signedinspec.Tokens) ojson.Object {
 	return ojson.Object{
 		{Key: "prefixes", Value: stringArray(spec.Prefixes)},
 		{Key: "exclude", Value: stringArray(spec.Exclude)},

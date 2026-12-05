@@ -90,7 +90,7 @@ func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
 // @invariant: a spec with tokens gives the token spec, whatever probes it lists
 func TestSpecGivenGivesTheTokenSpecForATokensSpec(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
+	spec := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
 	if got, want := stringify(specGiven(spec)), `{"prefixes":["--tb-"],"exclude":["legacy"]}`; got != want {
 		t.Errorf("a tokens spec's argument = %s, want %s", got, want)
 	}
@@ -104,7 +104,7 @@ func TestScriptCallsTheReaderWithTheSpecsArgument(t *testing.T) {
 	if got, want := script("button", probes), "await ("+reader+`)([{"name":"btn","select":"button","props":["color"]}])`; got != want {
 		t.Errorf("script(button, a probes spec) = %q..., want %q...", got[:60], want[:60])
 	}
-	tokenSpec := signedinspec.Spec{Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-"}, Exclude: []string{}}}
+	tokenSpec := signedinspec.Spec{Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{}}}
 	if got, want := script("tokens", tokenSpec), "await ("+tokens+`)({"prefixes":["--tb-"],"exclude":[]}, "tokens.json")`; got != want {
 		t.Errorf("script(tokens, a tokens spec) = %q..., want %q...", got[:60], want[:60])
 	}
@@ -346,7 +346,7 @@ func TestVerifyRecordPassesAProbesRecordThePageHandedBack(t *testing.T) {
 // @invariant: a tokens record passes for the spec's own token spec
 func TestVerifyRecordPassesATokensRecordThePageHandedBack(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-color-"}}}
+	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-"}}}
 	read := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("rgb(255, 255, 255)")}}
 	summary, fails := verifyRecord("tokens", spec, buildSignedRecord(spec, spec.Path, "tokens", read, tokens))
 	if len(fails) != 0 {
@@ -405,7 +405,7 @@ func TestVerifyRecordFailsARecordReadWithOtherProbes(t *testing.T) {
 // @invariant: an empty token matched nothing, and a prefix no token begins is named
 func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.TokenSpec{Prefixes: []string{"--tb-color-", "--tb-font-"}}}
+	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-", "--tb-font-"}}}
 	read := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("")}}
 	_, fails := verifyRecord("tokens", spec, buildSignedRecord(spec, spec.Path, "tokens", read, tokens))
 	want := []string{"--tb-color-bg matched nothing", "no token begins --tb-font-"}
