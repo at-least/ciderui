@@ -94,6 +94,7 @@ var (
 	tag         = regexp.MustCompile(`<[^>]+>`)
 	tera        = regexp.MustCompile(`\{\{|\{%|\{#|%\}|#\}`)
 	markdown    = regexp.MustCompile(`\[\^[^\]]*\]|\]\([^)]*\)|\*\*[^*]+\*\*`)
+	htmlTag     = regexp.MustCompile(`<html[^>]*>`)
 )
 
 // @invariant: the test site holds every template (index, section with a heading,
@@ -118,6 +119,7 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 			{title.MatchString(html), "a title"},
 			{description.MatchString(html), "a description"},
 			{stylesheets.MatchString(html), "dist/site.css, then the theme's stylesheet"},
+			{!strings.Contains(htmlTag.FindString(html), "class"), "a light page: nothing set on <html>"},
 			{!tera.MatchString(text), "no Tera showing"},
 			{!markdown.MatchString(text), "no markdown showing"},
 		} {
@@ -270,11 +272,12 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		extra map[string]string
 		want  string
 	}{
-		{appendWords(`nav = ""`), "ciderui-zola: cui_globalnav needs [extra.words] nav (aria_label)"},
-		{appendWords(`skip = ""`), "ciderui-zola: cui_globalnav needs [extra.words] skip (skip_label)"},
-		{appendWords(`menu = ""`), "ciderui-zola: cui_globalnav needs [extra.words] menu (open_aria_label)"},
-		{appendWords(`close = ""`), "ciderui-zola: cui_globalnav needs [extra.words] close (close_aria_label)"},
-		{appendWords(`directory = ""`), "ciderui-zola: cui_footer needs [extra.words] directory when [extra] directory is set, and none without it"},
+		{replaceConfig(`title = "Cider"`, `title = ""`), "ciderui-zola: the global nav needs the site's title (title in config.toml)"},
+		{appendWords(`nav = ""`), "ciderui-zola: the global nav needs [extra.words] nav"},
+		{appendWords(`skip = ""`), "ciderui-zola: the global nav needs [extra.words] skip"},
+		{appendWords(`menu = ""`), "ciderui-zola: the global nav needs [extra.words] menu"},
+		{appendWords(`close = ""`), "ciderui-zola: the global nav needs [extra.words] close"},
+		{appendWords(`directory = ""`), "ciderui-zola: the footer needs [extra.words] directory when [extra] directory is set, and none without it"},
 		{replaceConfig(`{ text = "Products", href = "/products/" }`, `{ text = "", href = "/products/" }`), "ciderui-zola: nav[1] needs text"},
 		{replaceConfig(`{ text = "Products", href = "/products/" }`, `{ text = "Products", href = "" }`), "ciderui-zola: nav[1] needs href"},
 		{replaceConfig(`{ title = "Account", links = [{ text = "Writing", href = "/writing/" }] }`, `{ title = "", links = [{ text = "Writing", href = "/writing/" }] }`), "ciderui-zola: directory[1] needs title"},

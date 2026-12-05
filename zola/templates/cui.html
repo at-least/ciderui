@@ -1,7 +1,8 @@
 {#- The site set's Go types (go/site) as Tera components: the same fields,
     a throw where the Go type panics; zola/markup_test.go holds each to the
     part's examples. The glyphs are go/internal/glyph's, copied from the
-    examples. -#}
+    examples. A throw names the setting a site's author wrote, never the
+    component's argument: the theme's own templates pass those. -#}
 
 {% component cui_menu_glyph() -%}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -10,13 +11,13 @@
 {#- cui_globalnav: site.GlobalNav without search or POST links, the skip
     link before it; links [{ text, href }]. -#}
 {% component cui_globalnav(wordmark, home, links, aria_label, skip_label, open_aria_label, close_aria_label) -%}
-{%- if not home %}{{ throw(message="ciderui-zola: cui_globalnav needs a home") }}{% endif -%}
-{%- if not wordmark %}{{ throw(message="ciderui-zola: cui_globalnav needs a wordmark") }}{% endif -%}
-{%- if not links %}{{ throw(message="ciderui-zola: cui_globalnav needs links") }}{% endif -%}
-{%- if not aria_label %}{{ throw(message="ciderui-zola: cui_globalnav needs [extra.words] nav (aria_label)") }}{% endif -%}
-{%- if not skip_label %}{{ throw(message="ciderui-zola: cui_globalnav needs [extra.words] skip (skip_label)") }}{% endif -%}
-{%- if not open_aria_label %}{{ throw(message="ciderui-zola: cui_globalnav needs [extra.words] menu (open_aria_label)") }}{% endif -%}
-{%- if not close_aria_label %}{{ throw(message="ciderui-zola: cui_globalnav needs [extra.words] close (close_aria_label)") }}{% endif -%}
+{%- if not home %}{{ throw(message="ciderui-zola: the global nav needs the site's base URL (base_url in config.toml)") }}{% endif -%}
+{%- if not wordmark %}{{ throw(message="ciderui-zola: the global nav needs the site's title (title in config.toml)") }}{% endif -%}
+{%- if not links %}{{ throw(message="ciderui-zola: the global nav needs a link in [extra] nav") }}{% endif -%}
+{%- if not aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] nav") }}{% endif -%}
+{%- if not skip_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] skip") }}{% endif -%}
+{%- if not open_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] menu") }}{% endif -%}
+{%- if not close_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] close") }}{% endif -%}
 <a class="cui-btn cui-skip" href="#main">{{ skip_label }}</a>
 <nav class="cui-globalnav" aria-label="{{ aria_label }}">
 <div class="cui-globalnav-content">
@@ -38,8 +39,8 @@
     given; its directory, sections [{ title, links: [{ text, href }] }]
     ([] for none), named by directory_aria_label. -#}
 {% component cui_footer(copyright, href="", directory=[], directory_aria_label="") -%}
-{%- if not copyright %}{{ throw(message="ciderui-zola: cui_footer needs a copyright") }}{% endif -%}
-{%- if (directory | length > 0) != (directory_aria_label != "") %}{{ throw(message="ciderui-zola: cui_footer needs [extra.words] directory when [extra] directory is set, and none without it") }}{% endif -%}
+{%- if not copyright %}{{ throw(message="ciderui-zola: the footer needs text in [extra] copyright") }}{% endif -%}
+{%- if (directory | length > 0) != (directory_aria_label != "") %}{{ throw(message="ciderui-zola: the footer needs [extra.words] directory when [extra] directory is set, and none without it") }}{% endif -%}
 <footer class="cui-footer">
 <div class="cui-footer-content">
 {%- if directory %}

@@ -1,13 +1,11 @@
 {#- The page around every template: ciderui's stylesheet, then the theme's;
     the global nav from [extra] nav, the footer from [extra] copyright; the
-    content in <main id="main">, the skip link's target. Dark (cui-dark on
-    <html>) where the page's or section's [extra] dark is true. -#}
+    content in <main id="main">, the skip link's target. -#}
 {%- set extra = config.extra -%}
 {%- set words = extra.words -%}
-{%- set dark = (page.extra.dark if page is defined and page.extra.dark is defined else (section.extra.dark if section is defined and section.extra.dark is defined else false)) -%}
 {%- set description = (page.description if page is defined and page.description else (section.description if section is defined and section.description else config.description)) -%}
 <!doctype html>
-<html lang="{{ lang }}"{% if dark %} class="cui-dark"{% endif %}>
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
