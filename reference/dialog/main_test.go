@@ -280,11 +280,11 @@ func TestJSONHelpers(t *testing.T) {
 	if got := at(ojson.Array{ojson.Float(7)}, 0); got != ojson.Float(7) {
 		t.Errorf("at(array, 0) = %v, want 7", got)
 	}
-	if got := num(ojson.String("123")); !math.IsNaN(got) {
-		t.Errorf("num(string) = %v, want NaN", got)
+	if got := number(ojson.String("123")); !math.IsNaN(got) {
+		t.Errorf("number(string) = %v, want NaN", got)
 	}
-	if got := num(ojson.Number("bad")); !math.IsNaN(got) {
-		t.Errorf("num(invalid) = %v, want NaN", got)
+	if got := number(ojson.Number("bad")); !math.IsNaN(got) {
+		t.Errorf("number(invalid) = %v, want NaN", got)
 	}
 	if got := is(ojson.Bool(true), "true"); got {
 		t.Errorf("is(bool, \"true\") = true, want false")

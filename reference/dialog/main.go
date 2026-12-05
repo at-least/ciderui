@@ -50,7 +50,7 @@ func claimsOf(got ojson.Object, ios bool) ([]claim, error) {
 	}
 	someUnder1 := false
 	for _, frame := range frames {
-		if num(at(frame, 1)) < 1 {
+		if number(at(frame, 1)) < 1 {
 			someUnder1 = true
 		}
 	}
@@ -60,13 +60,13 @@ func claimsOf(got ojson.Object, ios bool) ([]claim, error) {
 	claims := []claim{
 		{"the browser has the command attribute", get(closed, "command") == ojson.Bool(true)},
 		{"the page's button opens it as a modal dialog, with no script", truthy(get(opened, "open")) && truthy(get(opened, "modal"))},
-		{"it is the layer over the window", is(get(opened, "position"), "fixed") && num(get(opened, "top")) == 0 && num(get(opened, "left")) == 0 && num(get(opened, "width")) == num(get(opened, "windowWidth")) && num(get(opened, "height")) == num(get(opened, "windowHeight"))},
+		{"it is the layer over the window", is(get(opened, "position"), "fixed") && number(get(opened, "top")) == 0 && number(get(opened, "left")) == 0 && number(get(opened, "width")) == number(get(opened, "windowWidth")) && number(get(opened, "height")) == number(get(opened, "windowHeight"))},
 		{"the page is dimmed under it", is(get(opened, "backdrop"), "rgba(0, 0, 0, 0.48)")},
 		{"the page is held while it is open", is(get(opened, "rootOverflow"), "hidden") && !is(get(closed, "rootOverflow"), "hidden") && !is(get(closedAgain, "rootOverflow"), "hidden")},
 		{"the layer scrolls the panel taller than the window", get(opened, "scrolls") == ojson.Bool(true)},
 		{"a point above the panel hits the layer, not the page", is(get(opened, "hit"), "modal")},
 		{"the focus is on its close button, the dialog's first control", is(get(opened, "focus"), "close")},
-		{"it fades in: an open frame under 1, then 1", someUnder1 && truthy(get(opened, "open")) && num(at(frames[len(frames)-1], 1)) == 1},
+		{"it fades in: an open frame under 1, then 1", someUnder1 && truthy(get(opened, "open")) && number(at(frames[len(frames)-1], 1)) == 1},
 		{"its close button closes it", get(closedAgain, "open") == ojson.Bool(false)},
 	}
 	if !ios {
@@ -99,17 +99,17 @@ func run() (bool, error) {
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		w.Write(html)
 	})}
-	var serveWG sync.WaitGroup
-	serveWG.Add(1)
+	var serving sync.WaitGroup
+	serving.Add(1)
 	go func() {
-		defer serveWG.Done()
+		defer serving.Done()
 		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", serveErr)
 		}
 	}()
 	defer func() {
 		server.Close()
-		serveWG.Wait()
+		serving.Wait()
 	}()
 	src, err := os.ReadFile(filepath.Join(probe.Dir("dialog"), "dialog.js"))
 	if err != nil {
@@ -299,7 +299,7 @@ func at(value ojson.Value, index int) ojson.Value {
 
 // @invariant: a number's value; NaN for anything else, so a comparison with what is not
 // a number fails as JavaScript's with undefined does
-func num(value ojson.Value) float64 {
+func number(value ojson.Value) float64 {
 	raw, ok := value.(ojson.Number)
 	if !ok {
 		return math.NaN()
@@ -321,7 +321,7 @@ func truthy(value ojson.Value) bool {
 	case ojson.Bool:
 		return bool(value)
 	case ojson.Number:
-		parsed := num(value)
+		parsed := number(value)
 		return parsed != 0 && !math.IsNaN(parsed)
 	case ojson.String:
 		return value != ""
