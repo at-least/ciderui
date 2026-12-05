@@ -31,7 +31,7 @@ func TestSitePageRendersDocumentWithSiteStylesheetAndChecksMarkup(t *testing.T) 
 				CloseAriaLabel: "Close menu",
 			},
 			h.Main(h.ID("main"), h.TabIndex("-1"), h.P(g.Text("Welcome"))),
-			site.Footer{Copyright: g.Text("Copyright 2026 Example Inc.")},
+			site.Footer{Copyright: "Copyright 2026 Example Inc.", Href: ""},
 		},
 	}
 	got, err := renderHTML(doc)
@@ -93,19 +93,19 @@ func TestSiteGlobalNavRendersSkipLinkMenuAndPostForms(t *testing.T) {
 }
 
 func TestSiteFooterAndRibbonRenderContentAndRefuseMissingCopyright(t *testing.T) {
-	footer, err := renderHTML(site.Footer{Copyright: g.Text("Example Inc.")})
+	footer, err := renderHTML(site.Footer{Copyright: "Example Inc.", Href: ""})
 	if err != nil {
 		t.Fatalf("site.Footer.Render: %v", err)
 	}
 	if !strings.Contains(footer, `<p class="cui-footer-copyright">Example Inc.</p>`) {
 		t.Errorf("site.Footer = %q, want cui-footer-copyright with Example Inc.", footer)
 	}
-	gotPanic, panicked, err := renderPanic(site.Footer{Copyright: nil})
+	gotPanic, panicked, err := renderPanic(site.Footer{Copyright: "", Href: ""})
 	if err != nil {
-		t.Fatalf("site.Footer{Copyright: nil}.Render: %v", err)
+		t.Fatalf("site.Footer{Copyright: \"\"}.Render: %v", err)
 	}
 	if want := "site.Footer needs a Copyright"; !panicked || gotPanic != want {
-		t.Errorf("site.Footer{Copyright: nil} = (%q, panicked=%v), want (%q, panicked=true)", gotPanic, panicked, want)
+		t.Errorf("site.Footer{Copyright: \"\"} = (%q, panicked=%v), want (%q, panicked=true)", gotPanic, panicked, want)
 	}
 
 	ribbon, err := renderHTML(site.Ribbon{Children: h.P(g.Text("Free shipping."))})
@@ -235,24 +235,26 @@ func TestSiteFieldAndOptionWireAccessibilityAndCheckedState(t *testing.T) {
 		}
 	}
 
-	opt, err := renderHTML(site.Option{
-		Name:    "plan",
-		Value:   "pro",
-		Title:   "Pro",
-		Detail:  "$20 / month",
-		Checked: true,
-		Attrs:   nil,
+	opt, err := renderHTML(site.OptionGroup{
+		Name:  "plan",
+		Value: "pro",
+		Options: []site.Option{
+			{Value: "free", Title: "Free", Detail: ""},
+			{Value: "pro", Title: "Pro", Detail: "$20 / month"},
+		},
+		Attrs: nil,
 	})
 	if err != nil {
-		t.Fatalf("site.Option.Render: %v", err)
+		t.Fatalf("site.OptionGroup.Render: %v", err)
 	}
 	for _, want := range []string{
+		`<input class="cui-option-input" type="radio" id="plan-free" name="plan" value="free">`,
 		`<input class="cui-option-input" type="radio" id="plan-pro" name="plan" value="pro" checked>`,
 		`<label class="cui-option-label" for="plan-pro">`,
 		`<span class="cui-option-detail">$20 / month</span>`,
 	} {
 		if !strings.Contains(opt, want) {
-			t.Errorf("site.Option = %q, missing %q", opt, want)
+			t.Errorf("site.OptionGroup = %q, missing %q", opt, want)
 		}
 	}
 }
@@ -299,7 +301,9 @@ func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a nav with no AriaLabel", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: []site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}}, AriaLabel: "", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs an AriaLabel"},
 		{"a button with no Label", site.Btn{Href: "", Label: "", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}, "site.Btn needs a Label"},
 		{"a field with no Name", site.Field{Type: site.FieldTypeText, Name: "", Label: "Query", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site.Field needs a Name"},
-		{"an option with no Value", site.Option{Name: "plan", Value: "", Title: "Pro", Detail: "", Checked: false, Attrs: nil}, "site.Option needs a Value"},
+		{"an option with no Value", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "", Title: "Pro", Detail: ""}}, Attrs: nil}, "site.OptionGroup.Options[0] needs a Value"},
+		{"an option group whose Value names no option", site.OptionGroup{Name: "plan", Value: "team", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}, Attrs: nil}, `site.OptionGroup.Value "team" matches no option's Value`},
+		{"an option group with two options of one Value", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}, {Value: "pro", Title: "Pro again", Detail: ""}}, Attrs: nil}, `site.OptionGroup has two options "pro": each needs a Value of its own`},
 	})
 }
 
@@ -334,7 +338,10 @@ func TestSiteBtnFieldAndOptionWriteWhatTheirFieldsSay(t *testing.T) {
 		{"a text field with no message", site.Field{Type: site.FieldTypeText, Name: "q", Label: "Query", Autocomplete: "off", Value: "x", Error: "", Invalid: true, Help: "", Prefix: "", Attrs: h.Required()}, []string{
 			`<div class="cui-field"><input class="cui-field-input" id="q" type="text" name="q" placeholder=" " autocomplete="off" value="x" aria-invalid="true" required><label class="cui-field-label" for="q">Query</label></div>`,
 		}},
-		{"an option takes the page's Attrs", site.Option{Name: "plan", Value: "free", Title: "Free", Detail: "", Checked: false, Attrs: h.Required()}, []string{`<input class="cui-option-input" type="radio" id="plan-free" name="plan" value="free" required>`}},
+		{"each option takes the page's Attrs", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "free", Title: "Free", Detail: ""}, {Value: "pro", Title: "Pro", Detail: ""}}, Attrs: h.Required()}, []string{
+			`<input class="cui-option-input" type="radio" id="plan-free" name="plan" value="free" required>`,
+			`<input class="cui-option-input" type="radio" id="plan-pro" name="plan" value="pro" required>`,
+		}},
 	})
 }
 
@@ -359,7 +366,8 @@ func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
 
 func TestSiteFooterIsAFooterElementAroundItsLegalRow(t *testing.T) {
 	containsEach(t, []written{
-		{"the footer", site.Footer{Copyright: g.Text("Example Inc.")}, []string{`<footer class="cui-footer"><div class="cui-footer-content"><div class="cui-footer-legal"><p class="cui-footer-copyright">Example Inc.</p></div></div></footer>`}},
+		{"the footer", site.Footer{Copyright: "Example Inc.", Href: ""}, []string{`<footer class="cui-footer"><div class="cui-footer-content"><div class="cui-footer-legal"><p class="cui-footer-copyright">Example Inc.</p></div></div></footer>`}},
+		{"the footer's line as a link", site.Footer{Copyright: "Example Inc.", Href: "/company/"}, []string{`<p class="cui-footer-copyright"><a href="/company/">Example Inc.</a></p>`}},
 	})
 }
 
