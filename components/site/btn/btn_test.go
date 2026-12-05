@@ -17,17 +17,17 @@ const (
 )
 
 var (
-	look     = slices.Concat(h.Size, h.Padding, h.Border, h.Radius, []string{"min-width", "box-height"}, slices.DeleteFunc(slices.Clone(h.Text), func(p string) bool { return p == "display" }))
-	flexProp = []string{"display", "align-items", "justify-content", "column-gap"}
-	ownProp  = []string{"font-family"}
+	look      = slices.Concat(h.Size, h.Padding, h.Border, h.Radius, []string{"min-width", "box-height"}, slices.DeleteFunc(slices.Clone(h.Text), func(p string) bool { return p == "display" }))
+	flexProps = []string{"display", "align-items", "justify-content", "column-gap"}
+	ownProps  = []string{"font-family"}
 )
 
 func flex(target string) h.Check {
-	return h.Check{Target: target, Props: flexProp, Golden: flexGolden}
+	return h.Check{Target: target, Props: flexProps, Golden: flexGolden}
 }
 
 func own(target string) h.Check {
-	return h.Check{Target: target, Props: ownProp, Golden: ownGolden}
+	return h.Check{Target: target, Props: ownProps, Golden: ownGolden}
 }
 
 func states(target string, page reference.Page, probe string, props []string) []h.Check {
