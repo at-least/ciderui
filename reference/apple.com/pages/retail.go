@@ -8,8 +8,8 @@ import (
 
 type (
 	retailField    struct{ id, labelClass, inputClass string }
-	retailArea     struct{ cls, box, label string }
-	retailDropdown struct{ cls, attrs string }
+	retailArea     struct{ class, box, label string }
+	retailDropdown struct{ class, attrs string }
 )
 
 func retailProbes() []pagespec.Probe {
@@ -25,22 +25,22 @@ func retailProbes() []pagespec.Probe {
 	// stylesheet here: at rest, focused and in error (the classes apple.com's
 	// script sets: the box's focused, the label's eyebrow, the field's is-error)
 	area := func(a retailArea) string {
-		return `<div class="form-textbox` + a.cls + `"><div class="form-textarea` + a.box + `"><textarea id="cui-area" aria-labelledby="cui-area-label"></textarea></div><span class="form-textbox-label` + a.label + `" id="cui-area-label">Comments</span></div>`
+		return `<div class="form-textbox` + a.class + `"><div class="form-textarea` + a.box + `"><textarea id="cui-area" aria-labelledby="cui-area-label"></textarea></div><span class="form-textbox-label` + a.label + `" id="cui-area-label">Comments</span></div>`
 	}
 	// @external: the store's dropdown (tradein:dropdown*), in error and disabled: the
 	// trade-in's markup, nothing chosen, with the class apple.com's script sets
 	// (is-error, as the feedback form's empty required dropdowns get it)
 	dropdown := func(d retailDropdown) string {
-		return `<div class="form-dropdown` + d.cls + `"><label class="form-dropdown-label form-dropdown-label-placeholder" for="cui-dd">Choose your model</label><select id="cui-dd" class="form-dropdown-select form-dropdown-selectnone"` + d.attrs + `><option value="">Select</option></select><span class="form-dropdown-chevron" aria-hidden="true"></span></div>`
+		return `<div class="form-dropdown` + d.class + `"><label class="form-dropdown-label form-dropdown-label-placeholder" for="cui-dd">Choose your model</label><select id="cui-dd" class="form-dropdown-select form-dropdown-selectnone"` + d.attrs + `><option value="">Select</option></select><span class="form-dropdown-chevron" aria-hidden="true"></span></div>`
 	}
 	plainField := field(retailField{id: "cui-field", labelClass: "", inputClass: ""})
 	floatedField := field(retailField{id: "cui-field", labelClass: " form-textbox-eyebrow-label", inputClass: " form-textbox-entered"})
-	plainArea := area(retailArea{cls: "", box: "", label: ""})
-	focusedArea := area(retailArea{cls: "", box: " focused", label: " form-textbox-eyebrow-label"})
-	errorArea := area(retailArea{cls: " is-error", box: "", label: ""})
-	disabledArea := area(retailArea{cls: "", box: " disabled", label: ""})
-	errorDropdown := dropdown(retailDropdown{cls: " is-error", attrs: ""})
-	disabledDropdown := dropdown(retailDropdown{cls: "", attrs: " disabled"})
+	plainArea := area(retailArea{class: "", box: "", label: ""})
+	focusedArea := area(retailArea{class: "", box: " focused", label: " form-textbox-eyebrow-label"})
+	errorArea := area(retailArea{class: " is-error", box: "", label: ""})
+	disabledArea := area(retailArea{class: "", box: " disabled", label: ""})
+	errorDropdown := dropdown(retailDropdown{class: " is-error", attrs: ""})
+	disabledDropdown := dropdown(retailDropdown{class: "", attrs: " disabled"})
 	return []pagespec.Probe{
 		{Name: "field.search", Select: "#store-search-input", Props: []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "height"}, Box: true},
 		{Name: "field", Inject: plainField, Into: "main", Props: []string{"position", "height"}, Box: true},
