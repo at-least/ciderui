@@ -56,12 +56,12 @@ type Page interface {
 }
 
 // Script calls call() on the element selector names.
-func Script(p Page, selector, call string) error {
+func Script(page Page, selector, call string) error {
 	sel, err := json.Marshal(selector)
 	if err != nil {
 		return err
 	}
-	_, err = p.Run(fmt.Sprintf("Promise.resolve((document.querySelector(%s).%s(), true))", sel, call))
+	_, err = page.Run(fmt.Sprintf("Promise.resolve((document.querySelector(%s).%s(), true))", sel, call))
 	return err
 }
 
@@ -485,35 +485,35 @@ func viaSafariDriver(target safariTarget, url string, options *Options) (Page, e
 	}
 	quit := safariQuits(target.simulator, stays)
 	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	s := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock}
+	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock}
 	if quit {
 		if err := quitSafari(); err != nil {
 			return nil, errors.Join(err, unlock())
 		}
 	}
-	if err := s.start(); err != nil {
+	if err := opened.start(); err != nil {
 		return nil, errors.Join(err, unlock())
 	}
 	capabilities := target.capabilities()
-	if err := s.open(capabilities, url); err != nil {
+	if err := opened.open(capabilities, url); err != nil {
 		if !retriesOpen(target.simulator, stays) {
-			return nil, errors.Join(err, s.Close())
+			return nil, errors.Join(err, opened.Close())
 		}
 		// @trap: a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
 		// lived through its screen going unseen answered "The session timed out while connecting to a Safari
 		// instance"): it is quit, and the session asked once more
-		first := errors.Join(err, kill(s.driver))
+		first := errors.Join(err, kill(opened.driver))
 		if quitErr := quitSafari(); quitErr != nil {
-			return nil, errors.Join(first, quitErr, s.Close())
+			return nil, errors.Join(first, quitErr, opened.Close())
 		}
-		if startErr := s.start(); startErr != nil {
-			return nil, errors.Join(first, startErr, s.Close())
+		if startErr := opened.start(); startErr != nil {
+			return nil, errors.Join(first, startErr, opened.Close())
 		}
-		if err = s.open(capabilities, url); err != nil {
-			return nil, errors.Join(first, err, s.Close())
+		if err = opened.open(capabilities, url); err != nil {
+			return nil, errors.Join(first, err, opened.Close())
 		}
 	}
-	return s, nil
+	return opened, nil
 }
 
 // @external: safaridriver listens on the WebDriver port, one on a host

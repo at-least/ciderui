@@ -685,7 +685,7 @@ func TestEvaluateCallsTheScriptWithItsArgumentAndGivesTheResultAsAny(t *testing.
 	}
 }
 
-// @invariant: a page that fails a script fails Evaluate, naming the script
+// @invariant: a page that fails a script fails Evaluate with the page's error
 func TestEvaluateFailsWithThePagesError(t *testing.T) {
 	_, err := Evaluate(&pageDouble{err: errors.New("the page is gone")}, "(x) => x", 1)
 	if err == nil || err.Error() != "probe: evaluate: the page is gone" {
@@ -721,7 +721,7 @@ func TestPlaywrightRunRefusesWhatIsNotJSONText(t *testing.T) {
 	}
 }
 
-// @invariant: a page that fails the expression fails Run, naming it
+// @invariant: a page that fails the expression fails Run with the page's error
 func TestPlaywrightRunFailsWithThePagesError(t *testing.T) {
 	_, err := (&playwrightPage{page: &playwrightPageDouble{err: errors.New("Execution context was destroyed")}}).Run("1 + 1")
 	if err == nil || err.Error() != "probe: run: Execution context was destroyed" {
@@ -938,7 +938,7 @@ func TestSafariMoveStepsFromWhereThePointerIs(t *testing.T) {
 	}
 }
 
-// @invariant: Go, Size and Shot each use their WebDriver endpoint of the session
+// @invariant: Go and Size each use their WebDriver endpoint of the session
 func TestSafariPageMethodsUseTheirWebDriverEndpoints(t *testing.T) {
 	cases := []struct {
 		name   string
