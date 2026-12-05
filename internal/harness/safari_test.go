@@ -2,6 +2,8 @@ package harness
 
 import (
 	"errors"
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -64,10 +66,10 @@ func TestSafariReaderEvaluate(t *testing.T) {
 	reader := &safariReader{page: fake}
 	got, err := reader.Evaluate("([a, b]) => a + b", []any{1, 2})
 	if err != nil || got != float64(12) {
-		t.Errorf("Evaluate = (%#v, %v), want (12, nil)", got, err)
+		t.Errorf(`Evaluate("([a, b]) => a + b", [1, 2]) = (%#v, %v), want (12, nil)`, got, err)
 	}
 	if got, err = reader.Evaluate("() => undefined", nil); err != nil || got != nil {
-		t.Errorf("Evaluate(undefined) = (%#v, %v), want (nil, nil)", got, err)
+		t.Errorf(`Evaluate("() => undefined") = (%#v, %v), want (nil, nil)`, got, err)
 	}
 	if len(fake.expressions) != 2 {
 		t.Fatalf("Run called %d times, want 2: %q", len(fake.expressions), fake.expressions)
@@ -89,11 +91,36 @@ func TestSafariReaderRead(t *testing.T) {
 	}}
 	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"color", "box-width"}, browser.ReadOptions{})
 	want := map[string]string{"color": "rgb(0, 0, 0)", "box-width": "12px"}
-	if err != nil || len(got) != 2 || got["color"] != want["color"] || got["box-width"] != want["box-width"] {
-		t.Errorf("Read = (%v, %v), want (%v, nil)", got, err, want)
+	if !maps.Equal(got, want) {
+		t.Errorf("Read(.cui-x, color, box-width) = (%v, %v), want (%v, nil)", got, err, want)
 	}
 	if expr := fake.expressions[0]; !strings.Contains(expr, `[".cui-x",["color","box-width"],""]`) {
-		t.Errorf("Run: the selector, the props and the pseudo are not the script's argument: %q", expr)
+		t.Errorf("Read(.cui-x, color, box-width): the selector, the props and the pseudo are not the script's argument: %q", expr)
+	}
+}
+
+// @invariant: a pseudo element is read in place of the element, as Chromium's page reads it
+func TestSafariReaderReadsThePseudoElement(t *testing.T) {
+	fake := &fakeSafari{answers: map[string]ojson.Value{
+		browser.ReadValues: answer(t, `{"content":"\"x\""}`),
+	}}
+	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"content"}, browser.ReadOptions{Pseudo: "::before"})
+	want := map[string]string{"content": `"x"`}
+	if err != nil || !maps.Equal(got, want) {
+		t.Errorf("Read(.cui-x, content, ::before) = (%v, %v), want (%v, nil)", got, err, want)
+	}
+	if expr := fake.expressions[0]; !strings.Contains(expr, `[".cui-x",["content"],"::before"]`) {
+		t.Errorf("Read(.cui-x, content, ::before): the pseudo element is not the script's argument: %q", expr)
+	}
+}
+
+// @invariant: a read that fails names the selector it read
+func TestSafariReaderReadNamesTheSelectorWhenSafariFails(t *testing.T) {
+	fake := &fakeSafari{}
+	_, err := (&safariReader{page: fake}).Read(".cui-x", []string{"color"}, browser.ReadOptions{})
+	want := "safari: read .cui-x: "
+	if err == nil || !strings.HasPrefix(err.Error(), want) {
+		t.Errorf("Read(.cui-x) without an answer = %v, want an error starting %q", err, want)
 	}
 }
 
@@ -119,7 +146,7 @@ func TestLeftToChromium(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := leftToChromium(tc.testCase); got != tc.want {
-				t.Errorf("leftToChromium = %q, want %q", got, tc.want)
+				t.Errorf("leftToChromium(%+v) = %q, want %q", tc.testCase, got, tc.want)
 			}
 		})
 	}
@@ -136,6 +163,7 @@ func TestSafariValue(t *testing.T) {
 		"12px":                                  "12px",
 		"oklch(0.7 0.1 200)":                    "oklch(0.7 0.1 200)",
 		"color(display-p3 1 0.50001 0.2 / 0.5)": "color(display-p3 1 0.5 0.2 / 0.5)",
+		"oklch(0.5 0.1 123.4567)":               "oklch(0.5 0.1 123.457)",
 	}
 	for in, want := range cases {
 		if got := safariValue(in); got != want {
@@ -148,10 +176,20 @@ func TestSafariValue(t *testing.T) {
 func TestSafariReaderReadsPrefixed(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: answer(t, `{"-webkit-user-select":"none","color":"rgb(0, 0, 0)"}`)}}
 	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"user-select", "color"}, browser.ReadOptions{})
-	if _, extra := got["-webkit-user-select"]; err != nil || len(got) != 2 || extra || got["user-select"] != "none" || got["color"] != "rgb(0, 0, 0)" {
-		t.Errorf("Read = (%v, %v), want user-select none under that name", got, err)
+	want := map[string]string{"user-select": "none", "color": "rgb(0, 0, 0)"}
+	if err != nil || !maps.Equal(got, want) {
+		t.Errorf("Read(.cui-x, user-select, color) = (%v, %v), want (%v, nil)", got, err, want)
 	}
 	if expr := fake.expressions[0]; !strings.Contains(expr, `["-webkit-user-select","color"]`) {
-		t.Errorf("Run: user-select was not read under Safari's name: %q", expr)
+		t.Errorf("Read(.cui-x, user-select, color): user-select was not read under Safari's name: %q", expr)
+	}
+}
+
+// @invariant: a read leaves the props it was given as they were: they are a case's own
+func TestSafariReaderReadLeavesThePropsItWasGiven(t *testing.T) {
+	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: answer(t, `{"-webkit-user-select":"none"}`)}}
+	props := []string{"user-select"}
+	if _, err := (&safariReader{page: fake}).Read(".cui-x", props, browser.ReadOptions{}); err != nil || !slices.Equal(props, []string{"user-select"}) {
+		t.Errorf("after Read(.cui-x, user-select) the props are (%q, %v), want [user-select] and no error", props, err)
 	}
 }

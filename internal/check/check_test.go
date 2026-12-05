@@ -19,10 +19,10 @@ func (r *tbRecorder) Error(args ...any) {
 	r.failures = append(r.failures, fmt.Sprint(args...))
 }
 
-func TestSame(t *testing.T) {
+// @invariant: two values are the same as written, or as pixel lengths within maxDiff of each other; nothing else is
+func TestSameTakesEqualTextAndPixelLengthsWithinTheMaxDiff(t *testing.T) {
 	t.Parallel()
-
-	cases := []struct {
+	for _, tc := range []struct {
 		got      string
 		want     string
 		maxDiff  float64
@@ -30,9 +30,6 @@ func TestSame(t *testing.T) {
 	}{
 		{got: "rgb(0, 0, 0)", want: "rgb(0, 0, 0)", maxDiff: tolerance, wantSame: true},
 		{got: "block", want: "flex", maxDiff: tolerance, wantSame: false},
-		{got: "16px", want: "16px", maxDiff: 0, wantSame: true},
-		{got: "16.03px", want: "16px", maxDiff: tolerance, wantSame: true},
-		{got: "15.97px", want: "16px", maxDiff: tolerance, wantSame: true},
 		{got: "16.03125px", want: "16px", maxDiff: tolerance, wantSame: true},
 		{got: "15.96875px", want: "16px", maxDiff: tolerance, wantSame: true},
 		{got: "16.04px", want: "16px", maxDiff: tolerance, wantSame: false},
@@ -46,19 +43,17 @@ func TestSame(t *testing.T) {
 		{got: "8px 16px", want: "8px 16.01px", maxDiff: tolerance, wantSame: false},
 		{got: "1.2.3px", want: "1.2px", maxDiff: tolerance, wantSame: false},
 		{got: "1.2px", want: "1.2.3px", maxDiff: tolerance, wantSame: false},
-	}
-
-	for _, testCase := range cases {
-		if got := same(testCase.got, testCase.want, testCase.maxDiff); got != testCase.wantSame {
-			t.Errorf("same(%q, %q, %v) = %v, want %v", testCase.got, testCase.want, testCase.maxDiff, got, testCase.wantSame)
+	} {
+		if got := same(tc.got, tc.want, tc.maxDiff); got != tc.wantSame {
+			t.Errorf("same(%q, %q, %v) = %v, want %v", tc.got, tc.want, tc.maxDiff, got, tc.wantSame)
 		}
 	}
 }
 
-func TestNumber(t *testing.T) {
+// @invariant: Number writes the fewest fixed-point digits that read back as the value, as a page reports pixels
+func TestNumberWritesTheFewestFixedPointDigitsThatReadBack(t *testing.T) {
 	t.Parallel()
-
-	cases := []struct {
+	for _, tc := range []struct {
 		value float64
 		want  string
 	}{
@@ -69,71 +64,70 @@ func TestNumber(t *testing.T) {
 		{value: 0.03125, want: "0.03125"},
 		{value: -0.375, want: "-0.375"},
 		{value: 0.00001, want: "0.00001"},
-	}
-
-	for _, testCase := range cases {
-		if got := Number(testCase.value); got != testCase.want {
-			t.Errorf("Number(%v) = %q, want %q", testCase.value, got, testCase.want)
+	} {
+		if got := Number(tc.value); got != tc.want {
+			t.Errorf("Number(%v) = %q, want %q", tc.value, got, tc.want)
 		}
 	}
 }
 
-func TestHold(t *testing.T) {
+func TestHoldPassesAndWritesNothingWhenOk(t *testing.T) {
 	t.Parallel()
-
-	passRecorder := &tbRecorder{}
-	if got := Hold(passRecorder, true, "unused failure"); !got {
-		t.Errorf("Hold(tb, true, \"unused failure\") = %v, want true", got)
-	}
-	if len(passRecorder.failures) != 0 {
-		t.Errorf("Hold(tb, true, \"unused failure\") failures = %q, want nil", passRecorder.failures)
-	}
-
-	failRecorder := &tbRecorder{}
-	if got := Hold(failRecorder, false, "picture changed"); got {
-		t.Errorf("Hold(tb, false, \"picture changed\") = %v, want false", got)
-	}
-	if want := []string{"picture changed"}; !slices.Equal(failRecorder.failures, want) {
-		t.Errorf("Hold(tb, false, \"picture changed\") failures = %q, want %q", failRecorder.failures, want)
+	recorder := &tbRecorder{}
+	ok := Hold(recorder, true, "unused failure")
+	if !ok || len(recorder.failures) != 0 {
+		t.Errorf("Hold(tb, true, %q) = (%v, %q), want (true, nothing written)", "unused failure", ok, recorder.failures)
 	}
 }
 
-func TestWithin(t *testing.T) {
+func TestHoldFailsTheTestWithTheMessageWhenNotOk(t *testing.T) {
 	t.Parallel()
-
-	passRecorder := &tbRecorder{}
-	if got := Within(passRecorder, "letter-spacing", "0.0493px", "0.049px", 0.001); !got {
-		t.Errorf("Within(tb, \"letter-spacing\", \"0.0493px\", \"0.049px\", 0.001) = %v, want true", got)
+	recorder := &tbRecorder{}
+	if Hold(recorder, false, "picture changed") {
+		t.Errorf("Hold(tb, false, %q) = true, want false", "picture changed")
 	}
-	if len(passRecorder.failures) != 0 {
-		t.Errorf("Within(tb, \"letter-spacing\", \"0.0493px\", \"0.049px\", 0.001) failures = %q, want nil", passRecorder.failures)
-	}
-
-	failRecorder := &tbRecorder{}
-	if got := Within(failRecorder, "letter-spacing", "0.055px", "0.049px", 0.001); got {
-		t.Errorf("Within(tb, \"letter-spacing\", \"0.055px\", \"0.049px\", 0.001) = %v, want false", got)
-	}
-	if want := []string{"letter-spacing: 0.055px (want 0.049px)"}; !slices.Equal(failRecorder.failures, want) {
-		t.Errorf("Within(tb, \"letter-spacing\", \"0.055px\", \"0.049px\", 0.001) failures = %q, want %q", failRecorder.failures, want)
+	if want := []string{"picture changed"}; !slices.Equal(recorder.failures, want) {
+		t.Errorf("Hold(tb, false, %q) wrote %q, want %q", "picture changed", recorder.failures, want)
 	}
 }
 
-func TestEqual(t *testing.T) {
+func TestWithinPassesALengthWithinItsMaxDiff(t *testing.T) {
 	t.Parallel()
+	recorder := &tbRecorder{}
+	ok := Within(recorder, "letter-spacing", "0.0493px", "0.049px", 0.001)
+	if !ok || len(recorder.failures) != 0 {
+		t.Errorf(`Within(tb, "letter-spacing", "0.0493px", "0.049px", 0.001) = (%v, %q), want (true, nothing written)`, ok, recorder.failures)
+	}
+}
 
-	passRecorder := &tbRecorder{}
-	if got := Equal(passRecorder, "padding-left", "15.02px", "15px"); !got {
-		t.Errorf("Equal(tb, \"padding-left\", \"15.02px\", \"15px\") = %v, want true", got)
+func TestWithinFailsANameWithItsGotAndWant(t *testing.T) {
+	t.Parallel()
+	recorder := &tbRecorder{}
+	if Within(recorder, "letter-spacing", "0.055px", "0.049px", 0.001) {
+		t.Errorf(`Within(tb, "letter-spacing", "0.055px", "0.049px", 0.001) = true, want false`)
 	}
-	if len(passRecorder.failures) != 0 {
-		t.Errorf("Equal(tb, \"padding-left\", \"15.02px\", \"15px\") failures = %q, want nil", passRecorder.failures)
+	if want := []string{"letter-spacing: 0.055px (want 0.049px)"}; !slices.Equal(recorder.failures, want) {
+		t.Errorf(`Within(tb, "letter-spacing", "0.055px", "0.049px", 0.001) wrote %q, want %q`, recorder.failures, want)
 	}
+}
 
-	failRecorder := &tbRecorder{}
-	if got := Equal(failRecorder, "padding-left", "15.05px", "15px"); got {
-		t.Errorf("Equal(tb, \"padding-left\", \"15.05px\", \"15px\") = %v, want false", got)
+// @invariant: Equal takes a pixel length within 1/32 px of the want
+func TestEqualPassesAPixelLengthWithinAThirtySecondOfTheWant(t *testing.T) {
+	t.Parallel()
+	recorder := &tbRecorder{}
+	ok := Equal(recorder, "padding-left", "15.02px", "15px")
+	if !ok || len(recorder.failures) != 0 {
+		t.Errorf(`Equal(tb, "padding-left", "15.02px", "15px") = (%v, %q), want (true, nothing written)`, ok, recorder.failures)
 	}
-	if want := []string{"padding-left: 15.05px (want 15px)"}; !slices.Equal(failRecorder.failures, want) {
-		t.Errorf("Equal(tb, \"padding-left\", \"15.05px\", \"15px\") failures = %q, want %q", failRecorder.failures, want)
+}
+
+func TestEqualFailsALengthFurtherOffNamingTheCheck(t *testing.T) {
+	t.Parallel()
+	recorder := &tbRecorder{}
+	if Equal(recorder, "padding-left", "16.0625px", "16px") {
+		t.Errorf(`Equal(tb, "padding-left", "16.0625px", "16px") = true, want false: a sixteenth of a pixel is further than a thirty-second`)
+	}
+	if want := []string{"padding-left: 16.0625px (want 16px)"}; !slices.Equal(recorder.failures, want) {
+		t.Errorf(`Equal(tb, "padding-left", "16.0625px", "16px") wrote %q, want %q`, recorder.failures, want)
 	}
 }

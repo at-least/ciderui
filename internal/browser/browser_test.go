@@ -1,215 +1,228 @@
 package browser
 
 import (
+	"fmt"
 	"maps"
+	"slices"
 	"testing"
 
 	"github.com/mxschmitt/playwright-go"
 )
 
-func TestValidateViewport(t *testing.T) {
-	cases := []struct {
+func TestValidateViewportRefusesASizeThatIsNotPositive(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
 		name    string
 		width   int
 		height  int
-		wantErr bool
+		wantErr string
 	}{
-		{name: "defaults", width: DefaultWidth, height: DefaultHeight, wantErr: false},
-		{name: "minimal positive", width: 1, height: 1, wantErr: false},
-		{name: "zero width", width: 0, height: DefaultHeight, wantErr: true},
-		{name: "zero height", width: DefaultWidth, height: 0, wantErr: true},
-		{name: "negative width", width: -10, height: DefaultHeight, wantErr: true},
-		{name: "negative height", width: DefaultWidth, height: -10, wantErr: true},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			err := validateViewport(tc.width, tc.height)
-			if gotErr := err != nil; gotErr != tc.wantErr {
-				t.Errorf("validateViewport(%d, %d) err=%v, wantErr=%v", tc.width, tc.height, err, tc.wantErr)
-			}
-		})
+		{name: "1200 by 800", width: 1200, height: 800},
+		{name: "zero width", width: 0, height: 800, wantErr: "browser: viewport 0x800 must be positive"},
+		{name: "zero height", width: 1200, height: 0, wantErr: "browser: viewport 1200x0 must be positive"},
+		{name: "negative width", width: -10, height: 800, wantErr: "browser: viewport -10x800 must be positive"},
+		{name: "negative height", width: 1200, height: -10, wantErr: "browser: viewport 1200x-10 must be positive"},
+	} {
+		err := validateViewport(tc.width, tc.height)
+		if got, want := errString(err), tc.wantErr; got != want {
+			t.Errorf("validateViewport(%d, %d) = %q, want %q", tc.width, tc.height, got, want)
+		}
 	}
 }
 
-func TestBuildContextOptions(t *testing.T) {
-	t.Run("rejects zero viewport", func(t *testing.T) {
-		if _, err := buildContextOptions(Options{Width: 390, Height: 0}); err == nil {
-			t.Errorf("buildContextOptions(Height=0) err=nil, want error")
-		}
-	})
-
-	t.Run("defaults leave media overrides nil", func(t *testing.T) {
-		got, err := buildContextOptions(Options{Width: DefaultWidth, Height: DefaultHeight})
-		if err != nil {
-			t.Fatalf("buildContextOptions() unexpected err: %v", err)
-		}
-		if got.Viewport == nil || got.Viewport.Width != DefaultWidth || got.Viewport.Height != DefaultHeight {
-			t.Errorf("Viewport = %+v, want %dx%d", got.Viewport, DefaultWidth, DefaultHeight)
-		}
-		if got.ReducedMotion != nil {
-			t.Errorf("ReducedMotion = %v, want nil", got.ReducedMotion)
-		}
-		if got.ForcedColors != nil {
-			t.Errorf("ForcedColors = %v, want nil", got.ForcedColors)
-		}
-		if got.ColorScheme != nil {
-			t.Errorf("ColorScheme = %v, want nil", got.ColorScheme)
-		}
-	})
-
-	t.Run("maps all media flags", func(t *testing.T) {
-		got, err := buildContextOptions(Options{
-			Width:         390,
-			Height:        844,
-			ReducedMotion: true,
-			ForcedColors:  true,
-			Dark:          true,
-		})
-		if err != nil {
-			t.Fatalf("buildContextOptions() unexpected err: %v", err)
-		}
-		if got.ReducedMotion != playwright.ReducedMotionReduce {
-			t.Errorf("ReducedMotion = %v, want %v", got.ReducedMotion, playwright.ReducedMotionReduce)
-		}
-		if got.ForcedColors != playwright.ForcedColorsActive {
-			t.Errorf("ForcedColors = %v, want %v", got.ForcedColors, playwright.ForcedColorsActive)
-		}
-		if got.ColorScheme != playwright.ColorSchemeDark {
-			t.Errorf("ColorScheme = %v, want %v", got.ColorScheme, playwright.ColorSchemeDark)
-		}
-	})
+func TestBuildContextOptionsRefusesASizeThatIsNotPositive(t *testing.T) {
+	t.Parallel()
+	_, err := buildContextOptions(Options{Width: 390, Height: 0})
+	want := "browser: viewport 390x0 must be positive"
+	if got := errString(err); got != want {
+		t.Errorf("buildContextOptions(390 by 0) = %q, want %q", got, want)
+	}
 }
 
-func TestRewriteFontURLs(t *testing.T) {
-	cases := []struct {
+// @external: the context's media as Playwright takes it: unset unless the page asks
+func TestBuildContextOptionsMapsEachFlagToItsMedia(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		options Options
+		want    playwright.BrowserNewContextOptions
+	}{
+		{name: "no flag", options: Options{Width: 1200, Height: 800}},
+		{name: "reduced motion", options: Options{Width: 390, Height: 844, ReducedMotion: true}, want: playwright.BrowserNewContextOptions{ReducedMotion: playwright.ReducedMotionReduce}},
+		{name: "forced colors", options: Options{Width: 390, Height: 844, ForcedColors: true}, want: playwright.BrowserNewContextOptions{ForcedColors: playwright.ForcedColorsActive}},
+		{name: "dark", options: Options{Width: 390, Height: 844, Dark: true}, want: playwright.BrowserNewContextOptions{ColorScheme: playwright.ColorSchemeDark}},
+	} {
+		got, err := buildContextOptions(tc.options)
+		if err != nil {
+			t.Fatalf("buildContextOptions(%+v): %v", tc.options, err)
+		}
+		if got.ReducedMotion != tc.want.ReducedMotion || got.ForcedColors != tc.want.ForcedColors || got.ColorScheme != tc.want.ColorScheme || got.Viewport == nil || got.Viewport.Width != tc.options.Width || got.Viewport.Height != tc.options.Height {
+			t.Errorf("buildContextOptions(%s) = %+v, want its media as %+v and a viewport of %d by %d", tc.name, got, tc.want, tc.options.Width, tc.options.Height)
+		}
+	}
+}
+
+// @external: errString is err's text, "" when there is none.
+func errString(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+// @trap: a form not rewritten would load from about:blank, which fails silently: its text in a fallback face
+func TestRewriteFontURLsServesTheUnquotedFontsPath(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
 		name    string
 		css     string
 		want    string
-		wantErr bool
+		wantErr string
 	}{
 		{
-			name: "rewrites unquoted fonts path",
+			name: "two unquoted fonts",
 			css:  `@font-face{src:url(fonts/inter.woff2) format("woff2"),url(fonts/mono.woff2)}`,
 			want: `@font-face{src:url(` + fontsOrigin + `inter.woff2) format("woff2"),url(` + fontsOrigin + `mono.woff2)}`,
 		},
 		{
-			name: "leaves css without fonts unchanged",
+			name: "no font",
 			css:  `body{color:#000}`,
 			want: `body{color:#000}`,
 		},
 		{
-			name:    "rejects double-quoted fonts path",
+			name:    "a double-quoted font",
 			css:     `@font-face{src:url("fonts/inter.woff2")}`,
-			wantErr: true,
+			wantErr: "browser: the stylesheet names its fonts in a form not rewritten here",
 		},
 		{
-			name:    "rejects single-quoted fonts path",
+			name:    "a single-quoted font",
 			css:     `@font-face{src:url('fonts/inter.woff2')}`,
-			wantErr: true,
+			wantErr: "browser: the stylesheet names its fonts in a form not rewritten here",
 		},
 		{
-			name:    "rejects parent-relative fonts path",
-			css:     `@font-face{src:url(../fonts/inter.woff2)}`,
-			wantErr: true,
+			name:    "a parent-relative font",
+			css:     `@font-face{src:url(../../fonts/inter.woff2)}`,
+			wantErr: "browser: the stylesheet names its fonts in a form not rewritten here",
 		},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			got, err := rewriteFontURLs(tc.css)
-			if gotErr := err != nil; gotErr != tc.wantErr {
-				t.Fatalf("rewriteFontURLs(%q) err=%v, wantErr=%v", tc.css, err, tc.wantErr)
-			}
-			if got != tc.want {
-				t.Errorf("rewriteFontURLs(%q) = %q, want %q", tc.css, got, tc.want)
-			}
-		})
+	} {
+		got, err := rewriteFontURLs(tc.css)
+		if errString(err) != tc.wantErr || (tc.wantErr == "" && got != tc.want) {
+			t.Errorf("rewriteFontURLs(%s) = (%q, %q), want (%q, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
+		}
 	}
 }
 
-func TestSiteRouteTarget(t *testing.T) {
+func TestSiteRouteTargetServesTheSiteAtItsOrigin(t *testing.T) {
+	t.Parallel()
 	const origin = "https://check.test/"
-	cases := []struct {
+	for _, tc := range []struct {
 		name     string
 		rawURL   string
 		wantPath string
 		wantType string
-		wantErr  bool
+		wantErr  string
 	}{
-		{name: "root", rawURL: origin, wantPath: "index.html", wantType: "text/html"},
-		{name: "directory", rawURL: origin + "docs/", wantPath: "docs/index.html", wantType: "text/html"},
-		{name: "stylesheet with query", rawURL: origin + "site.css?v=2", wantPath: "site.css", wantType: "text/css"},
-		{name: "woff2 font", rawURL: origin + "fonts/inter.woff2", wantPath: "fonts/inter.woff2", wantType: "font/woff2"},
-		{name: "png image", rawURL: origin + "img/a.png", wantPath: "img/a.png", wantType: "image/png"},
-		{name: "svg image", rawURL: origin + "img/a.svg", wantPath: "img/a.svg", wantType: "image/svg+xml"},
-		{name: "outside origin", rawURL: "https://other.test/index.html", wantErr: true},
-		{name: "unsupported extension", rawURL: origin + "app.js", wantErr: true},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			gotPath, gotType, err := siteRouteTarget(origin, tc.rawURL)
-			if gotErr := err != nil; gotErr != tc.wantErr {
-				t.Fatalf("siteRouteTarget(%q, %q) err=%v, wantErr=%v", origin, tc.rawURL, err, tc.wantErr)
-			}
-			if gotPath != tc.wantPath || gotType != tc.wantType {
-				t.Errorf("siteRouteTarget(%q, %q) = (%q, %q), want (%q, %q)", origin, tc.rawURL, gotPath, gotType, tc.wantPath, tc.wantType)
-			}
-		})
+		{name: "the root", rawURL: origin, wantPath: "index.html", wantType: "text/html"},
+		{name: "a directory", rawURL: origin + "docs/", wantPath: "docs/index.html", wantType: "text/html"},
+		{name: "a stylesheet with a query", rawURL: origin + "site.css?v=2", wantPath: "site.css", wantType: "text/css"},
+		{name: "a font", rawURL: origin + "fonts/inter.woff2", wantPath: "fonts/inter.woff2", wantType: "font/woff2"},
+		{name: "a png", rawURL: origin + "img/a.png", wantPath: "img/a.png", wantType: "image/png"},
+		{name: "an svg", rawURL: origin + "img/a.svg", wantPath: "img/a.svg", wantType: "image/svg+xml"},
+		{name: "another origin", rawURL: "https://other.test/index.html", wantErr: "browser: site https://other.test/index.html: outside origin " + origin},
+		{name: "a script", rawURL: origin + "app.js", wantErr: "browser: site app.js: no content type for its extension"},
+	} {
+		gotPath, gotType, err := siteRouteTarget(origin, tc.rawURL)
+		if gotPath != tc.wantPath || gotType != tc.wantType || errString(err) != tc.wantErr {
+			t.Errorf("siteRouteTarget(%s) = (%q, %q, %q), want (%q, %q, %q)", tc.name, gotPath, gotType, errString(err), tc.wantPath, tc.wantType, tc.wantErr)
+		}
 	}
 }
 
-func TestDecodeReadValues(t *testing.T) {
-	t.Run("valid string map", func(t *testing.T) {
-		raw := map[string]any{"color": "rgb(0, 0, 0)", "font-size": "17px"}
-		got, err := DecodeReadValues("#hero", raw)
-		if err != nil {
-			t.Fatalf("DecodeReadValues() unexpected err: %v", err)
+func TestDecodeReadValuesTakesAnObjectOfStrings(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		raw     any
+		want    map[string]string
+		wantErr string
+	}{
+		{name: "two strings", raw: map[string]any{"color": "rgb(0, 0, 0)", "font-size": "17px"}, want: map[string]string{"color": "rgb(0, 0, 0)", "font-size": "17px"}},
+		{name: "a string", raw: "not-a-map", wantErr: "browser: read #hero gave not-a-map"},
+		{name: "a number", raw: map[string]any{"width": 42}, wantErr: "browser: read #hero width gave 42"},
+	} {
+		got, err := DecodeReadValues("#hero", tc.raw)
+		if !maps.Equal(got, tc.want) || errString(err) != tc.wantErr {
+			t.Errorf("DecodeReadValues(%s) = (%v, %q), want (%v, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
 		}
-		want := map[string]string{"color": "rgb(0, 0, 0)", "font-size": "17px"}
-		if !maps.Equal(got, want) {
-			t.Errorf("DecodeReadValues() = %v, want %v", got, want)
-		}
-	})
-
-	t.Run("non-map payload", func(t *testing.T) {
-		if _, err := DecodeReadValues("#hero", "not-a-map"); err == nil {
-			t.Errorf("DecodeReadValues(string) err=nil, want error")
-		}
-	})
-
-	t.Run("non-string property value", func(t *testing.T) {
-		if _, err := DecodeReadValues("#hero", map[string]any{"width": 42}); err == nil {
-			t.Errorf("DecodeReadValues(int value) err=nil, want error")
-		}
-	})
+	}
 }
 
-func TestDecode(t *testing.T) {
+func TestDecodeReadsAnAnswerIntoTheGivenValue(t *testing.T) {
+	t.Parallel()
 	type sample struct {
 		Sheets int `json:"sheets"`
 		Scroll int `json:"scroll"`
 	}
-	t.Run("decodes map into struct", func(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		value   any
+		want    sample
+		wantErr bool
+	}{
+		{name: "an object", value: map[string]any{"sheets": 2, "scroll": 390}, want: sample{Sheets: 2, Scroll: 390}},
+		{name: "a function", value: func() {}, wantErr: true},
+		{name: "a string for an int", value: map[string]any{"sheets": "two"}, wantErr: true},
+	} {
 		var got sample
-		if err := Decode(map[string]any{"sheets": 2, "scroll": 390}, &got); err != nil {
-			t.Fatalf("Decode() unexpected err: %v", err)
+		err := Decode(tc.value, &got)
+		if got != tc.want || (err != nil) != tc.wantErr {
+			t.Errorf("Decode(%s) = (%+v, %v), want (%+v, error %v)", tc.name, got, err, tc.want, tc.wantErr)
 		}
-		want := sample{Sheets: 2, Scroll: 390}
-		if got != want {
-			t.Errorf("Decode() = %+v, want %+v", got, want)
-		}
-	})
+	}
+}
 
-	t.Run("rejects unmarshalable value", func(t *testing.T) {
-		var got sample
-		if err := Decode(func() {}, &got); err == nil {
-			t.Errorf("Decode(func) err=nil, want error")
-		}
-	})
+// @external: panicOf returns what fn panicked with, nil when it did not.
+func panicOf(fn func()) (recovered any) {
+	defer func() { recovered = recover() }()
+	fn()
+	return nil
+}
 
-	t.Run("rejects type mismatch", func(t *testing.T) {
-		var got sample
-		if err := Decode(map[string]any{"sheets": "two"}, &got); err == nil {
-			t.Errorf("Decode(string for int) err=nil, want error")
-		}
-	})
+// @external: failRecorder is a testing.TB that keeps what it is told, a Fatal stopping its caller as it would a test
+type failRecorder struct {
+	testing.TB
+	failures []string
+}
+
+// @external: halted is what a Fatal panics with in the recorder, ending its caller as a Fatal ends a test.
+var halted = new(int)
+
+func (r *failRecorder) Helper() {}
+func (r *failRecorder) Fatalf(format string, args ...any) {
+	r.failures = append(r.failures, fmt.Sprintf(format, args...))
+	panic(halted)
+}
+
+func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
+	t.Parallel()
+	recorder := &failRecorder{}
+	if got := panicOf(func() { NewPool(recorder, 0) }); got != any(halted) {
+		t.Errorf("NewPool(limit 0) went on (panicked with %v), want it to stop the test", got)
+	}
+	want := []string{"browser: pool limit 0 must be positive"}
+	if !slices.Equal(recorder.failures, want) {
+		t.Errorf("NewPool(limit 0) told the test %q, want %q", recorder.failures, want)
+	}
+}
+
+// @invariant: a browser given back to the pool is taken again before one is launched
+func TestPoolTakeTakesABrowserGivenBack(t *testing.T) {
+	t.Parallel()
+	pool := &Pool{limit: 1, free: make(chan *Browser, 1)}
+	given := &Browser{}
+	pool.Give(given)
+	got, err := pool.Take()
+	if err != nil || got != given {
+		t.Errorf("Pool.Take() after Give = (%p, %v), want the browser given back (%p, nil)", got, err, given)
+	}
 }

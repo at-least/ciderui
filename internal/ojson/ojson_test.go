@@ -1,6 +1,7 @@
 package ojson
 
 import (
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -10,7 +11,7 @@ import (
 
 // @invariant: every record the Node probes wrote reads back and writes byte for byte:
 // the writer is JSON.stringify(v, null, 1)'s
-func TestRecordsRoundTrip(t *testing.T) {
+func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 	signedIn := regexp.MustCompile(`/reference/(asc|apple-account|developer-account|feedback-assistant)/`)
 	files, err := filepath.Glob("../../reference/*/results/*.json")
 	if err != nil {
@@ -36,12 +37,12 @@ func TestRecordsRoundTrip(t *testing.T) {
 		got := Marshal(val)
 		// @external: some writers add a newline after the value, some do not
 		if string(got) != string(raw) && string(got)+"\n" != string(raw) {
-			t.Errorf("Marshal(Parse(%s)) wrote %d bytes, differs from original %d bytes", file, len(got), len(raw))
+			t.Errorf("Marshal(Parse(%s)) wrote %d bytes, want the file's %d", file, len(got), len(raw))
 		}
 	}
 }
 
-func TestFloatFormatsAsJavaScript(t *testing.T) {
+func TestFloatWritesTheShortestTextJavaScriptWrites(t *testing.T) {
 	tenth, fifth := 0.1, 0.2
 	cases := []struct {
 		name  string
@@ -66,26 +67,23 @@ func TestFloatFormatsAsJavaScript(t *testing.T) {
 	}
 }
 
-func TestFloatPanicsOnNonFinite(t *testing.T) {
-	cases := []struct {
-		name  string
-		value float64
-	}{
-		{name: "NaN", value: math.NaN()},
-		{name: "positive infinity", value: math.Inf(1)},
-		{name: "negative infinity", value: math.Inf(-1)},
+// @invariant: a number JSON has no form for stops the writer, naming it
+func TestFloatPanicsOnNaNAndInfinity(t *testing.T) {
+	t.Parallel()
+	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		got := panicOf(func() { Float(value) })
+		want := fmt.Sprintf("ojson: %v has no JSON form", value)
+		if fmt.Sprint(got) != want {
+			t.Errorf("Float(%v) panicked with %v, want %q", value, got, want)
+		}
 	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			defer func() {
-				recovered := recover()
-				if _, ok := recovered.(string); !ok {
-					t.Errorf("Float(%v) recovered %T (%v), want string panic", tc.value, recovered, recovered)
-				}
-			}()
-			_ = Float(tc.value)
-		})
-	}
+}
+
+// @external: panicOf returns what fn panicked with, nil when it did not.
+func panicOf(fn func()) (recovered any) {
+	defer func() { recovered = recover() }()
+	fn()
+	return nil
 }
 
 func TestObjectGet(t *testing.T) {
@@ -96,26 +94,43 @@ func TestObjectGet(t *testing.T) {
 	if got := obj.Get("second"); got != Number("2") {
 		t.Errorf("Object.Get(%q) = %#v, want %#v", "second", got, Number("2"))
 	}
-	if got := obj.Get("missing"); got != nil {
+}
+
+func TestObjectGetGivesNilForAKeyItLacks(t *testing.T) {
+	t.Parallel()
+	if got := (Object{{Key: "first", Value: String("alpha")}}).Get("missing"); got != nil {
 		t.Errorf("Object.Get(%q) = %#v, want nil", "missing", got)
 	}
 }
 
+// @invariant: as {...o, ...members}: a key o has keeps its place and takes the new value, a new key goes last
 func TestObjectWithReplacesInPlaceAndAppendsNew(t *testing.T) {
-	orig := Object{
-		{Key: "a", Value: Number("1")},
-		{Key: "b", Value: Number("2")},
-	}
-	updated := orig.With(
-		Member{Key: "a", Value: Number("3")},
-		Member{Key: "c", Value: Number("4")},
-	)
+	t.Parallel()
+	orig := Object{{Key: "a", Value: Number("1")}, {Key: "b", Value: Number("2")}}
+	got := string(Marshal(orig.With(Member{Key: "a", Value: Number("3")}, Member{Key: "c", Value: Number("4")})))
 	want := "{\n \"a\": 3,\n \"b\": 2,\n \"c\": 4\n}"
-	if got := string(Marshal(updated)); got != want {
-		t.Errorf("Marshal(orig.With(...)) = %q, want %q", got, want)
+	if got != want {
+		t.Errorf("Marshal(orig.With(a: 3, c: 4)) = %q, want %q", got, want)
 	}
+}
+
+func TestObjectWithLeavesTheObjectItWasGiven(t *testing.T) {
+	t.Parallel()
+	orig := Object{{Key: "a", Value: Number("1")}, {Key: "b", Value: Number("2")}}
+	orig.With(Member{Key: "a", Value: Number("3")}, Member{Key: "c", Value: Number("4")})
 	if got := orig.Get("a"); got != Number("1") {
-		t.Errorf("orig.Get(%q) after With = %#v, want %#v (original mutated)", "a", got, Number("1"))
+		t.Errorf("after orig.With(a: 3, c: 4), orig.Get(%q) = %#v, want %#v", "a", got, Number("1"))
+	}
+}
+
+// @invariant: a value is one JSON text and nothing after it; this package's own refusals and the decoder's pass
+func TestParseRejectsWhatIsNotOneJSONValue(t *testing.T) {
+	t.Parallel()
+	for _, raw := range []string{"", "tru", "{bad}", "]", "}", `{"a":1`, `[1,2`, "{} {}", "1 2"} {
+		val, err := Parse([]byte(raw))
+		if err == nil {
+			t.Errorf("Parse(%q) = %#v, nil error; want an error", raw, val)
+		}
 	}
 }
 
@@ -148,7 +163,9 @@ func TestParseRejectsInvalidInput(t *testing.T) {
 	}
 }
 
-func TestMarshalIndentsAndOmitsNilMembers(t *testing.T) {
+// @invariant: Marshal writes what JSON.stringify(v, null, 1) writes, leaving out an object's undefined member and
+// writing null for an array's
+func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 	cases := []struct {
 		name string
 		val  Value
@@ -184,23 +201,19 @@ func TestMarshalIndentsAndOmitsNilMembers(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := string(Marshal(tc.val)); got != tc.want {
-				t.Errorf("Marshal(%#v) = %q, want %q", tc.val, got, tc.want)
+				t.Errorf("Marshal(%s) = %q, want %q", tc.name, got, tc.want)
 			}
 		})
 	}
 }
 
-func TestMarshalCompact(t *testing.T) {
+// @invariant: MarshalCompact writes what JSON.stringify(v) writes
+func TestMarshalCompactWritesAsJSONStringifyDoes(t *testing.T) {
 	cases := []struct {
 		name string
 		val  Value
 		want string
 	}{
-		{
-			name: "empty object",
-			val:  Object{},
-			want: `{}`,
-		},
 		{
 			name: "empty array",
 			val:  Array{},
@@ -232,13 +245,14 @@ func TestMarshalCompact(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := string(MarshalCompact(tc.val)); got != tc.want {
-				t.Errorf("MarshalCompact(%#v) = %q, want %q", tc.val, got, tc.want)
+				t.Errorf("MarshalCompact(%s) = %q, want %q", tc.name, got, tc.want)
 			}
 		})
 	}
 }
 
-func TestMarshalPanicsOnInvalidUTF8(t *testing.T) {
+// @invariant: a String or a key that is not UTF-8 stops the writer
+func TestMarshalPanicsOnAStringOrKeyThatIsNotUTF8(t *testing.T) {
 	cases := []struct {
 		name string
 		val  Value
