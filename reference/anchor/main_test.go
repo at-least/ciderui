@@ -142,13 +142,13 @@ func TestFormatSummary(t *testing.T) {
 	}
 }
 
-func TestNum(t *testing.T) {
-	if got := num(ojson.Number("52.25")); got != 52.25 {
-		t.Errorf("num(52.25) = %v, want 52.25", got)
+func TestNumber(t *testing.T) {
+	if got := number(ojson.Number("52.25")); got != 52.25 {
+		t.Errorf("number(52.25) = %v, want 52.25", got)
 	}
 	for _, value := range []ojson.Value{ojson.String("52"), ojson.Number("not-a-number"), nil} {
-		if got := num(value); !math.IsNaN(got) {
-			t.Errorf("num(%#v) = %v, want NaN", value, got)
+		if got := number(value); !math.IsNaN(got) {
+			t.Errorf("number(%#v) = %v, want NaN", value, got)
 		}
 	}
 }

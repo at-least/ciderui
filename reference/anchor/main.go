@@ -57,12 +57,12 @@ func main() {
 
 func quote(raw string) string { return string(ojson.Marshal(ojson.String(raw))) }
 
-func num(value ojson.Value) float64 {
-	number, ok := value.(ojson.Number)
+func number(value ojson.Value) float64 {
+	raw, ok := value.(ojson.Number)
 	if !ok {
 		return math.NaN()
 	}
-	parsed, err := strconv.ParseFloat(string(number), 64)
+	parsed, err := strconv.ParseFloat(string(raw), 64)
 	if err != nil {
 		return math.NaN()
 	}
@@ -74,7 +74,7 @@ func text(value ojson.Value) string {
 	case ojson.String:
 		return string(typed)
 	case ojson.Number:
-		if parsed := num(typed); !math.IsNaN(parsed) {
+		if parsed := number(typed); !math.IsNaN(parsed) {
 			return string(ojson.Float(parsed))
 		}
 		return string(typed)
@@ -206,7 +206,7 @@ func run() (bool, error) {
 				}
 				entry = entry.With(ojson.Member{Key: "noteScrollMarginTopBefore", Value: before})
 				nav, _ := entry.Get("nav").(ojson.Object)
-				lands := landingVerdict(num(entry.Get("note")), num(nav.Get("bottom")), entry.Get("end") == ojson.Bool(true))
+				lands := landingVerdict(number(entry.Get("note")), number(nav.Get("bottom")), entry.Get("end") == ojson.Bool(true))
 				entry = entry.With(ojson.Member{Key: "lands", Value: ojson.String(lands)})
 				set(key, entry)
 				fmt.Println(formatSummary(name, width, entry))
