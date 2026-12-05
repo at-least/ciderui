@@ -178,10 +178,11 @@ func parseFloat(s string) float64 {
 	return v
 }
 
-func number(s string) float64 {
+func number(t *testing.T, s string) float64 {
+	t.Helper()
 	v, err := strconv.ParseFloat(s, 64)
 	if err != nil {
-		panic(err)
+		t.Fatalf("a color's channel is no number: %v", err)
 	}
 	return v
 }
@@ -309,17 +310,17 @@ func TestTokens(t *testing.T) {
 	}
 	channels := func(value string) [4]float64 {
 		if hexMatch := hexColor.FindStringSubmatch(value); len(hexMatch) > 0 {
-			num, err := strconv.ParseInt(hexMatch[1], 16, 64)
+			packed, err := strconv.ParseInt(hexMatch[1], 16, 64)
 			if err != nil {
 				t.Fatal(err)
 			}
-			return [4]float64{float64(num >> 16), float64((num >> 8) & 255), float64(num & 255), 1}
+			return [4]float64{float64(packed >> 16), float64((packed >> 8) & 255), float64(packed & 255), 1}
 		}
 		if oklchMatch := oklchColor.FindStringSubmatch(value); len(oklchMatch) > 0 {
-			rgb := oklchToSrgb(number(oklchMatch[1])/100, number(oklchMatch[2]), number(oklchMatch[3]))
+			rgb := oklchToSrgb(number(t, oklchMatch[1])/100, number(t, oklchMatch[2]), number(t, oklchMatch[3]))
 			alpha := 1.0
 			if oklchMatch[4] != "" {
-				alpha = number(oklchMatch[4])
+				alpha = number(t, oklchMatch[4])
 			}
 			return [4]float64{rgb[0], rgb[1], rgb[2], alpha}
 		}
@@ -327,7 +328,7 @@ func TestTokens(t *testing.T) {
 		if len(rgbMatch) == 0 {
 			t.Fatalf("not a #rrggbb, rgb(r g b / a) or oklch(l%% c h / a) color: %s", value)
 		}
-		return [4]float64{number(rgbMatch[1]), number(rgbMatch[2]), number(rgbMatch[3]), number(rgbMatch[4])}
+		return [4]float64{number(t, rgbMatch[1]), number(t, rgbMatch[2]), number(t, rgbMatch[3]), number(t, rgbMatch[4])}
 	}
 	computedRgb := func(value string) string {
 		rgba := channels(value)
@@ -396,7 +397,7 @@ func TestTokens(t *testing.T) {
 		if len(match) == 0 {
 			t.Fatalf("not an oklch() color: %s", value)
 		}
-		return lchValue{l: number(match[1]), c: number(match[2]), h: number(match[3]), alpha: match[4], hasAlpha: match[4] != "", opaque: fmt.Sprintf("oklch(%s%% %s %s)", match[1], match[2], match[3])}
+		return lchValue{l: number(t, match[1]), c: number(t, match[2]), h: number(t, match[3]), alpha: match[4], hasAlpha: match[4] != "", opaque: fmt.Sprintf("oklch(%s%% %s %s)", match[1], match[2], match[3])}
 	}
 	type step struct{ key, value string }
 	steps := func(side string) []step {
