@@ -89,6 +89,7 @@ func NewPool(tb testing.TB, limit int) *Pool {
 	return &Pool{owner: tb, limit: limit, free: make(chan *Browser, limit)}
 }
 
+// Take gives an idle browser, launches one while fewer than limit are live, and otherwise waits for a Give; call Give to return it.
 func (p *Pool) Take() (*Browser, error) {
 	select {
 	case idle := <-p.free:
@@ -448,12 +449,12 @@ func DecodeReadValues(selector string, raw any) (map[string]string, error) {
 		return nil, fmt.Errorf("browser: read %s gave %v", selector, raw)
 	}
 	values := make(map[string]string, len(fields))
-	for prop, val := range fields {
-		str, isString := val.(string)
+	for prop, value := range fields {
+		text, isString := value.(string)
 		if !isString {
-			return nil, fmt.Errorf("browser: read %s %s gave %v", selector, prop, val)
+			return nil, fmt.Errorf("browser: read %s %s gave %v", selector, prop, value)
 		}
-		values[prop] = str
+		values[prop] = text
 	}
 	return values, nil
 }

@@ -62,7 +62,6 @@ func TestBuildContextOptionsMapsEachFlagToItsMedia(t *testing.T) {
 	}
 }
 
-// @external: errString is err's text, "" when there is none.
 func errString(err error) string {
 	if err == nil {
 		return ""
@@ -181,7 +180,6 @@ func TestDecodeReadsAnAnswerIntoTheGivenValue(t *testing.T) {
 	}
 }
 
-// @external: panicOf returns what fn panicked with, nil when it did not.
 func panicOf(fn func()) (recovered any) {
 	defer func() { recovered = recover() }()
 	fn()
