@@ -477,7 +477,7 @@ func kill(cmd *exec.Cmd) error {
 
 // @external: WebDriver's code points for the keys a probe presses (ControlOrMeta is
 // Meta: safaridriver is the Mac's); a character is its own
-var keys = map[string]string{"Tab": "", "Enter": "", "Escape": "", "Alt": "", "Shift": "", "Meta": "", "ControlOrMeta": ""}
+var keys = map[string]string{"Tab": "", "Enter": "", "Escape": "", "Alt": "", "Shift": "", "Meta": "", "ControlOrMeta": ""}
 
 // @external: one target of safaridriver: Safari on the Mac, or the iPhone simulator on its runtime
 type safariTarget struct {

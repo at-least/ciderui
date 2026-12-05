@@ -138,7 +138,7 @@ func Taps(url string, steps []string) (result Result, err error) {
 	if strings.Contains(log, "ciderui-tap: Safari's tip closed") {
 		tip = "closed"
 	}
-	return Result{Label: fmt.Sprintf("Safari %s, iOS %s simulator (%s), XCUITest's taps", version, version, iPhone17Name), Tip: tip}, nil
+	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", version, iPhone17Name), Tip: tip}, nil
 }
 
 // @invariant: the simulator shut down if it is booted, then deleted, and the temporary

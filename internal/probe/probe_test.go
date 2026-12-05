@@ -51,8 +51,8 @@ func TestSafariKeyActions(t *testing.T) {
 			name: "named key",
 			key:  "Enter",
 			want: []map[string]any{
-				{"type": "keyDown", "value": ""},
-				{"type": "keyUp", "value": ""},
+				{"type": "keyDown", "value": ""},
+				{"type": "keyUp", "value": ""},
 			},
 		},
 		{
@@ -103,7 +103,7 @@ func TestSafariKeyActionsRefuseAKeyWithNoCodePoint(t *testing.T) {
 // so each name is the one code point
 func TestSafariKeysAreWebDriverCodePoints(t *testing.T) {
 	want := map[string]string{
-		"Tab": "", "Enter": "", "Escape": "", "Alt": "",
+		"Tab": "", "Enter": "", "Escape": "", "Alt": "",
 		"Shift": "", "Meta": "", "ControlOrMeta": "",
 	}
 	if !maps.Equal(keys, want) {

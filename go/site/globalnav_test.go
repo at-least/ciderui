@@ -52,3 +52,17 @@ func TestGlobalNavPanics(t *testing.T) {
 		})
 	}
 }
+
+func TestGlobalNavPostIDNamesTheFormOfTheLinkAtItsIndexCountingFromOne(t *testing.T) {
+	for _, tc := range []struct {
+		index int
+		want  string
+	}{
+		{index: 0, want: "cui-globalnav-post-1"},
+		{index: 3, want: "cui-globalnav-post-4"},
+	} {
+		if got := site.GlobalNavPostID(tc.index); got != tc.want {
+			t.Errorf("GlobalNavPostID(%d) = %q, want %q", tc.index, got, tc.want)
+		}
+	}
+}

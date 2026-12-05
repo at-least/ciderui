@@ -14,6 +14,12 @@ import (
 // test. Fixed: a page has one global nav.
 const GlobalNavMenuID = "cui-globalnav-menu"
 
+// GlobalNavPostID is the id of the form the link at index i submits when its Post is
+// set, for a page's script or test naming it.
+func GlobalNavPostID(i int) string {
+	return "cui-globalnav-post-" + strconv.Itoa(i+1)
+}
+
 type GlobalNavLink struct {
 	Label string
 	Href  string
@@ -54,7 +60,7 @@ func (n GlobalNav) Render(w io.Writer) error {
 			links = append(links, h.Li(h.A(h.Class("cui-globalnav-link"), h.Href(link.Href), g.Text(link.Label))))
 			continue
 		}
-		formID := "cui-globalnav-post-" + strconv.Itoa(i+1)
+		formID := GlobalNavPostID(i)
 		// @trap: not the <li> wrapping a <form>: the rows are li:has(> .cui-globalnav-link),
 		// and a form between drew the item full size in a closed phone bar
 		links = append(links, h.Li(h.Button(h.Class("cui-globalnav-link"), h.Type("submit"), h.FormAttr(formID), g.Text(link.Label))))
