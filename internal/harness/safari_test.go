@@ -12,10 +12,21 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @external: fakeSafari is a Safari page: an expression holding one of the test's keys gets that key's answer.
+// @external: fakeSafari is a Safari page: an expression holding one of the test's keys gets that key's answer, the
+// JSON its Run gives a script's result
 type fakeSafari struct {
 	expressions []string
 	answers     map[string]ojson.Value
+}
+
+// @invariant: answer is the value a script's result comes as from Safari, parsed from JSON
+func answer(t *testing.T, text string) ojson.Value {
+	t.Helper()
+	value, err := ojson.Parse([]byte(text))
+	if err != nil {
+		t.Fatalf("ojson.Parse(%q): %v", text, err)
+	}
+	return value
 }
 
 func (f *fakeSafari) Label() string         { return "safari 27.2 on macOS 27.2" }
@@ -44,16 +55,16 @@ func (f *fakeSafari) Run(expr string) (ojson.Value, error) {
 
 var _ probe.Page = (*fakeSafari)(nil)
 
-// @invariant: a script runs inside a promise, as probe.Page's Run needs, and its JSON comes back decoded
+// @invariant: a script runs inside a promise, as probe.Page's Run needs, and its result comes back decoded
 func TestSafariReaderEvaluate(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{
-		"a + b":           ojson.String(`"12"`),
+		"a + b":           answer(t, `12`),
 		"() => undefined": nil,
 	}}
 	reader := &safariReader{page: fake}
 	got, err := reader.Evaluate("([a, b]) => a + b", []any{1, 2})
-	if err != nil || got != "12" {
-		t.Errorf("Evaluate = (%#v, %v), want (\"12\", nil)", got, err)
+	if err != nil || got != float64(12) {
+		t.Errorf("Evaluate = (%#v, %v), want (12, nil)", got, err)
 	}
 	if got, err = reader.Evaluate("() => undefined", nil); err != nil || got != nil {
 		t.Errorf("Evaluate(undefined) = (%#v, %v), want (nil, nil)", got, err)
@@ -74,7 +85,7 @@ func TestSafariReaderEvaluate(t *testing.T) {
 // @invariant: a read gives each prop as a string, as Chromium's page does
 func TestSafariReaderRead(t *testing.T) {
 	fake := &fakeSafari{answers: map[string]ojson.Value{
-		browser.ReadValues: ojson.String(`{"color":"rgb(0, 0, 0)","box-width":"12px"}`),
+		browser.ReadValues: answer(t, `{"color":"rgb(0, 0, 0)","box-width":"12px"}`),
 	}}
 	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"color", "box-width"}, browser.ReadOptions{})
 	want := map[string]string{"color": "rgb(0, 0, 0)", "box-width": "12px"}
@@ -135,7 +146,7 @@ func TestSafariValue(t *testing.T) {
 
 // @invariant: user-select is read under Safari's name and reported under the references'
 func TestSafariReaderReadsPrefixed(t *testing.T) {
-	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: ojson.String(`{"-webkit-user-select":"none","color":"rgb(0, 0, 0)"}`)}}
+	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: answer(t, `{"-webkit-user-select":"none","color":"rgb(0, 0, 0)"}`)}}
 	got, err := (&safariReader{page: fake}).Read(".cui-x", []string{"user-select", "color"}, browser.ReadOptions{})
 	if _, extra := got["-webkit-user-select"]; err != nil || len(got) != 2 || extra || got["user-select"] != "none" || got["color"] != "rgb(0, 0, 0)" {
 		t.Errorf("Read = (%v, %v), want user-select none under that name", got, err)

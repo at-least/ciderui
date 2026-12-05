@@ -19,12 +19,11 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
-	"github.com/mxschmitt/playwright-go"
 )
 
 const (
-	hoverSteps     = 8
-	scrollSettleMs = 100
+	hoverSteps   = 8
+	scrollSettle = 100 * time.Millisecond
 )
 
 // @invariant: reader is a page the checks read: Chromium's, or Safari's (safari.go)
@@ -124,12 +123,12 @@ const chromiumRecord = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1
 // @invariant: recordHint is the whole command that re-records a part, with its package as the script takes it,
 // relative to the repository's root where the command runs: a missing record's failure is read inside that
 // package's own test output, where the reader may know neither the script nor the package
-func recordHint(record, dir string) string {
+func recordHint(command, dir string) string {
 	rel, err := filepath.Rel(kit.Root, dir)
 	if err != nil {
 		panic(fmt.Sprintf("harness: %s is under no repository root: %v", dir, err))
 	}
-	return record + filepath.ToSlash(rel)
+	return command + filepath.ToSlash(rel)
 }
 
 var sheet = sync.OnceValues(func() (string, error) {
@@ -161,45 +160,75 @@ func Run(t *testing.T, cases []Case) {
 	runFilter := flag.Lookup("test.run").Value.String()
 	must(t, validateRun(part, cases, update, runFilter))
 	if os.Getenv(safariEnv) == "1" {
-		runSafari(t, part, cases, update, runFilter)
+		runSafari(t, part, dir, cases, update, runFilter)
 		return
 	}
 	css, err := sheet()
 	must(t, err)
 	goldenValues, err := loadGolden(goldenPath)
 	must(t, err)
-	runner := caseRunner{browser: browser.Launch(t), css: css, part: part, recorder: nil, verifier: nil}
-	if update {
-		runner.recorder = &goldenRecorder{entries: nil}
-	} else {
-		runner.verifier = newGoldenVerifier(part, goldenValues, chromiumGolden, recordHint(chromiumRecord, dir))
+	runner := caseRunner{
+		browser: browser.Launch(t),
+		css:     css,
+		part:    part,
+		record:  newRecord(update, part, goldenValues, chromiumGolden, recordHint(chromiumRecord, dir)),
 	}
-	ran := 0
+	ran, failed := runCases(t, cases, runner.runCase)
+	runner.record.endRun(t, ran, failed, runFilter, goldenPath)
+}
+
+// @invariant: runCases runs each case as a subtest of t, as -run lets them, and counts those that ran and those that
+// failed: a case that skipped is one that ran and did not
+func runCases(t *testing.T, cases []Case, run func(t *testing.T, testCase Case)) (ran, failed int) {
+	t.Helper()
 	for _, testCase := range cases {
-		t.Run(testCase.Name, func(t *testing.T) {
+		passed := t.Run(testCase.Name, func(t *testing.T) {
 			ran++
-			runner.runCase(t, testCase)
+			run(t, testCase)
 		})
-	}
-	if runFilter != "" && ran == 0 {
-		t.Fatalf("components: -run %s matches no case's name", runFilter)
-	}
-	switch {
-	case update:
-		must(t, os.WriteFile(goldenPath, runner.recorder.bytes(), 0o644))
-	case runFilter == "":
-		for _, message := range runner.verifier.unused() {
-			check.Hold(t, false, message)
+		if !passed {
+			failed++
 		}
 	}
+	return ran, failed
+}
+
+// @invariant: recordPlan is what a run does with its record once its cases ran: refuse -run matching no case's
+// name (refusedRun), hold a record back for a case that failed (holdRecord), write it from the cases that ran
+// (writeRecord), read a whole verification's for values no check read (readStale), or touch none, a verification
+// under -run (leaveRecord)
+type recordPlan int
+
+const (
+	refusedRun recordPlan = iota
+	holdRecord
+	writeRecord
+	readStale
+	leaveRecord
+)
+
+// @invariant: planRecord decides from its cases' counts what becomes of a record: one written from fewer cases
+// than it has drops the others' values, so a recording that lost a case is held, its file left as it was
+func planRecord(ran, failed int, filtering string, update bool) recordPlan {
+	switch {
+	case filtering != "" && ran == 0:
+		return refusedRun
+	case !update:
+		if filtering == "" {
+			return readStale
+		}
+		return leaveRecord
+	case failed > 0:
+		return holdRecord
+	}
+	return writeRecord
 }
 
 type caseRunner struct {
-	browser  *browser.Browser
-	css      string
-	part     string
-	recorder *goldenRecorder
-	verifier *goldenVerifier
+	browser *browser.Browser
+	css     string
+	part    string
+	record  record
 	// @external: value maps what is read and what is wanted before they are compared; nil compares as they are
 	value func(string) string
 }
@@ -228,57 +257,58 @@ func (r *caseRunner) runCase(t *testing.T, testCase Case) {
 			t.Error(closeErr)
 		}
 	}()
-	pwPage := page.Page
 	for i, width := range widths {
 		must(t, page.Resize(width))
 		// @invariant: clicks run once at the first width, then the pointer moves off so hovered state is only active when forced.
 		if i == 0 && (len(testCase.Click) > 0 || len(testCase.Press) > 0 || testCase.Wait != 0 || testCase.FirstFrame) {
 			for _, selector := range testCase.Click {
-				must(t, pwPage.Click(selector))
+				must(t, page.Click(selector))
 			}
 			if len(testCase.Click) > 0 {
-				must(t, pwPage.Mouse().Move(0, float64(height-1)))
+				must(t, page.Move(0, float64(height-1), 1))
 			}
 			for _, key := range testCase.Press {
-				must(t, pwPage.Keyboard().Press(key))
+				must(t, page.Press(key))
 			}
 			// @trap: wait one animation frame instead of setTimeout(0) so click round-trips cannot advance transitions before reading.
-			switch {
-			case testCase.FirstFrame:
-				_, evalErr := pwPage.Evaluate(`() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; } }`)
+			if testCase.FirstFrame {
+				_, evalErr := page.Evaluate(`() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; } }`, nil)
 				must(t, evalErr)
-			case testCase.Wait != 0:
-				pwPage.WaitForTimeout(float64(testCase.Wait.Milliseconds()))
-			default:
-				must(t, page.Settle())
+			} else {
+				waitSettled(t, page, testCase.Wait)
 			}
 		}
 		// @external: at every width: what the pointer shows a resize may hide. In steps,
 		// as a hand moves it.
 		if len(testCase.Hover) > 0 {
-			must(t, pwPage.Mouse().Move(0, float64(height-1)))
+			must(t, page.Move(0, float64(height-1), 1))
 			must(t, page.Settle())
 			for _, target := range testCase.Hover {
-				box, boxErr := pwPage.Locator(target).BoundingBox()
+				box, boxErr := page.BoundingBox(target)
 				must(t, boxErr)
 				if box == nil {
 					t.Fatalf("%s %s: %s has no box to hover", r.part, testCase.Name, target)
 				}
-				must(t, pwPage.Mouse().Move(box.X+box.Width/2, box.Y+box.Height/2, playwright.MouseMoveOptions{Steps: playwright.Int(hoverSteps)}))
-				if testCase.Wait != 0 {
-					pwPage.WaitForTimeout(float64(testCase.Wait.Milliseconds()))
-				} else {
-					must(t, page.Settle())
-				}
+				must(t, page.Move(box.X+box.Width/2, box.Y+box.Height/2, hoverSteps))
+				waitSettled(t, page, testCase.Wait)
 			}
 		}
 		if testCase.Scroll != nil {
-			_, scrollErr := pwPage.Evaluate(`([selector, x]) => { document.querySelector(selector).scrollLeft = x; }`, []any{testCase.Scroll.Selector, testCase.Scroll.X})
+			_, scrollErr := page.Evaluate(`([selector, x]) => { document.querySelector(selector).scrollLeft = x; }`, []any{testCase.Scroll.Selector, testCase.Scroll.X})
 			must(t, scrollErr)
-			pwPage.WaitForTimeout(scrollSettleMs)
+			page.Wait(scrollSettle)
 		}
 		r.checkAtWidth(t, page, testCase, width)
 	}
+}
+
+func waitSettled(t *testing.T, page *browser.Page, wait time.Duration) {
+	t.Helper()
+	if wait != 0 {
+		page.Wait(wait)
+		return
+	}
+	must(t, page.Settle())
 }
 
 func (r *caseRunner) checkAtWidth(t *testing.T, page reader, testCase Case, width int) {
@@ -317,13 +347,7 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 			check.Equal(t, query.name, r.norm(got[query.prop]), r.norm(wants[i]))
 		}
 	default:
-		if r.recorder != nil {
-			for _, prop := range chk.Props {
-				r.recorder.record(goldenKey(testCase.Name, chk, width, prop), got[prop])
-			}
-			return
-		}
-		for _, item := range r.verifier.check(testCase.Name, chk, width, got) {
+		for _, item := range r.record.take(testCase.Name, chk, width, got) {
 			check.Equal(t, item.name, r.norm(item.got), r.norm(item.want))
 		}
 	}

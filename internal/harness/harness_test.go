@@ -544,3 +544,46 @@ func TestGoldenCodecRecorderAndVerifier(t *testing.T) {
 		t.Errorf("verifier.unused() = %q, want %q", gotUnused, wantUnused)
 	}
 }
+
+// @invariant: a case that skips is one that ran and did not fail, as the Safari round's cases left to Chromium are
+func TestRunCases(t *testing.T) {
+	var ran []string
+	ranCount, failed := runCases(t, []Case{{Name: "passes"}, {Name: "skips"}}, func(t *testing.T, testCase Case) {
+		ran = append(ran, testCase.Name)
+		if testCase.Name == "skips" {
+			t.Skip("left to Chromium (input)")
+		}
+	})
+	if ranCount != len(ran) || failed != 0 {
+		t.Errorf("runCases(%d run, one skipping) = (%d ran, %d failed), want (%d, 0)", len(ran), ranCount, failed, len(ran))
+	}
+}
+
+// @invariant: what becomes of a run's record for its cases: written from those that ran unless one failed, when it
+// is held back; read for values no check read by a verification alone; -run matching no case refused, recording or not
+func TestPlanRecord(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name      string
+		ran       int
+		failed    int
+		runFilter string
+		update    bool
+		want      recordPlan
+	}{
+		{name: "-run matching no case", ran: 0, runFilter: "Btn/click", want: refusedRun},
+		{name: "-run matching no case, recording", ran: 0, runFilter: "Btn/click", update: true, want: refusedRun},
+		{name: "every case passed, recording", ran: 3, update: true, want: writeRecord},
+		{name: "a case died, recording", ran: 3, failed: 1, update: true, want: holdRecord},
+		{name: "two cases failed, recording", ran: 3, failed: 2, update: true, want: holdRecord},
+		{name: "no case, recording", update: true, want: writeRecord},
+		{name: "whole verification", ran: 3, want: readStale},
+		{name: "whole verification, a case failed", ran: 3, failed: 1, want: readStale},
+		{name: "no case, verifying", want: readStale},
+		{name: "verification under -run", ran: 2, runFilter: "Btn/click", want: leaveRecord},
+	} {
+		if got := planRecord(tc.ran, tc.failed, tc.runFilter, tc.update); got != tc.want {
+			t.Errorf("planRecord(%s) = %d, want %d", tc.name, got, tc.want)
+		}
+	}
+}

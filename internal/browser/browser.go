@@ -338,7 +338,7 @@ func (p *Page) Evaluate(script string, arg any) (any, error) {
 }
 
 // Click clicks the first element selector names.
-func (p *Page) Click(selector string) error { return p.Page.Locator(selector).Click() }
+func (p *Page) Click(selector string) error { return p.Page.Click(selector) }
 
 // Press presses a key, or keys held together as Playwright writes them (Alt+Tab).
 func (p *Page) Press(key string) error { return p.Page.Keyboard().Press(key) }

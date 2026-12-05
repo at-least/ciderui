@@ -4,8 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"os"
+	"path/filepath"
 	"slices"
+	"testing"
 
+	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/ojson"
 )
 
@@ -34,6 +38,51 @@ func (r *goldenRecorder) record(key, val string) {
 
 func (r *goldenRecorder) bytes() []byte {
 	return append(ojson.Marshal(r.entries), '\n')
+}
+
+// @invariant: record is a run's golden file in one mode: recording, written from what the checks read; verifying,
+// which every read value is held to
+type record struct {
+	recorder *goldenRecorder
+	verifier *goldenVerifier
+}
+
+// @invariant: newRecord sets the one mode a run has, recording or verifying, in place of two fields of which one is set
+func newRecord(recording bool, part string, values map[string]string, file, hint string) record {
+	if recording {
+		return record{recorder: &goldenRecorder{}}
+	}
+	return record{verifier: newGoldenVerifier(part, values, file, hint)}
+}
+
+// @invariant: take holds what a check read to the file, or recording keeps each value under its key and holds none
+func (r record) take(caseName string, chk Check, width int, got map[string]string) []assertion {
+	if r.recorder == nil {
+		return r.verifier.check(caseName, chk, width, got)
+	}
+	for _, prop := range chk.Props {
+		r.recorder.record(goldenKey(caseName, chk, width, prop), got[prop])
+	}
+	return nil
+}
+
+// @invariant: endRun ends a run for either runner as planRecord says: the record at path is written, held back with
+// that said, or read for values no check read
+func (r record) endRun(t *testing.T, ran, failed int, runFilter, path string) {
+	t.Helper()
+	switch planRecord(ran, failed, runFilter, r.recorder != nil) {
+	case refusedRun:
+		t.Fatalf("components: -run %s matches no case's name", runFilter)
+	case holdRecord:
+		t.Errorf("components: %s not written: %d case(s) failed", filepath.Base(path), failed)
+	case writeRecord:
+		must(t, os.WriteFile(path, r.recorder.bytes(), 0o644))
+	case readStale:
+		for _, message := range r.verifier.unused() {
+			check.Hold(t, false, message)
+		}
+	case leaveRecord:
+	}
 }
 
 // @external: goldenVerifier holds the record's file, to name it, and the hint that records it.

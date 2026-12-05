@@ -1,7 +1,6 @@
 package harness
 
 import (
-	"encoding/json"
 	"fmt"
 	"math"
 	"os"
@@ -12,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
-	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
@@ -68,34 +66,8 @@ type safariReader struct {
 	page probe.Page
 }
 
-// @external: probe.Page's Run appends ".then(…)" to its expression, so a script runs inside a promise, where a
-// throw is a rejection, and its result crosses as JSON
 func (r *safariReader) Evaluate(script string, arg any) (any, error) {
-	encoded, err := json.Marshal([]any{arg})
-	if err != nil {
-		return nil, err
-	}
-	value, err := r.page.Run(fmt.Sprintf("Promise.resolve().then(() => JSON.stringify((%s)(...%s)))", script, encoded))
-	if err != nil {
-		return nil, fmt.Errorf("safari: %w", err)
-	}
-	return decodeEvaluated(value)
-}
-
-// @external: decodeEvaluated reads the JSON a script's result came as; a script's undefined is nil.
-func decodeEvaluated(value ojson.Value) (any, error) {
-	if value == nil {
-		return nil, nil
-	}
-	text, ok := value.(ojson.String)
-	if !ok {
-		return nil, fmt.Errorf("safari: the script gave %v, want a string", value)
-	}
-	var out any
-	if err := json.Unmarshal([]byte(text), &out); err != nil {
-		return nil, fmt.Errorf("safari: %w", err)
-	}
-	return out, nil
+	return probe.Evaluate(r.page, script, arg)
 }
 
 func (r *safariReader) Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error) {
@@ -135,7 +107,7 @@ func leftToChromium(testCase Case) string {
 
 // @invariant: runSafari runs the cases in Safari as Chromium's Run does, and what it leaves to Chromium is skipped
 // and counted: a case that emulates, one that takes input, a check that forces a state
-func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter string) {
+func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFilter string) {
 	t.Helper()
 	css, err := sheet()
 	must(t, err)
@@ -145,13 +117,15 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	// 2026-12-03 on the mini: btn's disabled secondary read its dark color). The root is held to light as
 	// Chromium's is; cui-dark and cui-light on <html> still win, their specificity higher
 	css += safariRootLight
-	dir, err := os.Getwd()
-	must(t, err)
 	goldenValues, err := loadGolden(filepath.Join(dir, safariGolden))
 	must(t, err)
 	pages, origin := safariServe(t)
 	runner := &safariRunner{left: map[string]int{}, css: css, origin: origin, pages: pages}
-	runner.caseRunner = &caseRunner{part: part, value: safariValue}
+	runner.caseRunner = &caseRunner{
+		part:   part,
+		value:  safariValue,
+		record: newRecord(update, part, goldenValues, safariGolden, recordHint(safariRecord, dir)),
+	}
 	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)
 	t.Cleanup(func() {
@@ -164,29 +138,8 @@ func runSafari(t *testing.T, part string, cases []Case, update bool, runFilter s
 	frames, err := runner.page.Run("new Promise((r) => { const t = setTimeout(() => r(false), 1000); requestAnimationFrame(() => { clearTimeout(t); r(true); }); })")
 	must(t, err)
 	safariDrawn(t, frames)
-	if update {
-		runner.recorder = &goldenRecorder{entries: nil}
-	} else {
-		runner.verifier = newGoldenVerifier(part, goldenValues, safariGolden, recordHint(safariRecord, dir))
-	}
-	ran := 0
-	for _, testCase := range cases {
-		t.Run(testCase.Name, func(t *testing.T) {
-			ran++
-			runner.runCase(t, testCase)
-		})
-	}
-	if runFilter != "" && ran == 0 {
-		t.Fatalf("components: -run %s matches no case's name", runFilter)
-	}
-	switch {
-	case update:
-		must(t, os.WriteFile(filepath.Join(dir, safariGolden), runner.recorder.bytes(), 0o644))
-	case runFilter == "":
-		for _, message := range runner.verifier.unused() {
-			check.Hold(t, false, message)
-		}
-	}
+	ran, failed := runCases(t, cases, runner.runCase)
+	runner.record.endRun(t, ran, failed, runFilter, filepath.Join(dir, safariGolden))
 	// @external: one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
 	for _, reason := range []string{"emulation", "input", "state"} {
 		if runner.left[reason] > 0 {
