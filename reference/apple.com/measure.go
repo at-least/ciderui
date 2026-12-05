@@ -330,22 +330,67 @@ func (s session) frameOf(p pagespec.Probe) (playwright.Frame, error) {
 	return nil, fmt.Errorf("no frame whose URL holds %s", p.Frame)
 }
 
+type actionKind uint8
+
+const (
+	none actionKind = iota
+	hover
+	tap
+	typing
+	click
+)
+
+// @invariant: what a probe does to the page before it is read: target is the
+// element's selector, at the point hovered or clicked in its place (nil: the
+// target's own box), keys what is typed
+type probeAction struct {
+	kind   actionKind
+	target string
+	at     pagespec.Point
+	keys   []string
+	// @invariant: the first width the action is taken, where its animations are
+	// watched and read
+	first bool
+}
+
+// @external: a tap, typing or a click once, at the first width the probe is
+// read: what it opens stays so as the window narrows; a hover at every width,
+// and the first kind a probe names alone
+func action(p pagespec.Probe, clicked, touch bool) (probeAction, error) {
+	if p.Hover != "" || p.HoverAt != nil {
+		if touch {
+			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a hover on a touch spec", p.Name)
+		}
+		return probeAction{kind: hover, target: p.Hover, at: p.HoverAt, keys: nil, first: !clicked}, nil
+	}
+	if clicked {
+		return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
+	}
+	switch {
+	case p.Tap != "":
+		if !touch {
+			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a tap on a spec that is not touch", p.Name)
+		}
+		return probeAction{kind: tap, target: p.Tap, at: nil, keys: nil, first: true}, nil
+	case len(p.Type) > 0:
+		return probeAction{kind: typing, target: "", at: nil, keys: p.Type, first: true}, nil
+	case p.Click != "" || p.ClickAt != nil:
+		return probeAction{kind: click, target: p.Click, at: p.ClickAt, keys: nil, first: true}, nil
+	}
+	return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
+}
+
 func measure(name string) (int, error) {
 	build, ok := pages.Specs[name]
 	if !ok {
 		return 0, fmt.Errorf("PAGE=%q names no spec in pages/", name)
 	}
-	spec := build()
-	widths := spec.ReadWidths()
-	browser := spec.Browser
-	if browser == "" {
-		browser = "chromium"
-	}
-	page, err := probe.Open(browser, spec.URL, nil)
+	spec := build().Resolved()
+	page, err := probe.Open(spec.Browser, spec.URL, nil)
 	if err != nil {
 		return 0, err
 	}
-	result, nulls, err := measureOpen(page, spec, widths)
+	result, nulls, err := measureOpen(page, spec)
 	if cerr := page.Close(); err == nil {
 		err = cerr
 	}
@@ -355,15 +400,15 @@ func measure(name string) (int, error) {
 	if err := refgen.WriteRecord(filepath.Join(probe.Dir("apple.com"), "results"), name, result); err != nil {
 		return 0, err
 	}
-	widthLabels := make([]string, 0, len(widths))
-	for _, width := range widths {
+	widthLabels := make([]string, 0, len(spec.Widths))
+	for _, width := range spec.Widths {
 		widthLabels = append(widthLabels, strconv.Itoa(width))
 	}
 	fmt.Printf("%s: %d probes at %spx, %d null; %s; %s\n", name, len(spec.Probes), strings.Join(widthLabels, ", "), len(nulls), result.Get("browser"), result.Get("finalUrl"))
 	return len(nulls), nil
 }
 
-func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Object, []string, error) {
+func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, error) {
 	pwPage := page.Playwright()
 	if pwPage == nil {
 		return nil, nil, fmt.Errorf("%s: measure needs Playwright's page", page.Label())
@@ -400,12 +445,12 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 		if err = reload(); err != nil {
 			return nil, nil, err
 		}
-		var hover ojson.Value
-		hover, err = call(mainFrame, `() => matchMedia('(hover: hover)').matches`, nil)
+		var hoverable ojson.Value
+		hoverable, err = call(mainFrame, `() => matchMedia('(hover: hover)').matches`, nil)
 		if err != nil {
 			return nil, nil, err
 		}
-		if hover == ojson.Bool(true) {
+		if hoverable == ojson.Bool(true) {
 			return nil, nil, errors.New("(hover: hover) matches on the emulated touch screen")
 		}
 	}
@@ -445,15 +490,11 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 	if spec.Wait > 0 {
 		pwPage.WaitForTimeout(float64(spec.Wait))
 	}
-	settleMs := spec.Settle
-	if settleMs == 0 {
-		settleMs = 800
-	}
-	for _, width := range widths {
+	for _, width := range spec.Widths {
 		if err := pwPage.SetViewportSize(width, 900); err != nil {
 			return nil, nil, err
 		}
-		if _, err := call(mainFrame, settleFor, settleMs); err != nil {
+		if _, err := call(mainFrame, settleFor, spec.Settle); err != nil {
 			return nil, nil, err
 		}
 		got := ojson.Object{}
@@ -465,23 +506,23 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 			if err != nil {
 				return nil, nil, err
 			}
-			// @external: a click once, at the first width the probe is read: what it opens
-			// stays so as the window narrows
-			clicking := (probeSpec.Click != "" || probeSpec.ClickAt != nil || len(probeSpec.Type) > 0 || probeSpec.Tap != "" || probeSpec.Hover != "" || probeSpec.HoverAt != nil) && !clicked[probeSpec.Name]
+			act, err := action(probeSpec, clicked[probeSpec.Name], spec.Touch)
+			if err != nil {
+				return nil, nil, err
+			}
+			if act.first {
+				clicked[probeSpec.Name] = true
+			}
 			watch := func() error {
-				if clicking && probeSpec.Animations != "" {
+				if act.first && probeSpec.Animations != "" {
 					_, watchErr := call(frame, watchAnimations, probeSpec.Animations)
 					return watchErr
 				}
 				return nil
 			}
-			switch {
-			case probeSpec.Hover != "" || probeSpec.HoverAt != nil:
+			switch act.kind {
+			case hover:
 				// @external: at every width: what the pointer opens a window's resize may close
-				if spec.Touch {
-					return nil, nil, fmt.Errorf("%s: a hover on a touch spec", probeSpec.Name)
-				}
-				clicked[probeSpec.Name] = true
 				if err = watch(); err != nil {
 					return nil, nil, err
 				}
@@ -496,26 +537,22 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 					}
 				}
 				var to [2]float64
-				if probeSpec.HoverAt != nil {
-					to = probeSpec.HoverAt(width)
+				if act.at != nil {
+					to = act.at(width)
 				} else {
-					r, boxErr := frame.Locator(probeSpec.Hover).First().BoundingBox()
+					r, boxErr := frame.Locator(act.target).First().BoundingBox()
 					if boxErr != nil {
 						return nil, nil, boxErr
 					}
 					if r == nil || r.Width == 0 || r.Height == 0 {
-						return nil, nil, fmt.Errorf("%s: %s has no box to hover", probeSpec.Name, probeSpec.Hover)
+						return nil, nil, fmt.Errorf("%s: %s has no box to hover", probeSpec.Name, act.target)
 					}
 					to = [2]float64{r.X + r.Width/2, r.Y + r.Height/2}
 				}
 				if err = pwPage.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(12)}); err != nil {
 					return nil, nil, err
 				}
-				hovered := probeSpec.Hovered
-				if hovered == 0 {
-					hovered = 1500
-				}
-				pwPage.WaitForTimeout(float64(hovered))
+				pwPage.WaitForTimeout(float64(probeSpec.Hovered))
 				if probeSpec.Pointer != nil {
 					to := probeSpec.Pointer(width)
 					if err = pwPage.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(6)}); err != nil {
@@ -525,15 +562,11 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 						return nil, nil, err
 					}
 				}
-			case clicking && probeSpec.Tap != "":
-				if !spec.Touch {
-					return nil, nil, fmt.Errorf("%s: a tap on a spec that is not touch", probeSpec.Name)
-				}
-				clicked[probeSpec.Name] = true
+			case tap:
 				if err = watch(); err != nil {
 					return nil, nil, err
 				}
-				target := frame.Locator(probeSpec.Tap).First()
+				target := frame.Locator(act.target).First()
 				if _, err = target.Evaluate(`e => e.scrollIntoView({ block: 'center' })`, nil); err != nil {
 					return nil, nil, err
 				}
@@ -545,7 +578,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 					return nil, nil, boxErr
 				}
 				if r == nil || r.Width == 0 || r.Height == 0 {
-					return nil, nil, fmt.Errorf("%s: %s has no box to tap", probeSpec.Name, probeSpec.Tap)
+					return nil, nil, fmt.Errorf("%s: %s has no box to tap", probeSpec.Name, act.target)
 				}
 				if _, err = devTools.send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": r.X + r.Width/2, "y": r.Y + r.Height/2}}}); err != nil {
 					return nil, nil, err
@@ -556,35 +589,29 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 				if err = settle(); err != nil {
 					return nil, nil, err
 				}
-			case clicking && len(probeSpec.Type) > 0:
-				clicked[probeSpec.Name] = true
+			case typing:
 				if err = watch(); err != nil {
 					return nil, nil, err
 				}
-				for _, key := range probeSpec.Type {
+				for _, key := range act.keys {
 					if err = pwPage.Keyboard().Press(key); err != nil {
 						return nil, nil, err
 					}
 					pwPage.WaitForTimeout(150)
 				}
-				typed := probeSpec.Typed
-				if typed == 0 {
-					typed = 2500
-				}
-				pwPage.WaitForTimeout(float64(typed))
-			case clicking:
-				clicked[probeSpec.Name] = true
+				pwPage.WaitForTimeout(float64(probeSpec.Typed))
+			case click:
 				if err = watch(); err != nil {
 					return nil, nil, err
 				}
 				// @invariant: a point: the window clicked there (what a layer over the
 				// element would take a click on it for)
-				if probeSpec.ClickAt != nil {
-					to := probeSpec.ClickAt(width)
+				if act.at != nil {
+					to := act.at(width)
 					if err = pwPage.Mouse().Click(to[0], to[1]); err != nil {
 						return nil, nil, err
 					}
-				} else if err = frame.Click(probeSpec.Click); err != nil {
+				} else if err = frame.Click(act.target); err != nil {
 					return nil, nil, err
 				}
 				// @external: the pointer off what it clicked, which it would leave hovered, to the
@@ -604,6 +631,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 				} else if err = settle(); err != nil {
 					return nil, nil, err
 				}
+			case none:
 			}
 			if !slices.Contains(used, frame) {
 				used = append(used, frame)
@@ -639,7 +667,7 @@ func measureOpen(page probe.Page, spec pagespec.Page, widths []int) (ojson.Objec
 					}
 				}
 			}
-			if clicking && probeSpec.Animations != "" {
+			if act.first && probeSpec.Animations != "" {
 				animations, err := call(frame, `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`, nil)
 				if err != nil {
 					return nil, nil, err

@@ -6,30 +6,53 @@ import (
 	"testing"
 )
 
-func TestPageReadWidths(t *testing.T) {
-	t.Run("default when empty", func(t *testing.T) {
-		var page Page
-		got := page.ReadWidths()
-		want := []int{1600, 1200, 900, 390}
-		if !slices.Equal(got, want) {
-			t.Errorf("ReadWidths() = %v, want %v", got, want)
-		}
+func TestPageResolved(t *testing.T) {
+	probes := []Probe{
+		{Name: "hovered", Hover: ".a", Hovered: 900},
+		{Name: "typed", Type: []string{"a"}},
+		{Name: "read"},
+	}
+	page := Page{Probes: probes}
+	before := slices.Clone(probes)
 
-		got[0] = 9999
-		again := page.ReadWidths()
-		if !slices.Equal(again, want) {
-			t.Errorf("ReadWidths() after caller mutation = %v, want %v", again, want)
-		}
-	})
+	got := page.Resolved()
 
-	t.Run("explicit widths preserved", func(t *testing.T) {
-		page := Page{Widths: []int{834, 390}}
-		got := page.ReadWidths()
-		want := []int{834, 390}
-		if !slices.Equal(got, want) {
-			t.Errorf("ReadWidths() = %v, want %v", got, want)
+	if want := []int{1600, 1200, 900, 390}; !slices.Equal(got.Widths, want) {
+		t.Errorf("Resolved().Widths = %v, want %v", got.Widths, want)
+	}
+	if got.Browser != "chromium" {
+		t.Errorf("Resolved().Browser = %q, want %q", got.Browser, "chromium")
+	}
+	if got.Settle != 800 {
+		t.Errorf("Resolved().Settle = %d, want %d", got.Settle, 800)
+	}
+	for _, want := range []struct {
+		name           string
+		hovered, typed int
+	}{
+		{name: "hovered", hovered: 900, typed: 2500},
+		{name: "typed", hovered: 1500, typed: 2500},
+		{name: "read", hovered: 1500, typed: 2500},
+	} {
+		i := slices.IndexFunc(got.Probes, func(p Probe) bool { return p.Name == want.name })
+		if i < 0 {
+			t.Fatalf("Resolved(): no probe %q", want.name)
 		}
-	})
+		if got.Probes[i].Hovered != want.hovered || got.Probes[i].Typed != want.typed {
+			t.Errorf("Resolved(): probe %q Hovered, Typed = %d, %d, want %d, %d", want.name, got.Probes[i].Hovered, got.Probes[i].Typed, want.hovered, want.typed)
+		}
+	}
+	for i, probe := range probes {
+		if probe.Hovered != before[i].Hovered || probe.Typed != before[i].Typed {
+			t.Errorf("Resolved() wrote the page's probe %q: Hovered, Typed = %d, %d, want %d, %d", probe.Name, probe.Hovered, probe.Typed, before[i].Hovered, before[i].Typed)
+		}
+	}
+
+	set := Page{Widths: []int{834, 390}, Browser: "safari", Settle: 3500, Probes: []Probe{{Name: "p"}}}
+	got = set.Resolved()
+	if !slices.Equal(got.Widths, []int{834, 390}) || got.Browser != "safari" || got.Settle != 3500 {
+		t.Errorf("Page{Widths: [834 390], Browser: safari, Settle: 3500}.Resolved() = %v, %q, %d, want the same", got.Widths, got.Browser, got.Settle)
+	}
 }
 
 func TestAt(t *testing.T) {

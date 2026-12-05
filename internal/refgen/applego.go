@@ -62,7 +62,7 @@ func emit(b *bytes.Buffer, tmpl string, args ...any) {
 	fmt.Fprintf(b, strings.ReplaceAll(tmpl, "%q", "%s"), args...)
 }
 
-func float(v float64) string { return strconv.FormatFloat(v, 'g', -1, 64) }
+func goFloat(v float64) string { return strconv.FormatFloat(v, 'g', -1, 64) }
 
 func goStyles(b *bytes.Buffer, field string, styles []reference.Style) {
 	if styles == nil {
@@ -100,9 +100,9 @@ func goProbe(b *bytes.Buffer, probe reference.Probe) {
 		b.WriteString("},\n")
 	}
 	if probe.Box != nil {
-		emit(b, "Box: &reference.Box{Width: %s, Height: %s", float(probe.Box.Width), float(probe.Box.Height))
+		emit(b, "Box: &reference.Box{Width: %s, Height: %s", goFloat(probe.Box.Width), goFloat(probe.Box.Height))
 		if probe.Box.At != nil {
-			emit(b, ", At: &reference.Position{Top: %s, Left: %s}", float(probe.Box.At.Top), float(probe.Box.At.Left))
+			emit(b, ", At: &reference.Position{Top: %s, Left: %s}", goFloat(probe.Box.At.Top), goFloat(probe.Box.At.Left))
 		}
 		b.WriteString("},\n")
 	}
@@ -120,7 +120,7 @@ func goProbe(b *bytes.Buffer, probe reference.Probe) {
 	if probe.Animations != nil {
 		b.WriteString("Animations: []reference.Animation{\n")
 		for _, a := range probe.Animations {
-			emit(b, "{Kind: %q, What: %q, On: %q, Duration: %s, Delay: %s, Easing: %q, From: %q, To: %q", a.Kind, a.What, a.On, float(a.Duration), float(a.Delay), a.Easing, a.From, a.To)
+			emit(b, "{Kind: %q, What: %q, On: %q, Duration: %s, Delay: %s, Easing: %q, From: %q, To: %q", a.Kind, a.What, a.On, goFloat(a.Duration), goFloat(a.Delay), a.Easing, a.From, a.To)
 			if a.Observed != nil {
 				emit(b, ", Observed: &reference.Observed{Direction: %q, Seen: %d}", a.Observed.Direction, a.Observed.Seen)
 			}

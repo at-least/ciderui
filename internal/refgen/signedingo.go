@@ -26,14 +26,14 @@ func signedInGoFile(site string, page reference.SignedInPage) ([]byte, error) {
 	var b bytes.Buffer
 	b.WriteString(header(site))
 	emit(&b, "var %s = reference.SignedInPage{\nName: %q,\nPath: %q,\nBrowser: %q,\nDate: %q,\n", name, page.Name, page.Path, page.Browser, page.Date)
-	emit(&b, "Window: reference.Window{Width: %s, Height: %s, PixelRatio: %s},\n", float(page.Window.Width), float(page.Window.Height), float(page.Window.PixelRatio))
+	emit(&b, "Window: reference.Window{Width: %s, Height: %s, PixelRatio: %s},\n", goFloat(page.Window.Width), goFloat(page.Window.Height), goFloat(page.Window.PixelRatio))
 	if page.Probes != nil {
 		b.WriteString("Probes: []reference.SignedInProbe{\n")
 		for _, pr := range page.Probes {
 			emit(&b, "{\nName: %q,\nHTML: %q,\n", pr.Name, pr.HTML)
 			goStyles(&b, "Styles", pr.Styles)
 			if pr.Box != nil {
-				emit(&b, "Box: &reference.Box{Width: %s, Height: %s},\n", float(pr.Box.Width), float(pr.Box.Height))
+				emit(&b, "Box: &reference.Box{Width: %s, Height: %s},\n", goFloat(pr.Box.Width), goFloat(pr.Box.Height))
 			}
 			b.WriteString("},\n")
 		}

@@ -8,15 +8,14 @@ import (
 )
 
 type Page struct {
-	URL string `json:"url"`
-	// Browser defaults to chromium.
+	URL         string `json:"url"`
 	Browser     string `json:"browser,omitempty"`
 	ColorScheme string `json:"colorScheme,omitempty"`
 	Touch       bool   `json:"touch,omitempty"`
 	// Widths defaults to [1600 1200 900 390].
 	Widths []int `json:"widths,omitempty"`
 	Wait   int   `json:"wait,omitempty"`
-	// Settle is ms waited after each resize; 0 defaults to 800.
+	// Settle is ms waited after each resize.
 	Settle int     `json:"settle,omitempty"`
 	Probes []Probe `json:"probes"`
 }
@@ -24,11 +23,30 @@ type Page struct {
 // @external: one width inside each of apple.com's bands
 var defaultWidths = []int{1600, 1200, 900, 390}
 
-func (p Page) ReadWidths() []int {
+// Resolved returns p with each empty field holding its default: Widths
+// [1600 1200 900 390], Browser chromium, Settle 800ms, and each probe's
+// Hovered 1500ms and Typed 2500ms. It writes none of p's slices.
+func (p Page) Resolved() Page {
 	if len(p.Widths) == 0 {
-		return slices.Clone(defaultWidths)
+		p.Widths = slices.Clone(defaultWidths)
 	}
-	return p.Widths
+	if p.Browser == "" {
+		p.Browser = "chromium"
+	}
+	if p.Settle == 0 {
+		p.Settle = 800
+	}
+	p.Probes = slices.Clone(p.Probes)
+	for i, probe := range p.Probes {
+		if probe.Hovered == 0 {
+			probe.Hovered = 1500
+		}
+		if probe.Typed == 0 {
+			probe.Typed = 2500
+		}
+		p.Probes[i] = probe
+	}
+	return p
 }
 
 type Probe struct {
@@ -57,12 +75,12 @@ type Probe struct {
 	Set     []Set    `json:"set,omitempty"`
 	Hover   string   `json:"hover,omitempty"`
 	HoverAt Point    `json:"-"`
-	// Hovered is ms waited after hover; 0 defaults to 1500.
+	// Hovered is ms waited after hover.
 	Hovered int      `json:"hovered,omitempty"`
 	Pointer Point    `json:"-"`
 	Tap     string   `json:"tap,omitempty"`
 	Type    []string `json:"type,omitempty"`
-	// Typed is ms waited after typing; 0 defaults to 2500.
+	// Typed is ms waited after typing.
 	Typed   int    `json:"typed,omitempty"`
 	Click   string `json:"click,omitempty"`
 	ClickAt Point  `json:"-"`
