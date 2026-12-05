@@ -95,17 +95,17 @@ func run() (bool, error) {
 		w.Header().Set("content-type", contentType)
 		w.Write(body)
 	})}
-	var serveWG sync.WaitGroup
-	serveWG.Add(1)
+	var serving sync.WaitGroup
+	serving.Add(1)
 	go func() {
-		defer serveWG.Done()
+		defer serving.Done()
 		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", serveErr)
 		}
 	}()
 	defer func() {
 		server.Close()
-		serveWG.Wait()
+		serving.Wait()
 	}()
 	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
 	if !isTCP {
@@ -169,11 +169,11 @@ func plain(val ojson.Value) string {
 }
 
 func number(val ojson.Value) float64 {
-	num, ok := val.(ojson.Number)
+	raw, ok := val.(ojson.Number)
 	if !ok {
 		return math.NaN()
 	}
-	parsed, err := strconv.ParseFloat(string(num), 64)
+	parsed, err := strconv.ParseFloat(string(raw), 64)
 	if err != nil {
 		return math.NaN()
 	}

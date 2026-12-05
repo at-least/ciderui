@@ -139,17 +139,17 @@ func run() (bool, error) {
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		w.Write(html)
 	})}
-	var serveWG sync.WaitGroup
-	serveWG.Add(1)
+	var serving sync.WaitGroup
+	serving.Add(1)
 	go func() {
-		defer serveWG.Done()
+		defer serving.Done()
 		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", serveErr)
 		}
 	}()
 	defer func() {
 		server.Close()
-		serveWG.Wait()
+		serving.Wait()
 	}()
 	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
 	if !isTCP {
