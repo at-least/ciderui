@@ -70,8 +70,8 @@ func launch(tb testing.TB) (*Browser, error) {
 	return &Browser{owner: tb, pw: driver, browser: launched}, nil
 }
 
-// Pool manages up to limit browsers for parallel work without sharing one playwright-go pipe.
-// @trap: playwright-go's pipe Send holds no lock so concurrent >4 KiB messages interleave; harness tests avoid pools because go test already runs packages in parallel.
+// Pool manages up to limit browsers, each with a playwright-go pipe of its own.
+// @trap: playwright-go's pipe Send holds no lock, so concurrent messages over 4 KiB on one pipe interleave.
 type Pool struct {
 	owner testing.TB
 	limit int
@@ -115,7 +115,7 @@ func (p *Pool) Take() (*Browser, error) {
 
 func (p *Pool) Give(inst *Browser) { p.free <- inst }
 
-// Options configures a page's viewport and media; Width and Height must be positive.
+// Options configures a page's viewport and media; Open refuses a Width or Height that is not positive.
 type Options struct {
 	Width, Height int
 	Touch         bool
@@ -348,7 +348,6 @@ func (p *Page) Move(x, y float64, steps int) error {
 	return p.Page.Mouse().Move(x, y, playwright.MouseMoveOptions{Steps: playwright.Int(steps)})
 }
 
-// Wait waits d before the case reads on.
 func (p *Page) Wait(d time.Duration) { time.Sleep(d) }
 
 // BoundingBox is the box of the first element selector names; nil where it matches none.

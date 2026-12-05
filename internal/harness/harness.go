@@ -64,14 +64,14 @@ type Check struct {
 	State  []string
 	On     string
 	Apple  *Apple
-	// ASC compares against 1920px App Store Connect measurements; never check width (SF vs Inter).
+	// ASC compares against 1920px App Store Connect measurements; a width is refused (SF vs Inter).
 	ASC *ASC
 	// TB names --tb-* tokens (without prefix) matching Props in order, computed beside the target.
 	TB     []string
 	Golden string
 }
 
-// Apple compares against apple.com probes (At remaps widths, As remaps property names); never check width (SF vs Inter).
+// Apple compares against apple.com probes (At remaps widths, As remaps property names); a width is refused (SF vs Inter).
 type Apple struct {
 	Page         reference.Page
 	Probe, State string
@@ -193,10 +193,6 @@ func runCases(t *testing.T, cases []Case, run func(t *testing.T, testCase Case))
 	return ran, failed
 }
 
-// @invariant: recordPlan is what a run does with its record once its cases ran: refuse -run matching no case's
-// name (refusedRun), hold a record back for a case that failed (holdRecord), write it from the cases that ran
-// (writeRecord), read a whole verification's for values no check read (readStale), or touch none, a verification
-// under -run (leaveRecord)
 type recordPlan int
 
 const (
@@ -259,7 +255,7 @@ func (r *caseRunner) runCase(t *testing.T, testCase Case) {
 	}()
 	for i, width := range widths {
 		must(t, page.Resize(width))
-		// @invariant: clicks run once at the first width, then the pointer moves off so hovered state is only active when forced.
+		// @invariant: the pointer moves off after the last click, so a hover is drawn only where a check forces it.
 		if i == 0 && (len(testCase.Click) > 0 || len(testCase.Press) > 0 || testCase.Wait != 0 || testCase.FirstFrame) {
 			for _, selector := range testCase.Click {
 				must(t, page.Click(selector))

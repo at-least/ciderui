@@ -11,22 +11,17 @@
       border-bottom: 0;
     }
 
-    /* @trap: not onto a second row: it drew the hairline under each row */
     &:not([data-variant="filled"]) {
       @media (width < 640px) {
         flex-wrap: nowrap;
         overflow-x: auto;
         scrollbar-width: none;
-        /* @external: a browser's focus scrolls only a tab it judges out of view:
-           without this one 3px in the row was left clipped (reference/console/) */
         scroll-padding-inline: 24px;
 
         & > .cui-console-tab {
           flex-shrink: 0;
         }
 
-        /* @external: the halo's own width inside the tab, flush with its edge: a scroller
-           clips an outline at its padding box, and a narrower offset draws past the edge */
         & > .cui-console-tab:focus-visible {
           outline-offset: -3px;
         }
@@ -105,11 +100,6 @@
     }
   }
 
-  /* @invariant: the form's choice is the page's own radio in a label: the
-     pill is the control's look, so the input is out of the way and its
-     checked and focus are the label's state. The halo moves from the hidden
-     input to the pill (rule 9's restatement to move it); a touch screen's
-     outline offset follows it, inside the pill the row's edge would clip */
   .cui-console-tab > :where(input) {
     position: absolute;
     opacity: 0;

@@ -53,8 +53,6 @@
       cursor: default;
     }
 
-    /* @invariant: the page's script sets aria-busy while the button's request runs: a
-       spinner before its label, the label kept so the button keeps its width and name */
     &[aria-busy="true"] {
       cursor: progress;
 

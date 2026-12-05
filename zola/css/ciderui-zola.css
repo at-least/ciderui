@@ -6,10 +6,9 @@
 @import "../../type.css";
 
 @layer components {
-  /* @invariant: the footer's column (cui-footer-content: 980px, 16px and from
-     834px 22px gutters), so the page's left edge and the footer's line up;
-     zola/layout_test.go holds the two edges equal. The 52px and 80px are
-     guessed, not measured. */
+  /* @invariant: the footer's column (cui-footer-content: 980px, 16px and from 834px 22px
+     gutters), so the page's left edge and the footer's line up; its 52px and 80px are
+     guessed, not measured */
   .cz-main {
     width: 100%;
     max-width: 980px;

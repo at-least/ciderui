@@ -16,8 +16,7 @@ type ConsoleSection struct {
 	Detail string
 	// Attrs: the root's other attributes, for the page's script (data-*, an
 	// htmx attribute).
-	Attrs g.Node
-	// The section's blocks.
+	Attrs    g.Node
 	Children g.Node
 }
 

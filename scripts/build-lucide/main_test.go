@@ -281,14 +281,12 @@ func TestIconNodesPreservesOrder(t *testing.T) {
 	}
 }
 
-// @invariant: a file of no icons is refused, not rendered as a package of none
 func TestIconNodesRefusesAFileOfNoIcons(t *testing.T) {
 	if got, err := iconNodes([]byte(`{}`)); err == nil || err.Error() != "no icons" || got != nil {
 		t.Errorf("iconNodes({}) = (%v, %v), want (nil, no icons)", got, err)
 	}
 }
 
-// @invariant: a file that is no icon table is refused where it goes wrong
 func TestIconNodesRefusesAFileThatIsNoTable(t *testing.T) {
 	if _, err := iconNodes([]byte(`["check"]`)); err == nil || err.Error() != "[ where { belongs" {
 		t.Errorf("iconNodes([check]) error = %v, want [ where { belongs", err)

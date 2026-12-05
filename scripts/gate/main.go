@@ -105,7 +105,7 @@ func host() error {
 	if _, lintErr := run("go", "tool", "golangci-lint", "run", "./..."); lintErr != nil {
 		return lintErr
 	}
-	// @invariant: a component's field left out of a struct literal is a default nobody chose
+	// @invariant: a part's field left out of a struct literal is a default nobody chose
 	if _, checkErr := run("go", "run", "./go/cmd/ciderui", "check", "./..."); checkErr != nil {
 		return checkErr
 	}
@@ -131,7 +131,7 @@ func host() error {
 			}
 		}
 	}
-	// @invariant: a part's every branch has a test: a new panic with no Break, or a new
+	// @invariant: a part's every branch has a test: a new panic no test row names, or a new
 	// branch no example draws, stops here
 	tested, err := run("go", "test", "-count=1", "-cover", "./...")
 	if err != nil {

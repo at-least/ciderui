@@ -23,8 +23,7 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @invariant: a changed picture is written here for a reader to see; scripts/docker
-// empties it before a run and copies it back after
+// @invariant: a changed picture is written here for a reader to see
 const failedDir = "test/pictures-failed"
 
 const workerCount = 4
@@ -93,7 +92,7 @@ func captureExample(page *browser.Page, item example, golden map[string]string, 
 	return taken, nil
 }
 
-// @invariant: four workers capture examples in parallel while writing rows at their fixed indices to preserve pictures.json order.
+// @invariant: a worker writes an example's pictures at its index: pictures.json keeps the examples' order
 func TestPictures(t *testing.T) {
 	update := os.Getenv("UPDATE_GOLDEN") == "1"
 	goldenFile := filepath.Join(kit.Root, "test/pictures.json")

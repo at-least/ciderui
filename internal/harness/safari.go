@@ -29,7 +29,6 @@ const (
 // reads what a resize left, not where a scroller landed: every scroller is parked at its start before the read
 const safariScrollParked = `Promise.resolve([...document.querySelectorAll("*")].forEach((e) => { if (e.scrollLeft) e.scrollLeft = 0; if (e.scrollTop) e.scrollTop = 0; }))`
 
-// @external: safariRootLight is appended to the sheet in base, after the console page's root rule.
 const safariRootLight = "\n@layer base{:where(:root){color-scheme:light}}"
 
 // @external: Safari knows user-select as -webkit-user-select (reference/select: CSS.supports("user-select") is
@@ -44,7 +43,6 @@ var (
 	colorPart     = regexp.MustCompile(`-?[0-9]+\.[0-9]{3,}[0-9]*`)
 )
 
-// @invariant: safariValue is a value with its color function's parts rounded to three.
 func safariValue(value string) string {
 	match := colorFunction.FindStringSubmatch(value)
 	if match == nil {
@@ -61,7 +59,6 @@ func round3(part string) string {
 	return strconv.FormatFloat(math.Round(n*1000)/1000, 'f', -1, 64)
 }
 
-// @external: safariReader reads through internal/probe's Safari page.
 type safariReader struct {
 	page probe.Page
 }
@@ -105,8 +102,6 @@ func leftToChromium(testCase Case) string {
 	return ""
 }
 
-// @invariant: runSafari runs the cases in Safari as Chromium's Run does, and what it leaves to Chromium is skipped
-// and counted: a case that emulates, one that takes input, a check that forces a state
 func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFilter string) {
 	t.Helper()
 	css, err := sheet()
@@ -148,7 +143,6 @@ func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFil
 	}
 }
 
-// @trap: safariDrawn fails the part when the page drew no frame: its screen locked or asleep, or none showing it.
 func safariDrawn(t *testing.T, frames ojson.Value) {
 	t.Helper()
 	if drawn, _ := frames.(ojson.Bool); !drawn {
@@ -156,8 +150,6 @@ func safariDrawn(t *testing.T, frames ojson.Value) {
 	}
 }
 
-// @external: safariServe serves a directory of the cases' pages over 127.0.0.1, the kit's fonts under its fonts link, and
-// closes with the test
 func safariServe(t *testing.T) (string, string) {
 	t.Helper()
 	dir := t.TempDir()

@@ -6,7 +6,7 @@ import (
 )
 
 // @invariant: the round's command names the packages given, or every part with none, each run once with the
-// browser tag, one package at a time and -v (a passed package's printed counts are dropped without it)
+// browser tag, one package at a time
 func TestRoundCommand(t *testing.T) {
 	cases := []struct {
 		name     string

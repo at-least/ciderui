@@ -2,8 +2,7 @@
 //
 //	go run ./scripts/safari [<package>...]
 //
-// With no package, every part (./components/...); a new part's record is made and verified
-// for its package alone (CLAUDE.md's commands). One package at a time: safaridriver drives
+// With no package, every part (./components/...). One package at a time: safaridriver drives
 // one Safari on the host (internal/probe's lock).
 package main
 
@@ -15,12 +14,11 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 )
 
-// @invariant: the round's command: one package at a time, since safaridriver drives one Safari on the host;
-// -count=1 (no passed result from a cache that knows nothing of the browser), the browser tag (the cases
-// are tagged) and -v (a passed package's printed counts are dropped without it)
+// @invariant: the round's command: -count=1 (no passed result from a cache that knows nothing of the browser),
+// the browser tag (the cases are tagged) and -v (a passed package's printed counts are dropped without it);
+// -p 1 (the command's doc: one Safari on the host)
 var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-v"}
 
-// @invariant: the round's packages: every part unless packages are named
 var everyPart = []string{"./components/..."}
 
 func round(packages []string) []string {

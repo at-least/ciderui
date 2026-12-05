@@ -315,7 +315,6 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	return 0, refgen.WriteSignedIn(c.resultsDir, c.site, page)
 }
 
-// @invariant: the script the page runs: its reader called with the spec's own
 func script(name string, spec signedinspec.Spec) string {
 	if spec.Tokens != nil {
 		return fmt.Sprintf("await (%s)(%s, %s)", tokens, stringify(specGiven(spec)), ojson.Marshal(ojson.String(name+".json")))

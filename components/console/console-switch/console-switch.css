@@ -46,7 +46,6 @@
     }
   }
 
-  /* @invariant: its edge a border, not the toolkit's 1px shadow: forced colors drop a box-shadow and keep a border */
   .cui-console-switch-track {
     position: relative;
     display: inline-block;

@@ -13,7 +13,8 @@
     background-color: var(--cui-c-console-card);
     color: var(--cui-c-console-neutral-label-primary);
 
-    /* @invariant: below 640px iOS's large-title bar: the way back and the actions on the first row, the title under them at the start; three columns left the title and a switch's words a word a line at 390px */
+    /* @invariant: below 640px iOS's large-title bar: in three columns a switch's words broke a
+       word a line at 390px */
     @media (width < 640px) {
       grid-template-columns: minmax(0, auto) minmax(0, 1fr);
       row-gap: 4px;

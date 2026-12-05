@@ -1,6 +1,3 @@
-# The checks' site: every template and the markdown's elements. The checks
-# build a copy with this checkout linked in as themes/ciderui, as a site's
-# submodule of ciderui sits.
 base_url = "https://check.test"
 title = "Cider"
 description = "The pages ciderui-zola's checks build."

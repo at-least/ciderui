@@ -45,8 +45,6 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	return cmd.ProcessState.ExitCode(), out.String(), errOut.String()
 }
 
-// @invariant: UPDATE_GOLDEN reaches the container as 1 alone, the value its recorders test: any other is refused
-// before an image is looked for, with the command that re-records
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0", ""} {
 		// @external: no docker on the subprocess's PATH: were the refusal dropped, nothing could start
@@ -57,8 +55,6 @@ func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// @invariant: the image sets CIDERUI_CONTAINER to the value internal/browser launches under: two spellings in
-// two files, tied here since nothing else reads both
 func TestCheckContainerValue(t *testing.T) {
 	dockerfileBytes, err := os.ReadFile(filepath.Join("..", "..", dockerfile))
 	if err != nil {
@@ -92,7 +88,6 @@ func TestCheckContainerValue(t *testing.T) {
 	}
 }
 
-// @invariant: a refused entry leaves the files copied before it on disk, and the error says how many that is
 func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 	root := t.TempDir()
 	archive := buildOuterWrittenTar(t, []tarEntrySpec{
@@ -121,7 +116,6 @@ func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 	}
 }
 
-// @invariant: dist/ is rebuilt for a package that reads it, for a pattern that may name one, and for a command naming no package; a part's own cases compile their sheet from the sources
 func TestReadsDist(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -235,8 +229,6 @@ func distReadersInTree(t *testing.T) []string {
 	return slices.Compact(slices.Sorted(slices.Values(want)))
 }
 
-// @invariant: every test under test/ and zola/ that reads dist/ is in distReaders, so none reads a stale
-// one: a package left out fails here, and its own cases in a narrow run read the last build's sheet
 func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
 	want := distReadersInTree(t)
 	if got := slices.Clone(distReaders); !slices.Equal(got, want) {
@@ -244,8 +236,6 @@ func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
 	}
 }
 
-// @invariant: with no command the browser half of the gate runs: every browser-tagged package but the probes',
-// each run once (-count=1)
 func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
 	want := []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 	if !slices.Equal(browserHalf, want) {
@@ -288,8 +278,6 @@ func fakeGit(t *testing.T, listing string) {
 	t.Setenv("FAKE_LS_FILE", list)
 }
 
-// @invariant: the files sent are the ones git lists, as they are on disk: a file deleted on disk stays out, and
-// test/pictures-failed too (the copy back fills it)
 func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
 	root := t.TempDir()
 	for _, file := range []string{"go.mod", "components/site/btn/btn.css", "test/pictures-failed/btn-390.png"} {
@@ -310,8 +298,6 @@ func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
 	}
 }
 
-// @invariant: the image is looked for only once the Dockerfile's ignore file admits just the files the image's
-// hash reads: another list is refused before any docker call, naming both
 func TestEnsureTestImageRefusesAnIgnoreFileAdmittingMoreThanTheHashReads(t *testing.T) {
 	root := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(root, "test"), 0o755); err != nil {
@@ -536,7 +522,6 @@ func TestWriteRepositoryTar(t *testing.T) {
 	}
 }
 
-// @invariant: a path out of the root is refused before anything is written
 func TestWriteRepositoryTarRefusesAPathOutOfTheRoot(t *testing.T) {
 	var archive bytes.Buffer
 	if err := writeRepositoryTar(&archive, t.TempDir(), []string{"../escape"}); err == nil || err.Error() != `unsafe archive path "../escape"` {
@@ -544,8 +529,6 @@ func TestWriteRepositoryTarRefusesAPathOutOfTheRoot(t *testing.T) {
 	}
 }
 
-// @invariant: what the container wrote comes back under the root: a golden record, a picture's list, a failed
-// picture, each as the entry's bytes, and the count says how many
 func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	dstRoot := t.TempDir()
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{
@@ -572,7 +555,6 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	}
 }
 
-// @invariant: an empty written.tar copies nothing back
 func TestExtractWrittenTarOfAnEmptyInnerArchiveCopiesNothing(t *testing.T) {
 	count, err := extractWrittenTar(buildOuterWrittenTar(t, nil), t.TempDir())
 	if err != nil || count != 0 {
@@ -588,7 +570,6 @@ func TestExtractWrittenTarRefusesAStreamWithoutWrittenTar(t *testing.T) {
 	}
 }
 
-// @invariant: a path that could leave the root, or name the repository's own .git, is refused and writes nothing
 func TestExtractWrittenTarRefusesAnUnsafePath(t *testing.T) {
 	for _, badPath := range []string{"../escape.json", "./../escape.json", "nested/../../escape.json", "/etc/passwd", ".", "", ".git/config", "./.git/HEAD"} {
 		t.Run(badPath, func(t *testing.T) {
@@ -608,14 +589,12 @@ func TestExtractWrittenTarRefusesAnUnsafePath(t *testing.T) {
 	}
 }
 
-// @invariant: the root itself, as "./", is no path to write
 func TestCleanArchivePathRefusesTheRootItself(t *testing.T) {
 	if got, err := cleanArchivePath("./"); err == nil || err.Error() != `unsafe archive path "./"` {
 		t.Errorf("cleanArchivePath(\"./\") = (%q, %v), want the path refused", got, err)
 	}
 }
 
-// @invariant: written.tar holds regular files alone: a symlink entry is refused
 func TestExtractWrittenTarRefusesASymlinkEntry(t *testing.T) {
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "nested/link.json", typeflag: tar.TypeSymlink, mode: 0o777, body: "", linkname: "/etc/passwd"}})
 	if gotCount, err := extractWrittenTar(stream, t.TempDir()); err == nil || err.Error() != `written.tar entry "nested/link.json": non-regular type 50` || gotCount != 0 {

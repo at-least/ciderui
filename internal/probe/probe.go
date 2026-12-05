@@ -576,8 +576,6 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 	return out.Value, nil
 }
 
-// @invariant: safariQuits says whether Safari is quit before the session and after it: never the simulator's, which has no
-// Safari on the Mac; never with stays.
 func safariQuits(simulator, stays bool) bool {
 	return !simulator && !stays
 }

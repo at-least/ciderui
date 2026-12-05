@@ -1,6 +1,6 @@
 //go:build browser
 
-// @invariant: Every component's example at 390px on an emulated touch screen
+// @invariant: Every part's example at 390px on an emulated touch screen
 // (browser.Options.Touch): each control a finger can press, its box and its target
 // (hit-tested from its center, below), held to the HIG's control sizes (Accessibility,
 // Mobility: 44x44pt the default on iOS, 28x28pt the minimum). A control under the

@@ -1,8 +1,6 @@
 @layer components {
-  /* @invariant: the toolkit's DisplayList: its menu variant, and its sidebar variant
-     (data-variant="sidebar"), the list in a cui-console-sidebar. Each
-     part's sidebar block sits after the part's base and its media queries:
-     equal specificity, so the later one wins */
+  /* @trap: a part's sidebar block sits after the part's base and its media queries: equal
+     specificity, so the later one wins */
   .cui-console-menu {
     --cui-console-menu-hover: var(--cui-c-console-neutral-fill-quaternary);
 
@@ -14,9 +12,8 @@
     }
   }
 
-  /* @invariant: one column is the plain menu. Each column as wide as the popover
-     alone may be (350px less its 16px sides); a rule between them in the
-     popover's own 8px gap */
+  /* @invariant: each column as wide as the popover alone, the one menu's: 350px less its 16px
+     sides */
   .cui-console-menu-columns {
     display: flex;
     align-items: stretch;

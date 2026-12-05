@@ -1,6 +1,6 @@
 # ciderui
 
-AI agents wrote and maintain ciderui. This README is the only file written for people; every other document, comment and line of code is written for the agents that read and change them. What is decided, and why, is in [DESIGN.md](DESIGN.md).
+AI agents wrote and maintain ciderui entirely, and the repository is made for them to work in: agent coding, debugging and recursive self-improvement. This README is the only file written for people; every other document, comment and line of code is written for the agents that read and change them. What is decided, and why, is in [DESIGN.md](DESIGN.md).
 
 ## What it is
 
@@ -76,7 +76,7 @@ copyright = { text = "Copyright © 2026 Example Inc.", href = "/about/" }
 
 ## Developing
 
-Go is the one tool to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: apple.com's pages are measured again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; when they have changed, that run says so and the commit still passes. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
+Go and Docker are the only tools to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: apple.com's pages are measured again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; when they have changed, that run says so and the commit still passes. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
 
 ## License
 

@@ -16,7 +16,7 @@ import (
 
 // @invariant: the pages link their stylesheets to the test site's base_url:
 // served at another origin a page was drawn unstyled, a code line running it
-// 645px wide at 320px, so each page's two sheets are counted
+// 645px wide at 320px, so each page's two stylesheets are counted
 var baseURL = regexp.MustCompile(`(?m)^base_url = "([^"]+)"`)
 
 func siteOrigin(t *testing.T) string {

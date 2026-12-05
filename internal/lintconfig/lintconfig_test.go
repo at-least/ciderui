@@ -11,7 +11,6 @@ import (
 	"honnef.co/go/tools/stylecheck"
 )
 
-// TestStaticcheckChecksAreItsDefaultsLessST1005 fails if a staticcheck upgrade adds new NonDefault checks silently under "all".
 func TestStaticcheckChecksAreItsDefaultsLessST1005(t *testing.T) {
 	b, err := os.ReadFile("../../.golangci.yml")
 	if err != nil {

@@ -5,8 +5,6 @@
     line-height: 21px;
     font-weight: 400;
     letter-spacing: normal;
-    /* @trap: a consumer's text holds words with no space (a stack frame, a URL); at
-       normal one runs past the column and the page scrolls sideways */
     overflow-wrap: break-word;
 
     @media (width >= 640px) {
@@ -14,8 +12,6 @@
       line-height: 18px;
     }
 
-    /* @invariant: cui-prose's 14px on its 25px line, in the console's line: 12px under 21px,
-       10px under 18px */
     & > :where(* + *),
     & :where(blockquote) > :where(* + *) {
       margin-top: 12px;
@@ -25,8 +21,6 @@
       }
     }
 
-    /* @invariant: h1 and h2 one rung under the section's title (cui-console-h4-emph),
-       as the text sits in a section: cui-console-h5-emph from 640px */
     & :where(h1, h2) {
       font-size: 18px;
       line-height: 22px;
@@ -42,8 +36,6 @@
       font-weight: 600;
     }
 
-    /* @invariant: the section's 20px between blocks above a heading, so a heading opens
-       what follows it */
     & > :where(* + :is(h1, h2, h3, h4, h5, h6)) {
       margin-top: 1.25rem;
     }
@@ -129,8 +121,6 @@
       border-top: 1px solid var(--cui-c-console-neutral-border-tertiary);
     }
 
-    /* @trap: markdown writes a table with no wrapper, so the table scrolls itself (block,
-       its rows still a table's); its cells are cui-console-table's */
     & :where(table) {
       display: block;
       overflow-x: auto;

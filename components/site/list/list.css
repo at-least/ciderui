@@ -4,7 +4,6 @@
   }
 
   .cui-list-row {
-    /* @invariant: the title's ::after covers the row, a finger's target as tall as the row */
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -56,7 +55,6 @@
     }
   }
 
-  /* @invariant: positioned after the title's ::after, so a link of the page's in it takes its own tap */
   .cui-list-aside {
     position: relative;
     margin-top: 10px;

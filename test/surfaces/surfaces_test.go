@@ -22,8 +22,7 @@ import (
 
 const workerCount = 4
 
-// @invariant: layout contrast rules run here; DOM rules already ran on the host (test/axe).
-// @trap: axe puts 1:1 contrast in incomplete rather than violations, so mutation checks must use a low non-1:1 ratio.
+// @trap: axe puts 1:1 contrast in incomplete rather than violations
 var rules = []string{"color-contrast", "link-in-text-block"}
 
 type surfaceCase struct {
@@ -80,7 +79,7 @@ func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) (
 	return violations, nil
 }
 
-// @invariant: four workers swap body on reused per-set pages (with axe loaded once) and write findings by index to preserve order.
+// @invariant: a worker writes a case's findings at its index: the report keeps the cases' order
 func TestSurfaces(t *testing.T) {
 	axeDir, err := pinned.Axe()
 	if err != nil {

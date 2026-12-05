@@ -133,8 +133,6 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 	}
 }
 
-// @invariant: README's setup is the one this file builds: a submodule at
-// themes/ciderui and theme = "ciderui/zola"
 func TestReadmesSetupIsTheTestSites(t *testing.T) {
 	readme, err := os.ReadFile(filepath.Join(kit.Root, "README.md"))
 	if err != nil {
@@ -246,8 +244,7 @@ func TestHeadFeedsAndEmptyDescription(t *testing.T) {
 	}
 }
 
-// @invariant: a page with no description of its own takes the site's for its
-// meta tag: not its section's, which a page's template is not given
+// @invariant: the site's description, not its section's: a page's template is not given its section
 func TestAPageWithNoDescriptionTakesTheSites(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/content/writing.md"))
 	if err != nil {

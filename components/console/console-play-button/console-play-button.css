@@ -1,7 +1,6 @@
 @layer components {
-  /* @trap: the glyph, its ring's box; Lucide's play and stop filled: CSS wins over
-     the <svg>'s fill="none". Not filled and stroked: in the label's
-     translucent color the stroke over the fill drew a darker outline */
+  /* @trap: the glyph, its ring's box; Lucide's play and stop filled: CSS wins over the
+     <svg>'s fill="none" */
   .cui-console-play-button-glyph {
     flex: none;
     position: relative;

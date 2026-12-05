@@ -70,8 +70,7 @@ func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// @invariant: a variable scripts/docker would carry into the browser half is refused before any check runs, each
-// with the command that sets it on purpose (decision 64: the gate reads this tree alone)
+// @invariant: the gate reads this tree alone (decision 64)
 func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T) {
 	cases := []struct {
 		name  string

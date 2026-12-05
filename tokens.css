@@ -16,17 +16,14 @@
   --cui-c-neutral-hover: light-dark(#272729, #ffffff);
   --cui-c-neutral-active: light-dark(#18181a, #ededf2);
   --cui-c-on-neutral: light-dark(#ffffff, #000000);
-  /* @invariant: the global nav's ground */
   --cui-c-bar: light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.8));
   --cui-c-on-bar: light-dark(rgb(0 0 0 / 0.8), rgb(255 255 255 / 0.8));
   --cui-c-on-bar-hover: light-dark(#000000, #ffffff);
-  /* @invariant: an opened nav menu's ground */
   --cui-c-menu: light-dark(#fafafc, #161617);
   --cui-c-on-menu: light-dark(#333336, #e8e8ed);
   --cui-c-field: rgb(255 255 255 / 0.8);
   --cui-c-field-error: #fff2f4;
   --cui-c-field-disabled: rgb(0 0 0 / 0.01);
-  /* @invariant: a field's prefix's ground (a currency sign) */
   --cui-c-field-prefix: rgb(0 0 0 / 0.02);
   --cui-c-border-disabled: rgb(134 134 139 / 0.42);
   --cui-c-error: light-dark(#e30000, #ff453a);
@@ -40,7 +37,6 @@
   --cui-c-on-video: #ffffff;
   --cui-c-on-video-control: rgb(255 255 255 / 0.9);
   --cui-c-on-video-time: rgb(255 255 255 / 0.55);
-  /* @invariant: a range's track, under the part played (the on-video white) */
   --cui-c-video-track: rgb(246 246 246 / 0.36);
 
   --cui-c-console-neutral-label-primary: light-dark(oklch(0.0% 0.000 0.0 / 0.85), oklch(100.0% 0.000 0 / 0.85));

@@ -51,7 +51,7 @@ var imageID = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 var goTarballArch = regexp.MustCompile(`https://go\.dev/dl/go[0-9.]+\.linux-([a-z0-9]+)\.tar\.gz`)
 
 // @external: go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
-// names its image's architecture. imageArch returns it, "" when the Dockerfile adds none.
+// names its image's architecture
 func imageArch(content string) string {
 	if match := goTarballArch.FindStringSubmatch(content); match != nil {
 		return match[1]
@@ -455,10 +455,8 @@ func repositoryFiles(root string) ([]string, error) {
 // through a command that names no package of ./)
 var distReaders = []string{"./acceptance", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/touch", "./zola"}
 
-// @external: readsDist says whether a command's packages read dist/. A package is an argument from ./ (the
-// repository's own; `./` counts for every package under it, a pattern's part before ... for every package
-// under it; `.` names none). With none named the command is not read: dist/ is rebuilt, since a stale one
-// fails a test silently and a rebuild costs two seconds (measured on the mini).
+// @external: with no package of ./ named, dist/ is rebuilt as well: a stale one fails a test silently, and a
+// rebuild costs two seconds (measured on the mini)
 func readsDist(command []string) bool {
 	named := false
 	for _, arg := range command {

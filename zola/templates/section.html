@@ -1,8 +1,6 @@
 {% extends "base.html" %}
-{#- A section: its title, its description and its markdown, then its pages
-    as rows (cui-list: title, description, date), under [extra] heading if
-    it is set. paginate_by throws: ciderui has no pager, and without one
-    the pages after the first would be unreachable. -#}
+{#- paginate_by throws: ciderui has no pager, and without one the pages
+    after the first would be unreachable. -#}
 {% block title %}{% if section.path == "/" %}{{ config.title }}{% else %}{{ section.title }} - {{ config.title }}{% endif %}{% endblock title %}
 {% block content -%}
 {%- if paginator is defined %}{{ throw(message="ciderui-zola: no pager; remove paginate_by from " ~ section.relative_path) }}{% endif -%}

@@ -15,13 +15,11 @@
   }
 
   .cui-console-strip-group {
-    /* @invariant: the header's containing block: it is placed over the group's top */
     position: relative;
     display: flex;
     gap: 12px;
     padding-top: 14px;
 
-    /* @trap: every group, so a group without labels is not stretched to one with */
     .cui-console-strip:has(.cui-console-strip-label) > & {
       padding-bottom: 14px;
     }
@@ -50,7 +48,6 @@
   }
 
   .cui-console-strip-item {
-    /* @invariant: the containing block of the marks, the label and the detail */
     position: relative;
     display: block;
     flex: none;
@@ -58,8 +55,8 @@
     border: 2px solid transparent;
     border-radius: 16px;
     scroll-snap-align: start;
-    /* @external: Safari's own style sheet gives a link cursor: auto where Chromium's gives pointer
-       (measured 2026-12-03): App Store Connect's thumbnail shows the hand in either */
+    /* @external: Safari's own style sheet gives a link cursor, auto, where Chromium's gives
+       pointer: App Store Connect's thumbnail shows the hand in either */
     cursor: pointer;
 
     @media (forced-colors: active) {
@@ -93,11 +90,8 @@
     }
   }
 
-  /* @trap: out of the item's box, so its ring and its marks keep the picture's;
-     the group keeps its room */
   .cui-console-strip-label {
     position: absolute;
-    /* @invariant: 5px under the picture, past the item's 2px of room */
     top: calc(100% + 3px);
     left: 2px;
     right: 2px;

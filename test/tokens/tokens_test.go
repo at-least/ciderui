@@ -22,8 +22,6 @@ import (
 
 const desktopWidth = 1200
 
-// @invariant: one side of a contract: an apple.com reference
-// (page, probe, width, property, state) or Fitted's reason
 type source struct {
 	page        reference.Page
 	probe       string
@@ -45,8 +43,8 @@ func fitted(why string) source {
 	return source{page: reference.Page{}, probe: "", width: 0, prop: "", state: "", fitted: why}
 }
 
-// @invariant: each color's light and dark side: [page, probe, width, property, state?]
-// where apple.com shows it, or 'fitted: why', held by the contrast checks
+// @invariant: each color's light and dark side: apple.com's where it shows it, or 'fitted: why',
+// held by the contrast checks
 var contract = []struct {
 	name        string
 	light, dark source

@@ -1,6 +1,4 @@
 @layer components {
-  /* @invariant: a live line the page's script fills with what its request did (role="status"),
-     data-state="error" when it failed; empty, it takes no room */
   .cui-console-message {
     color: var(--cui-c-console-neutral-label-primary);
 
@@ -8,8 +6,6 @@
       color: var(--cui-c-console-error-label-primary);
     }
 
-    /* @trap: not display: none, which takes a live region out of the accessibility
-       tree, so what arrives is not announced: out of the flow, an empty one leaves no margin or gap behind */
     &:empty {
       position: absolute;
     }

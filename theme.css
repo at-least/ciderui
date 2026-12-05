@@ -23,7 +23,6 @@
   --background-color-page: var(--cui-set-bg-page);
   --background-color-alt: var(--cui-set-bg-alt);
 
-  /* @invariant: border a control's edge; divider a rule's */
   --color-border: var(--cui-set-border);
   --color-divider: var(--cui-set-divider);
   --color-link: var(--cui-set-link);

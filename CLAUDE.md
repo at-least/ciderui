@@ -20,7 +20,7 @@ own files, not here.
 | `acceptance/` | Boundary tests importing only public entry points and gomponents |
 | `internal/pinned/` | Every tool at one version and checksum: Tailwind, Zola, Node, jsdom, axe, lucide |
 | `internal/kit/` | The repository's layout and the stylesheets' build |
-| `test/` | The browser suite (pictures, rules, surfaces), the host's axe, the probes |
+| `test/` | The browser suite (pictures, rules, surfaces, settings, tokens, touch, type), the kit's own tests (`assets`, `page`), the host's axe, the probes, the image's Dockerfile |
 | `reference/` | What was measured, each value with its probe, page, browser and date |
 | `scripts/` | `gate`, `docker`, `safari`, `build-lucide`, `fetch` |
 
@@ -56,8 +56,7 @@ own files, not here.
 ## Working here
 
 - Pin wanted behavior with a test named for it; do not record dated user quotes as authority. Keep
-  taste, look, and architecture in `DESIGN.md`, and never renumber existing decisions cited across
-  the codebase.
+  taste, look and architecture in `DESIGN.md`.
 - A measured number names its source (`reference/`). A number nobody measured is a guess, and
   says so.
 - Parallel agents get a worktree each (`git worktree add --detach <dir> main`). Let them iterate

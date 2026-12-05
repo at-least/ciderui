@@ -1,6 +1,4 @@
 @layer components {
-  /* @invariant: as wide as the page's room for it (rule 6: its width in a row is the page's); its
-     shape 16:9, so no page writes a pixel size */
   .cui-console-artwork {
     display: block;
     width: 100%;

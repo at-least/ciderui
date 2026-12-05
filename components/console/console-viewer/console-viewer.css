@@ -52,8 +52,6 @@
     }
   }
 
-  /* @trap: its own row above the picture, as Quick Look's title bar: over a
-     white picture's corner the gray button vanished */
   .cui-console-viewer-close {
     display: flex;
     flex: none;

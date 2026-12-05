@@ -1,5 +1,4 @@
 @layer components {
-  /* @invariant: a containing block its overlay is laid over its picture in (rule 6) */
   .cui-console-player {
     position: relative;
     display: grid;
@@ -8,13 +7,12 @@
     letter-spacing: normal;
     aspect-ratio: 16 / 9;
 
-    /* @external: muse's script puts the player's parent in full screen, not
-       the player */
+    /* @external: a page's script (muse's) puts the player's parent in full
+       screen, not the player */
     :fullscreen > & {
       width: min(100vw, 100vh * 16 / 9);
     }
 
-    /* @invariant: the picture: a <video>, or the page's element of stills */
     & > :where(:first-child) {
       grid-area: 1 / 1;
       display: block;
@@ -123,9 +121,6 @@
     display: none;
   }
 
-  /* @invariant: the footer's row, lifted by its own height (the row's: its size
-     contained, it adds none) over the footer while the controls show, and
-     at the foot while they hide; its lines overflow upward */
   .cui-console-player-subtitles {
     grid-row: 4;
     container-type: size;
@@ -146,7 +141,6 @@
     }
   }
 
-  /* @invariant: the page's script writes the cue */
   .cui-console-player-cue {
     text-shadow: var(--cui-video-cue-shadow);
 
@@ -170,7 +164,6 @@
   .cui-console-player-buttons {
     grid-area: buttons;
     min-width: 0;
-    /* @trap: over the scrubber's hit area, which reaches up into this row */
     position: relative;
     z-index: 1;
     display: flex;
@@ -282,10 +275,8 @@
     }
   }
 
-  /* @invariant: a range the page's script fills: --cui-console-player-value, the share
-     played (or the volume), as a percentage. Its box is the 44px a pointer
-     hits; its margins give back all but the thumb's height, so its row
-     stays the thumb's and the line stays thin */
+  /* @invariant: a range the page's script fills: --cui-console-player-value, the share played (or
+     the volume), as a percentage */
   .cui-console-player-range {
     --cui-console-player-value: 0%;
     --cui-console-player-track: 5px;
@@ -295,8 +286,6 @@
     --cui-console-player-fill: linear-gradient(to right, var(--cui-c-on-video) var(--cui-console-player-value), var(--cui-c-video-track) var(--cui-console-player-value));
 
     grid-area: range;
-    /* @trap: over the times' text its target reaches down into: unpositioned,
-       the text takes the pointer there */
     position: relative;
     display: block;
     width: 100%;
@@ -374,7 +363,7 @@
     }
   }
 
-  /* @invariant: the scrubber's preview, over the time under the pointer: the page's
+  /* @invariant: the range's preview, over the time under the pointer: the page's
      script fills its picture and line, writes
      --cui-console-player-preview-x (the pointer's x in the bar, a length)
      and shows it; it stays inside the bar's ends */

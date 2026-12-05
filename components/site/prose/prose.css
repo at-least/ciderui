@@ -4,8 +4,6 @@
     font-size: 17px;
     line-height: 25px;
     letter-spacing: var(--cui-tracking-17);
-    /* @trap: a consumer's text holds words with no space (a bare URL, a path); at
-       normal one runs past the column and the page scrolls sideways */
     overflow-wrap: break-word;
 
     & > :where(* + *) {
@@ -231,8 +229,6 @@
       }
     }
 
-    /* @trap: markdown writes a table with no wrapper, so the table scrolls itself
-       (block, its rows still a table's) where Apple Support wraps it */
     & :where(table) {
       display: block;
       overflow-x: auto;

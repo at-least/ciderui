@@ -87,8 +87,7 @@ func loadEmbeddedKit() markupKit {
 }
 
 // @invariant: CheckMarkup says what to write on a class with no default (markup.go's requiredDataAttr) by the
-// values the kit's rules select, so each required attribute needs a rule that selects a value on its class: a
-// class added to the map, or a rule renamed or removed, fails here at load, naming every class at once
+// values the kit's rules select, so a required attribute no rule selects a value for would leave that message unsaid
 func requireDataAttrs(both vocab) {
 	var problems []string
 	for class, needed := range requiredDataAttr {
@@ -111,13 +110,11 @@ func buildKit(src kitSources) markupKit {
 	themeVars := varBindings(src.themeCSS)
 	siteSlots := slotUtilitiesForSet(themeVars, src.siteSetCSS)
 	consoleSlots := slotUtilitiesForSet(themeVars, src.consoleSetCSS)
-	// @invariant: setBoth holds both sets' slot utilities, with site winning if both ever bound one slot.
 	bothSlots := make(map[slotKey]string, len(consoleSlots)+len(siteSlots))
 	maps.Copy(bothSlots, consoleSlots)
 	maps.Copy(bothSlots, siteSlots)
 
-	// @trap: base.css's coarse-pointer touch target names classes from both sets;
-	// newVocab subtracts otherClasses so each set's vocabulary stays pure.
+	// @trap: base.css's coarse-pointer touch target names classes of both sets, so the other set's are subtracted here.
 	return markupKit{
 		siteHref:    src.siteHref,
 		consoleHref: src.consoleHref,

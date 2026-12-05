@@ -28,7 +28,7 @@ type tbQuery struct {
 	name    string
 }
 
-// @invariant: compiles all parts with fonts.css (avoiding Linux fallback Arial) and scans part test files for custom markup.
+// @invariant: fonts.css is imported before the parts: without it the image's Chromium falls back to Arial.
 func kitSheet(parts []kit.Part) kit.Sheet {
 	imports := make([]string, 0, 2+len(parts))
 	imports = append(imports, `@import "fonts.css";`, `@import "index.css";`)

@@ -12,9 +12,8 @@ type Page struct {
 	Browser     string `json:"browser,omitempty"`
 	ColorScheme string `json:"colorScheme,omitempty"`
 	Touch       bool   `json:"touch,omitempty"`
-	// Widths defaults to [1600 1200 900 390].
-	Widths []int `json:"widths,omitempty"`
-	Wait   int   `json:"wait,omitempty"`
+	Widths      []int  `json:"widths,omitempty"`
+	Wait        int    `json:"wait,omitempty"`
 	// Settle is ms waited after each resize.
 	Settle int     `json:"settle,omitempty"`
 	Probes []Probe `json:"probes"`
@@ -23,9 +22,7 @@ type Page struct {
 // @external: one width inside each of apple.com's bands
 var defaultWidths = []int{1600, 1200, 900, 390}
 
-// Resolved returns p with each empty field holding its default: Widths
-// [1600 1200 900 390], Browser chromium, Settle 800ms, and each probe's
-// Hovered 1500ms and Typed 2500ms. It writes none of p's slices.
+// Resolved returns p with each empty field holding its default. It writes none of p's slices.
 func (p Page) Resolved() Page {
 	if len(p.Widths) == 0 {
 		p.Widths = slices.Clone(defaultWidths)

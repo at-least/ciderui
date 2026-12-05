@@ -214,8 +214,8 @@ func TestPage(t *testing.T) {
 	check.Equal(t, "reduced motion scrolls at once", opened.elem("#smooth").prop("scroll-behavior"), "auto")
 	check.Equal(t, "reduced motion scrolls a fixed background with its page", opened.elem("#fixed").prop("background-attachment"), "scroll")
 
-	// @invariant: a site's setup as README.md tells it: its own utilities' sheet, built once,
-	// linked after the set's dist sheet
+	// @invariant: a site's setup as README.md tells it: its own utilities' stylesheet, built once,
+	// linked after the set's dist stylesheet
 	own, err := kit.OwnSheet(ownClasses)
 	if err != nil {
 		t.Fatal(err)

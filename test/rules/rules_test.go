@@ -88,8 +88,6 @@ func haloControls(t *testing.T) []haloControl {
 	return controls
 }
 
-// @invariant: one keyboard's stop in an example, as the rules read it: its element, its
-// classes and the color scheme it sits in
 type stop struct {
 	Tag    string   `json:"tag"`
 	Own    []string `json:"own"`

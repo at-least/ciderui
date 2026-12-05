@@ -85,7 +85,6 @@
   }
 
   .cui-footer-section {
-    /* @invariant: the containing block of its toggle and its rule */
     position: relative;
     margin-left: -4px;
     padding: 0 4px 1px;

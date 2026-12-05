@@ -140,7 +140,6 @@ func TestAssetsFindsNothingElse(t *testing.T) {
 	}
 }
 
-// @invariant: target/ciderui is the command's own example: a dir not made yet
 func TestWriteCSSWritesUtilitiesAndWhatItImports(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "target", "ciderui")
 	if err := ciderui.WriteCSS(dir); err != nil {

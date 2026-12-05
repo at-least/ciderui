@@ -27,7 +27,7 @@ func parseGolden(path string, raw []byte) (map[string]string, error) {
 	return values, nil
 }
 
-// @invariant: golden.json matches JSON.stringify(values, null, 1) plus newline, updating existing keys in place (decision 53).
+// @invariant: golden.json keeps the shape the Node probes wrote, JSON.stringify(values, null, 1) plus a newline, so a record is rewritten byte for byte (decision 53).
 type goldenRecorder struct {
 	entries ojson.Object
 }
@@ -40,14 +40,12 @@ func (r *goldenRecorder) bytes() []byte {
 	return append(ojson.Marshal(r.entries), '\n')
 }
 
-// @invariant: record is a run's golden file in one mode: recording, written from what the checks read; verifying,
-// which every read value is held to
+// @invariant: exactly one of recorder and verifier is set, the run's one mode: recording writes the file from what the checks read, verifying holds each read to it
 type record struct {
 	recorder *goldenRecorder
 	verifier *goldenVerifier
 }
 
-// @invariant: newRecord sets the one mode a run has, recording or verifying, in place of two fields of which one is set
 func newRecord(recording bool, part string, values map[string]string, file, hint string) record {
 	if recording {
 		return record{recorder: &goldenRecorder{}}
@@ -55,7 +53,6 @@ func newRecord(recording bool, part string, values map[string]string, file, hint
 	return record{verifier: newGoldenVerifier(part, values, file, hint)}
 }
 
-// @invariant: take holds what a check read to the file, or recording keeps each value under its key and holds none
 func (r record) take(caseName string, chk Check, width int, got map[string]string) []assertion {
 	if r.recorder == nil {
 		return r.verifier.check(caseName, chk, width, got)
@@ -66,8 +63,6 @@ func (r record) take(caseName string, chk Check, width int, got map[string]strin
 	return nil
 }
 
-// @invariant: endRun ends a run for either runner as planRecord says: the record at path is written, held back with
-// that said, or read for values no check read
 func (r record) endRun(t *testing.T, ran, failed int, runFilter, path string) {
 	t.Helper()
 	switch planRecord(ran, failed, runFilter, r.recorder != nil) {
@@ -85,7 +80,6 @@ func (r record) endRun(t *testing.T, ran, failed int, runFilter, path string) {
 	}
 }
 
-// @external: goldenVerifier holds the record's file, to name it, and the hint that records it.
 type goldenVerifier struct {
 	part   string
 	file   string
