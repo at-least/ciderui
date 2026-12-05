@@ -202,8 +202,8 @@ func call(frame playwright.Frame, fn string, arg any) (ojson.Value, error) {
 }
 
 type session struct {
-	pw  playwright.Page
-	cdp playwright.CDPSession
+	page playwright.Page
+	cdp  playwright.CDPSession
 }
 
 func (s session) send(method string, params map[string]any) (map[string]any, error) {
@@ -241,22 +241,22 @@ func children(n map[string]any, keys []string) []map[string]any {
 	return out
 }
 
-func find(n map[string]any, attribute string, keys []string) map[string]any {
+func find(n map[string]any, attribute string, keys []string) (map[string]any, bool) {
 	if hasAttribute(n, attribute) {
-		return n
+		return n, true
 	}
 	for _, c := range children(n, keys) {
-		if f := find(c, attribute, keys); f != nil {
-			return f
+		if node, found := find(c, attribute, keys); found {
+			return node, true
 		}
 	}
-	return nil
+	return nil, false
 }
 
 // @external: the DevTools node of the element tagged data-cui-state in this frame: a
 // frame's document is reached through its iframe in the page's whole tree
 func (s session) stateNode(frame playwright.Frame) (any, error) {
-	if frame == s.pw.MainFrame() {
+	if frame == s.page.MainFrame() {
 		doc, err := s.send("DOM.getDocument", map[string]any{"depth": 0})
 		if err != nil {
 			return nil, err
@@ -281,7 +281,7 @@ func (s session) stateNode(frame playwright.Frame) (any, error) {
 		if !ok {
 			return nil, fmt.Errorf("DOM.getDocument root gave %T", whole["root"])
 		}
-		if n := find(wholeRoot, "data-cui-state", []string{"children", "shadowRoots"}); n != nil {
+		if n, found := find(wholeRoot, "data-cui-state", []string{"children", "shadowRoots"}); found {
 			return n["nodeId"], nil
 		}
 		return nil, nil
@@ -304,11 +304,9 @@ func (s session) stateNode(frame playwright.Frame) (any, error) {
 	if !ok {
 		return nil, fmt.Errorf("DOM.getDocument root gave %T", whole["root"])
 	}
-	var doc map[string]any
-	if n := find(wholeRoot, "data-cui-frame", []string{"children", "contentDocument", "shadowRoots"}); n != nil {
-		doc, _ = n["contentDocument"].(map[string]any)
-	}
-	if doc == nil {
+	iframeNode, _ := find(wholeRoot, "data-cui-frame", []string{"children", "contentDocument", "shadowRoots"})
+	doc, ok := iframeNode["contentDocument"].(map[string]any)
+	if !ok {
 		return nil, fmt.Errorf("the page's session does not reach the document of %s", frame.URL())
 	}
 	q, err := s.send("DOM.querySelector", map[string]any{"nodeId": doc["nodeId"], "selector": "[data-cui-state]"})
@@ -318,16 +316,16 @@ func (s session) stateNode(frame playwright.Frame) (any, error) {
 	return q["nodeId"], nil
 }
 
-func (s session) frameOf(p pagespec.Probe) (playwright.Frame, error) {
-	if p.Frame == "" {
-		return s.pw.MainFrame(), nil
+func (s session) frameOf(probeSpec pagespec.Probe) (playwright.Frame, error) {
+	if probeSpec.Frame == "" {
+		return s.page.MainFrame(), nil
 	}
-	for _, f := range s.pw.Frames() {
-		if strings.Contains(f.URL(), p.Frame) {
+	for _, f := range s.page.Frames() {
+		if strings.Contains(f.URL(), probeSpec.Frame) {
 			return f, nil
 		}
 	}
-	return nil, fmt.Errorf("no frame whose URL holds %s", p.Frame)
+	return nil, fmt.Errorf("no frame whose URL holds %s", probeSpec.Frame)
 }
 
 type actionKind uint8
@@ -356,26 +354,26 @@ type probeAction struct {
 // @external: a tap, typing or a click once, at the first width the probe is
 // read: what it opens stays so as the window narrows; a hover at every width,
 // and the first kind a probe names alone
-func action(p pagespec.Probe, clicked, touch bool) (probeAction, error) {
-	if p.Hover != "" || p.HoverAt != nil {
+func action(probeSpec pagespec.Probe, clicked, touch bool) (probeAction, error) {
+	if probeSpec.Hover != "" || probeSpec.HoverAt != nil {
 		if touch {
-			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a hover on a touch spec", p.Name)
+			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a hover on a touch spec", probeSpec.Name)
 		}
-		return probeAction{kind: hover, target: p.Hover, at: p.HoverAt, keys: nil, first: !clicked}, nil
+		return probeAction{kind: hover, target: probeSpec.Hover, at: probeSpec.HoverAt, keys: nil, first: !clicked}, nil
 	}
 	if clicked {
 		return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
 	}
 	switch {
-	case p.Tap != "":
+	case probeSpec.Tap != "":
 		if !touch {
-			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a tap on a spec that is not touch", p.Name)
+			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a tap on a spec that is not touch", probeSpec.Name)
 		}
-		return probeAction{kind: tap, target: p.Tap, at: nil, keys: nil, first: true}, nil
-	case len(p.Type) > 0:
-		return probeAction{kind: typing, target: "", at: nil, keys: p.Type, first: true}, nil
-	case p.Click != "" || p.ClickAt != nil:
-		return probeAction{kind: click, target: p.Click, at: p.ClickAt, keys: nil, first: true}, nil
+		return probeAction{kind: tap, target: probeSpec.Tap, at: nil, keys: nil, first: true}, nil
+	case len(probeSpec.Type) > 0:
+		return probeAction{kind: typing, target: "", at: nil, keys: probeSpec.Type, first: true}, nil
+	case probeSpec.Click != "" || probeSpec.ClickAt != nil:
+		return probeAction{kind: click, target: probeSpec.Click, at: probeSpec.ClickAt, keys: nil, first: true}, nil
 	}
 	return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
 }
@@ -436,7 +434,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 	if err != nil {
 		return nil, nil, err
 	}
-	devTools := session{pw: pwPage, cdp: cdp}
+	devTools := session{page: pwPage, cdp: cdp}
 	// @external: `touch`: the page read on a touch screen, from its load
 	if spec.Touch {
 		if _, err = devTools.send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
@@ -480,10 +478,10 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 		_, err := call(mainFrame, settleFor, 900)
 		return err
 	}
-	pointer := func(p pagespec.Probe, width int) error {
+	pointer := func(probeSpec pagespec.Probe, width int) error {
 		to := [2]float64{0, 899}
-		if p.Pointer != nil {
-			to = p.Pointer(width)
+		if probeSpec.Pointer != nil {
+			to = probeSpec.Pointer(width)
 		}
 		return pwPage.Mouse().Move(to[0], to[1])
 	}
