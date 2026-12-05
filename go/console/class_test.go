@@ -47,8 +47,8 @@ func TestEachPartWritesThePagesWords(t *testing.T) {
 			`data-control="play" aria-label="Go"`, `data-control="volume" min="0" max="100" value="100" aria-label="Loudness"`, `data-control="mute" aria-label="Silence"`,
 			`data-control="scrubber" min="0" max="0" value="0" aria-label="Position"`, `data-control="subtitles" aria-label="Captions"`, `data-control="full-screen" aria-label="Fill Screen"`,
 		}},
-		{"ConsolePlayButton", console.ConsolePlayButton{Attrs: nil, AriaLabel: "Listen", Label: "", PlayingLabel: ""}, []string{`aria-label="Listen"`}},
-		{"ConsolePlayButton", console.ConsolePlayButton{Attrs: nil, AriaLabel: "", Label: "Hear It", PlayingLabel: "Halt"}, []string{">Hear It<", ">Halt<"}},
+		{"ConsolePlayButton", console.ConsolePlayButton{AriaLabel: "Listen", Words: nil}, []string{`aria-label="Listen"`}},
+		{"ConsolePlayButton", console.ConsolePlayButton{AriaLabel: "", Words: &console.ConsolePlayButtonWords{Paused: "Hear It", Playing: "Halt"}}, []string{">Hear It<", ">Halt<"}},
 		{
 			"ConsoleContent",
 			console.ConsoleContent{Sidebar: &sidebar, Back: &console.ConsoleContentBack{Href: "/up", Label: "Up"}, Title: "Takes", Detail: "Every take.", Actions: nil, Children: nil},
@@ -77,9 +77,7 @@ func TestEachPartWritesThePagesAttrs(t *testing.T) {
 		part string
 		node g.Node
 	}{
-		{"ConsoleDisclosure", console.ConsoleDisclosure{Summary: "x", Attrs: hook, Children: nil}},
-		{"ConsoleEmpty", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "x", Body: "", Attrs: hook}},
-		{"ConsolePlayButton", console.ConsolePlayButton{AriaLabel: "x", Label: "", PlayingLabel: "", Attrs: hook}},
+		{"ConsoleBtn", console.ConsoleBtn{Href: "", Label: "x", Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: hook, Class: ""}},
 		{"ConsoleSection", console.ConsoleSection{Title: "x", Detail: "", Attrs: hook, Children: nil}},
 	} {
 		got := example.Render(item.node)

@@ -11,16 +11,13 @@ import (
 
 // ConsoleDisclosure is the HIG's disclosure control.
 type ConsoleDisclosure struct {
-	Summary string
-	// Attrs: the root's other attributes, for the page's script (data-*, an
-	// htmx attribute).
-	Attrs    g.Node
+	Summary  string
 	Children g.Node
 }
 
 func (d ConsoleDisclosure) Render(w io.Writer) error {
 	need.Field("console.ConsoleDisclosure", "a Summary", d.Summary)
-	return h.Details(h.Class("cui-console-disclosure"), d.Attrs,
+	return h.Details(h.Class("cui-console-disclosure"),
 		h.Summary(h.Class("cui-console-disclosure-summary"), lucide.ChevronRight.Class("cui-console-disclosure-chevron"), g.Text(d.Summary)),
 		d.Children,
 	).Render(w)

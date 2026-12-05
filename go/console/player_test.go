@@ -170,7 +170,7 @@ func TestPlayerRendersTheExamples(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		example.Check(t, player, path)
+		example.Check(t, player, path, "UPDATE_GOLDEN=1 go test ./go/console writes the player's examples")
 	}
 }
 

@@ -27,15 +27,12 @@ type ConsoleEmpty struct {
 	Title string
 	// Body says what to do next.
 	Body string
-	// Attrs: the root's other attributes, for the page's script (data-*, an
-	// htmx attribute).
-	Attrs g.Node
 }
 
 func (e ConsoleEmpty) Render(w io.Writer) error {
 	need.Field("console.ConsoleEmpty", "a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)", e.Size.value)
 	need.Field("console.ConsoleEmpty", "a Title", e.Title)
-	return h.Div(h.Class("cui-console-empty"), h.Data("size", e.Size.value), e.Attrs,
+	return h.Div(h.Class("cui-console-empty"), h.Data("size", e.Size.value),
 		g.If(e.Size == ConsoleEmptySizeLarge, lucide.Inbox.Class("cui-console-empty-icon")),
 		h.P(h.Class("cui-console-empty-title"), g.Text(e.Title)),
 		optionalText(h.P, "cui-console-empty-body", e.Body),

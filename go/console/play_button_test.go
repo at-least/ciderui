@@ -23,8 +23,8 @@ func TestPlayRendersTheExamples(t *testing.T) {
 		path, stopAriaLabel string
 		rest                console.ConsolePlayButton
 	}{
-		{"console/console-play-button/examples/play.html", "Stop", console.ConsolePlayButton{Attrs: nil, AriaLabel: "Play", Label: "", PlayingLabel: ""}},
-		{"console/console-play-button/examples/labelled.html", "", console.ConsolePlayButton{Attrs: nil, AriaLabel: "", Label: "Play This Line", PlayingLabel: "Stop"}},
+		{"console/console-play-button/examples/play.html", "Stop", console.ConsolePlayButton{AriaLabel: "Play", Words: nil}},
+		{"console/console-play-button/examples/labelled.html", "", console.ConsolePlayButton{AriaLabel: "", Words: &console.ConsolePlayButtonWords{Paused: "Play This Line", Playing: "Stop"}}},
 	} {
 		example.Check(t, h.Div(h.Class("flex flex-wrap items-center gap-3"), tc.rest, g.Raw(playing(example.Render(tc.rest), tc.stopAriaLabel))), tc.path)
 	}
@@ -32,11 +32,17 @@ func TestPlayRendersTheExamples(t *testing.T) {
 
 func TestPlayPanics(t *testing.T) {
 	example.Panics(t, func() console.ConsolePlayButton {
-		return console.ConsolePlayButton{Attrs: nil, AriaLabel: "Play", Label: "", PlayingLabel: ""}
+		return console.ConsolePlayButton{AriaLabel: "Play", Words: nil}
 	}, []example.Break[console.ConsolePlayButton]{
-		{Want: "console.ConsolePlayButton needs an AriaLabel without a Label, and none with one", Change: func(p *console.ConsolePlayButton) { p.AriaLabel = "" }},
-		{Want: "console.ConsolePlayButton needs an AriaLabel without a Label, and none with one", Change: func(p *console.ConsolePlayButton) { p.Label, p.PlayingLabel = "Play This Line", "Stop" }},
-		{Want: "console.ConsolePlayButton needs a Label and a PlayingLabel, or neither", Change: func(p *console.ConsolePlayButton) { p.AriaLabel, p.Label = "", "Play This Line" }},
-		{Want: "console.ConsolePlayButton needs a Label and a PlayingLabel, or neither", Change: func(p *console.ConsolePlayButton) { p.AriaLabel, p.PlayingLabel = "", "Stop" }},
+		{Want: "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words", Change: func(p *console.ConsolePlayButton) { p.AriaLabel = "" }},
+		{Want: "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words", Change: func(p *console.ConsolePlayButton) {
+			p.Words = &console.ConsolePlayButtonWords{Paused: "Play This Line", Playing: "Stop"}
+		}},
+		{Want: "console.ConsolePlayButtonWords needs a Paused", Change: func(p *console.ConsolePlayButton) {
+			p.AriaLabel, p.Words = "", &console.ConsolePlayButtonWords{Paused: "", Playing: "Stop"}
+		}},
+		{Want: "console.ConsolePlayButtonWords needs a Playing", Change: func(p *console.ConsolePlayButton) {
+			p.AriaLabel, p.Words = "", &console.ConsolePlayButtonWords{Paused: "Play This Line", Playing: ""}
+		}},
 	})
 }

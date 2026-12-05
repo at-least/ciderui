@@ -89,6 +89,15 @@ func TestCheckNamesTheExampleBothMarkupsAndWhereTheyFirstDiffer(t *testing.T) {
 	}
 }
 
+func TestCheckEndsAMismatchWithTheCallersWay(t *testing.T) {
+	path := exampleOf(t, "<p><b>a b</b></p>")
+	var rec recorder
+	example.Check(&rec, g.Raw("<p><b>a c</b></p>"), path, "UPDATE_GOLDEN=1 go test ./go/console writes the player's examples")
+	if want := `want: "<p><b>a b</b></p>"` + "\n" + "UPDATE_GOLDEN=1 go test ./go/console writes the player's examples"; !strings.HasSuffix(rec.message, want) {
+		t.Errorf("Check's failure is %q, want it to end with the way", rec.message)
+	}
+}
+
 func TestCheckPanicsOnAnExampleThatIsNotThere(t *testing.T) {
 	var rec recorder
 	if got, panicked := panicOf(func() { example.Check(&rec, g.Raw(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {

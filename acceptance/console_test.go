@@ -253,7 +253,6 @@ func TestConsoleControlsFieldDisclosureEmptyChartAndList(t *testing.T) {
 
 	disclosure, err := renderHTML(console.ConsoleDisclosure{
 		Summary:  "Advanced",
-		Attrs:    nil,
 		Children: h.P(g.Text("Retries: 3")),
 	})
 	if err != nil {
@@ -267,7 +266,6 @@ func TestConsoleControlsFieldDisclosureEmptyChartAndList(t *testing.T) {
 		Size:  console.ConsoleEmptySizeLarge,
 		Title: "No builds",
 		Body:  "Push a commit to start a build.",
-		Attrs: nil,
 	})
 	if err != nil {
 		t.Fatalf("ConsoleEmpty(large).Render: %v", err)
@@ -406,10 +404,8 @@ func TestConsoleTabsSegmentedControlTableAndStrip(t *testing.T) {
 
 func TestConsolePlayButtonPlayerAndChoiceMenu(t *testing.T) {
 	iconPlay, err := renderHTML(console.ConsolePlayButton{
-		AriaLabel:    "Play",
-		Label:        "",
-		PlayingLabel: "",
-		Attrs:        nil,
+		AriaLabel: "Play",
+		Words:     nil,
 	})
 	if err != nil {
 		t.Fatalf("ConsolePlayButton(icon).Render: %v", err)
@@ -419,10 +415,8 @@ func TestConsolePlayButtonPlayerAndChoiceMenu(t *testing.T) {
 	}
 
 	labelledPlay, err := renderHTML(console.ConsolePlayButton{
-		AriaLabel:    "",
-		Label:        "Listen",
-		PlayingLabel: "Stop",
-		Attrs:        nil,
+		AriaLabel: "",
+		Words:     &console.ConsolePlayButtonWords{Paused: "Listen", Playing: "Stop"},
 	})
 	if err != nil {
 		t.Fatalf("ConsolePlayButton(labelled).Render: %v", err)
