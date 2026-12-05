@@ -31,30 +31,30 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-func probeJSON(p signedinspec.Probe) ojson.Object {
-	out := ojson.Object{{Key: "name", Value: ojson.String(p.Name)}}
+func probeJSON(probe signedinspec.Probe) ojson.Object {
+	out := ojson.Object{{Key: "name", Value: ojson.String(probe.Name)}}
 	add := func(key string, value ojson.Value) { out = append(out, ojson.Member{Key: key, Value: value}) }
-	if p.Shadow != "" {
-		add("shadow", ojson.String(p.Shadow))
+	if probe.Shadow != "" {
+		add("shadow", ojson.String(probe.Shadow))
 	}
-	add("select", ojson.String(p.Select))
-	if p.Text != "" {
-		add("text", ojson.String(p.Text))
+	add("select", ojson.String(probe.Select))
+	if probe.Text != "" {
+		add("text", ojson.String(probe.Text))
 	}
-	if p.Nth != 0 {
-		add("nth", ojson.Float(float64(p.Nth)))
+	if probe.Nth != 0 {
+		add("nth", ojson.Float(float64(probe.Nth)))
 	}
-	if p.Up != 0 {
-		add("up", ojson.Float(float64(p.Up)))
+	if probe.Up != 0 {
+		add("up", ojson.Float(float64(probe.Up)))
 	}
-	if p.Unseen {
+	if probe.Unseen {
 		add("unseen", ojson.Bool(true))
 	}
-	if p.Pseudo != "" {
-		add("pseudo", ojson.String(p.Pseudo))
+	if probe.Pseudo != "" {
+		add("pseudo", ojson.String(probe.Pseudo))
 	}
-	add("props", stringArray(p.Props))
-	if p.Box {
+	add("props", stringArray(probe.Props))
+	if probe.Box {
 		add("box", ojson.Bool(true))
 	}
 	return out
@@ -139,11 +139,11 @@ func writeJSON(buf *bytes.Buffer, val ojson.Value, sorted bool) {
 	case ojson.Number:
 		// @invariant: a number as JavaScript writes the one it parsed, whatever the
 		// file's literal
-		num, err := strconv.ParseFloat(string(typed), 64)
+		number, err := strconv.ParseFloat(string(typed), 64)
 		if err != nil {
 			panic(fmt.Sprintf("signedin: %q is no number", typed))
 		}
-		buf.WriteString(string(ojson.Float(num)))
+		buf.WriteString(string(ojson.Float(number)))
 	default:
 		buf.Write(ojson.Marshal(typed))
 	}
@@ -192,8 +192,8 @@ func (c siteCLI) cookiesFile() string { return filepath.Join(c.profileDir, "cook
 
 // CLI is the command line over reference/<site>'s specs and its records (results/
 // pages.go's Pages), so every signed-in site is read and checked by the one reader.
-// resultsDir is reference/<site>/results, where --run and --save write a record.
-// origin is the site's. It returns the process exit code.
+// --run and --save write a record under reference/<site>/results. origin is the
+// site's. It returns the process exit code.
 func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[string]reference.SignedInPage) int {
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
@@ -343,7 +343,7 @@ func holdsID(input string) bool {
 	return false
 }
 
-func hasPrivateData(input string) bool { return holdsID(input) || uuidOrAddress.MatchString(input) }
+func holdsIDOrAddress(input string) bool { return holdsID(input) || uuidOrAddress.MatchString(input) }
 
 // @invariant: a JavaScript value as a template literal writes it
 func text(val ojson.Value) string {
@@ -406,7 +406,7 @@ func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (strin
 			}
 		}
 	}
-	if hasPrivateData(text(result.Get("path")) + stringify(read)) {
+	if holdsIDOrAddress(text(result.Get("path")) + stringify(read)) {
 		fails = append(fails, "it holds what may be the account's: an id or an address")
 	}
 	if len(fails) > 0 {

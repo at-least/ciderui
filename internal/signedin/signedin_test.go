@@ -272,7 +272,7 @@ func errText(err error) string {
 	return err.Error()
 }
 
-func TestHasPrivateData(t *testing.T) {
+func TestHoldsIDOrAddress(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
@@ -291,8 +291,8 @@ func TestHasPrivateData(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			if got := hasPrivateData(tc.input); got != tc.want {
-				t.Errorf("hasPrivateData(%q) = %v, want %v", tc.input, got, tc.want)
+			if got := holdsIDOrAddress(tc.input); got != tc.want {
+				t.Errorf("holdsIDOrAddress(%q) = %v, want %v", tc.input, got, tc.want)
 			}
 		})
 	}
