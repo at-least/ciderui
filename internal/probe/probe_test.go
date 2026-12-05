@@ -422,9 +422,8 @@ func TestEvaluated(t *testing.T) {
 	}
 }
 
-// @invariant: no Playwright option reaches Safari or the simulator, and SafariStays belongs to safari alone as
-// FirefoxHeaded to firefox: each is refused under another browser, and nothing else is. The rows ask refused,
-// which Open asks before it starts any browser, so a check that stops refusing launches none
+// @invariant: no Playwright option reaches Safari or the simulator, and SafariStays belongs to safari alone:
+// each is refused under another browser, and nothing else is. The rows ask refused, which Open asks before it starts any browser, so a check that stops refusing launches none
 func TestRefused(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -436,14 +435,9 @@ func TestRefused(t *testing.T) {
 		{name: "safari with ForcedColors", options: &Options{ForcedColors: true}, want: "no Playwright options in safari"},
 		{name: "ios with ForcedColors", options: &Options{ForcedColors: true}, want: "no Playwright options in ios"},
 		{name: "safari with Dark", options: &Options{Dark: true}, want: "no Playwright options in safari"},
-		{name: "ios with FirefoxHeaded", options: &Options{FirefoxHeaded: true}, want: "no Playwright options in ios"},
 		{name: "safari with SafariStays", options: &Options{SafariStays: true}, want: ""},
 		{name: "ios with SafariStays", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not ios"},
 		{name: "firefox with SafariStays", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not firefox"},
-		{name: "chromium with FirefoxHeaded", options: &Options{FirefoxHeaded: true}, want: "FirefoxHeaded applies only to firefox, not chromium"},
-		{name: "chrome with FirefoxHeaded", options: &Options{FirefoxHeaded: true}, want: "FirefoxHeaded applies only to firefox, not chrome"},
-		{name: "safari with FirefoxHeaded", options: &Options{FirefoxHeaded: true}, want: "no Playwright options in safari"},
-		{name: "firefox with FirefoxHeaded", options: &Options{FirefoxHeaded: true}, want: ""},
 		{name: "chromium with everything Playwright's", options: &Options{Page: &playwright.BrowserNewPageOptions{}, ForcedColors: true, Dark: true}, want: ""},
 		{name: "ios with no options", options: nil, want: ""},
 	}
@@ -467,9 +461,6 @@ func errText(err error) string {
 func TestPlanPlaywright(t *testing.T) {
 	t.Run("chromium default", func(t *testing.T) {
 		plan := planPlaywright(playwrightTarget{engine: "chromium", channel: ""}, nil)
-		if plan.useXvfb {
-			t.Errorf("planPlaywright(chromium, nil).useXvfb = true, want false")
-		}
 		if wantArgs := []string{"--font-render-hinting=none"}; !slices.Equal(plan.launch.Args, wantArgs) {
 			t.Errorf("planPlaywright(chromium, nil).launch.Args = %v, want %v", plan.launch.Args, wantArgs)
 		}
@@ -506,9 +497,6 @@ func TestPlanPlaywright(t *testing.T) {
 
 	t.Run("firefox default is headless", func(t *testing.T) {
 		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, nil)
-		if plan.useXvfb {
-			t.Errorf("planPlaywright(firefox, nil).useXvfb = true, want false")
-		}
 		if plan.launch.Headless != nil {
 			t.Errorf("planPlaywright(firefox, nil).launch.Headless = %v, want nil, Playwright's default", plan.launch.Headless)
 		}
@@ -517,14 +505,8 @@ func TestPlanPlaywright(t *testing.T) {
 		}
 	})
 
-	t.Run("firefox headed on Xvfb forced colors", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, &Options{FirefoxHeaded: true, ForcedColors: true})
-		if !plan.useXvfb {
-			t.Errorf("planPlaywright(firefox, headed).useXvfb = false, want true")
-		}
-		if plan.launch.Headless == nil || *plan.launch.Headless {
-			t.Errorf("planPlaywright(firefox, headed).launch.Headless = %v, want false", plan.launch.Headless)
-		}
+	t.Run("firefox forced colors", func(t *testing.T) {
+		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, &Options{ForcedColors: true})
 		wantPrefs := map[string]any{"browser.display.document_color_use": 2}
 		if !maps.Equal(plan.launch.FirefoxUserPrefs, wantPrefs) {
 			t.Errorf("planPlaywright(firefox, forced).launch.FirefoxUserPrefs = %v, want %v", plan.launch.FirefoxUserPrefs, wantPrefs)
@@ -662,14 +644,6 @@ func TestDateIsJavaScriptsISOString(t *testing.T) {
 func TestDirIsTheReferencesDirectoryUnderTheRoot(t *testing.T) {
 	if got, want := Dir("apple.com"), filepath.Join(kit.Root, "reference", "apple.com"); got != want {
 		t.Errorf("Dir(apple.com) = %q, want %q", got, want)
-	}
-}
-
-// @invariant: a page that needed no Xvfb (every one but Firefox headed) has nothing to close
-func TestXvfbCloseOfNoneIsNil(t *testing.T) {
-	var screen *xvfb
-	if err := screen.close(); err != nil {
-		t.Errorf("(*xvfb)(nil).close() error = %v, want nil", err)
 	}
 }
 

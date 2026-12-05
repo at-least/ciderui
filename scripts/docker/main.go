@@ -26,6 +26,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 )
 
@@ -59,18 +60,31 @@ func imageArch(content string) string {
 	return ""
 }
 
+// @external: CIDERUI_CHROME=1: the image with Google Chrome too (reference/chrome.Dockerfile), for a probe of
+// a page Playwright's Chromium cannot play; the tests never run in it
+const chromeEnv = "CIDERUI_CHROME"
+
+// @invariant: the two switches scripts/docker reads, each refused at any value but "1" before an image is built
+// or a container made: the recording it forwards into the container, and the image with Chrome
+func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
+	if recording, err = harness.Recording(updateGolden, harness.ChromiumRecord+" <package>"); err != nil {
+		return false, false, err
+	}
+	withChrome, err = harness.Switch(chromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+chromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
+	return recording, withChrome, err
+}
+
 func main() {
-	// @trap: scripts/docker forwards UPDATE_GOLDEN into the container, and its recorders re-record under "1" alone:
-	// "true" would verify a case against the record it was told to rewrite, so it is refused as the gate refuses the variable
-	if value, set := os.LookupEnv("UPDATE_GOLDEN"); set && value != "1" {
-		fmt.Fprintf(os.Stderr, "docker: UPDATE_GOLDEN=%s is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>\n", value)
+	recording, chrome, err := switches(os.Getenv(harness.UpdateEnv), os.Getenv(chromeEnv))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(2)
 	}
 	command := os.Args[1:]
 	if len(command) == 0 {
 		command = browserHalf
 	}
-	status, err := run(command)
+	status, err := run(command, recording, chrome)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
@@ -88,17 +102,14 @@ func docker(args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func run(command []string) (int, error) {
+func run(command []string, recording, chrome bool) (int, error) {
 	root := kit.Root
 	if readsDist(command) {
 		if err := kit.WriteAll(); err != nil {
 			return 0, fmt.Errorf("dist: %w", err)
 		}
 	}
-	// @external: CIDERUI_CHROME=1: the image with Google Chrome too
-	// (reference/chrome.Dockerfile), for a probe of a page Playwright's Chromium cannot
-	// play; the tests never run in it
-	id, err := ensureTestImage(root, os.Getenv("CIDERUI_CHROME") == "1")
+	id, err := ensureTestImage(root, chrome)
 	if err != nil {
 		return 0, err
 	}
@@ -108,8 +119,8 @@ func run(command []string) (int, error) {
 		// not the whole module
 		"-v", "ciderui-gocache:/root/.cache/go-build",
 	}
-	if _, set := os.LookupEnv("UPDATE_GOLDEN"); set {
-		args = append(args, "-e", "UPDATE_GOLDEN=1")
+	if recording {
+		args = append(args, "-e", harness.UpdateEnv+"=1")
 	}
 	// @invariant: run as image root (tar restores caller ownership) and timestamp before the command so only newly written files are copied back.
 	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
@@ -126,7 +137,7 @@ func run(command []string) (int, error) {
 
 	// @invariant: emptied here, not in the test: that runs in the container, which never
 	// holds this directory (left out by repositoryFiles), and the copy back only adds files
-	if err = os.RemoveAll(filepath.Join(root, "test/pictures-failed")); err != nil {
+	if err = os.RemoveAll(filepath.Join(root, changedPicturesDir)); err != nil {
 		return 0, err
 	}
 	files, err := repositoryFiles(root)
@@ -156,7 +167,26 @@ func run(command []string) (int, error) {
 	if err := copyBack(container, root); err != nil {
 		return 0, err
 	}
+	pictures, picturesErr := changedPictures(root)
+	if picturesErr != nil {
+		return 0, picturesErr
+	}
+	if pictures > 0 {
+		fmt.Printf("docker: %d changed picture(s) to look at in %s\n", pictures, changedPicturesDir)
+	}
 	return status, nil
+}
+
+// @invariant: test/pictures writes each picture unlike its record here, failing or recording; run empties it
+// before the container starts, so what it holds after the copy back is this run's
+const changedPicturesDir = "test/pictures-failed"
+
+func changedPictures(root string) (int, error) {
+	entries, err := os.ReadDir(filepath.Join(root, changedPicturesDir))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	return len(entries), err
 }
 
 func ensureTestImage(root string, chrome bool) (string, error) {
@@ -436,7 +466,7 @@ func repositoryFiles(root string) ([]string, error) {
 	}
 	var files []string
 	for path := range strings.SplitSeq(strings.TrimSuffix(string(out), "\x00"), "\x00") {
-		if path == "" || strings.HasPrefix(path, "test/pictures-failed/") {
+		if path == "" || strings.HasPrefix(path, changedPicturesDir+"/") {
 			continue
 		}
 		// @external: ls-files lists a tracked file deleted on disk, which tar fails on

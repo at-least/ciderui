@@ -1,0 +1,71 @@
+package ciderui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+// @invariant: every part with a record in Chromium has one in Safari, whose keys are all Chromium's: a part or
+// a case added without its Safari record, and a Safari value left behind by a check that is gone, stop at the
+// commit, not at the next Safari round (decision 66). The directories are read, not a list of parts
+func TestEveryPartsSafariRecordFollowsItsChromiumRecord(t *testing.T) {
+	chromium, err := filepath.Glob("components/*/*/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	safari, err := filepath.Glob("components/*/*/golden.safari.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(chromium) == 0 {
+		t.Fatal("components/*/*/golden.json names no file")
+	}
+	dirs := []string{}
+	for _, path := range append(chromium, safari...) {
+		dirs = append(dirs, filepath.ToSlash(filepath.Dir(path)))
+	}
+	slices.Sort(dirs)
+	for _, dir := range slices.Compact(dirs) {
+		mend := "UPDATE_GOLDEN=1 go run ./scripts/safari ./" + dir
+		chromiumKeys, chromiumErr := recordKeys(filepath.Join(dir, "golden.json"))
+		safariKeys, safariErr := recordKeys(filepath.Join(dir, "golden.safari.json"))
+		switch {
+		case errors.Is(safariErr, os.ErrNotExist):
+			t.Errorf("%s has golden.json and no golden.safari.json: record it with %s", dir, mend)
+			continue
+		case errors.Is(chromiumErr, os.ErrNotExist):
+			t.Errorf("%s has golden.safari.json and no golden.json: record Chromium's first, then %s", dir, mend)
+			continue
+		case chromiumErr != nil || safariErr != nil:
+			t.Errorf("%s: %v", dir, errors.Join(chromiumErr, safariErr))
+			continue
+		}
+		for _, key := range safariKeys {
+			if !slices.Contains(chromiumKeys, key) {
+				t.Errorf("%s/golden.safari.json holds %q, which golden.json does not: record it again with %s", dir, key, mend)
+			}
+		}
+	}
+}
+
+func recordKeys(path string) ([]string, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	values := map[string]string{}
+	if err := json.Unmarshal(raw, &values); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	return keys, nil
+}

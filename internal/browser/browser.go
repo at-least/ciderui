@@ -23,6 +23,10 @@ const (
 	DefaultHeight = 800
 )
 
+// @invariant: ImageTest is the one spelling of the command that runs a package's browser tests in the image, a
+// package named after it. -count=1: go test's cache knows nothing of the browser
+const ImageTest = "go run ./scripts/docker go test -count=1 -tags browser"
+
 type Browser struct {
 	owner   testing.TB
 	pw      *playwright.Playwright
@@ -44,7 +48,7 @@ func Launch(tb testing.TB) *Browser {
 func launch(tb testing.TB) (*Browser, error) {
 	tb.Helper()
 	if os.Getenv("CIDERUI_CONTAINER") != "1" {
-		return nil, errors.New("the browser runs only in test/Dockerfile's image: go run ./scripts/docker go test -tags browser <package>")
+		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + ImageTest + " <package>")
 	}
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {

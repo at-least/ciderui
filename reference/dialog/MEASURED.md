@@ -38,7 +38,7 @@ Measured 2026-10-19, and again in every row 2026-10-22 with claims 13 and 14 (`r
 ```sh
 BROWSER=safari go run ./reference/dialog      # Safari quit first (internal/probe); and ios, chrome
 BROWSER=chromium go run ./reference/dialog
-BROWSER=firefox go run ./reference/dialog     # Playwright's Firefox (go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox), headless; the row above was read in its window on Xvfb, which only FirefoxHeaded asks for
+BROWSER=firefox go run ./reference/dialog     # Playwright's Firefox (go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox), headless; the row above was read in its window on Xvfb, a way the probe no longer has
 ```
 
 `main.go` serves `page.html` on 127.0.0.1, clicks and presses through `internal/probe` and fails if a claim does not hold.

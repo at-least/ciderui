@@ -17,14 +17,18 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/reference"
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @invariant: a changed picture is written here for a reader to see
+// @invariant: a changed picture is written here for a reader to see, by a run that fails for it and by one
+// that records it; scripts/docker empties it before each run and copies it back after
 const failedDir = "test/pictures-failed"
+
+const recordCommand = harness.ChromiumRecord + " ./test/pictures"
 
 const workerCount = 4
 
@@ -59,7 +63,7 @@ func openExamplePage(instance *browser.Browser, set string) (*browser.Page, erro
 	return page, nil
 }
 
-func captureExample(page *browser.Page, item example, golden map[string]string, update bool) ([]shot, error) {
+func captureExample(page *browser.Page, item example, golden map[string]string) ([]shot, error) {
 	html, err := kit.FramedExampleHTML(item.part, item.file)
 	if err != nil {
 		return nil, err
@@ -85,7 +89,7 @@ func captureExample(page *browser.Page, item example, golden map[string]string, 
 		sum := sha256.Sum256(picture)
 		hash := hex.EncodeToString(sum[:])
 		taken[widthIndex].hash = hash
-		if !update && hash != golden[pictureKey(item, width)] {
+		if keep, _ := judge(golden[pictureKey(item, width)], hash, false); keep {
 			taken[widthIndex].picture = picture
 		}
 	}
@@ -94,15 +98,19 @@ func captureExample(page *browser.Page, item example, golden map[string]string, 
 
 // @invariant: a worker writes an example's pictures at its index: pictures.json keeps the examples' order
 func TestPictures(t *testing.T) {
-	update := os.Getenv("UPDATE_GOLDEN") == "1"
+	update, err := harness.Recording(os.Getenv(harness.UpdateEnv), recordCommand)
+	if err != nil {
+		t.Fatal(err)
+	}
 	goldenFile := filepath.Join(kit.Root, "test/pictures.json")
 	golden := map[string]string{}
-	if !update {
-		raw, err := os.ReadFile(goldenFile)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := json.Unmarshal(raw, &golden); err != nil {
+	// @invariant: a recording reads the old record too, to show what it changes; with none yet every picture is new
+	raw, err := os.ReadFile(goldenFile)
+	if err != nil && (!update || !errors.Is(err, os.ErrNotExist)) {
+		t.Fatal(err)
+	}
+	if err == nil {
+		if err = json.Unmarshal(raw, &golden); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -167,7 +175,7 @@ func TestPictures(t *testing.T) {
 					}
 					pages[item.part.Set] = page
 				}
-				taken, err := captureExample(page, item, golden, update)
+				taken, err := captureExample(page, item, golden)
 				if err != nil {
 					errs[i] = err
 					return
@@ -191,20 +199,29 @@ func TestPictures(t *testing.T) {
 			name := pictureKey(item, width)
 			seen = append(seen, ojson.Member{Key: name, Value: ojson.String(shots[i][widthIndex].hash)})
 			saved := fmt.Sprintf("%s/%s-%s-%d.png", failedDir, item.part.Name, item.file, width)
-			if picture := shots[i][widthIndex].picture; len(picture) > 0 && !check.Hold(t, shots[i][widthIndex].hash == golden[name], fmt.Sprintf("%spx: the picture changed, see %s (if meant: UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures)", name, saved)) {
-				if err := os.MkdirAll(filepath.Join(kit.Root, failedDir), 0o755); err != nil {
-					t.Fatal(err)
-				}
-				if err := os.WriteFile(filepath.Join(kit.Root, saved), picture, 0o644); err != nil {
-					t.Fatal(err)
-				}
+			keep, fail := judge(golden[name], shots[i][widthIndex].hash, update)
+			if !keep {
+				continue
+			}
+			if err := os.MkdirAll(filepath.Join(kit.Root, failedDir), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(kit.Root, saved), shots[i][widthIndex].picture, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if fail {
+				check.Hold(t, false, fmt.Sprintf("%spx: the picture changed, see %s (if meant: %s)", name, saved, recordCommand))
+			} else {
+				t.Logf("%spx: recorded anew, see %s", name, saved)
 			}
 		}
 	}
+	// @invariant: a recording drops a name with no example from the record it writes: only a verifying run holds one
 	if update {
 		if err := os.WriteFile(goldenFile, append(ojson.Marshal(seen), '\n'), 0o644); err != nil {
 			t.Fatal(err)
 		}
+		return
 	}
 	var unseen []string
 	for name := range golden {

@@ -18,7 +18,7 @@ const btnHint = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags 
 func TestRecordHintNamesTheCommandAtThePartsPackage(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(kit.Root, "components", "console", "btn")
-	if got := recordHint(chromiumRecord, dir); got != btnHint {
+	if got := recordHint(ChromiumRecord, dir); got != btnHint {
 		t.Errorf("recordHint(%s) = %q, want %q", dir, got, btnHint)
 	}
 }

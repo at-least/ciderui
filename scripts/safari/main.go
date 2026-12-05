@@ -3,12 +3,15 @@
 //	go run ./scripts/safari [<package>...]
 //
 // With no package, every part (./components/...). One package at a time: safaridriver drives
-// one Safari on the host (internal/probe's lock).
+// one Safari on the host (internal/probe's lock). Under UPDATE_GOLDEN=1 the packages are recorded,
+// then verified against what was just recorded.
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
@@ -28,13 +31,50 @@ func round(packages []string) []string {
 	return append(append([]string{"go"}, roundFlags...), packages...)
 }
 
+type pass struct {
+	name string
+	env  []string
+}
+
+// @invariant: a recording is one command: its packages recorded, then verified with the variable gone, so a
+// record that Safari does not read the same twice fails the run that wrote it. Each pass's environment is the
+// caller's less UPDATE_GOLDEN, which the recording pass alone gets back
+func passes(recording bool, environ []string) []pass {
+	env := []string{}
+	for _, entry := range environ {
+		if !strings.HasPrefix(entry, harness.UpdateEnv+"=") {
+			env = append(env, entry)
+		}
+	}
+	env = append(env, harness.SafariEnv+"=1")
+	verify := pass{name: "verify", env: env}
+	if !recording {
+		return []pass{verify}
+	}
+	record := pass{name: "record", env: append(append([]string{}, env...), harness.UpdateEnv+"=1")}
+	return []pass{record, verify}
+}
+
 func main() {
+	recording, err := harness.Recording(os.Getenv(harness.UpdateEnv), harness.SafariRecord+" [<package>...]")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "safari:", err)
+		os.Exit(2)
+	}
 	args := round(os.Args[1:])
-	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Dir = kit.Root
-	cmd.Env = append(os.Environ(), harness.SafariEnv+"=1")
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	if err := cmd.Run(); err != nil {
-		os.Exit(1)
+	for _, each := range passes(recording, os.Environ()) {
+		if recording {
+			fmt.Println("safari:", each.name)
+		}
+		cmd := exec.Command(args[0], args[1:]...)
+		cmd.Dir = kit.Root
+		cmd.Env = each.env
+		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		if err := cmd.Run(); err != nil {
+			if recording {
+				fmt.Fprintf(os.Stderr, "safari: %s failed\n", each.name)
+			}
+			os.Exit(1)
+		}
 	}
 }

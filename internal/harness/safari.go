@@ -20,7 +20,6 @@ import (
 const (
 	SafariEnv    = "CIDERUI_SAFARI"
 	safariGolden = "golden.safari.json"
-	safariRecord = "UPDATE_GOLDEN=1 go run ./scripts/safari ./"
 )
 
 // @trap: after a resize Safari keeps a scroll container's offset and snaps it (scroll-snap-type) where it will, not at
@@ -119,7 +118,7 @@ func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFil
 	runner.caseRunner = &caseRunner{
 		part:   part,
 		value:  safariValue,
-		record: newRecord(update, part, goldenValues, safariGolden, recordHint(safariRecord, dir)),
+		record: newRecord(update, part, goldenValues, safariGolden, recordHint(SafariRecord, dir)),
 	}
 	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)

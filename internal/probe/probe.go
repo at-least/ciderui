@@ -4,7 +4,7 @@
 //	ios       the iPhone simulator on its 27.2 runtime (the mini's, decision 67), via safaridriver
 //	chrome    installed Google Chrome via Playwright
 //	chromium  Playwright Chromium with --font-render-hinting=none (avoids whole-pixel glyph rounding on Linux)
-//	firefox   Playwright Firefox headless, or in its window on Xvfb with ImageMagick import screenshots when Options.FirefoxHeaded is set (Playwright Firefox screenshots omit backdrop-filter)
+//	firefox   Playwright Firefox headless (its screenshots omit backdrop-filter)
 package probe
 
 import (
@@ -112,9 +112,6 @@ type Options struct {
 	ForcedColors bool
 	// Dark sets prefers-color-scheme: dark on Playwright pages.
 	Dark bool
-	// FirefoxHeaded runs Firefox in its window on Xvfb, its screenshots ImageMagick's import: for a
-	// page whose backdrop-filter a picture must show, which Playwright's own screenshots omit.
-	FirefoxHeaded bool
 	// SafariStays quits no Safari: not a running one before the session (which then needs one automation
 	// launched), nor the session's after it. A round of one session after another keeps its launches down
 	// (measured 2026-12-03: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s).
@@ -122,7 +119,7 @@ type Options struct {
 }
 
 func hasPlaywrightOptions(options *Options) bool {
-	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark || options.FirefoxHeaded)
+	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark)
 }
 
 // Open opens url in the browser named; call Page.Close to stop the browser.
@@ -151,9 +148,6 @@ func refused(name string, options *Options) error {
 	}
 	if hasPlaywrightOptions(options) && (name == "safari" || name == "ios") {
 		return fmt.Errorf("no Playwright options in %s", name)
-	}
-	if options.FirefoxHeaded && name != "firefox" {
-		return fmt.Errorf("FirefoxHeaded applies only to firefox, not %s", name)
 	}
 	if options.SafariStays && name != "safari" {
 		return fmt.Errorf("SafariStays applies only to safari, not %s", name)
@@ -226,7 +220,6 @@ type playwrightPage struct {
 	pw      *playwright.Playwright
 	browser playwright.Browser
 	page    playwright.Page
-	screen  *xvfb
 }
 
 type playwrightTarget struct {
@@ -235,9 +228,8 @@ type playwrightTarget struct {
 }
 
 type playwrightPlan struct {
-	launch  playwright.BrowserTypeLaunchOptions
-	page    playwright.BrowserNewPageOptions
-	useXvfb bool
+	launch playwright.BrowserTypeLaunchOptions
+	page   playwright.BrowserNewPageOptions
 }
 
 func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
@@ -246,13 +238,8 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 		opts = *options
 	}
 	var launch playwright.BrowserTypeLaunchOptions
-	useXvfb := false
 	switch {
 	case target.engine == "firefox":
-		if opts.FirefoxHeaded {
-			useXvfb = true
-			launch.Headless = playwright.Bool(false)
-		}
 		if opts.ForcedColors {
 			// @trap: the prefs a map[string]any: playwright-go's argument serializer panics on
 			// another map
@@ -276,7 +263,7 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 	if opts.Dark {
 		page.ColorScheme = playwright.ColorSchemeDark
 	}
-	return playwrightPlan{launch: launch, page: page, useXvfb: useXvfb}
+	return playwrightPlan{launch: launch, page: page}
 }
 
 func viaPlaywright(target playwrightTarget, url string, options *Options) (Page, error) {
@@ -285,23 +272,15 @@ func viaPlaywright(target playwrightTarget, url string, options *Options) (Page,
 		return nil, fmt.Errorf("probe: playwright: %w", err)
 	}
 	plan := planPlaywright(target, options)
-	var screen *xvfb
-	if plan.useXvfb {
-		if screen, err = startXvfb(); err != nil {
-			return nil, errors.Join(err, driver.Stop())
-		}
-		plan.launch.Env = screen.env
-	}
 	browserType := driver.Chromium
 	if target.engine == "firefox" {
 		browserType = driver.Firefox
 	}
 	browser, err := browserType.Launch(plan.launch)
 	if err != nil {
-		screenErr := screen.close()
-		return nil, errors.Join(fmt.Errorf("probe: launch %s: %w", target.engine, err), screenErr, driver.Stop())
+		return nil, errors.Join(fmt.Errorf("probe: launch %s: %w", target.engine, err), driver.Stop())
 	}
-	opened := &playwrightPage{pw: driver, browser: browser, screen: screen}
+	opened := &playwrightPage{pw: driver, browser: browser}
 	if opened.page, err = browser.NewPage(plan.page); err != nil {
 		return nil, errors.Join(fmt.Errorf("probe: page: %w", err), opened.Close())
 	}
@@ -354,9 +333,6 @@ func (p *playwrightPage) Go(url string) error {
 func (p *playwrightPage) Size(width, height int) error { return p.page.SetViewportSize(width, height) }
 
 func (p *playwrightPage) Shot() (string, error) {
-	if p.screen != nil {
-		return p.screen.shot(p.page)
-	}
 	png, err := p.page.Screenshot()
 	if err != nil {
 		return "", err
@@ -365,100 +341,10 @@ func (p *playwrightPage) Shot() (string, error) {
 }
 
 func (p *playwrightPage) Close() error {
-	err := p.browser.Close()
-	screenErr := p.screen.close()
-	return errors.Join(err, screenErr, p.pw.Stop())
+	return errors.Join(p.browser.Close(), p.pw.Stop())
 }
 
 func (p *playwrightPage) Playwright() playwright.Page { return p.page }
-
-// @external: a virtual X display of the run's own, on a number Xvfb finds free
-// (-displayfd); shot crops the page out of the display's pixels, where Firefox says
-// its page is (mozInnerScreenX, mozInnerScreenY)
-type xvfb struct {
-	server  *exec.Cmd
-	display string
-	env     map[string]string
-}
-
-func startXvfb() (*xvfb, error) {
-	readPipe, writePipe, err := os.Pipe()
-	if err != nil {
-		return nil, err
-	}
-	server := exec.Command("Xvfb", "-displayfd", "3", "-screen", "0", "2560x1600x24", "-nolisten", "tcp")
-	server.ExtraFiles = []*os.File{writePipe}
-	var log bytes.Buffer
-	server.Stderr = &log
-	if err := server.Start(); err != nil {
-		readPipe.Close()
-		writePipe.Close()
-		return nil, fmt.Errorf("probe: %w", err)
-	}
-	writePipe.Close()
-	number := make(chan string, 1)
-	go func() {
-		defer readPipe.Close()
-		buf := make([]byte, 64)
-		var out []byte
-		for {
-			count, readErr := readPipe.Read(buf)
-			out = append(out, buf[:count]...)
-			if bytes.Contains(out, []byte("\n")) || readErr != nil {
-				number <- strings.TrimSpace(string(out))
-				return
-			}
-		}
-	}()
-	select {
-	case displayNum := <-number:
-		if displayNum == "" {
-			killErr := kill(server)
-			return nil, errors.Join(fmt.Errorf("probe: Xvfb named no display: %s", log.String()), killErr)
-		}
-		// @external: Firefox on X, not on the desktop's Wayland
-		env := map[string]string{"DISPLAY": ":" + displayNum, "GDK_BACKEND": "x11", "MOZ_ENABLE_WAYLAND": "0", "WAYLAND_DISPLAY": ""}
-		for _, entry := range os.Environ() {
-			key, value, _ := strings.Cut(entry, "=")
-			if _, set := env[key]; !set {
-				env[key] = value
-			}
-		}
-		delete(env, "WAYLAND_DISPLAY")
-		return &xvfb{server: server, display: ":" + displayNum, env: env}, nil
-	case <-time.After(10 * time.Second):
-		killErr := kill(server)
-		<-number
-		return nil, errors.Join(fmt.Errorf("probe: Xvfb named no display in 10s: %s", log.String()), killErr)
-	}
-}
-
-func (x *xvfb) shot(page playwright.Page) (string, error) {
-	raw, err := page.Evaluate(`() => [mozInnerScreenX, mozInnerScreenY, innerWidth, innerHeight].map((v) => Math.round(v * devicePixelRatio))`)
-	if err != nil {
-		return "", err
-	}
-	var rect [4]int
-	encoded, err := json.Marshal(raw)
-	if err != nil {
-		return "", err
-	}
-	if err = json.Unmarshal(encoded, &rect); err != nil {
-		return "", err
-	}
-	png, err := exec.Command("import", "-display", x.display, "-window", "root", "-crop", fmt.Sprintf("%dx%d+%d+%d", rect[2], rect[3], rect[0], rect[1]), "+repage", "png:-").Output()
-	if err != nil {
-		return "", fmt.Errorf("probe: import: %w", err)
-	}
-	return base64.StdEncoding.EncodeToString(png), nil
-}
-
-func (x *xvfb) close() error {
-	if x == nil {
-		return nil
-	}
-	return kill(x.server)
-}
 
 // @external: Wait after Kill reports the exit the kill caused (an *exec.ExitError), and
 // Kill of a process already gone os.ErrProcessDone: neither is a failure, and Wait reaps

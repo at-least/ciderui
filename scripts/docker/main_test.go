@@ -30,7 +30,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	cmd := exec.Command(os.Args[0], args...)
 	var env []string
 	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, runDockerMain+"=") {
+		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runDockerMain+"=") {
 			env = append(env, entry)
 		}
 	}
@@ -46,12 +46,64 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 }
 
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
-	for _, value := range []string{"true", "0", ""} {
+	for _, value := range []string{"true", "0"} {
 		// @external: no docker on the subprocess's PATH: were the refusal dropped, nothing could start
 		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./components/site/btn")
-		if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "docker: ") || !strings.Contains(stderr, "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>") {
-			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and the re-record command on stderr", value, code, stdout, stderr, "")
+		if want := "docker: UPDATE_GOLDEN=" + value + " is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>\n"; code != 2 || stdout != "" || stderr != want {
+			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
 		}
+	}
+}
+
+// @trap: CIDERUI_CHROME=true read as off builds the image without Chrome, and the probe then fails for a browser
+// it was told it had
+func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
+	for _, value := range []string{"true", "0"} {
+		// @external: no docker on the subprocess's PATH: were the refusal dropped, nothing could start
+		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "CIDERUI_CHROME=" + value, "PATH=" + t.TempDir()}, "go", "run", "./reference/apple.com")
+		if want := "docker: CIDERUI_CHROME=" + value + " is refused: the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>\n"; code != 2 || stdout != "" || stderr != want {
+			t.Errorf("CIDERUI_CHROME=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
+		}
+	}
+}
+
+// @invariant: each switch is on at "1" alone and off unset or empty, one apart from the other: an empty
+// UPDATE_GOLDEN forwards no recording into the container
+func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
+	for _, tc := range []struct {
+		updateGolden, chrome      string
+		wantRecording, wantChrome bool
+	}{
+		{updateGolden: "", chrome: "", wantRecording: false, wantChrome: false},
+		{updateGolden: "1", chrome: "", wantRecording: true, wantChrome: false},
+		{updateGolden: "", chrome: "1", wantRecording: false, wantChrome: true},
+		{updateGolden: "1", chrome: "1", wantRecording: true, wantChrome: true},
+	} {
+		recording, chrome, err := switches(tc.updateGolden, tc.chrome)
+		if err != nil || recording != tc.wantRecording || chrome != tc.wantChrome {
+			t.Errorf("switches(%q, %q) = (%t, %t, %v), want (%t, %t, nil)", tc.updateGolden, tc.chrome, recording, chrome, err, tc.wantRecording, tc.wantChrome)
+		}
+	}
+}
+
+// @invariant: a run says how many pictures it left to look at: those in test/pictures-failed, none where no
+// picture changed and the directory was never made
+func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
+	root := t.TempDir()
+	if got, err := changedPictures(root); err != nil || got != 0 {
+		t.Errorf("changedPictures(no directory) = (%d, %v), want (0, nil)", got, err)
+	}
+	dir := filepath.Join(root, "test", "pictures-failed")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"btn-default-390.png", "btn-default-1200.png"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("PNG"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := changedPictures(root); err != nil || got != 2 {
+		t.Errorf("changedPictures(two pictures) = (%d, %v), want (2, nil)", got, err)
 	}
 }
 

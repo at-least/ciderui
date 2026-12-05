@@ -117,8 +117,12 @@ func Example(id string) string {
 
 const chromiumGolden = "golden.json"
 
-// @external: the commands that re-record a part, in the image's Chromium and in the round's Safari (scripts/safari)
-const chromiumRecord = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./"
+// @external: the commands that re-record a package, in the image's Chromium and in the round's Safari
+// (scripts/safari), the package named after each
+const (
+	ChromiumRecord = UpdateEnv + "=1 " + browser.ImageTest
+	SafariRecord   = UpdateEnv + "=1 go run ./scripts/safari"
+)
 
 // @invariant: recordHint is the whole command that re-records a part, with its package as the script takes it,
 // relative to the repository's root where the command runs: a missing record's failure is read inside that
@@ -128,7 +132,7 @@ func recordHint(command, dir string) string {
 	if err != nil {
 		panic(fmt.Sprintf("harness: %s is under no repository root: %v", dir, err))
 	}
-	return command + filepath.ToSlash(rel)
+	return command + " ./" + filepath.ToSlash(rel)
 }
 
 var sheet = sync.OnceValues(func() (string, error) {
@@ -156,10 +160,16 @@ func Run(t *testing.T, cases []Case) {
 	must(t, err)
 	part := filepath.Base(dir)
 	goldenPath := filepath.Join(dir, "golden.json")
-	update := os.Getenv("UPDATE_GOLDEN") == "1"
+	inSafari := os.Getenv(SafariEnv) == "1"
+	command := ChromiumRecord
+	if inSafari {
+		command = SafariRecord
+	}
+	update, err := Recording(os.Getenv(UpdateEnv), recordHint(command, dir))
+	must(t, err)
 	runFilter := flag.Lookup("test.run").Value.String()
 	must(t, validateRun(part, cases, update, runFilter))
-	if os.Getenv(SafariEnv) == "1" {
+	if inSafari {
 		runSafari(t, part, dir, cases, update, runFilter)
 		return
 	}
@@ -171,7 +181,7 @@ func Run(t *testing.T, cases []Case) {
 		browser: browser.Launch(t),
 		css:     css,
 		part:    part,
-		record:  newRecord(update, part, goldenValues, chromiumGolden, recordHint(chromiumRecord, dir)),
+		record:  newRecord(update, part, goldenValues, chromiumGolden, recordHint(ChromiumRecord, dir)),
 	}
 	ran, failed := runCases(t, cases, runner.runCase)
 	runner.record.endRun(t, ran, failed, runFilter, goldenPath)

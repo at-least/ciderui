@@ -226,3 +226,14 @@ func TestPoolTakeTakesABrowserGivenBack(t *testing.T) {
 		t.Errorf("Pool.Take() after Give = (%p, %v), want the browser given back (%p, nil)", got, err, given)
 	}
 }
+
+// @invariant: outside the image no browser starts, and the refusal is the command to paste: with -count=1, as
+// scripts/gate's and internal/harness's messages spell it, so no cached pass stands in for the run
+func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
+	t.Setenv("CIDERUI_CONTAINER", "")
+	_, err := launch(t)
+	want := "the browser runs only in test/Dockerfile's image: go run ./scripts/docker go test -count=1 -tags browser <package>"
+	if got := errString(err); got != want {
+		t.Errorf("launch outside the image = %q, want %q", got, want)
+	}
+}
