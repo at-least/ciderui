@@ -54,6 +54,7 @@ func TestSegmentedControlPanics(t *testing.T) {
 		{Want: "console.ConsoleSegmentedControl needs a Name", Change: func(p *console.ConsoleSegmentedControl) { p.Name = "" }},
 		{Want: "console.ConsoleSegmentedControl needs two Segments at least: one is no choice", Change: func(p *console.ConsoleSegmentedControl) { p.Segments = p.Segments[:1] }},
 		{Want: "console.ConsoleSegmentedControl.Segments[1] needs a Label", Change: func(p *console.ConsoleSegmentedControl) { p.Segments[1].Label = "" }},
+		{Want: "console.ConsoleSegmentedControl.Segments[1] needs a Value", Change: func(p *console.ConsoleSegmentedControl) { p.Segments[1].Value = "" }},
 		{Want: `console.ConsoleSegmentedControl.Value "" matches no segment's Value`, Change: func(p *console.ConsoleSegmentedControl) { p.Value = "" }},
 		{Want: `console.ConsoleSegmentedControl.Value "sound" matches no segment's Value`, Change: func(p *console.ConsoleSegmentedControl) { p.Value = "sound" }},
 		{Want: `console.ConsoleSegmentedControl has two segments "picture": each needs a Value of its own`, Change: func(p *console.ConsoleSegmentedControl) { p.Segments[1].Value = "picture" }},

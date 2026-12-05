@@ -63,6 +63,7 @@ func (c ConsoleSegmentedControl) Render(w io.Writer) error {
 	var segments g.Group
 	for i, s := range c.Segments {
 		need.Field(need.At("console.ConsoleSegmentedControl.Segments", i), "a Label", s.Label)
+		need.Field(need.At("console.ConsoleSegmentedControl.Segments", i), "a Value", s.Value)
 		values.add(s.Value)
 		segments = append(segments, h.Label(h.Class("cui-console-tab"), h.Input(h.Type("radio"), h.Name(c.Name), h.Value(s.Value), g.If(s.Value == c.Value, h.Checked())), g.Text(s.Label)))
 	}
