@@ -277,13 +277,13 @@ func TestSettings(t *testing.T) {
 		}
 		return got["background-color"]
 	}
-	const white, black = "rgb(255, 255, 255)", "rgb(0, 0, 0)"
-	check.Equal(t, "the console, the system dark: dark", ground(groundSpec{set: "console", rootClass: "", dark: true}), black)
-	check.Equal(t, "the console, the system light: light", ground(groundSpec{set: "console", rootClass: "", dark: false}), white)
-	check.Equal(t, "the console with cui-light, the system dark: light", ground(groundSpec{set: "console", rootClass: "cui-light", dark: true}), white)
-	check.Equal(t, "the console with cui-dark, the system light: dark", ground(groundSpec{set: "console", rootClass: "cui-dark", dark: false}), black)
-	check.Equal(t, "the site set, the system dark: light", ground(groundSpec{set: "site", rootClass: "", dark: true}), white)
-	check.Equal(t, "the site set with cui-dark, the system light: dark", ground(groundSpec{set: "site", rootClass: "cui-dark", dark: false}), black)
+	const lightGround, darkGround = "rgb(255, 255, 255)", "rgb(0, 0, 0)"
+	check.Equal(t, "the console, the system dark: dark", ground(groundSpec{set: "console", rootClass: "", dark: true}), darkGround)
+	check.Equal(t, "the console, the system light: light", ground(groundSpec{set: "console", rootClass: "", dark: false}), lightGround)
+	check.Equal(t, "the console with cui-light, the system dark: light", ground(groundSpec{set: "console", rootClass: "cui-light", dark: true}), lightGround)
+	check.Equal(t, "the console with cui-dark, the system light: dark", ground(groundSpec{set: "console", rootClass: "cui-dark", dark: false}), darkGround)
+	check.Equal(t, "the site set, the system dark: light", ground(groundSpec{set: "site", rootClass: "", dark: true}), lightGround)
+	check.Equal(t, "the site set with cui-dark, the system light: dark", ground(groundSpec{set: "site", rootClass: "cui-dark", dark: false}), darkGround)
 }
 
 func hue(t *testing.T, hex string) bool {
