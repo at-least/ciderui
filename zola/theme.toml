@@ -11,7 +11,7 @@ homepage = ""
 
 [extra]
 nav = []
-copyright = { text = "", href = "" }
+copyright = { label = "", href = "" }
 directory = []
 
 [extra.words]
@@ -22,4 +22,4 @@ close = "Close"
 directory = "Directory"
 date = "%B %-d, %Y"
 not_found = "The page you’re looking for can’t be found."
-home = "Go to the home page"
+not_found_link = "Go to the home page"

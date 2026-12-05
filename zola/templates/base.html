@@ -26,10 +26,11 @@
 <main id="main" tabindex="-1" class="cz-main">
 {% block content %}{% endblock content %}
 </main>
-{%- if config.extra.copyright.text %}
-{{ <cui_footer copyright={config.extra.copyright.text} href={config.extra.copyright.href} directory={config.extra.directory} directory_aria_label={config.extra.words.directory if config.extra.directory else ""} /> }}
+{%- if config.extra.copyright.text is defined %}{{ throw(message="ciderui-zola: [extra] copyright needs label, not text") }}{% endif -%}
+{%- if config.extra.copyright.label %}
+{{ <cui_footer copyright={config.extra.copyright.label} href={config.extra.copyright.href} directory={config.extra.directory} directory_aria_label={config.extra.words.directory if config.extra.directory else ""} /> }}
 {%- elif config.extra.directory %}
-{{ throw(message="ciderui-zola: the footer's directory needs text in [extra] copyright") }}
+{{ throw(message="ciderui-zola: the footer's directory needs label in [extra] copyright") }}
 {%- endif %}
 </body>
 </html>

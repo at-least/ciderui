@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ page.title }} - {{ config.title }}{% endblock title %}
+{% block title %}{% if not page.title %}{{ throw(message="ciderui-zola: " ~ page.relative_path ~ " needs a title in its front matter") }}{% endif %}{{ page.title }} - {{ config.title }}{% endblock title %}
 {% block content -%}
 <header class="cz-header">
 <h1 class="cz-title">{{ page.title }}</h1>

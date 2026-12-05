@@ -9,12 +9,12 @@ bottom_footnotes = true
 
 [extra]
 nav = [
-  { text = "News", href = "/news/" },
-  { text = "Products", href = "/products/" },
-  { text = "Writing", href = "/writing/" },
+  { label = "News", href = "/news/" },
+  { label = "Products", href = "/products/" },
+  { label = "Writing", href = "/writing/" },
 ]
 directory = [
-  { title = "Products", links = [{ text = "Store", href = "/products/" }, { text = "News", href = "/news/" }] },
-  { title = "Account", links = [{ text = "Writing", href = "/writing/" }] },
+  { title = "Products", links = [{ label = "Store", href = "/products/" }, { label = "News", href = "/news/" }] },
+  { title = "Account", links = [{ label = "Writing", href = "/writing/" }] },
 ]
-copyright = { text = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }
+copyright = { label = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }
