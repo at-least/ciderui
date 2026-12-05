@@ -32,7 +32,7 @@ own files, not here.
   `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`.
 - `UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures`
   re-records the pictures. That run, like a failed one, leaves each picture unlike the old record under
-  `test/pictures-failed` (untracked) and says how many: look at them before keeping the record.
+  `test/pictures-changed` (untracked) and says how many: look at them before keeping the record.
 - `go run ./scripts/docker go test -count=1 -tags browser ./test/probes` — re-measures apple.com's
   pages with `reference/`'s probes, apart from the gate. Its failure is a drift, not a failing
   commit (decision 64).

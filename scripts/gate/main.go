@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/records"
 )
 
 // @trap: os/exec copies non-*os.File Stdout and Stderr on separate goroutines, so a
@@ -48,8 +49,8 @@ func main() {
 	}
 	// @trap: scripts/docker forwards UPDATE_GOLDEN into the container, where a gate run
 	// would overwrite every golden.json and pictures.json instead of checking them
-	if os.Getenv("UPDATE_GOLDEN") != "" {
-		fmt.Fprintln(os.Stderr, "gate: UPDATE_GOLDEN is refused: gate verifies records; re-record a package with UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>")
+	if os.Getenv(records.UpdateEnv) != "" {
+		fmt.Fprintln(os.Stderr, "gate: "+records.UpdateEnv+" is refused: gate verifies records; re-record a package with "+records.ChromiumRecord+" <package>")
 		os.Exit(2)
 	}
 	// @trap: scripts/docker builds the image with Google Chrome too under CIDERUI_CHROME=1, for a

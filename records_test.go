@@ -8,10 +8,12 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/at-least/ciderui/internal/records"
 )
 
-// @invariant: every part with a record in Chromium has one in Safari, whose keys are all Chromium's: a part or
-// a case added without its Safari record, and a Safari value left behind by a check that is gone, stop at the
+// @invariant: every part with a record in Chromium has one in Safari, whose keys are all Chromium's: a part
+// added without its Safari record, and a Safari value left behind by a check that is gone, stop at the
 // commit, not at the next Safari round (decision 66). The directories are read, not a list of parts
 func TestEveryPartsSafariRecordFollowsItsChromiumRecord(t *testing.T) {
 	chromium, err := filepath.Glob("components/*/*/golden.json")
@@ -31,7 +33,7 @@ func TestEveryPartsSafariRecordFollowsItsChromiumRecord(t *testing.T) {
 	}
 	slices.Sort(dirs)
 	for _, dir := range slices.Compact(dirs) {
-		mend := "UPDATE_GOLDEN=1 go run ./scripts/safari ./" + dir
+		mend := records.SafariRecord + " ./" + dir
 		chromiumKeys, chromiumErr := recordKeys(filepath.Join(dir, "golden.json"))
 		safariKeys, safariErr := recordKeys(filepath.Join(dir, "golden.safari.json"))
 		switch {

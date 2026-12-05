@@ -14,13 +14,10 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/records"
 )
 
-// @invariant: with CIDERUI_SAFARI=1 Run drives Safari, on the Mac's host, in place of the image's Chromium (decision 66)
-const (
-	SafariEnv    = "CIDERUI_SAFARI"
-	safariGolden = "golden.safari.json"
-)
+const safariGolden = "golden.safari.json"
 
 // @trap: after a resize Safari keeps a scroll container's offset and snaps it (scroll-snap-type) where it will, not at
 // once and not to its start (a strip of thumbnails' detail read 4px, -176px and -338px at 390px across rounds, 2026-12-03 and
@@ -118,7 +115,7 @@ func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFil
 	runner.caseRunner = &caseRunner{
 		part:   part,
 		value:  safariValue,
-		record: newRecord(update, part, goldenValues, safariGolden, recordHint(SafariRecord, dir)),
+		record: newRecord(update, part, goldenValues, safariGolden, recordHint(records.SafariRecord, dir)),
 	}
 	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)

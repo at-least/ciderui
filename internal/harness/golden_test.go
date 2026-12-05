@@ -10,6 +10,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/records"
 )
 
 // @external: btnHint is the hint btn's failures carry: the command that re-records it, at its package
@@ -18,7 +19,7 @@ const btnHint = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags 
 func TestRecordHintNamesTheCommandAtThePartsPackage(t *testing.T) {
 	t.Parallel()
 	dir := filepath.Join(kit.Root, "components", "console", "btn")
-	if got := recordHint(ChromiumRecord, dir); got != btnHint {
+	if got := recordHint(records.ChromiumRecord, dir); got != btnHint {
 		t.Errorf("recordHint(%s) = %q, want %q", dir, got, btnHint)
 	}
 }

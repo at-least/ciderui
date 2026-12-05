@@ -18,6 +18,7 @@ import (
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/records"
 	"github.com/at-least/ciderui/internal/reference"
 )
 
@@ -117,13 +118,6 @@ func Example(id string) string {
 
 const chromiumGolden = "golden.json"
 
-// @external: the commands that re-record a package, in the image's Chromium and in the round's Safari
-// (scripts/safari), the package named after each
-const (
-	ChromiumRecord = UpdateEnv + "=1 " + browser.ImageTest
-	SafariRecord   = UpdateEnv + "=1 go run ./scripts/safari"
-)
-
 // @invariant: recordHint is the whole command that re-records a part, with its package as the script takes it,
 // relative to the repository's root where the command runs: a missing record's failure is read inside that
 // package's own test output, where the reader may know neither the script nor the package
@@ -160,12 +154,12 @@ func Run(t *testing.T, cases []Case) {
 	must(t, err)
 	part := filepath.Base(dir)
 	goldenPath := filepath.Join(dir, "golden.json")
-	inSafari := os.Getenv(SafariEnv) == "1"
-	command := ChromiumRecord
+	inSafari := os.Getenv(records.SafariEnv) == "1"
+	command := records.ChromiumRecord
 	if inSafari {
-		command = SafariRecord
+		command = records.SafariRecord
 	}
-	update, err := Recording(os.Getenv(UpdateEnv), recordHint(command, dir))
+	update, err := records.Recording(os.Getenv(records.UpdateEnv), recordHint(command, dir))
 	must(t, err)
 	runFilter := flag.Lookup("test.run").Value.String()
 	must(t, validateRun(part, cases, update, runFilter))
@@ -181,7 +175,7 @@ func Run(t *testing.T, cases []Case) {
 		browser: browser.Launch(t),
 		css:     css,
 		part:    part,
-		record:  newRecord(update, part, goldenValues, chromiumGolden, recordHint(ChromiumRecord, dir)),
+		record:  newRecord(update, part, goldenValues, chromiumGolden, recordHint(records.ChromiumRecord, dir)),
 	}
 	ran, failed := runCases(t, cases, runner.runCase)
 	runner.record.endRun(t, ran, failed, runFilter, goldenPath)

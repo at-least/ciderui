@@ -309,10 +309,10 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		{appendWords(`not_found = ""`), "ciderui-zola: the 404 needs [extra.words] not_found"},
 		{appendWords(`not_found_link = ""`), "ciderui-zola: the 404 needs [extra.words] not_found_link"},
 		{replaceConfig(`copyright = { label = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`, `copyright = { label = "", href = "" }`), "ciderui-zola: the footer's directory needs label in [extra] copyright"},
-		{replaceConfig(`{ label = "Products", href = "/products/" }`, `{ text = "Products", href = "/products/" }`), "ciderui-zola: nav[1] needs label"},
-		{replaceConfig(`{ label = "News", href = "/news/" }] },`, `{ text = "News", href = "/news/" }] },`), "ciderui-zola: directory[0].links[1] needs label"},
+		{replaceConfig(`{ label = "Products", href = "/products/" }`, `{ text = "Products", href = "/products/" }`), "ciderui-zola: nav[1] needs label, not text"},
+		{replaceConfig(`{ label = "News", href = "/news/" }] },`, `{ text = "News", href = "/news/" }] },`), "ciderui-zola: directory[0].links[1] needs label, not text"},
 		{replaceConfig(`copyright = { label = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`, `copyright = { text = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`), "ciderui-zola: [extra] copyright needs label, not text"},
-		{appendWords(`home = "Go to the home page"`), "ciderui-zola: [extra.words] home is named not_found_link"},
+		{appendWords(`home = "Go to the home page"`), "ciderui-zola: [extra.words] needs not_found_link, not home"},
 		{map[string]string{
 			"content/quiet/_index.md":   "+++\ntitle = \"Quiet\"\ntemplate = \"quiet.html\"\n+++\n",
 			"content/quiet/untitled.md": "+++\ntemplate = \"quiet.html\"\n+++\n\nA body.\n",
@@ -325,6 +325,9 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 			"content/quiet/untitled.md": "+++\n+++\n\nA body.\n",
 			"templates/quiet.html":      "{% extends \"base.html\" %}\n",
 		}, "ciderui-zola: quiet/untitled.md needs a title in its front matter"},
+		{map[string]string{
+			"content/untitled/_index.md": "+++\n+++\n\nA body.\n",
+		}, "ciderui-zola: untitled/_index.md needs a title in its front matter"},
 	} {
 		_, msg, err := tryBuildSite(t, row.extra)
 		if err == nil {

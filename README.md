@@ -72,7 +72,7 @@ copyright = { label = "Copyright © 2026 Example Inc.", href = "/about/" }
 | `directory` | the footer's link columns, `[{ title, links = [{ label, href }] }]`, folded under their titles on a phone; `[]` for none |
 | `words` | what the theme writes (Skip to Content, Menu, the date's format, …), in English; a site in another language sets the ones it changes. `zola/theme.toml` lists them all |
 
-`index.html` is the home and `section.html` a section: its title, description and markdown, then its pages as rows (with `[extra] heading`, a heading over them). `page.html` is a page, and `404.html` a headline with a link home. A page or a section with no description of its own takes the site's `description` for its meta tag. An empty word, an empty `title` or a directory without a copyright stops the build and names the setting. A page with no `title` in its front matter stops it and names the page's file. There is no pager, so the build stops on `paginate_by`.
+`index.html` is the home and `section.html` a section: its title, description and markdown, then its pages as rows (with `[extra] heading`, a heading over them). `page.html` is a page, and `404.html` a headline with a link home. A page or a section with no description of its own takes the site's `description` for its meta tag. An empty word, an empty `title` or a directory without a copyright stops the build and names the setting. A page, or a section other than the home, with no `title` in its front matter stops it and names its file. There is no pager, so the build stops on `paginate_by`.
 
 ## Developing
 

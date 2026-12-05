@@ -26,8 +26,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/records"
 )
 
 const (
@@ -67,15 +67,15 @@ const chromeEnv = "CIDERUI_CHROME"
 // @invariant: the two switches scripts/docker reads, each refused at any value but "1" before an image is built
 // or a container made: the recording it forwards into the container, and the image with Chrome
 func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
-	if recording, err = harness.Recording(updateGolden, harness.ChromiumRecord+" <package>"); err != nil {
+	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" <package>"); err != nil {
 		return false, false, err
 	}
-	withChrome, err = harness.Switch(chromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+chromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
+	withChrome, err = records.Switch(chromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+chromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
 	return recording, withChrome, err
 }
 
 func main() {
-	recording, chrome, err := switches(os.Getenv(harness.UpdateEnv), os.Getenv(chromeEnv))
+	recording, chrome, err := switches(os.Getenv(records.UpdateEnv), os.Getenv(chromeEnv))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(2)
@@ -120,7 +120,7 @@ func run(command []string, recording, chrome bool) (int, error) {
 		"-v", "ciderui-gocache:/root/.cache/go-build",
 	}
 	if recording {
-		args = append(args, "-e", harness.UpdateEnv+"=1")
+		args = append(args, "-e", records.UpdateEnv+"=1")
 	}
 	// @invariant: run as image root (tar restores caller ownership) and timestamp before the command so only newly written files are copied back.
 	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
@@ -137,7 +137,7 @@ func run(command []string, recording, chrome bool) (int, error) {
 
 	// @invariant: emptied here, not in the test: that runs in the container, which never
 	// holds this directory (left out by repositoryFiles), and the copy back only adds files
-	if err = os.RemoveAll(filepath.Join(root, changedPicturesDir)); err != nil {
+	if err = os.RemoveAll(filepath.Join(root, records.ChangedPicturesDir)); err != nil {
 		return 0, err
 	}
 	files, err := repositoryFiles(root)
@@ -172,17 +172,13 @@ func run(command []string, recording, chrome bool) (int, error) {
 		return 0, picturesErr
 	}
 	if pictures > 0 {
-		fmt.Printf("docker: %d changed picture(s) to look at in %s\n", pictures, changedPicturesDir)
+		fmt.Printf("docker: %d changed picture(s) to look at in %s\n", pictures, records.ChangedPicturesDir)
 	}
 	return status, nil
 }
 
-// @invariant: test/pictures writes each picture unlike its record here, failing or recording; run empties it
-// before the container starts, so what it holds after the copy back is this run's
-const changedPicturesDir = "test/pictures-failed"
-
 func changedPictures(root string) (int, error) {
-	entries, err := os.ReadDir(filepath.Join(root, changedPicturesDir))
+	entries, err := os.ReadDir(filepath.Join(root, records.ChangedPicturesDir))
 	if errors.Is(err, os.ErrNotExist) {
 		return 0, nil
 	}
@@ -455,7 +451,7 @@ func ensureNoSymlinkParents(root, localPath string) error {
 
 // @external: the files git tracks or would track, as they are on disk: a copy of the
 // whole checkout carried an untracked node_modules (101MB) and .claude/worktrees (124MB)
-// beside the repository's 11MB. test/pictures-failed stays out: the copy back fills it.
+// beside the repository's 11MB. test/pictures-changed stays out: the copy back fills it.
 func repositoryFiles(root string) ([]string, error) {
 	cmd := exec.Command("git", "ls-files", "-z", "-co", "--exclude-standard")
 	cmd.Dir = root
@@ -466,7 +462,7 @@ func repositoryFiles(root string) ([]string, error) {
 	}
 	var files []string
 	for path := range strings.SplitSeq(strings.TrimSuffix(string(out), "\x00"), "\x00") {
-		if path == "" || strings.HasPrefix(path, changedPicturesDir+"/") {
+		if path == "" || strings.HasPrefix(path, records.ChangedPicturesDir+"/") {
 			continue
 		}
 		// @external: ls-files lists a tracked file deleted on disk, which tar fails on

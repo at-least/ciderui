@@ -13,8 +13,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/records"
 )
 
 // @invariant: the round's command: -count=1 (no passed result from a cache that knows nothing of the browser),
@@ -42,21 +42,21 @@ type pass struct {
 func passes(recording bool, environ []string) []pass {
 	env := []string{}
 	for _, entry := range environ {
-		if !strings.HasPrefix(entry, harness.UpdateEnv+"=") {
+		if !strings.HasPrefix(entry, records.UpdateEnv+"=") {
 			env = append(env, entry)
 		}
 	}
-	env = append(env, harness.SafariEnv+"=1")
+	env = append(env, records.SafariEnv+"=1")
 	verify := pass{name: "verify", env: env}
 	if !recording {
 		return []pass{verify}
 	}
-	record := pass{name: "record", env: append(append([]string{}, env...), harness.UpdateEnv+"=1")}
+	record := pass{name: "record", env: append(append([]string{}, env...), records.UpdateEnv+"=1")}
 	return []pass{record, verify}
 }
 
 func main() {
-	recording, err := harness.Recording(os.Getenv(harness.UpdateEnv), harness.SafariRecord+" [<package>...]")
+	recording, err := records.Recording(os.Getenv(records.UpdateEnv), records.SafariRecord+" [<package>...]")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "safari:", err)
 		os.Exit(2)

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/records"
 	"github.com/mxschmitt/playwright-go"
 )
 
@@ -22,10 +23,6 @@ const (
 	DefaultWidth  = 1200
 	DefaultHeight = 800
 )
-
-// @invariant: ImageTest is the one spelling of the command that runs a package's browser tests in the image, a
-// package named after it. -count=1: go test's cache knows nothing of the browser
-const ImageTest = "go run ./scripts/docker go test -count=1 -tags browser"
 
 type Browser struct {
 	owner   testing.TB
@@ -48,7 +45,7 @@ func Launch(tb testing.TB) *Browser {
 func launch(tb testing.TB) (*Browser, error) {
 	tb.Helper()
 	if os.Getenv("CIDERUI_CONTAINER") != "1" {
-		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + ImageTest + " <package>")
+		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
 	}
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {

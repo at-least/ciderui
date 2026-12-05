@@ -86,14 +86,14 @@ func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
 	}
 }
 
-// @invariant: a run says how many pictures it left to look at: those in test/pictures-failed, none where no
+// @invariant: a run says how many pictures it left to look at: those in test/pictures-changed, none where no
 // picture changed and the directory was never made
 func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
 	root := t.TempDir()
 	if got, err := changedPictures(root); err != nil || got != 0 {
 		t.Errorf("changedPictures(no directory) = (%d, %v), want (0, nil)", got, err)
 	}
-	dir := filepath.Join(root, "test", "pictures-failed")
+	dir := filepath.Join(root, "test", "pictures-changed")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -332,7 +332,7 @@ func fakeGit(t *testing.T, listing string) {
 
 func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
 	root := t.TempDir()
-	for _, file := range []string{"go.mod", "components/site/btn/btn.css", "test/pictures-failed/btn-390.png"} {
+	for _, file := range []string{"go.mod", "components/site/btn/btn.css", "test/pictures-changed/btn-390.png"} {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o755); err != nil {
 			t.Fatalf("MkdirAll(%s): %v", file, err)
 		}
@@ -340,7 +340,7 @@ func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
 			t.Fatalf("WriteFile(%s): %v", file, err)
 		}
 	}
-	fakeGit(t, "go.mod\x00components/site/btn/btn.css\x00deleted.go\x00test/pictures-failed/btn-390.png\x00")
+	fakeGit(t, "go.mod\x00components/site/btn/btn.css\x00deleted.go\x00test/pictures-changed/btn-390.png\x00")
 	got, err := repositoryFiles(root)
 	if err != nil {
 		t.Fatalf("repositoryFiles() error = %v, want nil", err)
@@ -586,7 +586,7 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{
 		{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
 		{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
-		{name: "test/pictures-failed/btn-default-390.png", typeflag: tar.TypeReg, mode: 0o644, body: "PNGDATA", linkname: ""},
+		{name: "test/pictures-changed/btn-default-390.png", typeflag: tar.TypeReg, mode: 0o644, body: "PNGDATA", linkname: ""},
 	})
 	count, err := extractWrittenTar(stream, dstRoot)
 	if err != nil {
@@ -596,9 +596,9 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 		t.Errorf("extractWrittenTar() count = %d, want 3", count)
 	}
 	wantFiles := map[string]string{
-		"components/site/btn/golden.json":          "{\"a\": 1}\n",
-		"test/pictures.json":                       "{\"btn/default.html at 390\": \"abc\"}\n",
-		"test/pictures-failed/btn-default-390.png": "PNGDATA",
+		"components/site/btn/golden.json":           "{\"a\": 1}\n",
+		"test/pictures.json":                        "{\"btn/default.html at 390\": \"abc\"}\n",
+		"test/pictures-changed/btn-default-390.png": "PNGDATA",
 	}
 	for relPath, wantBody := range wantFiles {
 		if got := string(readFile(t, filepath.Join(dstRoot, relPath))); got != wantBody {

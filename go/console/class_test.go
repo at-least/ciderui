@@ -8,7 +8,15 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/at-least/ciderui/go/internal/example"
 )
+
+// @invariant: no console type takes a page's class (decision 69): one that grows a Class back fails here for
+// its missing row, and its row then holds it to writing the page's class after its own
+func TestEachPartWritesThePagesClass(t *testing.T) {
+	example.PagesClass(t, ".", nil)
+}
 
 // @invariant: a page's attributes go on the button alone (decisions 68, 69): another type that
 // grows an Attrs back fails here, where its own test would only miss it

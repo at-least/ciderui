@@ -31,7 +31,7 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 3. `go test ./go/<set>`, then the part's browser cases
    (`go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`).
 4. A new example has no picture and no Safari record yet: re-record each with `UPDATE_GOLDEN=1`
-   (every picture by `CLAUDE.md`'s command, which leaves the new pngs under `test/pictures-failed`;
+   (every picture by `CLAUDE.md`'s command, which leaves the new pngs under `test/pictures-changed`;
    the part's Safari record by `go run ./scripts/safari ./components/<set>/<name>`, which records
    then verifies) and look at the new pngs and at what differs from `golden.json`.
 5. `go run ./scripts/gate`, then one commit for the step (rule 14).
