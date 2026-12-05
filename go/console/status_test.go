@@ -12,12 +12,12 @@ func TestStatusRendersTheExamples(t *testing.T) {
 	status := h.Div(h.Class("cui-console-page"),
 		console.ConsoleStatus{Label: "No response", Detail: ""},
 	)
-	example.Check(t, status, "console/console-status/examples/status.html")
+	example.Check(t, status, "console/console-status/examples/status.html", "")
 
 	detail := h.Div(h.Class("cui-console-page"),
 		console.ConsoleStatus{Label: "No response", Detail: "Timed out · 10 s"},
 	)
-	example.Check(t, detail, "console/console-status/examples/detail.html")
+	example.Check(t, detail, "console/console-status/examples/detail.html", "")
 }
 
 func TestStatusPanics(t *testing.T) {

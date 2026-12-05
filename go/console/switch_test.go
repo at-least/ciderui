@@ -14,7 +14,7 @@ func TestSwitchRendersTheExample(t *testing.T) {
 		console.ConsoleSwitch{Label: "Show live events", Control: input(h.Name("live"), h.Checked())},
 		console.ConsoleSwitch{Label: "Share with every project", Control: input(h.Name("share"), h.Disabled())},
 	)
-	example.Check(t, switches, "console/console-switch/examples/switch.html")
+	example.Check(t, switches, "console/console-switch/examples/switch.html", "")
 }
 
 func TestSwitchPanics(t *testing.T) {

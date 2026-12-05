@@ -16,7 +16,7 @@ func TestArtworkRendersTheExample(t *testing.T) {
 	example.Check(t, h.Div(h.Class("grid w-80 grid-cols-3 gap-2"),
 		artwork(),
 		console.ConsoleArtwork{Src: "", Label: "The Little Red Hen"},
-	), "console/console-artwork/examples/artwork.html")
+	), "console/console-artwork/examples/artwork.html", "")
 }
 
 func TestArtworkPanics(t *testing.T) {

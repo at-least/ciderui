@@ -16,7 +16,7 @@ func TestBannerRendersTheExamples(t *testing.T) {
 		Body:    g.Group{g.Text("Upload a dSYM in "), textLink("#settings", "Settings"), g.Text(" to see function names in this crash.")},
 		Actions: h.A(h.Class("cui-console-btn"), h.Data("size", "sm"), h.Href("#upload"), g.Text("Upload dSYM")),
 	}
-	example.Check(t, warning, "console/console-banner/examples/banner.html")
+	example.Check(t, warning, "console/console-banner/examples/banner.html", "")
 
 	rows := []struct {
 		color console.ConsoleColor
@@ -30,7 +30,7 @@ func TestBannerRendersTheExamples(t *testing.T) {
 	for _, row := range rows {
 		banners = append(banners, console.ConsoleBanner{Color: row.color, Title: "", Body: row.body, Actions: nil})
 	}
-	example.Check(t, h.Div(h.Class("grid gap-3"), banners), "console/console-banner/examples/colors.html")
+	example.Check(t, h.Div(h.Class("grid gap-3"), banners), "console/console-banner/examples/colors.html", "")
 }
 
 func TestBannerWithNoBodyOrActionsWritesNoBlockForThem(t *testing.T) {

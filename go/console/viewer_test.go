@@ -19,7 +19,7 @@ func viewerOpener() g.Node {
 }
 
 func TestViewerRendersTheExample(t *testing.T) {
-	example.Check(t, g.Group{viewerOpener(), viewer()}, "console/console-viewer/examples/viewer.html")
+	example.Check(t, g.Group{viewerOpener(), viewer()}, "console/console-viewer/examples/viewer.html", "")
 }
 
 func TestViewerRendersTheFilledExample(t *testing.T) {
@@ -31,7 +31,7 @@ func TestViewerRendersTheFilledExample(t *testing.T) {
 			h.Button(h.Class("cui-console-btn cui-console-btn-icon"), h.Data("shape", "capsule"), h.Type("button"), h.Aria("label", "Previous"), lucide.ChevronLeft),
 			h.Button(h.Class("cui-console-btn cui-console-btn-icon"), h.Data("shape", "capsule"), h.Type("button"), h.Aria("label", "Next"), lucide.ChevronRight),
 		),
-	}}, "console/console-viewer/examples/filled.html")
+	}}, "console/console-viewer/examples/filled.html", "")
 }
 
 func TestViewerPanics(t *testing.T) {

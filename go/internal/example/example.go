@@ -10,23 +10,15 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/internal/document"
 	markup "github.com/at-least/ciderui/internal/example"
+	"github.com/at-least/ciderui/internal/kit"
 	g "maragu.dev/gomponents"
 )
-
-var root = func() string {
-	_, file, _, ok := runtime.Caller(0)
-	if !ok {
-		panic("no caller")
-	}
-	return filepath.Join(filepath.Dir(file), "../../..")
-}()
 
 // Render returns node's HTML with ' and &quot; matching example files, panicking when ciderui.CheckMarkup refuses it.
 func Render(node g.Node) string {
@@ -41,17 +33,17 @@ func Render(node g.Node) string {
 
 // Check fails when node does not render as the example at path, under components/. Check
 // writes nothing itself: a caller whose test re-writes its examples passes the command that
-// does, and a mismatch ends with it.
-func Check(tb testing.TB, node g.Node, path string, hint ...string) {
+// does in command, and a mismatch ends with it.
+func Check(tb testing.TB, node g.Node, path, command string) {
 	tb.Helper()
-	raw, err := os.ReadFile(filepath.Join(root, "components", path))
+	raw, err := os.ReadFile(filepath.Join(kit.Root, "components", path))
 	if err != nil {
 		panic(err)
 	}
 	if got, want := Render(node), markup.Trimmed(string(raw)); got != want {
-		way := ""
-		if len(hint) > 0 {
-			way = "\n" + hint[0]
+		way := "\n" + command
+		if command == "" {
+			way = ""
 		}
 		at := 0
 		for at < min(len(got), len(want)) && got[at] == want[at] {

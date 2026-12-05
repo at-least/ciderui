@@ -10,8 +10,8 @@ import (
 )
 
 func TestOptionRendersTheExamples(t *testing.T) {
-	example.Check(t, site.Option{Name: "storage", Value: "256", Title: "256GB", Detail: "", Checked: false, Attrs: nil}, "site/option/examples/option.html")
-	example.Check(t, site.Option{Name: "model", Value: "pro", Title: "Cider Phone 3", Detail: "6.3-inch display", Checked: true, Attrs: nil}, "site/option/examples/checked.html")
+	example.Check(t, site.Option{Name: "storage", Value: "256", Title: "256GB", Detail: "", Checked: false, Attrs: nil}, "site/option/examples/option.html", "")
+	example.Check(t, site.Option{Name: "model", Value: "pro", Title: "Cider Phone 3", Detail: "6.3-inch display", Checked: true, Attrs: nil}, "site/option/examples/checked.html", "")
 }
 
 func TestOptionAttrsGoOnItsInput(t *testing.T) {

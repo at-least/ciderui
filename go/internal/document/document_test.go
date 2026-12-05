@@ -146,32 +146,27 @@ func TestPageRenderWritesBodyChildren(t *testing.T) {
 	}
 }
 
-func TestPageRenderPanicsWhenLangIsEmpty(t *testing.T) {
-	page := basePage("Home", nil)
-	page.Owner = "site.Page"
-	page.Lang = ""
-	got := catchPanic(func() {
-		if err := page.Render(io.Discard); err != nil {
-			t.Errorf("Page.Render() with empty Lang returned error %v, want panic", err)
+func TestPageRenderPanicsOnAnEmptyField(t *testing.T) {
+	for _, row := range []struct {
+		name   string
+		blank  func(*document.Page)
+		panics string
+	}{
+		{"Lang", func(page *document.Page) { page.Lang = "" }, "site.Page needs a Lang"},
+		{"Title", func(page *document.Page) { page.Title = "" }, "site.Page needs a Title"},
+		{"Stylesheet", func(page *document.Page) { page.Stylesheet = "" }, "site.Page needs a Stylesheet"},
+	} {
+		page := basePage("Home", nil)
+		page.Owner = "site.Page"
+		row.blank(&page)
+		got := catchPanic(func() {
+			if err := page.Render(io.Discard); err != nil {
+				t.Errorf("Page.Render() with empty %s returned error %v, want panic", row.name, err)
+			}
+		})
+		if got != row.panics {
+			t.Errorf("Page.Render() with empty %s panicked with %v, want %q", row.name, got, row.panics)
 		}
-	})
-	want := "site.Page needs a Lang"
-	if got != want {
-		t.Errorf("Page.Render() with empty Lang panicked with %v, want %q", got, want)
-	}
-}
-
-func TestPageRenderPanicsWhenTitleIsEmpty(t *testing.T) {
-	page := basePage("", nil)
-	page.Owner = "site.Page"
-	got := catchPanic(func() {
-		if err := page.Render(io.Discard); err != nil {
-			t.Errorf("Page.Render() with empty Title returned error %v, want panic", err)
-		}
-	})
-	want := "site.Page needs a Title"
-	if got != want {
-		t.Errorf("Page.Render() with empty Title panicked with %v, want %q", got, want)
 	}
 }
 
@@ -197,6 +192,17 @@ func TestPageRenderReturnsChildRenderError(t *testing.T) {
 	err := basePage("Saved", failingNode{}).Render(io.Discard)
 	if !errors.Is(err, errDiskFull) {
 		t.Errorf("Page.Render() with failing child = %v, want %v", err, errDiskFull)
+	}
+}
+
+func TestPageRenderWritesNothingWhenAChildFails(t *testing.T) {
+	var out strings.Builder
+	err := basePage("Saved", g.Group{h.Main(g.Text("Saved")), failingNode{}}).Render(&out)
+	if !errors.Is(err, errDiskFull) {
+		t.Errorf("Page.Render() with a failing child = %v, want %v", err, errDiskFull)
+	}
+	if out.Len() != 0 {
+		t.Errorf("Page.Render() with a failing child wrote %q, want nothing", out.String())
 	}
 }
 

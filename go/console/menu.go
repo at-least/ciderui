@@ -59,8 +59,8 @@ func (m ConsoleChoiceMenu) Render(w io.Writer) error {
 
 func (m ConsoleChoiceMenu) node() g.Node {
 	need.Some("console.ConsoleChoiceMenu", "Columns", m.Columns)
-	seenColumns := unique{owner: "console.ConsoleChoiceMenu", items: "columns", eachNeeds: "a Column", matchField: "", values: nil}
-	allOptions := unique{owner: "", items: "", eachNeeds: "", matchField: "option's Value", values: nil}
+	seenColumns := distinct{owner: "console.ConsoleChoiceMenu", items: "columns", eachNeeds: "a Column", values: nil}
+	var optionValues []string
 	var columns g.Group
 	for i, col := range m.Columns {
 		path := need.At("console.ConsoleChoiceMenu.Columns", i)
@@ -71,7 +71,7 @@ func (m ConsoleChoiceMenu) node() g.Node {
 		columnHasChecked := m.Checked != "" && slices.ContainsFunc(col.Options, func(option ConsoleChoiceOption) bool {
 			return option.Value == m.Checked
 		})
-		seenOptions := unique{owner: path, items: "options", eachNeeds: "a Value", matchField: "", values: nil}
+		seenOptions := distinct{owner: path, items: "options", eachNeeds: "a Value", values: nil}
 		var options g.Group
 		for j, option := range col.Options {
 			need.Field(need.At(path+".Options", j), "a Label", option.Label)
@@ -84,14 +84,14 @@ func (m ConsoleChoiceMenu) node() g.Node {
 				h.Span(h.Class("cui-console-menu-label"), attr.Optional("lang", option.Lang), g.Text(option.Label)),
 			))
 		}
-		allOptions.values = append(allOptions.values, seenOptions.values...)
+		optionValues = append(optionValues, seenOptions.values...)
 		titleID := ConsoleSubtitlesMenuID + "-" + col.Column + "-title"
 		columns = append(columns, h.Div(h.Class("cui-console-menu"), h.Data("column", col.Column),
 			h.P(h.Class("cui-console-menu-title"), h.ID(titleID), g.Text(col.Title)),
 			h.Div(h.Role("menu"), h.Aria("labelledby", titleID), options),
 		))
 	}
-	allOptions.needCurrent("console.ConsoleChoiceMenu.Checked", m.Checked)
+	oneOf{matchField: "option's Value", values: optionValues}.needCurrent("console.ConsoleChoiceMenu.Checked", m.Checked)
 	return h.Div(h.Class("cui-console-popover"), h.ID(ConsoleSubtitlesMenuID), h.Popover(),
 		h.Div(h.Class("cui-console-menu-columns"), columns),
 	)

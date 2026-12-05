@@ -11,6 +11,7 @@ import (
 
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/example"
+	"github.com/at-least/ciderui/internal/kit"
 	g "maragu.dev/gomponents"
 	h "maragu.dev/gomponents/html"
 )
@@ -41,7 +42,7 @@ func TestCheckComparesTheExamplesLinesTrimmedAndJoined(t *testing.T) {
 		{"markup as long as the example's, not it", g.Raw("<p><b>a c</b></p>"), 1},
 	} {
 		var rec recorder
-		example.Check(&rec, testCase.node, path)
+		example.Check(&rec, testCase.node, path, "")
 		if rec.failures != testCase.failures {
 			t.Errorf("%s: Check failed %d times, want %d", testCase.name, rec.failures, testCase.failures)
 		}
@@ -50,15 +51,11 @@ func TestCheckComparesTheExamplesLinesTrimmedAndJoined(t *testing.T) {
 
 func exampleOf(t *testing.T, markup string) string {
 	t.Helper()
-	components, err := filepath.Abs("../../../components")
-	if err != nil {
-		t.Fatal(err)
-	}
 	file := filepath.Join(t.TempDir(), "example.html")
-	if err = os.WriteFile(file, []byte(markup), 0o644); err != nil {
+	if err := os.WriteFile(file, []byte(markup), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	path, err := filepath.Rel(components, file)
+	path, err := filepath.Rel(filepath.Join(kit.Root, "components"), file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +79,7 @@ func TestCheckNamesTheExampleBothMarkupsAndWhereTheyFirstDiffer(t *testing.T) {
 		path := exampleOf(t, row.example)
 		want := fmt.Sprintf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q", path, row.got, row.example, row.at, row.gotAround, row.exampleAround)
 		var rec recorder
-		example.Check(&rec, g.Raw(row.got), path)
+		example.Check(&rec, g.Raw(row.got), path, "")
 		if rec.message != want {
 			t.Errorf("%s: Check's failure is\n%s\nwant\n%s", row.name, rec.message, want)
 		}
@@ -100,7 +97,7 @@ func TestCheckEndsAMismatchWithTheCallersWay(t *testing.T) {
 
 func TestCheckPanicsOnAnExampleThatIsNotThere(t *testing.T) {
 	var rec recorder
-	if got, panicked := panicOf(func() { example.Check(&rec, g.Raw(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {
+	if got, panicked := panicOf(func() { example.Check(&rec, g.Raw(""), "no-such/example.html", "") }); !panicked || !strings.Contains(got, "no-such/example.html") {
 		t.Errorf("Check of an example that is not there panicked with %q, want the missing file named", got)
 	}
 }

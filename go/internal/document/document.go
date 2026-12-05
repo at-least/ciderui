@@ -30,6 +30,7 @@ type Page struct {
 func (p Page) Render(w io.Writer) error {
 	need.Field(p.Owner, "a Lang", p.Lang)
 	need.Field(p.Owner, "a Title", p.Title)
+	need.Field(p.Owner, "a Stylesheet", p.Stylesheet)
 	page := h.Doctype(h.HTML(h.Lang(p.Lang), attr.Optional("class", p.Class),
 		h.Head(
 			h.Meta(h.Charset("utf-8")),
@@ -40,14 +41,13 @@ func (p Page) Render(w io.Writer) error {
 		),
 		h.Body(attr.Optional("class", p.BodyClass), p.Children),
 	))
-	if !testing.Testing() {
-		return page.Render(w)
-	}
 	var html strings.Builder
 	if err := page.Render(&html); err != nil {
 		return err
 	}
-	Check(p.Owner, html.String())
+	if testing.Testing() {
+		Check(p.Owner, html.String())
+	}
 	_, err := io.WriteString(w, html.String())
 	return err
 }

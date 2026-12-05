@@ -18,13 +18,14 @@ func TestGlobalNavRendersTheExamples(t *testing.T) {
 		{Label: "Laptops", Href: "/laptops", Post: false},
 		{Label: "Tablets", Href: "/tablets", Post: false},
 		{Label: "Support", Href: "/support", Post: false},
-	}), "site/globalnav/examples/globalnav.html")
+	}), "site/globalnav/examples/globalnav.html", "")
+
 	example.Check(t, globalNav([]site.GlobalNavLink{
 		{Label: "Store", Href: "/store", Post: false},
 		{Label: "Laptops", Href: "/laptops", Post: false},
 		{Label: "Tablets", Href: "/tablets", Post: false},
 		{Label: "Sign Out", Href: "/signout", Post: true},
-	}), "site/globalnav/examples/post.html")
+	}), "site/globalnav/examples/post.html", "")
 }
 
 func TestGlobalNavWritesItsWordsInThePagesLanguage(t *testing.T) {

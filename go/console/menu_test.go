@@ -15,17 +15,17 @@ func TestChoiceMenuRendersTheExamples(t *testing.T) {
 		h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Subtitles")),
 		choiceMenu(),
 	)
-	example.Check(t, choices, "console/console-menu/examples/choices.html")
+	example.Check(t, choices, "console/console-menu/examples/choices.html", "")
 	columns := h.Div(h.Class("flex justify-center"),
 		h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Audio and Subtitles")),
 		columnsMenu(),
 	)
-	example.Check(t, columns, "console/console-menu/examples/columns.html")
+	example.Check(t, columns, "console/console-menu/examples/columns.html", "")
 	chosen := h.Div(h.Class("flex justify-center"),
 		h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Subtitles")),
 		chosenMenu(),
 	)
-	example.Check(t, chosen, "console/console-menu/examples/chosen.html")
+	example.Check(t, chosen, "console/console-menu/examples/chosen.html", "")
 }
 
 func choiceMenu() console.ConsoleChoiceMenu {

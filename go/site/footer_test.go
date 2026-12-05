@@ -12,7 +12,7 @@ import (
 func company() g.Node { return h.A(h.Href("/company/"), g.Text("Example Inc.")) }
 
 func TestFooterRendersTheExample(t *testing.T) {
-	example.Check(t, site.Footer{Copyright: company()}, "site/footer/examples/footer.html")
+	example.Check(t, site.Footer{Copyright: company()}, "site/footer/examples/footer.html", "")
 }
 
 func TestFooterPanics(t *testing.T) {

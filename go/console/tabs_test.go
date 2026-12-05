@@ -14,7 +14,7 @@ func TestTabsRendersTheExamples(t *testing.T) {
 		{Label: "Issues", Href: "#issues"},
 		{Label: "Releases", Href: "#releases"},
 	}
-	example.Check(t, console.ConsoleTabs{AriaLabel: "Project", Tabs: underlined, Current: "#overview"}, "console/console-tabs/examples/tabs.html")
+	example.Check(t, console.ConsoleTabs{AriaLabel: "Project", Tabs: underlined, Current: "#overview"}, "console/console-tabs/examples/tabs.html", "")
 }
 
 func TestTabsWithNoCurrentMarkNoTab(t *testing.T) {
@@ -45,7 +45,7 @@ func segmentedControl() console.ConsoleSegmentedControl {
 }
 
 func TestSegmentedControlRendersTheExample(t *testing.T) {
-	example.Check(t, segmentedControl(), "console/console-tabs/examples/radios.html")
+	example.Check(t, segmentedControl(), "console/console-tabs/examples/radios.html", "")
 }
 
 func TestSegmentedControlPanics(t *testing.T) {

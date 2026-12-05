@@ -21,7 +21,7 @@ func sectionNodes() g.Node {
 }
 
 func TestSectionRendersTheExamples(t *testing.T) {
-	example.Check(t, sectionNodes(), "console/console-section/examples/section.html")
+	example.Check(t, sectionNodes(), "console/console-section/examples/section.html", "")
 
 	anchored := h.Div(h.Class("cui-console-page max-w-4xl"),
 		console.ConsoleSection{
@@ -31,7 +31,7 @@ func TestSectionRendersTheExamples(t *testing.T) {
 			Children: g.Group{h.P(g.Text("A section’s first block.")), h.P(g.Text("Its second."))},
 		},
 	)
-	example.Check(t, anchored, "console/console-section/examples/attrs.html")
+	example.Check(t, anchored, "console/console-section/examples/attrs.html", "")
 }
 
 func TestSectionPanics(t *testing.T) {

@@ -9,10 +9,10 @@ import (
 
 func TestEmptyRendersTheExamples(t *testing.T) {
 	small := console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No Data", Body: "Nothing was reported in this period."}
-	example.Check(t, small, "console/console-empty/examples/small.html")
+	example.Check(t, small, "console/console-empty/examples/small.html", "")
 
 	large := console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No Projects", Body: "Create a project to get a DSN for your app."}
-	example.Check(t, large, "console/console-empty/examples/large.html")
+	example.Check(t, large, "console/console-empty/examples/large.html", "")
 }
 
 func TestEmptyWithNoBodyWritesNoBodyLine(t *testing.T) {

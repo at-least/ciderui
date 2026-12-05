@@ -300,7 +300,6 @@ func parseCSSGroup(stylesheets []string) (map[string]bool, []selectedRule) {
 				classes[utility] = true
 			}
 		}
-		var others []compound
 		for _, selector := range selectors {
 			for i := 0; i < len(selector); i++ {
 				if selector[i] == '.' {
@@ -309,8 +308,8 @@ func parseCSSGroup(stylesheets []string) (map[string]bool, []selectedRule) {
 					}
 				}
 			}
-			elems := append(selectorSubjects(selector, positiveSelector, &others), others...)
-			others = others[:0]
+			subjects, others := selectorSubjects(selector, positiveSelector)
+			elems := append(subjects, others...)
 			for _, elem := range elems {
 				for _, cls := range elem.classes {
 					if !strings.HasPrefix(cls, "cui-") {
@@ -404,8 +403,7 @@ func cssRules(cssText string) (selectors, utilities []string) {
 	return selectors, utilities
 }
 
-func selectorSubjects(selector string, polarity selectorPolarity, others *[]compound) []compound {
-	var all []compound
+func selectorSubjects(selector string, polarity selectorPolarity) (subjects, others []compound) {
 	for _, part := range splitSelector(selector) {
 		ways := []compound{{classes: nil, conds: nil}}
 		for i := 0; i < len(part); {
@@ -413,7 +411,7 @@ func selectorSubjects(selector string, polarity selectorPolarity, others *[]comp
 			case isASCIISpace(ch) || ch == '>' || ch == '+' || ch == '~':
 				for _, way := range ways {
 					if len(way.classes)+len(way.conds) > 0 {
-						*others = append(*others, way)
+						others = append(others, way)
 					}
 				}
 				ways = []compound{{classes: nil, conds: nil}}
@@ -454,19 +452,23 @@ func selectorSubjects(selector string, polarity selectorPolarity, others *[]comp
 				}
 				switch pseudo {
 				case "is", "where":
-					ways = mergeCompounds(ways, selectorSubjects(args, polarity, others))
+					inside, _ := selectorSubjects(args, polarity)
+					ways = mergeCompounds(ways, inside)
 				case "not":
-					ways = mergeNegated(ways, selectorSubjects(args, negatedSelector, others))
+					inside, _ := selectorSubjects(args, negatedSelector)
+					ways = mergeNegated(ways, inside)
 				case "has":
-					*others = append(*others, selectorSubjects(args, positiveSelector, others)...)
+					inside, nested := selectorSubjects(args, positiveSelector)
+					others = append(others, nested...)
+					others = append(others, inside...)
 				}
 			default:
 				i++
 			}
 		}
-		all = append(all, ways...)
+		subjects = append(subjects, ways...)
 	}
-	return all
+	return subjects, others
 }
 
 func mergeCompounds(left, right []compound) []compound {

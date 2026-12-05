@@ -30,7 +30,7 @@ func jobsTable() console.ConsoleTable {
 }
 
 func TestTableRendersTheExample(t *testing.T) {
-	example.Check(t, jobsTable(), "console/console-table/examples/stack.html")
+	example.Check(t, jobsTable(), "console/console-table/examples/stack.html", "")
 }
 
 func TestTableBodyAttrsGoOnItsBody(t *testing.T) {

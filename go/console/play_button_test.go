@@ -26,7 +26,7 @@ func TestPlayRendersTheExamples(t *testing.T) {
 		{"console/console-play-button/examples/play.html", "Stop", console.ConsolePlayButton{AriaLabel: "Play", Words: nil}},
 		{"console/console-play-button/examples/labelled.html", "", console.ConsolePlayButton{AriaLabel: "", Words: &console.ConsolePlayButtonWords{Paused: "Play This Line", Playing: "Stop"}}},
 	} {
-		example.Check(t, h.Div(h.Class("flex flex-wrap items-center gap-3"), tc.rest, g.Raw(playing(example.Render(tc.rest), tc.stopAriaLabel))), tc.path)
+		example.Check(t, h.Div(h.Class("flex flex-wrap items-center gap-3"), tc.rest, g.Raw(playing(example.Render(tc.rest), tc.stopAriaLabel))), tc.path, "")
 	}
 }
 

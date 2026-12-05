@@ -19,7 +19,7 @@ func TestChartRendersTheExamples(t *testing.T) {
 			Children: g.Raw(`<svg class="cui-console-chart-svg" viewBox="0 0 600 140" height="140" preserveAspectRatio="none">` + bars + `</svg>`),
 		},
 	)
-	example.Check(t, chart, "console/console-chart/examples/chart.html")
+	example.Check(t, chart, "console/console-chart/examples/chart.html", "")
 
 	empty := h.Div(h.Class("cui-console-page max-w-xl"),
 		console.ConsoleChart{
@@ -27,7 +27,7 @@ func TestChartRendersTheExamples(t *testing.T) {
 			Children: g.Raw(`<svg class="cui-console-chart-svg" viewBox="0 0 600 140" height="140" preserveAspectRatio="none"></svg>`),
 		},
 	)
-	example.Check(t, empty, "console/console-chart/examples/empty.html")
+	example.Check(t, empty, "console/console-chart/examples/empty.html", "")
 }
 
 func TestChartPanics(t *testing.T) {

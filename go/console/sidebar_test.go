@@ -31,7 +31,7 @@ func sidebarNodes() console.ConsoleSidebar {
 }
 
 func TestSidebarRendersTheExamples(t *testing.T) {
-	example.Check(t, sidebarNodes(), "console/console-sidebar/examples/sidebar.html")
+	example.Check(t, sidebarNodes(), "console/console-sidebar/examples/sidebar.html", "")
 
 	jump := sidebarNodes()
 	jump.Top = g.Group{
@@ -39,14 +39,14 @@ func TestSidebarRendersTheExamples(t *testing.T) {
 		h.A(h.Class("cui-console-menu-item"), h.Href("#shot-1"), h.Span(h.Class("cui-console-menu-label"), g.Text("Shot 1"))),
 		h.A(h.Class("cui-console-menu-item"), h.Href("#shot-2"), h.Span(h.Class("cui-console-menu-label"), g.Text("Shot 2"))),
 	}
-	example.Check(t, jump, "console/console-sidebar/examples/top.html")
+	example.Check(t, jump, "console/console-sidebar/examples/top.html", "")
 
 	counted := sidebarNodes()
 	counted.Sections[1].Items[1].Children = g.Group{
 		h.P(h.Class("cui-console-list-detail"), g.Text("14 takes")),
 		h.P(h.Class("cui-console-list-detail"), g.Text("2 with errors")),
 	}
-	example.Check(t, counted, "console/console-sidebar/examples/item-children.html")
+	example.Check(t, counted, "console/console-sidebar/examples/item-children.html", "")
 }
 
 func TestContentWritesTheSidebarsOpenButtonExample(t *testing.T) {
@@ -58,7 +58,7 @@ func TestContentWritesTheSidebarsOpenButtonExample(t *testing.T) {
 	if !found || !foundMain || !foundHeader {
 		t.Fatalf("the content is not its sidebar, then its <main> with the open button first: %s", got)
 	}
-	example.Check(t, g.Group{g.Raw(open), g.Raw(nav)}, "console/console-sidebar/examples/open.html")
+	example.Check(t, g.Group{g.Raw(open), g.Raw(nav)}, "console/console-sidebar/examples/open.html", "")
 }
 
 func TestSidebarRulesOffEachUntitledSectionAfterTheFirst(t *testing.T) {

@@ -108,7 +108,7 @@ func canvasBar() console.ConsoleCanvas {
 }
 
 func TestCanvasRendersTheExample(t *testing.T) {
-	example.Check(t, canvasBar(), "console/console-canvas/examples/bar.html")
+	example.Check(t, canvasBar(), "console/console-canvas/examples/bar.html", "")
 }
 
 func TestCanvasPanics(t *testing.T) {

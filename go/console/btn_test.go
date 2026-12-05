@@ -56,7 +56,7 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 		{"busy", busy},
 		{"capsule", row(copyIcon("sm"), copyIcon(""), copyIcon("lg"))},
 	} {
-		example.Check(t, item.node, "console/console-btn/examples/"+item.path+".html")
+		example.Check(t, item.node, "console/console-btn/examples/"+item.path+".html", "")
 	}
 }
 

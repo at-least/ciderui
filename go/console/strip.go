@@ -82,7 +82,7 @@ type ConsoleStripItemMark struct {
 func (s ConsoleStrip) Render(w io.Writer) error {
 	need.Field("console.ConsoleStrip", "an AriaLabel", s.AriaLabel)
 	need.Some("console.ConsoleStrip", "Groups", s.Groups)
-	hrefs := unique{owner: "console.ConsoleStrip", items: "items", eachNeeds: "an Href", matchField: "item's Href", values: nil}
+	hrefs := distinct{owner: "console.ConsoleStrip", items: "items", eachNeeds: "an Href", values: nil}
 	groups := make(g.Group, len(s.Groups))
 	for i, group := range s.Groups {
 		path := need.At("console.ConsoleStrip.Groups", i)
@@ -97,7 +97,7 @@ func (s ConsoleStrip) Render(w io.Writer) error {
 			items,
 		)
 	}
-	hrefs.needCurrent("console.ConsoleStrip.Current", s.Current)
+	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent("console.ConsoleStrip.Current", s.Current)
 	return h.Nav(h.Class("cui-console-strip"), h.Aria("label", s.AriaLabel), groups).Render(w)
 }
 

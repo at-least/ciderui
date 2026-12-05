@@ -13,7 +13,7 @@ func TestAccordionRendersTheExamples(t *testing.T) {
 	example.Check(t, site.Accordion{Items: []site.AccordionItem{
 		{Question: "How long does delivery take?", Children: h.P(g.Text("Add your address at checkout to see a delivery date."))},
 		{Question: "Can I collect my order in person?", Children: h.P(g.Text("Yes. Pick a store when you check out."))},
-	}}, "site/accordion/examples/accordion.html")
+	}}, "site/accordion/examples/accordion.html", "")
 }
 
 func TestAccordionPanics(t *testing.T) {

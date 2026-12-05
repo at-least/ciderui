@@ -136,7 +136,7 @@ func TestPlayerStateExamplesAreItsOutputAsTheScriptSetsIt(t *testing.T) {
 			}
 			html = strings.Replace(html, set.old, set.new, 1)
 		}
-		example.Check(t, g.Raw(html), "console/console-player/examples/"+id+".html")
+		example.Check(t, g.Raw(html), "console/console-player/examples/"+id+".html", "")
 	}
 }
 

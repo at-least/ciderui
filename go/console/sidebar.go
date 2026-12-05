@@ -49,7 +49,9 @@ type ConsoleMenuSection struct {
 type ConsoleMenuItem struct {
 	Href  string
 	Label string
-	Icon  lucide.Icon
+	// Icon: the item's icon before its label; its zero value is none, as nil
+	// is for a node.
+	Icon lucide.Icon
 	// Children: under the item's link, in the list (its counts, an error).
 	Children g.Node
 }
@@ -67,7 +69,7 @@ func (s ConsoleSidebar) node() g.Node {
 	need.Field("console.ConsoleSidebar", "a CloseAriaLabel", s.CloseAriaLabel)
 	need.Some("console.ConsoleSidebar", "Sections", s.Sections)
 	var menu g.Group
-	hrefs := unique{owner: "console.ConsoleSidebar", items: "items", eachNeeds: "an Href", matchField: "item's Href", values: nil}
+	hrefs := distinct{owner: "console.ConsoleSidebar", items: "items", eachNeeds: "an Href", values: nil}
 	for i, section := range s.Sections {
 		path := need.At("console.ConsoleSidebar.Sections", i)
 		need.Some(path, "Items", section.Items)
@@ -83,7 +85,7 @@ func (s ConsoleSidebar) node() g.Node {
 			hrefs.add(item.Href)
 		}
 	}
-	hrefs.needCurrent("console.ConsoleSidebar.Current", s.Current)
+	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent("console.ConsoleSidebar.Current", s.Current)
 	return g.Group{
 		ConsoleBtn{Href: "#main", Label: s.SkipLabel, Submit: false, Variant: ConsoleBtnVariantFilled, Size: ConsoleBtnSizeMedium, Destructive: false, Attrs: nil, Class: "cui-console-skip"},
 		h.Nav(h.Class("cui-console-sidebar"), h.ID(ConsoleSidebarID), h.Popover(), h.Aria("label", s.AriaLabel),

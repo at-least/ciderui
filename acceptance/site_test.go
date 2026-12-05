@@ -1,6 +1,10 @@
 package acceptance
 
 import (
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -357,4 +361,22 @@ func TestSiteFooterIsAFooterElementAroundItsLegalRow(t *testing.T) {
 	containsEach(t, []written{
 		{"the footer", site.Footer{Copyright: g.Text("Example Inc.")}, []string{`<footer class="cui-footer"><div class="cui-footer-content"><div class="cui-footer-legal"><p class="cui-footer-copyright">Example Inc.</p></div></div></footer>`}},
 	})
+}
+
+func TestSitePageACheckMarkupRefusesIsServedAsEOFWithNothingWritten(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		page := site.Page{Lang: "en", Title: "Store", Head: nil, Children: h.Div(h.Class("cui-no-such-part"))}
+		if err := page.Render(w); err != nil {
+			t.Errorf("site.Page.Render() to the server's writer = %v, want a panic before any write", err)
+		}
+	}))
+	defer server.Close()
+	response, err := http.Get(server.URL + "/")
+	if err == nil {
+		response.Body.Close()
+		t.Fatalf("GET a refused page = status %d, want no response", response.StatusCode)
+	}
+	if !errors.Is(err, io.EOF) {
+		t.Errorf("GET a refused page = %v, want EOF", err)
+	}
 }

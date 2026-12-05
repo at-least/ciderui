@@ -27,7 +27,7 @@ func TestStripRendersTheExample(t *testing.T) {
 			{Title: "Scene 3", Items: []console.ConsoleStripItem{shot(3, 1, "", nil), shot(3, 2, "", fixed), shot(3, 3, "", nil)}},
 		}},
 	)
-	example.Check(t, strip, path)
+	example.Check(t, strip, path, "")
 }
 
 func TestStripRendersTheAssetsExample(t *testing.T) {
@@ -48,7 +48,7 @@ func TestStripRendersTheAssetsExample(t *testing.T) {
 			}},
 		}},
 	)
-	example.Check(t, strip, path)
+	example.Check(t, strip, path, "")
 }
 
 func TestStripRendersTheUndrawnExample(t *testing.T) {
@@ -62,7 +62,7 @@ func TestStripRendersTheUndrawnExample(t *testing.T) {
 			}},
 		}, Current: ""},
 	)
-	example.Check(t, strip, path)
+	example.Check(t, strip, path, "")
 }
 
 func TestStripRendersTheUntitledExample(t *testing.T) {
@@ -74,7 +74,7 @@ func TestStripRendersTheUntitledExample(t *testing.T) {
 			}},
 		}, Current: ""},
 	)
-	example.Check(t, strip, path)
+	example.Check(t, strip, path, "")
 }
 
 func stripShot(href string) console.ConsoleStripItem {
