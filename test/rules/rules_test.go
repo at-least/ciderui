@@ -72,7 +72,7 @@ func haloControls(t *testing.T) []haloControl {
 		t.Fatal(err)
 	}
 	match := haloRule.FindStringSubmatch(string(text))
-	if match == nil {
+	if len(match) == 0 {
 		t.Fatal("base.css: no :is(...):focus-visible rule draws --cui-focus-halo")
 	}
 	var controls []haloControl
@@ -313,13 +313,13 @@ func TestRules(t *testing.T) {
 				if err := browser.Decode(v, &stops); err != nil {
 					t.Fatal(err)
 				}
-				haloClasses := haloControls(t)
+				haloed := haloControls(t)
 				halos := map[string]map[string]string{}
-				for i, s := range stops {
+				for i, tabStop := range stops {
 					mu.Lock()
 					controls++
 					mu.Unlock()
-					own := s.Own
+					own := tabStop.Own
 					var exempt []string
 					for _, c := range noRing {
 						if slices.Contains(own, c) {
@@ -334,14 +334,14 @@ func TestRules(t *testing.T) {
 					}
 					want, what := ring, "base.css's one ring, apple.com's (rule 9)"
 					if part.Set == "console" {
-						halo := consoleHalo(s, haloClasses)
+						halo := consoleHalo(tabStop, haloed)
 						mu.Lock()
 						for _, c := range own {
 							haloUsed[c] = haloUsed[c] || halo
 						}
 						mu.Unlock()
 						if halo {
-							want, err = haloAsShipped(page, selector, s.Scheme, halos)
+							want, err = haloAsShipped(page, selector, tabStop.Scheme, halos)
 							if err != nil {
 								t.Fatal(err)
 							}
