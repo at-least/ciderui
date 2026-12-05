@@ -159,12 +159,12 @@ func Run(t *testing.T, cases []Case) {
 	if inSafari {
 		command = records.SafariRecord
 	}
-	update, err := records.Recording(os.Getenv(records.UpdateEnv), recordHint(command, dir))
+	recording, err := records.Recording(os.Getenv(records.UpdateEnv), recordHint(command, dir))
 	must(t, err)
 	runFilter := flag.Lookup("test.run").Value.String()
-	must(t, validateRun(part, cases, update, runFilter))
+	must(t, validateRun(part, cases, recording, runFilter))
 	if inSafari {
-		runSafari(t, part, dir, cases, update, runFilter)
+		runSafari(t, part, dir, cases, recording, runFilter)
 		return
 	}
 	css, err := sheet()
@@ -175,7 +175,7 @@ func Run(t *testing.T, cases []Case) {
 		browser: browser.Launch(t),
 		css:     css,
 		part:    part,
-		record:  newRecord(update, part, goldenValues, chromiumGolden, recordHint(records.ChromiumRecord, dir)),
+		record:  newRecord(recording, part, goldenValues, chromiumGolden, recordHint(records.ChromiumRecord, dir)),
 	}
 	ran, failed := runCases(t, cases, runner.runCase)
 	runner.record.endRun(t, ran, failed, runFilter, goldenPath)
@@ -209,12 +209,12 @@ const (
 
 // @invariant: planRecord decides from its cases' counts what becomes of a record: one written from fewer cases
 // than it has drops the others' values, so a recording that lost a case is held, its file left as it was
-func planRecord(ran, failed int, filtering string, update bool) recordPlan {
+func planRecord(ran, failed int, runFilter string, recording bool) recordPlan {
 	switch {
-	case filtering != "" && ran == 0:
+	case runFilter != "" && ran == 0:
 		return refusedRun
-	case !update:
-		if filtering == "" {
+	case !recording:
+		if runFilter == "" {
 			return readStale
 		}
 		return leaveRecord
@@ -233,7 +233,7 @@ type caseRunner struct {
 	value func(string) string
 }
 
-func (r *caseRunner) norm(s string) string {
+func (r *caseRunner) normalized(s string) string {
 	if r.value != nil {
 		return r.value(s)
 	}
@@ -270,7 +270,7 @@ func (r *caseRunner) runCase(t *testing.T, testCase Case) {
 			for _, key := range testCase.Press {
 				must(t, page.Press(key))
 			}
-			// @trap: wait one animation frame instead of setTimeout(0) so click round-trips cannot advance transitions before reading.
+			// @trap: a first frame is held by pausing every animation at its start, so the round trips after a click cannot advance a transition before the read.
 			if testCase.FirstFrame {
 				_, evalErr := page.Evaluate(`() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; } }`, nil)
 				must(t, evalErr)
@@ -330,7 +330,7 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 	assertWants := func(wants []propWant, resolveErr error) {
 		must(t, resolveErr)
 		for _, item := range wants {
-			check.Equal(t, item.name, r.norm(got[item.prop]), r.norm(item.want))
+			check.Equal(t, item.name, r.normalized(got[item.prop]), r.normalized(item.want))
 		}
 	}
 	switch {
@@ -344,11 +344,11 @@ func (r *caseRunner) check(t *testing.T, page reader, testCase Case, chk Check, 
 		wants, evalErr := evalTokens(page, chk.Target, queries)
 		must(t, evalErr)
 		for i, query := range queries {
-			check.Equal(t, query.name, r.norm(got[query.prop]), r.norm(wants[i]))
+			check.Equal(t, query.name, r.normalized(got[query.prop]), r.normalized(wants[i]))
 		}
 	default:
 		for _, item := range r.record.take(testCase.Name, chk, width, got) {
-			check.Equal(t, item.name, r.norm(item.got), r.norm(item.want))
+			check.Equal(t, item.name, r.normalized(item.got), r.normalized(item.want))
 		}
 	}
 }

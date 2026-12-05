@@ -43,8 +43,8 @@ func kitSheet(parts []kit.Part) kit.Sheet {
 }
 
 // @trap: rewriting golden.json from some cases would drop the others' values
-func validateRun(part string, cases []Case, update bool, runFilter string) error {
-	if update && runFilter != "" {
+func validateRun(part string, cases []Case, recording bool, runFilter string) error {
+	if recording && runFilter != "" {
 		return errors.New("UPDATE_GOLDEN=1 runs every case: drop -run")
 	}
 	for _, testCase := range cases {

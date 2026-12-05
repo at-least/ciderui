@@ -41,7 +41,7 @@ var (
 
 func safariValue(value string) string {
 	match := colorFunction.FindStringSubmatch(value)
-	if match == nil {
+	if len(match) == 0 {
 		return value
 	}
 	return match[1] + "(" + colorPart.ReplaceAllStringFunc(match[2], round3) + ")"
@@ -98,7 +98,7 @@ func leftToChromium(testCase Case) string {
 	return ""
 }
 
-func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFilter string) {
+func runSafari(t *testing.T, part, dir string, cases []Case, recording bool, runFilter string) {
 	t.Helper()
 	css, err := sheet()
 	must(t, err)
@@ -115,7 +115,7 @@ func runSafari(t *testing.T, part, dir string, cases []Case, update bool, runFil
 	runner.caseRunner = &caseRunner{
 		part:   part,
 		value:  safariValue,
-		record: newRecord(update, part, goldenValues, safariGolden, recordHint(records.SafariRecord, dir)),
+		record: newRecord(recording, part, goldenValues, safariGolden, recordHint(records.SafariRecord, dir)),
 	}
 	runner.page, err = probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
 	must(t, err)

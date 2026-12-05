@@ -13,7 +13,6 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-// @external: panicOf returns what fn panicked with, nil when it did not.
 func panicOf(fn func()) (recovered any) {
 	defer func() { recovered = recover() }()
 	fn()
