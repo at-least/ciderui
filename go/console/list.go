@@ -27,7 +27,6 @@ func (l ConsoleList) Render(w io.Writer) error {
 	return h.Div(h.Class("cui-console-list"), rows).Render(w)
 }
 
-// ConsoleListRow is a row of a [ConsoleList].
 type ConsoleListRow struct {
 	Label  string
 	Detail string

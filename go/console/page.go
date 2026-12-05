@@ -21,9 +21,9 @@ var (
 
 // ConsolePage is a whole document, its <body> cui-console-page, linking the set's
 // stylesheet: mount [ciderui.Assets] for it. Its <title> is its Content's
-// Title, then, with a sidebar, the sidebar's Wordmark ("Jobs - Acme", as
-// apple.com writes "iPhone - Apple"), so a tab names the page its header
-// names and the site it belongs to (decision 57).
+// Title, then, with a sidebar whose Wordmark is another word, that Wordmark
+// ("Jobs - Acme", as apple.com writes "iPhone - Apple"), so a tab names the
+// page its header names and the site it belongs to (decision 57).
 type ConsolePage struct {
 	// Lang: the document's language, "zh-Hant".
 	Lang string
