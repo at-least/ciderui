@@ -145,41 +145,6 @@ func panicOf(fn func()) (message string, panicked bool) {
 	return "", false
 }
 
-type part struct{ name string }
-
-func (p part) Render(w io.Writer) error {
-	if p.name == "" {
-		panic("part needs a name")
-	}
-	_, err := io.WriteString(w, p.name)
-	return err
-}
-
-func TestPanicsFailsUnlessEachBreakPanicsWithItsWant(t *testing.T) {
-	valid := func() part { return part{name: "a"} }
-	blank := func(target *part) { target.name = "" }
-	panics := example.Break[part]{Want: "part needs a name", Change: blank}
-	stays := example.Break[part]{Want: "part needs a name", Change: func(*part) {}}
-	for _, row := range []struct {
-		name     string
-		valid    func() part
-		breaks   []example.Break[part]
-		failures int
-	}{
-		{"a break that panics with its want", valid, []example.Break[part]{panics}, 0},
-		{"a break that panics with another message", valid, []example.Break[part]{{Want: "part needs", Change: blank}}, 1},
-		{"a second break that does not panic", valid, []example.Break[part]{panics, stays}, 1},
-		{"a valid part that panics", func() part { return part{name: ""} }, []example.Break[part]{panics}, 1},
-	} {
-		var rec recorder
-		example.Panics(&rec, row.valid, row.breaks)
-		if rec.failures != row.failures {
-			t.Errorf("%s: Panics failed %d times, want %d", row.name, rec.failures, row.failures)
-		}
-	}
-}
-
-// @invariant: named as p.go's Classed, since PagesClass holds a row by its Node's type name
 type Classed struct{ Class string }
 
 func (c Classed) Render(w io.Writer) error {

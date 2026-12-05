@@ -59,39 +59,6 @@ func around(text string, at int) string {
 	return text[max(0, at-differenceContext):min(len(text), at+differenceContext)]
 }
 
-type Break[T g.Node] struct {
-	Want   string
-	Change func(*T)
-}
-
-// Panics takes a factory so each Break's Change cannot mutate a shared slice across cases.
-func Panics[T g.Node](tb testing.TB, valid func() T, breaks []Break[T]) {
-	tb.Helper()
-	if got, panicked := panicOf(valid()); panicked {
-		tb.Errorf("the valid part panicked with %q", got)
-	}
-	for i, item := range breaks {
-		node := valid()
-		item.Change(&node)
-		got, panicked := panicOf(node)
-		if !panicked {
-			tb.Errorf("break %d: did not panic, want %q", i, item.Want)
-		} else if got != item.Want {
-			tb.Errorf("break %d: panicked with %q, want %q", i, got, item.Want)
-		}
-	}
-}
-
-func panicOf(node g.Node) (message string, panicked bool) {
-	defer func() {
-		if recovered := recover(); recovered != nil {
-			message, panicked = fmt.Sprint(recovered), true
-		}
-	}()
-	Render(node)
-	return "", false
-}
-
 const PageClass = "page-class"
 
 type ClassRow struct {
