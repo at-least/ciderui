@@ -290,11 +290,11 @@ func TestValueHelpers(t *testing.T) {
 	if got := trim(nil); got != nil {
 		t.Errorf("trim(nil) = %v, want nil", got)
 	}
-	if got := num(float64(3)); got != 3 {
-		t.Errorf("num(3) = %v, want 3", got)
+	if got := number(float64(3)); got != 3 {
+		t.Errorf("number(3) = %v, want 3", got)
 	}
-	if got := num("3"); !math.IsNaN(got) {
-		t.Errorf("num(string) = %v, want NaN", got)
+	if got := number("3"); !math.IsNaN(got) {
+		t.Errorf("number(string) = %v, want NaN", got)
 	}
 	nested := map[string]any{"items": []any{"zero", "one"}}
 	if got := at(nested, "items", 1); got != "one" {

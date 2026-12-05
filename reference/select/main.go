@@ -102,17 +102,17 @@ func run() (bool, error) {
 		}
 		w.Write(raw)
 	})}
-	var serveWG sync.WaitGroup
-	serveWG.Add(1)
+	var serving sync.WaitGroup
+	serving.Add(1)
 	go func() {
-		defer serveWG.Done()
+		defer serving.Done()
 		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", serveErr)
 		}
 	}()
 	defer func() {
 		server.Close()
-		serveWG.Wait()
+		serving.Wait()
 	}()
 	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
 	if !isTCP {
@@ -250,7 +250,7 @@ func claimsOf(ios bool, parsed any) []claim {
 		{name: "where the bar can be selected, a double-click on the search's heading selects its text", ok: trim(at(parsed, "plainHeading", "selection")) == "Shortcuts"},
 		{name: "where it cannot, the same double-click selects nothing", ok: at(parsed, "heading", "selection") == ""},
 		{name: "the field clicked, keys typed go into it (\"mac\")", ok: at(parsed, "focused", "focus") == "input" && at(parsed, "typed", "value") == "mac"},
-		{name: "Select All (the command key and A) in the field selects its text whole", ok: num(at(parsed, "selectedAll", "fieldSelection", 0)) == 0 && num(at(parsed, "selectedAll", "fieldSelection", 1)) == 3},
+		{name: "Select All (the command key and A) in the field selects its text whole", ok: number(at(parsed, "selectedAll", "fieldSelection", 0)) == 0 && number(at(parsed, "selectedAll", "fieldSelection", 1)) == 3},
 	}
 }
 
@@ -266,15 +266,21 @@ func actAndWait(page probe.Page, act func() error, ms int) error {
 	return err
 }
 
-func recordStep(page probe.Page, out *ojson.Object, key string, act func() error, ms int) error {
-	if err := actAndWait(page, act, ms); err != nil {
+type step struct {
+	key string
+	act func() error
+	ms  int
+}
+
+func recordStep(page probe.Page, out *ojson.Object, taken step) error {
+	if err := actAndWait(page, taken.act, taken.ms); err != nil {
 		return err
 	}
 	val, err := readState(page)
 	if err != nil {
 		return err
 	}
-	*out = out.With(ojson.Member{Key: key, Value: val})
+	*out = out.With(ojson.Member{Key: taken.key, Value: val})
 	return nil
 }
 
@@ -304,7 +310,7 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 		return err
 	}
 	// @external: the bar selectable
-	if err := recordStep(page, got, "plainAll", pressKey("ControlOrMeta+a"), 300); err != nil {
+	if err := recordStep(page, got, step{key: "plainAll", act: pressKey("ControlOrMeta+a"), ms: 300}); err != nil {
 		return err
 	}
 	if err := clear(); err != nil {
@@ -313,13 +319,13 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 	if err := actAndWait(page, press("#more"), 600); err != nil {
 		return err
 	}
-	if err := recordStep(page, got, "plainExplore", dblclick("#explore"), 300); err != nil {
+	if err := recordStep(page, got, step{key: "plainExplore", act: dblclick("#explore"), ms: 300}); err != nil {
 		return err
 	}
 	if err := actAndWait(page, press("#search"), 600); err != nil {
 		return err
 	}
-	if err := recordStep(page, got, "plainHeading", dblclick("#heading"), 300); err != nil {
+	if err := recordStep(page, got, step{key: "plainHeading", act: dblclick("#heading"), ms: 300}); err != nil {
 		return err
 	}
 	// @external: the bar not selectable
@@ -334,17 +340,13 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 		return err
 	}
 	*got = got.With(ojson.Member{Key: "rest", Value: rest})
-	if err := recordStep(page, got, "all", pressKey("ControlOrMeta+a"), 300); err != nil {
+	if err := recordStep(page, got, step{key: "all", act: pressKey("ControlOrMeta+a"), ms: 300}); err != nil {
 		return err
 	}
 	if err := clear(); err != nil {
 		return err
 	}
-	for _, spec := range []struct {
-		key string
-		act func() error
-		ms  int
-	}{
+	for _, taken := range []step{
 		{"more", press("#more"), 600},
 		{"explore", dblclick("#explore"), 300},
 		{"opened", press("#search"), 600},
@@ -353,7 +355,7 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 		{"typed", func() error { return page.Type("mac") }, 300},
 		{"selectedAll", pressKey("ControlOrMeta+a"), 300},
 	} {
-		if err := recordStep(page, got, spec.key, spec.act, spec.ms); err != nil {
+		if err := recordStep(page, got, taken); err != nil {
 			return err
 		}
 	}
@@ -401,10 +403,10 @@ func at(val any, path ...any) any {
 
 // @invariant: NaN where val is no number, so every comparison with it is false, as
 // with undefined in JavaScript
-func num(val any) float64 {
-	number, ok := val.(float64)
+func number(val any) float64 {
+	parsed, ok := val.(float64)
 	if !ok {
 		return math.NaN()
 	}
-	return number
+	return parsed
 }
