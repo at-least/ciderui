@@ -109,6 +109,44 @@ func TestDistInputs(t *testing.T) {
 	})
 }
 
+// @invariant: Parts takes a directory under components/<set>/ as a part, never a file beside the directories
+func TestPartsSkipFiles(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"components/site/nav", "components/console/alert", "components/site"} {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
+			t.Fatalf("MkdirAll(%s): %v", dir, err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "components/site/notes.txt"), []byte("not a part"), 0o644); err != nil {
+		t.Fatalf("write the file beside the parts: %v", err)
+	}
+	got, err := partsIn(root)
+	if err != nil {
+		t.Fatalf("partsIn(%s) error = %v, want nil", root, err)
+	}
+	want := []Part{
+		{Set: "console", Name: "alert", Dir: "components/console/alert", Surfaces: setSurfaces("console")},
+		{Set: "site", Name: "nav", Dir: "components/site/nav", Surfaces: setSurfaces("site")},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("partsIn(%s) = %v, want %v", root, got, want)
+	}
+	for i := range want {
+		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || !slices.Equal(got[i].Surfaces, want[i].Surfaces) {
+			t.Errorf("partsIn(%s)[%d] = %+v, want %+v", root, i, got[i], want[i])
+		}
+	}
+}
+
+func setSurfaces(name string) []Surface {
+	for _, set := range Sets {
+		if set.Name == name {
+			return set.Surfaces
+		}
+	}
+	return nil
+}
+
 func TestExtractUtilities(t *testing.T) {
 	css := []byte(`
 @utility cui-title-1 {
@@ -167,7 +205,7 @@ func TestWriteAll(t *testing.T) {
 			called = append(called, "zola")
 			return "/* zola */\n", nil
 		}
-		if err := writeAll(root, []string{"site", "console"}, buildDist, buildZola); err != nil {
+		if err := writeAll(root, []Set{{Name: "site"}, {Name: "console"}}, buildDist, buildZola); err != nil {
 			t.Fatalf("writeAll() unexpected error: %v", err)
 		}
 		wantOrder := []string{"dist:site", "dist:console", "zola"}
@@ -192,7 +230,7 @@ func TestWriteAll(t *testing.T) {
 
 	t.Run("propagatesBuildErrors", func(t *testing.T) {
 		sentinel := errors.New("compile boom")
-		err := writeAll(t.TempDir(), []string{"site"}, func(string) (string, error) {
+		err := writeAll(t.TempDir(), []Set{{Name: "site"}}, func(string) (string, error) {
 			return "", sentinel
 		}, func() (string, error) {
 			t.Error("buildZola called after buildDist failed")
@@ -202,7 +240,7 @@ func TestWriteAll(t *testing.T) {
 			t.Errorf("writeAll(dist error) = %v, want %v", err, sentinel)
 		}
 
-		zolaErr := writeAll(t.TempDir(), []string{"site"}, func(string) (string, error) {
+		zolaErr := writeAll(t.TempDir(), []Set{{Name: "site"}}, func(string) (string, error) {
 			return "ok", nil
 		}, func() (string, error) {
 			return "", sentinel

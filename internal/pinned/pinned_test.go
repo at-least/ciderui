@@ -456,8 +456,8 @@ func TestUnpackDirPackagesJSDomAndFetchLists(t *testing.T) {
 		{name: "./package/axe.min.js", body: "window.axe={}"},
 	}), 0o644)
 
-	if err := testCache.fetchTools(); err != nil {
-		t.Fatalf("fetchTools() error = %v, want nil", err)
+	if err := testCache.fetchEach(toolsFor("linux")); err != nil {
+		t.Fatalf("fetchEach(the image's list) error = %v, want nil", err)
 	}
 	axeDir, axeErr := testCache.axe()
 	if axeErr != nil {
@@ -487,11 +487,11 @@ func TestUnpackDirPackagesJSDomAndFetchLists(t *testing.T) {
 		}),
 	})
 	wantShort := `pinned: Get "` + lucideURL + `": offline`
-	if err := shortCache.fetchHost(); err == nil || err.Error() != wantShort {
-		t.Errorf("fetchHost() without Lucide = %v, want %q", err, wantShort)
+	if err := shortCache.fetchEach(toolsFor("darwin")); err == nil || err.Error() != wantShort {
+		t.Errorf("fetchEach(the host's list) without Lucide = %v, want %q", err, wantShort)
 	}
 	if got := hits.Load(); got != 1 {
-		t.Errorf("fetchHost() without Lucide made %d requests, want 1", got)
+		t.Errorf("fetchEach(the host's list) without Lucide made %d requests, want 1", got)
 	}
 
 	writeSeedFile(t, filepath.Join(hostDir, lucidePkg.sha256, path.Base(lucideURL)), makeTarGz(t, []tarEntry{
@@ -518,8 +518,8 @@ func TestUnpackDirPackagesJSDomAndFetchLists(t *testing.T) {
 		}), 0o644)
 	}
 
-	if err := hostCache.fetchHost(); err != nil {
-		t.Fatalf("fetchHost() error = %v, want nil", err)
+	if err := hostCache.fetchEach(toolsFor("darwin")); err != nil {
+		t.Fatalf("fetchEach(the host's list) error = %v, want nil", err)
 	}
 	lucideDir, err := hostCache.lucide()
 	if err != nil {

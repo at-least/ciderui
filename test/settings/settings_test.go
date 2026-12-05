@@ -156,7 +156,7 @@ func TestSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, set := range kit.Sets {
-		opened := open(t, b, openSpec{set: set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+		opened := open(t, b, openSpec{set: set.Name, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		opened.emulate(mediaFeature{name: "prefers-reduced-transparency", value: "reduce"})
 		field := opened.colorOf("var(" + fieldToken + ")")
 		read := 0
@@ -165,7 +165,7 @@ func TestSettings(t *testing.T) {
 				t.Fatal(resizeErr)
 			}
 			for _, part := range parts {
-				if part.Set != set {
+				if part.Set != set.Name {
 					continue
 				}
 				files, filesErr := kit.ExampleFiles(part)

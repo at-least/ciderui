@@ -224,11 +224,11 @@ func TestPage(t *testing.T) {
 	for _, set := range kit.Sets {
 		var html strings.Builder
 		for _, c := range setColors {
-			fmt.Fprintf(&html, `<p id="%s" class="%s">a</p><p id="%s-want" style="%s: var(%s); border-style: solid">a</p>`, c.id, c.classes, c.id, c.prop, c.token[set])
+			fmt.Fprintf(&html, `<p id="%s" class="%s">a</p><p id="%s-want" style="%s: var(%s); border-style: solid">a</p>`, c.id, c.classes, c.id, c.prop, c.token[set.Name])
 		}
 		html.WriteString(`<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`)
 		html.WriteString(`<span id="spinner" class="animate-spin">a</span><span id="still" style="animation: spin 1s infinite">a</span>`)
-		shipped, err := kit.Shipped(set)
+		shipped, err := kit.Shipped(set.Name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -236,7 +236,7 @@ func TestPage(t *testing.T) {
 		if _, err := opened.Page.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(own)}); err != nil {
 			t.Fatal(err)
 		}
-		drawn[set] = map[string]string{}
+		drawn[set.Name] = map[string]string{}
 		// @trap: dark too: the console's link and accent share a light side
 		for _, scheme := range []string{"light", "dark"} {
 			if scheme == "dark" {
@@ -248,19 +248,19 @@ func TestPage(t *testing.T) {
 			for _, c := range setColors {
 				got := opened.elem("#" + c.id).prop(c.prop)
 				want[c.id] = opened.elem("#" + c.id + "-want").prop(c.prop)
-				if _, ok := drawn[set][c.id]; !ok {
-					drawn[set][c.id] = got
+				if _, ok := drawn[set.Name][c.id]; !ok {
+					drawn[set.Name][c.id] = got
 				}
-				check.Equal(t, fmt.Sprintf("%s, %s: a site's own %s draws %s", set, scheme, c.classes, c.token[set]), got, want[c.id])
+				check.Equal(t, fmt.Sprintf("%s, %s: a site's own %s draws %s", set, scheme, c.classes, c.token[set.Name]), got, want[c.id])
 			}
 			for _, pseudo := range []string{"::before", "::after"} {
-				check.Equal(t, fmt.Sprintf("%s, %s: a bare border on %s draws %s too", set, scheme, pseudo, divider[set]), opened.read("#bare-pseudo", []string{"border-top-color"}, browser.ReadOptions{Pseudo: pseudo})["border-top-color"], want["bare"])
+				check.Equal(t, fmt.Sprintf("%s, %s: a bare border on %s draws %s too", set, scheme, pseudo, divider[set.Name]), opened.read("#bare-pseudo", []string{"border-top-color"}, browser.ReadOptions{Pseudo: pseudo})["border-top-color"], want["bare"])
 			}
 		}
 		spinner := opened.read("#spinner", []string{"animation-duration", "animation-iteration-count"}, browser.ReadOptions{})
-		check.Equal(t, set+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
-		check.Equal(t, set+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
-		check.Equal(t, set+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
+		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
+		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
+		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
 	}
 	// @trap: a set whose names drew the other set's colors would pass the checks above were
 	// the two the same

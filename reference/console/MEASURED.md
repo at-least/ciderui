@@ -21,7 +21,7 @@ Claim 2, the tabs' edge fade, went by decision 40, and `main.go` does not read i
 
 ```sh
 BROWSER=chromium SITE=/tmp/ciderui-console go run ./reference/console
-BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, Xvfb
+BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, headless; the row above was read in its window on Xvfb, which only FirefoxHeaded asks for
 BROWSER=safari SITE=/tmp/ciderui-console go run ./reference/console   # on the mini's host
 BROWSER=ios SITE=/tmp/ciderui-console go run ./reference/console     # on the mini: its host, Xcode; and chrome
 ```

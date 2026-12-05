@@ -102,7 +102,7 @@ func TestSurfaces(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, file := range files {
-			for _, surface := range kit.Surfaces[part.Set] {
+			for _, surface := range part.Surfaces {
 				cases = append(cases, surfaceCase{part: part, file: file, surface: surface})
 			}
 		}

@@ -173,11 +173,11 @@ type found struct {
 
 func TestRules(t *testing.T) {
 	for _, set := range kit.Sets {
-		css, err := kit.Shipped(set)
+		css, err := kit.Shipped(set.Name)
 		if err != nil {
 			t.Fatal(err)
 		}
-		check.Equal(t, set+": every :hover sits inside (hover: hover) (rule 5)", strings.Join(hoverOutsideItsQuery(css), " | "), "")
+		check.Equal(t, set.Name+": every :hover sits inside (hover: hover) (rule 5)", strings.Join(hoverOutsideItsQuery(css), " | "), "")
 	}
 	// @external: map[string]any: playwright-go's argument serializer panics on any other
 	// map type ("interface {} is map[string]float64, not map[string]interface {}")

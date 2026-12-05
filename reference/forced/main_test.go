@@ -14,8 +14,8 @@ func TestModes(t *testing.T) {
 		{name: "chromium", browser: "chromium", options: probe.Options{}},
 		{name: "chromium-forced", browser: "chromium", options: probe.Options{ForcedColors: true}},
 		{name: "chromium-forced-dark", browser: "chromium", options: probe.Options{ForcedColors: true, Dark: true}},
-		{name: "firefox", browser: "firefox", options: probe.Options{FirefoxHeadless: true}},
-		{name: "firefox-forced", browser: "firefox", options: probe.Options{FirefoxHeadless: true, ForcedColors: true}},
+		{name: "firefox", browser: "firefox", options: probe.Options{}},
+		{name: "firefox-forced", browser: "firefox", options: probe.Options{ForcedColors: true}},
 	}
 	if !slices.Equal(modes, want) {
 		t.Errorf("modes = %+v, want %+v", modes, want)

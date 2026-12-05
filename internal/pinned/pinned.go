@@ -183,14 +183,6 @@ func (l toolList) names() []string {
 	return names
 }
 
-func (c cache) fetchTools() error {
-	return c.fetchEach(imageTools)
-}
-
-func (c cache) fetchHost() error {
-	return c.fetchEach(hostTools)
-}
-
 func (c cache) fetchEach(tools toolList) error {
 	for _, tool := range tools {
 		if _, err := tool.fetch(c); err != nil {
@@ -341,11 +333,7 @@ func (c cache) fetch(url, sha256Hex string, mode fs.FileMode) (string, error) {
 		return "", fmt.Errorf("pinned: %w", statErr)
 	}
 
-	client := c.client
-	if client == nil {
-		client = http.DefaultClient
-	}
-	res, err := client.Get(url)
+	res, err := c.client.Get(url)
 	if err != nil {
 		return "", fmt.Errorf("pinned: %w", err)
 	}

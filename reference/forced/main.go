@@ -40,8 +40,8 @@ var modes = []mode{
 	{name: "chromium", browser: "chromium", options: probe.Options{}},
 	{name: "chromium-forced", browser: "chromium", options: probe.Options{ForcedColors: true}},
 	{name: "chromium-forced-dark", browser: "chromium", options: probe.Options{ForcedColors: true, Dark: true}},
-	{name: "firefox", browser: "firefox", options: probe.Options{FirefoxHeadless: true}},
-	{name: "firefox-forced", browser: "firefox", options: probe.Options{FirefoxHeadless: true, ForcedColors: true}},
+	{name: "firefox", browser: "firefox", options: probe.Options{}},
+	{name: "firefox-forced", browser: "firefox", options: probe.Options{ForcedColors: true}},
 }
 
 // @external: a PNG's pixels, decoded in an unforced Chromium page with no color

@@ -1,6 +1,7 @@
 package probe
 
 import (
+	"encoding/json"
 	"errors"
 	"io"
 	"io/fs"
@@ -264,25 +265,72 @@ func TestOpenSafariRefusedWhileLocked(t *testing.T) {
 // @invariant: with SafariStays no Safari is quit, before a session or after it; the simulator's never
 func TestSafariQuits(t *testing.T) {
 	cases := []struct {
-		name                  string
-		simulator, stays      bool
-		wantBefore, wantAfter bool
+		name             string
+		simulator, stays bool
+		want             bool
 	}{
-		{name: "default", wantBefore: true, wantAfter: true},
+		{name: "default", want: true},
 		{name: "stays", stays: true},
 		{name: "simulator", simulator: true},
 		{name: "simulator, stays", simulator: true, stays: true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			before, after := safariQuits(tc.simulator, tc.stays)
-			if before != tc.wantBefore || after != tc.wantAfter {
-				t.Errorf("safariQuits(simulator=%v, stays=%v) = (%v, %v), want (%v, %v)", tc.simulator, tc.stays, before, after, tc.wantBefore, tc.wantAfter)
+			if got := safariQuits(tc.simulator, tc.stays); got != tc.want {
+				t.Errorf("safariQuits(simulator=%v, stays=%v) = %v, want %v", tc.simulator, tc.stays, got, tc.want)
 			}
 		})
 	}
 }
 
+// @invariant: a failed session is asked once more where Safari stays, never the simulator's
+func TestRetriesOpen(t *testing.T) {
+	cases := []struct {
+		name             string
+		simulator, stays bool
+		want             bool
+	}{
+		{name: "stays", stays: true, want: true},
+		{name: "default"},
+		{name: "simulator", simulator: true},
+		{name: "simulator, stays", simulator: true, stays: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := retriesOpen(tc.simulator, tc.stays); got != tc.want {
+				t.Errorf("retriesOpen(simulator=%v, stays=%v) = %v, want %v", tc.simulator, tc.stays, got, tc.want)
+			}
+		})
+	}
+}
+
+// @invariant: a script's result comes as any, its JSON decoded, a number as a float64; an undefined one as nil
+func TestEvaluated(t *testing.T) {
+	value, err := ojson.Parse([]byte(`{"a":[1,"x"],"b":null}`))
+	if err != nil {
+		t.Fatalf("ojson.Parse error = %v, want nil", err)
+	}
+	got, err := evaluated(value)
+	if err != nil {
+		t.Fatalf("evaluated(object) error = %v, want nil", err)
+	}
+	back, err := json.Marshal(got)
+	if err != nil || string(back) != `{"a":[1,"x"],"b":null}` {
+		t.Errorf("evaluated(object) = %s (%T), want the same JSON back (%v)", back, got, err)
+	}
+	if got, err = evaluated(ojson.Number("1")); err != nil || got != float64(1) {
+		t.Errorf("evaluated(Number) = (%#v, %v), want (1, nil)", got, err)
+	}
+	if got, err = evaluated(nil); err != nil || got != nil {
+		t.Errorf("evaluated(nil) = (%#v, %v), want (nil, nil)", got, err)
+	}
+	if got, err = evaluated(ojson.String("12")); err != nil || got != "12" {
+		t.Errorf("evaluated(String) = (%#v, %v), want (\"12\", nil)", got, err)
+	}
+}
+
+// @invariant: an option under the wrong browser is refused. The rows ask refused, which Open asks before it starts
+// any browser, so a check that stops refusing launches none
 func TestOpenValidation(t *testing.T) {
 	if _, err := Open("unknown", "http://127.0.0.1/", nil); err == nil {
 		t.Errorf("Open(unknown) error = nil, want error")
@@ -291,20 +339,49 @@ func TestOpenValidation(t *testing.T) {
 		{Page: &playwright.BrowserNewPageOptions{}},
 		{ForcedColors: true},
 		{Dark: true},
-		{FirefoxHeadless: true},
+		{FirefoxHeaded: true},
 	}
 	for _, opts := range playwrightOnly {
 		for _, name := range []string{"safari", "ios"} {
-			if _, err := Open(name, "http://127.0.0.1/", opts); err == nil {
-				t.Errorf("Open(%q, %+v) error = nil, want error", name, opts)
+			if err := refused(name, opts); err == nil {
+				t.Errorf("refused(%q, %+v) error = nil, want error", name, *opts)
 			}
 		}
 	}
 	for _, name := range []string{"chromium", "chrome"} {
-		if _, err := Open(name, "http://127.0.0.1/", &Options{FirefoxHeadless: true}); err == nil {
-			t.Errorf("Open(%q, FirefoxHeadless) error = nil, want error", name)
+		if err := refused(name, &Options{FirefoxHeaded: true}); err == nil {
+			t.Errorf("refused(%q, FirefoxHeaded) error = nil, want error", name)
 		}
 	}
+}
+
+// @invariant: SafariStays belongs to safari alone, as FirefoxHeaded to firefox: each is refused under another browser
+func TestRefused(t *testing.T) {
+	cases := []struct {
+		name    string
+		options *Options
+		want    string
+	}{
+		{name: "ios", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not ios"},
+		{name: "firefox", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not firefox"},
+		{name: "safari", options: &Options{SafariStays: true}, want: ""},
+		{name: "chromium", options: &Options{FirefoxHeaded: true}, want: "FirefoxHeaded applies only to firefox, not chromium"},
+		{name: "firefox", options: &Options{FirefoxHeaded: true}, want: ""},
+		{name: "ios", options: nil, want: ""},
+	}
+	for _, tc := range cases {
+		err := refused(tc.name, tc.options)
+		if got, want := errText(err), tc.want; got != want {
+			t.Errorf("refused(%q, %+v) error = %q, want %q", tc.name, tc.options, got, want)
+		}
+	}
+}
+
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
 }
 
 func TestPlanPlaywright(t *testing.T) {
@@ -347,26 +424,26 @@ func TestPlanPlaywright(t *testing.T) {
 		}
 	})
 
-	t.Run("firefox default uses Xvfb", func(t *testing.T) {
+	t.Run("firefox default is headless", func(t *testing.T) {
 		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, nil)
-		if !plan.useXvfb {
-			t.Errorf("planPlaywright(firefox, nil).useXvfb = false, want true")
+		if plan.useXvfb {
+			t.Errorf("planPlaywright(firefox, nil).useXvfb = true, want false")
 		}
-		if plan.launch.Headless == nil || *plan.launch.Headless {
-			t.Errorf("planPlaywright(firefox, nil).launch.Headless = %v, want false", plan.launch.Headless)
+		if plan.launch.Headless != nil {
+			t.Errorf("planPlaywright(firefox, nil).launch.Headless = %v, want nil, Playwright's default", plan.launch.Headless)
 		}
 		if plan.launch.FirefoxUserPrefs != nil {
 			t.Errorf("planPlaywright(firefox, nil).launch.FirefoxUserPrefs = %v, want nil", plan.launch.FirefoxUserPrefs)
 		}
 	})
 
-	t.Run("firefox headless forced colors", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, &Options{FirefoxHeadless: true, ForcedColors: true})
-		if plan.useXvfb {
-			t.Errorf("planPlaywright(firefox, headless).useXvfb = true, want false")
+	t.Run("firefox headed on Xvfb forced colors", func(t *testing.T) {
+		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, &Options{FirefoxHeaded: true, ForcedColors: true})
+		if !plan.useXvfb {
+			t.Errorf("planPlaywright(firefox, headed).useXvfb = false, want true")
 		}
-		if plan.launch.Headless != nil {
-			t.Errorf("planPlaywright(firefox, headless).launch.Headless = %v, want nil", plan.launch.Headless)
+		if plan.launch.Headless == nil || *plan.launch.Headless {
+			t.Errorf("planPlaywright(firefox, headed).launch.Headless = %v, want false", plan.launch.Headless)
 		}
 		wantPrefs := map[string]any{"browser.display.document_color_use": 2}
 		if !maps.Equal(plan.launch.FirefoxUserPrefs, wantPrefs) {

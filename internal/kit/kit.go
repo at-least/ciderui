@@ -33,42 +33,58 @@ var Root = func() string {
 	}
 }()
 
-var Sets = []string{"site", "console"}
-
 type Surface struct {
 	Name, Open, Close string
 }
 
-// Surfaces defines every scheme/card ground per set so axe audits every example on every surface.
-var Surfaces = map[string][]Surface{
-	"site": {
-		{"page", `<div class="cui-light">`, `</div>`},
-		{"dark", `<div class="cui-dark">`, `</div>`},
+// A Set is one of the kit's sets, the parts under components/<name>. Surfaces are its
+// scheme and card grounds, every one: axe audits each example on each.
+type Set struct {
+	Name     string
+	Surfaces []Surface
+}
+
+var Sets = []Set{
+	{
+		Name: "site",
+		Surfaces: []Surface{
+			{"page", `<div class="cui-light">`, `</div>`},
+			{"dark", `<div class="cui-dark">`, `</div>`},
+		},
 	},
-	"console": {
-		{"page", `<div class="cui-console-page">`, `</div>`},
-		{"dark", `<div class="cui-console-page cui-dark">`, `</div>`},
-		{"card", `<div class="cui-console-page"><div class="cui-console-card">`, `</div></div>`},
-		{"card dark", `<div class="cui-console-page cui-dark"><div class="cui-console-card">`, `</div></div>`},
+	{
+		Name: "console",
+		Surfaces: []Surface{
+			{"page", `<div class="cui-console-page">`, `</div>`},
+			{"dark", `<div class="cui-console-page cui-dark">`, `</div>`},
+			{"card", `<div class="cui-console-page"><div class="cui-console-card">`, `</div></div>`},
+			{"card dark", `<div class="cui-console-page cui-dark"><div class="cui-console-card">`, `</div></div>`},
+		},
 	},
 }
 
 type Part struct {
-	Set  string
-	Name string
-	Dir  string
+	Set      string
+	Name     string
+	Dir      string
+	Surfaces []Surface
 }
 
 // Parts returns components sorted by name, pinning CSS import order for equal-specificity rules.
-func Parts() ([]Part, error) {
+func Parts() ([]Part, error) { return partsIn(Root) }
+
+func partsIn(root string) ([]Part, error) {
 	var parts []Part
 	for _, set := range Sets {
-		entries, err := os.ReadDir(filepath.Join(Root, "components", set))
+		entries, err := os.ReadDir(filepath.Join(root, "components", set.Name))
 		if err != nil {
 			return nil, fmt.Errorf("kit: parts: %w", err)
 		}
 		for _, entry := range entries {
-			parts = append(parts, Part{Set: set, Name: entry.Name(), Dir: "components/" + set + "/" + entry.Name()})
+			if !entry.IsDir() {
+				continue
+			}
+			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name(), Surfaces: set.Surfaces})
 		}
 	}
 	slices.SortStableFunc(parts, func(left, right Part) int { return strings.Compare(left.Name, right.Name) })
@@ -216,25 +232,25 @@ func Dist(set string) (string, error) {
 	return Compile(distSheet(imports, classes, sources))
 }
 
-func ZolaTheme() (string, error) {
+func CompileZolaTheme() (string, error) {
 	return tailwind(filepath.Join(Root, "zola/css/ciderui-zola.css"))
 }
 
 func WriteAll() error {
-	return writeAll(Root, Sets, Dist, ZolaTheme)
+	return writeAll(Root, Sets, Dist, CompileZolaTheme)
 }
 
-func writeAll(root string, sets []string, buildDist func(string) (string, error), buildZola func() (string, error)) error {
+func writeAll(root string, sets []Set, buildDist func(string) (string, error), buildZola func() (string, error)) error {
 	distDir := filepath.Join(root, "dist")
 	if err := os.MkdirAll(distDir, 0o755); err != nil {
 		return fmt.Errorf("kit: %w", err)
 	}
 	for _, set := range sets {
-		css, err := buildDist(set)
+		css, err := buildDist(set.Name)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(distDir, set+".css"), []byte(css), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(distDir, set.Name+".css"), []byte(css), 0o644); err != nil {
 			return fmt.Errorf("kit: %w", err)
 		}
 	}

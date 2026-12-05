@@ -4,7 +4,7 @@
 //	ios       the iPhone simulator on its 27.2 runtime (the mini's, decision 67), via safaridriver
 //	chrome    installed Google Chrome via Playwright
 //	chromium  Playwright Chromium with --font-render-hinting=none (avoids whole-pixel glyph rounding on Linux)
-//	firefox   Playwright Firefox on Xvfb with ImageMagick import screenshots (Playwright Firefox screenshots omit backdrop-filter), or headless when Options.FirefoxHeadless is set
+//	firefox   Playwright Firefox headless, or in its window on Xvfb with ImageMagick import screenshots when Options.FirefoxHeaded is set (Playwright Firefox screenshots omit backdrop-filter)
 package probe
 
 import (
@@ -70,6 +70,35 @@ func Wait(ms int) string {
 	return fmt.Sprintf("new Promise(r => setTimeout(() => r(true), %d))", ms)
 }
 
+// @external: Run appends ".then(…)" to its expression, so the script runs inside a promise, where a
+// throw is a rejection
+const asEvaluated = `Promise.resolve().then(() => (%s)(...%s))`
+
+// Evaluate calls the function expression script with arg and gives its result as any, as
+// Chromium's page gives a script's; undefined is nil.
+func Evaluate(page Page, script string, arg any) (any, error) {
+	encoded, err := json.Marshal([]any{arg})
+	if err != nil {
+		return nil, fmt.Errorf("probe: evaluate: %w", err)
+	}
+	value, err := page.Run(fmt.Sprintf(asEvaluated, script, encoded))
+	if err != nil {
+		return nil, fmt.Errorf("probe: evaluate: %w", err)
+	}
+	return evaluated(value)
+}
+
+func evaluated(value ojson.Value) (any, error) {
+	if value == nil {
+		return nil, nil
+	}
+	var out any
+	if err := json.Unmarshal(ojson.MarshalCompact(value), &out); err != nil {
+		return nil, fmt.Errorf("probe: evaluate: %w", err)
+	}
+	return out, nil
+}
+
 // @invariant: the simulator's runtime is named, never left to safaridriver's selection: unpinned selection can pick
 // unreachable runtimes. 27.2 is the mini's, the one machine the probes run on (decision 67)
 const iosVersion = "27.2"
@@ -83,8 +112,9 @@ type Options struct {
 	ForcedColors bool
 	// Dark sets prefers-color-scheme: dark on Playwright pages.
 	Dark bool
-	// FirefoxHeadless runs Firefox headlessly without Xvfb when backdrop-filter screenshots are not needed.
-	FirefoxHeadless bool
+	// FirefoxHeaded runs Firefox in its window on Xvfb, its screenshots ImageMagick's import: for a
+	// page whose backdrop-filter a picture must show, which Playwright's own screenshots omit.
+	FirefoxHeaded bool
 	// SafariStays quits no Safari: not a running one before the session (which then needs one automation
 	// launched), nor the session's after it. A round of one session after another keeps its launches down
 	// (measured 2026-12-03: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s).
@@ -92,16 +122,13 @@ type Options struct {
 }
 
 func hasPlaywrightOptions(options *Options) bool {
-	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark || options.FirefoxHeadless)
+	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark || options.FirefoxHeaded)
 }
 
 // Open opens url in the browser named; call Page.Close to stop the browser.
 func Open(name, url string, options *Options) (Page, error) {
-	if hasPlaywrightOptions(options) && (name == "safari" || name == "ios") {
-		return nil, fmt.Errorf("no Playwright options in %s", name)
-	}
-	if options != nil && options.FirefoxHeadless && name != "firefox" {
-		return nil, fmt.Errorf("FirefoxHeadless applies only to firefox, not %s", name)
+	if err := refused(name, options); err != nil {
+		return nil, err
 	}
 	switch name {
 	case "chrome":
@@ -111,11 +138,27 @@ func Open(name, url string, options *Options) (Page, error) {
 	case "firefox":
 		return viaPlaywright(playwrightTarget{engine: "firefox", channel: ""}, url, options)
 	case "safari":
-		return viaSafariDriver(map[string]any{"browserName": "safari"}, url, options)
+		return viaSafariDriver(safariTarget{}, url, options)
 	case "ios":
-		return viaSafariDriver(map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}, url, nil)
+		return viaSafariDriver(safariTarget{simulator: true}, url, nil)
 	}
 	return nil, fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
+}
+
+func refused(name string, options *Options) error {
+	if options == nil {
+		return nil
+	}
+	if hasPlaywrightOptions(options) && (name == "safari" || name == "ios") {
+		return fmt.Errorf("no Playwright options in %s", name)
+	}
+	if options.FirefoxHeaded && name != "firefox" {
+		return fmt.Errorf("FirefoxHeaded applies only to firefox, not %s", name)
+	}
+	if options.SafariStays && name != "safari" {
+		return fmt.Errorf("SafariStays applies only to safari, not %s", name)
+	}
+	return nil
 }
 
 var serveContentTypes = map[string]string{
@@ -206,7 +249,7 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 	useXvfb := false
 	switch {
 	case target.engine == "firefox":
-		if !opts.FirefoxHeadless {
+		if opts.FirefoxHeaded {
 			useXvfb = true
 			launch.Headless = playwright.Bool(false)
 		}
@@ -436,13 +479,25 @@ func kill(cmd *exec.Cmd) error {
 // Meta: safaridriver is the Mac's); a character is its own
 var keys = map[string]string{"Tab": "", "Enter": "", "Escape": "", "Alt": "", "Shift": "", "Meta": "", "ControlOrMeta": ""}
 
+// @external: one target of safaridriver: Safari on the Mac, or the iPhone simulator on its runtime
+type safariTarget struct {
+	simulator bool
+}
+
+func (t safariTarget) capabilities() map[string]any {
+	if !t.simulator {
+		return map[string]any{"browserName": "safari"}
+	}
+	return map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}
+}
+
 type safariPage struct {
 	label     string
 	base, id  string
+	client    *http.Client
 	simulator bool
 	launched  bool
 	driver    *exec.Cmd
-	awake     *exec.Cmd
 	unlock    func() error
 	// @external: where the pointer is: WebDriver's starts at the window's corner
 	pointer [2]float64
@@ -504,7 +559,7 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 		return nil, err
 	}
 	req.Header.Set("content-type", "application/json")
-	res, err := http.DefaultClient.Do(req)
+	res, err := s.client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("%s %s: %w", method, path, err)
 	}
@@ -523,11 +578,15 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 
 // @invariant: safariQuits says whether Safari is quit before the session and after it: never the simulator's, which has no
 // Safari on the Mac; never with stays.
-func safariQuits(simulator, stays bool) (before, after bool) {
-	return !simulator && !stays, !simulator && !stays
+func safariQuits(simulator, stays bool) bool {
+	return !simulator && !stays
 }
 
-func viaSafariDriver(capabilities map[string]any, url string, options *Options) (Page, error) {
+func retriesOpen(simulator, stays bool) bool {
+	return stays && !simulator
+}
+
+func viaSafariDriver(target safariTarget, url string, options *Options) (Page, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
@@ -536,15 +595,14 @@ func viaSafariDriver(capabilities map[string]any, url string, options *Options) 
 	if err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
 	}
-	simulator := capabilities["safari:useSimulator"] == true
 	var stays bool
 	if options != nil {
 		stays = options.SafariStays
 	}
-	quitBefore, quitAfter := safariQuits(simulator, stays)
+	quit := safariQuits(target.simulator, stays)
 	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	s := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), simulator: simulator, launched: quitAfter, unlock: unlock}
-	if quitBefore {
+	s := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock}
+	if quit {
 		if err := quitSafari(); err != nil {
 			return nil, errors.Join(err, unlock())
 		}
@@ -552,8 +610,9 @@ func viaSafariDriver(capabilities map[string]any, url string, options *Options) 
 	if err := s.start(); err != nil {
 		return nil, errors.Join(err, unlock())
 	}
+	capabilities := target.capabilities()
 	if err := s.open(capabilities, url); err != nil {
-		if !stays || simulator {
+		if !retriesOpen(target.simulator, stays) {
 			return nil, errors.Join(err, s.Close())
 		}
 		// @trap: a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
@@ -584,8 +643,9 @@ func (s *safariPage) start() error {
 	if err := s.driver.Start(); err != nil {
 		return fmt.Errorf("probe: %w", err)
 	}
-	s.awake = exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
-	if err := s.awake.Start(); err != nil {
+	// @external: the caffeinate is not kept: started with -w on safaridriver's pid, it ends when the driver does
+	awake := exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
+	if err := awake.Start(); err != nil {
 		return fmt.Errorf("probe: caffeinate: %w", err)
 	}
 	return nil
@@ -593,7 +653,7 @@ func (s *safariPage) start() error {
 
 func (s *safariPage) open(capabilities map[string]any, url string) error {
 	for i := 0; ; i++ {
-		res, err := http.Get(s.base + "/status")
+		res, err := s.client.Get(s.base + "/status")
 		if err == nil {
 			res.Body.Close()
 			break

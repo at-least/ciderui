@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/mxschmitt/playwright-go"
@@ -294,13 +295,19 @@ func (b *Browser) open(context playwright.BrowserContext, css, html string, opti
 	if _, err := page.Evaluate(`() => document.fonts.ready`); err != nil {
 		return nil, fmt.Errorf("browser: fonts: %w", err)
 	}
-	for query, want := range map[string]bool{"(hover: hover)": !options.Touch, "(forced-colors: active)": options.ForcedColors} {
-		got, err := opened.Matches(query)
+	for _, media := range []struct {
+		query string
+		want  bool
+	}{
+		{"(hover: hover)", !options.Touch},
+		{"(forced-colors: active)", options.ForcedColors},
+	} {
+		got, err := opened.Matches(media.query)
 		if err != nil {
 			return nil, err
 		}
-		if got != want {
-			return nil, fmt.Errorf("browser: %s is %v on a page of %+v", query, got, options)
+		if got != media.want {
+			return nil, fmt.Errorf("browser: %s is %v on a page of %+v", media.query, got, options)
 		}
 	}
 	for _, domain := range []string{"DOM.enable", "CSS.enable"} {
@@ -328,6 +335,25 @@ func (p *Page) Close() error { return p.context.Close() }
 // @external: Evaluate runs script with arg, as Playwright's page does, for the harness's reader
 func (p *Page) Evaluate(script string, arg any) (any, error) {
 	return p.Page.Evaluate(script, arg)
+}
+
+// Click clicks the first element selector names.
+func (p *Page) Click(selector string) error { return p.Page.Locator(selector).Click() }
+
+// Press presses a key, or keys held together as Playwright writes them (Alt+Tab).
+func (p *Page) Press(key string) error { return p.Page.Keyboard().Press(key) }
+
+// Move moves the pointer to (x, y) in steps moves on the way: one is a jump.
+func (p *Page) Move(x, y float64, steps int) error {
+	return p.Page.Mouse().Move(x, y, playwright.MouseMoveOptions{Steps: playwright.Int(steps)})
+}
+
+// Wait waits d before the case reads on.
+func (p *Page) Wait(d time.Duration) { time.Sleep(d) }
+
+// BoundingBox is the box of the first element selector names; nil where it matches none.
+func (p *Page) BoundingBox(selector string) (*playwright.Rect, error) {
+	return p.Page.Locator(selector).BoundingBox()
 }
 
 type ReadOptions struct {
