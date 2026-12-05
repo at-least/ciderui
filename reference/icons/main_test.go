@@ -8,17 +8,17 @@ import (
 	"github.com/at-least/ciderui/internal/ojson"
 )
 
-func TestNumAndIOU(t *testing.T) {
+func TestNumberAndIOU(t *testing.T) {
 	t.Parallel()
 
-	if got := num(ojson.Number("0.9125")); got != 0.9125 {
-		t.Errorf("num(0.9125) = %v, want 0.9125", got)
+	if got := number(ojson.Number("0.9125")); got != 0.9125 {
+		t.Errorf("number(0.9125) = %v, want 0.9125", got)
 	}
-	if got := num(ojson.Number("bad")); !math.IsNaN(got) {
-		t.Errorf("num(bad) = %v, want NaN", got)
+	if got := number(ojson.Number("bad")); !math.IsNaN(got) {
+		t.Errorf("number(bad) = %v, want NaN", got)
 	}
-	if got := num(ojson.String("0.9")); !math.IsNaN(got) {
-		t.Errorf("num(string) = %v, want NaN", got)
+	if got := number(ojson.String("0.9")); !math.IsNaN(got) {
+		t.Errorf("number(string) = %v, want NaN", got)
 	}
 
 	entry := ojson.Object{{Key: "iou", Value: ojson.Number("0.88")}}

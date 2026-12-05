@@ -54,7 +54,7 @@ func quote(value ojson.Value) string { return string(ojson.Marshal(value)) }
 
 func quoteString(text string) string { return quote(ojson.String(text)) }
 
-func num(value ojson.Value) float64 {
+func number(value ojson.Value) float64 {
 	raw, ok := value.(ojson.Number)
 	if !ok {
 		return math.NaN()
@@ -68,7 +68,7 @@ func num(value ojson.Value) float64 {
 
 func iou(value ojson.Value) float64 {
 	obj, _ := value.(ojson.Object)
-	return num(obj.Get("iou"))
+	return number(obj.Get("iou"))
 }
 
 func object(value ojson.Value, what string) (ojson.Object, error) {
@@ -206,12 +206,12 @@ const alertPlace = `async ([png, textLeft]) => {
 // @external: form: the store's form icons, apple.com's read live (never stored) and ciderui's
 // own drawn from their numbers: the share of ink each pair has in common. The error's
 // mark, SF Pro Icons U+F312 before a field's message (the gift card's page,
-// giftcard:error.icon), drawn at 400px against ciderui's ALERT drawn on the same
+// giftcard:error.icon), drawn at 400px against ciderui's alert drawn on the same
 // canvas, and where its ink sits in the message's row (the page at four device pixels
 // to the CSS pixel, an empty required field the focus has left: nothing typed); the
 // dropdown's chevron, the SVG its background draws (iPhone 18 Pro's buy page, its
 // trade-in, tradein:dropdown.chevron), rasterized at 20 pixels to the unit (svg.js)
-// against ciderui's DROPDOWN, recorded alone: no part draws it (decision 36). Fails if
+// against ciderui's dropdown, recorded alone: no part draws it (decision 36). Fails if
 // the mark shares below 0.85 (intersection over union), a mark set before the run, or
 // if the field's error example draws another. The result is results/form.json.
 func form() (bool, error) {
