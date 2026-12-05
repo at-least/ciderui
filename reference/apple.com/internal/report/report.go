@@ -62,9 +62,9 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 			}
 		}
 	}
-	entry := func(width, probeName string) ojson.Object {
-		obj, _ := byWidth[width].Get(probeName).(ojson.Object)
-		return obj
+	entry := func(width, probeName string) (ojson.Object, bool) {
+		obj, isObj := byWidth[width].Get(probeName).(ojson.Object)
+		return obj, isObj
 	}
 	// @external: a typography class that reads as the unclassed paragraph at every width is
 	// one the page does not define
@@ -73,12 +73,12 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 			return false
 		}
 		for _, width := range widths {
-			none := entry(width, "type.none")
-			if none == nil {
+			none, measured := entry(width, "type.none")
+			if !measured {
 				return false
 			}
-			mine := entry(width, probeName)
-			if mine == nil || compact(mine.Get("styles")) != compact(none.Get("styles")) {
+			mine, measured := entry(width, probeName)
+			if !measured || compact(mine.Get("styles")) != compact(none.Get("styles")) {
 				return false
 			}
 		}
@@ -92,7 +92,7 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 			continue
 		}
 		head := "null"
-		if first := entry(widths[0], probeName); first != nil {
+		if first, measured := entry(widths[0], probeName); measured {
 			if html, ok := first.Get("html").(ojson.String); ok {
 				head = string(html)
 			}
@@ -109,8 +109,8 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 			}
 		}
 		for _, width := range widths {
-			probe := entry(width, probeName)
-			if probe == nil {
+			probe, measured := entry(width, probeName)
+			if !measured {
 				continue
 			}
 			styles, _ := probe.Get("styles").(ojson.Object)
@@ -132,8 +132,8 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 						continue
 					}
 					for _, otherWidth := range widths {
-						other := entry(otherWidth, probeName)
-						if other == nil {
+						other, otherMeasured := entry(otherWidth, probeName)
+						if !otherMeasured {
 							continue
 						}
 						otherStates, _ := other.Get("states").(ojson.Object)
@@ -150,20 +150,20 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 		for _, key := range keys {
 			vals := make([]shown, len(widths))
 			for i, width := range widths {
-				probe := entry(width, probeName)
+				probe, measured := entry(width, probeName)
 				switch {
-				case probe == nil:
+				case !measured:
 					vals[i] = shown{text: "null", object: false}
 				case strings.HasPrefix(key, "box."):
 					box, ok := probe.Get("box").(ojson.Object)
 					if !ok {
 						return fmt.Errorf("%s at %s: no box to read %s", probeName, width, key)
 					}
-					num, ok := box.Get(key[4:]).(ojson.Number)
+					number, ok := box.Get(key[4:]).(ojson.Number)
 					if !ok {
 						return fmt.Errorf("%s at %s: %s is no number", probeName, width, key)
 					}
-					formatted, err := toFixed3(string(num))
+					formatted, err := toFixed3(string(number))
 					if err != nil {
 						return err
 					}
