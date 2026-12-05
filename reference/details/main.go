@@ -61,15 +61,15 @@ type claim struct {
 // @invariant: a side shown: at least a column of the screen's pixels the element's
 // height in the accent, beside it
 func ringSideShown(result ojson.Value, side string) bool {
-	return truthy(get(result, "focused")) && truthy(get(result, "visible")) && num(get(result, side)) >= num(get(result, "height"))*num(get(result, "scale"))
+	return truthy(get(result, "focused")) && truthy(get(result, "visible")) && number(get(result, side)) >= number(get(result, "height"))*number(get(result, "scale"))
 }
 
 func claimsOf(got ojson.Object) []claim {
 	closed, opening, opened := got.Get("closed"), got.Get("opening"), got.Get("opened")
 	claims := []claim{
-		{"it opens with no script, its answer shown", !truthy(get(closed, "open")) && truthy(get(opened, "open")) && num(get(opened, "item")) > num(get(closed, "item"))+30 && num(get(opened, "answer")) > 30},
+		{"it opens with no script, its answer shown", !truthy(get(closed, "open")) && truthy(get(opened, "open")) && number(get(opened, "item")) > number(get(closed, "item"))+30 && number(get(opened, "answer")) > 30},
 		{"its chevron turned up", is(get(opened, "chevron"), "matrix(1, 0, 0, -1, 0, 0)")},
-		{"it opens at once (its full height 120ms on)", num(get(opening, "item")) == num(get(opened, "item"))},
+		{"it opens at once (its full height 120ms on)", number(get(opening, "item")) == number(get(opened, "item"))},
 	}
 	ringsGot, _ := got.Get("rings").(ojson.Object)
 	for _, member := range ringsGot {
@@ -103,17 +103,17 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 		}
 		w.Write(pageHTML)
 	})}
-	var serveWG sync.WaitGroup
-	serveWG.Add(1)
+	var serving sync.WaitGroup
+	serving.Add(1)
 	go func() {
-		defer serveWG.Done()
+		defer serving.Done()
 		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "serve:", serveErr)
 		}
 	}()
 	defer func() {
 		server.Close()
-		serveWG.Wait()
+		serving.Wait()
 	}()
 	tcpAddr, ok := listener.Addr().(*net.TCPAddr)
 	if !ok {
@@ -285,7 +285,7 @@ func get(value ojson.Value, key string) ojson.Value {
 
 // @invariant: a number's value; NaN for anything else, so a comparison with what is not
 // a number fails as JavaScript's with undefined does
-func num(value ojson.Value) float64 {
+func number(value ojson.Value) float64 {
 	raw, ok := value.(ojson.Number)
 	if !ok {
 		return math.NaN()
@@ -307,7 +307,7 @@ func truthy(value ojson.Value) bool {
 	case ojson.Bool:
 		return bool(value)
 	case ojson.Number:
-		parsed := num(value)
+		parsed := number(value)
 		return parsed != 0 && !math.IsNaN(parsed)
 	case ojson.String:
 		return value != ""
