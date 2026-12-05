@@ -94,7 +94,7 @@ func captureExample(page *browser.Page, item example, golden map[string]string) 
 
 // @invariant: a worker writes an example's pictures at its index: pictures.json keeps the examples' order
 func TestPictures(t *testing.T) {
-	update, err := records.Recording(os.Getenv(records.UpdateEnv), recordCommand)
+	recording, err := records.Recording(os.Getenv(records.UpdateEnv), recordCommand)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestPictures(t *testing.T) {
 	golden := map[string]string{}
 	// @invariant: a recording reads the old record too, to show what it changes; with none yet every picture is new
 	raw, err := os.ReadFile(goldenFile)
-	if err != nil && (!update || !errors.Is(err, os.ErrNotExist)) {
+	if err != nil && (!recording || !errors.Is(err, os.ErrNotExist)) {
 		t.Fatal(err)
 	}
 	if err == nil {
@@ -204,7 +204,7 @@ func TestPictures(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(kit.Root, saved), shots[i][widthIndex].picture, 0o644); err != nil {
 				t.Fatal(err)
 			}
-			if !update {
+			if !recording {
 				check.Hold(t, false, fmt.Sprintf("%spx: the picture changed, see %s (if meant: %s)", name, saved, recordCommand))
 			} else {
 				t.Logf("%spx: recorded anew, see %s", name, saved)
@@ -212,7 +212,7 @@ func TestPictures(t *testing.T) {
 		}
 	}
 	// @invariant: a recording drops a name with no example from the record it writes: only a verifying run holds one
-	if update {
+	if recording {
 		if err := os.WriteFile(goldenFile, append(ojson.Marshal(seen), '\n'), 0o644); err != nil {
 			t.Fatal(err)
 		}
