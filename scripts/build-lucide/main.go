@@ -110,7 +110,7 @@ type svg struct {
 
 func parseSVG(name string, raw []byte) (svg, error) {
 	match := svgFile.FindSubmatch(raw)
-	if match == nil {
+	if len(match) == 0 {
 		return svg{}, fmt.Errorf("icons/%s.svg holds no <svg>", name)
 	}
 	var parsed svg
@@ -326,9 +326,9 @@ func readString(dec *json.Decoder) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	str, ok := tok.(string)
+	text, ok := tok.(string)
 	if !ok {
 		return "", fmt.Errorf("%v where a string belongs", tok)
 	}
-	return str, nil
+	return text, nil
 }
