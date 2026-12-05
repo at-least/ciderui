@@ -3,18 +3,34 @@
 package zola
 
 import (
+	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
+	"github.com/at-least/ciderui/internal/kit"
 )
 
-// @invariant: zola/test/site/config.toml's base_url: the pages link their
-// stylesheets there; served at another origin a page was drawn unstyled, a code
-// line running it 645px wide at 320px, so each page's two sheets are counted
-const siteOrigin = "https://check.test/"
+// @invariant: the pages link their stylesheets to the test site's base_url:
+// served at another origin a page was drawn unstyled, a code line running it
+// 645px wide at 320px, so each page's two sheets are counted
+var baseURL = regexp.MustCompile(`(?m)^base_url = "([^"]+)"`)
+
+func siteOrigin(t *testing.T) string {
+	t.Helper()
+	config, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/config.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := baseURL.FindSubmatch(config)
+	if found == nil {
+		t.Fatal("zola/test/site/config.toml has no base_url line")
+	}
+	return string(found[1]) + "/"
+}
 
 type layout struct {
 	Sheets int `json:"sheets"`
@@ -25,6 +41,7 @@ type layout struct {
 
 func TestNoPageScrollsSideways(t *testing.T) {
 	out := buildSite(t, nil)
+	origin := siteOrigin(t)
 	var paths []string
 	for path := range pages(t, out) {
 		paths = append(paths, strings.TrimSuffix(filepath.ToSlash(path), "index.html"))
@@ -32,12 +49,12 @@ func TestNoPageScrollsSideways(t *testing.T) {
 	slices.Sort(paths)
 	b := browser.Launch(t)
 	for _, width := range []int{320, 390, 834, 1600} {
-		page, err := b.OpenSite(siteOrigin, out, width, browser.DefaultHeight)
+		page, err := b.OpenSite(origin, out, width, browser.DefaultHeight)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, path := range paths {
-			if _, err := page.Goto(siteOrigin + path); err != nil {
+			if _, err := page.Goto(origin + path); err != nil {
 				t.Fatal(err)
 			}
 			v, err := page.Evaluate(`() => {

@@ -3,7 +3,9 @@
 {% block title %}{{ config.extra.words.not_found }} - {{ config.title }}{% endblock title %}
 {% block content -%}
 <header class="cz-header">
+{%- if not config.extra.words.not_found %}{{ throw(message="ciderui-zola: the 404 needs [extra.words] not_found") }}{% endif %}
 <h1 class="cz-title">{{ config.extra.words.not_found }}</h1>
 </header>
+{%- if not config.extra.words.home %}{{ throw(message="ciderui-zola: the 404 needs [extra.words] home") }}{% endif %}
 <p><a class="cui-link" href="{{ get_url(path='/') }}">{{ config.extra.words.home }}</a></p>
 {%- endblock content %}

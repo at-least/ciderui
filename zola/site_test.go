@@ -246,6 +246,27 @@ func TestHeadFeedsAndEmptyDescription(t *testing.T) {
 	}
 }
 
+// @invariant: a page with no description of its own takes the site's for its
+// meta tag: not its section's, which a page's template is not given
+func TestAPageWithNoDescriptionTakesTheSites(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/content/writing.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const own = `description = "Every element the markdown writes, in the theme's look."`
+	if !strings.Contains(string(raw), own) {
+		t.Fatalf("zola/test/site/content/writing.md has no line %s", own)
+	}
+	found := pages(t, buildSite(t, map[string]string{
+		"content/writing.md": strings.Replace(string(raw), own, `description = ""`, 1),
+	}))
+	got := description.FindString(found["writing/index.html"])
+	const want = `<meta name="description" content="The pages ciderui-zola&#39;s checks build.">`
+	if got != want {
+		t.Errorf("writing/index.html: %s, want the site's description %s", got, want)
+	}
+}
+
 func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/config.toml"))
 	if err != nil {
@@ -272,7 +293,7 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		extra map[string]string
 		want  string
 	}{
-		{replaceConfig(`title = "Cider"`, `title = ""`), "ciderui-zola: the global nav needs the site's title (title in config.toml)"},
+		{replaceConfig(`title = "Cider"`, `title = ""`), "ciderui-zola: the page's title needs the site's title (title in config.toml)"},
 		{appendWords(`nav = ""`), "ciderui-zola: the global nav needs [extra.words] nav"},
 		{appendWords(`skip = ""`), "ciderui-zola: the global nav needs [extra.words] skip"},
 		{appendWords(`menu = ""`), "ciderui-zola: the global nav needs [extra.words] menu"},
@@ -286,6 +307,11 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		{replaceConfig(`links = [{ text = "Store", href = "/products/" }, { text = "News", href = "/news/" }]`, `links = [{ text = "Store", href = "/products/" }, { text = "News", href = "" }]`), "ciderui-zola: directory[0].links[1] needs href"},
 		{templateCase(`{% <cui_list> %}{{ <cui_list_row title="" href="/x/" /> }}{% </cui_list> %}`), "ciderui-zola: cui_list_row needs a title"},
 		{templateCase(`{% <cui_list> %}{{ <cui_list_row title="Row" href="" /> }}{% </cui_list> %}`), "ciderui-zola: cui_list_row needs an href"},
+		{templateCase(`{{ <cui_globalnav wordmark="" home="/" links={` + nav + `} ` + words + ` /> }}`), "ciderui-zola: the global nav needs the site's title (title in config.toml)"},
+		{appendWords(`date = ""`), "ciderui-zola: a page's date needs [extra.words] date"},
+		{appendWords(`not_found = ""`), "ciderui-zola: the 404 needs [extra.words] not_found"},
+		{appendWords(`home = ""`), "ciderui-zola: the 404 needs [extra.words] home"},
+		{replaceConfig(`copyright = { text = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`, `copyright = { text = "", href = "" }`), "ciderui-zola: the footer's directory needs text in [extra] copyright"},
 	} {
 		_, msg, err := tryBuildSite(t, row.extra)
 		if err == nil {

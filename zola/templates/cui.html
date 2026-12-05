@@ -71,8 +71,8 @@
 </footer>
 {%- endcomponent cui_footer %}
 
-{#- cui_list: site.List, its rows the body, each a cui_list_row
-    (site.ListRow: title, href, detail and aside, "" for none). -#}
+{#- cui_list: the kit's cui-list, its rows the body, each a cui_list_row
+    (title, href, detail and aside, "" for none). -#}
 {% component cui_list(class="") -%}
 {%- if not body | trim %}{{ throw(message="ciderui-zola: cui_list needs rows") }}{% endif -%}
 <ul class="cui-list{% if class %} {{ class }}{% endif %}">

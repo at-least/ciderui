@@ -15,10 +15,11 @@ homepage = ""
 # - copyright: the footer's line, { text, href } (href "" for no link);
 #   text "" for no footer.
 # - directory: the footer's link columns, [{ title, links = [{ text, href }] }],
-#   folded under their titles on a phone; [] for none.
+#   folded under their titles on a phone, under [extra] copyright's line (a
+#   directory with no copyright text stops the build); [] for none.
 # - words: what the theme writes, in English; a site in another language
 #   sets the ones it changes (Zola merges [extra.words] key by key). date is
-#   a Zola date format.
+#   a Zola date format; an empty word stops the build where the theme writes it.
 [extra]
 nav = []
 copyright = { text = "", href = "" }

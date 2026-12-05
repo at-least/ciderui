@@ -6,7 +6,6 @@
 {% block title %}{% if section.path == "/" %}{{ config.title }}{% else %}{{ section.title }} - {{ config.title }}{% endif %}{% endblock title %}
 {% block content -%}
 {%- if paginator is defined %}{{ throw(message="ciderui-zola: no pager; remove paginate_by from " ~ section.relative_path) }}{% endif -%}
-{%- set words = config.extra.words -%}
 {%- if section.title %}
 <header class="cz-header">
 <h1 class="cz-title">{{ section.title }}</h1>
@@ -22,7 +21,8 @@
 {%- endif %}
 {% <cui_list class="cz-pages"> %}
 {%- for p in section.pages %}
-{{ <cui_list_row title={p.title} href={p.permalink} detail={p.description or ""} aside={p.date | date(format=words.date) if p.date else ""} /> }}
+{%- if p.date and not config.extra.words.date %}{{ throw(message="ciderui-zola: a page's date needs [extra.words] date") }}{% endif %}
+{{ <cui_list_row title={p.title} href={p.permalink} detail={p.description or ""} aside={p.date | date(format=config.extra.words.date) if p.date else ""} /> }}
 {%- endfor %}
 {% </cui_list> %}
 {%- endif %}
