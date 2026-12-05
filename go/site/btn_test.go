@@ -73,8 +73,20 @@ func TestBtnSubmitsItsForm(t *testing.T) {
 }
 
 func TestBtnPanics(t *testing.T) {
-	example.Panics(t, func() site.Btn { return buyLink(site.BtnVariantPrimary, site.BtnSizeMedium) }, []example.Break[site.Btn]{
-		{Want: "site.Btn needs a Label", Change: func(button *site.Btn) { button.Label = "" }},
-		{Want: "site.Btn has an Href and Submit: a link sends no form", Change: func(button *site.Btn) { button.Submit = true }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*site.Btn)
+		want   string
+	}{
+		{"no Label", func(button *site.Btn) { button.Label = "" }, "site.Btn needs a Label"},
+		{"an Href and Submit", func(button *site.Btn) { button.Submit = true }, "site.Btn has an Href and Submit: a link sends no form"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := buyLink(site.BtnVariantPrimary, site.BtnSizeMedium)
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Btn with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

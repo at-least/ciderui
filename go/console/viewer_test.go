@@ -35,8 +35,20 @@ func TestViewerRendersTheFilledExample(t *testing.T) {
 }
 
 func TestViewerPanics(t *testing.T) {
-	example.Panics(t, viewer, []example.Break[console.ConsoleViewer]{
-		{Want: "console.ConsoleViewer needs an AriaLabel", Change: func(p *console.ConsoleViewer) { p.AriaLabel = "" }},
-		{Want: "console.ConsoleViewer needs a CloseAriaLabel", Change: func(p *console.ConsoleViewer) { p.CloseAriaLabel = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleViewer)
+		want   string
+	}{
+		{"no AriaLabel", func(v *console.ConsoleViewer) { v.AriaLabel = "" }, "console.ConsoleViewer needs an AriaLabel"},
+		{"no CloseAriaLabel", func(v *console.ConsoleViewer) { v.CloseAriaLabel = "" }, "console.ConsoleViewer needs a CloseAriaLabel"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := viewer()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Viewer with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

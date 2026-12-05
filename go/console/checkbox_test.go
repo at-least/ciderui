@@ -18,10 +18,20 @@ func TestCheckboxRendersTheExample(t *testing.T) {
 }
 
 func TestCheckboxPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleCheckbox {
-		return console.ConsoleCheckbox{Label: "x", Control: input()}
-	}, []example.Break[console.ConsoleCheckbox]{
-		{Want: "console.ConsoleCheckbox needs a Label", Change: func(p *console.ConsoleCheckbox) { p.Label = "" }},
-		{Want: "console.ConsoleCheckbox needs a Control", Change: func(p *console.ConsoleCheckbox) { p.Control = nil }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleCheckbox)
+		want   string
+	}{
+		{"no Label", func(c *console.ConsoleCheckbox) { c.Label = "" }, "console.ConsoleCheckbox needs a Label"},
+		{"no Control", func(c *console.ConsoleCheckbox) { c.Control = nil }, "console.ConsoleCheckbox needs a Control"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsoleCheckbox{Label: "x", Control: input()}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Checkbox with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

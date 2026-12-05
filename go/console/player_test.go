@@ -183,7 +183,7 @@ func TestPlayerWritesNoMenuButtonWithoutItsMenu(t *testing.T) {
 	}
 }
 
-func TestPlayerWritesItsFullScreenControls(t *testing.T) {
+func TestPlayerWritesItsFullScreenControlsFirstInTheButtonsRow(t *testing.T) {
 	player := pausedPlayer()
 	if got := example.Render(player); strings.Contains(got, "cui-console-player-full-screen-controls") {
 		t.Errorf("a player with no FullScreenControls wrote their row: %s", got)
@@ -191,11 +191,16 @@ func TestPlayerWritesItsFullScreenControls(t *testing.T) {
 	player.FullScreenControls = h.Button(h.Class("cui-console-player-text-btn"), h.Type("button"), g.Text("Report"))
 	want := `<div class="cui-console-player-buttons"><div class="cui-console-player-full-screen-controls"><button class="cui-console-player-text-btn" type="button">Report</button></div><button class="cui-console-player-btn"`
 	if got := example.Render(player); !strings.Contains(got, want) {
-		t.Errorf("the controls are not first in the buttons' row: %s", got)
+		t.Errorf("the page's controls are not first in the buttons' row:\n got: %s\nwant: …%s…", got, want)
 	}
+}
+
+func TestPlayerWritesThePagesPopoversAsItsLastChild(t *testing.T) {
+	player := pausedPlayer()
 	player.Popovers = h.Div(h.Class("cui-console-popover"), h.ID("report"), g.Attr("popover"))
-	if got := example.Render(player); !strings.HasSuffix(got, `<div class="cui-console-popover" id="report" popover></div></div>`) {
-		t.Errorf("the page's popover is not the player's last child: %s", got)
+	want := `<div class="cui-console-popover" id="report" popover></div></div>`
+	if got := example.Render(player); !strings.HasSuffix(got, want) {
+		t.Errorf("the page's popover is not the player's last child:\n got: %s\nwant: …%s", got, want)
 	}
 }
 
@@ -216,30 +221,66 @@ func TestPlayerMarksEachControl(t *testing.T) {
 }
 
 func TestPlayerPanics(t *testing.T) {
-	example.Panics(t, pausedPlayer, []example.Break[console.ConsolePlayer]{
-		{Want: "console.ConsolePlayer needs a Video", Change: func(p *console.ConsolePlayer) { p.Video = nil }},
-		{Want: "console.ConsolePlayer needs a PlayAriaLabel", Change: func(p *console.ConsolePlayer) { p.PlayAriaLabel = "" }},
-		{Want: "console.ConsolePlayer needs a VolumeAriaLabel", Change: func(p *console.ConsolePlayer) { p.VolumeAriaLabel = "" }},
-		{Want: "console.ConsolePlayer needs a MuteAriaLabel", Change: func(p *console.ConsolePlayer) { p.MuteAriaLabel = "" }},
-		{Want: "console.ConsolePlayer needs a ScrubberAriaLabel", Change: func(p *console.ConsolePlayer) { p.ScrubberAriaLabel = "" }},
-		{Want: "console.ConsolePlayer needs a FullScreenAriaLabel", Change: func(p *console.ConsolePlayer) { p.FullScreenAriaLabel = "" }},
-		{Want: "console.ConsolePlayer.SubtitlesMenu needs an AriaLabel", Change: func(p *console.ConsolePlayer) { p.SubtitlesMenu.AriaLabel = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsolePlayer)
+		want   string
+	}{
+		{"no Video", func(p *console.ConsolePlayer) { p.Video = nil }, "console.ConsolePlayer needs a Video"},
+		{"no PlayAriaLabel", func(p *console.ConsolePlayer) { p.PlayAriaLabel = "" }, "console.ConsolePlayer needs a PlayAriaLabel"},
+		{"no VolumeAriaLabel", func(p *console.ConsolePlayer) { p.VolumeAriaLabel = "" }, "console.ConsolePlayer needs a VolumeAriaLabel"},
+		{"no MuteAriaLabel", func(p *console.ConsolePlayer) { p.MuteAriaLabel = "" }, "console.ConsolePlayer needs a MuteAriaLabel"},
+		{"no ScrubberAriaLabel", func(p *console.ConsolePlayer) { p.ScrubberAriaLabel = "" }, "console.ConsolePlayer needs a ScrubberAriaLabel"},
+		{"no FullScreenAriaLabel", func(p *console.ConsolePlayer) { p.FullScreenAriaLabel = "" }, "console.ConsolePlayer needs a FullScreenAriaLabel"},
+		{"a SubtitlesMenu with no AriaLabel", func(p *console.ConsolePlayer) { p.SubtitlesMenu.AriaLabel = "" }, "console.ConsolePlayer.SubtitlesMenu needs an AriaLabel"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := pausedPlayer()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Player with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestPlayerIntroPanics(t *testing.T) {
-	example.Panics(t, intro, []example.Break[console.ConsolePlayer]{
-		{Want: "console.ConsolePlayer.Intro needs a Title", Change: func(p *console.ConsolePlayer) { p.Intro.Title = "" }},
-		{Want: "console.ConsolePlayer.Intro needs a StartLabel", Change: func(p *console.ConsolePlayer) { p.Intro.StartLabel = "" }},
-		{Want: "console.ConsolePlayer.Intro needs a RestartLabel", Change: func(p *console.ConsolePlayer) { p.Intro.RestartLabel = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsolePlayer)
+		want   string
+	}{
+		{"no Title", func(p *console.ConsolePlayer) { p.Intro.Title = "" }, "console.ConsolePlayer.Intro needs a Title"},
+		{"no StartLabel", func(p *console.ConsolePlayer) { p.Intro.StartLabel = "" }, "console.ConsolePlayer.Intro needs a StartLabel"},
+		{"no RestartLabel", func(p *console.ConsolePlayer) { p.Intro.RestartLabel = "" }, "console.ConsolePlayer.Intro needs a RestartLabel"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := intro()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Player whose Intro has %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestPlayerEndPanics(t *testing.T) {
-	example.Panics(t, end, []example.Break[console.ConsolePlayer]{
-		{Want: "console.ConsolePlayer.End needs a Title", Change: func(p *console.ConsolePlayer) { p.End.Title = "" }},
-		{Want: "console.ConsolePlayer.End needs a ReplayLabel", Change: func(p *console.ConsolePlayer) { p.End.ReplayLabel = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsolePlayer)
+		want   string
+	}{
+		{"no Title", func(p *console.ConsolePlayer) { p.End.Title = "" }, "console.ConsolePlayer.End needs a Title"},
+		{"no ReplayLabel", func(p *console.ConsolePlayer) { p.End.ReplayLabel = "" }, "console.ConsolePlayer.End needs a ReplayLabel"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := end()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Player whose End has %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestPlayerIntroWritesNoDetailOrBodyItHasNone(t *testing.T) {

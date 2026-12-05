@@ -30,14 +30,28 @@ func TestChartRendersTheExamples(t *testing.T) {
 	example.Check(t, empty, "console/console-chart/examples/empty.html", "")
 }
 
+func chart() console.ConsoleChart {
+	return console.ConsoleChart{AriaLabel: "Events: 3", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Oct 22", End: "Oct 28"}, Children: nil}
+}
+
 func TestChartPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleChart {
-		return console.ConsoleChart{AriaLabel: "Events: 3", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Oct 22", End: "Oct 28"}, Children: nil}
-	}, []example.Break[console.ConsoleChart]{
-		{Want: "console.ConsoleChart needs an AriaLabel", Change: func(p *console.ConsoleChart) { p.AriaLabel = "" }},
-		{Want: "console.ConsoleChart.Scale needs a Half", Change: func(p *console.ConsoleChart) { p.Scale = &console.ConsoleChartScale{Peak: "3", Half: ""} }},
-		{Want: "console.ConsoleChart.Scale needs a Peak", Change: func(p *console.ConsoleChart) { p.Scale = &console.ConsoleChartScale{Peak: "", Half: "3"} }},
-		{Want: "console.ConsoleChart.Axis needs a Start", Change: func(p *console.ConsoleChart) { p.Axis.Start = "" }},
-		{Want: "console.ConsoleChart.Axis needs an End", Change: func(p *console.ConsoleChart) { p.Axis.End = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleChart)
+		want   string
+	}{
+		{"no AriaLabel", func(c *console.ConsoleChart) { c.AriaLabel = "" }, "console.ConsoleChart needs an AriaLabel"},
+		{"a Scale with no Peak", func(c *console.ConsoleChart) { c.Scale = &console.ConsoleChartScale{Peak: "", Half: "3"} }, "console.ConsoleChart.Scale needs a Peak"},
+		{"a Scale with no Half", func(c *console.ConsoleChart) { c.Scale = &console.ConsoleChartScale{Peak: "3", Half: ""} }, "console.ConsoleChart.Scale needs a Half"},
+		{"an Axis with no Start", func(c *console.ConsoleChart) { c.Axis.Start = "" }, "console.ConsoleChart.Axis needs a Start"},
+		{"an Axis with no End", func(c *console.ConsoleChart) { c.Axis.End = "" }, "console.ConsoleChart.Axis needs an End"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := chart()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Chart with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

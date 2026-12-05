@@ -9,18 +9,32 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-func TestAccordionRendersTheExamples(t *testing.T) {
-	example.Check(t, site.Accordion{Items: []site.AccordionItem{
+func accordion() site.Accordion {
+	return site.Accordion{Items: []site.AccordionItem{
 		{Question: "How long does delivery take?", Children: h.P(g.Text("Add your address at checkout to see a delivery date."))},
 		{Question: "Can I collect my order in person?", Children: h.P(g.Text("Yes. Pick a store when you check out."))},
-	}}, "site/accordion/examples/accordion.html", "")
+	}}
+}
+
+func TestAccordionRendersTheExamples(t *testing.T) {
+	example.Check(t, accordion(), "site/accordion/examples/accordion.html", "")
 }
 
 func TestAccordionPanics(t *testing.T) {
-	example.Panics(t, func() site.Accordion {
-		return site.Accordion{Items: []site.AccordionItem{{Question: "x", Children: g.Text("x")}, {Question: "y", Children: g.Text("y")}}}
-	}, []example.Break[site.Accordion]{
-		{Want: "site.Accordion needs Items", Change: func(accordion *site.Accordion) { accordion.Items = nil }},
-		{Want: "site.Accordion.Items[1] needs a Question", Change: func(accordion *site.Accordion) { accordion.Items[1].Question = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*site.Accordion)
+		want   string
+	}{
+		{"no Items", func(a *site.Accordion) { a.Items = nil }, "site.Accordion needs Items"},
+		{"Items[1] with no Question", func(a *site.Accordion) { a.Items[1].Question = "" }, "site.Accordion.Items[1] needs a Question"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := accordion()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("an Accordion with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

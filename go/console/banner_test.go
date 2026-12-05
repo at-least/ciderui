@@ -34,26 +34,36 @@ func TestBannerRendersTheExamples(t *testing.T) {
 }
 
 func TestBannerWithNoBodyOrActionsWritesNoBlockForThem(t *testing.T) {
-	got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Synced", Body: nil, Actions: nil})
-	if want := `<div><p class="cui-console-banner-title">Synced</p></div></div>`; !strings.HasSuffix(got, want) {
+	want := `<div><p class="cui-console-banner-title">Synced</p></div></div>`
+	if got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Synced", Body: nil, Actions: nil}); !strings.HasSuffix(got, want) {
 		t.Errorf("a banner with no Body or Actions wrote a block for one after its title:\n got: %s\nwant: …%s", got, want)
 	}
 }
 
 func TestBannerOfActionsAloneWritesThem(t *testing.T) {
-	got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "", Body: nil, Actions: g.Text("Try Again")})
-	if want := `<div><p class="cui-console-banner-actions">Try Again</p></div></div>`; !strings.HasSuffix(got, want) {
+	want := `<div><p class="cui-console-banner-actions">Try Again</p></div></div>`
+	if got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "", Body: nil, Actions: g.Text("Try Again")}); !strings.HasSuffix(got, want) {
 		t.Errorf("a banner of Actions alone is not its actions after the icon:\n got: %s\nwant: …%s", got, want)
 	}
 }
 
 func TestBannerPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleBanner {
-		return console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "x", Body: nil, Actions: nil}
-	}, []example.Break[console.ConsoleBanner]{
-		{Want: "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError", Change: func(p *console.ConsoleBanner) { p.Color = console.ConsoleColorNeutral }},
-		{Want: "console.ConsoleBanner needs a Title, a Body or Actions", Change: func(p *console.ConsoleBanner) { p.Title = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleBanner)
+		want   string
+	}{
+		{"the neutral Color", func(p *console.ConsoleBanner) { p.Color = console.ConsoleColorNeutral }, "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
+		{"no Title, Body or Actions", func(p *console.ConsoleBanner) { p.Title = "" }, "console.ConsoleBanner needs a Title, a Body or Actions"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "x", Body: nil, Actions: nil}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Banner with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func textLink(href, text string) g.Node {

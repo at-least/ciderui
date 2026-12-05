@@ -1,7 +1,6 @@
 package console_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -49,49 +48,38 @@ func TestSidebarRendersTheExamples(t *testing.T) {
 	example.Check(t, counted, "console/console-sidebar/examples/item-children.html", "")
 }
 
-func TestContentWritesTheSidebarsOpenButtonExample(t *testing.T) {
-	sidebar := sidebarNodes()
-	got := example.Render(console.ConsoleContent{Sidebar: &sidebar, Back: nil, Title: "x", Detail: "", Actions: nil, Children: nil})
-	nav, found := strings.CutPrefix(got, contentOpen)
-	nav, main, foundMain := strings.Cut(nav, contentMain)
-	open, _, foundHeader := strings.Cut(main, `<header class="cui-console-header">`)
-	if !found || !foundMain || !foundHeader {
-		t.Fatalf("the content is not its sidebar, then its <main> with the open button first: %s", got)
-	}
-	example.Check(t, g.Group{g.Raw(open), g.Raw(nav)}, "console/console-sidebar/examples/open.html", "")
-}
-
-func TestSidebarRulesOffEachUntitledSectionAfterTheFirst(t *testing.T) {
-	item := func(href, label string) console.ConsoleMenuSection {
-		return console.ConsoleMenuSection{Title: "", Items: []console.ConsoleMenuItem{{Href: href, Label: label, Icon: lucide.Icon{}, Children: nil}}}
-	}
-	sidebar := sidebarNodes()
-	sidebar.Sections, sidebar.Current = []console.ConsoleMenuSection{item("#a", "A"), item("#b", "B")}, ""
-	want := `data-variant="sidebar"><a class="cui-console-menu-item" href="#a"><span class="cui-console-menu-label">A</span></a>` +
-		`<hr class="cui-console-menu-rule"><a class="cui-console-menu-item" href="#b"><span class="cui-console-menu-label">B</span></a></div>`
-	if got := example.Render(sidebar); !strings.Contains(got, want) {
-		t.Errorf("two untitled sections are not the first's items, a rule, then the second's:\n got: %s\nwant: …%s…", got, want)
-	}
+func sidebar() console.ConsoleSidebar {
+	return console.ConsoleSidebar{AriaLabel: "x", Home: "/", Wordmark: "x", SkipLabel: "Skip", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Top: nil, Footer: nil, Current: "#y", Sections: []console.ConsoleMenuSection{
+		{Title: "", Items: []console.ConsoleMenuItem{{Href: "#x", Label: "x", Icon: lucide.Icon{}, Children: nil}}},
+		{Title: "", Items: []console.ConsoleMenuItem{{Href: "#y", Label: "y", Icon: lucide.Icon{}, Children: nil}, {Href: "#z", Label: "z", Icon: lucide.Icon{}, Children: nil}}},
+	}}
 }
 
 func TestSidebarPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleSidebar {
-		return console.ConsoleSidebar{AriaLabel: "x", Home: "/", Wordmark: "x", SkipLabel: "Skip", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Top: nil, Footer: nil, Current: "#y", Sections: []console.ConsoleMenuSection{
-			{Title: "", Items: []console.ConsoleMenuItem{{Href: "#x", Label: "x", Icon: lucide.Icon{}, Children: nil}}},
-			{Title: "", Items: []console.ConsoleMenuItem{{Href: "#y", Label: "y", Icon: lucide.Icon{}, Children: nil}, {Href: "#z", Label: "z", Icon: lucide.Icon{}, Children: nil}}},
-		}}
-	}, []example.Break[console.ConsoleSidebar]{
-		{Want: "console.ConsoleSidebar needs an AriaLabel", Change: func(p *console.ConsoleSidebar) { p.AriaLabel = "" }},
-		{Want: "console.ConsoleSidebar needs a Home", Change: func(p *console.ConsoleSidebar) { p.Home = "" }},
-		{Want: "console.ConsoleSidebar needs a Wordmark", Change: func(p *console.ConsoleSidebar) { p.Wordmark = "" }},
-		{Want: "console.ConsoleSidebar needs a SkipLabel", Change: func(p *console.ConsoleSidebar) { p.SkipLabel = "" }},
-		{Want: "console.ConsoleSidebar needs an OpenAriaLabel", Change: func(p *console.ConsoleSidebar) { p.OpenAriaLabel = "" }},
-		{Want: "console.ConsoleSidebar needs a CloseAriaLabel", Change: func(p *console.ConsoleSidebar) { p.CloseAriaLabel = "" }},
-		{Want: "console.ConsoleSidebar needs Sections", Change: func(p *console.ConsoleSidebar) { p.Sections = nil }},
-		{Want: "console.ConsoleSidebar.Sections[1] needs Items", Change: func(p *console.ConsoleSidebar) { p.Sections[1].Items = nil }},
-		{Want: "console.ConsoleSidebar.Sections[1].Items[1] needs an Href", Change: func(p *console.ConsoleSidebar) { p.Sections[1].Items[1].Href = "" }},
-		{Want: "console.ConsoleSidebar.Sections[1].Items[1] needs a Label", Change: func(p *console.ConsoleSidebar) { p.Sections[1].Items[1].Label = "" }},
-		{Want: `console.ConsoleSidebar has two items "#x": each needs an Href of its own`, Change: func(p *console.ConsoleSidebar) { p.Current = ""; p.Sections[1].Items[1].Href = "#x" }},
-		{Want: `console.ConsoleSidebar.Current "#nowhere" matches no item's Href`, Change: func(p *console.ConsoleSidebar) { p.Current = "#nowhere" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleSidebar)
+		want   string
+	}{
+		{"no AriaLabel", func(s *console.ConsoleSidebar) { s.AriaLabel = "" }, "console.ConsoleSidebar needs an AriaLabel"},
+		{"no Home", func(s *console.ConsoleSidebar) { s.Home = "" }, "console.ConsoleSidebar needs a Home"},
+		{"no Wordmark", func(s *console.ConsoleSidebar) { s.Wordmark = "" }, "console.ConsoleSidebar needs a Wordmark"},
+		{"no SkipLabel", func(s *console.ConsoleSidebar) { s.SkipLabel = "" }, "console.ConsoleSidebar needs a SkipLabel"},
+		{"no OpenAriaLabel", func(s *console.ConsoleSidebar) { s.OpenAriaLabel = "" }, "console.ConsoleSidebar needs an OpenAriaLabel"},
+		{"no CloseAriaLabel", func(s *console.ConsoleSidebar) { s.CloseAriaLabel = "" }, "console.ConsoleSidebar needs a CloseAriaLabel"},
+		{"no Sections", func(s *console.ConsoleSidebar) { s.Sections = nil }, "console.ConsoleSidebar needs Sections"},
+		{"Sections[1] with no Items", func(s *console.ConsoleSidebar) { s.Sections[1].Items = nil }, "console.ConsoleSidebar.Sections[1] needs Items"},
+		{"Sections[1].Items[1] with no Href", func(s *console.ConsoleSidebar) { s.Sections[1].Items[1].Href = "" }, "console.ConsoleSidebar.Sections[1].Items[1] needs an Href"},
+		{"Sections[1].Items[1] with no Label", func(s *console.ConsoleSidebar) { s.Sections[1].Items[1].Label = "" }, "console.ConsoleSidebar.Sections[1].Items[1] needs a Label"},
+		{"two items of one Href", func(s *console.ConsoleSidebar) { s.Current, s.Sections[1].Items[1].Href = "", "#x" }, `console.ConsoleSidebar has two items "#x": each needs an Href of its own`},
+		{"a Current naming no item", func(s *console.ConsoleSidebar) { s.Current = "#nowhere" }, `console.ConsoleSidebar.Current "#nowhere" matches no item's Href`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := sidebar()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Sidebar with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

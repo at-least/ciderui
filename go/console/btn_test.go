@@ -61,8 +61,20 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 }
 
 func TestConsoleBtnPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleBtn { return consoleBtn("Save") }, []example.Break[console.ConsoleBtn]{
-		{Want: "console.ConsoleBtn has an Href and Submit: a link sends no form", Change: func(b *console.ConsoleBtn) { b.Href = "/x"; b.Submit = true }},
-		{Want: "console.ConsoleBtn needs a Label", Change: func(b *console.ConsoleBtn) { b.Label = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleBtn)
+		want   string
+	}{
+		{"no Label", func(b *console.ConsoleBtn) { b.Label = "" }, "console.ConsoleBtn needs a Label"},
+		{"an Href and Submit", func(b *console.ConsoleBtn) { b.Href, b.Submit = "/x", true }, "console.ConsoleBtn has an Href and Submit: a link sends no form"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := consoleBtn("Save")
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a ConsoleBtn with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

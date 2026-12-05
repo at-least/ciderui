@@ -86,27 +86,39 @@ func validStrip() console.ConsoleStrip {
 }
 
 func TestStripPanics(t *testing.T) {
-	example.Panics(t, validStrip, []example.Break[console.ConsoleStrip]{
-		{Want: "console.ConsoleStrip needs an AriaLabel", Change: func(p *console.ConsoleStrip) { p.AriaLabel = "" }},
-		{Want: "console.ConsoleStrip needs Groups", Change: func(p *console.ConsoleStrip) { p.Groups = nil }},
-		{Want: "console.ConsoleStrip.Groups[1] needs Items", Change: func(p *console.ConsoleStrip) {
-			p.Groups = append(p.Groups, console.ConsoleStripGroup{Title: "Scene 2", Items: nil})
-		}},
-		{Want: `console.ConsoleStrip.Current "#b" matches no item's Href`, Change: func(p *console.ConsoleStrip) { p.Current = "#b" }},
-		{Want: `console.ConsoleStrip has two items "#a": each needs an Href of its own`, Change: func(p *console.ConsoleStrip) {
-			p.Groups = append(p.Groups, console.ConsoleStripGroup{Title: "Scene 2", Items: []console.ConsoleStripItem{stripShot("#a")}})
-		}},
-		{Want: "console.ConsoleStrip.Groups[1].Items[1] needs an Href", Change: func(p *console.ConsoleStrip) {
-			p.Groups = append(p.Groups, console.ConsoleStripGroup{Title: "Scene 2", Items: []console.ConsoleStripItem{stripShot("#b"), stripShot("")}})
-		}},
-		{Want: "console.ConsoleStrip.Groups[0].Items[0] needs a Label with a Detail", Change: func(p *console.ConsoleStrip) { p.Groups[0].Items[0].Detail = "3 shots" }},
-		{Want: "console.ConsoleStrip.Groups[0].Items[0].Mark needs an AriaLabel", Change: func(p *console.ConsoleStrip) {
-			p.Groups[0].Items[0].Mark = &console.ConsoleStripItemMark{State: console.ConsoleStripMarkWaiting, AriaLabel: ""}
-		}},
-		{Want: "console.ConsoleStrip.Groups[0].Items[0].Mark needs a State: ConsoleStripMarkWaiting or ConsoleStripMarkWorking", Change: func(p *console.ConsoleStrip) {
-			p.Groups[0].Items[0].Mark = &console.ConsoleStripItemMark{State: console.ConsoleStripMark{}, AriaLabel: "Waiting for you"}
-		}},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleStrip)
+		want   string
+	}{
+		{"no AriaLabel", func(s *console.ConsoleStrip) { s.AriaLabel = "" }, "console.ConsoleStrip needs an AriaLabel"},
+		{"no Groups", func(s *console.ConsoleStrip) { s.Groups = nil }, "console.ConsoleStrip needs Groups"},
+		{"Groups[1] with no Items", func(s *console.ConsoleStrip) {
+			s.Groups = append(s.Groups, console.ConsoleStripGroup{Title: "Scene 2", Items: nil})
+		}, "console.ConsoleStrip.Groups[1] needs Items"},
+		{"a Current naming no item", func(s *console.ConsoleStrip) { s.Current = "#b" }, `console.ConsoleStrip.Current "#b" matches no item's Href`},
+		{"two items of one Href", func(s *console.ConsoleStrip) {
+			s.Groups = append(s.Groups, console.ConsoleStripGroup{Title: "Scene 2", Items: []console.ConsoleStripItem{stripShot("#a")}})
+		}, `console.ConsoleStrip has two items "#a": each needs an Href of its own`},
+		{"Groups[1].Items[1] with no Href", func(s *console.ConsoleStrip) {
+			s.Groups = append(s.Groups, console.ConsoleStripGroup{Title: "Scene 2", Items: []console.ConsoleStripItem{stripShot("#b"), stripShot("")}})
+		}, "console.ConsoleStrip.Groups[1].Items[1] needs an Href"},
+		{"Groups[0].Items[0] with a Detail and no Label", func(s *console.ConsoleStrip) { s.Groups[0].Items[0].Detail = "3 shots" }, "console.ConsoleStrip.Groups[0].Items[0] needs a Label with a Detail"},
+		{"Groups[0].Items[0].Mark with no AriaLabel", func(s *console.ConsoleStrip) {
+			s.Groups[0].Items[0].Mark = &console.ConsoleStripItemMark{State: console.ConsoleStripMarkWaiting, AriaLabel: ""}
+		}, "console.ConsoleStrip.Groups[0].Items[0].Mark needs an AriaLabel"},
+		{"Groups[0].Items[0].Mark with no State", func(s *console.ConsoleStrip) {
+			s.Groups[0].Items[0].Mark = &console.ConsoleStripItemMark{State: console.ConsoleStripMark{}, AriaLabel: "Waiting for you"}
+		}, "console.ConsoleStrip.Groups[0].Items[0].Mark needs a State: ConsoleStripMarkWaiting or ConsoleStripMarkWorking"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := validStrip()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Strip with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestStripItemWritesNoLabelItHasNone(t *testing.T) {

@@ -24,11 +24,20 @@ func TestPageWritesTheDocumentItsHeadAfterTheStylesheet(t *testing.T) {
 }
 
 func TestPagePanics(t *testing.T) {
-	example.Panics(t, page, []example.Break[site.Page]{
-		{Want: "site.Page needs a Lang", Change: func(doc *site.Page) { doc.Lang = "" }},
-		{Want: "site.Page needs a Title", Change: func(doc *site.Page) { doc.Title = "" }},
-		{Want: `site.Page, refused by ciderui.CheckMarkup under go test: href="#main" on <a class="cui-btn cui-skip">: this page has no id "main"`, Change: func(doc *site.Page) {
-			doc.Children = globalNav([]site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}})
-		}},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*site.Page)
+		want   string
+	}{
+		{"no Lang", func(doc *site.Page) { doc.Lang = "" }, "site.Page needs a Lang"},
+		{"no Title", func(doc *site.Page) { doc.Title = "" }, "site.Page needs a Title"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := page()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Page with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

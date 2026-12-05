@@ -8,25 +8,33 @@ import (
 )
 
 func TestEmptyRendersTheExamples(t *testing.T) {
-	small := console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No Data", Body: "Nothing was reported in this period."}
-	example.Check(t, small, "console/console-empty/examples/small.html", "")
+	example.Check(t, console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No Data", Body: "Nothing was reported in this period."}, "console/console-empty/examples/small.html", "")
 
-	large := console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No Projects", Body: "Create a project to get a DSN for your app."}
-	example.Check(t, large, "console/console-empty/examples/large.html", "")
+	example.Check(t, console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No Projects", Body: "Create a project to get a DSN for your app."}, "console/console-empty/examples/large.html", "")
 }
 
 func TestEmptyWithNoBodyWritesNoBodyLine(t *testing.T) {
-	got := example.Render(console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No Data", Body: ""})
-	if want := `<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No Data</p></div>`; got != want {
+	want := `<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No Data</p></div>`
+	if got := example.Render(console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No Data", Body: ""}); got != want {
 		t.Errorf("an empty state with no Body wrote a line for one:\n got: %s\nwant: %s", got, want)
 	}
 }
 
 func TestEmptyPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleEmpty {
-		return console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "x", Body: ""}
-	}, []example.Break[console.ConsoleEmpty]{
-		{Want: "console.ConsoleEmpty needs a Title", Change: func(p *console.ConsoleEmpty) { p.Title = "" }},
-		{Want: "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)", Change: func(p *console.ConsoleEmpty) { p.Size = console.ConsoleEmptySize{} }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleEmpty)
+		want   string
+	}{
+		{"no Size", func(e *console.ConsoleEmpty) { e.Size = console.ConsoleEmptySize{} }, "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)"},
+		{"no Title", func(e *console.ConsoleEmpty) { e.Title = "" }, "console.ConsoleEmpty needs a Title"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "x", Body: ""}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("an Empty with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

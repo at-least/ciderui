@@ -32,13 +32,23 @@ func TestContentRendersTheExamples(t *testing.T) {
 }
 
 func TestContentPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleContent {
-		return console.ConsoleContent{Sidebar: nil, Back: nil, Title: "x", Detail: "", Actions: nil, Children: nil}
-	}, []example.Break[console.ConsoleContent]{
-		{Want: "console.ConsoleContent needs a Title", Change: func(p *console.ConsoleContent) { p.Title = "" }},
-		{Want: "console.ConsoleContent.Back needs an Href", Change: func(p *console.ConsoleContent) { p.Back = &console.ConsoleContentBack{Href: "", Label: "Home"} }},
-		{Want: "console.ConsoleContent.Back needs a Label", Change: func(p *console.ConsoleContent) { p.Back = &console.ConsoleContentBack{Href: "/", Label: ""} }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleContent)
+		want   string
+	}{
+		{"no Title", func(c *console.ConsoleContent) { c.Title = "" }, "console.ConsoleContent needs a Title"},
+		{"a Back with no Href", func(c *console.ConsoleContent) { c.Back = &console.ConsoleContentBack{Href: "", Label: "Home"} }, "console.ConsoleContent.Back needs an Href"},
+		{"a Back with no Label", func(c *console.ConsoleContent) { c.Back = &console.ConsoleContentBack{Href: "/", Label: ""} }, "console.ConsoleContent.Back needs a Label"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsoleContent{Sidebar: nil, Back: nil, Title: "x", Detail: "", Actions: nil, Children: nil}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Content with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestContentWritesNothingWhenSidebarIsInvalid(t *testing.T) {
@@ -66,13 +76,13 @@ func TestContentWritesNothingWhenSidebarIsInvalid(t *testing.T) {
 	func() {
 		defer func() { recovered = recover() }()
 		if err := content.Render(&buf); err != nil {
-			t.Errorf("Render error = %v, want panic", err)
+			t.Errorf("Render of a content whose sidebar has no AriaLabel returned %v, want a panic", err)
 		}
 	}()
 	if got, want := recovered, "console.ConsoleSidebar needs an AriaLabel"; got != want {
-		t.Errorf("panic = %v, want %q", got, want)
+		t.Errorf("a content whose sidebar has no AriaLabel panicked with %v, want %q", got, want)
 	}
 	if got := buf.String(); got != "" {
-		t.Errorf("wrote %q before panicking, want empty", got)
+		t.Errorf("a content whose sidebar has no AriaLabel wrote %q before panicking, want nothing", got)
 	}
 }

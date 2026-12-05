@@ -18,10 +18,20 @@ func TestSwitchRendersTheExample(t *testing.T) {
 }
 
 func TestSwitchPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleSwitch {
-		return console.ConsoleSwitch{Label: "x", Control: input()}
-	}, []example.Break[console.ConsoleSwitch]{
-		{Want: "console.ConsoleSwitch needs a Label", Change: func(p *console.ConsoleSwitch) { p.Label = "" }},
-		{Want: "console.ConsoleSwitch needs a Control", Change: func(p *console.ConsoleSwitch) { p.Control = nil }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleSwitch)
+		want   string
+	}{
+		{"no Label", func(s *console.ConsoleSwitch) { s.Label = "" }, "console.ConsoleSwitch needs a Label"},
+		{"no Control", func(s *console.ConsoleSwitch) { s.Control = nil }, "console.ConsoleSwitch needs a Control"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsoleSwitch{Label: "x", Control: input()}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Switch with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

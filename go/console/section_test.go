@@ -34,10 +34,8 @@ func TestSectionRendersTheExamples(t *testing.T) {
 	example.Check(t, anchored, "console/console-section/examples/attrs.html", "")
 }
 
-func TestSectionPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleSection {
-		return console.ConsoleSection{Title: "x", Detail: "", Attrs: nil, Children: nil}
-	}, []example.Break[console.ConsoleSection]{
-		{Want: "console.ConsoleSection needs a Title", Change: func(p *console.ConsoleSection) { p.Title = "" }},
-	})
+func TestSectionPanicsWithoutATitle(t *testing.T) {
+	if got, want := panicOf(console.ConsoleSection{Title: "", Detail: "", Attrs: nil, Children: nil}), "console.ConsoleSection needs a Title"; got != want {
+		t.Errorf("a Section with no Title: Render panicked with %q, want %q", got, want)
+	}
 }

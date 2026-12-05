@@ -31,18 +31,28 @@ func TestPlayRendersTheExamples(t *testing.T) {
 }
 
 func TestPlayPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsolePlayButton {
-		return console.ConsolePlayButton{AriaLabel: "Play", Words: nil}
-	}, []example.Break[console.ConsolePlayButton]{
-		{Want: "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words", Change: func(p *console.ConsolePlayButton) { p.AriaLabel = "" }},
-		{Want: "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words", Change: func(p *console.ConsolePlayButton) {
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsolePlayButton)
+		want   string
+	}{
+		{"neither an AriaLabel nor Words", func(p *console.ConsolePlayButton) { p.AriaLabel = "" }, "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words"},
+		{"both an AriaLabel and Words", func(p *console.ConsolePlayButton) {
 			p.Words = &console.ConsolePlayButtonWords{Paused: "Play This Line", Playing: "Stop"}
-		}},
-		{Want: "console.ConsolePlayButtonWords needs a Paused", Change: func(p *console.ConsolePlayButton) {
+		}, "console.ConsolePlayButton needs an AriaLabel without Words, and none with Words"},
+		{"Words with no Paused", func(p *console.ConsolePlayButton) {
 			p.AriaLabel, p.Words = "", &console.ConsolePlayButtonWords{Paused: "", Playing: "Stop"}
-		}},
-		{Want: "console.ConsolePlayButtonWords needs a Playing", Change: func(p *console.ConsolePlayButton) {
+		}, "console.ConsolePlayButtonWords needs a Paused"},
+		{"Words with no Playing", func(p *console.ConsolePlayButton) {
 			p.AriaLabel, p.Words = "", &console.ConsolePlayButtonWords{Paused: "Play This Line", Playing: ""}
-		}},
-	})
+		}, "console.ConsolePlayButtonWords needs a Playing"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsolePlayButton{AriaLabel: "Play", Words: nil}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a PlayButton with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

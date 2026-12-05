@@ -18,38 +18,45 @@ func TestFieldRendersTheExamples(t *testing.T) {
 	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "account", Label: "Account Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "The same one you use in the app.", Prefix: "", Attrs: nil}, "site/field/examples/help.html", "")
 }
 
-func TestFieldItsPrefixHelpAndErrorDescribeItInThatOrder(t *testing.T) {
-	got := example.Render(site.Field{Type: site.FieldTypeTel, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "Please enter a number.", Invalid: false, Help: "The number you signed up with.", Prefix: "+1", Attrs: nil})
-	for _, want := range []string{
-		`aria-describedby="phone-prefix phone-help phone-error">`,
-		`</div><p class="cui-field-help" id="phone-help">The number you signed up with.</p>`,
-	} {
-		if !strings.Contains(got, want) {
-			t.Errorf("the input is not described by its prefix, help and error in that order\n got: %s\nwant substring: %s", got, want)
-		}
+func TestFieldIsDescribedByItsPrefixThenItsHelpThenItsError(t *testing.T) {
+	field := site.Field{Type: site.FieldTypeText, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "Please enter a number.", Invalid: false, Help: "The number you signed up with.", Prefix: "+1", Attrs: nil}
+	want := ` aria-describedby="phone-prefix phone-help phone-error"><label class="cui-field-label" for="phone">Phone</label><span class="cui-field-prefix" id="phone-prefix">+1</span></div><p class="cui-field-help" id="phone-help">The number you signed up with.</p><p class="cui-field-error" id="phone-error">`
+	if got := example.Render(field); !strings.Contains(got, want) {
+		t.Errorf("a field with a Prefix, a Help and an Error does not name the three to its input in that order, nor write them so:\n got: %s\nwant: …%s…", got, want)
 	}
 }
 
-func TestFieldTypeTelWritesATelInput(t *testing.T) {
-	got := example.Render(site.Field{Type: site.FieldTypeTel, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil})
-	want := `<input class="cui-field-input" id="phone" type="tel"`
-	if !strings.Contains(got, want) {
-		t.Errorf("a phone field does not bring up the phone keypad\n got: %s\nwant substring: %s", got, want)
+func TestFieldOfTheTelTypeWritesATelInput(t *testing.T) {
+	field := site.Field{Type: site.FieldTypeTel, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}
+	want := `<input class="cui-field-input" id="phone" type="tel" name="phone" placeholder=" ">`
+	if got := example.Render(field); !strings.Contains(got, want) {
+		t.Errorf("a tel field does not bring up the phone keypad\n got: %s\nwant: …%s…", got, want)
 	}
 }
 
 func TestFieldInvalidWithNoErrorMarksItsInputAlone(t *testing.T) {
-	got := example.Render(site.Field{Type: site.FieldTypeEmail, Name: "email", Label: "Email", Autocomplete: "", Value: "", Error: "", Invalid: true, Help: "", Prefix: "", Attrs: nil})
-	if !strings.Contains(got, `aria-invalid="true"`) || strings.Contains(got, `cui-field-error`) {
-		t.Errorf("an Invalid field with no Error did not mark its input invalid without an error message\n got: %s\nwant: aria-invalid=\"true\" and no cui-field-error", got)
+	field := site.Field{Type: site.FieldTypeEmail, Name: "email", Label: "Email", Autocomplete: "", Value: "", Error: "", Invalid: true, Help: "", Prefix: "", Attrs: nil}
+	want := `<div class="cui-field"><input class="cui-field-input" id="email" type="email" name="email" placeholder=" " aria-invalid="true"><label class="cui-field-label" for="email">Email</label></div>`
+	if got := example.Render(field); got != want {
+		t.Errorf("a field that is Invalid with no Error did not mark its input alone:\n got: %s\nwant: %s", got, want)
 	}
 }
 
 func TestFieldPanics(t *testing.T) {
-	example.Panics(t, func() site.Field {
-		return site.Field{Type: site.FieldTypeText, Name: "x", Label: "x", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}
-	}, []example.Break[site.Field]{
-		{Want: "site.Field needs a Name", Change: func(field *site.Field) { field.Name = "" }},
-		{Want: "site.Field needs a Label", Change: func(field *site.Field) { field.Label = "" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*site.Field)
+		want   string
+	}{
+		{"no Name", func(field *site.Field) { field.Name = "" }, "site.Field needs a Name"},
+		{"no Label", func(field *site.Field) { field.Label = "" }, "site.Field needs a Label"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := site.Field{Type: site.FieldTypeText, Name: "x", Label: "x", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Field with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

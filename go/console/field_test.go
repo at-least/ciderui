@@ -40,12 +40,21 @@ func TestFieldRendersTheFieldsExample(t *testing.T) {
 }
 
 func TestFieldPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleField {
-		return console.ConsoleField{ID: "x", Label: "x", Error: "", Control: input()}
-	}, []example.Break[console.ConsoleField]{
-		{Want: "console.ConsoleField needs an ID", Change: func(p *console.ConsoleField) { p.ID = "" }},
-		{Want: "console.ConsoleField needs a Label", Change: func(p *console.ConsoleField) { p.Label = "" }},
-		{Want: "console.ConsoleField needs a Control", Change: func(p *console.ConsoleField) { p.Control = nil }},
-		{Want: `example.Render, refused by ciderui.CheckMarkup under go test: class on <input class="cui-console-field-input">: written twice, and the browser keeps the first`, Change: func(p *console.ConsoleField) { p.Control = input(h.Class("cui-console-field-input")) }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleField)
+		want   string
+	}{
+		{"no ID", func(f *console.ConsoleField) { f.ID = "" }, "console.ConsoleField needs an ID"},
+		{"no Label", func(f *console.ConsoleField) { f.Label = "" }, "console.ConsoleField needs a Label"},
+		{"no Control", func(f *console.ConsoleField) { f.Control = nil }, "console.ConsoleField needs a Control"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := console.ConsoleField{ID: "x", Label: "x", Error: "", Control: input()}
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Field with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

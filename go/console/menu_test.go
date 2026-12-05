@@ -1,7 +1,8 @@
 package console_test
 
 import (
-	"strings"
+	"regexp"
+	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -11,21 +12,11 @@ import (
 )
 
 func TestChoiceMenuRendersTheExamples(t *testing.T) {
-	choices := h.Div(h.Class("flex justify-center"),
-		h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Subtitles")),
-		choiceMenu(),
-	)
-	example.Check(t, choices, "console/console-menu/examples/choices.html", "")
-	columns := h.Div(h.Class("flex justify-center"),
-		h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Audio and Subtitles")),
-		columnsMenu(),
-	)
-	example.Check(t, columns, "console/console-menu/examples/columns.html", "")
-	chosen := h.Div(h.Class("flex justify-center"),
-		h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Subtitles")),
-		chosenMenu(),
-	)
-	example.Check(t, chosen, "console/console-menu/examples/chosen.html", "")
+	opener := h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Subtitles"))
+	example.Check(t, h.Div(h.Class("flex justify-center"), opener, choiceMenu()), "console/console-menu/examples/choices.html", "")
+	columns := h.Button(h.Type("button"), h.Class("cui-console-btn"), h.PopoverTarget(console.ConsoleSubtitlesMenuID), g.Text("Audio and Subtitles"))
+	example.Check(t, h.Div(h.Class("flex justify-center"), columns, columnsMenu()), "console/console-menu/examples/columns.html", "")
+	example.Check(t, h.Div(h.Class("flex justify-center"), opener, chosenMenu()), "console/console-menu/examples/chosen.html", "")
 }
 
 func choiceMenu() console.ConsoleChoiceMenu {
@@ -53,42 +44,60 @@ func columnsMenu() console.ConsoleChoiceMenu {
 	return menu
 }
 
-func TestChoiceMenuChecksFirstOptionOfColumnWithoutChecked(t *testing.T) {
-	menu := columnsMenu()
-	menu.Columns[1].Options = append(menu.Columns[1].Options, console.ConsoleChoiceOption{Label: "中文", Value: "zh-Hant", Lang: "zh-Hant"})
-	menu.Checked = "zh-Hant"
-	voices, subtitles, _ := strings.Cut(example.Render(menu), `data-column="subtitles"`)
-	if !strings.Contains(voices, `aria-checked="true" value="en"`) || strings.Count(voices, `aria-checked="true"`) != 1 {
-		t.Errorf("voices column did not check its first option alone: %s", voices)
-	}
-	if !strings.Contains(subtitles, `aria-checked="true" value="zh-Hant"`) || strings.Count(subtitles, `aria-checked="true"`) != 1 {
-		t.Errorf("subtitles column did not check its Checked option alone: %s", subtitles)
-	}
-}
+var columnStartOrCheckedOption = regexp.MustCompile(`data-column="([^"]+)"|aria-checked="true" value="([^"]+)"`)
 
-func TestChoiceMenuAcceptsCheckedFromAnEarlierColumn(t *testing.T) {
-	menu := columnsMenu()
-	menu.Columns[0].Options = append(menu.Columns[0].Options, console.ConsoleChoiceOption{Label: "Français", Value: "fr", Lang: "fr"})
-	menu.Checked = "fr"
-	voices, subtitles, _ := strings.Cut(example.Render(menu), `data-column="subtitles"`)
-	if !strings.Contains(voices, `aria-checked="true" value="fr"`) || strings.Count(voices, `aria-checked="true"`) != 1 {
-		t.Errorf("voices column did not check its Checked option alone: %s", voices)
-	}
-	if !strings.Contains(subtitles, `aria-checked="true" value="off"`) || strings.Count(subtitles, `aria-checked="true"`) != 1 {
-		t.Errorf("subtitles column did not check its first option alone: %s", subtitles)
+func TestChoiceMenuChecksTheCheckedOptionWhereAColumnHoldsItAndTheFirstWhereNoneDoes(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		checked string
+		want    []string
+	}{
+		{"Checked in a later column", "zh-Hant", []string{"voices: en", "subtitles: zh-Hant"}},
+		{"Checked in an earlier column", "fr", []string{"voices: fr", "subtitles: off"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			menu := columnsMenu()
+			menu.Columns[0].Options = append(menu.Columns[0].Options, console.ConsoleChoiceOption{Label: "Français", Value: "fr", Lang: "fr"})
+			menu.Columns[1].Options = append(menu.Columns[1].Options, console.ConsoleChoiceOption{Label: "中文", Value: "zh-Hant", Lang: "zh-Hant"})
+			menu.Checked = tc.checked
+			var got []string
+			column := ""
+			for _, m := range columnStartOrCheckedOption.FindAllStringSubmatch(example.Render(menu), -1) {
+				if m[1] != "" {
+					column = m[1]
+					continue
+				}
+				got = append(got, column+": "+m[2])
+			}
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("a menu with its Checked option %s checks %q, want %q", tc.name, got, tc.want)
+			}
+		})
 	}
 }
 
 func TestChoiceMenuPanics(t *testing.T) {
-	example.Panics(t, columnsMenu, []example.Break[console.ConsoleChoiceMenu]{
-		{Want: "console.ConsoleChoiceMenu needs Columns", Change: func(p *console.ConsoleChoiceMenu) { p.Columns = nil }},
-		{Want: "console.ConsoleChoiceMenu.Columns[1] needs a Column", Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Column = "" }},
-		{Want: "console.ConsoleChoiceMenu.Columns[1] needs a Title", Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Title = "" }},
-		{Want: `console.ConsoleChoiceMenu has two columns "voices": each needs a Column of its own`, Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Column = "voices" }},
-		{Want: "console.ConsoleChoiceMenu.Columns[1] needs Options", Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Options = nil }},
-		{Want: "console.ConsoleChoiceMenu.Columns[1].Options[2] needs a Label", Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Options[2].Label = "" }},
-		{Want: "console.ConsoleChoiceMenu.Columns[1].Options[1] needs a Value", Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Options[1].Value = "" }},
-		{Want: `console.ConsoleChoiceMenu.Columns[1] has two options "en": each needs a Value of its own`, Change: func(p *console.ConsoleChoiceMenu) { p.Columns[1].Options[2].Value = "en" }},
-		{Want: `console.ConsoleChoiceMenu.Checked "ko" matches no option's Value`, Change: func(p *console.ConsoleChoiceMenu) { p.Checked = "ko" }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleChoiceMenu)
+		want   string
+	}{
+		{"no Columns", func(m *console.ConsoleChoiceMenu) { m.Columns = nil }, "console.ConsoleChoiceMenu needs Columns"},
+		{"Columns[1] with no Column", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Column = "" }, "console.ConsoleChoiceMenu.Columns[1] needs a Column"},
+		{"Columns[1] with no Title", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Title = "" }, "console.ConsoleChoiceMenu.Columns[1] needs a Title"},
+		{"two columns of one Column", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Column = "voices" }, `console.ConsoleChoiceMenu has two columns "voices": each needs a Column of its own`},
+		{"Columns[1] with no Options", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Options = nil }, "console.ConsoleChoiceMenu.Columns[1] needs Options"},
+		{"Columns[1].Options[2] with no Label", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Options[2].Label = "" }, "console.ConsoleChoiceMenu.Columns[1].Options[2] needs a Label"},
+		{"Columns[1].Options[1] with no Value", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Options[1].Value = "" }, "console.ConsoleChoiceMenu.Columns[1].Options[1] needs a Value"},
+		{"two options of one Value", func(m *console.ConsoleChoiceMenu) { m.Columns[1].Options[2].Value = "en" }, `console.ConsoleChoiceMenu.Columns[1] has two options "en": each needs a Value of its own`},
+		{"a Checked naming no option", func(m *console.ConsoleChoiceMenu) { m.Checked = "ko" }, `console.ConsoleChoiceMenu.Checked "ko" matches no option's Value`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := columnsMenu()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a ChoiceMenu with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }

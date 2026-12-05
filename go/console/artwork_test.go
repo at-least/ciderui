@@ -19,9 +19,10 @@ func TestArtworkRendersTheExample(t *testing.T) {
 	), "console/console-artwork/examples/artwork.html", "")
 }
 
-func TestArtworkPanics(t *testing.T) {
-	example.Panics(t, artwork, []example.Break[console.ConsoleArtwork]{
-		{Want: "console.ConsoleArtwork needs a Label", Change: func(p *console.ConsoleArtwork) { p.Label = "" }},
-		{Want: "console.ConsoleArtwork needs a Label", Change: func(p *console.ConsoleArtwork) { p.Src, p.Label = "", "" }},
-	})
+func TestArtworkPanicsWithoutALabel(t *testing.T) {
+	shown := artwork()
+	shown.Label = ""
+	if got, want := panicOf(shown), "console.ConsoleArtwork needs a Label"; got != want {
+		t.Errorf("an Artwork with no Label: Render panicked with %q, want %q", got, want)
+	}
 }

@@ -20,10 +20,8 @@ func TestBadgeRendersTheExample(t *testing.T) {
 	example.Check(t, h.P(h.Class("flex flex-wrap gap-2"), badges), "console/console-badge/examples/badges.html", "")
 }
 
-func TestBadgePanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleBadge {
-		return console.ConsoleBadge{Label: "x", Color: console.ConsoleColorNeutral}
-	}, []example.Break[console.ConsoleBadge]{
-		{Want: "console.ConsoleBadge needs a Label", Change: func(p *console.ConsoleBadge) { p.Label = "" }},
-	})
+func TestBadgePanicsWithoutALabel(t *testing.T) {
+	if got, want := panicOf(console.ConsoleBadge{Label: "", Color: console.ConsoleColorInfo}), "console.ConsoleBadge needs a Label"; got != want {
+		t.Errorf("a Badge with no Label: Render panicked with %q, want %q", got, want)
+	}
 }

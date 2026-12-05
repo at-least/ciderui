@@ -17,10 +17,8 @@ func TestDisclosureRendersTheExamples(t *testing.T) {
 	example.Check(t, lines, "console/console-disclosure/examples/disclosure.html", "")
 }
 
-func TestDisclosurePanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleDisclosure {
-		return console.ConsoleDisclosure{Summary: "x", Children: nil}
-	}, []example.Break[console.ConsoleDisclosure]{
-		{Want: "console.ConsoleDisclosure needs a Summary", Change: func(p *console.ConsoleDisclosure) { p.Summary = "" }},
-	})
+func TestDisclosurePanicsWithoutASummary(t *testing.T) {
+	if got, want := panicOf(console.ConsoleDisclosure{Summary: "", Children: nil}), "console.ConsoleDisclosure needs a Summary"; got != want {
+		t.Errorf("a Disclosure with no Summary: Render panicked with %q, want %q", got, want)
+	}
 }

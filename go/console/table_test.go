@@ -35,21 +35,32 @@ func TestTableRendersTheExample(t *testing.T) {
 
 func TestTableBodyAttrsGoOnItsBody(t *testing.T) {
 	jobs := jobsTable()
-	jobs.Rows = nil
-	jobs.BodyAttrs = h.ID("rows")
-	got := example.Render(jobs)
-	if want := `<tbody id="rows"></tbody>`; !strings.Contains(got, want) {
-		t.Errorf("table rendered %s, want %s on its <tbody>", got, want)
+	jobs.Rows, jobs.BodyAttrs = nil, h.ID("rows")
+	want := `<tbody id="rows"></tbody>`
+	if got := example.Render(jobs); !strings.Contains(got, want) {
+		t.Errorf("a table with BodyAttrs wrote %s, want %s on its <tbody>", got, want)
 	}
 }
 
 func TestTablePanics(t *testing.T) {
-	example.Panics(t, jobsTable, []example.Break[console.ConsoleTable]{
-		{Want: "console.ConsoleTable needs Columns", Change: func(p *console.ConsoleTable) { p.Columns = nil }},
-		{Want: "console.ConsoleTable.Columns[1] needs a Label", Change: func(p *console.ConsoleTable) { p.Columns[1].Label = "" }},
-		{Want: "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 3 cells", Change: func(p *console.ConsoleTable) { p.Rows[1].Cells = p.Rows[1].Cells[:3] }},
-		{Want: "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 5 cells", Change: func(p *console.ConsoleTable) { p.Rows[1].Cells = append(p.Rows[1].Cells, g.Text("x")) }},
-	})
+	for _, tc := range []struct {
+		name   string
+		change func(*console.ConsoleTable)
+		want   string
+	}{
+		{"no Columns", func(t *console.ConsoleTable) { t.Columns = nil }, "console.ConsoleTable needs Columns"},
+		{"Columns[1] with no Label", func(t *console.ConsoleTable) { t.Columns[1].Label = "" }, "console.ConsoleTable.Columns[1] needs a Label"},
+		{"Rows[1] with a cell too few", func(t *console.ConsoleTable) { t.Rows[1].Cells = t.Rows[1].Cells[:3] }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 3 cells"},
+		{"Rows[1] with a cell too many", func(t *console.ConsoleTable) { t.Rows[1].Cells = append(t.Rows[1].Cells, g.Text("x")) }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 5 cells"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shown := jobsTable()
+			tc.change(&shown)
+			if got := panicOf(shown); got != tc.want {
+				t.Errorf("a Table with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestTableRowIsTheRowTheTableWrites(t *testing.T) {
@@ -58,13 +69,19 @@ func TestTableRowIsTheRowTheTableWrites(t *testing.T) {
 	if table := example.Render(jobs); !strings.Contains(table, row) {
 		t.Errorf("Row wrote %s, which the table does not hold: %s", row, table)
 	}
+}
+
+func TestTableRowPanicsNamingItselfWhenACellIsMissing(t *testing.T) {
+	jobs := jobsTable()
 	jobs.Rows[1].Cells = jobs.Rows[1].Cells[:3]
-	defer func() {
-		if got, want := recover(), "console.ConsoleTableRow needs a cell for each column: 4 columns, 3 cells"; got != want {
-			t.Errorf("Row of 3 cells panicked with %v, want %q", got, want)
-		}
+	recovered := func() (recovered any) {
+		defer func() { recovered = recover() }()
+		jobs.Row(jobs.Rows[1])
+		return nil
 	}()
-	jobs.Row(jobs.Rows[1])
+	if got, want := recovered, "console.ConsoleTableRow needs a cell for each column: 4 columns, 3 cells"; got != want {
+		t.Errorf("Row of a row with 3 cells panicked with %v, want %q", got, want)
+	}
 }
 
 func TestTableCellRendersTheExamplesCells(t *testing.T) {
@@ -77,15 +94,14 @@ func TestTableCellRendersTheExamplesCells(t *testing.T) {
 			t.Errorf("the cell wrote %s, which table.html holds in no <td>", got)
 		}
 	}
-	if got, want := example.Render(console.ConsoleTableCell{Href: "#v1", Label: "2025.10.16", Detail: ""}), `<a class="cui-console-table-link" href="#v1">2025.10.16</a>`; got != want {
+	want := `<a class="cui-console-table-link" href="#v1">2025.10.16</a>`
+	if got := example.Render(console.ConsoleTableCell{Href: "#v1", Label: "2025.10.16", Detail: ""}); got != want {
 		t.Errorf("a cell with no Detail wrote %s, not %s", got, want)
 	}
 }
 
-func TestTableCellPanics(t *testing.T) {
-	example.Panics(t, func() console.ConsoleTableCell {
-		return console.ConsoleTableCell{Href: "#v1", Label: "x", Detail: ""}
-	}, []example.Break[console.ConsoleTableCell]{
-		{Want: "console.ConsoleTableCell needs a Label", Change: func(p *console.ConsoleTableCell) { p.Label = "" }},
-	})
+func TestTableCellPanicsWithoutALabel(t *testing.T) {
+	if got, want := panicOf(console.ConsoleTableCell{Href: "#v1", Label: "", Detail: ""}), "console.ConsoleTableCell needs a Label"; got != want {
+		t.Errorf("a TableCell with no Label: Render panicked with %q, want %q", got, want)
+	}
 }
