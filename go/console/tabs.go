@@ -44,7 +44,8 @@ type ConsoleSegmentedControl struct {
 	// Name: the radios' form field.
 	Name     string
 	Segments []ConsoleSegment
-	// Value: the checked segment's Value.
+	// Value: the checked segment's Value, one of the Segments': "" is refused,
+	// one being always checked.
 	Value string
 }
 

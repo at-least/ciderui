@@ -13,12 +13,12 @@ import (
 // ConsoleScheme is the page's colors: the zero value follows the system's
 // appearance (decision 35); the others hold the page to one, its <html>'s
 // class.
-type ConsoleScheme struct{ class string }
+type ConsoleScheme struct{ value string }
 
 var (
-	ConsoleSchemeSystem = ConsoleScheme{class: ""}
-	ConsoleSchemeLight  = ConsoleScheme{class: "cui-light"}
-	ConsoleSchemeDark   = ConsoleScheme{class: "cui-dark"}
+	ConsoleSchemeSystem = ConsoleScheme{value: ""}
+	ConsoleSchemeLight  = ConsoleScheme{value: "cui-light"}
+	ConsoleSchemeDark   = ConsoleScheme{value: "cui-dark"}
 )
 
 // ConsolePage is a whole document, its <body> cui-console-page, linking the set's
@@ -44,7 +44,7 @@ func (p ConsolePage) Render(w io.Writer) error {
 	if p.Content == nil {
 		panic("console.ConsolePage needs a Content")
 	}
-	return document.Page{Owner: "console.ConsolePage", Lang: p.Lang, Title: p.Content.pageTitle(), Stylesheet: ciderui.ConsoleStylesheet(), Head: p.Head, Class: p.Scheme.class, BodyClass: "cui-console-page", Children: g.Group{p.Content, p.Overlays}}.Render(w)
+	return document.Page{Owner: "console.ConsolePage", Lang: p.Lang, Title: p.Content.pageTitle(), Stylesheet: ciderui.ConsoleStylesheet(), Head: p.Head, Class: p.Scheme.value, BodyClass: "cui-console-page", Children: g.Group{p.Content, p.Overlays}}.Render(w)
 }
 
 // ConsolePageContent is what fills a [ConsolePage]: a [ConsoleContent], the

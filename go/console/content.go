@@ -42,7 +42,7 @@ func (c ConsoleContent) Render(w io.Writer) error {
 	need.Field("console.ConsoleContent", "a Title", c.Title)
 	var sidebar, open, back g.Node
 	if c.Sidebar != nil {
-		sidebar, open = c.Sidebar.node(), sidebarOpen(c.Sidebar.OpenAriaLabel)
+		sidebar, open = c.Sidebar.node(), sidebarOpenButton(c.Sidebar.OpenAriaLabel)
 	}
 	if c.Back != nil {
 		back = c.Back.link("console.ConsoleContent.Back")

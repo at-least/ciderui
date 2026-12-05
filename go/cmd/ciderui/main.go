@@ -30,7 +30,7 @@ func main() {
 }
 
 func run(args []string, stderr io.Writer, runCheck func([]string), runCSS func(string, []string) error) int {
-	// @trap: no flags: singlechecker's (-e, -fix, -test=false) would each be a second
+	// @trap: no flags: singlechecker's (-e, -i) would each be a second
 	// way to run the one check, and a flag given to css would be a file named -h
 	flagged := slices.ContainsFunc(args, func(arg string) bool { return strings.HasPrefix(arg, "-") })
 	switch {

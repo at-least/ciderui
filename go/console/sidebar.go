@@ -106,6 +106,6 @@ func menuItem(path string, item ConsoleMenuItem, current bool) g.Node {
 	})
 }
 
-func sidebarOpen(ariaLabel string) g.Node {
+func sidebarOpenButton(ariaLabel string) g.Node {
 	return iconButton(lucide.Menu, ariaLabel, h.PopoverTarget(ConsoleSidebarID), "cui-console-sidebar-open")
 }

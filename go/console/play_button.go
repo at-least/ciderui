@@ -24,11 +24,10 @@ type ConsolePlayButton struct {
 	Words *ConsolePlayButtonWords
 }
 
-// ConsolePlayButtonWords are a play button's words, one pair for one button.
+// ConsolePlayButtonWords are a play button's words: Paused while it is paused,
+// Playing while it plays.
 type ConsolePlayButtonWords struct {
-	// Paused is the words while paused.
-	Paused string
-	// Playing is the words while playing.
+	Paused  string
 	Playing string
 }
 
