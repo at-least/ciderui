@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -36,8 +37,21 @@ func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 		}
 		got := Marshal(val)
 		// some writers add a newline after the value, some do not
-		if string(got) != string(raw) && string(got)+"\n" != string(raw) {
-			t.Errorf("Marshal(Parse(%s)) wrote %d bytes, want the file's %d", file, len(got), len(raw))
+		written, have := string(got), string(raw)
+		if written == have || written+"\n" == have {
+			continue
+		}
+		writtenLines, haveLines := strings.Split(written, "\n"), strings.Split(have, "\n")
+		differed := false
+		for n := 0; n < len(writtenLines) && n < len(haveLines); n++ {
+			if writtenLines[n] != haveLines[n] {
+				t.Errorf("Marshal(Parse(%s)) line %d is %q, want the file's %q", file, n+1, writtenLines[n], haveLines[n])
+				differed = true
+				break
+			}
+		}
+		if !differed {
+			t.Errorf("Marshal(Parse(%s)) has %d lines, want the file's %d", file, len(writtenLines), len(haveLines))
 		}
 	}
 }
@@ -57,6 +71,8 @@ func TestFloatWritesTheShortestTextJavaScriptWrites(t *testing.T) {
 		{name: "exponent at 1e21 threshold", value: 1e21, want: "1e+21"},
 		{name: "exponent below 1e-6 threshold", value: 1e-7, want: "1e-7"},
 		{name: "fixed at -1e-6 threshold", value: -0.000001, want: "-0.000001"},
+		{name: "negative with exponent below 1e-6", value: -1e-7, want: "-1e-7"},
+		{name: "fixed at 1e20", value: 1e20, want: "100000000000000000000"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -123,17 +139,6 @@ func TestObjectWithLeavesTheObjectItWasGiven(t *testing.T) {
 	}
 }
 
-// a value is one JSON text and nothing after it; this package's own refusals and the decoder's pass
-func TestParseRejectsWhatIsNotOneJSONValue(t *testing.T) {
-	t.Parallel()
-	for _, raw := range []string{"", "tru", "{bad}", "]", "}", `{"a":1`, `[1,2`, "{} {}", "1 2"} {
-		val, err := Parse([]byte(raw))
-		if err == nil {
-			t.Errorf("Parse(%q) = %#v, nil error; want an error", raw, val)
-		}
-	}
-}
-
 func TestParseRejectsInvalidInput(t *testing.T) {
 	cases := []struct {
 		name string
@@ -152,6 +157,8 @@ func TestParseRejectsInvalidInput(t *testing.T) {
 		{name: "unexpected closing brace", raw: "}"},
 		{name: "trailing object", raw: "{} {}"},
 		{name: "trailing number", raw: "1 2"},
+		{name: "trailing comma in an array", raw: "[1,2,]"},
+		{name: "trailing comma in an object", raw: `{"a":1,}`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -197,6 +204,11 @@ func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 			},
 			want: "{\n \"list\": [\n  1,\n  null\n ]\n}",
 		},
+		{
+			name: "array inside an array",
+			val:  Array{Array{Number("1")}, Number("2")},
+			want: "[\n [\n  1\n ],\n 2\n]",
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -204,6 +216,18 @@ func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 				t.Errorf("Marshal(%s) = %q, want %q", tc.name, got, tc.want)
 			}
 		})
+	}
+}
+
+// Parse keeps each key in its place, a repeated key and a number's literal text
+func TestParseKeepsKeyOrderRepeatedKeysAndNumberText(t *testing.T) {
+	const text = `{"b":[1,"s",true,null,{"a":-2.5e3}],"a":"again"}`
+	val, err := Parse([]byte(text))
+	if err != nil {
+		t.Fatalf("Parse(%s): %v", text, err)
+	}
+	if got := string(MarshalCompact(val)); got != text {
+		t.Errorf("MarshalCompact(Parse(%s)) = %s, want the text it read", text, got)
 	}
 }
 
