@@ -4,7 +4,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The global nav's search typed into: the home page's
+// The global nav's search typed into: the home page's
 // search opened as search.go opens it, then one key at a time into its field (`type`),
 // nothing sent: "i" (one character, the quick links), "p" (its service asked: one
 // section, Suggested Searches), "h" (two sections), "o"; Backspace back to "iph", "ip",
@@ -43,7 +43,7 @@ func searchTyped() pagespec.Page {
 			pagespec.Probe{Name: name + ".flyout", Select: FLY, Props: []string{"height"}, Vars: []string{"--r-globalnav-flyout-height", "--r-globalnav-suggested-links-height"}, Box: true},
 			pagespec.Probe{Name: name + ".results", Select: FLY + " .globalnav-searchresults", Props: []string{"height"}, Sections: []string{".globalnav-searchresults-container", "data-analytics-region", ".globalnav-searchresults-list-item"}, Box: true},
 		)
-		// @external: a row at rest once the motion has run (none to read where nothing
+		// a row at rest once the motion has run (none to read where nothing
 		// may be suggested)
 		if name != "xq" {
 			probes = append(probes, pagespec.Probe{Name: name + ".row", Select: FLY + " .globalnav-searchresults-current .globalnav-searchresults-list-item", Props: []string{"opacity", "transform", "animation-name"}, Keyframes: true})

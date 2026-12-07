@@ -31,7 +31,7 @@ func number(digits string) int {
 	return n
 }
 
-// @trap: git ls-files skips .claude/worktrees, and --others catches untracked files before git add.
+// git ls-files skips .claude/worktrees, and --others catches untracked files before git add.
 func repositoryFiles(t *testing.T) []string {
 	t.Helper()
 	out, err := exec.Command("git", "ls-files", "--cached", "--others", "--exclude-standard").Output()
@@ -41,7 +41,7 @@ func repositoryFiles(t *testing.T) []string {
 	return strings.Split(strings.TrimSpace(string(out)), "\n")
 }
 
-// @invariant: backticked paths in documents must exist on disk, so removed files are written without backticks.
+// backticked paths in documents must exist on disk, so removed files are written without backticks.
 func stalePaths(file, text string, names, exists map[string]bool) []string {
 	var stale []string
 	check := func(target string) {

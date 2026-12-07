@@ -20,7 +20,7 @@ import (
 	"github.com/at-least/ciderui/internal/pinned"
 )
 
-// @invariant: audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
+// audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
 func TestExamples(t *testing.T) {
 	node, err := pinned.Node()
 	if err != nil {

@@ -24,7 +24,7 @@ import (
 	"github.com/at-least/ciderui/internal/probe"
 )
 
-// @external: the rules that set the note's scroll-margin-top, through grouping rules
+// the rules that set the note's scroll-margin-top, through grouping rules
 // (@media, @supports, @layer)
 const rules = `(note) => {
   const found = [];

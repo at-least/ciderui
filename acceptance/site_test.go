@@ -227,7 +227,7 @@ func TestSiteFieldWiresItsMessagesToItsInput(t *testing.T) {
 	}
 }
 
-// @external: a browser reads <meta charset> before the title and scales the page by the viewport
+// a browser reads <meta charset> before the title and scales the page by the viewport
 func TestSitePageWritesTheDocumentAroundItsParts(t *testing.T) {
 	got, err := renderHTML(site.Page{Lang: "en", Title: "Home", Head: nil, Children: nil})
 	if err != nil {
@@ -372,7 +372,7 @@ func TestSiteOptionGroupWritesItsTilesAndNoElementOfItsOwn(t *testing.T) {
 	}
 }
 
-// @external: the menu opens as a popover from the bar's button, the browser moving focus into it
+// the menu opens as a popover from the bar's button, the browser moving focus into it
 func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
 	nav := site.GlobalNav{
 		Wordmark:       "Cider",

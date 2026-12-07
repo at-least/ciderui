@@ -63,7 +63,7 @@ func (f Field) Render(w io.Writer) error {
 	described := strings.Join(ids, " ")
 	return g.Group{
 		h.Div(h.Class("cui-field"),
-			// @trap: placeholder " ": the label reads :placeholder-shown to tell the field empty
+			// placeholder " ": the label reads :placeholder-shown to tell the field empty
 			h.Input(h.Class("cui-field-input"), h.ID(f.Name), h.Type(kind), h.Name(f.Name), h.Placeholder(" "),
 				attr.Optional("autocomplete", f.Autocomplete),
 				attr.Optional("value", f.Value),

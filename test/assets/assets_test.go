@@ -1,6 +1,6 @@
 //go:build browser
 
-// @invariant: What a site links: dist/<set>.css as it ships, and its own utilities'
+// What a site links: dist/<set>.css as it ships, and its own utilities'
 // stylesheet after it.
 package assets
 

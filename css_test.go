@@ -20,7 +20,7 @@ func partStylesheets(t *testing.T) []string {
 	return paths
 }
 
-// @invariant: a stylesheet read from the working tree, where the sources alone are: the module embeds theme.css,
+// a stylesheet read from the working tree, where the sources alone are: the module embeds theme.css,
 // utilities.css and the built dist, which every test reads through css or Assets
 func source(t *testing.T, path string) string {
 	t.Helper()

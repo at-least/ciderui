@@ -95,7 +95,7 @@ func partsIn(root string) ([]Part, error) {
 	return parts, nil
 }
 
-// @external: entry, a file of its own: `@import` resolves from where it sits. Minified,
+// entry, a file of its own: `@import` resolves from where it sits. Minified,
 // as a site ships it.
 func tailwind(entry string) (string, error) {
 	dir, err := os.MkdirTemp("", "ciderui-out-")
@@ -128,7 +128,7 @@ func tailwindEntry(root string, sheet Sheet) (string, error) {
 		return "", fmt.Errorf("kit: %w", err)
 	}
 	var entry strings.Builder
-	// @external: the standalone binary's own Tailwind: dist/ byte-identical to the npm
+	// the standalone binary's own Tailwind: dist/ byte-identical to the npm
 	// CLI's build from node_modules/tailwindcss/index.css
 	entry.WriteString(`@import "tailwindcss" source(none);` + "\n")
 	fmt.Fprintf(&entry, "@source inline(%s);\n", classes)

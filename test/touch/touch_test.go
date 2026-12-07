@@ -1,6 +1,6 @@
 //go:build browser
 
-// @invariant: Every part's example at 390px on an emulated touch screen
+// Every part's example at 390px on an emulated touch screen
 // (browser.Options.Touch): each control a finger can press, its box and its target
 // (hit-tested from its center, below), held to the HIG's control sizes (Accessibility,
 // Mobility: 44x44pt the default on iOS, 28x28pt the minimum). A control under the
@@ -21,19 +21,19 @@ import (
 const controls = `() => {
   const sel = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [tabindex]:not([tabindex="-1"])';
   return [...document.querySelectorAll(sel)]
-    // @external: what a finger can tap now: shown, not disabled, and taking the
+    // what a finger can tap now: shown, not disabled, and taking the
     // pointer itself or through a label
     .filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.matches(':disabled') && (e.labels?.length || getComputedStyle(e).pointerEvents !== 'none'))
-    // @external: a scroll box takes tabindex for the keyboard; a finger drags it and presses
+    // a scroll box takes tabindex for the keyboard; a finger drags it and presses
     // nothing
     .filter((e) => e.matches('a[href], button, input, select, textarea, summary, [role=button]') || !/auto|scroll/.test(getComputedStyle(e).overflow)).map((e) => {
     const r = e.getBoundingClientRect();
-    // @external: a link inside a sentence: WCAG 2.5.8's inline exception, listed,
+    // a link inside a sentence: WCAG 2.5.8's inline exception, listed,
     // not counted (its line's height is the text's)
     let block = e.parentElement;
     while (getComputedStyle(block).display === 'inline') block = block.parentElement;
     const inText = e.tagName === 'A' && getComputedStyle(e).display === 'inline' && block.textContent.replace(e.textContent, '').trim() !== '';
-    // @external: its labels (wrapping it or naming it by for=) are its target too: a
+    // its labels (wrapping it or naming it by for=) are its target too: a
     // tap on one acts on it (a floating label)
     const labels = [...(e.labels ?? [])].filter((l) => l.checkVisibility());
     const tiny = r.width <= 1 || r.height <= 1;
@@ -41,14 +41,14 @@ const controls = `() => {
       ? labels.reduce((big, l) => (l.getBoundingClientRect().width * l.getBoundingClientRect().height > big.getBoundingClientRect().width * big.getBoundingClientRect().height ? l : big))
       : null;
     const anchor = label || e;
-    // @external: a control hidden until it is focused (the skip link): read focused,
+    // a control hidden until it is focused (the skip link): read focused,
     // then blurred, as shown it covers the bar after it (the global nav's wordmark)
     const focused = !label && tiny;
     if (focused) e.focus();
     anchor.scrollIntoView({ block: 'center', inline: 'center' });
     const a = anchor.getBoundingClientRect();
     const x = a.left + a.width / 2, y = a.top + a.height / 2;
-    // @trap: the target as a finger meets it: from the anchor's center, each
+    // the target as a finger meets it: from the anchor's center, each
     // way, as far as a tap still lands on the control (a ::after drawn
     // round it counts; one clipped by a scroll box or under a
     // neighbour's does not), every 0.5px up to 40px: each way reads up
@@ -99,7 +99,7 @@ func TestTouch(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// @external: room round the example, so a target at its edge is not read short
+			// room round the example, so a target at its edge is not read short
 			// where it runs out of the window (a tap there lands nowhere)
 			page, err := launched.Open(css, `<div style="padding: 48px 24px">`+string(example)+`</div>`, browser.Options{Width: 390, Height: browser.DefaultHeight, Touch: true})
 			if err != nil {
@@ -139,7 +139,7 @@ func TestTouch(t *testing.T) {
 		}
 	}
 	t.Logf("touch: %d controls, %d under 44pt", count, short)
-	// @trap: no control read would pass having checked nothing
+	// no control read would pass having checked nothing
 	if count == 0 {
 		t.Fatal("touch: no control read")
 	}

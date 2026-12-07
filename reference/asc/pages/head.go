@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/signedinspec"
 )
 
-// @external: The app's icon is a div drawn by its background image, inside a box of its size.
+// The app's icon is a div drawn by its background image, inside a box of its size.
 var head = func() signedinspec.Spec {
 	room := slices.Concat(signedinspec.Box, []string{"height", "margin-left", "margin-right"})
 	return signedinspec.Spec{

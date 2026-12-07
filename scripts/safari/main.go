@@ -17,7 +17,7 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// @invariant: the round's command: -count=1 (no passed result from a cache that knows nothing of the browser),
+// the round's command: -count=1 (no passed result from a cache that knows nothing of the browser),
 // the browser tag (the cases are tagged) and -v (a passed package's printed counts are dropped without it);
 // -p 1 (the command's doc: one Safari on the host)
 var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-v"}
@@ -36,7 +36,7 @@ type pass struct {
 	env  []string
 }
 
-// @invariant: a recording is one command: its packages recorded, then verified with the variable gone, so a
+// a recording is one command: its packages recorded, then verified with the variable gone, so a
 // record that Safari does not read the same twice fails the run that wrote it. Each pass's environment is the
 // caller's less UPDATE_GOLDEN, which the recording pass alone gets back
 func passes(recording bool, environ []string) []pass {

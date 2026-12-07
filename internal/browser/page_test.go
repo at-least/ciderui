@@ -9,10 +9,10 @@ import (
 
 const unservedFont = "browser: font missing.woff2: "
 
-// @external: missingFont is a stylesheet whose one face names a file fonts/ does not hold
+// missingFont is a stylesheet whose one face names a file fonts/ does not hold
 const missingFont = `@font-face{font-family:Missing;src:url(fonts/missing.woff2) format("woff2")}`
 
-// @invariant: a page drawn in a fallback face is no page to read: the open that asked for the font fails, with the
+// a page drawn in a fallback face is no page to read: the open that asked for the font fails, with the
 // file that was not served and the face that did not load
 func TestOpenFailsWhenAFontFileIsMissing(t *testing.T) {
 	page, err := Launch(t).Open(missingFont, `<p style="font-family: Missing">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
@@ -31,7 +31,7 @@ func TestOpenFailsWhenAFontFileIsMissing(t *testing.T) {
 	}
 }
 
-// @invariant: a request that goes unanswered after the open is returned by the next call on that page, whichever it
+// a request that goes unanswered after the open is returned by the next call on that page, whichever it
 // is and its close included, in the goroutine of the page's user, and by that call alone
 func TestTheNextCallOnAPageReturnsARequestItCouldNotServeOnce(t *testing.T) {
 	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
@@ -78,7 +78,7 @@ func TestTheNextCallOnAPageReturnsARequestItCouldNotServeOnce(t *testing.T) {
 	}
 }
 
-// @invariant: a site's page owns the requests its directory cannot answer, heard when the page is closed
+// a site's page owns the requests its directory cannot answer, heard when the page is closed
 func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 	const origin = "https://check.test/"
 	page, err := Launch(t).OpenSite(origin, t.TempDir(), DefaultWidth, DefaultHeight)

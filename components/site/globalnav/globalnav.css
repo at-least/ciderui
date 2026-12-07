@@ -10,14 +10,14 @@
   .cui-globalnav {
     --cui-globalnav-ease: cubic-bezier(0.4, 0, 0.6, 1);
 
-    /* @invariant: rule 6's exception (decision 42): over the page at apple.com's 9999 */
+    /* rule 6's exception (decision 42): over the page at apple.com's 9999 */
     position: sticky;
     top: 0;
     z-index: 9999;
     height: var(--cui-globalnav-height);
     background-color: var(--cui-c-bar);
     backdrop-filter: saturate(1.8) blur(20px);
-    /* @external: Safari has the prefixed property alone: for a site whose build adds
+    /* Safari has the prefixed property alone: for a site whose build adds
        no prefixes */
     -webkit-user-select: none;
     user-select: none;
@@ -35,7 +35,7 @@
   }
 
   .cui-globalnav-list {
-    /* @trap: the browser's popover style undone, not rule 6's size or place */
+    /* the browser's popover style undone, not rule 6's size or place */
     position: static;
     inset: auto;
     display: flex;
@@ -98,7 +98,7 @@
     &:where(:lang(zh)) {
       letter-spacing: normal;
     }
-    /* @trap: a <button>'s own look undone, for a POST item (sign out) */
+    /* a <button>'s own look undone, for a POST item (sign out) */
     text-align: start;
     cursor: pointer;
   }
@@ -174,7 +174,7 @@
     }
   }
 
-  /* @invariant: rule 6's exception (decision 42), the sticky bar's match */
+  /* rule 6's exception (decision 42), the sticky bar's match */
   :root:has(.cui-globalnav) {
     scroll-padding-top: var(--cui-globalnav-height);
   }
@@ -228,7 +228,7 @@
     }
   }
 
-  /* @invariant: Reduce Transparency: nothing shows through the bar (tokens.css solidifies its
+  /* Reduce Transparency: nothing shows through the bar (tokens.css solidifies its
      ground). Last: it overrides the bar's blur in every state. */
   @media (prefers-reduced-transparency: reduce) {
     .cui-globalnav {

@@ -2,7 +2,7 @@ package pages
 
 import "github.com/at-least/ciderui/internal/signedinspec"
 
-// @external: The newer look's toolkit's control row (--tb-component-ControlRow-*: the
+// The newer look's toolkit's control row (--tb-component-ControlRow-*: the
 // room after a control in a row of them, a section's after a group), read
 // off the root as the page computes it: tokens.go names no ControlRow.
 var controlrow = func() signedinspec.Spec {

@@ -27,7 +27,7 @@ var markupCases = []struct{ example, tera string }{
 	}, "\n") + `{% </cui_list> %}`},
 }
 
-// @invariant: every case on one page, each between its own begin and end comment:
+// every case on one page, each between its own begin and end comment:
 // one build for all, and a case's markup cut out exactly
 func TestComponentsWriteTheExamples(t *testing.T) {
 	var page strings.Builder

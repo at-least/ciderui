@@ -8,7 +8,7 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-// @invariant: reading a record fails on a key no list of its object's keys holds,
+// reading a record fails on a key no list of its object's keys holds,
 // on a listed key left out (a ! before it) and on a value of another type, so
 // nothing a record carries is dropped on its way to Go
 type reader struct {
@@ -22,7 +22,7 @@ func (r *reader) fail(format string, args ...any) {
 	}
 }
 
-// @invariant: o's members, each key one of keys, the keys every listed with a ! present
+// o's members, each key one of keys, the keys every listed with a ! present
 func (r *reader) object(v ojson.Value, keys ...string) map[string]ojson.Value {
 	o, ok := v.(ojson.Object)
 	if !ok {

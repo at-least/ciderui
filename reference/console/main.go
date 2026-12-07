@@ -131,7 +131,7 @@ func run() (bool, error) {
 }
 
 func measure(page probe.Page) (measurements, error) {
-	// @external: every frame loaded, its fonts and images too
+	// every frame loaded, its fonts and images too
 	if _, err := page.Run(`(async () => {
     for (const f of document.querySelectorAll('iframe')) {
       if (f.contentDocument?.readyState !== 'complete') await new Promise((r) => f.addEventListener('load', r, { once: true }));
@@ -158,7 +158,7 @@ func measure(page probe.Page) (measurements, error) {
     bar.scrollLeft = 0;
     const tab = bar.querySelector('[href="#settings"]');
     tab.focus();
-    // @external: read once the row has not moved for 200ms: a focus's scroll may land
+    // read once the row has not moved for 200ms: a focus's scroll may land
     // after the next frame
     for (let last = -1, still = performance.now(); performance.now() - still < 200;) {
       await new Promise((r) => requestAnimationFrame(r));
@@ -309,7 +309,7 @@ func get(value ojson.Value, path ...any) ojson.Value {
 	return value
 }
 
-// @invariant: a number's value; NaN for anything else, so a comparison with what is not
+// a number's value; NaN for anything else, so a comparison with what is not
 // a number fails as JavaScript's with undefined does
 func numberValue(value ojson.Value) float64 {
 	raw, ok := value.(ojson.Number)

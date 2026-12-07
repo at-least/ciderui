@@ -1,5 +1,5 @@
 @layer base {
-  /* @trap: not in tokens.css: an unlayered :root would beat `cui-dark` on <html>.
+  /* not in tokens.css: an unlayered :root would beat `cui-dark` on <html>.
      :where(): the console's own overrides it, a `cui-dark` or `cui-light` wins */
   :where(:root) {
     color-scheme: light;
@@ -31,7 +31,7 @@
     font-weight: 600;
   }
 
-  /* @trap: a color inherited from outside the block was resolved in the outside's
+  /* a color inherited from outside the block was resolved in the outside's
      scheme */
   .cui-dark,
   .cui-light {
@@ -52,14 +52,14 @@
     outline-offset: var(--cui-focus-ring-offset);
   }
 
-  /* @invariant: the console set's controls, which rule 9 gives the toolkit's halo in place of
+  /* the console set's controls, which rule 9 gives the toolkit's halo in place of
      apple.com's ring */
   :is(.cui-console-btn, .cui-console-disclosure-summary, .cui-console-tab):focus-visible {
     outline: var(--cui-focus-halo);
     outline-offset: 0;
   }
 
-  /* @trap: a control that grows to 44px itself is not listed: a target round a
+  /* a control that grows to 44px itself is not listed: a target round a
      control closer than 44px to the next covers the next one's */
   @media (pointer: coarse) {
     :where(.cui-btn, .cui-footer-copyright a, .cui-console-link) {
@@ -89,7 +89,7 @@
     transition-delay: 0s !important;
   }
 
-  /* @external: a spinner keeps turning, as iOS's activity indicator does under Reduce
+  /* a spinner keeps turning, as iOS's activity indicator does under Reduce
      Motion: frozen, it reads as a hang, not as progress; a busy cui-console-btn's is
      its ::before */
   :not(.animate-spin),

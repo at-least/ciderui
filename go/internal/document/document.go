@@ -25,7 +25,7 @@ type Page struct {
 	Children  g.Node
 }
 
-// @invariant: under go test, a page ciderui.CheckMarkup refuses panics, so every
+// under go test, a page ciderui.CheckMarkup refuses panics, so every
 // test of a site that renders a page checks it, with no call of the site's own
 func (p Page) Render(w io.Writer) error {
 	need.Field(p.Owner, "a Lang", p.Lang)

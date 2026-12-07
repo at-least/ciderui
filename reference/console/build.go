@@ -10,7 +10,7 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 )
 
-// @invariant: writes the pages run serves into out: ciderui compiled as
+// writes the pages run serves into out: ciderui compiled as
 // internal/harness compiles it (every component's sheet), its fonts beside it, and
 // a page per console part from its example, each loaded in a frame of a set width
 // by index.html (run reads the frames).
@@ -77,7 +77,7 @@ func writeSite(out string) error {
 	return os.WriteFile(filepath.Join(out, "index.html"), []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body { margin: 0; background: white; } iframe { display: block; border: 0; }</style></head><body>`+iframes.String()+"</body></html>\n"), 0o644)
 }
 
-// @invariant: src's tree into dst, a file there already overwritten, as Node's cpSync
+// src's tree into dst, a file there already overwritten, as Node's cpSync
 // copies it
 func copyDir(src, dst string) error {
 	return filepath.WalkDir(src, func(path string, entry fs.DirEntry, err error) error {

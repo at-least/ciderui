@@ -7,7 +7,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @invariant: The property lists the page specs read. A list built from others is
+// The property lists the page specs read. A list built from others is
 // slices.Concat's fresh slice, never an append onto a shared one.
 var (
 	typeProps   = []string{"font-family", "font-size", "line-height", "font-weight", "letter-spacing", "color"}
@@ -16,16 +16,16 @@ var (
 	blurProps   = []string{"backdrop-filter", "-webkit-backdrop-filter"}
 	linkProps   = []string{"text-decoration-line", "text-decoration-color", "text-underline-offset"}
 	focusProps  = []string{"outline-style", "outline-color", "outline-width", "outline-offset"}
-	// @invariant: the page's own: its text, its ground, how its text is drawn
+	// the page's own: its text, its ground, how its text is drawn
 	pageProps = slices.Concat(typeProps, []string{"background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"})
-	// @invariant: a control's text: how it sits, wraps and shows a link
+	// a control's text: how it sits, wraps and shows a link
 	textProps = []string{"display", "text-align", "white-space", "text-decoration-line", "cursor", "vertical-align", "opacity"}
-	// @invariant: a flex or grid box's own layout
+	// a flex or grid box's own layout
 	flexProps      = []string{"display", "flex-direction", "flex-wrap", "align-items", "justify-content", "row-gap", "column-gap"}
 	animationProps = []string{"animation-name", "animation-duration", "animation-delay", "animation-timing-function", "animation-fill-mode", "animation-iteration-count"}
 )
 
-// @invariant: a spec read again on a touch screen (`touch`): its probes of these names,
+// a spec read again on a touch screen (`touch`): its probes of these names,
 // in its order (a probe that clicks is named with the ones after it), each
 // with states forcing these alone.
 func touched(spec pagespec.Page, names []string, states []string) pagespec.Page {
@@ -62,7 +62,7 @@ func touched(spec pagespec.Page, names []string, states []string) pagespec.Page 
 	return spec
 }
 
-// @invariant: the probes of these names, in the probes' order, not the names'
+// the probes of these names, in the probes' order, not the names'
 // (probes.filter(p => names.includes(p.name)))
 func pick(probes []pagespec.Probe, names ...string) []pagespec.Probe {
 	var out []pagespec.Probe

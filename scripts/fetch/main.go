@@ -21,7 +21,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	// @external: the browsers are the image's own, Playwright's at the driver's version
+	// the browsers are the image's own, Playwright's at the driver's version
 	if err := playwright.Install(&playwright.RunOptions{SkipInstallBrowsers: true}); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

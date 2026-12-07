@@ -1,4 +1,4 @@
-# @external: The test image with Google Chrome beside Playwright's Chromium, for a probe
+# The test image with Google Chrome beside Playwright's Chromium, for a probe
 # whose page plays what only Chrome can (tv.apple.com's trailers: Widevine). Google's own
 # arm64 package, as the test image is arm64: Playwright's installer has no Chrome for Linux
 # arm64 ("not supported on Linux Arm64"). Chrome is the stable Google serves the day of the

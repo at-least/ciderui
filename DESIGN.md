@@ -66,13 +66,9 @@ Every component follows these.
 
 ## Comments
 
-Code, names, types and checks carry what they can; a comment carries only what none of them can, and every comment that is not an exported declaration's own godoc carries one tag naming its kind, so one grep finds every trap, invariant and outside fact in the repository (`comments_test.go` holds every file to this):
-
-- `@invariant:` a contract RSI must not break: a boundary, a state, an ordering or a coupling the types do not enforce.
-- `@trap:` a solution that failed here, or why what looks wrong is right: so the next change does not restore the failure.
-- `@external:` a limit or side-effect of an outside system (a browser, apple.com, the build, the harness), or an environment assumption.
-
-Godoc on an exported symbol is the interface itself and carries no tag.
+Code, names, types and checks carry what they can; a comment carries only what none of them can. A comment
+carries no tag naming its kind, and the gate holds no rule about a comment: whether one stays is judged by what it
+says. Godoc on an exported symbol is the interface itself.
 
 ## The token contract
 

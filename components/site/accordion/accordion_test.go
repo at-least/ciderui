@@ -15,7 +15,7 @@ const (
 	open     = ".cui-accordion-item[open]"
 	closed   = ".cui-accordion-item:not([open])"
 	question = ".cui-accordion-question"
-	// @invariant: an item renders closed; a case reads an open one after a click opens the first
+	// an item renders closed; a case reads an open one after a click opens the first
 	openFirst = item + ":nth-child(1) > " + question
 )
 

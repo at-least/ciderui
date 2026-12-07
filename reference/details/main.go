@@ -40,7 +40,7 @@ func main() {
 
 const item = ".cui-accordion-item:nth-child(2)"
 
-// @invariant: ring.html's: the first question in an answer, and the link beginning the
+// ring.html's: the first question in an answer, and the link beginning the
 // example's first answer
 var rings = []struct{ name, target string }{
 	{"question", "#nested .cui-accordion-answer > .cui-accordion-item:first-child > .cui-accordion-question"},
@@ -58,7 +58,7 @@ type claim struct {
 	ok   bool
 }
 
-// @invariant: a side shown: at least a column of the screen's pixels the element's
+// a side shown: at least a column of the screen's pixels the element's
 // height in the accent, beside it
 func ringSideShown(result ojson.Value, side string) bool {
 	return truthy(get(result, "focused")) && truthy(get(result, "visible")) && number(get(result, side)) >= number(get(result, "height"))*number(get(result, "scale"))
@@ -160,7 +160,7 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 	src := string(srcBytes)
 	browser, origin := target.browser, target.origin
 	waited := ojson.Object{}
-	// @external: Safari matches :focus and delivers clicks only when the window is in
+	// Safari matches :focus and delivers clicks only when the window is in
 	// front, so what needs it waits up to 10s and names how long (null: never)
 	front := func() (ojson.Value, error) {
 		for i := range 40 {
@@ -244,7 +244,7 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 				if err := wait(300); err != nil {
 					return nil, err
 				}
-				// @external: read again, up to three times, if the window was behind as it was read
+				// read again, up to three times, if the window was behind as it was read
 				var res ojson.Value = ojson.Object{{Key: "focused", Value: ojson.Bool(focused)}}
 				for tries := 0; focused && tries < 3 && !truthy(get(res, "hasFocus")); tries++ {
 					ringWait, err := front()
@@ -283,7 +283,7 @@ func get(value ojson.Value, key string) ojson.Value {
 	return obj.Get(key)
 }
 
-// @invariant: a number's value; NaN for anything else, so a comparison with what is not
+// a number's value; NaN for anything else, so a comparison with what is not
 // a number fails as JavaScript's with undefined does
 func number(value ojson.Value) float64 {
 	raw, ok := value.(ojson.Number)

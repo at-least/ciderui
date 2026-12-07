@@ -21,7 +21,7 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-// @invariant: casePage is the page of one case, Chromium's or Safari's (safari.go): Resize returns with the page
+// casePage is the page of one case, Chromium's or Safari's (safari.go): Resize returns with the page
 // settled at the width, and Inputs runs the case's clicks and keys and leaves it settled or at its first frame
 type casePage interface {
 	Resize(width int) error
@@ -107,7 +107,7 @@ func Example(id string) string {
 
 const chromiumGolden = "golden.json"
 
-// @invariant: recordHint is the whole command that re-records a part, with its package as the script takes it,
+// recordHint is the whole command that re-records a part, with its package as the script takes it,
 // relative to the repository's root where the command runs: a missing record's failure is read inside that
 // package's own test output, where the reader may know neither the script nor the package
 func recordHint(command, dir string) string {
@@ -161,7 +161,7 @@ func Run(t *testing.T, cases []Case) {
 	current := &run{part: part, safari: inSafari, recording: recording, open: open, file: file, hint: hint, recorded: recorded, left: map[string]int{}}
 	ran, failed := runCases(t, cases, current.runCase)
 	current.end(t, ran, failed, runFilter, filepath.Join(dir, file))
-	// @external: one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
+	// one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
 	for _, reason := range []string{"emulation", "input", "state"} {
 		if current.left[reason] > 0 {
 			fmt.Printf("safari: %s: %d %s left to Chromium\n", current.part, current.left[reason], reason)
@@ -169,7 +169,7 @@ func Run(t *testing.T, cases []Case) {
 	}
 }
 
-// @invariant: runCases runs each case as a subtest of t, as -run lets them, and counts those that ran and those that
+// runCases runs each case as a subtest of t, as -run lets them, and counts those that ran and those that
 // failed: a case that skipped is one that ran and did not
 func runCases(t *testing.T, cases []Case, run func(t *testing.T, testCase Case)) (ran, failed int) {
 	t.Helper()
@@ -195,7 +195,7 @@ const (
 	leaveRecord
 )
 
-// @invariant: planRecord decides from its cases' counts what becomes of a record: one written from fewer cases
+// planRecord decides from its cases' counts what becomes of a record: one written from fewer cases
 // than it has drops the others' values, so a recording that lost a case is held, its file left as it was
 func planRecord(ran, failed int, runFilter string, recording bool) recordPlan {
 	switch {
@@ -212,7 +212,7 @@ func planRecord(ran, failed int, runFilter string, recording bool) recordPlan {
 	return writeRecord
 }
 
-// @invariant: run is one part's cases run once, in the image's Chromium or, with safari set, in Safari on the
+// run is one part's cases run once, in the image's Chromium or, with safari set, in Safari on the
 // host. safari alone decides what the round leaves to Chromium and how a color is compared; open gives each
 // case a page of its browser
 type run struct {
@@ -220,9 +220,9 @@ type run struct {
 	safari    bool
 	recording bool
 	open      func(testCase Case) (casePage, error)
-	// @invariant: file names the record and hint is the command that records it, as a failure gives them
+	// file names the record and hint is the command that records it, as a failure gives them
 	file, hint string
-	// @invariant: recorded is the record as the run found it and read is what the golden checks read, in the
+	// recorded is the record as the run found it and read is what the golden checks read, in the
 	// order first read: a recording writes read, a verification holds each read to recorded, and a key of
 	// recorded that read lacks is stale
 	recorded map[string]string
@@ -262,7 +262,7 @@ func (p chromiumPage) Inputs(testCase Case) error {
 			return err
 		}
 	}
-	// @invariant: the pointer moves off after the last click, so a hover is drawn only where a check forces it.
+	// the pointer moves off after the last click, so a hover is drawn only where a check forces it.
 	if len(testCase.Click) > 0 {
 		if err := p.Move(0, float64(p.height-1)); err != nil {
 			return err
@@ -273,7 +273,7 @@ func (p chromiumPage) Inputs(testCase Case) error {
 			return err
 		}
 	}
-	// @trap: a first frame is held by pausing every animation at its start, so the round trips after a click cannot advance a transition before the read.
+	// a first frame is held by pausing every animation at its start, so the round trips after a click cannot advance a transition before the read.
 	if testCase.FirstFrame {
 		_, err := p.Evaluate(`() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; } }`, nil)
 		return err
@@ -281,7 +281,7 @@ func (p chromiumPage) Inputs(testCase Case) error {
 	return p.Settle()
 }
 
-// @invariant: the one order of a case in either browser: a page of its own, then each width in turn, the inputs
+// the one order of a case in either browser: a page of its own, then each width in turn, the inputs
 // once after the first resize, and every check read at every width
 func (r *run) runCase(t *testing.T, testCase Case) {
 	t.Helper()
@@ -352,7 +352,7 @@ func (r *run) check(tb testing.TB, page casePage, testCase Case, chk Check, widt
 	}
 }
 
-// @trap: probe tokens on a sibling custom element <cui-tb-probe> (not <div>, which matches > div rules) so em inherits from the target's parent.
+// probe tokens on a sibling custom element <cui-tb-probe> (not <div>, which matches > div rules) so em inherits from the target's parent.
 func evalTokens(page casePage, target string, queries []tbQuery) ([]string, error) {
 	pairs := make([]map[string]any, len(queries))
 	for i, query := range queries {

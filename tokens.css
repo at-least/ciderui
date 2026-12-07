@@ -3,9 +3,9 @@
   --cui-c-bg-alt: light-dark(#f5f5f7, #1d1d1f);
   --cui-c-text: light-dark(#1d1d1f, #f5f5f7);
   --cui-c-text-2: light-dark(#6e6e73, #86868b);
-  /* @invariant: never body text */
+  /* never body text */
   --cui-c-text-3: light-dark(#86868b, #6e6e73);
-  /* @invariant: a control's edge; a rule is --cui-c-divider */
+  /* a control's edge; a rule is --cui-c-divider */
   --cui-c-border: light-dark(#86868b, #6e6e73);
   --cui-c-accent: #0071e3;
   --cui-c-accent-hover: #0076df;
@@ -83,10 +83,10 @@
   --cui-c-console-warning-fill-tertiary: light-dark(oklch(86.5% 0.177 90.4 / 0.12), oklch(88.5% 0.181 94.8 / 0.12));
   --cui-c-console-error-fill-tertiary: light-dark(oklch(65.4% 0.232 28.8 / 0.12), oklch(65.4% 0.232 28.8 / 0.12));
 
-  /* @trap: not system-ui: a font everywhere, so Inter would never be drawn */
+  /* not system-ui: a font everywhere, so Inter would never be drawn */
   --cui-font: -apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
 
-  /* @external: ui-monospace is Safari's alone; Menlo is Chrome's on a Mac */
+  /* ui-monospace is Safari's alone; Menlo is Chrome's on a Mac */
   --cui-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --cui-tracking-12: -0.0105em;
@@ -109,7 +109,7 @@
   --cui-console-shadow-dialog: 0px 16px 35px oklch(0.0% 0.000 0.0 / 0.04);
 }
 
-/* @external: Traditional Chinese: apple.com/tw's (store-tw). The system's Chinese face has no
+/* Traditional Chinese: apple.com/tw's (store-tw). The system's Chinese face has no
    tracking of its own at any size (1em an ideograph, measured on macOS), so these
    are its values as they are, where the others are fitted to SF's. On the element
    with the attribute, not :lang(): that would redeclare them on every element. */
@@ -127,7 +127,7 @@
   --cui-tracking-64: normal;
 }
 
-/* @external: Reduce Transparency: what scrolls under a bar does not show through
+/* Reduce Transparency: what scrolls under a bar does not show through
    (globalnav.css drops the bar's blur) */
 @media (prefers-reduced-transparency: reduce) {
   :root {
@@ -135,7 +135,7 @@
   }
 }
 
-/* @trap: Increase Contrast: secondary text and edges at the text's color. An accent's,
+/* Increase Contrast: secondary text and edges at the text's color. An accent's,
    a link's and a status's keep theirs: hues held to 4.5:1 (decisions 6, 21), and
    nobody measured stronger ones. Not neutral-border-tertiary: it is also a
    disabled control's edge, which would then read as enabled. */

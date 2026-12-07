@@ -1,6 +1,6 @@
 //go:build browser
 
-// @invariant: The system's settings a page must follow, read off every example as it
+// The system's settings a page must follow, read off every example as it
 // ships, so a new part is held with no line of its own.
 package settings
 
@@ -102,7 +102,7 @@ func (p page) colorOf(value string) string {
 	return res
 }
 
-// @invariant: Reduce Transparency: nothing blurs what is behind it, no ground lets it show.
+// Reduce Transparency: nothing blurs what is behind it, no ground lets it show.
 // A tint or a dim is not a ground: under this alpha it colors what is behind on
 // purpose. A mark too small to hold text is not one either. A field is near white
 // on a page it is the same color as.
@@ -111,7 +111,7 @@ const (
 	mark = 24
 )
 
-// @trap: the field's ground allowed on a field's own box alone: the bar's translucent
+// the field's ground allowed on a field's own box alone: the bar's translucent
 // white is the same color, and its Reduce Transparency side read as a field's
 const (
 	fieldToken = "--cui-c-field"
@@ -128,7 +128,7 @@ const throughGround = `([tint, mark, field, fieldOn]) => [...document.body.query
   ];
 }))`
 
-// @invariant: Increase Contrast: secondary text and edges at the text's color...
+// Increase Contrast: secondary text and edges at the text's color...
 type slot struct {
 	strong string
 	names  []string
@@ -204,7 +204,7 @@ func TestSettings(t *testing.T) {
 		p.close()
 	}
 
-	// @invariant: ...and so no neutral text is under AAA's 7:1 in any example; a hue, on the
+	// ...and so no neutral text is under AAA's 7:1 in any example; a hue, on the
 	// text or under it, is an accent's, a link's or a status's, held to 4.5:1 (tokens.css)
 	axeDir, err := pinned.Axe()
 	if err != nil {
@@ -214,7 +214,7 @@ func TestSettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// @external: enable Increase Contrast emulation on a reused page before swapping examples so no example triggers a contrast-change transition.
+	// enable Increase Contrast emulation on a reused page before swapping examples so no example triggers a contrast-change transition.
 	pages := map[string]page{}
 	defer func() {
 		for _, p := range pages {
@@ -242,7 +242,7 @@ func TestSettings(t *testing.T) {
 				FG     string `json:"fg"`
 				BG     string `json:"bg"`
 			}
-			// @external: wait only for CSS transitions (not infinite animations like spinners, which hang) before axe reads.
+			// wait only for CSS transitions (not infinite animations like spinners, which hang) before axe reads.
 			if err := browser.Decode(current.eval(`async () => {
   await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished));
   const r = await axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast-enhanced'] }, resultTypes: ['violations'] });
@@ -250,7 +250,7 @@ func TestSettings(t *testing.T) {
 }`), &found); err != nil {
 				t.Fatal(err)
 			}
-			// @trap: axe's color-contrast-enhanced reports only AA-passing text below AAA (7:1), not failures below 4.5:1.
+			// axe's color-contrast-enhanced reports only AA-passing text below AAA (7:1), not failures below 4.5:1.
 			var neutral []string
 			for _, f := range found {
 				if !hue(t, f.FG) && !hue(t, f.BG) {
@@ -261,7 +261,7 @@ func TestSettings(t *testing.T) {
 		}
 	}
 
-	// @invariant: Appearance: the console follows the system, the site set stays light; a
+	// Appearance: the console follows the system, the site set stays light; a
 	// class holds it
 	type groundSpec struct {
 		set, rootClass string

@@ -168,11 +168,11 @@ func TestScanHTML(t *testing.T) {
 	}
 }
 
-// @invariant: rules each built stylesheet holds, as the root's stylesheets give both: one names a class of one set, in the form Tailwind builds
+// rules each built stylesheet holds, as the root's stylesheets give both: one names a class of one set, in the form Tailwind builds
 const syntheticSharedCSS = `@layer base{.cui-btn,.cui-console-box{outline:0}.cui-btn[data-touch=wide]{min-height:44px}}` +
 	`@layer utilities{.cui-body{font-size:17px}.cui-kicker{font-weight:500}.cui-kicker[data-tone=warm]{letter-spacing:.02em}.max-w-\[460px\]{max-width:460px}}`
 
-// @invariant: a kit small enough that each rule checkMarkup applies shows in a row's message alone, where the
+// a kit small enough that each rule checkMarkup applies shows in a row's message alone, where the
 // kit's own sheets hold several in one rule; checkMarkup takes it where CheckMarkup reads the kit
 func syntheticKit(t *testing.T) facts {
 	t.Helper()
@@ -203,7 +203,7 @@ func syntheticKit(t *testing.T) facts {
 			`.cui-console-pill[data-tone="a,b"],.cui-console-dot[data-state=on]{outline:0}}` +
 			`@keyframes cui-busy{to{rotate:360deg}}` +
 			`:root{--cui-set-text-secondary:var(--cui-c-console-2);--cui-set-bg-alt:var(--cui-c-shared);--cui-set-divider:var(--cui-c-console-div)}`,
-		themeCSS: `/* @trap: a comment's apostrophe */
+		themeCSS: `/* a comment's apostrophe */
 			@custom-variant dark (&:where(.cui-dark, .cui-dark *));
 			@theme { --breakpoint-md: 735px; }
 			@theme inline {

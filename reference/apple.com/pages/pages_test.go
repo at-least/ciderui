@@ -28,7 +28,7 @@ func TestSpecs(t *testing.T) {
 			t.Errorf("%s: no record in results/", name)
 		}
 	}
-	// @invariant: a record no spec reads again is a probe nobody can rerun
+	// a record no spec reads again is a probe nobody can rerun
 	for name := range results.Pages {
 		if _, ok := Specs[name]; !ok {
 			t.Errorf("results/%s.go: no spec in Specs", name)

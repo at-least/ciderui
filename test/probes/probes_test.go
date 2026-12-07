@@ -1,6 +1,6 @@
 //go:build browser
 
-// @invariant: Run in a copy of the repository: a probe writes results/<browser>.json, and
+// Run in a copy of the repository: a probe writes results/<browser>.json, and
 // the committed results stay the record of the runs each MEASURED.md names.
 package probes
 
@@ -21,7 +21,7 @@ type run struct {
 	env map[string]string
 }
 
-// @external: each in Chromium; the image has no system font of Apple's, so stack's
+// each in Chromium; the image has no system font of Apple's, so stack's
 // stack draws Inter
 var probes = map[string]run{
 	"console": {env: map[string]string{"SITE": "{copy}/console-site"}},
@@ -116,7 +116,7 @@ func copyRepoTree(srcRoot, dstRoot string) error {
 			if entry.IsDir() {
 				return filepath.SkipDir
 			}
-			// @trap: in a git worktree .git is a regular file rather than a directory
+			// in a git worktree .git is a regular file rather than a directory
 			return nil
 		}
 		dstPath := filepath.Join(dstRoot, relPath)

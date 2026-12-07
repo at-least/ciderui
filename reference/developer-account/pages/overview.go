@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/signedinspec"
 )
 
-// @invariant: Its emails card and the team's address are not read.
+// Its emails card and the team's address are not read.
 var overview = func() signedinspec.Spec {
 	pad := []string{"padding-top", "padding-right", "padding-bottom", "padding-left"}
 	row := `li[class*="TeamMembershipDetails-module__TeamMembershipDetailsRow"]`

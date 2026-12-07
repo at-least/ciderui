@@ -1,4 +1,4 @@
-/* @trap: no type.css here: the kit's sheet ships the type, and a copy in this
+/* no type.css here: the kit's sheet ships the type, and a copy in this
    sheet, linked after the kit's, would win over a newer kit's values (decision 41).
    `ciderui css` builds this file with the pinned standalone Tailwind, which
    resolves the tailwindcss/ imports with no node_modules. */

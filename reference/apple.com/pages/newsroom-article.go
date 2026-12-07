@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: apple.com's Newsroom, a press release (Apple TV 4K, 2026-10-13: a hero
+// apple.com's Newsroom, a press release (Apple TV 4K, 2026-10-13: a hero
 // image, an inline image, subheads, small print with a list, footnotes, the
 // related stories below): the article's column and rhythm, its header, its
 // copy and what markdown writes in it (a paragraph, a link, a footnote's
@@ -18,7 +18,7 @@ import (
 func newsroomArticle() pagespec.Page {
 	COLUMN := []string{"width", "max-width", "margin-left", "margin-right", "padding-left", "padding-right"}
 	SPACE := []string{"margin-top", "margin-bottom", "padding-top", "padding-bottom"}
-	// @external: how a word too long for its line breaks, if it does
+	// how a word too long for its line breaks, if it does
 	WRAP := []string{"overflow-wrap", "word-break", "hyphens", "white-space"}
 
 	return pagespec.Page{
@@ -26,19 +26,19 @@ func newsroomArticle() pagespec.Page {
 		Widths: []int{1600, 1200, 1069, 1068, 900, 735, 734, 390},
 		Probes: []pagespec.Probe{
 			{Name: "page.body", Select: "body", Props: pageProps},
-			// @external: the column: each component's content box, the copy's and a figure's
+			// the column: each component's content box, the copy's and a figure's
 			{Name: "column.header", Select: ".article-header .component-content", Props: COLUMN, Box: true},
 			{Name: "column.copy", Select: ".pagebody .component-content", Props: COLUMN, Box: true},
-			// @external: the text itself: below 735px the copy's content box is the figure's
+			// the text itself: below 735px the copy's content box is the figure's
 			// (414px at most) and each paragraph takes its own margins
 			{Name: "column.text", Select: ".pagebody .component-content > .pagebody-copy", Props: COLUMN, Box: true},
 			{Name: "column.figure", Select: ".pagebody", Props: COLUMN, Box: true},
-			// @external: the local nav (Newsroom's own, not a product page's)
+			// the local nav (Newsroom's own, not a product page's)
 			{Name: "localnav", Select: "#ac-localnav", Props: []string{"height", "position", "top", "z-index"}, Box: true},
 			{Name: "localnav.background", Select: "#ac-localnav .ac-ln-background", Props: slices.Concat([]string{"background-color"}, blurProps)},
 			{Name: "localnav.content", Select: "#ac-localnav .ac-ln-content", Props: []string{"max-width", "padding-left", "padding-right"}, Box: true},
 			{Name: "localnav.title", Select: "#ac-localnav .ac-ln-title a", Props: slices.Concat(typeProps, linkProps), States: []string{"hover"}},
-			// @external: the header: its parts' room, the eyebrow (category, date), the
+			// the header: its parts' room, the eyebrow (category, date), the
 			// headline, the subhead
 			{Name: "header", Select: ".article-header", Props: SPACE, Box: true},
 			{Name: "header.eyebrow", Select: ".article-header .category.component", Props: SPACE, Box: true},
@@ -49,14 +49,14 @@ func newsroomArticle() pagespec.Page {
 			{Name: "eyebrow.date", Select: ".category-eyebrow__date", Props: slices.Concat(typeProps, textProps, []string{"margin-top"})},
 			{Name: "headline", Select: "h1.hero-headline", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom", "text-align"}, WRAP)},
 			{Name: "subhead", Select: ".article-subhead .component-content", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"}, WRAP)},
-			// @external: the hero figure, its picture and its caption
+			// the hero figure, its picture and its caption
 			{Name: "figure", Select: "figure.image-fullbleed", Props: slices.Concat(COLUMN, []string{"margin-top", "margin-bottom"}), Box: true},
 			{Name: "figure.img", Select: "figure.image-fullbleed img.picture-image", Props: []string{"max-width", "border-top-left-radius"}, Box: true},
 			{Name: "figure.caption", Select: "figure.image-fullbleed .image-caption", Props: slices.Concat(typeProps, SPACE, []string{"text-align"}, WRAP)},
-			// @external: the caption's room: the text's column, under the picture
+			// the caption's room: the text's column, under the picture
 			{Name: "figure.description", Select: "figure.image-fullbleed .image-description", Props: slices.Concat(COLUMN, []string{"margin-top"}), Box: true},
 			{Name: "figure.inline", Select: "figure.image-inline", Props: slices.Concat(COLUMN, []string{"margin-top", "margin-bottom"}), Box: true},
-			// @external: the copy: a paragraph of it, a paragraph a page adds there, a link, a
+			// the copy: a paragraph of it, a paragraph a page adds there, a link, a
 			// footnote's mark, bold, a subhead and its strong
 			{Name: "copy", Select: ".pagebody .component-content > .pagebody-copy", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"}, WRAP)},
 			{Name: "copy.p", Inject: "<p>Sample text</p>", Into: ".pagebody .component-content", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"})},
@@ -72,7 +72,7 @@ func newsroomArticle() pagespec.Page {
 			{Name: "footnotes.ol", Select: ".sosumi ol", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom", "padding-left", "list-style-type", "margin-left"})},
 			{Name: "footnotes.li", Select: ".sosumi li", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"}, WRAP)},
 			{Name: "footnotes.link", Select: ".sosumi li a", Props: slices.Concat(typeProps, linkProps), States: []string{"hover"}},
-			// @external: the related stories: a heading over ruled rows, each a link with a
+			// the related stories: a heading over ruled rows, each a link with a
 			// picture, a category, a title and a date
 			{Name: "related.heading", Select: ".article-list__heading", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom", "text-align"})},
 			{Name: "related.list", Select: ".article-list", Props: slices.Concat(SPACE, COLUMN), Box: true},
@@ -82,7 +82,7 @@ func newsroomArticle() pagespec.Page {
 			{Name: "related.category", Select: ".article-list__item__category", Props: slices.Concat(typeProps, textProps, []string{"text-transform", "margin-bottom"})},
 			{Name: "related.title", Select: ".article-list__item__title", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"}, linkProps), States: []string{"hover"}},
 			{Name: "related.date", Select: ".article-list__item__date", Props: slices.Concat(typeProps, []string{"margin-top"})},
-			// @external: the room under the related stories, before the footer's band (the
+			// the room under the related stories, before the footer's band (the
 			// footer tile, Newsroom's own, not read)
 			{Name: "footertile", Select: ".footertile", Props: []string{"margin-top", "margin-bottom"}},
 		},

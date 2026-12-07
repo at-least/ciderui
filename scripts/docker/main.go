@@ -7,7 +7,7 @@
 // reading dist/ rebuilds it on the host first (kit.WriteAll), so its test reads no stale
 // one; a part's cases compile their sheet from the sources.
 //
-// @invariant: Nothing is bind-mounted: the container works on a copy, and what it wrote
+// Nothing is bind-mounted: the container works on a copy, and what it wrote
 // comes back as the files newer than its start.
 package main
 
@@ -35,15 +35,15 @@ const (
 	dockerfile = "test/Dockerfile"
 )
 
-// @external: the browser half of the gate. -count=1: go test would serve a passed
+// the browser half of the gate. -count=1: go test would serve a passed
 // package's result from its cache, which knows nothing of the browser.
-// @invariant: the test directories are named, `./test/...` apart: test/probes
+// the test directories are named, `./test/...` apart: test/probes
 // re-measures apple.com's pages, not this tree, and runs apart
 // (`go run ./scripts/docker go test -count=1 -tags browser ./test/probes`) —
 // an upstream change or a slow machine must not fail a commit's gate.
 var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 
-// @invariant: the files the image's build reads: test/Dockerfile.dockerignore admits these
+// the files the image's build reads: test/Dockerfile.dockerignore admits these
 // alone, and their bytes name the image
 var context = []string{"go.mod", "go.sum", "internal/pinned/pinned.go", "scripts/fetch/main.go"}
 
@@ -51,7 +51,7 @@ var imageID = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 
 var goTarballArch = regexp.MustCompile(`https://go\.dev/dl/go[0-9.]+\.linux-([a-z0-9]+)\.tar\.gz`)
 
-// @external: go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
+// go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
 // names its image's architecture
 func imageArch(content string) string {
 	if match := goTarballArch.FindStringSubmatch(content); len(match) > 0 {
@@ -60,11 +60,11 @@ func imageArch(content string) string {
 	return ""
 }
 
-// @external: CIDERUI_CHROME=1: the image with Google Chrome too (reference/chrome.Dockerfile), for a probe of
+// CIDERUI_CHROME=1: the image with Google Chrome too (reference/chrome.Dockerfile), for a probe of
 // a page Playwright's Chromium cannot play; the tests never run in it
 const chromeEnv = "CIDERUI_CHROME"
 
-// @invariant: the two switches scripts/docker reads, each refused at any value but "1" before an image is built
+// the two switches scripts/docker reads, each refused at any value but "1" before an image is built
 // or a container made: the recording it forwards into the container, and the image with Chrome
 func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
 	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" <package>"); err != nil {
@@ -115,14 +115,14 @@ func run(command []string, recording, chrome bool) (int, error) {
 	}
 	args := []string{
 		"create", "--init", "--ipc=host",
-		// @external: Go's build cache a volume: a run compiles what changed since the last,
+		// Go's build cache a volume: a run compiles what changed since the last,
 		// not the whole module
 		"-v", "ciderui-gocache:/root/.cache/go-build",
 	}
 	if recording {
 		args = append(args, "-e", records.UpdateEnv+"=1")
 	}
-	// @invariant: run as image root (tar restores caller ownership) and timestamp before the command so only newly written files are copied back.
+	// run as image root (tar restores caller ownership) and timestamp before the command so only newly written files are copied back.
 	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
 	args = append(append(args, id, "sh", "-c", wrap, "run"), command...)
 	container, err := docker(args...)
@@ -135,7 +135,7 @@ func run(command []string, recording, chrome bool) (int, error) {
 		}
 	}()
 
-	// @invariant: emptied here, not in the test: that runs in the container, which never
+	// emptied here, not in the test: that runs in the container, which never
 	// holds this directory (left out by repositoryFiles), and the copy back only adds files
 	if err = os.RemoveAll(filepath.Join(root, records.ChangedPicturesDir)); err != nil {
 		return 0, err
@@ -191,11 +191,11 @@ func ensureTestImage(root string, chrome bool) (string, error) {
 		return "", err
 	}
 	admitted := admittedByDockerignore(string(ignore))
-	// @trap: a file the image reads and the hash leaves out reuses a stale image
+	// a file the image reads and the hash leaves out reuses a stale image
 	if !slices.Equal(admitted, context) {
 		return "", fmt.Errorf("%s.dockerignore admits %v, the hash reads %v", dockerfile, admitted, context)
 	}
-	// @external: look up and run by image ID via hash label rather than tag so concurrent worktrees cannot move the tag mid-run.
+	// look up and run by image ID via hash label rather than tag so concurrent worktrees cannot move the tag mid-run.
 	inputs := sha256.New()
 	for _, path := range append([]string{dockerfile}, context...) {
 		data, readErr := os.ReadFile(filepath.Join(root, path))
@@ -222,7 +222,7 @@ func ensureTestImage(root string, chrome bool) (string, error) {
 	if !chrome {
 		return id, nil
 	}
-	// @external: FROM takes a name, not an ID: a tag of this image's own
+	// FROM takes a name, not an ID: a tag of this image's own
 	base := chromeBaseTag(id)
 	if _, err = docker("tag", id, base); err != nil {
 		return "", err
@@ -255,7 +255,7 @@ func copyBack(container, root string) error {
 		return fmt.Errorf("docker cp written.tar: %w", err)
 	}
 	written, extractErr := extractWrittenTar(stdout, root)
-	// @trap: drain stdout before Wait if extraction stopped early so docker cp does not block on a full pipe
+	// drain stdout before Wait if extraction stopped early so docker cp does not block on a full pipe
 	_, drainErr := io.Copy(io.Discard, stdout)
 	waitErr := cmd.Wait()
 	if extractErr != nil {
@@ -273,7 +273,7 @@ func copyBack(container, root string) error {
 	return nil
 }
 
-// @external: archive/tar writes USTAR/PAX headers without host extended attributes or
+// archive/tar writes USTAR/PAX headers without host extended attributes or
 // AppleDouble ._ entries, which docker cp refuses on macOS ("operation not supported")
 func writeRepositoryTar(out io.Writer, root string, files []string) error {
 	tarWriter := tar.NewWriter(out)
@@ -337,7 +337,7 @@ func copyFileToTar(tarWriter *tar.Writer, fsPath string) error {
 	return closeErr
 }
 
-// @external: docker cp <container>:/tmp/written.tar - wraps /tmp/written.tar in an
+// docker cp <container>:/tmp/written.tar - wraps /tmp/written.tar in an
 // outer tar stream under its base name written.tar
 func extractWrittenTar(outerStream io.Reader, root string) (int, error) {
 	outerReader := tar.NewReader(outerStream)
@@ -404,7 +404,7 @@ var (
 	containerBrowserReads = regexp.MustCompile(`os\.Getenv\("CIDERUI_CONTAINER"\) != "([^"]*)"`)
 )
 
-// @invariant: the image sets CIDERUI_CONTAINER to the value internal/browser launches under: two spellings in
+// the image sets CIDERUI_CONTAINER to the value internal/browser launches under: two spellings in
 // two files that nothing else reads together
 func checkContainerValue(dockerfileBytes, browserBytes []byte) error {
 	set := containerInDockerfile.FindSubmatch(dockerfileBytes)
@@ -449,7 +449,7 @@ func ensureNoSymlinkParents(root, localPath string) error {
 	return nil
 }
 
-// @external: the files git tracks or would track, as they are on disk: a copy of the
+// the files git tracks or would track, as they are on disk: a copy of the
 // whole checkout carried an untracked node_modules (101MB) and .claude/worktrees (124MB)
 // beside the repository's 11MB. test/pictures-changed stays out: the copy back fills it.
 func repositoryFiles(root string) ([]string, error) {
@@ -465,7 +465,7 @@ func repositoryFiles(root string) ([]string, error) {
 		if path == "" || strings.HasPrefix(path, records.ChangedPicturesDir+"/") {
 			continue
 		}
-		// @external: ls-files lists a tracked file deleted on disk, which tar fails on
+		// ls-files lists a tracked file deleted on disk, which tar fails on
 		if _, err := os.Lstat(filepath.Join(root, path)); errors.Is(err, os.ErrNotExist) {
 			continue
 		} else if err != nil {
@@ -476,12 +476,12 @@ func repositoryFiles(root string) ([]string, error) {
 	return files, nil
 }
 
-// @invariant: the packages that read dist/ as written: the tests under test/ that serve it (kit.Shipped), the
+// the packages that read dist/ as written: the tests under test/ that serve it (kit.Shipped), the
 // theme's test site, and the acceptance tests embedding it (the root package is `.` or plain, and reaches the list
 // through a command that names no package of ./)
 var distReaders = []string{"./acceptance", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/touch", "./zola"}
 
-// @external: with no package of ./ named, dist/ is rebuilt as well: a stale one fails a test silently, and a
+// with no package of ./ named, dist/ is rebuilt as well: a stale one fails a test silently, and a
 // rebuild costs two seconds (measured on the mini)
 func readsDist(command []string) bool {
 	named := false

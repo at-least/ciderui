@@ -1,6 +1,6 @@
 @layer components {
   .cui-console-link {
-    /* @trap: the fallback on the use, not a default on --cui-console-link-color here: it
+    /* the fallback on the use, not a default on --cui-console-link-color here: it
        would override the part's around it */
     color: var(--cui-console-link-color, var(--cui-c-console-brand-label-primary));
     text-decoration-line: var(--cui-console-link-line, none);

@@ -10,7 +10,7 @@
       margin-top: 14px;
     }
 
-    /* @trap: 1.6 of the text's 17px, DocC's: em on a listing would be its own 15px */
+    /* 1.6 of the text's 17px, DocC's: em on a listing would be its own 15px */
     & > :where(* + pre, * + blockquote, * + hr) {
       margin-top: 27.2px;
     }
@@ -141,7 +141,7 @@
       font-weight: 600;
     }
 
-    /* @trap: a part's link (cui-btn, cui-link) keeps its own look: at the same weight as
+    /* a part's link (cui-btn, cui-link) keeps its own look: at the same weight as
        this rule, which comes later, it would take the prose link's color */
     & :where(a:not([class*="cui-"])) {
       color: var(--cui-c-link);
@@ -164,7 +164,7 @@
       letter-spacing: normal;
     }
 
-    /* @trap: preflight's sup is 75% of its text, a size with no tracking of the kit's */
+    /* preflight's sup is 75% of its text, a size with no tracking of the kit's */
     & :where(sup) {
       font-size: 12px;
       letter-spacing: var(--cui-tracking-12);
@@ -211,7 +211,7 @@
       border-top: 1px solid var(--cui-c-divider);
     }
 
-    /* @external: Zola 0.23.6 writes notes as a section of class footnotes over an
+    /* Zola 0.23.6 writes notes as a section of class footnotes over an
        ol, each li a p and its way back: Newsroom's numbered notes */
     & :where(.footnotes) {
       color: var(--cui-c-text-2);

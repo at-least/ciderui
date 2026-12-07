@@ -13,7 +13,7 @@ type (
 	suggestionRow struct{ href, term, rest string }
 )
 
-// @external: The global nav's search showing its suggestions, opened as search.go opens
+// The global nav's search showing its suggestions, opened as search.go opens
 // it, with nothing typed and no suggestion asked for: the field given a value
 // and its buttons as search-text.go gives them, the search marked as
 // apple.com's script marks it with suggestions (globalnav-search-with-results,

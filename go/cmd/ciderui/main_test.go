@@ -60,7 +60,7 @@ func (checker memoryChecker) check(t *testing.T, importPath, src string) (*ast.F
 	return parsed, pkg, info
 }
 
-// @trap: analysistest.Run shells out to go list through go/packages; type-checking in memory runs no outside program.
+// analysistest.Run shells out to go list through go/packages; type-checking in memory runs no outside program.
 func analyzeConsumerBody(t *testing.T, body string) []string {
 	t.Helper()
 	checker := memoryChecker{
@@ -115,7 +115,7 @@ func runWithCompile(compile func(entry, out string) error, args ...string) (int,
 	return code, stderr.String()
 }
 
-// @invariant: holdHere makes each file under a directory of its own and makes it the working directory: css names
+// holdHere makes each file under a directory of its own and makes it the working directory: css names
 // the directories it reads as given
 func holdHere(t *testing.T, files ...string) {
 	t.Helper()
@@ -146,7 +146,7 @@ func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
 		{"css", "-h", "."},
 		{"css", "out.css", "-h"},
 		{"lint", "./..."},
-		// @external: go vet -vettool=ciderui asks the tool for its flags first
+		// go vet -vettool=ciderui asks the tool for its flags first
 		{"-flags"},
 	} {
 		var stderr bytes.Buffer

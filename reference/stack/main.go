@@ -191,7 +191,7 @@ func stringsOf(val ojson.Value) []string {
 	return out
 }
 
-// @trap: JavaScript's toFixed takes the larger of two equally near: 512.8125 is
+// JavaScript's toFixed takes the larger of two equally near: 512.8125 is
 // 512.813 there, where %.3f rounds to even (512.812); the widths are 64ths of a
 // pixel, so such ties occur
 func toFixed(value float64, digits int) string {

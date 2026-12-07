@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The store's overlay, opened (clicked once, at the first width: it stays
+// The store's overlay, opened (clicked once, at the first width: it stays
 // open as the window narrows, so its probes are a spec of their own): iPhone
 // 18 Pro's buy page, its first "Show more" (Which model is right for you?),
 // a modal dialog over the page: the window-wide layer that dims the page and
@@ -24,15 +24,15 @@ func overlay() pagespec.Page {
 		Widths: []int{1600, 1200, 900, 816, 737, 736, 735, 734, 640, 390},
 		Wait:   2500,
 		Probes: []pagespec.Probe{
-			// @external: the layer: fixed over the window, the page dimmed, fading in; it is
+			// the layer: fixed over the window, the page dimmed, fading in; it is
 			// what scrolls when the dialog is taller than the window
 			{Name: "overlay", Click: "a.rc-decisionsection-button", Animations: ".rc-overlay", Select: ".rc-overlay", Props: slices.Concat([]string{"position", "top", "left", "z-index", "display", "align-items", "justify-content", "overflow-x", "overflow-y", "overscroll-behavior", "background-color", "opacity"}, blurProps, motionProps), Box: true},
-			// @external: the page under it, held still
+			// the page under it, held still
 			{Name: "root", Select: "html", Props: []string{"overflow-x", "overflow-y"}},
 			{Name: "dialog", Select: ".rc-overlay [role=\"dialog\"][aria-modal=\"true\"]", Props: []string{"position", "width", "max-width", "margin-left", "margin-right", "outline-style"}, Box: true, Position: true},
 			{Name: "panel", Select: ".rc-overlay-popup-outer", Props: slices.Concat(boxProps, []string{"margin-right", "margin-left", "border-top-right-radius", "border-bottom-left-radius", "border-bottom-right-radius", "overflow-x", "overflow-y", "display", "flex-direction", "color"}), Box: true, Position: true},
 			{Name: "content", Select: ".rc-overlay-popup-content", Props: SPACE, Box: true, Position: true},
-			// @external: the close button: its target, its circle, its X
+			// the close button: its target, its circle, its X
 			{Name: "close", Select: ".rc-overlay-close", Props: slices.Concat([]string{"width", "height"}, SPACE, []string{"display", "align-items", "justify-content", "background-color", "border-top-width", "cursor", "z-index", "position"}), Box: true, Position: true, States: []string{"focus-visible"}},
 			{Name: "close.focus", Select: ".rc-overlay-close", Props: focusProps, States: []string{"focus-visible", "focus+focus-visible"}},
 			{Name: "close.circle", Select: ".rc-overlay-close .rc-overlay-closesvg", Props: slices.Concat([]string{"width", "height", "background-color", "color", "border-top-left-radius"}, motionProps), Box: true, States: []string{"hover"}},

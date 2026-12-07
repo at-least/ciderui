@@ -1,5 +1,5 @@
 @layer components {
-  /* @invariant: on a page shorter than the window the footer sits at its
+  /* on a page shorter than the window the footer sits at its
      bottom, with no class of the page's */
   body:has(> .cui-footer) {
     display: flex;

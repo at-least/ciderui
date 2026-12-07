@@ -45,7 +45,7 @@ func TestCases(t *testing.T) {
 			target = `.cui-btn[data-variant="` + v[0] + `"]`
 		}
 		disabled = append(disabled,
-			// @external: a <button>: the class over the preflight's reset of the element
+			// a <button>: the class over the preflight's reset of the element
 			h.Check{Target: target, Props: slices.Concat(look, h.Colors), Apple: h.AppleProbe(apple.Store, v[1])},
 			h.Check{Target: target, State: []string{"hover"}, Props: h.Colors, Golden: "a disabled button keeps its ground under the pointer, where apple.com's changes it"},
 		)

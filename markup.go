@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// @external: ARIA's allowed values for stateful aria-* attributes, since invalid values fail silently in assistive technology.
+// ARIA's allowed values for stateful aria-* attributes, since invalid values fail silently in assistive technology.
 var ariaValues = map[string][]string{
 	"aria-checked":  {"false", "mixed", "true"},
 	"aria-current":  {"date", "false", "location", "page", "step", "time", "true"},
@@ -20,7 +20,7 @@ var ariaValues = map[string][]string{
 	"aria-sort":     {"ascending", "descending", "none", "other"},
 }
 
-// @trap: cannot be inferred from stylesheets because these classes lack a default look without their data-* attribute (decision 51).
+// cannot be inferred from stylesheets because these classes lack a default look without their data-* attribute (decision 51).
 var requiredDataAttr = map[string]string{
 	"cui-console-banner": "data-color",
 	"cui-console-empty":  "data-size",
@@ -154,7 +154,7 @@ func slotUtility(class string, utilities map[slotKey]string) (string, bool) {
 	return "", false
 }
 
-// @invariant: beyond 2 byte-edits, an unknown cui-* token is a page's own name
+// beyond 2 byte-edits, an unknown cui-* token is a page's own name
 // more often than a typo of the kit's (decision 50).
 const maxTypoDistance = 2
 
@@ -165,7 +165,7 @@ func nearestClass(class string, sortedClasses []string) string {
 		if diff < -maxTypoDistance || diff > maxTypoDistance {
 			continue
 		}
-		// @invariant: sortedClasses is strictly ascending, so strict '<' keeps the
+		// sortedClasses is strictly ascending, so strict '<' keeps the
 		// lexicographically first candidate on equal edit distances.
 		if dist := editDistance(class, candidate); dist < bestDist {
 			best, bestDist = candidate, dist
@@ -306,7 +306,7 @@ func pageIDProblems(tags []startTag) []string {
 					owners[attr.value] = tag.formatElement()
 				}
 			}
-			// @external: browsers ignore a second id attribute on the same element, which the duplicate-attribute check already reports.
+			// browsers ignore a second id attribute on the same element, which the duplicate-attribute check already reports.
 			break
 		}
 	}
@@ -319,7 +319,7 @@ func pageIDProblems(tags []startTag) []string {
 			case "aria-labelledby", "aria-describedby", "aria-controls":
 				targets = strings.Fields(attr.value)
 			case "for":
-				// @external: HTML5 defines <output for> as a space-separated token list of IDs,
+				// HTML5 defines <output for> as a space-separated token list of IDs,
 				// whereas <label for> names a single ID.
 				if tag.lower == "output" {
 					targets = strings.Fields(attr.value)
@@ -341,7 +341,7 @@ func pageIDProblems(tags []startTag) []string {
 	return problems
 }
 
-// @external: HTML matches attribute names ASCII case-insensitively while diagnostics
+// HTML matches attribute names ASCII case-insensitively while diagnostics
 // keep the page's written casing and distinguish bare attributes from empty ="..." values.
 type htmlAttr struct {
 	name     string
@@ -379,7 +379,7 @@ func (t startTag) firstAttr(lowerName string) string {
 	return ""
 }
 
-// @trap: golang.org/x/net/html lowercases tag/attribute names in place, erases bare vs =""
+// golang.org/x/net/html lowercases tag/attribute names in place, erases bare vs =""
 // distinction, decodes entities, drops truncated EOF tags, and skips RCDATA beyond script/style.
 func scanHTML(html string) []startTag {
 	var tags []startTag
@@ -430,7 +430,7 @@ func scanHTML(html string) []startTag {
 			tag.attrs = append(tag.attrs, attr)
 		}
 		tags = append(tags, tag)
-		// @external: HTML raw-text elements skip everything up to an ASCII case-insensitive
+		// HTML raw-text elements skip everything up to an ASCII case-insensitive
 		// </script or </style closing prefix (decision 52).
 		if tag.lower == "script" || tag.lower == "style" {
 			closeTag := "</" + tag.lower
@@ -460,7 +460,7 @@ func isASCIISpace(ch byte) bool {
 	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f'
 }
 
-// @trap: strings.ToLower and strings.EqualFold fold Unicode 'ſ' and 'K' to ASCII 's' and 'k',
+// strings.ToLower and strings.EqualFold fold Unicode 'ſ' and 'K' to ASCII 's' and 'k',
 // whereas HTML5 tag and attribute matching is strictly ASCII case-insensitive.
 func asciiLower(text string) string {
 	for i := 0; i < len(text); i++ {

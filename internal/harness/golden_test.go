@@ -15,7 +15,7 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// @external: btnHint is the hint btn's failures carry: the command that re-records it, at its package
+// btnHint is the hint btn's failures carry: the command that re-records it, at its package
 const btnHint = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./components/console/btn"
 
 func TestRecordHintNamesTheCommandAtThePartsPackage(t *testing.T) {
@@ -53,7 +53,7 @@ func TestLoadGoldenTreatsAMissingFileAsAnEmptyRecord(t *testing.T) {
 	}
 }
 
-// @invariant: a verification holds each prop read to the record's value, and a prop with none recorded to the
+// a verification holds each prop read to the record's value, and a prop with none recorded to the
 // command that records it: the two lines a person reads
 func TestCheckVerifyingFailsAReadUnlikeItsRecordAndAReadWithNone(t *testing.T) {
 	t.Parallel()
@@ -73,7 +73,7 @@ func TestCheckVerifyingFailsAReadUnlikeItsRecordAndAReadWithNone(t *testing.T) {
 	}
 }
 
-// @invariant: staleLines names each recorded value no check read, with the command that records the file anew: a
+// staleLines names each recorded value no check read, with the command that records the file anew: a
 // stale record's failure is the one place its reader learns that a check was removed or renamed
 func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 	t.Parallel()
@@ -89,7 +89,7 @@ func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 		`btn golden.json holds "m-unused | .cui-btn | 900 | gap", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint,
 		`btn golden.json holds "z-unused | .cui-btn | 1200 | color", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint,
 	}
-	// @invariant: a map's keys come in any order, so one sorted answer may be luck: twenty are not (one in six each, of three)
+	// a map's keys come in any order, so one sorted answer may be luck: twenty are not (one in six each, of three)
 	for range 20 {
 		if got := staleLines("btn", chromiumGolden, btnHint, recorded, read); !slices.Equal(got, want) {
 			t.Errorf("staleLines(four recorded, one read) = %q, want %q in that order", got, want)
@@ -98,7 +98,7 @@ func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 	}
 }
 
-// @invariant: a recording's run writes what its cases read to the record's path, in JSON.stringify(values, null, 1)'s
+// a recording's run writes what its cases read to the record's path, in JSON.stringify(values, null, 1)'s
 // shape with a newline: a key read again keeps its place and takes the later value
 func TestEndRecordingWritesWhatTheCasesReadAKeyReadAgainInItsPlace(t *testing.T) {
 	t.Parallel()
@@ -120,7 +120,7 @@ func TestEndRecordingWritesWhatTheCasesReadAKeyReadAgainInItsPlace(t *testing.T)
 	}
 }
 
-// @invariant: what a run's end tells its test and leaves on disk: a whole verification fails each stale value, one
+// what a run's end tells its test and leaves on disk: a whole verification fails each stale value, one
 // under -run fails none, a recording that lost a case writes nothing and says how many, and -run matching no case
 // stops the test
 func TestEndTellsTheTestWhatBecameOfTheRecord(t *testing.T) {

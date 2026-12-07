@@ -81,7 +81,7 @@ func TestCheckMarkupNamesTheNearestClass(t *testing.T) {
 	}
 }
 
-// @invariant: cui-console-tab and cui-console-tabs are one edit from it; a
+// cui-console-tab and cui-console-tabs are one edit from it; a
 // map's order differs between calls, so one call alone passes half the time
 func TestCheckMarkupNamesTheFirstByNameOfTwoClassesAsNear(t *testing.T) {
 	want := []string{`class "cui-console-tabz" on <b class="cui-console-tabz">: ciderui has no such class; did you mean cui-console-tab`}
@@ -126,13 +126,13 @@ func TestCheckMarkupRefusesADataValueNoRuleSelects(t *testing.T) {
 		{"a value of an attribute a nested rule selects", `<span class="cui-console-chart-scale" data-at="quarter">a</span>`, []string{`data-at="quarter" on <span class="cui-console-chart-scale">: cui-console-chart-scale takes data-at "half", or none for its default`}},
 		{"an attribute its class does not take names each it takes, by name", `<a class="cui-console-btn" data-stack>a</a>`, []string{`data-stack on <a class="cui-console-btn">: none of its classes takes data-stack; cui-console-btn takes data-color "error"; cui-console-btn takes data-shape "capsule"; cui-console-btn takes data-size "lg" or "sm"; cui-console-btn takes data-variant "filled" or "plain"`}},
 
-		// @invariant: [data-stack] selects any value, on its own class alone
+		// [data-stack] selects any value, on its own class alone
 		{"a value of an attribute selected bare", `<table class="cui-console-table" data-stack="x"></table>`, nil},
 		{"an attribute none of its classes takes names those they take, bare and with values", `<table class="cui-console-table cui-console-empty" data-size="sm" data-color="red"></table>`, []string{`data-color="red" on <table class="cui-console-table cui-console-empty">: none of its classes takes data-color; cui-console-table takes data-stack; cui-console-empty takes data-size "lg" or "sm"`}},
 		{"a bare selected attribute on another class", `<div class="cui-console-card" data-stack></div>`, []string{`data-stack on <div class="cui-console-card">: none of its classes takes data-stack`}},
 		{"an empty selected attribute with = on another class", `<div class="cui-console-card" data-stack=""></div>`, []string{`data-stack="" on <div class="cui-console-card">: none of its classes takes data-stack`}},
 
-		// @invariant: td[data-label=""] names no class of the element
+		// td[data-label=""] names no class of the element
 		{"an attribute only a rule that names no class of the element selects", `<td class="cui-console-table-figure" data-label="Duration">x</td>`, nil},
 	}
 	for _, tc := range cases {
@@ -160,7 +160,7 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWithoutItsAttribute(t *testing.T) 
 	}
 }
 
-// @external: ARIA's values of each stateful attribute, in the order the problem lists them
+// ARIA's values of each stateful attribute, in the order the problem lists them
 func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 	cases := []markupCase{
 		{"an aria state with no class of ciderui's", `<td aria-sort="desc">a</td>`, nil},
@@ -253,7 +253,7 @@ func TestCheckMarkupReadsThePagesStylesheet(t *testing.T) {
 	}
 }
 
-// @external: the browser keeps an attribute's first copy and drops the rest
+// the browser keeps an attribute's first copy and drops the rest
 // with no error: a part's own aria-invalid and the page's through Attrs
 func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
 	cases := []markupCase{

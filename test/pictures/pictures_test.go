@@ -47,7 +47,7 @@ func openExamplePage(instance *browser.Browser, set string) (*browser.Page, erro
 	if err != nil {
 		return nil, err
 	}
-	// @external: every face loaded before the first resize: one first asked for after a
+	// every face loaded before the first resize: one first asked for after a
 	// resize would be drawn in its fallback
 	page, err := instance.Open(css, "", browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 	if err != nil {
@@ -72,7 +72,7 @@ func captureExample(page *browser.Page, item example, golden map[string]string) 
 		if err := page.Resize(width); err != nil {
 			return nil, err
 		}
-		// @external: a changed picture is kept for the reader (under records.ChangedPicturesDir): the
+		// a changed picture is kept for the reader (under records.ChangedPicturesDir): the
 		// check reads it after every worker is done, in the list's order
 		picture, err := page.Page.Screenshot(playwright.PageScreenshotOptions{
 			FullPage:   playwright.Bool(true),
@@ -92,7 +92,7 @@ func captureExample(page *browser.Page, item example, golden map[string]string) 
 	return taken, nil
 }
 
-// @invariant: a worker writes an example's pictures at its index: pictures.json keeps the examples' order
+// a worker writes an example's pictures at its index: pictures.json keeps the examples' order
 func TestPictures(t *testing.T) {
 	recording, err := records.Recording(os.Getenv(records.UpdateEnv), recordCommand)
 	if err != nil {
@@ -100,7 +100,7 @@ func TestPictures(t *testing.T) {
 	}
 	goldenFile := filepath.Join(kit.Root, "test/pictures.json")
 	golden := map[string]string{}
-	// @invariant: a recording reads the old record too, to show what it changes; with none yet every picture is new
+	// a recording reads the old record too, to show what it changes; with none yet every picture is new
 	raw, err := os.ReadFile(goldenFile)
 	if err != nil && (!recording || !errors.Is(err, os.ErrNotExist)) {
 		t.Fatal(err)
@@ -203,7 +203,7 @@ func TestPictures(t *testing.T) {
 			}
 		}
 	}
-	// @invariant: a recording drops a name with no example from the record it writes: only a verifying run holds one
+	// a recording drops a name with no example from the record it writes: only a verifying run holds one
 	if recording {
 		if err := os.WriteFile(goldenFile, append(ojson.Marshal(seen), '\n'), 0o644); err != nil {
 			t.Fatal(err)

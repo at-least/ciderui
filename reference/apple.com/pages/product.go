@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: A product page, iPhone 18 Pro's, a dark page: apple.com's base type scale
+// A product page, iPhone 18 Pro's, a dark page: apple.com's base type scale
 // (the classes its stylesheets define, added to the page), the global nav's dark side,
 // the content's width, a section, its header, a dark and an alternate section, a
 // rounded tile, a gallery (its scroller, items, paddles and dots), the "more" link, a
@@ -26,12 +26,12 @@ func product() pagespec.Page {
 	return pagespec.Page{
 		URL: "https://www.apple.com/iphone-18-pro/",
 		Probes: slices.Concat([]pagespec.Probe{
-			// @external: a class the page does not define reads as this paragraph does
+			// a class the page does not define reads as this paragraph does
 			{Name: "type.none", Inject: "<p>Sample text</p>", Into: "main", Props: typeProps},
 		}, typography, []pagespec.Probe{
 			{Name: "page.body", Select: "body", Props: pageProps},
 			{Name: "page.strong", Select: "main strong, main b, .rs-page-content strong, body strong", Props: typeProps},
-			// @external: the page is dark (body.globalheader-dark): the global nav's dark side
+			// the page is dark (body.globalheader-dark): the global nav's dark side
 			{Name: "nav", Select: "#globalnav", Props: slices.Concat([]string{"position", "background-color"}, blurProps)},
 			{Name: "nav.link", Select: "#globalnav .globalnav-item:not(.globalnav-item-apple) .globalnav-link", Props: typeProps, States: []string{"hover"}},
 			{Name: "content", Select: "main .viewport-content", Props: []string{"width", "max-width", "margin-left", "margin-right", "padding-left", "padding-right"}, Box: true},
@@ -40,7 +40,7 @@ func product() pagespec.Page {
 			{Name: "section.alt", Select: "main .background-alt", Props: slices.Concat(typeProps, []string{"background-color"})},
 			{Name: "section.header", Select: "main .section-header", Props: slices.Concat(boxProps, flexProps), Box: true},
 			{Name: "section.header-links", Select: "main .section-header-cta-list", Props: slices.Concat(typeProps, boxProps, flexProps, []string{"list-style-type"})},
-			// @external: a section's padding: the highlights' (dark, alternate), the battery's (dark)
+			// a section's padding: the highlights' (dark, alternate), the battery's (dark)
 			{Name: "section.highlights", Select: "main section.section-highlights", Props: boxProps},
 			{Name: "section.battery", Select: "main section.section-battery", Props: boxProps},
 			{Name: "section.headline", Select: "main .section-header-headline", Props: slices.Concat(typeProps, []string{"margin-bottom"})},
@@ -49,15 +49,15 @@ func product() pagespec.Page {
 			{Name: "tile.rounded-light", Select: "main .theme-light .tile.tile-rounded, main .tile.tile-rounded:not(.theme-dark *)", Props: boxProps, Box: true},
 			{Name: "paddle", Select: "main .paddlenav-arrow", Props: slices.Concat(boxProps, []string{"width", "height", "color", "opacity"}, blurProps, motionProps), Box: true, States: []string{"hover", "active"}},
 			{Name: "paddle.icon", Select: "main .paddlenav-arrow svg", Props: []string{"width", "height", "fill", "color"}, Box: true},
-			// @external: the footer on the dark page: light as everywhere (the footer tokens'
+			// the footer on the dark page: light as everywhere (the footer tokens'
 			// dark side)
 			{Name: "footer", Select: "#ac-globalfooter", Props: slices.Concat(typeProps, []string{"background-color"})},
 			{Name: "footer.title", Select: ".ac-gf-directory-column-section-title-text", Props: typeProps},
 			{Name: "footer.link", Select: ".ac-gf-directory-column-section-link", Props: slices.Concat(typeProps, linkProps), States: []string{"hover"}},
 			{Name: "footer.shop", Select: ".ac-gf-footer-shop", Props: []string{"border-bottom-color"}},
-			// @external: a rule between copy blocks on the dark page: the divider's dark side
+			// a rule between copy blocks on the dark page: the divider's dark side
 			{Name: "divider", Select: "main .callout-subsection-copy-block.keyline", Props: []string{"border-top-width", "border-top-style", "border-top-color"}},
-			// @external: a gallery (the first scroll gallery, the camera system's): its scroller,
+			// a gallery (the first scroll gallery, the camera system's): its scroller,
 			// its items' inset and gap, an item's snapping, its paddles' row below
 			// it and an enabled paddle (the next: the first, the previous, is
 			// disabled); a media card gallery's dots, 8px, the current a pill (its
@@ -74,7 +74,7 @@ func product() pagespec.Page {
 			{Name: "gallery.dot", Select: "main .dotnav-link:not(.current)", Props: slices.Concat([]string{"width", "height", "background-color", "border-top-left-radius", "padding-top"}, motionProps), Box: true, States: []string{"hover"}},
 			{Name: "gallery.dot-current", Select: "main .dotnav-link.current", Props: []string{"width", "height", "background-color", "border-top-left-radius", "padding-top"}, Box: true},
 			{Name: "gallery.dot-fill", Select: "main .dotnav-link.current", Pseudo: "::after", Props: []string{"width", "height", "background-color", "border-top-left-radius", "position", "content"}},
-			// @external: a link in running text in a dark section: apple.com's own `a`, on markup added to
+			// a link in running text in a dark section: apple.com's own `a`, on markup added to
 			// it
 			{Name: "link.inline", Inject: "<p>Text with <a href=\"#cui\">a link</a> in it.</p>", Into: "main section.section.theme-dark", Select: "a", Props: slices.Concat(typeProps, linkProps), States: []string{"hover", "active"}},
 			{Name: "link.more", Select: "main a.icon-wrapper", Props: slices.Concat(typeProps, linkProps), States: []string{"hover"}},
@@ -89,7 +89,7 @@ func product() pagespec.Page {
 			{Name: "localnav.product", Select: "#localnav-container .product-name", Scroll: 2500, Props: typeProps},
 			{Name: "localnav.explore", Select: "#localnav-container .cta.explore", Scroll: 2500, Props: slices.Concat(typeProps, boxProps), Box: true, States: []string{"hover"}},
 			{Name: "localnav.buy", Select: "#localnav-container .cta.buy", Scroll: 2500, Props: slices.Concat(typeProps, boxProps), Box: true, States: []string{"hover"}},
-			// @invariant: the global nav's icons on a dark page, and its phone menu opened: last
+			// the global nav's icons on a dark page, and its phone menu opened: last
 			{Name: "nav.search", Select: "#globalnav .globalnav-link-search", Props: []string{"color"}, States: []string{"hover"}},
 			{Name: "nav.menutrigger", Select: "#globalnav .globalnav-menutrigger-button", Props: []string{"color", "opacity"}, Widths: []int{900, 390}, States: []string{"hover"}},
 			{Name: "menu.open", Click: "#globalnav-menutrigger-button", Select: "#globalnav", Props: slices.Concat([]string{"background-color"}, blurProps), Widths: []int{390}},

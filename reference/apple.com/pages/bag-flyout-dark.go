@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The bag's flyout on a dark page (iPhone 18 Pro's: its bar clear, the
+// The bag's flyout on a dark page (iPhone 18 Pro's: its bar clear, the
 // flyout dark), opened as bag-flyout.go opens it (the pointer into its
 // room, 100, 200), at 1600 and 390px: the
 // bar, the flyout's ground, its message, line, link, heading and profile

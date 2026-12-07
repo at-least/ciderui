@@ -46,8 +46,6 @@ own files, not here.
 
 ## What the gate refuses
 
-- A comment whose first line carries no `@invariant:`, `@trap:` or `@external:` tag
-  (`comments_test.go`: `.go`, `.css`, `.js`, `Dockerfile`).
 - A literal of a kit type that leaves a field out (`ciderui check`).
 - A statement in `go/site` or `go/console` that no test runs.
 - A stale backticked path, `decision`/`rule` citation, or `cui-*` class in docs (`pointers_test.go`).

@@ -47,7 +47,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
-		// @external: no docker on the subprocess's PATH: were the refusal dropped, nothing could start
+		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
 		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./components/site/btn")
 		if want := "docker: UPDATE_GOLDEN=" + value + " is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>\n"; code != 2 || stdout != "" || stderr != want {
 			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
@@ -55,11 +55,11 @@ func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// @trap: CIDERUI_CHROME=true read as off builds the image without Chrome, and the probe then fails for a browser
+// CIDERUI_CHROME=true read as off builds the image without Chrome, and the probe then fails for a browser
 // it was told it had
 func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
-		// @external: no docker on the subprocess's PATH: were the refusal dropped, nothing could start
+		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
 		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "CIDERUI_CHROME=" + value, "PATH=" + t.TempDir()}, "go", "run", "./reference/apple.com")
 		if want := "docker: CIDERUI_CHROME=" + value + " is refused: the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>\n"; code != 2 || stdout != "" || stderr != want {
 			t.Errorf("CIDERUI_CHROME=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
@@ -67,7 +67,7 @@ func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// @invariant: each switch is on at "1" alone and off unset or empty, one apart from the other: an empty
+// each switch is on at "1" alone and off unset or empty, one apart from the other: an empty
 // UPDATE_GOLDEN forwards no recording into the container
 func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
 	for _, tc := range []struct {
@@ -86,7 +86,7 @@ func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
 	}
 }
 
-// @invariant: a run says how many pictures it left to look at: those in test/pictures-changed, none where no
+// a run says how many pictures it left to look at: those in test/pictures-changed, none where no
 // picture changed and the directory was never made
 func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
 	root := t.TempDir()
@@ -151,7 +151,7 @@ func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 		t.Fatalf("WriteFile(written.tar): %v", err)
 	}
 	bin := t.TempDir()
-	// @external: the one docker call copyBack makes is `cp <container>:/tmp/written.tar -`, answered from a file
+	// the one docker call copyBack makes is `cp <container>:/tmp/written.tar -`, answered from a file
 	fake := "#!/bin/sh\nPATH=/usr/bin:/bin\n[ \"$1\" = cp ] && [ \"$3\" = - ] && cat \"$FAKE_WRITTEN_TAR\"\n"
 	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(fake), 0o755); err != nil {
 		t.Fatalf("WriteFile(docker): %v", err)
@@ -244,7 +244,7 @@ func TestReadsDist(t *testing.T) {
 	}
 }
 
-// @external: the packages whose tests read dist/ as the tree holds them: every file under test/ and zola/ that names
+// the packages whose tests read dist/ as the tree holds them: every file under test/ and zola/ that names
 // kit.Shipped or "dist/, in process (git grep would be an outside program run for its answer alone)
 func distReadersInTree(t *testing.T) []string {
 	t.Helper()
@@ -276,7 +276,7 @@ func distReadersInTree(t *testing.T) []string {
 			t.Fatalf("walk %s for the readers of dist/: %v", dir, err)
 		}
 	}
-	// @external: the module embeds dist/ (assets.go), and its acceptance tests serve it through that
+	// the module embeds dist/ (assets.go), and its acceptance tests serve it through that
 	want = append(want, "./acceptance")
 	return slices.Compact(slices.Sorted(slices.Values(want)))
 }
@@ -298,7 +298,7 @@ func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
 	}
 }
 
-// @invariant: an entry of no permission bits is written readable by its owner, as a record is
+// an entry of no permission bits is written readable by its owner, as a record is
 func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
 	dstRoot := t.TempDir()
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0, body: "{\"a\": 1}\n", linkname: ""}})
@@ -314,7 +314,7 @@ func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
 	}
 }
 
-// @external: the one git call repositoryFiles makes is `ls-files -z -co --exclude-standard`, answered from a file
+// the one git call repositoryFiles makes is `ls-files -z -co --exclude-standard`, answered from a file
 func fakeGit(t *testing.T, listing string) {
 	t.Helper()
 	bin := t.TempDir()
@@ -437,7 +437,7 @@ func TestImageArch(t *testing.T) {
 	}
 }
 
-// @invariant: the records in this tree are of the linux/arm64 image, so there is one set of
+// the records in this tree are of the linux/arm64 image, so there is one set of
 // them: the gate runs on the mini
 func TestDockerfileIsArm64(t *testing.T) {
 	path := filepath.Join("..", "..", dockerfile)
@@ -614,7 +614,7 @@ func TestExtractWrittenTarOfAnEmptyInnerArchiveCopiesNothing(t *testing.T) {
 	}
 }
 
-// @invariant: a docker cp stream without written.tar is an error: the container's wrapper always writes it
+// a docker cp stream without written.tar is an error: the container's wrapper always writes it
 func TestExtractWrittenTarRefusesAStreamWithoutWrittenTar(t *testing.T) {
 	outer := buildTarBytes(t, []tarEntrySpec{{name: "other.tar", typeflag: tar.TypeReg, mode: 0o644, body: "", linkname: ""}})
 	if gotCount, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil || err.Error() != "written.tar missing from docker cp archive" || gotCount != 0 {
@@ -654,7 +654,7 @@ func TestExtractWrittenTarRefusesASymlinkEntry(t *testing.T) {
 	}
 }
 
-// @invariant: a file is not written through a symlinked directory: it would land outside the root
+// a file is not written through a symlinked directory: it would land outside the root
 func TestExtractWrittenTarRefusesAPathThroughASymlinkedDirectory(t *testing.T) {
 	dstRoot := t.TempDir()
 	outside := t.TempDir()

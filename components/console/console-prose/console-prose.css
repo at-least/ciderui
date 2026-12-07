@@ -62,7 +62,7 @@
       font-weight: 600;
     }
 
-    /* @trap: a part's link keeps its own look: at the same weight as this rule, which
+    /* a part's link keeps its own look: at the same weight as this rule, which
        comes later, it would take the text's link color and line */
     & :where(a:not([class*="cui-"])) {
       color: var(--cui-c-console-brand-label-primary);
@@ -80,7 +80,7 @@
       letter-spacing: normal;
     }
 
-    /* @invariant: DocC's listing (docc:listing) at the console's 13px mono body, its line
+    /* DocC's listing (docc:listing) at the console's 13px mono body, its line
        in DocC's proportion, 25px on 15px */
     & :where(pre) {
       border-radius: 15px;

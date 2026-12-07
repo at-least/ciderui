@@ -73,7 +73,7 @@ func TestDeriveFactsRefusesADataSelectorInsideNotOnAKitClassAndPassesItInsideHas
 	}
 }
 
-// @invariant: the least a stylesheet holds for deriveFacts to refuse nothing: a value on each class with no default
+// the least a stylesheet holds for deriveFacts to refuse nothing: a value on each class with no default
 const noDefaultRulesCSS = `.cui-console-banner[data-color=info],.cui-console-empty[data-size=sm]{display:flex}`
 
 func TestDeriveFactsRefusesAThemeColorASetDoesNotBind(t *testing.T) {
@@ -134,7 +134,9 @@ func TestDeriveFactsRefusesAClassWithNoDefaultNoRuleSelectsAValueOn(t *testing.T
 	}
 }
 
-// @invariant: the stylesheets the kit is built from, by where they are, comments out: the root's, which the two
+var cssComment = regexp.MustCompile(`(?s)/\*.*?\*/`)
+
+// the stylesheets the kit is built from, by where they are, comments out: the root's, which the two
 // sets import, and each set's parts'
 func sourceStylesheets(t *testing.T) (root, siteParts, consoleParts string) {
 	t.Helper()
@@ -159,7 +161,7 @@ func sourceStylesheets(t *testing.T) (root, siteParts, consoleParts string) {
 	return read("*.css"), read("components/site/*/*.css"), read("components/console/*/*.css")
 }
 
-// @invariant: CheckMarkup tells a set's classes by the layers of the two built stylesheets; what a set is, is
+// CheckMarkup tells a set's classes by the layers of the two built stylesheets; what a set is, is
 // the folder of the parts that name a class (a class the root's stylesheets alone name is both sets')
 func TestTheSetsOfClassesAreThoseOfThePartsFolders(t *testing.T) {
 	t.Parallel()
@@ -211,7 +213,7 @@ func TestTheSetsOfClassesAreThoseOfThePartsFolders(t *testing.T) {
 	}
 }
 
-// @invariant: a data-* selector the built form's reader dropped would pass every value of it in silence
+// a data-* selector the built form's reader dropped would pass every value of it in silence
 func TestEveryDataSelectorOfASetsStylesheetsIsAValueSomeClassOfItTakes(t *testing.T) {
 	t.Parallel()
 

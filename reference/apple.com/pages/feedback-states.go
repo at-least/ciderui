@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The iPhone feedback form's multi-line field focused (its textarea clicked
+// The iPhone feedback form's multi-line field focused (its textarea clicked
 // once, at the first width: the class apple.com's script sets on its box),
 // and left empty (the focus taken off: its script marks it in error, with
 // its message). Read only: nothing typed, nothing sent.

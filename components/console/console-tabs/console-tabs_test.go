@@ -11,7 +11,7 @@ import (
 
 const (
 	tabsToken = "component-Tabs"
-	// @external: the toolkit's tab draws a 3px solid outline on focus, the brand's at 0.15, a
+	// the toolkit's tab draws a 3px solid outline on focus, the brand's at 0.15, a
 	// neutral tab's too: the one halo takes the neutral's
 	tabFocus = tabsToken + "-variant-colorRole-neutral-anatomy-Tab-variant-focus-on-outline"
 	rest     = `.cui-console-tab[href="#issues"]`
@@ -19,7 +19,7 @@ const (
 
 var sizeProps = []string{"box-height", "min-width", "column-gap", "font-size", "line-height", "font-weight"}
 
-// @external: App Store Connect's version page draws its underlined tabs' labels gray, rgb(51, 51, 51)
+// App Store Connect's version page draws its underlined tabs' labels gray, rgb(51, 51, 51)
 // (asc version: tab.button.text), the current one marked by its rule alone: the toolkit's neutral tab
 func underlinedColor(effect string) string {
 	return tabsToken + "-variant-colorRole-neutral-variant-underlined-anatomy-Tab-variant-effect-" + effect + "-isActive-false-color"

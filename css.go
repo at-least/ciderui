@@ -15,7 +15,7 @@ type cssRule struct {
 
 type cssDecl struct{ name, value string }
 
-// @invariant: reads the flat CSS Tailwind builds and theme.css, and returns an error for any other form:
+// reads the flat CSS Tailwind builds and theme.css, and returns an error for any other form:
 // a form taken for something it is not would drop a class or a value from CheckMarkup in silence
 func cssRules(css string) ([]cssRule, error) {
 	clean, err := withoutCSSComments(css)
@@ -287,7 +287,7 @@ func (r *selectorReader) subject(selector string) ([]selectedElement, error) {
 			if err != nil {
 				return nil, err
 			}
-			// @external: a pseudo-element's arguments are another tree's elements, which the rule's own element is not (::slotted(.x) is the shadow tree's)
+			// a pseudo-element's arguments are another tree's elements, which the rule's own element is not (::slotted(.x) is the shadow tree's)
 			if colons == 2 {
 				i = end + 1
 				continue
@@ -331,7 +331,7 @@ func (r *selectorReader) functionalPseudo(ways []selectedElement, pseudo, argume
 		r.named = append(r.named, aside.named...)
 		r.dataSelectors += aside.dataSelectors
 		if pseudo == "has" {
-			// @invariant: a class :has() names is never the element the rule is on, yet the rule tells a value that class takes
+			// a class :has() names is never the element the rule is on, yet the rule tells a value that class takes
 			if err := aside.keep(inside); err != nil {
 				return nil, err
 			}
@@ -365,7 +365,7 @@ func (r *selectorReader) keep(ways []selectedElement) error {
 	return nil
 }
 
-// @external: Tailwind's build unquotes a value, escaping what an unquoted one cannot hold ([data-x="v w"] is built [data-x=v\ w])
+// Tailwind's build unquotes a value, escaping what an unquoted one cannot hold ([data-x="v w"] is built [data-x=v\ w])
 func dataSelector(inside string) (taking, error) {
 	attr := identPrefix(inside)
 	value, hasValue := strings.CutPrefix(inside[len(attr):], "=")
@@ -386,7 +386,7 @@ func dataSelector(inside string) (taking, error) {
 	return taking{attr: attr, value: plain}, nil
 }
 
-// @invariant: value with each escape dropped, "" where it holds one the checker cannot read: an unquoted space, a quote or a closing escape
+// value with each escape dropped, "" where it holds one the checker cannot read: an unquoted space, a quote or a closing escape
 func unescaped(value string) string {
 	var out strings.Builder
 	for i := 0; i < len(value); i++ {
@@ -403,7 +403,7 @@ func unescaped(value string) string {
 	return out.String()
 }
 
-// @invariant: a form css.go has no reading of is refused, never passed over: a rule taken for what it is not would drop a
+// a form css.go has no reading of is refused, never passed over: a rule taken for what it is not would drop a
 // class or a value from CheckMarkup in silence
 func unread(what string) error {
 	return fmt.Errorf("%s, which the checker does not read: write it in a form css.go reads, or teach css.go to read it", what)
@@ -433,7 +433,7 @@ func cssGroupEnd(text string, open int, closer byte) (int, error) {
 	return 0, fmt.Errorf("a %c that never closes: %s", text[open], clip(text[open:]))
 }
 
-// @external: Tailwind writes a utility's punctuation escaped (.max-w-\[460px\]); the escape and its byte
+// Tailwind writes a utility's punctuation escaped (.max-w-\[460px\]); the escape and its byte
 // are part of the name, so a name is never cut short into one that looks like the kit's
 func cssName(text string) string {
 	for i := 0; i < len(text); i++ {

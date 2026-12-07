@@ -15,10 +15,10 @@ import (
 	"github.com/at-least/ciderui/internal/refgen"
 )
 
-// @external: JavaScript's \s: the ASCII spaces and Unicode's, which Go's \s leaves out
+// JavaScript's \s: the ASCII spaces and Unicode's, which Go's \s leaves out
 var space = regexp.MustCompile(`[\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]+`)
 
-// @invariant: a value as the Node report printed it: a string as itself, undefined and an
+// a value as the Node report printed it: a string as itself, undefined and an
 // object as JavaScript's template literal writes them, an object never === another
 type shown struct {
 	text   string
@@ -66,7 +66,7 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 		obj, isObj := byWidth[width].Get(probeName).(ojson.Object)
 		return obj, isObj
 	}
-	// @external: a typography class that reads as the unclassed paragraph at every width is
+	// a typography class that reads as the unclassed paragraph at every width is
 	// one the page does not define
 	control := func(probeName string) bool {
 		if !strings.HasPrefix(probeName, "type.") || probeName == "type.none" {
@@ -121,7 +121,7 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 				add("box.width")
 				add("box.height")
 			}
-			// @external: a state's value only where it differs from rest, and never its transition
+			// a state's value only where it differs from rest, and never its transition
 			// (the harness turns transitions off while it forces a state)
 			states, _ := probe.Get("states").(ojson.Object)
 			for _, stateMember := range states {
@@ -175,7 +175,7 @@ func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) er
 					vals[i] = templatedOr(stateStyles.Get(prop), "-")
 				default:
 					styles, _ := probe.Get("styles").(ojson.Object)
-					// @invariant: a picture read as what it draws (`image`) prints as that
+					// a picture read as what it draws (`image`) prints as that
 					switch styleVal := styles.Get(key).(type) {
 					case nil:
 						vals[i] = undefined
@@ -235,7 +235,7 @@ func templatedOr(val ojson.Value, fallback string) shown {
 	}
 }
 
-// @invariant: JavaScript's left !== right on two parsed JSON values: an object or array
+// JavaScript's left !== right on two parsed JSON values: an object or array
 // is never === another
 func strictlyDiffer(left, right ojson.Value) bool {
 	switch leftVal := left.(type) {
@@ -262,7 +262,7 @@ func strictlyDiffer(left, right ojson.Value) bool {
 	return true
 }
 
-// @external: String(+x.toFixed(3)): the integer nearest x·1000, a tie the larger in
+// String(+x.toFixed(3)): the integer nearest x·1000, a tie the larger in
 // magnitude (Go's FormatFloat rounds a tie to even), then the shortest number
 func toFixed3(literal string) (string, error) {
 	parsed, err := strconv.ParseFloat(literal, 64)
@@ -282,7 +282,7 @@ func toFixed3(literal string) (string, error) {
 	return string(ojson.Float(roundedFloat)), nil
 }
 
-// @external: String.prototype.slice's prefix: maxUnits UTF-16 code units, not runes
+// String.prototype.slice's prefix: maxUnits UTF-16 code units, not runes
 func utf16Prefix(text string, maxUnits int) string {
 	units := 0
 	for i, r := range text {

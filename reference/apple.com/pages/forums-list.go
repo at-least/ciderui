@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: Apple Developer Forums' post list (`/forums/latest`), signed out: a row's
+// Apple Developer Forums' post list (`/forums/latest`), signed out: a row's
 // title, excerpt, tags and stats, and the list's rule.
 // The site draws one list for a wide window (`.desktop-view`) and another to its
 // phone width (`.mobile-view`), each hidden at the other's widths.

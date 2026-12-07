@@ -128,7 +128,7 @@ func Taps(url string, steps []string) (result Result, err error) {
 	if _, err = run(os.Environ(), "xcodegen", "generate", "--spec", filepath.Join(kit.Root, "reference", "xcuitest", "project.yml"), "--project", dir); err != nil {
 		return Result{}, err
 	}
-	// @external: TEST_RUNNER_ names reach the test as the names without it
+	// TEST_RUNNER_ names reach the test as the names without it
 	env := append(os.Environ(), "TEST_RUNNER_TAP_URL="+url, "TEST_RUNNER_TAP_STEPS="+strings.Join(steps, ","))
 	log, err := run(env, "xcodebuild", "test", "-project", filepath.Join(dir, "Tap.xcodeproj"), "-scheme", "TapUITests", "-destination", "id="+udid, "-derivedDataPath", filepath.Join(dir, "dd"))
 	if err != nil {
@@ -141,7 +141,7 @@ func Taps(url string, steps []string) (result Result, err error) {
 	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", version, simulatorName), Tip: tip}, nil
 }
 
-// @invariant: the simulator shut down if it is booted, then deleted, and the temporary
+// the simulator shut down if it is booted, then deleted, and the temporary
 // directory removed, whether or not the steps failed
 func cleanUp(udid, dir string) error {
 	out, err := xcrun("simctl", "list", "devices", "-j")

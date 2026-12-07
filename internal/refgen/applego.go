@@ -22,7 +22,7 @@ func header(site string) string {
 }
 
 func goName(name string) (string, error) {
-	// @invariant: pages.go and its Pages are the registry's
+	// pages.go and its Pages are the registry's
 	if name == "pages" {
 		return "", fmt.Errorf("record %q: the registry's name", name)
 	}
@@ -37,7 +37,7 @@ func goName(name string) (string, error) {
 	return s, nil
 }
 
-// @invariant: a string that holds quotes reads as it is, backquoted, where it can be
+// a string that holds quotes reads as it is, backquoted, where it can be
 func quote(s string) string {
 	if strings.Contains(s, `"`) && strconv.CanBackquote(s) {
 		return "`" + s + "`"
@@ -45,7 +45,7 @@ func quote(s string) string {
 	return strconv.Quote(s)
 }
 
-// @invariant: tmpl's %q are Go string literals, each written by quote; its verbs are
+// tmpl's %q are Go string literals, each written by quote; its verbs are
 // one letter each, no %%
 func emit(b *bytes.Buffer, tmpl string, args ...any) {
 	verbs := strings.Split(tmpl, "%")[1:]
@@ -224,7 +224,7 @@ func mergeRecordNames(files []string, name string) []string {
 	return names
 }
 
-// @invariant: result.dir/<result.name>.go is result.src, and result.dir/pages.go the
+// result.dir/<result.name>.go is result.src, and result.dir/pages.go the
 // registry of every record result.dir then holds; registry collisions fail before any write
 func writeResult(result resultFile) error {
 	entries, err := os.ReadDir(result.dir)

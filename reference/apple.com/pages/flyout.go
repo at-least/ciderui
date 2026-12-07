@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The global nav's flyouts, a desktop's menus under its links: Mac's,
+// The global nav's flyouts, a desktop's menus under its links: Mac's,
 // opened by the pointer (`hover`: its link reached in steps, apple.com's
 // script opening it 120ms on) at each width, then the pointer into the
 // flyout's room at the window's right edge, where it hovers nothing: the bar
@@ -28,7 +28,7 @@ func flyout() pagespec.Page {
 	ITEM := slices.Concat([]string{"opacity", "transform", "transition-delay"}, motionProps)
 	SIZE := []string{"flex-grow", "flex-shrink", "flex-basis", "max-width", "width"}
 	MOTIONS := "#globalnav, #globalnav-curtain"
-	// @external: the flyout's room at the window's right edge, below its links' first rows
+	// the flyout's room at the window's right edge, below its links' first rows
 	ROOM := pagespec.Point(func(w int) [2]float64 { return [2]float64{float64(w) - 10, 400} })
 
 	return pagespec.Page{
@@ -38,7 +38,7 @@ func flyout() pagespec.Page {
 		Probes: []pagespec.Probe{
 			{Name: "nav", Hover: "#globalnav .globalnav-link-mac", Pointer: ROOM, Animations: MOTIONS, Select: "#globalnav", Props: slices.Concat([]string{"height", "position", "background-color"}, blurProps, []string{"z-index"}), Vars: []string{"--globalnav-background", "--globalnav-backdrop-filter"}, Box: true, Position: true},
 			{Name: "nav.content", Select: "#globalnav .globalnav-content", Props: slices.Concat([]string{"position", "z-index", "background-color"}, blurProps), Box: true, Position: true},
-			// @external: the open flyout's link, another, the search beside them
+			// the open flyout's link, another, the search beside them
 			{Name: "link.open", Select: "#globalnav .globalnav-link-mac", Props: slices.Concat([]string{"color", "opacity"}, motionProps)},
 			{Name: "link.other", Select: "#globalnav .globalnav-link-ipad", Props: []string{"color", "opacity"}},
 			{Name: "link.search", Select: "#globalnav .globalnav-link-search", Props: []string{"color", "opacity"}},
@@ -63,18 +63,18 @@ func flyout() pagespec.Page {
 			{Name: "link.after", Select: ELEVATED + " .globalnav-submenu-list-item .globalnav-submenu-link", Props: slices.Concat(typeProps, SPACE, []string{"display"}, motionProps), Box: true, Position: true, States: []string{"hover"}},
 			{Name: "link", Select: GROUP + " .globalnav-submenu-link", Props: slices.Concat(typeProps, SPACE, []string{"display", "text-decoration-line", "background-color"}, focusProps, motionProps), Box: true, Position: true, States: []string{"hover", "focus-visible"}},
 			{Name: "curtain", Select: "#globalnav-curtain", Props: slices.Concat([]string{"position", "top", "z-index", "background-color"}, blurProps, []string{"opacity", "visibility", "pointer-events", "transition-delay"}, motionProps), Box: true, Position: true},
-			// @external: the button beside the link the keyboard opens the flyout by: its box, its
+			// the button beside the link the keyboard opens the flyout by: its box, its
 			// chevron shown focused
 			{Name: "trigger", Select: TRIGGER, Props: slices.Concat([]string{"position", "top", "left", "right", "width", "height"}, boxProps, []string{"color", "opacity", "cursor"}, flexProps, focusProps, motionProps), Box: true, Position: true, States: []string{"focus-visible", "hover"}},
 			{Name: "trigger.icon", Select: TRIGGER + " .globalnav-image-regular", StateOn: TRIGGER, Props: slices.Concat([]string{"display", "width", "height"}, SPACE, []string{"opacity", "color"}, motionProps), Box: true, Position: true, States: []string{"focus-visible", "hover"}},
 			{Name: "trigger.compact", Select: TRIGGER + " .globalnav-image-compact", Props: []string{"display"}},
 			{Name: "trigger.group", Select: "#globalnav .globalnav-item-mac .globalnav-submenu-trigger-group", Props: slices.Concat([]string{"position", "display", "width", "height"}, SPACE, []string{"list-style-type"}), Box: true, Position: true},
 			{Name: "trigger.item", Select: "#globalnav .globalnav-item-mac .globalnav-submenu-trigger-item", Props: []string{"display", "position"}, Box: true, Position: true},
-			// @external: the change: the pointer along the bar to iPad's link
+			// the change: the pointer along the bar to iPad's link
 			{Name: "change", Hover: "#globalnav .globalnav-link-ipad", Pointer: ROOM, Animations: MOTIONS, Select: "#globalnav-submenu-link-ipad", Props: slices.Concat([]string{"height", "background-color", "visibility"}, motionProps), Vars: []string{"--r-globalnav-flyout-height", "--r-globalnav-flyout-rate"}, Box: true},
 			{Name: "change.previous", Select: FLY, Props: []string{"height", "visibility"}, Box: true},
 			{Name: "change.link", Select: "#globalnav .globalnav-link-mac", Props: []string{"color"}},
-			// @external: and off the nav, down to the page: it closes
+			// and off the nav, down to the page: it closes
 			{Name: "close", HoverAt: func(w int) [2]float64 { return [2]float64{float64(w) / 2, 890} }, Hovered: 1200, Animations: MOTIONS, Select: "#globalnav-submenu-link-ipad", Props: []string{"height", "visibility", "background-color"}, Box: true},
 			{Name: "close.curtain", Select: "#globalnav-curtain", Props: []string{"opacity", "visibility"}},
 			{Name: "close.nav", Select: "#globalnav", Props: slices.Concat([]string{"background-color"}, blurProps)},

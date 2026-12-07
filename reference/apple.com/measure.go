@@ -20,7 +20,7 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @invariant: in the frame: tag the probe's element and the one its states are forced on;
+// in the frame: tag the probe's element and the one its states are forced on;
 // its outerHTML's head, or null
 const place = `async (probe) => {
   const y = probe.scroll ?? 0;
@@ -40,7 +40,7 @@ const place = `async (probe) => {
       default: throw new Error(` + "`unknown set kind: ${step.kind}`" + `);
     }
   }
-  // @external: what a blur or a set moves (the page's script checking a field, a
+  // what a blur or a set moves (the page's script checking a field, a
   // label's transition) settled before it is read
   if (probe.blur || probe.set) await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
   const roots = (root) => [root, ...[...root.querySelectorAll('*')].filter(e => e.shadowRoot).flatMap(e => roots(e.shadowRoot))];
@@ -69,7 +69,7 @@ const place = `async (probe) => {
   if (!on) return null;
   el.setAttribute('data-cui-probe', '');
   on.setAttribute('data-cui-state', '');
-  // @external: without the probe's tags, and without query strings (the store's carry
+  // without the probe's tags, and without query strings (the store's carry
   // session ids)
   return el.outerHTML.replace(/ data-cui-[a-z]+=""/g, '').replace(/(href|src|srcset)="([^"?]*)\?[^"]*"/g, '$1="$2?…"').slice(0, 240);
 }`
@@ -80,14 +80,14 @@ var (
 	wordsMoved = ` ${1}="…${2}`
 )
 
-// @invariant: the head as a result records it, without the page's words: its text, and
+// the head as a result records it, without the page's words: its text, and
 // the values of the attributes that hold words (one the head cuts too), so a
 // result says where a value was read, not what the page says
 func strip(head string) string {
 	return pageWords.ReplaceAllString(pageText.ReplaceAllString(head, ">"), wordsMoved)
 }
 
-// @invariant: in the frame: from now on, every 4ms, describe every animation not seen
+// in the frame: from now on, every 4ms, describe every animation not seen
 // yet whose element is inside `within`
 const watchAnimations = `(within) => {
   const seen = new Set();
@@ -105,7 +105,7 @@ const watchAnimations = `(within) => {
       const prop = Object.keys(frames[0] ?? {}).find(k => !['offset', 'computedOffset', 'easing', 'composite'].includes(k));
       window.cuiAnimations.push({
         kind: a.constructor.name, what, on: name(target), duration: timing.duration, delay: Math.round(timing.delay * 100) / 100, direction: timing.direction,
-        // @external: a transition's timing is its effect's, an animation's its keyframes'
+        // a transition's timing is its effect's, an animation's its keyframes'
         easing: a.transitionProperty ? timing.easing : frames[0]?.easing,
         from: prop ? frames[0][prop] : null, to: prop ? frames.at(-1)[prop] : null,
         seen: Math.round(performance.now() - t0),
@@ -116,7 +116,7 @@ const watchAnimations = `(within) => {
 }`
 
 const read = `(probe) => {
-  // @external: in the document or a shadow root in it
+  // in the document or a shadow root in it
   const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
   const el = walk(document, '[data-cui-probe]');
   const cs = getComputedStyle(el, probe.pseudo ?? null);
@@ -135,7 +135,7 @@ const read = `(probe) => {
     for (const name of cs.animationName.split(',').map(n => n.trim()).filter(n => n !== 'none')) {
       let rule = null;
       for (const sheet of document.styleSheets) {
-        // @external: a stylesheet from another origin cannot be read: the rule, if it is
+        // a stylesheet from another origin cannot be read: the rule, if it is
         // there, stays not found, and the run fails
         let rules;
         try { rules = sheet.cssRules; } catch { continue; }
@@ -160,7 +160,7 @@ const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestA
 
 const still = `*, *::before, *::after { transition: none !important; }`
 
-// @external: a document's style does not reach into a shadow root: one there too
+// a document's style does not reach into a shadow root: one there too
 const stillInShadow = `() => {
   const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
   const root = walk(document, '[data-cui-state]').getRootNode();
@@ -171,7 +171,7 @@ const stillInShadow = `() => {
   root.append(still);
 }`
 
-// @invariant: the state's last change must land while transitions are still off, or
+// the state's last change must land while transitions are still off, or
 // it starts one that a later probe reads in flight: flush, then remove
 const unstill = `() => {
   const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
@@ -179,7 +179,7 @@ const unstill = `() => {
   for (let still; (still = walk(document, '[data-cui-still]'));) still.remove();
 }`
 
-// @invariant: an in-page function's value crosses as the page's own JSON.stringify
+// an in-page function's value crosses as the page's own JSON.stringify
 // text, so an object keeps its keys' order; its argument crosses as JSON text
 // (playwright-go's argument serializer panics on a map other than map[string]any)
 func call(frame playwright.Frame, fn string, arg any) (ojson.Value, error) {
@@ -218,7 +218,7 @@ func (s session) send(method string, params map[string]any) (map[string]any, err
 	return m, nil
 }
 
-// @external: a DevTools node's attributes are its names and values in one list
+// a DevTools node's attributes are its names and values in one list
 func hasAttribute(n map[string]any, name string) bool {
 	attrs, _ := n["attributes"].([]any)
 	return slices.Contains(attrs, any(name))
@@ -253,7 +253,7 @@ func find(n map[string]any, attribute string, keys []string) (map[string]any, bo
 	return nil, false
 }
 
-// @external: the DevTools node of the element tagged data-cui-state in this frame: a
+// the DevTools node of the element tagged data-cui-state in this frame: a
 // frame's document is reached through its iframe in the page's whole tree
 func (s session) stateNode(frame playwright.Frame) (any, error) {
 	if frame == s.page.MainFrame() {
@@ -272,7 +272,7 @@ func (s session) stateNode(frame playwright.Frame) (any, error) {
 		if id, _ := q["nodeId"].(float64); id != 0 {
 			return q["nodeId"], nil
 		}
-		// @external: in a shadow root, which DOM.querySelector does not enter
+		// in a shadow root, which DOM.querySelector does not enter
 		whole, err := s.send("DOM.getDocument", map[string]any{"depth": -1, "pierce": true})
 		if err != nil {
 			return nil, err
@@ -338,7 +338,7 @@ const (
 	click
 )
 
-// @invariant: what a probe does to the page before it is read: target is the
+// what a probe does to the page before it is read: target is the
 // element's selector, at the point hovered or clicked in its place (nil: the
 // target's own box), keys what is typed
 type probeAction struct {
@@ -346,12 +346,12 @@ type probeAction struct {
 	target string
 	at     pagespec.Point
 	keys   []string
-	// @invariant: the first width the action is taken, where its animations are
+	// the first width the action is taken, where its animations are
 	// watched and read
 	first bool
 }
 
-// @external: a tap, typing or a click once, at the first width the probe is
+// a tap, typing or a click once, at the first width the probe is
 // read: what it opens stays so as the window narrows; a hover at every width,
 // and the first kind a probe names alone
 func action(probeSpec pagespec.Probe, clicked, touch bool) (probeAction, error) {
@@ -416,7 +416,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 		_, err := pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad})
 		return err
 	}
-	// @external: `colorScheme`: the page read in that scheme (prefers-color-scheme), from its load
+	// `colorScheme`: the page read in that scheme (prefers-color-scheme), from its load
 	if spec.ColorScheme != "" {
 		schemes := map[string]*playwright.ColorScheme{"dark": playwright.ColorSchemeDark, "light": playwright.ColorSchemeLight}
 		scheme, ok := schemes[spec.ColorScheme]
@@ -435,7 +435,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 		return nil, nil, err
 	}
 	devTools := session{page: pwPage, cdp: cdp}
-	// @external: `touch`: the page read on a touch screen, from its load
+	// `touch`: the page read on a touch screen, from its load
 	if spec.Touch {
 		if _, err = devTools.send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
 			return nil, nil, err
@@ -469,7 +469,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 	}
 	date := probe.Date()
 	clicked := map[string]bool{}
-	// @invariant: what a JavaScript object of width keys holds: integer keys in
+	// what a JavaScript object of width keys holds: integer keys in
 	// ascending order, whatever order they were set in
 	byWidth := map[int]ojson.Object{}
 	var nulls []string
@@ -520,11 +520,11 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 			}
 			switch act.kind {
 			case hover:
-				// @external: at every width: what the pointer opens a window's resize may close
+				// at every width: what the pointer opens a window's resize may close
 				if err = watch(); err != nil {
 					return nil, nil, err
 				}
-				// @invariant: a probe's scroll before the pointer moves, so what it hovers is in
+				// a probe's scroll before the pointer moves, so what it hovers is in
 				// the window (the read's own scroll then finds it there)
 				if probeSpec.Scroll != 0 {
 					if _, err = call(frame, `(y) => window.scrollTo(0, y)`, probeSpec.Scroll); err != nil {
@@ -602,7 +602,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 				if err = watch(); err != nil {
 					return nil, nil, err
 				}
-				// @invariant: a point: the window clicked there (what a layer over the
+				// a point: the window clicked there (what a layer over the
 				// element would take a click on it for)
 				if act.at != nil {
 					to := act.at(width)
@@ -612,7 +612,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 				} else if err = frame.Click(act.target); err != nil {
 					return nil, nil, err
 				}
-				// @external: the pointer off what it clicked, which it would leave hovered, to the
+				// the pointer off what it clicked, which it would leave hovered, to the
 				// window's bottom corner; or, once what the click opened has opened, to
 				// `pointer`, a point inside it, which the pointer leaving would close
 				// (moved at once, it lands beyond what is still growing)
@@ -634,7 +634,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 			if !slices.Contains(used, frame) {
 				used = append(used, frame)
 			}
-			// @invariant: what the page is handed of the probe: its data, not its points
+			// what the page is handed of the probe: its data, not its points
 			html, err := call(frame, place, probeSpec)
 			if err != nil {
 				return nil, nil, err
@@ -692,7 +692,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 				}
 				states := ojson.Object{}
 				for _, state := range probeSpec.States {
-					// @invariant: a state may be several at once: 'focus+focus-visible'
+					// a state may be several at once: 'focus+focus-visible'
 					var forced []any
 					for _, c := range strings.Split(state, "+") {
 						forced = append(forced, c)

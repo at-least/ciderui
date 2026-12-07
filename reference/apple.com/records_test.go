@@ -12,7 +12,7 @@ import (
 	"github.com/at-least/ciderui/reference/apple.com/results"
 )
 
-// @invariant: each results/<name>.go is a key of results.Pages: a record is written before the registry that
+// each results/<name>.go is a key of results.Pages: a record is written before the registry that
 // names it, so a registry that failed to write leaves a file on disk that no map holds
 func TestEveryRecordIsRegistered(t *testing.T) {
 	dir := filepath.Join(probe.Dir("apple.com"), "results")
@@ -25,7 +25,7 @@ func TestEveryRecordIsRegistered(t *testing.T) {
 	}
 }
 
-// @invariant: a record on disk that the registry does not name is reported; pages.go, a test file and no Go file
+// a record on disk that the registry does not name is reported; pages.go, a test file and no Go file
 // are no record
 func TestUnregisteredNamesARecordTheRegistryDoesNot(t *testing.T) {
 	stray := t.TempDir()
@@ -43,7 +43,7 @@ func TestUnregisteredNamesARecordTheRegistryDoesNot(t *testing.T) {
 	}
 }
 
-// @invariant: the records in dir that pages, the registry written after them,
+// the records in dir that pages, the registry written after them,
 // does not name
 func unregistered(dir string, pages map[string]reference.Page) ([]string, error) {
 	entries, err := os.ReadDir(dir)

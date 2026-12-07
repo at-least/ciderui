@@ -109,7 +109,7 @@ func (p Page) Value(name string, width int, prop, state string) (string, error) 
 	if err != nil {
 		return "", err
 	}
-	// @external: the probe recorded the box at rest only
+	// the probe recorded the box at rest only
 	switch prop {
 	case "box-height", "box-width", "box-top", "box-left", "box-right":
 		s := ""

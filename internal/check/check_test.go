@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// @external: testing.TB declares an unexported method so only embedding
+// testing.TB declares an unexported method so only embedding
 // testing.TB satisfies the interface outside the standard library.
 type tbRecorder struct {
 	testing.TB
@@ -19,7 +19,7 @@ func (r *tbRecorder) Error(args ...any) {
 	r.failures = append(r.failures, fmt.Sprint(args...))
 }
 
-// @invariant: two values are the same as written, or as pixel lengths within maxDiff of each other; nothing else is
+// two values are the same as written, or as pixel lengths within maxDiff of each other; nothing else is
 func TestSameTakesEqualTextAndPixelLengthsWithinTheMaxDiff(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -50,7 +50,7 @@ func TestSameTakesEqualTextAndPixelLengthsWithinTheMaxDiff(t *testing.T) {
 	}
 }
 
-// @invariant: Number writes the fewest fixed-point digits that read back as the value, as a page reports pixels
+// Number writes the fewest fixed-point digits that read back as the value, as a page reports pixels
 func TestNumberWritesTheFewestFixedPointDigitsThatReadBack(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -111,7 +111,7 @@ func TestWithinFailsANameWithItsGotAndWant(t *testing.T) {
 	}
 }
 
-// @invariant: Equal takes a pixel length within 1/32 px of the want
+// Equal takes a pixel length within 1/32 px of the want
 func TestEqualPassesAPixelLengthWithinAThirtySecondOfTheWant(t *testing.T) {
 	t.Parallel()
 	recorder := &tbRecorder{}

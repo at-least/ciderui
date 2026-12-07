@@ -6,7 +6,7 @@ import (
 
 // SignedInPage holds one signed-in site's reference page (reference/<site>/results/), its
 // probes or tokens and integrity digests.
-// @external: every signed-in site's pages were read at 1920px.
+// every signed-in site's pages were read at 1920px.
 type SignedInPage struct {
 	Name, Path, Browser, Date          string
 	Window                             Window

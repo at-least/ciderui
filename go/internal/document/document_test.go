@@ -25,7 +25,7 @@ var home = document.Page{
 	Children:   nil,
 }
 
-// @invariant: panicOf returns what run panicked with, nil when it returned, so the test judges the value
+// panicOf returns what run panicked with, nil when it returned, so the test judges the value
 func panicOf(run func()) (recovered any) {
 	defer func() { recovered = recover() }()
 	run()

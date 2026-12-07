@@ -28,7 +28,7 @@ func runCLI(t *testing.T, env cliEnv, args ...string) (code int, stdout, stderr 
 	t.Helper()
 	cmd := exec.Command(env.bin, args...)
 	cmd.Dir = env.dir
-	// @trap: -mod=mod: the temporary module's go.mod names ciderui alone and has no go.sum
+	// -mod=mod: the temporary module's go.mod names ciderui alone and has no go.sum
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod")
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
@@ -58,7 +58,7 @@ func makeConsumerModule(t *testing.T, body string) string {
 	return dir
 }
 
-// @external: the command's usage and its refusals are what a site's build prints
+// the command's usage and its refusals are what a site's build prints
 const cideruiUsage = "usage: go tool ciderui check ./...: fails a ciderui struct literal that leaves a field out\n       go tool ciderui css <out.css> <package dir>...: writes the utilities the directories' Go files use to <out.css>\n"
 
 func TestCideruiCommandRefusesFlagsAndChecksStructLiterals(t *testing.T) {

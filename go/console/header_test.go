@@ -10,7 +10,7 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// @invariant: the header examples show a header alone, so each is cut
+// the header examples show a header alone, so each is cut
 // from the part that writes it, between that part's own markup around it
 func headerOf(t *testing.T, part g.Node, before, after string) g.Node {
 	t.Helper()

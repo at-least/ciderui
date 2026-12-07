@@ -11,7 +11,7 @@ import (
 
 const modal = "component-Modal"
 
-// @external: shown by its open attribute, not showModal(): no ::backdrop
+// shown by its open attribute, not showModal(): no ::backdrop
 func open() string {
 	return strings.Replace(h.Example("dialog"), ` aria-labelledby="ignore-title">`, ` aria-labelledby="ignore-title" open>`, 1)
 }

@@ -62,7 +62,7 @@ func TestWith1600IsTheReferenceWidthsAfter1600(t *testing.T) {
 	}
 }
 
-// @external: writeExample sets the working directory to one holding examples/name.html.
+// writeExample sets the working directory to one holding examples/name.html.
 func writeExample(t *testing.T, name, markup string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -109,7 +109,7 @@ func TestKitSheetImportsTheFontsTheIndexThenEveryPart(t *testing.T) {
 	}
 }
 
-// @invariant: a case that skips is one that ran and did not fail, as the Safari round's cases left to Chromium are
+// a case that skips is one that ran and did not fail, as the Safari round's cases left to Chromium are
 func TestRunCasesCountsACaseThatSkipsAsRun(t *testing.T) {
 	var ran []string
 	ranCount, failed := runCases(t, []Case{{Name: "passes"}, {Name: "skips"}}, func(t *testing.T, testCase Case) {
@@ -123,7 +123,7 @@ func TestRunCasesCountsACaseThatSkipsAsRun(t *testing.T) {
 	}
 }
 
-// @invariant: what becomes of a run's record for its cases: written from those that ran unless one failed, when it
+// what becomes of a run's record for its cases: written from those that ran unless one failed, when it
 // is held back; read for values no check read by a verification alone; -run matching no case refused, recording or not
 func TestPlanRecordDecidesTheRecordsFateFromTheCounts(t *testing.T) {
 	t.Parallel()
@@ -150,7 +150,7 @@ func TestPlanRecordDecidesTheRecordsFateFromTheCounts(t *testing.T) {
 	}
 }
 
-// @external: fakePage is a case's page: Read gives what the test set for each prop, Evaluate what it set once, as the
+// fakePage is a case's page: Read gives what the test set for each prop, Evaluate what it set once, as the
 // tokens' values, and calls holds what runCase asked of it, in order
 type fakePage struct {
 	read      map[string]string
@@ -180,13 +180,13 @@ func (p *fakePage) Close() error {
 	return nil
 }
 
-// @external: failures is a testing.TB that keeps each failure's line, a Fatal stopping its caller as it would a test
+// failures is a testing.TB that keeps each failure's line, a Fatal stopping its caller as it would a test
 type failures struct {
 	testing.TB
 	lines []string
 }
 
-// @external: halted is what a Fatal panics with in failures, ending its caller as a Fatal ends a test.
+// halted is what a Fatal panics with in failures, ending its caller as a Fatal ends a test.
 var halted = new(int)
 
 func (f *failures) Helper()           {}
@@ -205,7 +205,7 @@ func (f *failures) Fatalf(format string, args ...any) {
 	panic(halted)
 }
 
-// @external: hoverCase is a case of two widths whose second check forces a state, with the record of all it reads
+// hoverCase is a case of two widths whose second check forces a state, with the record of all it reads
 func hoverCase() (Case, map[string]string) {
 	testCase := Case{Name: "default", Widths: []int{1200, 390}, Checks: []Check{
 		{Target: ".cui-btn", Props: []string{"color"}, Golden: "kit color"},
@@ -227,7 +227,7 @@ func keysOf(read ojson.Object) []string {
 	return keys
 }
 
-// @invariant: the order a record's values depend on: each width in turn, the inputs once after the first resize, every
+// the order a record's values depend on: each width in turn, the inputs once after the first resize, every
 // check read at every width in the order written, and the page closed last
 func TestRunCaseResizesTakesTheInputsOnceAndReadsEveryCheckAtEachWidth(t *testing.T) {
 	testCase, recorded := hoverCase()
@@ -249,7 +249,7 @@ func TestRunCaseResizesTakesTheInputsOnceAndReadsEveryCheckAtEachWidth(t *testin
 	}
 }
 
-// @invariant: Safari's round passes over a check that forces a state, which the DevTools protocol does, and counts
+// Safari's round passes over a check that forces a state, which the DevTools protocol does, and counts
 // it once for each width it would have been read at
 func TestRunCaseUnderSafariPassesOverACheckThatForcesAStateAndCountsIt(t *testing.T) {
 	testCase, recorded := hoverCase()
@@ -265,7 +265,7 @@ func TestRunCaseUnderSafariPassesOverACheckThatForcesAStateAndCountsIt(t *testin
 	}
 }
 
-// @invariant: a case Safari's round cannot drive is skipped before any page is opened and counted under its reason;
+// a case Safari's round cannot drive is skipped before any page is opened and counted under its reason;
 // Chromium's run opens it
 func TestRunCaseSkipsACaseLeftToChromiumUnderSafariAlone(t *testing.T) {
 	for _, tc := range []struct {
@@ -289,7 +289,7 @@ func TestRunCaseSkipsACaseLeftToChromiumUnderSafariAlone(t *testing.T) {
 	}
 }
 
-// @invariant: a recording keeps each prop a golden check read under its key and holds none to the record it will
+// a recording keeps each prop a golden check read under its key and holds none to the record it will
 // replace: this test's own t would fail on the differing display
 func TestRunCaseRecordingKeepsEachReadAndComparesNothing(t *testing.T) {
 	testCase := Case{Name: "default", Widths: []int{1200}, Checks: []Check{{Target: ".cui-btn", Props: []string{"color", "display"}, Golden: "kit layout"}}}
@@ -309,7 +309,7 @@ func TestRunCaseRecordingKeepsEachReadAndComparesNothing(t *testing.T) {
 	}
 }
 
-// @invariant: a check that fails fails t itself, as the browser suite's cases do: a host test holds that each source
+// a check that fails fails t itself, as the browser suite's cases do: a host test holds that each source
 // passes a read equal to its want, with a record holding no golden value for it, so a branch that compares another
 // source's value fails here
 func TestCheckPassesAGoldenReadEqualToItsRecord(t *testing.T) {
@@ -358,7 +358,7 @@ func TestCheckPassesAnASCReadEqualToTheProbes(t *testing.T) {
 	)
 }
 
-// @invariant: under Safari what is read and what is wanted are each rounded, a color's parts to three decimals,
+// under Safari what is read and what is wanted are each rounded, a color's parts to three decimals,
 // before they are compared; Chromium's run compares them as they are, and fails on the same pair
 func TestCheckRoundsAColorsPartsUnderSafariAlone(t *testing.T) {
 	t.Parallel()

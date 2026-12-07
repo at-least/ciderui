@@ -44,7 +44,7 @@ var modes = []mode{
 	{name: "firefox-forced", browser: "firefox", options: probe.Options{ForcedColors: true}},
 }
 
-// @external: a PNG's pixels, decoded in an unforced Chromium page with no color
+// a PNG's pixels, decoded in an unforced Chromium page with no color
 // conversion
 const decodeFn = `async (b64) => {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -208,7 +208,7 @@ func read(page probe.Page, decode func([]byte) (picture, error)) (measurement, e
 	if err != nil {
 		return measurement{}, err
 	}
-	// @external: an option's edge: the pixel 1px in from its left side at its middle
+	// an option's edge: the pixel 1px in from its left side at its middle
 	unchecked, err := shot("#opt .cui-option-label", 0)
 	if err != nil {
 		return measurement{}, err

@@ -35,7 +35,7 @@
       }
     }
 
-    /* @trap: pressed keeps its edge, as apple.com's does; hovered and pressed, the
+    /* pressed keeps its edge, as apple.com's does; hovered and pressed, the
        hover's rule has cleared it */
     &:not(:disabled):active {
       background-color: var(--cui-btn-bg-active);
@@ -79,7 +79,7 @@
 
   .cui-btn-full-width {
     display: flex;
-    /* @invariant: FullWidth's one job, filling the row: a <button>, unlike an <a>,
+    /* FullWidth's one job, filling the row: a <button>, unlike an <a>,
        shrinks to its label without it (rule 6's exception) */
     width: 100%;
     border-radius: 8px;

@@ -35,7 +35,7 @@ type ConsoleListRow struct {
 }
 
 func (l ConsoleListRow) node(path string) (g.Node, error) {
-	// @trap: rendered once, then written raw: a page's node may cost, or
+	// rendered once, then written raw: a page's node may cost, or
 	// render differently, a second time
 	var children strings.Builder
 	if l.Children != nil {

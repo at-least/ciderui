@@ -8,7 +8,7 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-// @external: one check of each source a case holds, as validateRun takes them
+// one check of each source a case holds, as validateRun takes them
 func sourcedChecks() []Check {
 	return []Check{
 		{Target: ".cui-btn", Props: []string{"color"}, Apple: &Apple{Page: reference.Page{Name: "home"}, Probe: "cta"}},
@@ -18,7 +18,7 @@ func sourcedChecks() []Check {
 	}
 }
 
-// @external: apple.com's home page as its probes recorded it: cta at two widths, hovered at one
+// apple.com's home page as its probes recorded it: cta at two widths, hovered at one
 func appleHome() reference.Page {
 	return reference.Page{
 		Name: "home",
@@ -48,7 +48,7 @@ func appleHome() reference.Page {
 	}
 }
 
-// @external: App Store Connect's hover menu as its probes recorded it
+// App Store Connect's hover menu as its probes recorded it
 func ascMenu() reference.SignedInPage {
 	return reference.SignedInPage{
 		Name: "hover-menu",
@@ -77,7 +77,7 @@ func TestValidateRunTakesACheckWithOneSource(t *testing.T) {
 	}
 }
 
-// @trap: rewriting golden.json from some cases would drop the others' values
+// rewriting golden.json from some cases would drop the others' values
 func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
 	t.Parallel()
 	oneSource := "btn default: .cui-btn: a check is one of apple, asc, tb or golden"
@@ -178,7 +178,7 @@ func TestCheckLabelNamesTheCaseTargetPseudoStatesAndWidth(t *testing.T) {
 	}
 }
 
-// @invariant: On names where CDP forces the state without altering a golden key
+// On names where CDP forces the state without altering a golden key
 func TestGoldenKeyNamesTheCaseTargetPseudoStatesWidthAndProp(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -322,7 +322,7 @@ func TestResolveASCGivesTheReferencesErrorForAProbeItLacks(t *testing.T) {
 	}
 }
 
-// @invariant: the harness's box reads (internal/browser) are lengths: a token for one is read on a block probe as
+// the harness's box reads (internal/browser) are lengths: a token for one is read on a block probe as
 // height or width
 func TestTBCSSPropReadsABoxAsALength(t *testing.T) {
 	t.Parallel()

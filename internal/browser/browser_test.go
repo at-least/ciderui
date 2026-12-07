@@ -42,7 +42,7 @@ func TestBuildContextOptionsRefusesASizeThatIsNotPositive(t *testing.T) {
 	}
 }
 
-// @external: the context's media as Playwright takes it: unset unless the page asks
+// the context's media as Playwright takes it: unset unless the page asks
 func TestBuildContextOptionsMapsEachFlagToItsMedia(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -72,7 +72,7 @@ func errString(err error) string {
 	return err.Error()
 }
 
-// @trap: a form not rewritten would load from about:blank, which fails silently: its text in a fallback face
+// a form not rewritten would load from about:blank, which fails silently: its text in a fallback face
 func TestRewriteFontURLsServesTheUnquotedFontsPath(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -189,13 +189,13 @@ func panicOf(fn func()) (recovered any) {
 	return nil
 }
 
-// @external: failRecorder is a testing.TB that keeps what it is told, a Fatal stopping its caller as it would a test
+// failRecorder is a testing.TB that keeps what it is told, a Fatal stopping its caller as it would a test
 type failRecorder struct {
 	testing.TB
 	failures []string
 }
 
-// @external: halted is what a Fatal panics with in the recorder, ending its caller as a Fatal ends a test.
+// halted is what a Fatal panics with in the recorder, ending its caller as a Fatal ends a test.
 var halted = new(int)
 
 func (r *failRecorder) Helper() {}
@@ -216,7 +216,7 @@ func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
 	}
 }
 
-// @invariant: a taker waiting behind a launch that fails is not left waiting for a browser nobody gives back: the
+// a taker waiting behind a launch that fails is not left waiting for a browser nobody gives back: the
 // right to launch comes back to it, and it returns its own launch's error
 func TestPoolUseReturnsTheLaunchErrorToATakerWaitingBehindIt(t *testing.T) {
 	t.Parallel()
@@ -246,7 +246,7 @@ func TestPoolUseReturnsTheLaunchErrorToATakerWaitingBehindIt(t *testing.T) {
 	})
 }
 
-// @invariant: a browser given back is lent again while the pool could still launch another: a select between an
+// a browser given back is lent again while the pool could still launch another: a select between an
 // idle browser and a right to launch takes either, so twenty-one uses of the one browser are not luck
 func TestPoolUseLendsABrowserGivenBackBeforeItLaunchesAnother(t *testing.T) {
 	t.Parallel()
@@ -265,7 +265,7 @@ func TestPoolUseLendsABrowserGivenBackBeforeItLaunchesAnother(t *testing.T) {
 	}
 }
 
-// @invariant: a user that fails still gives its browser back: the next use of a pool of 1 gets it
+// a user that fails still gives its browser back: the next use of a pool of 1 gets it
 func TestPoolUseReturnsItsUsersErrorAndTakesTheBrowserBack(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -280,7 +280,7 @@ func TestPoolUseReturnsItsUsersErrorAndTakesTheBrowserBack(t *testing.T) {
 	})
 }
 
-// @invariant: why a request went unanswered comes back once, from the next call on its page and before that call's
+// why a request went unanswered comes back once, from the next call on its page and before that call's
 // own error: the call after it returns its own alone, so one failure is one line of a test's output
 func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) {
 	t.Parallel()
@@ -302,7 +302,7 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 	}
 }
 
-// @invariant: outside the image no browser starts, and the refusal is the command to paste: with -count=1, as
+// outside the image no browser starts, and the refusal is the command to paste: with -count=1, as
 // scripts/gate's and internal/harness's messages spell it, so no cached pass stands in for the run
 func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
 	t.Setenv("CIDERUI_CONTAINER", "")

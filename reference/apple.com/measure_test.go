@@ -7,7 +7,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @invariant: strip holds strip to the Node probe's: each want is what its strip gave. The head as a result
+// strip holds strip to the Node probe's: each want is what its strip gave. The head as a result
 // records it without the page's words
 func TestStrip(t *testing.T) {
 	cases := []struct{ name, head, want string }{
@@ -24,7 +24,7 @@ func TestStrip(t *testing.T) {
 	}
 }
 
-// @invariant: action holds action to what the browser loop performed for each field: every kind, both
+// action holds action to what the browser loop performed for each field: every kind, both
 // refusals, the first kind a probe names alone, and a point over a selector
 func TestAction(t *testing.T) {
 	at := pagespec.At(120, 44)

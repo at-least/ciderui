@@ -16,7 +16,7 @@ import (
 	"github.com/at-least/ciderui/internal/pinned"
 )
 
-// @invariant: the checkout reaches the site's copy as a site's submodule of ciderui
+// the checkout reaches the site's copy as a site's submodule of ciderui
 // does, at themes/ciderui (theme = "ciderui/zola"), so the theme's static/ links
 // (dist/site.css, fonts/) resolve as they do on a site
 func tryBuildSite(t *testing.T, extra map[string]string) (publicDir, buildLog string, err error) {
@@ -59,7 +59,7 @@ func buildSite(t *testing.T, extra map[string]string) string {
 
 var redirect = regexp.MustCompile(`(?i)<meta http-equiv="refresh"`)
 
-// @external: Zola writes a redirect page for each alias, no page of the site
+// Zola writes a redirect page for each alias, no page of the site
 func pages(t *testing.T, out string) map[string]string {
 	t.Helper()
 	found := map[string]string{}
@@ -97,7 +97,7 @@ var (
 	htmlTag     = regexp.MustCompile(`<html[^>]*>`)
 )
 
-// @invariant: the test site holds every template (index, section with a heading,
+// the test site holds every template (index, section with a heading,
 // page, 404) and the footer's directory: fewer pages built means one of them went
 const sitePages = 12
 
@@ -244,7 +244,7 @@ func TestHeadFeedsAndEmptyDescription(t *testing.T) {
 	}
 }
 
-// @invariant: the site's description, not its section's: a page's template is not given its section
+// the site's description, not its section's: a page's template is not given its section
 func TestAPageWithNoDescriptionTakesTheSites(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/content/writing.md"))
 	if err != nil {

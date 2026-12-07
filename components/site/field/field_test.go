@@ -27,7 +27,7 @@ var (
 
 func dark(html string) string { return `<div class="cui-dark">` + html + `</div>` }
 
-// @external: the stylesheet's :-webkit-autofill rules copied onto a class: no script can make
+// the stylesheet's :-webkit-autofill rules copied onto a class: no script can make
 // a browser autofill. Its reason is the copy's, so a rule dropped fails here. Safari names the
 // selector :autofill in a rule's text (measured 2026-12-03), Chromium :-webkit-autofill: both are found
 const autofilled = `<script>
@@ -50,7 +50,7 @@ func TestCases(t *testing.T) {
 				{Target: input, Props: slices.Concat(h.Size, []string{"color"}, h.Padding, edge, []string{"background-color", "height", "box-sizing", "box-height", "transition-property", "transition-duration", "outline-style"}), Apple: h.AppleProbe(apple.Retail, "field.input")},
 				{Target: input, State: []string{"hover"}, Props: []string{"color", "background-color", "border-top-color"}, Apple: h.AppleProbe(apple.Retail, "field.input", "hover")},
 				{Target: input, State: []string{"focus"}, Props: slices.Concat(h.Padding, edge), Apple: h.AppleProbe(apple.Retail, "field.input", "focus")},
-				// @trap: against the rest probe: focused, the 2px edge takes the padding's pixel, the box
+				// against the rest probe: focused, the 2px edge takes the padding's pixel, the box
 				// unchanged
 				{Target: input, State: []string{"focus"}, Props: []string{"box-height"}, Apple: h.AppleProbe(apple.Retail, "field.input")},
 				{Target: input, State: []string{"focus", "focus-visible"}, Props: []string{"padding-left", "border-top-width", "border-top-color", "outline-style"}, Apple: h.AppleProbe(apple.Retail, "field.input", "focus+focus-visible")},
@@ -136,7 +136,7 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
-			// @external: the gift card's page read at 1600px alone (before its choices)
+			// the gift card's page read at 1600px alone (before its choices)
 			Name:   "disabled-page",
 			HTML:   h.Example("disabled"),
 			Widths: []int{1600},
@@ -154,7 +154,7 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
-			// @external: read at 1600px alone (the gift card's page enables it at its first width)
+			// read at 1600px alone (the gift card's page enables it at its first width)
 			Name:   "prefix",
 			HTML:   h.Example("prefix"),
 			Widths: []int{1600},

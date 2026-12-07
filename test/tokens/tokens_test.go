@@ -43,7 +43,7 @@ func fitted(why string) source {
 	return source{page: reference.Page{}, probe: "", width: 0, prop: "", state: "", fitted: why}
 }
 
-// @invariant: each color's light and dark side: apple.com's where it shows it, or 'fitted: why',
+// each color's light and dark side: apple.com's where it shows it, or 'fitted: why',
 // held by the contrast checks
 var contract = []struct {
 	name        string
@@ -60,22 +60,22 @@ var contract = []struct {
 	{"--cui-c-accent-active", appleAt(apple.Home, "button", desktopWidth, "background-color").in("active"), appleAt(apple.Home, "tile.dark-button", desktopWidth, "background-color").in("active")},
 	{"--cui-c-on-accent", appleAt(apple.Home, "button", desktopWidth, "color"), appleAt(apple.Home, "tile.dark-button", desktopWidth, "color")},
 	{"--cui-c-link", appleAt(apple.Home, "button.secondary", desktopWidth, "color"), appleAt(apple.Home, "tile.dark-button-secondary", desktopWidth, "color")},
-	// @external: the neutral in a dark block: a gallery item's (li.media-gallery-item.theme-dark)
+	// the neutral in a dark block: a gallery item's (li.media-gallery-item.theme-dark)
 	{"--cui-c-neutral", appleAt(apple.Store, "button.neutral", desktopWidth, "background-color"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "background-color")},
 	{"--cui-c-neutral-hover", appleAt(apple.Store, "button.neutral", desktopWidth, "background-color").in("hover"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "background-color").in("hover")},
 	{"--cui-c-neutral-active", appleAt(apple.Store, "button.neutral", desktopWidth, "background-color").in("active"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "background-color").in("active")},
 	{"--cui-c-on-neutral", appleAt(apple.Store, "button.neutral", desktopWidth, "color"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "color")},
-	// @external: the global nav's: the home page's, light, and the Newsroom's, a dark nav;
+	// the global nav's: the home page's, light, and the Newsroom's, a dark nav;
 	// its menu opened on a phone
 	{"--cui-c-bar", appleAt(apple.Home, "nav", desktopWidth, "background-color"), appleAt(apple.Newsroom, "nav", desktopWidth, "background-color")},
 	{"--cui-c-on-bar", appleAt(apple.Home, "nav.link", desktopWidth, "color"), appleAt(apple.Newsroom, "nav.link", desktopWidth, "color")},
 	{"--cui-c-on-bar-hover", appleAt(apple.Home, "nav.link", desktopWidth, "color").in("hover"), appleAt(apple.Newsroom, "nav.link", desktopWidth, "color").in("hover")},
 	{"--cui-c-menu", appleAt(apple.Home, "menu.content", 390, "background-color"), appleAt(apple.Newsroom, "menu.content", 390, "background-color")},
 	{"--cui-c-on-menu", appleAt(apple.Home, "menu.link", 390, "color"), appleAt(apple.Newsroom, "menu.link", 390, "color")},
-	// @external: apple.com's own field (the retail page's form-textbox), and in a dark
+	// apple.com's own field (the retail page's form-textbox), and in a dark
 	// color scheme
 	{"--cui-c-field", appleAt(apple.Retail, "field.input", desktopWidth, "background-color"), appleAt(apple.RetailDark, "field.input", desktopWidth, "background-color")},
-	// @external: a field's states: the gift card's page's (an empty required field the
+	// a field's states: the gift card's page's (an empty required field the
 	// focus left, one disabled, the currency field's), and copies on the retail
 	// page in a dark color scheme; the currency's ground read on the gift
 	// card's page alone (a field is light on any page)
@@ -84,20 +84,20 @@ var contract = []struct {
 	{"--cui-c-field-prefix", appleAt(apple.Giftcard, "prefix.currency", 1600, "background-color"), appleAt(apple.Giftcard, "prefix.currency", 1600, "background-color")},
 	{"--cui-c-border-disabled", appleAt(apple.Giftcard, "field.disabled", 1600, "border-top-color"), appleAt(apple.RetailDark, "field.disabled", desktopWidth, "border-top-color")},
 	{"--cui-c-error", appleAt(apple.Giftcard, "error.message", desktopWidth, "color"), fitted("fitted: apple.com's #e30000 is below 4.5:1 on black")},
-	// @external: the bag's accordion's rule, and a rule between copy blocks on iPhone 18
+	// the bag's accordion's rule, and a rule between copy blocks on iPhone 18
 	// Pro's dark page
 	{"--cui-c-divider", appleAt(apple.Bag, "accordion.item", desktopWidth, "border-top-color"), appleAt(apple.Product, "divider", desktopWidth, "border-top-color")},
-	// @external: the footer: the home page's, and the dark product page's, light as well
+	// the footer: the home page's, and the dark product page's, light as well
 	{"--cui-c-on-footer", appleAt(apple.Home, "footer", desktopWidth, "color"), appleAt(apple.Product, "footer", desktopWidth, "color")},
 	{"--cui-c-on-footer-link", appleAt(apple.Home, "footer.link", desktopWidth, "color"), appleAt(apple.Product, "footer.link", desktopWidth, "color")},
 	{"--cui-c-on-footer-title", appleAt(apple.Home, "footer.title", desktopWidth, "color"), appleAt(apple.Product, "footer.title", desktopWidth, "color")},
 	{"--cui-c-footer-separator", appleAt(apple.Home, "footer.section-rule", 390, "background-color"), appleAt(apple.Home, "footer.section-rule", 390, "background-color")},
-	// @external: the store's overlay (iPhone 18 Pro's buy page, its Show more opened): one
+	// the store's overlay (iPhone 18 Pro's buy page, its Show more opened): one
 	// value each, read at a wide window and a phone's
 	{"--cui-c-scrim", appleAt(apple.Overlay, "overlay", desktopWidth, "background-color"), appleAt(apple.Overlay, "overlay", 390, "background-color")},
 }
 
-// @invariant: the console's colors: light the toolkit's, dark derived (decision 18:
+// the console's colors: light the toolkit's, dark derived (decision 18:
 // not measured). A side its job's contrast finds short is fitted (decision 21):
 // fittedConsole's value, a step of the same ramp (or the same step at another alpha),
 // held by the contrast checks.
@@ -141,7 +141,7 @@ var fittedConsole = []fit{
 	{"--cui-c-console-error-label-press", "oklch(49.5% 0.190 31.5)", "oklch(70.6% 0.184 29.4)", "the toolkit's red is 3.8:1 on white; its derived dark red-500 short of 4.5:1 on a gray button over a card"},
 }
 
-// @external: every named color CSS has; not transparent, currentColor or inherit, which
+// every named color CSS has; not transparent, currentColor or inherit, which
 // are no color of a stylesheet's own
 var named = regexp.MustCompile(`(?i)\b(aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)\b`)
 
@@ -187,7 +187,7 @@ func number(t *testing.T, s string) float64 {
 	return v
 }
 
-// @external: CSS Color 4's matrices (OKLab to linear sRGB)
+// CSS Color 4's matrices (OKLab to linear sRGB)
 func oklchToSrgb(l, c, h float64) [3]float64 {
 	a, b := c*math.Cos(h*math.Pi/180), c*math.Sin(h*math.Pi/180)
 	lmsL := math.Pow(l+0.3963377774*a+0.2158037573*b, 3)
@@ -262,7 +262,7 @@ func TestTokens(t *testing.T) {
 		return val
 	}
 
-	// @invariant: the first block, :root's: the table a language's block overrides is not this one
+	// the first block, :root's: the table a language's block overrides is not this one
 	end := strings.Index(css, "\n}\n")
 	if end < 0 {
 		end = len(css) - 1
@@ -367,7 +367,7 @@ func TestTokens(t *testing.T) {
 			if src.fitted != "" {
 				continue
 			}
-			// @external: a ring drawn as a box-shadow reads as its color first
+			// a ring drawn as a box-shadow reads as its color first
 			want := rgbaIn.FindString(ref(src))
 			if want == "" {
 				t.Fatalf("%s %s: no rgb() in apple.com's value", entry.name, side.side)
@@ -482,7 +482,7 @@ func TestTokens(t *testing.T) {
 	darkOf := func(name string) string {
 		light := tbTokens[sourceOf(name)]
 		parsed := lch(light)
-		// @invariant: a label on a brand or error accent keeps its white, the accent a dark hue on
+		// a label on a brand or error accent keeps its white, the accent a dark hue on
 		// either side; the neutral's accent is black, white in dark, so its label turns with it
 		if strings.Contains(name, "on-accent") && !strings.HasPrefix(name, "--cui-c-console-neutral-") {
 			return light
@@ -529,7 +529,7 @@ func TestTokens(t *testing.T) {
 		}
 	}
 
-	// @external: WCAG 2 contrast. A translucent color is what it draws over the color
+	// WCAG 2 contrast. A translucent color is what it draws over the color
 	// under it.
 	over := func(layers ...string) string {
 		under := layers[len(layers)-1]
@@ -577,7 +577,7 @@ func TestTokens(t *testing.T) {
 		{"--cui-c-text-2", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 4.5},
 		{"--cui-c-link", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 4.5},
 		{"--cui-c-text-3", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 3},
-		// @invariant: a field's message on the page
+		// a field's message on the page
 		{"--cui-c-error", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 4.5},
 		{"--cui-c-border", []string{"--cui-c-bg", "--cui-c-bg-alt"}, 3},
 	} {
@@ -589,7 +589,7 @@ func TestTokens(t *testing.T) {
 		}
 	}
 
-	// @trap: each label on the fills it is drawn on (top first; [] the bare base), each
+	// each label on the fills it is drawn on (top first; [] the bare base), each
 	// over both bases: pairs on a card were missed here and found by a site's
 	// axe-core run
 	const page = "--cui-c-console-neutral-background-primary"
@@ -612,7 +612,7 @@ func TestTokens(t *testing.T) {
 		}
 		return out
 	}
-	// @invariant: a banner's tints: the neutral's and each role's
+	// a banner's tints: the neutral's and each role's
 	tints := [][]string{{"--cui-c-console-neutral-fill-quaternary"}}
 	for _, role := range roles {
 		tints = append(tints, []string{"--cui-c-console-" + role + "-fill-tertiary"})
@@ -624,33 +624,33 @@ func TestTokens(t *testing.T) {
 	}
 	consoleMin := []consoleMinimum{
 		{"--cui-c-console-neutral-label-primary", cat([][]string{{}, {"--cui-c-console-neutral-accent-quaternary"}}, each(grayFills), tints), 4.5},
-		// @invariant: the secondary label: a current menu item's, a banner's neutral icon, a
+		// the secondary label: a current menu item's, a banner's neutral icon, a
 		// field's placeholder
 		{"--cui-c-console-neutral-label-secondary", cat([][]string{{}}, each(grayFills), tints), 4.5},
-		// @invariant: a button's label on its fill, at rest, hovered and pressed
+		// a button's label on its fill, at rest, hovered and pressed
 		{"--cui-c-console-brand-label-on-accent-primary", cat(each(onFills), [][]string{{"--cui-c-console-brand-fill-press"}, {"--cui-c-console-error-fill-press"}}), 4.5},
 		{"--cui-c-console-on-accent-press", [][]string{{"--cui-c-console-brand-fill-press"}, {"--cui-c-console-error-fill-press"}}, 4.5},
 		{"--cui-c-console-neutral-label-hover", [][]string{{"--cui-c-console-gray-fill-hover"}}, 4.5},
 	}
-	// @invariant: a badge's label on the base, on its own tint and on the gray fill
+	// a badge's label on the base, on its own tint and on the gray fill
 	for _, role := range roles {
 		consoleMin = append(consoleMin, consoleMinimum{"--cui-c-console-" + role + "-label-primary", [][]string{{}, {"--cui-c-console-" + role + "-accent-quaternary"}, {"--cui-c-console-neutral-fill-tertiary"}}, 4.5})
 	}
-	// @invariant: a banner's icon on its tint
+	// a banner's icon on its tint
 	for _, role := range roles {
 		consoleMin = append(consoleMin, consoleMinimum{"--cui-c-console-" + role + "-label-primary", [][]string{{"--cui-c-console-" + role + "-fill-tertiary"}}, 4.5})
 	}
-	// @invariant: a plain button's, a link's
+	// a plain button's, a link's
 	for _, fg := range []string{"--cui-c-console-brand-label-primary", "--cui-c-console-brand-label-hover", "--cui-c-console-brand-label-press"} {
 		consoleMin = append(consoleMin, consoleMinimum{fg, [][]string{{}}, 4.5})
 	}
-	// @invariant: a link in a banner's sentence, on the banner's tint
+	// a link in a banner's sentence, on the banner's tint
 	consoleMin = append(consoleMin, consoleMinimum{"--cui-c-console-brand-label-on-tint", tints, 4.5})
-	// @invariant: a gray button's red label, on the base and on its gray
+	// a gray button's red label, on the base and on its gray
 	for _, fg := range []string{"--cui-c-console-error-label-primary", "--cui-c-console-error-label-hover", "--cui-c-console-error-label-press"} {
 		consoleMin = append(consoleMin, consoleMinimum{fg, cat([][]string{{}}, each(grayFills)), 4.5})
 	}
-	// @invariant: a field's edge and its red edge in error
+	// a field's edge and its red edge in error
 	for _, fg := range []string{"--cui-c-console-field-border", "--cui-c-console-error-label-primary"} {
 		consoleMin = append(consoleMin, consoleMinimum{fg, [][]string{{}}, 3})
 	}
@@ -685,7 +685,7 @@ func TestTokens(t *testing.T) {
 			}
 		}
 	}
-	// @invariant: the nav's text on its bar, the bar over the page's grounds (what scrolls
+	// the nav's text on its bar, the bar over the page's grounds (what scrolls
 	// under it is the page's)
 	for _, pair := range [][2]string{{"--cui-c-on-bar", "--cui-c-bar"}, {"--cui-c-on-bar-hover", "--cui-c-bar"}} {
 		on, bar := pair[0], pair[1]
@@ -697,7 +697,7 @@ func TestTokens(t *testing.T) {
 		}
 	}
 
-	// @invariant: a field's text, its value and its label, on its ground over the field's
+	// a field's text, its value and its label, on its ground over the field's
 	// own (the page's ground, light: a field keeps its light look); in error,
 	// its label on the error's ground
 	for _, fg := range []string{"--cui-c-text", "--cui-c-text-2"} {
@@ -706,7 +706,7 @@ func TestTokens(t *testing.T) {
 	}
 	atLeast("--cui-c-error on --cui-c-field-error, light, at least 4.5:1", ratio(sides("--cui-c-error")[0], sides("--cui-c-field-error")[0]) >= 4.5)
 
-	// @invariant: the footer's text on its ground, the alternate (light: the footer keeps
+	// the footer's text on its ground, the alternate (light: the footer keeps
 	// its light look)
 	for _, fg := range []string{"--cui-c-on-footer", "--cui-c-on-footer-link", "--cui-c-on-footer-title"} {
 		ground := sides("--cui-c-bg-alt")[0]
@@ -726,7 +726,7 @@ func TestTokens(t *testing.T) {
 			tracking = append(tracking, name)
 		}
 	}
-	// @invariant: the table is what was measured; a size no stylesheet reads has no token
+	// the table is what was measured; a size no stylesheet reads has no token
 	var sizes, measured []string
 	for _, name := range tracking {
 		sizes = append(sizes, name[15:])
@@ -737,7 +737,7 @@ func TestTokens(t *testing.T) {
 		}
 	}
 	check.Equal(t, "a letter-spacing for each size of the table a stylesheet reads", strings.Join(sizes, " "), strings.Join(measured, " "))
-	// @invariant: a part's removal leaves no slot behind
+	// a part's removal leaves no slot behind
 	allCSS := readAll + css
 	var unread []string
 	for _, name := range varNames {
@@ -777,7 +777,7 @@ func TestTokens(t *testing.T) {
 	check.Equal(t, "the focus ring is apple.com's color", computedRgb(sides("--cui-c-accent")[0]), ref(appleAt(apple.Home, "button", desktopWidth, "outline-color").in("focus-visible")))
 	check.Equal(t, "--cui-focus-ring-offset is apple.com's", varOf("--cui-focus-ring-offset"), ref(appleAt(apple.Home, "button", desktopWidth, "outline-offset").in("focus-visible")))
 
-	// @external: the toolkit gives each control's focus a 3px solid outline in its own color
+	// the toolkit gives each control's focus a 3px solid outline in its own color
 	// role (Button's gray, Checkbox's, Toggle's and a tab's in the brand's at 0.15, TextInput's
 	// and Radio's in the neutral's): one halo for the console set takes TextInput's
 	check.Equal(t, "--cui-focus-halo is 3px solid in the console's neutral accent quaternary", varOf("--cui-focus-halo"), "3px solid var(--cui-c-console-neutral-accent-quaternary)")
@@ -793,7 +793,7 @@ func TestTokens(t *testing.T) {
 	for _, sheet := range inputs.sheets {
 		file := sheet.path
 		text := uncommented[file]
-		// @trap: a custom property's name is no color (--cui-c-console-gray-fill-hover)
+		// a custom property's name is no color (--cui-c-console-gray-fill-hover)
 		var decls []string
 		for _, match := range declValue.FindAllStringSubmatch(text, -1) {
 			decls = append(decls, match[1])
@@ -807,7 +807,7 @@ func TestTokens(t *testing.T) {
 			}
 		}
 		check.Equal(t, file+" writes no color of its own", literal, "none")
-		// @invariant: rule 1: nothing !important, which a utility on the same element
+		// rule 1: nothing !important, which a utility on the same element
 		// would lose to. base.css's reduced-motion block is the exception: it must override
 		// every transition a part declares, whatever its layer or specificity
 		still := text
@@ -821,7 +821,7 @@ func TestTokens(t *testing.T) {
 			has = "has !important"
 		}
 		check.Equal(t, file+" writes nothing !important (rule 1)", has, "none")
-		// @invariant: a console part reads the console's slots alone; the dialog's backdrop the
+		// a console part reads the console's slots alone; the dialog's backdrop the
 		// scrim, which the toolkit names none of
 		if strings.HasPrefix(file, filepath.Join("components", "console")) {
 			var other []string
@@ -840,7 +840,7 @@ func TestTokens(t *testing.T) {
 	}
 }
 
-// @external: Node's readdirSync(dir, { recursive: true }) lists breadth first: a
+// Node's readdirSync(dir, { recursive: true }) lists breadth first: a
 // directory's entries, then each subdirectory's in the order they were listed
 func nodeRecursiveCSS(t *testing.T, root, prefix string) []string {
 	t.Helper()

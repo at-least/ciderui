@@ -57,7 +57,7 @@ func TestType(t *testing.T) {
 		}
 	})
 
-	// @external: the store defines no t-body: cui-body is the page's body text
+	// the store defines no t-body: cui-body is the page's body text
 	reading := func(page reference.Page, name string, width int, prop string) string {
 		probe := "type.t-" + name
 		if name == "body" {
@@ -90,7 +90,7 @@ func TestType(t *testing.T) {
 			for _, prop := range []string{"font-size", "line-height", "font-weight"} {
 				check.Equal(t, fmt.Sprintf("cui-%s %s at %dpx", name, prop, width), got[prop], storeValue(name, width, prop))
 			}
-			// @trap: for apple.com's size, not the read one: a wrong size is its own failure
+			// for apple.com's size, not the read one: a wrong size is its own failure
 			size, err := strconv.ParseFloat(strings.TrimSuffix(storeValue(name, width, "font-size"), "px"), 64)
 			if err != nil {
 				t.Fatal(err)
@@ -117,7 +117,7 @@ func TestType(t *testing.T) {
 		check.Equal(t, fmt.Sprintf("lg:cui-headline-elevated over cui-headline at %dpx", v.width), read("#variant", "font-size")["font-size"], v.variant)
 		check.Equal(t, fmt.Sprintf("text-[20px] over cui-headline at %dpx", v.width), read("#plain", "font-size")["font-size"], "20px")
 	}
-	// @external: Traditional Chinese: apple.com/tw's store, line height and letter-spacing
+	// Traditional Chinese: apple.com/tw's store, line height and letter-spacing
 	// as it reads them
 	if _, err := opened.Page.Evaluate(`() => { document.documentElement.lang = 'zh-Hant'; }`); err != nil {
 		t.Fatal(err)

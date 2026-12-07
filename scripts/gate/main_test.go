@@ -40,7 +40,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	return cmd.ProcessState.ExitCode(), out.String(), errOut.String()
 }
 
-// @trap: go writes "go: downloading …" to stderr when the module cache is cold, which corrupts gofmt's file list if merged into stdout.
+// go writes "go: downloading …" to stderr when the module cache is cold, which corrupts gofmt's file list if merged into stdout.
 func TestRunReturnsStdoutAlone(t *testing.T) {
 	got, err := run("sh", "-c", "printf 'noise\\n' >&2; printf 'data\\n'")
 	if err != nil {
@@ -63,14 +63,14 @@ func TestRunErrorIncludesStdoutAndStderr(t *testing.T) {
 }
 
 func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
-	// @external: no go on the subprocess's PATH: were a refusal dropped, no check could start
+	// no go on the subprocess's PATH: were a refusal dropped, no check could start
 	code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", "PATH=" + t.TempDir()}, "check")
 	if want := "usage: go run ./scripts/gate\n"; code != 2 || stdout != "" || stderr != want {
 		t.Errorf("gate check: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", code, stdout, stderr, "", want)
 	}
 }
 
-// @invariant: the gate reads this tree alone (decision 64)
+// the gate reads this tree alone (decision 64)
 func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T) {
 	cases := []struct {
 		name  string

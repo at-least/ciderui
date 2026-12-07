@@ -1,6 +1,6 @@
 //go:build browser
 
-// @invariant: The kit's rules that hold for every part, read off every example, not listed
+// The kit's rules that hold for every part, read off every example, not listed
 // per part: a new part is held to them with no line of its own.
 package rules
 
@@ -23,7 +23,7 @@ import (
 	"github.com/at-least/ciderui/reference/tracking/table"
 )
 
-// @invariant: rule 5: what (hover: hover) gates, a touch screen never matches
+// rule 5: what (hover: hover) gates, a touch screen never matches
 // (internal/browser fails a touch page where it does)
 func hoverOutsideItsQuery(text string) []string {
 	var enclosing, found []string
@@ -49,21 +49,21 @@ func hoverOutsideItsQuery(text string) []string {
 	return found
 }
 
-// @invariant: rule 9's exceptions, each read in its part's test: a text field draws its
+// rule 9's exceptions, each read in its part's test: a text field draws its
 // edge or halo in the ring's place
 var noRing = []string{"cui-console-field-input", "cui-field-input"}
 
-// @external: read out of base.css, not spelled here, so the list has one copy
+// read out of base.css, not spelled here, so the list has one copy
 var haloRule = regexp.MustCompile(`(?s):is\(([^)]*)\):focus-visible\s*\{[^}]*outline: var\(--cui-focus-halo\)`)
 
-// @invariant: one control base.css's halo rule selects: its class, and the element it must
+// one control base.css's halo rule selects: its class, and the element it must
 // be where the rule names one
 type haloControl struct {
 	Tag   string
 	Class string
 }
 
-// @invariant: the console set's controls, base.css's own list, so a control the list and this
+// the console set's controls, base.css's own list, so a control the list and this
 // test disagree on fails one of them
 func haloControls(t *testing.T) []haloControl {
 	t.Helper()
@@ -89,7 +89,7 @@ type stop struct {
 	Scheme string   `json:"scheme"`
 }
 
-// @invariant: a console example's stop draws the toolkit's halo when it carries one of
+// a console example's stop draws the toolkit's halo when it carries one of
 // base.css's controls as the element the rule names, or is a button or a summary; every
 // other stop, a link's or a scroller's, keeps apple.com's ring. A halo drawn on another
 // element, a checkbox's box or a tab's pill, is read in its part's test.
@@ -100,7 +100,7 @@ func consoleHalo(s stop, controls []haloControl) bool {
 	return s.Tag == "button" || s.Tag == "summary"
 }
 
-// @invariant: the halo is read as the page ships it, not as this test spells it: an
+// the halo is read as the page ships it, not as this test spells it: an
 // element beside a stop, the token as its outline, resolved in the stop's own color scheme
 // and read once a scheme.
 func haloAsShipped(page *browser.Page, selector, scheme string, halos map[string]map[string]string) (map[string]string, error) {
@@ -145,12 +145,12 @@ const readTextAndMotion = `([set, tracking]) => {
     if (set === 'console') {
       if (cs.letterSpacing !== 'normal') spacing.push(label(e) + ': ' + cs.letterSpacing);
     } else if (/monospace\s*$/.test(cs.fontFamily)) {
-      // @external: the mono font is not the system font, whose tracking tokens.css fits:
+      // the mono font is not the system font, whose tracking tokens.css fits:
       // code keeps its own spacing, as the console's does
       if (cs.letterSpacing !== 'normal') spacing.push(label(e) + ': mono at ' + cs.letterSpacing);
     } else {
       const size = parseFloat(cs.fontSize);
-      // @trap: not "more than off": normal parses to NaN, which compares false either way
+      // not "more than off": normal parses to NaN, which compares false either way
       if (!(Math.abs(parseFloat(cs.letterSpacing) - size * tracking[size]) <= 0.001)) spacing.push(label(e) + ': ' + cs.fontSize + ' at ' + cs.letterSpacing);
     }
   }
@@ -171,7 +171,7 @@ func TestRules(t *testing.T) {
 		}
 		check.Equal(t, set.Name+": every :hover sits inside (hover: hover) (rule 5)", strings.Join(hoverOutsideItsQuery(css), " | "), "")
 	}
-	// @external: map[string]any: playwright-go's argument serializer panics on any other
+	// map[string]any: playwright-go's argument serializer panics on any other
 	// map type ("interface {} is map[string]float64, not map[string]interface {}")
 	tracking := map[string]any{}
 	for _, r := range table.CUITracking {
@@ -193,10 +193,10 @@ func TestRules(t *testing.T) {
 		examples, controls int
 		texts              int
 	)
-	// @invariant: the bookkeeping after every example, in t.Cleanup: an example that
+	// the bookkeeping after every example, in t.Cleanup: an example that
 	// calls t.Parallel resumes once this function has returned
 	t.Cleanup(func() {
-		// @invariant: an exception nothing needs is a part let off for nothing
+		// an exception nothing needs is a part let off for nothing
 		var idle []string
 		var haloClasses []string
 		for _, c := range haloControls(t) {
@@ -212,12 +212,12 @@ func TestRules(t *testing.T) {
 			}
 		}
 		check.Equal(t, "every part that sets the ring aside, and every control base.css's halo lists, is still read in an example", strings.Join(idle, " "), "")
-		// @trap: a rule read off nothing would pass having held nothing
+		// a rule read off nothing would pass having held nothing
 		check.Equal(t, fmt.Sprintf("the rules read every example (%d), its controls (%d) and its text (%d)", examples, controls, texts), strconv.FormatBool(examples > 0 && controls > 0 && texts > 0), "true")
 	})
 	suite := t
 	pool := browser.NewPool(t, 4)
-	// @trap: reuse one page per set per browser by swapping body (no example has a script) because page opens dominate runtime.
+	// reuse one page per set per browser by swapping body (no example has a script) because page opens dominate runtime.
 	pages := map[*browser.Browser]map[string]*browser.Page{}
 	pageFor := func(t *testing.T, b *browser.Browser, set string) *browser.Page {
 		t.Helper()
@@ -234,7 +234,7 @@ func TestRules(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// @invariant: the page is closed with the suite's test, after every example's,
+		// the page is closed with the suite's test, after every example's,
 		// and before the browser's (a later cleanup runs first): a browser the pool
 		// holds outlives the example that opened a page on it
 		suite.Cleanup(func() {
@@ -323,7 +323,7 @@ func TestRules(t *testing.T) {
 							}
 						}
 						selector := fmt.Sprintf(`[data-cui-control="%d"]`, i)
-						// @trap: both, as a keyboard's focus is: a field's :focus sets the ring aside
+						// both, as a keyboard's focus is: a field's :focus sets the ring aside
 						got, err := page.Read(selector, harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
 						if err != nil {
 							t.Fatal(err)

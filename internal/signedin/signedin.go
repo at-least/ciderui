@@ -67,7 +67,7 @@ func tokensJSON(spec signedinspec.Tokens) ojson.Object {
 	}
 }
 
-// @invariant: the reader's argument and what its digest is of: the probes, or the
+// the reader's argument and what its digest is of: the probes, or the
 // token spec
 func specGiven(spec signedinspec.Spec) ojson.Value {
 	if spec.Tokens != nil {
@@ -88,7 +88,7 @@ func stringArray(values []string) ojson.Array {
 	return out
 }
 
-// @invariant: JSON.stringify(val) with no indent; panics if val holds a
+// JSON.stringify(val) with no indent; panics if val holds a
 // non-UTF-8 string or an ojson.Number that is not a number
 func stringify(val ojson.Value) string {
 	var buf bytes.Buffer
@@ -96,7 +96,7 @@ func stringify(val ojson.Value) string {
 	return buf.String()
 }
 
-// @invariant: JSON.stringify(val) with no indent and each object's keys sorted
+// JSON.stringify(val) with no indent and each object's keys sorted
 // in UTF-16 order, matching the in-page reader's canon() so digests match byte
 // for byte
 func canonical(val ojson.Value) string {
@@ -137,7 +137,7 @@ func writeJSON(buf *bytes.Buffer, val ojson.Value, sorted bool) {
 		}
 		buf.WriteByte(']')
 	case ojson.Number:
-		// @invariant: a number as JavaScript writes the one it parsed, whatever the
+		// a number as JavaScript writes the one it parsed, whatever the
 		// file's literal
 		number, err := strconv.ParseFloat(string(typed), 64)
 		if err != nil {
@@ -149,7 +149,7 @@ func writeJSON(buf *bytes.Buffer, val ojson.Value, sorted bool) {
 	}
 }
 
-// @external: Array.prototype.sort's default order: UTF-16 code units, which differs
+// Array.prototype.sort's default order: UTF-16 code units, which differs
 // from Go's byte order only past U+FFFF
 func cmpString(left, right string) int {
 	return slices.Compare(utf16Units(left), utf16Units(right))
@@ -168,7 +168,7 @@ func utf16Units(input string) []uint16 {
 	return units
 }
 
-// @invariant: matches the in-page reader's sha(): SHA-256 bytes as JSON numbers
+// matches the in-page reader's sha(): SHA-256 bytes as JSON numbers
 func digest(input string) ojson.Array {
 	sum := sha256.Sum256([]byte(input))
 	out := make(ojson.Array, 0, len(sum))
@@ -294,7 +294,7 @@ func (c siteCLI) cli(args []string) (int, error) {
 	return check(cmd.name, spec, refgen.SignedInJSON(record)), nil
 }
 
-// @invariant: a record is written only once it passes check: what fails it (a probe
+// a record is written only once it passes check: what fails it (a probe
 // that matched nothing, an id) never reaches the repository
 func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, error) {
 	parsed, err := ojson.Parse(raw)
@@ -322,7 +322,7 @@ func script(name string, spec signedinspec.Spec) string {
 	return fmt.Sprintf("await (%s)(%s)", reader, stringify(specGiven(spec)))
 }
 
-// @invariant: nothing of the account in what was read: no id (six digits or more, not
+// nothing of the account in what was read: no id (six digits or more, not
 // a fraction's; a UUID), no address
 var (
 	uuidOrAddress   = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-|@`)
@@ -332,7 +332,7 @@ var (
 	longDigits      = regexp.MustCompile(`\d{6,}`)
 )
 
-// @trap: /(?<![\d.])\d{6,}/ in JavaScript: Go's regexp has no lookbehind; a run of six
+// /(?<![\d.])\d{6,}/ in JavaScript: Go's regexp has no lookbehind; a run of six
 // digits or more not after a digit or a point is a maximal run not after a point
 func holdsID(input string) bool {
 	for _, loc := range digits.FindAllStringIndex(input, -1) {
@@ -345,7 +345,7 @@ func holdsID(input string) bool {
 
 func holdsIDOrAddress(input string) bool { return holdsID(input) || uuidOrAddress.MatchString(input) }
 
-// @invariant: a JavaScript value as a template literal writes it
+// a JavaScript value as a template literal writes it
 func text(val ojson.Value) string {
 	switch typed := val.(type) {
 	case ojson.String:
@@ -363,7 +363,7 @@ func text(val ojson.Value) string {
 	}
 }
 
-// @invariant: file is the record as the page handed it back, its result's members and
+// file is the record as the page handed it back, its result's members and
 // sha256
 func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (string, []string) {
 	var result ojson.Object
@@ -480,7 +480,7 @@ func unwrapReaderOutput(name string, raw []byte) ([]byte, error) {
 	return append(ojson.Marshal(result.With(ojson.Member{Key: "sha256", Value: handed.Get("sha256")})), '\n'), nil
 }
 
-// @external: Apple's session cookies have no expiry and Chrome drops them on quit, so --login saves them to cookies.json and each launch restores them.
+// Apple's session cookies have no expiry and Chrome drops them on quit, so --login saves them to cookies.json and each launch restores them.
 // cookies is what the file held; none before the first --login.
 func (c siteCLI) chrome(cookies []playwright.OptionalCookie) (*playwright.Playwright, playwright.BrowserContext, error) {
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
@@ -557,9 +557,9 @@ func (c siteCLI) login(cookies []playwright.OptionalCookie) (err error) {
 	}
 }
 
-// @external: called every 5s while --login's window is open, because closing a macOS Chrome
+// called every 5s while --login's window is open, because closing a macOS Chrome
 // window leaves the process alive without triggering close.
-// @invariant: each failure is returned for login to print: a silent one leaves the next run
+// each failure is returned for login to print: a silent one leaves the next run
 // signed out with no cause shown
 func keepCookies(read func(urls ...string) ([]playwright.Cookie, error), cookiesPath string) error {
 	cookies, err := read()
@@ -608,12 +608,12 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	if _, err = page.Goto(c.origin+resolvedPath, playwright.PageGotoOptions{WaitUntil: playwright.WaitUntilStateLoad, Timeout: playwright.Float(120000)}); err != nil {
 		return nil, err
 	}
-	// @external: App Store Connect renders its body via script ~2s after load.
+	// App Store Connect renders its body via script ~2s after load.
 	if _, err = page.WaitForFunction("() => document.body.innerText.trim().length > 0", nil, playwright.PageWaitForFunctionOptions{Timeout: playwright.Float(60000)}); err != nil {
 		return nil, err
 	}
 	page.WaitForTimeout(float64(wait))
-	// @external: the sign-in redirect can come after the load; nothing is written then.
+	// the sign-in redirect can come after the load; nothing is written then.
 	// The message names the spec's path, never the ids
 	if err = checkPageURL(page.URL(), resolvedPath, spec.Path, name, c.site); err != nil {
 		return nil, err
@@ -647,7 +647,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 		}
 		return out, nil
 	}
-	// @invariant: the page's own JSON.stringify of what the reader handed back, so
+	// the page's own JSON.stringify of what the reader handed back, so
 	// the record keeps its keys' order
 	rawVal, err := page.Evaluate(fmt.Sprintf("(%s)(%s).then((v) => JSON.stringify(v))", reader, stringify(specGiven(spec))))
 	if err != nil {

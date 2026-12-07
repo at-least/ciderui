@@ -91,7 +91,7 @@ func TestDistInputsListsASetsPartsSheetsImportsAndSources(t *testing.T) {
 	}
 }
 
-// @invariant: Parts takes a directory under components/<set>/ as a part, never a file beside the directories
+// Parts takes a directory under components/<set>/ as a part, never a file beside the directories
 func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 	root := t.TempDir()
 	for _, dir := range []string{"components/site/nav", "components/console/alert", "components/site"} {
@@ -201,7 +201,7 @@ func TestWriteAllWritesEachSetsSheetThenTheZolaSheet(t *testing.T) {
 	}
 }
 
-// @invariant: a build that fails ends the run with its error, the builds after it not run
+// a build that fails ends the run with its error, the builds after it not run
 func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	sentinel := errors.New("compile boom")
 	for _, tc := range []struct {
@@ -230,7 +230,7 @@ func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	}
 }
 
-// @invariant: every sheet is built before one is written: a build that fails leaves dist/ as it was
+// every sheet is built before one is written: a build that fails leaves dist/ as it was
 func TestWriteAllWritesNoSheetWhenALaterBuildFails(t *testing.T) {
 	sentinel := errors.New("compile boom")
 	dist := func(set string) (string, error) {
@@ -251,7 +251,7 @@ func TestWriteAllWritesNoSheetWhenALaterBuildFails(t *testing.T) {
 	}
 }
 
-// @invariant: a sheet the build cannot write fails the run, named by its path
+// a sheet the build cannot write fails the run, named by its path
 func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 	dist := func(string) (string, error) { return "ok", nil }
 	zola := func() (string, error) { return "ok", nil }
@@ -274,7 +274,7 @@ func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 	}
 }
 
-// @external: a part with three files in its examples, one not a page
+// a part with three files in its examples, one not a page
 func writeExamples(t *testing.T, root string) Part {
 	t.Helper()
 	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
@@ -290,7 +290,7 @@ func writeExamples(t *testing.T, root string) Part {
 	return part
 }
 
-// @invariant: a part's examples are its .html files, by name
+// a part's examples are its .html files, by name
 func TestExampleFilesInListsAPartsPagesByName(t *testing.T) {
 	root := t.TempDir()
 	part := writeExamples(t, root)
@@ -311,7 +311,7 @@ func TestExampleHTMLInReadsAnExamplesMarkup(t *testing.T) {
 	}
 }
 
-// @invariant: a console example with no surface asked for is set in the console page, a site one in nothing
+// a console example with no surface asked for is set in the console page, a site one in nothing
 func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {

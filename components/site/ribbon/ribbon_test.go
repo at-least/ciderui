@@ -21,7 +21,7 @@ func TestCases(t *testing.T) {
 			Checks: []h.Check{
 				{Target: ".cui-ribbon", Props: []string{"overflow", "box-height"}, Apple: h.AppleProbe(apple.Ribbon, "ribbon")},
 				{Target: ".cui-ribbon-content", Props: slices.Concat(h.Size, []string{"color", "padding-top", "padding-bottom", "text-align"}), Apple: h.AppleProbe(apple.Ribbon, "ribbon.ground")},
-				// @external: a ribbon's ground is its page's: the AirPods page's and the store's turn white, the bag's is #f5f5f7 (2026-11-13)
+				// a ribbon's ground is its page's: the AirPods page's and the store's turn white, the bag's is #f5f5f7 (2026-11-13)
 				{Target: ".cui-ribbon-content", Props: []string{"background-color"}, Apple: h.AppleProbe(apple.Bag, "ribbon")},
 				{Target: ".cui-ribbon-content", Props: []string{"padding-left", "padding-right"}, Golden: "the message within 83.33% of the window, centered: apple.com's content's width (ribbon:ribbon.content)"},
 				{Target: ".cui-ribbon-content p", Props: slices.Concat(h.Size, []string{"margin-top", "margin-bottom"}), Apple: h.AppleProbe(apple.Ribbon, "ribbon.text")},

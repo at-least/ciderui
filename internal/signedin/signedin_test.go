@@ -16,7 +16,7 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @invariant: the text JSON.stringify writes: the keys in their order, a nil member left out, a number as
+// the text JSON.stringify writes: the keys in their order, a nil member left out, a number as
 // JavaScript writes the one it parsed
 func TestStringifyWritesJSONStringifysText(t *testing.T) {
 	t.Parallel()
@@ -35,7 +35,7 @@ func TestStringifyWritesJSONStringifysText(t *testing.T) {
 	}
 }
 
-// @invariant: canonical sorts each object's keys in UTF-16 code units, the in-page reader's canon(): U+10000,
+// canonical sorts each object's keys in UTF-16 code units, the in-page reader's canon(): U+10000,
 // a surrogate pair, sorts before U+FF00
 func TestCanonicalSortsKeysAsUTF16Units(t *testing.T) {
 	t.Parallel()
@@ -52,7 +52,7 @@ func TestCanonicalSortsKeysAsUTF16Units(t *testing.T) {
 	}
 }
 
-// @invariant: digest is SHA-256's bytes as JSON numbers, the in-page reader's sha()
+// digest is SHA-256's bytes as JSON numbers, the in-page reader's sha()
 func TestDigestIsSHA256AsNumbers(t *testing.T) {
 	t.Parallel()
 	input := `{"path":"/apps/<app>"}`
@@ -68,7 +68,7 @@ func TestDigestIsSHA256AsNumbers(t *testing.T) {
 	}
 }
 
-// @invariant: the reader's argument: each member a probe has, in their order
+// the reader's argument: each member a probe has, in their order
 func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -87,7 +87,7 @@ func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
 	}
 }
 
-// @invariant: a spec with tokens gives the token spec, whatever probes it lists
+// a spec with tokens gives the token spec, whatever probes it lists
 func TestSpecGivenGivesTheTokensForATokensSpec(t *testing.T) {
 	t.Parallel()
 	spec := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
@@ -96,7 +96,7 @@ func TestSpecGivenGivesTheTokensForATokensSpec(t *testing.T) {
 	}
 }
 
-// @invariant: the script the page runs is the reader called with the spec's own argument, the tokens reader
+// the script the page runs is the reader called with the spec's own argument, the tokens reader
 // with the download's name too
 func TestScriptCallsTheReaderWithTheSpecsArgument(t *testing.T) {
 	t.Parallel()
@@ -110,7 +110,7 @@ func TestScriptCallsTheReaderWithTheSpecsArgument(t *testing.T) {
 	}
 }
 
-// @invariant: a value as a template literal writes it: a string as itself, undefined for none, an array joined
+// a value as a template literal writes it: a string as itself, undefined for none, an array joined
 // by commas
 func TestTextWritesAValueAsATemplateLiteralDoes(t *testing.T) {
 	t.Parallel()
@@ -229,7 +229,7 @@ func TestSubstitutePath(t *testing.T) {
 	}
 }
 
-// @invariant: the message to the user names no id: a team's UUID and an app's digits become their placeholders
+// the message to the user names no id: a team's UUID and an app's digits become their placeholders
 func TestMaskPathIDsHidesTheTeamsAndAppsIDs(t *testing.T) {
 	t.Parallel()
 	got := maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/6443829102/v12345")
@@ -257,7 +257,7 @@ func TestCheckPageURL(t *testing.T) {
 	}
 }
 
-// @invariant: a URL that does not parse is the error, not a message of this package's
+// a URL that does not parse is the error, not a message of this package's
 func TestCheckPageURLRefusesAURLThatDoesNotParse(t *testing.T) {
 	t.Parallel()
 	if err := checkPageURL("://bad-url", "/apps", "/apps", "apps", "asc"); err == nil {
@@ -298,7 +298,7 @@ func TestHoldsIDOrAddress(t *testing.T) {
 	}
 }
 
-// @external: a record as the reader hands a probes page back: every probe one, in a 1920x907 window at 2x,
+// a record as the reader hands a probes page back: every probe one, in a 1920x907 window at 2x,
 // read on the spec's path by the reader
 func buildSignedRecord(spec signedinspec.Spec, path string, payloadKey string, payload ojson.Value, readerSrc string) ojson.Object {
 	result := ojson.Object{
@@ -313,7 +313,7 @@ func buildSignedRecord(spec signedinspec.Spec, path string, payloadKey string, p
 	return result.With(ojson.Member{Key: "sha256", Value: digest(canonical(result))})
 }
 
-// @external: one probe on App Store Connect's overview page, and what the reader read of it
+// one probe on App Store Connect's overview page, and what the reader read of it
 var (
 	probeSpec = signedinspec.Spec{
 		Path: "/apps/<app>/overview",
@@ -329,7 +329,7 @@ var (
 	}
 )
 
-// @invariant: a record the page handed back for the spec's own probes passes, and its summary names the count,
+// a record the page handed back for the spec's own probes passes, and its summary names the count,
 // the kind, the path, the browser, the window and the date
 func TestVerifyRecordPassesAProbesRecordThePageHandedBack(t *testing.T) {
 	t.Parallel()
@@ -343,7 +343,7 @@ func TestVerifyRecordPassesAProbesRecordThePageHandedBack(t *testing.T) {
 	}
 }
 
-// @invariant: a tokens record passes for the spec's own token spec
+// a tokens record passes for the spec's own token spec
 func TestVerifyRecordPassesATokensRecordThePageHandedBack(t *testing.T) {
 	t.Parallel()
 	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-"}}}
@@ -357,7 +357,7 @@ func TestVerifyRecordPassesATokensRecordThePageHandedBack(t *testing.T) {
 	}
 }
 
-// @invariant: a result edited after the page handed it back fails on its digest alone
+// a result edited after the page handed it back fails on its digest alone
 func TestVerifyRecordFailsAResultWhoseDigestDiffers(t *testing.T) {
 	t.Parallel()
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
@@ -369,7 +369,7 @@ func TestVerifyRecordFailsAResultWhoseDigestDiffers(t *testing.T) {
 	}
 }
 
-// @invariant: another reader, another path, a probe that matched nothing and the account's own are each
+// another reader, another path, a probe that matched nothing and the account's own are each
 // named, all in one answer
 func TestVerifyRecordNamesEachFailOfABadRecord(t *testing.T) {
 	t.Parallel()
@@ -390,7 +390,7 @@ func TestVerifyRecordNamesEachFailOfABadRecord(t *testing.T) {
 	}
 }
 
-// @invariant: a record read with other probes than the spec's fails naming what was given
+// a record read with other probes than the spec's fails naming what was given
 func TestVerifyRecordFailsARecordReadWithOtherProbes(t *testing.T) {
 	t.Parallel()
 	other := probeSpec
@@ -402,7 +402,7 @@ func TestVerifyRecordFailsARecordReadWithOtherProbes(t *testing.T) {
 	}
 }
 
-// @invariant: an empty token matched nothing, and a prefix no token begins is named
+// an empty token matched nothing, and a prefix no token begins is named
 func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 	t.Parallel()
 	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-", "--tb-font-"}}}
@@ -414,7 +414,7 @@ func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 	}
 }
 
-// @invariant: check returns 1 for a record that fails, and 0 for one that passes
+// check returns 1 for a record that fails, and 0 for one that passes
 func TestCheckReturnsOneForAFailingRecordAndZeroForOneThatPasses(t *testing.T) {
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
 	if got := check("overview", probeSpec, record); got != 0 {
@@ -426,7 +426,7 @@ func TestCheckReturnsOneForAFailingRecordAndZeroForOneThatPasses(t *testing.T) {
 	}
 }
 
-// @invariant: the reader's output, unwrapped: the result's members and sha256 as an ojson file
+// the reader's output, unwrapped: the result's members and sha256 as an ojson file
 func TestUnwrapReaderOutputGivesTheResultWithItsDigest(t *testing.T) {
 	t.Parallel()
 	got, err := unwrapReaderOutput("apps", []byte(`{"result":{"path":"/apps","probes":{}},"sha256":[1,2,3]}`))
@@ -439,7 +439,7 @@ func TestUnwrapReaderOutputGivesTheResultWithItsDigest(t *testing.T) {
 	}
 }
 
-// @invariant: output that is no object, or has no result, is refused naming the spec
+// output that is no object, or has no result, is refused naming the spec
 func TestUnwrapReaderOutputRefusesOutputWithNoResult(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -455,7 +455,7 @@ func TestUnwrapReaderOutputRefusesOutputWithNoResult(t *testing.T) {
 	}
 }
 
-// @invariant: a record is written only once it passes check: one that fails returns check's status and
+// a record is written only once it passes check: one that fails returns check's status and
 // writes nothing into the results
 func TestSaveWritesNothingForAFailingRecord(t *testing.T) {
 	t.Parallel()
@@ -475,7 +475,7 @@ func TestSaveWritesNothingForAFailingRecord(t *testing.T) {
 	}
 }
 
-// @invariant: a record that passes is written as results/overview.go and pages.go's entry
+// a record that passes is written as results/overview.go and pages.go's entry
 func TestSaveWritesTheRecordThatPasses(t *testing.T) {
 	t.Parallel()
 	results := t.TempDir()
@@ -491,7 +491,7 @@ func TestSaveWritesTheRecordThatPasses(t *testing.T) {
 	}
 }
 
-// @invariant: what is no JSON, or no object, is refused naming the spec
+// what is no JSON, or no object, is refused naming the spec
 func TestSaveRefusesWhatIsNoRecord(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -507,7 +507,7 @@ func TestSaveRefusesWhatIsNoRecord(t *testing.T) {
 	}
 }
 
-// @invariant: --save reads the file and writes the record in it, as --run would have
+// --save reads the file and writes the record in it, as --run would have
 func TestCLISaveWritesTheRecordInTheFile(t *testing.T) {
 	t.Parallel()
 	results := t.TempDir()
@@ -526,7 +526,7 @@ func TestCLISaveWritesTheRecordInTheFile(t *testing.T) {
 	}
 }
 
-// @invariant: a spec the site has none of is refused naming where the specs are
+// a spec the site has none of is refused naming where the specs are
 func TestCLIFailsASpecTheSiteHasNoneFor(t *testing.T) {
 	t.Parallel()
 	for _, args := range [][]string{{"nowhere"}, {"--run", "nowhere"}, {"--save", "nowhere", "f.json"}, {"--check", "nowhere"}} {
@@ -536,7 +536,7 @@ func TestCLIFailsASpecTheSiteHasNoneFor(t *testing.T) {
 	}
 }
 
-// @invariant: a check of a spec that has no record yet is refused naming where the records are
+// a check of a spec that has no record yet is refused naming where the records are
 func TestCLIFailsARecordTheSiteHasNoneFor(t *testing.T) {
 	t.Parallel()
 	specs := map[string]signedinspec.Spec{"button": probeSpec}
@@ -546,7 +546,7 @@ func TestCLIFailsARecordTheSiteHasNoneFor(t *testing.T) {
 	}
 }
 
-// @invariant: --save of a file that is not there is the read's error
+// --save of a file that is not there is the read's error
 func TestCLISaveFailsWhenTheFileIsNotThere(t *testing.T) {
 	t.Parallel()
 	specs := map[string]signedinspec.Spec{"button": probeSpec}
@@ -555,7 +555,7 @@ func TestCLISaveFailsWhenTheFileIsNotThere(t *testing.T) {
 	}
 }
 
-// @invariant: cookies.json is read once the command that launches Chrome starts: none before --login's
+// cookies.json is read once the command that launches Chrome starts: none before --login's
 // first save
 func TestCookiesAreNoneBeforeTheFirstLogin(t *testing.T) {
 	t.Parallel()
@@ -565,7 +565,7 @@ func TestCookiesAreNoneBeforeTheFirstLogin(t *testing.T) {
 	}
 }
 
-// @invariant: what the file holds is given back, each cookie as it was saved
+// what the file holds is given back, each cookie as it was saved
 func TestCookiesGiveWhatTheFileHolds(t *testing.T) {
 	t.Parallel()
 	profileDir := t.TempDir()
@@ -579,7 +579,7 @@ func TestCookiesGiveWhatTheFileHolds(t *testing.T) {
 	}
 }
 
-// @invariant: a file Chrome cannot be given back is said with its path
+// a file Chrome cannot be given back is said with its path
 func TestCookiesFailWithAFileThatIsNoJSON(t *testing.T) {
 	t.Parallel()
 	profileDir := t.TempDir()
@@ -592,7 +592,7 @@ func TestCookiesFailWithAFileThatIsNoJSON(t *testing.T) {
 	}
 }
 
-// @invariant: each failure of the 5s save is returned for --login to print: the window may never close, and a
+// each failure of the 5s save is returned for --login to print: the window may never close, and a
 // silent one leaves the next run signed out with no cause shown
 func TestKeepCookies(t *testing.T) {
 	nan := math.NaN()

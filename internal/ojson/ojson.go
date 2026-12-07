@@ -247,7 +247,7 @@ func (e encoder) write(val Value, depth int) {
 	}
 }
 
-// @external: JSON.stringify's escapes: the quote, the backslash, and the control
+// JSON.stringify's escapes: the quote, the backslash, and the control
 // characters (\b \f \n \r \t by name, the rest as \u00xx); nothing else
 func quote(buf *bytes.Buffer, text string) {
 	if !utf8.ValidString(text) {

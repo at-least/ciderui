@@ -27,7 +27,7 @@ var hoverLink = signedinspec.Spec{
 	},
 }
 
-// @external: The analytics menu's item under the pointer (the page marks it
+// The analytics menu's item under the pointer (the page marks it
 // rt-Item--effect--hover): read with the pointer resting on a menu item that
 // is not the current one.
 var hoverMenu = func() signedinspec.Spec {

@@ -25,11 +25,11 @@ import (
 const LucideVersion = "1.61.0"
 
 const (
-	// @invariant: one version builds dist/ and, through `ciderui css`, a site's own
+	// one version builds dist/ and, through `ciderui css`, a site's own
 	// utilities, so the two sheets cannot part
 	tailwindVersion = "4.3.3"
 
-	// @invariant: the theme's min_version (zola/theme.toml): its checks build with the
+	// the theme's min_version (zola/theme.toml): its checks build with the
 	// oldest Zola a site may use
 	zolaVersion = "0.23.6"
 
@@ -49,7 +49,7 @@ type npmPkg struct {
 	sha256  string
 }
 
-// @external: sums are the upstream release SHA-256 digests for each platform archive or binary
+// sums are the upstream release SHA-256 digests for each platform archive or binary
 var (
 	tailwindAssets = map[string]binAsset{
 		"linux/amd64":  {url: "https://github.com/tailwindlabs/tailwindcss/releases/download/v" + tailwindVersion + "/tailwindcss-linux-x64", sha256: "dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a"},
@@ -67,7 +67,7 @@ var (
 	axePkg    = npmPkg{name: "axe-core", version: "4.14.0", sha256: "2277b0a3ef47af9b52497faa3e71598e86e0a0e5e6eb295207a5657ede4709af"}
 )
 
-// @invariant: jsdom's full dependency tree at jsdomVersion, resolved so every package's
+// jsdom's full dependency tree at jsdomVersion, resolved so every package's
 // version range holds in a flat node_modules; bumping jsdomVersion requires re-resolving
 var jsdomPkgs = []npmPkg{
 	{name: "jsdom", version: jsdomVersion, sha256: "53b0b47dbcebe37833e4cbcf162d9fc628a038eeddcb1e68255a4957381da109"},
@@ -150,7 +150,7 @@ func (c cache) jsdom() (string, error) {
 	return tree, nil
 }
 
-// @invariant: two lists, one fetch. The test image (Linux) runs the browser half alone, which reads Tailwind,
+// two lists, one fetch. The test image (Linux) runs the browser half alone, which reads Tailwind,
 // Zola and axe: Node, Lucide and jsdom it could not run. The host (a Mac) runs the gate's own checks too,
 // which read all six. A tool is named beside its fetch so a test can read a list
 type tool struct {
@@ -197,7 +197,7 @@ func (c cache) runTailwind(entryPath, outPath string) error {
 	if err != nil {
 		return err
 	}
-	// @external: Tailwind's standalone Bun binary extracts .node addons into TMPDIR without
+	// Tailwind's standalone Bun binary extracts .node addons into TMPDIR without
 	// O_EXCL, colliding when parallel processes share /tmp; progress prints on stderr
 	tmpDir, err := os.MkdirTemp("", "ciderui-tw-*")
 	if err != nil {
@@ -244,7 +244,7 @@ func Fetch() error {
 	return user.fetchEach(toolsFor(runtime.GOOS))
 }
 
-// @invariant: the host (a Mac) fetches the host's list, the image (Linux) the image's: no other system runs a check
+// the host (a Mac) fetches the host's list, the image (Linux) the image's: no other system runs a check
 func toolsFor(goos string) toolList {
 	if goos == "darwin" {
 		return hostTools
@@ -277,7 +277,7 @@ func resolvePlatform(tool string, assets map[string]binAsset, platform string) (
 	return asset, nil
 }
 
-// @external: the npm registry serves scoped tarballs at /@scope%2fpkg/-/pkg-version.tgz
+// the npm registry serves scoped tarballs at /@scope%2fpkg/-/pkg-version.tgz
 func npmURL(name, version string) string {
 	if scope, pkg, ok := strings.Cut(name, "/"); ok {
 		return "https://registry.npmjs.org/" + scope + "%2f" + pkg + "/-/" + pkg + "-" + version + ".tgz"
@@ -345,7 +345,7 @@ func (c cache) fetch(url, sha256Hex string, mode fs.FileMode) (string, error) {
 	if err = os.MkdirAll(dir, 0o755); err != nil {
 		return "", fmt.Errorf("pinned: %w", err)
 	}
-	// @trap: chmod and close before rename: a warm cache never mutates permissions, and
+	// chmod and close before rename: a warm cache never mutates permissions, and
 	// closing the write FD before rename prevents ETXTBSY when a concurrent caller execs dest
 	tmp, err := os.CreateTemp(dir, ".fetch-*")
 	if err != nil {
@@ -434,7 +434,7 @@ func unpackFile(tarballPath, member, dest string, mode fs.FileMode) (string, err
 	}
 }
 
-// @trap: link(2) never replaces an already-published dest, preventing a racing
+// link(2) never replaces an already-published dest, preventing a racing
 // goroutine's fork() from inheriting a write FD to an inode that Rename swaps onto dest
 func publishFile(tmpName, dest string) error {
 	err := os.Link(tmpName, dest)
@@ -509,7 +509,7 @@ func unpackDir(tarballPath, destDir string) (string, error) {
 	if topDir == "" {
 		return "", fmt.Errorf("pinned: unpack %s: archive contains no files", tarballPath)
 	}
-	// @external: POSIX rename onto a non-empty destDir placed by a concurrent process
+	// POSIX rename onto a non-empty destDir placed by a concurrent process
 	// fails with ENOTEMPTY/EEXIST; destDir is complete whenever it exists
 	if err := os.Rename(filepath.Join(tmpRoot, topDir), destDir); err != nil && !dirExists(destDir) {
 		return "", fmt.Errorf("pinned: %w", err)

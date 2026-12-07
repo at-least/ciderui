@@ -252,7 +252,7 @@ func icon(inner string) Icon {
 	return out.Bytes(), nil
 }
 
-// @invariant: iconNodes reads icon-nodes.json in file order because a Go map would sort both icons and attributes.
+// iconNodes reads icon-nodes.json in file order because a Go map would sort both icons and attributes.
 func iconNodes(raw []byte) ([]icon, error) {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	if err := delim(decoder, '{'); err != nil {

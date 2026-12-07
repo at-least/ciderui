@@ -182,7 +182,7 @@ func run() (bool, error) {
 	return true, nil
 }
 
-// @invariant: got's keys in the order the steps set them, as the record keeps them
+// got's keys in the order the steps set them, as the record keeps them
 func steps(page probe.Page, ios bool, click func(string) error, call func(string) string) (ojson.Object, error) {
 	var got ojson.Object
 	set := func(key, expr string) error {
@@ -297,7 +297,7 @@ func at(value ojson.Value, index int) ojson.Value {
 	return arr[index]
 }
 
-// @invariant: a number's value; NaN for anything else, so a comparison with what is not
+// a number's value; NaN for anything else, so a comparison with what is not
 // a number fails as JavaScript's with undefined does
 func number(value ojson.Value) float64 {
 	raw, ok := value.(ojson.Number)

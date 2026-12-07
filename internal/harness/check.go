@@ -28,7 +28,7 @@ type tbQuery struct {
 	name    string
 }
 
-// @invariant: fonts.css is imported before the parts: without it the image's Chromium falls back to Arial.
+// fonts.css is imported before the parts: without it the image's Chromium falls back to Arial.
 func kitSheet(parts []kit.Part) kit.Sheet {
 	imports := make([]string, 0, 2+len(parts))
 	imports = append(imports, `@import "fonts.css";`, `@import "index.css";`)
@@ -42,7 +42,7 @@ func kitSheet(parts []kit.Part) kit.Sheet {
 	}
 }
 
-// @trap: rewriting golden.json from some cases would drop the others' values
+// rewriting golden.json from some cases would drop the others' values
 func validateRun(part string, cases []Case, recording bool, runFilter string) error {
 	if recording && runFilter != "" {
 		return errors.New("UPDATE_GOLDEN=1 runs every case: drop -run")
@@ -93,7 +93,7 @@ func goldenKey(caseName string, chk Check, width int, prop string) string {
 	return fmt.Sprintf("%s | %s%s%s | %d | %s", caseName, chk.Target, chk.Pseudo, stateSuffix(chk.State), width, prop)
 }
 
-// @external: apple.com and App Store Connect drew SF while ciderui draws Inter here, so a
+// apple.com and App Store Connect drew SF while ciderui draws Inter here, so a
 // width is the text's and cannot match across fonts
 func isWidthProp(prop string) bool {
 	return prop == "width" || prop == "box-width"
@@ -131,7 +131,7 @@ func resolveApple(label string, chk Check, width int) ([]propWant, error) {
 	return wants, nil
 }
 
-// @external: App Store Connect's probes were read at 1920px: a value that does not move
+// App Store Connect's probes were read at 1920px: a value that does not move
 // with the window's width (a console part's own sizes)
 func resolveASC(label string, chk Check) ([]propWant, error) {
 	probe := chk.ASC
@@ -153,7 +153,7 @@ func resolveASC(label string, chk Check) ([]propWant, error) {
 	return wants, nil
 }
 
-// @invariant: the harness's box reads (internal/browser) are lengths: a token for one is
+// the harness's box reads (internal/browser) are lengths: a token for one is
 // read on a block probe as height or width
 func tbCSSProp(prop string) string {
 	switch prop {

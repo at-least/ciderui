@@ -20,7 +20,7 @@ const (
 
 type slotKey struct{ prefix, slot string }
 
-// @invariant: when anyValue is true, values is empty and orQuoted is "";
+// when anyValue is true, values is empty and orQuoted is "";
 // otherwise values holds at least one distinct sorted value and orQuoted formats them with "or".
 type dataSpec struct {
 	attr      string
@@ -30,7 +30,7 @@ type dataSpec struct {
 	noDefault bool
 }
 
-// @invariant: sortedClasses is strictly ascending and holds the exact keys of classSet;
+// sortedClasses is strictly ascending and holds the exact keys of classSet;
 // every key in classData belongs to classSet with its slice sorted by attr,
 // and controlledDataAttrs is the union of spec.attr across classData.
 type vocab struct {
@@ -44,14 +44,14 @@ type vocab struct {
 	classData           map[string][]dataSpec
 }
 
-// @invariant: immutable once returned by deriveFacts; safe for concurrent readers without locks.
+// immutable once returned by deriveFacts; safe for concurrent readers without locks.
 type facts struct {
 	siteHref    string
 	consoleHref string
 	sets        [3]vocab
 }
 
-// @trap: the built stylesheets, not the parts' sources: the bytes Assets serves are flat CSS, and a class,
+// the built stylesheets, not the parts' sources: the bytes Assets serves are flat CSS, and a class,
 // a value or a color read from them cannot differ from what the page draws
 type kitSources struct {
 	siteHref, consoleHref         string
@@ -141,7 +141,7 @@ func deriveFacts(src kitSources) (facts, error) {
 	return derived, nil
 }
 
-// @invariant: CheckMarkup says what to write on a class with no default (markup.go's requiredDataAttr) by the
+// CheckMarkup says what to write on a class with no default (markup.go's requiredDataAttr) by the
 // values the kit's rules select, so a required attribute no rule selects a value for would leave that message unsaid
 func requireDataAttrs(both vocab) error {
 	var problems []string
@@ -196,7 +196,7 @@ func readBuiltSheet(cssText string) (builtSheet, error) {
 	return sheet, nil
 }
 
-// @trap: base.css's coarse-pointer touch target names classes of both sets in both built stylesheets, inside
+// base.css's coarse-pointer touch target names classes of both sets in both built stylesheets, inside
 // @layer base, so a class both name is the set's whose own rules name it outside that layer
 func classesOfOneSet(named, otherNamed map[string]bool) map[string]bool {
 	alone := map[string]bool{}
@@ -288,7 +288,7 @@ func newVocab(src vocabSources) vocab {
 	}
 }
 
-// @invariant: a utility named here reads a --cui-set-* variable that each set's
+// a utility named here reads a --cui-set-* variable that each set's
 // stylesheet points at one of its own --cui-c-* slots.
 var themeUtilities = []struct {
 	variablePrefix string

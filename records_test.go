@@ -12,7 +12,7 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// @invariant: every part with a record in Chromium has one in Safari, whose keys are all Chromium's: a part
+// every part with a record in Chromium has one in Safari, whose keys are all Chromium's: a part
 // added without its Safari record, and a Safari value left behind by a check that is gone, stop at the
 // commit, not at the next Safari round (decision 66). The directories are read, not a list of parts
 func TestEveryPartsSafariRecordFollowsItsChromiumRecord(t *testing.T) {

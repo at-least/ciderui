@@ -13,7 +13,7 @@ const (
 	off             = "label:nth-child(1)"
 	on              = "label:nth-child(2)"
 	disabled        = "label:nth-child(3)"
-	// @invariant: a box with no words beside it, as a table's cell writes it by hand
+	// a box with no words beside it, as a table's cell writes it by hand
 	// (console-table's scroll.html): no Go type writes it, so no example of this part holds it
 	unlabeled = `<div class="grid gap-3"><span class="cui-console-checkbox"><input class="cui-console-checkbox-input" type="checkbox" aria-label="Select all" name="all"><span class="cui-console-checkbox-box" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></span></span></div>`
 )

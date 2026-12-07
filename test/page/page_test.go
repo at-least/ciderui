@@ -138,7 +138,7 @@ func TestPage(t *testing.T) {
 	for _, prop := range []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"} {
 		check.Equal(t, fmt.Sprintf("body %s is apple.com's home:page.body", prop), body[prop], homeBody.prop(prop))
 	}
-	// @external: Firefox's, on macOS: Chromium drops it, so the stylesheet is read
+	// Firefox's, on macOS: Chromium drops it, so the stylesheet is read
 	check.Equal(t, "body declares -moz-osx-font-smoothing grayscale, as apple.com's stylesheets do", strconv.FormatBool(mozSmooth.MatchString(css)), "true")
 	fitted := 17.0
 	check.Within(t, "body letter-spacing is the 17px fitted value", body["letter-spacing"], check.Number(fitted*0.0029)+"px", 0.001)
@@ -166,7 +166,7 @@ func TestPage(t *testing.T) {
 		}
 		got := opened.read("#"+id, []string{"color", "background-color"}, browser.ReadOptions{})
 		check.Equal(t, fmt.Sprintf("%s: its color %s", what, scheme), got["color"], want["color"])
-		// @external: a paragraph paints no ground of its own: only the blocks do
+		// a paragraph paints no ground of its own: only the blocks do
 		if !strings.HasPrefix(id, "in-") && id != "text" {
 			check.Equal(t, fmt.Sprintf("%s: its ground %s", what, scheme), got["background-color"], want["background-color"])
 		}
@@ -218,7 +218,7 @@ func TestPage(t *testing.T) {
 	check.Equal(t, "reduced motion scrolls at once", opened.elem("#smooth").prop("scroll-behavior"), "auto")
 	check.Equal(t, "reduced motion scrolls a fixed background with its page", opened.elem("#fixed").prop("background-attachment"), "scroll")
 
-	// @invariant: a site's setup as README.md tells it: its own utilities' stylesheet, built once,
+	// a site's setup as README.md tells it: its own utilities' stylesheet, built once,
 	// linked after the set's dist stylesheet
 	own, err := kit.CompileOwnSheet(ownClasses)
 	if err != nil {
@@ -241,7 +241,7 @@ func TestPage(t *testing.T) {
 			t.Fatal(err)
 		}
 		drawn[set.Name] = map[string]string{}
-		// @trap: dark too: the console's link and accent share a light side
+		// dark too: the console's link and accent share a light side
 		for _, scheme := range []string{"light", "dark"} {
 			if scheme == "dark" {
 				if _, err := opened.Page.Page.Evaluate(`() => document.documentElement.classList.add('cui-dark')`); err != nil {
@@ -266,7 +266,7 @@ func TestPage(t *testing.T) {
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
 		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
 	}
-	// @trap: a set whose names drew the other set's colors would pass the checks above were
+	// a set whose names drew the other set's colors would pass the checks above were
 	// the two the same
 	check.Equal(t, "the sets draw text-secondary apart", strconv.FormatBool(drawn["site"]["secondary"] != drawn["console"]["secondary"]), "true")
 	check.Equal(t, "the sets draw a bare border apart", strconv.FormatBool(drawn["site"]["bare"] != drawn["console"]["bare"]), "true")

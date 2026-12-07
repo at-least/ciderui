@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The global nav's search, opened (its button clicked once, at the first
+// The global nav's search, opened (its button clicked once, at the first
 // width of each of the nav's layouts: it stays open as the window narrows
 // within one, and closes where the nav changes, at 833px), so its probes are
 // a spec of their own: the home page's flyout, its field (the input, its
@@ -34,7 +34,7 @@ func search() pagespec.Page {
 		Probes: []pagespec.Probe{
 			{Name: "nav", Click: "#globalnav-menubutton-link-search", Pointer: pagespec.At(200, 430), Animations: "#globalnav", Select: "#globalnav", Props: NAV, Vars: navVars, Box: true, Position: true, Widths: WIDE},
 			{Name: "nav.phone", Click: "#globalnav-menubutton-link-search", Pointer: pagespec.At(200, 850), Animations: "#globalnav", Select: "#globalnav", Props: NAV, Vars: navVars, Box: true, Position: true, Widths: PHONE},
-			// @external: the bar's content box, the sheet's ground to 833px; the page held
+			// the bar's content box, the sheet's ground to 833px; the page held
 			{Name: "content", Select: "#globalnav .globalnav-content", Props: slices.Concat([]string{"position", "top", "height", "background-color"}, blurProps, []string{"z-index"}, motionProps), Box: true, Position: true},
 			{Name: "root", Select: "html", Props: []string{"overflow-y"}},
 			{Name: "body", Select: "body", Props: []string{"overflow-y"}},
@@ -59,7 +59,7 @@ func search() pagespec.Page {
 			{Name: "results.icon-compact", Select: FLY + " .globalnav-searchresults-list-icon .globalnav-image-compact svg", Props: []string{"width", "height", "fill"}, Box: true, Position: true, Widths: PHONE},
 			{Name: "results.text", Select: FLY + " .globalnav-searchresults-list-text", Props: slices.Concat(typeProps, SPACE), Box: true, Position: true},
 			{Name: "curtain", Select: "#globalnav-curtain", Props: slices.Concat([]string{"position", "top", "z-index", "background-color"}, blurProps, []string{"opacity", "visibility"}, motionProps), Box: true, Position: true},
-			// @invariant: the forced states last: the still style that holds them cancels the
+			// the forced states last: the still style that holds them cancels the
 			// page's animations, and taking it off starts them again, from the rows'
 			// first frame (4px up and transparent), which a probe read after them
 			// reads (the link's own rest is read before its states)

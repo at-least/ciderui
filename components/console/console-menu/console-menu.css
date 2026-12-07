@@ -1,5 +1,5 @@
 @layer components {
-  /* @trap: a part's sidebar block sits after the part's base and its media queries: equal
+  /* a part's sidebar block sits after the part's base and its media queries: equal
      specificity, so the later one wins */
   .cui-console-menu {
     --cui-console-menu-hover: var(--cui-c-console-neutral-fill-quaternary);

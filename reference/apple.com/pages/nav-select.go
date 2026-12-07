@@ -2,7 +2,7 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// @external: What of the home page can be selected, for the global nav's: apple.com's
+// What of the home page can be selected, for the global nav's: apple.com's
 // stylesheet sets user-select: none on #globalnav and on #globalnav
 // .globalnav-list (globalheader.css), nowhere else
 // in the nav, its search's field not excepted. Read here as each element

@@ -8,7 +8,7 @@ import (
 
 const tvPlayerURL = "https://tv.apple.com/us/collection/trailers/uts.col.Trailers.umc.cmc.vtoh0mn0xn7t3c643xqonfzy"
 
-// @invariant: opening the player, showing its controls and pausing it: each once, in turn
+// opening the player, showing its controls and pausing it: each once, in turn
 func tvPlayerOpen() []pagespec.Probe {
 	return []pagespec.Probe{
 		{Name: "dialog", Click: "a.lockup", Clicked: 6000, Select: "dialog.playback-view", Props: []string{"background-color", "color", "padding-top", "padding-left"}, Box: true},
@@ -16,7 +16,7 @@ func tvPlayerOpen() []pagespec.Probe {
 	}
 }
 
-// @external: tv.apple.com's video player, a trailer paused with its controls shown:
+// tv.apple.com's video player, a trailer paused with its controls shown:
 // the first trailer opened from Ted Lasso's
 // trailers, the video clicked (its controls shown), the centre pause clicked; paused,
 // the controls stay. The video is clicked at a point: over it lies the trailers'
@@ -29,7 +29,7 @@ func tvPlayerOpen() []pagespec.Probe {
 func tvPlayer() pagespec.Page {
 	STATES := []string{"hover", "active", "focus-visible"}
 	CONTROL := slices.Concat(boxProps, []string{"color", "opacity", "cursor", "width", "height", "transform"}, focusProps, motionProps)
-	// @external: the custom properties its range inputs are drawn by (a track, the part
+	// the custom properties its range inputs are drawn by (a track, the part
 	// played, the thumb), read on the input: a thumb's computed style is not
 	// read (getComputedStyle with ::-webkit-slider-thumb gave the input's own)
 	RANGE := []string{

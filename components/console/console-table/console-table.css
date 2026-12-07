@@ -47,7 +47,7 @@
       padding-inline-end: 0;
     }
 
-    /* @invariant: on the first cell, flush at the table's start: a row draws no border of
+    /* on the first cell, flush at the table's start: a row draws no border of
        its own, and forced colors drop a shadow. Before the checkbox cell's touch padding,
        which keeps its room */
     :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
@@ -155,7 +155,7 @@
         content: none;
       }
 
-      /* @invariant: after :where(td)'s display: same specificity */
+      /* after :where(td)'s display: same specificity */
       :where(td[data-empty]) {
         display: none;
       }

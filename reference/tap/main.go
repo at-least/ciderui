@@ -22,7 +22,7 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @invariant: what is tapped, in order: its id (the DevTools protocol's taps) and its
+// what is tapped, in order: its id (the DevTools protocol's taps) and its
 // label (XCUITest's)
 var steps = []struct{ id, label string }{{"plain", "Plain"}, {"gated", "Gated"}, {"elsewhere", "Elsewhere"}, {"menu-button", "Menu"}, {"menu-close", "Close"}}
 
@@ -40,7 +40,7 @@ func main() {
 	}
 }
 
-// @invariant: what the page sent to /report, in the order it came
+// what the page sent to /report, in the order it came
 type reports struct {
 	mu     sync.Mutex
 	values ojson.Array
@@ -52,7 +52,7 @@ func (r *reports) all() ojson.Array {
 	return append(ojson.Array{}, r.values...)
 }
 
-// @invariant: the page's report of the i-th tap
+// the page's report of the i-th tap
 func (r *reports) reported(i int, id string) error {
 	for attempt := 0; len(r.all()) < i+1; attempt++ {
 		if attempt == 100 {
@@ -203,7 +203,7 @@ func run() (bool, error) {
 		}
 		fmt.Printf("%s %s\n", mark, item.name)
 	}
-	// @invariant: what is recorded beside the claims: where the hover goes with the next tap,
+	// what is recorded beside the claims: where the hover goes with the next tap,
 	// and the focus a tap gives
 	fmt.Printf("seen: the plain button tapped, focused %s; the gated one tapped, the plain one still hovered %s, the gated one focused %s; somewhere else tapped, the gated one still hovered %s\n",
 		text(at(recorded, 0, "plain", "focus")), text(at(recorded, 1, "plain", "hover")), text(at(recorded, 1, "gated", "focus")), text(at(recorded, 2, "gated", "hover")))
@@ -253,7 +253,7 @@ func viaDevTools(browser, url string, sent *reports) (label string, err error) {
 		if stepErr != nil {
 			return "", stepErr
 		}
-		// @trap: plain maps and []any down to the leaves: playwright-go's argument
+		// plain maps and []any down to the leaves: playwright-go's argument
 		// serializer panics on any other map
 		if _, stepErr = cdp.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": x, "y": y}}}); stepErr != nil {
 			return "", stepErr
@@ -286,7 +286,7 @@ func viaTouchscreen(browser, url string, sent *reports) (label string, err error
 		if stepErr != nil {
 			return "", stepErr
 		}
-		// @trap: playwright-go's Touchscreen.Tap takes whole pixels where Node's took the
+		// playwright-go's Touchscreen.Tap takes whole pixels where Node's took the
 		// box's exact middle: rounded to the nearest
 		if stepErr = pw.Touchscreen().Tap(int(math.Round(x)), int(math.Round(y))); stepErr != nil {
 			return "", stepErr

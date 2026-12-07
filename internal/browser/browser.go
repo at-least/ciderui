@@ -38,7 +38,7 @@ func Launch(tb testing.TB) *Browser {
 	return launched
 }
 
-// @invariant: a browser is stopped by tb's test, where an error to start one
+// a browser is stopped by tb's test, where an error to start one
 // is the caller's to report, from its own goroutine
 func launch(tb testing.TB) (*Browser, error) {
 	tb.Helper()
@@ -49,7 +49,7 @@ func launch(tb testing.TB) (*Browser, error) {
 	if err != nil {
 		return nil, fmt.Errorf("playwright: %w", err)
 	}
-	// @external: on Linux Chromium hints every glyph to a whole-pixel advance without
+	// on Linux Chromium hints every glyph to a whole-pixel advance without
 	// --font-render-hinting=none (reference/tracking/)
 	launched, err := driver.Chromium.Launch(playwright.BrowserTypeLaunchOptions{Args: []string{"--font-render-hinting=none"}})
 	if err != nil {
@@ -70,7 +70,7 @@ func launch(tb testing.TB) (*Browser, error) {
 }
 
 // Pool lends up to limit browsers, each with a playwright-go pipe of its own.
-// @trap: playwright-go's pipe Send holds no lock, so concurrent messages over 4 KiB on one pipe interleave.
+// playwright-go's pipe Send holds no lock, so concurrent messages over 4 KiB on one pipe interleave.
 type Pool struct {
 	idle     chan *Browser
 	launches chan struct{}
@@ -85,7 +85,7 @@ func NewPool(tb testing.TB, limit int) *Pool {
 	return newPool(limit, func() (*Browser, error) { return launch(tb) })
 }
 
-// @invariant: launches holds one right for each browser not yet launched, and nothing counts the live ones: a
+// launches holds one right for each browser not yet launched, and nothing counts the live ones: a
 // launch that fails puts its right back, so a caller waiting behind it launches in its turn and hears why
 func newPool(limit int, launch func() (*Browser, error)) *Pool {
 	pool := &Pool{idle: make(chan *Browser, limit), launches: make(chan struct{}, limit), launch: launch}
@@ -139,7 +139,7 @@ type Page struct {
 	cdp     playwright.CDPSession
 	context playwright.BrowserContext
 	height  int
-	// @invariant: unserved is why each request of the page that got no answer got none. Playwright's goroutine
+	// unserved is why each request of the page that got no answer got none. Playwright's goroutine
 	// writes it, and the next call on the page takes it off and returns it, once, to the page's user: a page that
 	// drew without a file it asked for is not one to read
 	mu       sync.Mutex
@@ -160,7 +160,7 @@ func (p *Page) withUnserved(err error) error {
 	return errors.Join(errors.Join(unserved...), err)
 }
 
-// @trap: fonts are served from an in-memory origin while the page stays about:blank so (0, 0) never hovers content and #fragment links stay local.
+// fonts are served from an in-memory origin while the page stays about:blank so (0, 0) never hovers content and #fragment links stay local.
 const fontsOrigin = "http://ciderui.test/fonts/"
 
 var unrewrittenFont = regexp.MustCompile(`url\(["']?(\.\./)*fonts/`)
@@ -191,7 +191,7 @@ func buildContextOptions(options Options) (playwright.BrowserNewContextOptions, 
 
 func rewriteFontURLs(css string) (string, error) {
 	served := strings.ReplaceAll(css, "url(fonts/", "url("+fontsOrigin)
-	// @trap: a form not rewritten would load from about:blank, which fails silently: its
+	// a form not rewritten would load from about:blank, which fails silently: its
 	// text in a fallback face, every check read off that
 	if unrewrittenFont.MatchString(served) {
 		return "", errors.New("browser: the stylesheet names its fonts in a form not rewritten here")
@@ -249,7 +249,7 @@ func (p *Page) serve(route playwright.Route, what, path string, answer playwrigh
 		return
 	}
 	answer.Body = body
-	// @trap: a page or context closed while an async font or asset fetch is in flight
+	// a page or context closed while an async font or asset fetch is in flight
 	// returns ErrTargetClosed, which is the caller's close, not a broken route
 	if err := route.Fulfill(answer); err != nil && !errors.Is(err, playwright.ErrTargetClosed) {
 		p.noteUnserved(fmt.Errorf("browser: %s: %w", what, err))
@@ -311,14 +311,14 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 const failedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
 
 func (p *Page) load(css, html string, options Options) error {
-	// @external: the DevTools protocol's touch emulation is what makes (hover: none)
+	// the DevTools protocol's touch emulation is what makes (hover: none)
 	// match: Chromium ignores an emulated hover media feature
 	if options.Touch {
 		if _, err := p.cdp.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
 			return fmt.Errorf("browser: touch: %w", err)
 		}
 	}
-	// @external: about:blank's origin is opaque: a font from another needs CORS
+	// about:blank's origin is opaque: a font from another needs CORS
 	err := p.context.Route(fontsOrigin+"*", func(route playwright.Route) {
 		name := strings.TrimPrefix(route.Request().URL(), fontsOrigin)
 		p.serve(route, "font "+name, filepath.Join(kit.Root, "fonts", name), playwright.RouteFulfillOptions{ContentType: playwright.String("font/woff2"), Headers: map[string]string{"access-control-allow-origin": "*"}})
@@ -333,7 +333,7 @@ func (p *Page) load(css, html string, options Options) error {
 	if err = p.Page.SetContent(Document(served, html)); err != nil {
 		return fmt.Errorf("browser: content: %w", err)
 	}
-	// @trap: document.fonts.ready resolves when a face failed too, its text then drawn in a fallback face: a file
+	// document.fonts.ready resolves when a face failed too, its text then drawn in a fallback face: a file
 	// served whole that is no font leaves no unserved request, only its face's status
 	raw, err := p.Page.Evaluate(failedFaces)
 	if err != nil {
@@ -382,7 +382,7 @@ func (p *Page) Matches(query string) (bool, error) {
 
 func (p *Page) Close() error { return p.withUnserved(p.context.Close()) }
 
-// @external: Evaluate runs script with arg, as Playwright's page does, for the harness's case page
+// Evaluate runs script with arg, as Playwright's page does, for the harness's case page
 func (p *Page) Evaluate(script string, arg any) (any, error) {
 	value, err := p.Page.Evaluate(script, arg)
 	return value, p.withUnserved(err)
@@ -462,7 +462,7 @@ func (p *Page) read(selector string, props []string, options ReadOptions) (map[s
 		if node == float64(0) {
 			return nil, fmt.Errorf("browser: no element for %s", stateTarget)
 		}
-		// @invariant: transitions off until styles are flushed after the forced state is
+		// transitions off until styles are flushed after the forced state is
 		// dropped: a state's last change must land while they are off (reference/apple.com/)
 		still, err := p.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
 		if err != nil {
@@ -507,7 +507,7 @@ func DecodeReadValues(selector string, raw any) (map[string]string, error) {
 	return values, nil
 }
 
-// @external: SettleScript waits two frames, then every animation that ends, then two frames: a page's
+// SettleScript waits two frames, then every animation that ends, then two frames: a page's
 // transitions are done when it resolves. Safari's round runs it too (internal/harness)
 const SettleScript = `async () => {
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

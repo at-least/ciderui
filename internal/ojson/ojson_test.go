@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// @invariant: every record the Node probes wrote reads back and writes byte for byte:
+// every record the Node probes wrote reads back and writes byte for byte:
 // the writer is JSON.stringify(v, null, 1)'s
 func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 	signedIn := regexp.MustCompile(`/reference/(asc|apple-account|developer-account|feedback-assistant)/`)
@@ -21,7 +21,7 @@ func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 		t.Fatalf("found %d reference records, want at least 50", len(files))
 	}
 	for _, file := range files {
-		// @external: the signed-in sites' records are written in the reader's browser, not by
+		// the signed-in sites' records are written in the reader's browser, not by
 		// a probe here, some of their objects on one line
 		if signedIn.MatchString(file) {
 			continue
@@ -35,7 +35,7 @@ func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 			t.Fatalf("Parse(%s): %v", file, err)
 		}
 		got := Marshal(val)
-		// @external: some writers add a newline after the value, some do not
+		// some writers add a newline after the value, some do not
 		if string(got) != string(raw) && string(got)+"\n" != string(raw) {
 			t.Errorf("Marshal(Parse(%s)) wrote %d bytes, want the file's %d", file, len(got), len(raw))
 		}
@@ -67,7 +67,7 @@ func TestFloatWritesTheShortestTextJavaScriptWrites(t *testing.T) {
 	}
 }
 
-// @invariant: a number JSON has no form for stops the writer, naming it
+// a number JSON has no form for stops the writer, naming it
 func TestFloatPanicsOnNaNAndInfinity(t *testing.T) {
 	t.Parallel()
 	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
@@ -79,7 +79,7 @@ func TestFloatPanicsOnNaNAndInfinity(t *testing.T) {
 	}
 }
 
-// @external: panicOf returns what fn panicked with, nil when it did not.
+// panicOf returns what fn panicked with, nil when it did not.
 func panicOf(fn func()) (recovered any) {
 	defer func() { recovered = recover() }()
 	fn()
@@ -103,7 +103,7 @@ func TestObjectGetGivesNilForAKeyItLacks(t *testing.T) {
 	}
 }
 
-// @invariant: as {...o, ...members}: a key o has keeps its place and takes the new value, a new key goes last
+// as {...o, ...members}: a key o has keeps its place and takes the new value, a new key goes last
 func TestObjectWithReplacesInPlaceAndAppendsNew(t *testing.T) {
 	t.Parallel()
 	orig := Object{{Key: "a", Value: Number("1")}, {Key: "b", Value: Number("2")}}
@@ -123,7 +123,7 @@ func TestObjectWithLeavesTheObjectItWasGiven(t *testing.T) {
 	}
 }
 
-// @invariant: a value is one JSON text and nothing after it; this package's own refusals and the decoder's pass
+// a value is one JSON text and nothing after it; this package's own refusals and the decoder's pass
 func TestParseRejectsWhatIsNotOneJSONValue(t *testing.T) {
 	t.Parallel()
 	for _, raw := range []string{"", "tru", "{bad}", "]", "}", `{"a":1`, `[1,2`, "{} {}", "1 2"} {
@@ -163,7 +163,7 @@ func TestParseRejectsInvalidInput(t *testing.T) {
 	}
 }
 
-// @invariant: Marshal writes what JSON.stringify(v, null, 1) writes, leaving out an object's undefined member and
+// Marshal writes what JSON.stringify(v, null, 1) writes, leaving out an object's undefined member and
 // writing null for an array's
 func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 	cases := []struct {
@@ -207,7 +207,7 @@ func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 	}
 }
 
-// @invariant: MarshalCompact writes what JSON.stringify(v) writes
+// MarshalCompact writes what JSON.stringify(v) writes
 func TestMarshalCompactWritesAsJSONStringifyDoes(t *testing.T) {
 	cases := []struct {
 		name string
@@ -251,7 +251,7 @@ func TestMarshalCompactWritesAsJSONStringifyDoes(t *testing.T) {
 	}
 }
 
-// @invariant: a String or a key that is not UTF-8 stops the writer
+// a String or a key that is not UTF-8 stops the writer
 func TestMarshalPanicsOnAStringOrKeyThatIsNotUTF8(t *testing.T) {
 	cases := []struct {
 		name string

@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: apple.com's search page with results (`airpods`): its field (a magnifier
+// apple.com's search page with results (`airpods`): its field (a magnifier
 // at its start, a reset at its end), the count over the results, and a result's
 // tile, a picture over its name and price, in a grid.
 func searchSerp() pagespec.Page {

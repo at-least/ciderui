@@ -34,7 +34,7 @@ func main() {
 	}
 }
 
-// @invariant: what the page sent to /report, in the order it came
+// what the page sent to /report, in the order it came
 type reports struct {
 	mu     sync.Mutex
 	values []ojson.Value
@@ -123,7 +123,7 @@ func run() (bool, error) {
 	got := ojson.Object{}
 	var label, tip string
 	if ios {
-		// @external: the same steps on each page, each on a simulator of its own
+		// the same steps on each page, each on a simulator of its own
 		steps := []string{"Search", "type:mac", "More", "press:Explore"}
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
 			from := sent.len()
@@ -288,7 +288,7 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 	if err := page.Size(1440, 900); err != nil {
 		return err
 	}
-	// @external: a button: by Return in Safari, else clicked
+	// a button: by Return in Safari, else clicked
 	press := func(selector string) func() error {
 		return func() error {
 			if browser == "safari" {
@@ -309,7 +309,7 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 	if _, err := page.Run(probe.Wait(500)); err != nil {
 		return err
 	}
-	// @external: the bar selectable
+	// the bar selectable
 	if err := recordStep(page, got, step{key: "plainAll", act: pressKey("ControlOrMeta+a"), ms: 300}); err != nil {
 		return err
 	}
@@ -328,7 +328,7 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 	if err := recordStep(page, got, step{key: "plainHeading", act: dblclick("#heading"), ms: 300}); err != nil {
 		return err
 	}
-	// @external: the bar not selectable
+	// the bar not selectable
 	if err := page.Go(origin + "/"); err != nil {
 		return err
 	}
@@ -362,7 +362,7 @@ func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error
 	return nil
 }
 
-// @invariant: String.prototype.trim of a string; undefined (nil) where it is none,
+// String.prototype.trim of a string; undefined (nil) where it is none,
 // where JavaScript would have thrown
 func trim(val any) any {
 	str, ok := val.(string)
@@ -401,7 +401,7 @@ func at(val any, path ...any) any {
 	return val
 }
 
-// @invariant: NaN where val is no number, so every comparison with it is false, as
+// NaN where val is no number, so every comparison with it is false, as
 // with undefined in JavaScript
 func number(val any) float64 {
 	parsed, ok := val.(float64)

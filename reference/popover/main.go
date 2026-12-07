@@ -297,7 +297,7 @@ func at(value any, path ...any) any {
 	return value
 }
 
-// @invariant: NaN where value is no number, so every comparison with it is false, as
+// NaN where value is no number, so every comparison with it is false, as
 // with undefined in JavaScript
 func number(value any) float64 {
 	parsed, ok := value.(float64)

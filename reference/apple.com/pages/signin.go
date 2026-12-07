@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The store's sign-in, Apple Account's widget in its iframe (idmsa.apple.com):
+// The store's sign-in, Apple Account's widget in its iframe (idmsa.apple.com):
 // the title, a text field and its floating label at rest (the page focuses
 // the field on load: blurred first) and focused, the checkbox (its parts,
 // checked and focused on a copy the probe adds), the continue button, a link.
@@ -25,7 +25,7 @@ func signin() pagespec.Page {
 			{Name: "checkbox.label", Frame: frame, Select: "#remember-me-label", Props: slices.Concat(typeProps, []string{"padding-top", "padding-left", "position", "display"})},
 			{Name: "checkbox.box", Frame: frame, Select: ".form-checkbox", Props: []string{"position", "margin-bottom"}, Box: true},
 			{Name: "checkbox.input", Frame: frame, Select: "#remember-me", Props: []string{"position", "top", "left", "width", "height", "opacity", "margin-top", "margin-left"}},
-			// @external: checked, and focused from the keyboard: apple.com's classes on a copy the
+			// checked, and focused from the keyboard: apple.com's classes on a copy the
 			// probe adds beside the widget's own (which is not checked until clicked)
 			{Name: "checkbox.checked", Frame: frame, Inject: CHECKED, Into: ":has(> .form-checkbox)", Select: ".form-checkbox-indicator", StateOn: "#cui-checked", Props: slices.Concat(boxProps, []string{"color"}, focusProps), States: []string{"focus-visible", "hover"}},
 			{Name: "checkbox.check", Frame: frame, Inject: CHECKED, Into: ":has(> .form-checkbox)", Select: ".form-checkbox-indicator", Pseudo: "::after", Props: []string{"content", "font-family", "font-size", "line-height", "position", "top", "left", "width", "height", "color"}},

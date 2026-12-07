@@ -55,7 +55,7 @@ func (b ConsoleBtn) Render(w io.Writer) error {
 	return h.Button(attrs, h.Type(kind), rest).Render(w)
 }
 
-// @invariant: iconButton and skipLink write the button's classes, so they sit in the button's
+// iconButton and skipLink write the button's classes, so they sit in the button's
 // file, not in the part's that uses them.
 func iconButton(icon lucide.Icon, ariaLabel string, attrs g.Node, class string) g.Node {
 	return h.Button(attr.Class("cui-console-btn cui-console-btn-icon", class), h.Data("variant", "plain"), h.Type("button"), h.Aria("label", ariaLabel), attrs, icon)

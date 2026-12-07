@@ -70,7 +70,7 @@ func Wait(ms int) string {
 	return fmt.Sprintf("new Promise(r => setTimeout(() => r(true), %d))", ms)
 }
 
-// @external: Run appends ".then(…)" to its expression, so the script runs inside a promise, where a
+// Run appends ".then(…)" to its expression, so the script runs inside a promise, where a
 // throw is a rejection
 const asEvaluated = `Promise.resolve().then(() => (%s)(...%s))`
 
@@ -99,7 +99,7 @@ func evaluated(value ojson.Value) (any, error) {
 	return out, nil
 }
 
-// @invariant: the simulator's runtime is named, never left to safaridriver's selection: unpinned selection can pick
+// the simulator's runtime is named, never left to safaridriver's selection: unpinned selection can pick
 // unreachable runtimes. 27.2 is the mini's, the one machine the probes run on (decision 67)
 const iosVersion = "27.2"
 
@@ -200,7 +200,7 @@ func Serve(dir string, port int) (*http.Server, string, error) {
 	return server, "http://" + listener.Addr().String(), nil
 }
 
-// @invariant: the expression's value crosses as the page's own JSON.stringify text,
+// the expression's value crosses as the page's own JSON.stringify text,
 // so an object keeps its keys' order; undefined crosses as itself
 const asJSON = `(async () => { const v = await (%s); return v === undefined ? undefined : JSON.stringify(v); })()`
 
@@ -241,7 +241,7 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 	switch {
 	case target.engine == "firefox":
 		if opts.ForcedColors {
-			// @trap: the prefs a map[string]any: playwright-go's argument serializer panics on
+			// the prefs a map[string]any: playwright-go's argument serializer panics on
 			// another map
 			launch.FirefoxUserPrefs = map[string]any{"browser.display.document_color_use": 2}
 		}
@@ -295,7 +295,7 @@ func viaPlaywright(target playwrightTarget, url string, options *Options) (Page,
 	return opened, nil
 }
 
-// @external: Node's process.platform, which the records name: darwin, linux
+// Node's process.platform, which the records name: darwin, linux
 func platform() string { return runtime.GOOS }
 
 func (p *playwrightPage) Label() string { return p.label }
@@ -346,7 +346,7 @@ func (p *playwrightPage) Close() error {
 
 func (p *playwrightPage) Playwright() playwright.Page { return p.page }
 
-// @external: Wait after Kill reports the exit the kill caused (an *exec.ExitError), and
+// Wait after Kill reports the exit the kill caused (an *exec.ExitError), and
 // Kill of a process already gone os.ErrProcessDone: neither is a failure, and Wait reaps
 // the process either way
 func kill(cmd *exec.Cmd) error {
@@ -361,11 +361,11 @@ func kill(cmd *exec.Cmd) error {
 	return errors.Join(errs...)
 }
 
-// @external: WebDriver's code points for the keys a probe presses (ControlOrMeta is
+// WebDriver's code points for the keys a probe presses (ControlOrMeta is
 // Meta: safaridriver is the Mac's); a character is its own
 var keys = map[string]string{"Tab": "", "Enter": "", "Escape": "", "Alt": "", "Shift": "", "Meta": "", "ControlOrMeta": ""}
 
-// @external: one target of safaridriver: Safari on the Mac, or the iPhone simulator on its runtime
+// one target of safaridriver: Safari on the Mac, or the iPhone simulator on its runtime
 type safariTarget struct {
 	simulator bool
 }
@@ -385,13 +385,13 @@ type safariPage struct {
 	launched  bool
 	driver    *exec.Cmd
 	unlock    func() error
-	// @external: where the pointer is: WebDriver's starts at the window's corner
+	// where the pointer is: WebDriver's starts at the window's corner
 	pointer [2]float64
 }
 
 func safariRunning() bool { return exec.Command("pgrep", "-x", "Safari").Run() == nil }
 
-// @trap: one Safari probe at a time on a host agents share: safaridriver listens on one port, and a
+// one Safari probe at a time on a host agents share: safaridriver listens on one port, and a
 // run quits Safari first, which would end another run's session. A lock left by a run cut off names
 // the run that made it; remove it with rm -r /tmp/ciderui-safari.lock
 const safariLock = "/tmp/ciderui-safari.lock"
@@ -413,7 +413,7 @@ func lockSafari(dir, owner string) (func() error, error) {
 	return func() error { return os.RemoveAll(dir) }, nil
 }
 
-// @external: Safari 27 takes no session in a Safari it did not launch ("Safari was not launched for
+// Safari 27 takes no session in a Safari it did not launch ("Safari was not launched for
 // automation"): a running one is quit first, whoever launched it
 func quitSafari() error {
 	if !safariRunning() {
@@ -484,7 +484,7 @@ func viaSafariDriver(target safariTarget, url string, options *Options) (Page, e
 		stays = options.SafariStays
 	}
 	quit := safariQuits(target.simulator, stays)
-	// @external: quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
+	// quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
 	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock}
 	if quit {
 		if err := quitSafari(); err != nil {
@@ -499,7 +499,7 @@ func viaSafariDriver(target safariTarget, url string, options *Options) (Page, e
 		if !retriesOpen(target.simulator, stays) {
 			return nil, errors.Join(err, opened.Close())
 		}
-		// @trap: a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
+		// a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
 		// lived through its screen going unseen answered "The session timed out while connecting to a Safari
 		// instance"): it is quit, and the session asked once more
 		first := errors.Join(err, kill(opened.driver))
@@ -516,10 +516,10 @@ func viaSafariDriver(target safariTarget, url string, options *Options) (Page, e
 	return opened, nil
 }
 
-// @external: safaridriver listens on the WebDriver port, one on a host
+// safaridriver listens on the WebDriver port, one on a host
 const safariPort = 4473
 
-// @external: start runs safaridriver, and caffeinate beside it: with the Mac's display asleep a Safari picture came
+// start runs safaridriver, and caffeinate beside it: with the Mac's display asleep a Safari picture came
 // back all black (on the air, 2026-11-07), and caffeinate keeps it awake as long as safaridriver runs
 func (s *safariPage) start() error {
 	s.driver = exec.Command("/usr/bin/safaridriver", "-p", strconv.Itoa(safariPort))
@@ -527,7 +527,7 @@ func (s *safariPage) start() error {
 	if err := s.driver.Start(); err != nil {
 		return fmt.Errorf("probe: %w", err)
 	}
-	// @external: the caffeinate is not kept: started with -w on safaridriver's pid, it ends when the driver does
+	// the caffeinate is not kept: started with -w on safaridriver's pid, it ends when the driver does
 	awake := exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
 	if err := awake.Start(); err != nil {
 		return fmt.Errorf("probe: caffeinate: %w", err)
@@ -624,7 +624,7 @@ func (s *safariPage) pointerActions(actions []map[string]any) error {
 	return err
 }
 
-// @external: two clicks at the element's middle, at once: the pointer jumps there
+// two clicks at the element's middle, at once: the pointer jumps there
 func (s *safariPage) Dblclick(selector string) error {
 	raw, err := s.wd("POST", s.at("/execute/sync"), map[string]any{"script": "const r = document.querySelector(arguments[0]).getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];", "args": []any{selector}})
 	if err != nil {
@@ -703,7 +703,7 @@ func safariMoveActions(from, to [2]float64, duration time.Duration) []map[string
 	return actions
 }
 
-// @external: Safari 27 turns a timed pointer move into one jump, so move one step per frame.
+// Safari 27 turns a timed pointer move into one jump, so move one step per frame.
 func (s *safariPage) Move(x, y float64, duration time.Duration) error {
 	if s.simulator {
 		return errors.New("the simulator has no pointer to move")

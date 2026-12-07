@@ -19,7 +19,7 @@ type Page struct {
 	Probes []Probe `json:"probes"`
 }
 
-// @external: one width inside each of apple.com's bands
+// one width inside each of apple.com's bands
 var defaultWidths = []int{1600, 1200, 900, 390}
 
 // Resolved returns p with each empty field holding its default. It writes none of p's slices.

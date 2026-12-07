@@ -12,7 +12,7 @@ import (
 	"sync"
 )
 
-// @external: written by the gate and by scripts/docker, as every run begins
+// written by the gate and by scripts/docker, as every run begins
 //
 //go:embed dist
 var dist embed.FS
@@ -69,7 +69,7 @@ func (s stylesheet) serve(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Encoding", "gzip")
 		body = s.gzipped
 	}
-	// @trap: a client gone mid-response has nothing to be told
+	// a client gone mid-response has nothing to be told
 	w.Write(body)
 }
 
@@ -89,7 +89,7 @@ func Assets() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		// @trap: not immutable: the name carries no hash, so an upgrade would leave
+		// not immutable: the name carries no hash, so an upgrade would leave
 		// every page its old faces
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		http.ServeFileFS(w, r, kit, "fonts/"+name)

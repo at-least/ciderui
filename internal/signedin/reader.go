@@ -1,6 +1,6 @@
 package signedin
 
-// @invariant: byte for byte the text whose SHA-256 is stored in records' readerDigest (backticks spliced into Go raw string).
+// byte for byte the text whose SHA-256 is stored in records' readerDigest (backticks spliced into Go raw string).
 const reader = `async function reader(probes) {
   const canon = (x) => Array.isArray(x) ? ` + "`" + `[${x.map(canon).join(',')}]` + "`" + `
     : x && typeof x === 'object' ? ` + "`" + `{${Object.keys(x).sort().map((k) => ` + "`" + `${JSON.stringify(k)}:${canon(x[k])}` + "`" + `).join(',')}}` + "`" + `
@@ -42,7 +42,7 @@ const reader = `async function reader(probes) {
   return { result, sha256: await sha(canon(result)) };
 }`
 
-// @invariant: byte for byte the text whose SHA-256 is stored in tokens records' readerDigest (backticks spliced into Go raw string).
+// byte for byte the text whose SHA-256 is stored in tokens records' readerDigest (backticks spliced into Go raw string).
 const tokens = `async function tokens(spec, file) {
   const canon = (x) => Array.isArray(x) ? ` + "`" + `[${x.map(canon).join(',')}]` + "`" + `
     : x && typeof x === 'object' ? ` + "`" + `{${Object.keys(x).sort().map((k) => ` + "`" + `${JSON.stringify(k)}:${canon(x[k])}` + "`" + `).join(',')}}` + "`" + `

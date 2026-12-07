@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: support-dark reads the same in the dark, which Apple Support follows.
+// support-dark reads the same in the dark, which Apple Support follows.
 func support() pagespec.Page {
 	CELL := []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "text-align", "vertical-align", "background-color", "border-top-width", "border-top-style", "border-top-color", "border-bottom-width", "border-bottom-style", "border-bottom-color"}
 	return pagespec.Page{

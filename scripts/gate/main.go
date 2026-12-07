@@ -3,7 +3,7 @@
 //
 //	go run ./scripts/gate
 //
-// @invariant: run the browser half only after fast host checks pass.
+// run the browser half only after fast host checks pass.
 package main
 
 import (
@@ -23,7 +23,7 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// @trap: os/exec copies non-*os.File Stdout and Stderr on separate goroutines, so a
+// os/exec copies non-*os.File Stdout and Stderr on separate goroutines, so a
 // shared buffer without a lock races and loses output
 type lockedBuffer struct {
 	mu  sync.Mutex
@@ -47,13 +47,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: go run ./scripts/gate")
 		os.Exit(2)
 	}
-	// @trap: scripts/docker forwards UPDATE_GOLDEN into the container, where a gate run
+	// scripts/docker forwards UPDATE_GOLDEN into the container, where a gate run
 	// would overwrite every golden.json and pictures.json instead of checking them
 	if os.Getenv(records.UpdateEnv) != "" {
 		fmt.Fprintln(os.Stderr, "gate: "+records.UpdateEnv+" is refused: gate verifies records; re-record a package with "+records.ChromiumRecord+" <package>")
 		os.Exit(2)
 	}
-	// @trap: scripts/docker builds the image with Google Chrome too under CIDERUI_CHROME=1, for a
+	// scripts/docker builds the image with Google Chrome too under CIDERUI_CHROME=1, for a
 	// probe of a page Playwright's Chromium cannot play; the gate's tests would run in an image
 	// no record was made in
 	if os.Getenv("CIDERUI_CHROME") != "" {
@@ -80,7 +80,7 @@ func run(name string, args ...string) (string, error) {
 	return stdout.String(), nil
 }
 
-// @trap: a part's button class is a compile error, not a string: btn.go alone writes it.
+// a part's button class is a compile error, not a string: btn.go alone writes it.
 var (
 	ownButton    = regexp.MustCompile(`(^|/)btn\.go$`)
 	buttonClass  = regexp.MustCompile(`"cui-(console-)?btn[" ]`)
@@ -91,7 +91,7 @@ func host() error {
 	if _, err := run("go", "run", "./scripts/build-lucide", "--check"); err != nil {
 		return err
 	}
-	// @invariant: dist/ is regenerated rather than checked so CSS edits need only one gate run.
+	// dist/ is regenerated rather than checked so CSS edits need only one gate run.
 	if err := kit.WriteAll(); err != nil {
 		return fmt.Errorf("dist: %w", err)
 	}
@@ -105,7 +105,7 @@ func host() error {
 	if _, lintErr := run("go", "tool", "golangci-lint", "run", "./..."); lintErr != nil {
 		return lintErr
 	}
-	// @invariant: a part's field left out of a struct literal is a default nobody chose
+	// a part's field left out of a struct literal is a default nobody chose
 	if _, checkErr := run("go", "run", "./go/cmd/ciderui", "check", "./..."); checkErr != nil {
 		return checkErr
 	}
@@ -131,7 +131,7 @@ func host() error {
 			}
 		}
 	}
-	// @invariant: a part's every branch has a test: a new panic no test row names, or a new
+	// a part's every branch has a test: a new panic no test row names, or a new
 	// branch no example draws, stops here
 	tested, err := run("go", "test", "-count=1", "-cover", "./...")
 	if err != nil {
@@ -193,7 +193,7 @@ func browser() int {
 	return code
 }
 
-// @invariant: a passed package's line is dropped and a failed one's output printed whole:
+// a passed package's line is dropped and a failed one's output printed whole:
 // the last line names every failed package, the one a reader of the tail sees, with go test's
 // exit error beside them
 func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, elapsed func() time.Duration) (stdout, stderr string, code int) {

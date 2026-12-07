@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: The global nav's search with text in it, opened as search.go opens it: the
+// The global nav's search with text in it, opened as search.go opens it: the
 // field given a value and its two buttons what apple.com's script gives them
 // while it holds text (its _updateSearchFieldButtons: tabindex 0, no
 // disabled, no aria-hidden), set by the probe (`set`), so nothing is typed
@@ -34,7 +34,7 @@ func searchText() pagespec.Page {
 		{Name: "reset.image", Select: RESET + " .globalnav-image-regular svg", Props: []string{"width", "height", "fill", "display"}, Box: true, Position: true, Widths: WIDE},
 		{Name: "reset.image-compact", Select: RESET + " .globalnav-image-compact svg", Props: []string{"width", "height", "fill", "display"}, Box: true, Position: true, Widths: PHONE},
 		{Name: "submit", Select: SUBMIT, Props: BUTTON, Box: true, Position: true},
-		// @invariant: hovered and focused last: the still style that holds a state cancels
+		// hovered and focused last: the still style that holds a state cancels
 		// the page's animations
 		{Name: "reset.states", Select: RESET, Props: slices.Concat([]string{"fill"}, focusProps), States: []string{"hover", "focus-visible"}},
 		{Name: "submit.states", Select: SUBMIT, Props: slices.Concat([]string{"fill"}, focusProps), States: []string{"hover", "focus-visible"}},

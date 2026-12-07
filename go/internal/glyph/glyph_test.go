@@ -104,7 +104,7 @@ func TestRenderPropagatesWriterError(t *testing.T) {
 	}
 }
 
-// @invariant: globalnav.css turns Menu's two lines into the close button's X, each
+// globalnav.css turns Menu's two lines into the close button's X, each
 // about its own middle, onto one point: a move of a line must move those transforms too
 func TestGlobalnavCSSTurnsMenusLinesIntoAnX(t *testing.T) {
 	stylesheet, err := os.ReadFile("../../../components/site/globalnav/globalnav.css")

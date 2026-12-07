@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/signedinspec"
 )
 
-// @external: The owner's feedback, already read: opening an unread item marks it read.
+// The owner's feedback, already read: opening an unread item marks it read.
 var item = func() signedinspec.Spec {
 	sides := []string{"border-left-width", "border-left-style", "border-left-color", "border-right-width", "border-right-style", "border-right-color"}
 	button := slices.Concat(signedinspec.Type, signedinspec.Box, sides, []string{"height", "cursor", "opacity"})

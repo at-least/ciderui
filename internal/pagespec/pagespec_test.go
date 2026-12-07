@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// @invariant: Resolved writes each empty field's default: the widths, the browser, the settle, and each probe's
+// Resolved writes each empty field's default: the widths, the browser, the settle, and each probe's
 // hovered and typed waits
 func TestResolvedWritesEachDefault(t *testing.T) {
 	page := Page{Probes: []Probe{
@@ -44,7 +44,7 @@ func TestResolvedWritesEachDefault(t *testing.T) {
 	}
 }
 
-// @invariant: what the page sets stays as it set it
+// what the page sets stays as it set it
 func TestResolvedKeepsWhatThePageSets(t *testing.T) {
 	page := Page{Widths: []int{834, 390}, Browser: "safari", Settle: 3500, Probes: []Probe{{Name: "p", Hovered: 100, Typed: 200}}}
 	got := page.Resolved()
@@ -56,7 +56,7 @@ func TestResolvedKeepsWhatThePageSets(t *testing.T) {
 	}
 }
 
-// @invariant: Resolved writes none of the page's slices: the page's probes are as they were
+// Resolved writes none of the page's slices: the page's probes are as they were
 func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
 	probes := []Probe{{Name: "read"}, {Name: "typed", Hovered: 10}}
 	Page{Probes: probes}.Resolved()
@@ -65,7 +65,7 @@ func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
 	}
 }
 
-// @invariant: the default widths are the page's own: writing into one page's does not reach the next
+// the default widths are the page's own: writing into one page's does not reach the next
 func TestResolvedGivesEachPageItsOwnDefaultWidths(t *testing.T) {
 	first := (Page{}).Resolved()
 	first.Widths[0] = 1
@@ -75,14 +75,14 @@ func TestResolvedGivesEachPageItsOwnDefaultWidths(t *testing.T) {
 	}
 }
 
-// @invariant: a Set of no kind is refused: the page would not know what to set
+// a Set of no kind is refused: the page would not know what to set
 func TestSetWithNoKindIsRefused(t *testing.T) {
 	if _, err := json.Marshal(Set{}); err == nil || !strings.Contains(err.Error(), `pagespec: unknown Set kind ""`) {
 		t.Errorf("json.Marshal(Set{}) error = %v, want one naming the kind \"\"", err)
 	}
 }
 
-// @invariant: the JSON the page reads names each field by its Go name in lower case, and leaves an empty one
+// the JSON the page reads names each field by its Go name in lower case, and leaves an empty one
 // out but the page's URL and its probes; a Point stays in Go
 func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
 	for _, typ := range []reflect.Type{reflect.TypeOf(Page{}), reflect.TypeOf(Probe{})} {
@@ -110,7 +110,7 @@ func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
 	}
 }
 
-// @invariant: At is the same point at every width
+// At is the same point at every width
 func TestAt(t *testing.T) {
 	point := At(120.5, 44)
 	want := [2]float64{120.5, 44}

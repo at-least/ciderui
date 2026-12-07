@@ -2,7 +2,7 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// @external: The bag's accordion on a touch screen at 390px, its outer item tapped open,
+// The bag's accordion on a touch screen at 390px, its outer item tapped open,
 // then its first compact item (`tap`, the DevTools protocol's touch events: a
 // touch screen's tap, not a forced :hover): what the tap leaves hovered, its
 // chevron's color against bag-accordion:compact.open (opened by a click, the
@@ -21,7 +21,7 @@ func tapBag() pagespec.Page {
 			{Name: "accordion", Tap: OUTER, Select: OUTER, Props: []string{"cursor"}, Matches: []string{":hover", ":focus-visible"}},
 			{Name: "compact", Tap: FIRST + " .rc-accordion-button", Select: FIRST + " .rc-accordion-button", Props: []string{"cursor"}, Matches: []string{":hover", ":active", ":focus", ":focus-visible"}},
 			{Name: "compact.icon", Select: FIRST + " .rc-accordion-chevrondown", Props: []string{"color"}},
-			// @external: the item the tap opened: its answer's panel
+			// the item the tap opened: its answer's panel
 			{Name: "compact.panel", Select: FIRST + " > div", Props: []string{"height"}, Box: true},
 		},
 	}

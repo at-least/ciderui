@@ -59,7 +59,7 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
-			// @trap: apple.com's column holds sections; here a section is the column, read against its column
+			// apple.com's column holds sections; here a section is the column, read against its column
 			Name:   "directory-wide",
 			HTML:   h.Example("directory"),
 			Widths: wide,
@@ -132,7 +132,7 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
-			// @trap: from 834px: below it a closed section's links have no box
+			// from 834px: below it a closed section's links have no box
 			Name:   "directory touch targets",
 			HTML:   h.Example("directory"),
 			Touch:  true,

@@ -1,4 +1,4 @@
-# @invariant: the repository reaches a container through scripts/docker's
+# the repository reaches a container through scripts/docker's
 # docker cp, not this context; scripts/docker hashes the files admitted here
 *
 !go.mod

@@ -3,7 +3,7 @@
     position: fixed;
     top: 16px;
     left: 16px;
-    /* @invariant: matching cui-skip's 10000: the keyboard's first stop lands on top of the
+    /* matching cui-skip's 10000: the keyboard's first stop lands on top of the
        sidebar's sheet */
     z-index: 10000;
 

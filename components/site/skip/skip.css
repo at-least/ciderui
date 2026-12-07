@@ -3,12 +3,12 @@
     position: fixed;
     top: 16px;
     left: 16px;
-    /* @invariant: over the global nav's 9999: the keyboard's first stop lands
+    /* over the global nav's 9999: the keyboard's first stop lands
        on top of the bar it skips */
     z-index: 10000;
 
     &:not(:focus) {
-      /* @invariant: the box a finger never meets is truly 1px, the button's
+      /* the box a finger never meets is truly 1px, the button's
          border in it too: the touch audit reads a link this small focused
          (test/touch/) */
       width: 1px;

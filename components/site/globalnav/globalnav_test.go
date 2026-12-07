@@ -37,17 +37,17 @@ func TestCases(t *testing.T) {
 	flex := []string{"display", "flex-direction", "flex-wrap", "align-items", "justify-content"}
 	inline := []string{"padding-left", "padding-right"}
 	closePaths := []string{closeX + " path:first-child", closeX + " path:last-child"}
-	// @external: apple.com reads its menu's button at 900 and 390px alone
+	// apple.com reads its menu's button at 900 and 390px alone
 	triggerAt := map[int]int{1600: 900, 1200: 900}
-	// @external: apple.com's phone bar draws its ground on its content, ciderui's on the
+	// apple.com's phone bar draws its ground on its content, ciderui's on the
 	// nav at every width: the same ground, apple.com's at 900px
 	groundAt := map[int]int{390: 900}
 	typeProps := []string{"font-size", "line-height", "font-weight", "letter-spacing"}
-	// @trap: a page longer than the window, so the bar has somewhere to stay
+	// a page longer than the window, so the bar has somewhere to stay
 	scrolled := nav + `<div style="height: 2000px"></div><p id="target">Target</p><div style="height: 2000px"></div><a class="to" href="#target">To</a>`
 	stays := h.Check{Target: ".cui-globalnav", Props: []string{"position", "top", "z-index", "box-top"}, Golden: "the bar stays at the top as the page scrolls, over it (DESIGN.md rule 6's exception)"}
 	postNav := h.Example("post")
-	// @external: what a <button> brings of its own, a link not
+	// what a <button> brings of its own, a link not
 	buttonsOwn := []string{"font-family", "font-style", "text-align", "vertical-align", "border-top-width", "border-left-width", "background-color", "cursor", "margin-top", "margin-left", "box-sizing", "box-top", "opacity"}
 	menuOwn := slices.Concat(slices.DeleteFunc(slices.Clone(buttonsOwn), func(prop string) bool { return prop == "box-top" }), []string{"box-left", "box-width"})
 
@@ -156,7 +156,7 @@ func TestCases(t *testing.T) {
 				{Target: link, Props: []string{"padding-top", "box-top", "box-height"}, Apple: h.AppleProbe(apple.Home, "menu.link-first")},
 				{Target: link2, Props: slices.Concat([]string{"font-size", "line-height", "font-weight", "color", "display"}, h.Padding, []string{"box-top", "box-height"}), Apple: h.AppleProbe(apple.Home, "menu.link")},
 				{Target: link2, State: []string{"hover"}, Props: []string{"color"}, Apple: h.AppleProbe(apple.Home, "menu.link", "hover")},
-				// @external: apple.com fades the links themselves; ciderui their items
+				// apple.com fades the links themselves; ciderui their items
 				{Target: list + " > li:nth-child(1)", Props: []string{"opacity", "visibility"}, Apple: h.AppleProbe(apple.Home, "menu.logo")},
 				{Target: closeX, Props: []string{"color", "opacity", "box-height", "box-left", "box-top"}, Apple: h.AppleProbe(apple.Home, "menu.trigger")},
 				{Target: closeX, Props: []string{"box-width"}, Golden: "apple.com's 48px square, where the menu's button is (home:nav.menutrigger at 390px)"},

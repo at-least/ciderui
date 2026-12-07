@@ -9,7 +9,7 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// @invariant: one glyph per color, so a reader learns it once: SF Symbols'
+// one glyph per color, so a reader learns it once: SF Symbols'
 // info.circle, checkmark.circle, exclamationmark.triangle and
 // exclamationmark.circle in Lucide
 var bannerIcons = map[ConsoleColor]lucide.Icon{

@@ -22,7 +22,7 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// @invariant: a probe's own pass mark, set before the run: each pair shares at least
+// a probe's own pass mark, set before the run: each pair shares at least
 // this of its ink
 const mark = 0.85
 
@@ -124,13 +124,13 @@ func readExample(path string) (string, error) {
 
 var svgWrapper = regexp.MustCompile(`^<svg[^>]*>|</svg>$`)
 
-// @invariant: a drawing as the kit's example holds it: its paths without the svg
+// a drawing as the kit's example holds it: its paths without the svg
 // around them, in currentColor
 func inner(svg string) string {
 	return strings.ReplaceAll(svgWrapper.ReplaceAllString(svg, ""), `stroke="#000"`, `stroke="currentColor"`)
 }
 
-// @invariant: the alert mark has both stroke and fill in #000 and no outer svg
+// the alert mark has both stroke and fill in #000 and no outer svg
 // element, while the field's error example draws it in currentColor
 func exampleContainsAlert(exampleHTML, alertSVG string) bool {
 	return strings.Contains(exampleHTML, strings.ReplaceAll(alertSVG, `"#000"`, `"currentColor"`))
@@ -175,7 +175,7 @@ func passLine(pass bool, failing string) {
 	}
 }
 
-// @invariant: ciderui's, drawn from MEASURED.md's numbers: alert in thousandths of an
+// ciderui's, drawn from MEASURED.md's numbers: alert in thousandths of an
 // em, its box the glyph's advance (1.171em) by its ink's height (0.995em, from
 // 0.85em above the baseline); dropdown in apple.com's 21 by 21.
 const (
@@ -183,7 +183,7 @@ const (
 	dropdown = `<svg viewBox="0 0 21 21"><path d="M6.075 9.275 10.5 13.7 14.925 9.275" fill="none" stroke="#000" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 )
 
-// @external: the ink left of the text: its box in CSS pixels from the row's corner
+// the ink left of the text: its box in CSS pixels from the row's corner
 // (the function's source as Playwright's evaluate was handed it, a function, not
 // a template's text)
 const alertPlace = `async ([png, textLeft]) => {
@@ -196,14 +196,14 @@ const alertPlace = `async ([png, textLeft]) => {
         const i = (y * img.width + x) * 4;
         if (d[i] - d[i + 1] > 60) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
       }
-      // @trap: no red ink left of the text is no mark found, not a box: a box read
+      // no red ink left of the text is no mark found, not a box: a box read
       // so would be inside out (its left past its right), which the check
       // below would take as a place
       if (r < l || b < t) throw new Error('no red ink left of the message\'s text: the mark is not where it was read');
       return { scale: k, ink: { left: l / k, right: (r + 1) / k, top: t / k, bottom: (b + 1) / k }, textLeft: textLeft.at };
     }`
 
-// @external: form: the store's form icons, apple.com's read live (never stored) and ciderui's
+// form: the store's form icons, apple.com's read live (never stored) and ciderui's
 // own drawn from their numbers: the share of ink each pair has in common. The error's
 // mark, SF Pro Icons U+F312 before a field's message (the gift card's page,
 // giftcard:error.icon), drawn at 400px against ciderui's alert drawn on the same
@@ -219,7 +219,7 @@ func form() (bool, error) {
 	if srcErr != nil {
 		return false, srcErr
 	}
-	// @invariant: read and check the kit's example before opening a browser or
+	// read and check the kit's example before opening a browser or
 	// overwriting results/form.json
 	exampleHTML, exErr := readExample("components/site/field/examples/error.html")
 	if exErr != nil {
@@ -232,7 +232,7 @@ func form() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	// @external: the mark, drawn on a canvas at 400px, and ciderui's on the same one
+	// the mark, drawn on a canvas at 400px, and ciderui's on the same one
 	iconValue, err := page.Run(`(async () => {
     const size = 400, ch = String.fromCodePoint(0xF312), font = size + 'px "SF Pro Icons"';
     if (!(await document.fonts.load(font, ch)).length) throw new Error('no SF Pro Icons face on the page');
@@ -264,7 +264,7 @@ func form() (bool, error) {
 	}
 	result = result.With(ojson.Member{Key: "alert", Value: iconValue})
 
-	// @external: where the mark's ink sits in its message's row: the page at four device
+	// where the mark's ink sits in its message's row: the page at four device
 	// pixels to the CSS pixel, an empty required field the focus left
 	scaled, err := probe.Open("chromium", "https://www.apple.com/shop/buy-giftcard/giftcard", &probe.Options{
 		Page: &playwright.BrowserNewPageOptions{
@@ -329,7 +329,7 @@ func form() (bool, error) {
 	}
 	result = result.With(ojson.Member{Key: "alertPlace", Value: place})
 
-	// @external: the dropdown's chevron, its background's SVG
+	// the dropdown's chevron, its background's SVG
 	page, err = probe.Open("chromium", "https://www.apple.com/shop/buy-iphone/iphone-18-pro", nil)
 	if err != nil {
 		return false, err
@@ -367,7 +367,7 @@ func form() (bool, error) {
 	return pass, nil
 }
 
-// @external: lines: the chevron ciderui draws as apple.com's own line, read live (never
+// lines: the chevron ciderui draws as apple.com's own line, read live (never
 // stored): the bag's accordion's (its polyline, 17 by 8.85, the bag's compact
 // items'), rasterized at 20 pixels to the unit (svg.js) against ciderui's: the share
 // of ink in common. Fails below 0.85 (intersection over union), a mark set before the
@@ -381,7 +381,7 @@ func lines() (bool, error) {
 		{Key: "disclosure", Value: ojson.String(`<svg viewBox="0 0 17 8.85"><path d="M15 1.13 8.5 7.72 2 1.13" ` + line("2.25") + `/></svg>`)},
 	}
 	examples := map[string]string{"disclosure": "components/site/accordion/examples/accordion.html"}
-	// @external: apple.com's: the polyline with its stroke as its page computes it
+	// apple.com's: the polyline with its stroke as its page computes it
 	read := func(selector string) string {
 		return `(() => {
   const svg = document.querySelector(` + quoteString(selector) + `).cloneNode(true);
@@ -396,7 +396,7 @@ func lines() (bool, error) {
 	if srcErr != nil {
 		return false, srcErr
 	}
-	// @invariant: read and check each component's example before opening a browser
+	// read and check each component's example before opening a browser
 	// or overwriting results/lines.json
 	checks := make([]exampleCheck, 0, len(ours))
 	for _, member := range ours {
@@ -468,7 +468,7 @@ return out;
 	return pass, nil
 }
 
-// @external: nav: the global nav's icons, apple.com's SVG read live off its home page (never
+// nav: the global nav's icons, apple.com's SVG read live off its home page (never
 // stored), rasterized at 20 pixels to the unit on a blank page (svg.js), and
 // ciderui's own drawn from their numbers: the share of ink each pair has in common.
 // The menu's button closed and open (its two lines' points, open, are the end of the
@@ -476,7 +476,7 @@ return out;
 // mark set before the run, or if the nav's example draws others. The result is
 // results/nav.json.
 func nav() (bool, error) {
-	// @invariant: ciderui's, in apple.com's view boxes: the numbers are MEASURED.md's. The
+	// ciderui's, in apple.com's view boxes: the numbers are MEASURED.md's. The
 	// menu's open lines are its closed ones turned about their middles, as
 	// globalnav.css turns them (the same numbers)
 	bar := `fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"`
@@ -488,7 +488,7 @@ func nav() (bool, error) {
 	if srcErr != nil {
 		return false, srcErr
 	}
-	// @invariant: read and check the nav's example before opening a browser or
+	// read and check the nav's example before opening a browser or
 	// overwriting results/nav.json; each drawing (but the open X, which
 	// globalnav.css turns) is in the nav's example, in currentColor
 	exampleHTML, exErr := readExample("components/site/globalnav/examples/globalnav.html")
@@ -574,7 +574,7 @@ return out;
 	return pass, nil
 }
 
-// @invariant: each pair's iou at the mark or over it, else the first under it
+// each pair's iou at the mark or over it, else the first under it
 // formatted for stderr
 func firstUnderMark(result ojson.Object, whose string) (string, bool) {
 	for _, member := range result {
@@ -597,7 +597,7 @@ func underMark(result ojson.Object, whose string) bool {
 	return false
 }
 
-// @external: pager: Apple Developer Forums' pager's chevrons, read live (never stored): SF
+// pager: Apple Developer Forums' pager's chevrons, read live (never stored): SF
 // Symbols' chevron.left and chevron.right at medium weight, each a path in a 74.561
 // by 70.459 view box drawn past it (overflow visible), 0.74561em wide at the button's
 // 15px (../apple.com/'s forums-pager:previous.icon). ciderui's own, drawn from their
@@ -606,7 +606,7 @@ func underMark(result ojson.Object, whose string) bool {
 // either shares below 0.85 (intersection over union), a mark set before the run. The
 // result is results/pager.json.
 func pager() (bool, error) {
-	// @invariant: ciderui's, in SF Symbols' units: two strokes 11.5 thick, round, meeting at
+	// ciderui's, in SF Symbols' units: two strokes 11.5 thick, round, meeting at
 	// the point 11.78 from the advance's side, 35.2 down, their ends 49.9 in and 37.5
 	// above and below it; the right one the left mirrored in the 74.561 advance
 	const (
@@ -634,7 +634,7 @@ func pager() (bool, error) {
 		if runErr != nil {
 			return nil, runErr
 		}
-		// @external: about:blank, not setContent: the forums' Content-Security-Policy stays with
+		// about:blank, not setContent: the forums' Content-Security-Policy stays with
 		// the page's origin and refuses the blob: images svg.js draws
 		if _, runErr = page.Playwright().Goto("about:blank"); runErr != nil {
 			return nil, runErr
@@ -658,7 +658,7 @@ func pager() (bool, error) {
 	return !underMark(result, "Apple's"), nil
 }
 
-// @external: search: apple.com's search page's two field icons, read live (never stored), each
+// search: apple.com's search page's two field icons, read live (never stored), each
 // an SVG its button's background draws (search-serp:icon.left.button, :icon.right):
 // the magnifier before the text and the reset after it, both 25 by 25. ciderui's
 // own, drawn from their numbers, rasterized beside them at 20 pixels to the unit
@@ -666,7 +666,7 @@ func pager() (bool, error) {
 // along its middle row. Fails if either shares below 0.85 (intersection over union),
 // a mark set before the run. The result is results/search.json.
 func search() (bool, error) {
-	// @invariant: ciderui's, in apple.com's 25 by 25: the magnifier a ring about (10.69, 10.87)
+	// ciderui's, in apple.com's 25 by 25: the magnifier a ring about (10.69, 10.87)
 	// of radius 6.28, 1.1 thick, its handle from the ring to (20.15, 20.05), 1.7 thick,
 	// round; the reset a disc of radius 9.5 about the middle, an X cut from it to 3.5 each
 	// way of the middle, 1.1 thick, round

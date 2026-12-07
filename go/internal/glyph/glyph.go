@@ -17,7 +17,7 @@ type Icon struct {
 }
 
 func Lucide(viewBox, paint, inner string) Icon {
-	// @trap: the paint on the <svg>, not on each element: a class on the <svg>
+	// the paint on the <svg>, not on each element: a class on the <svg>
 	// (stroke-[1.5]) wins over a presentation attribute there, and the
 	// elements inherit what wins
 	return Icon{width: "1em", height: "1em", viewBox: viewBox, paint: paint, inner: inner}

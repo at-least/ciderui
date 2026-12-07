@@ -29,7 +29,7 @@ func main() {
 }
 
 func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns []string) int, compile func(entry, out string) error) int {
-	// @trap: no flags: an option of the check would be a second way to run
+	// no flags: an option of the check would be a second way to run
 	// it, and a flag given to css would be a file named -h
 	flagged := slices.ContainsFunc(args, func(arg string) bool { return strings.HasPrefix(arg, "-") })
 	switch {
@@ -53,7 +53,7 @@ func writeStderr(stderr io.Writer, code int, values ...any) int {
 }
 
 func newExhaustructAnalyzer() (*analysis.Analyzer, error) {
-	// @invariant: the repository's own test tooling (internal/) is no kit type a site
+	// the repository's own test tooling (internal/) is no kit type a site
 	// writes: a case leaves out what it does not use
 	return analyzer.NewAnalyzer(
 		[]string{`github\.com/at-least/ciderui/.*`},
@@ -67,7 +67,7 @@ func check(stderr io.Writer, patterns []string) int {
 		panic(err)
 	}
 	analyzers := []*analysis.Analyzer{exhaustruct}
-	// @external: go list loads the packages and prints each one's errors to os.Stderr
+	// go list loads the packages and prints each one's errors to os.Stderr
 	loaded, err := packages.Load(&packages.Config{Mode: packages.LoadSyntax | packages.NeedModule, Tests: true}, patterns...)
 	if err == nil && len(loaded) == 0 {
 		err = fmt.Errorf("%s matched no packages", strings.Join(patterns, " "))
@@ -86,7 +86,7 @@ func check(stderr io.Writer, patterns []string) int {
 	return exitCode(loadErrors, graph)
 }
 
-// @external: the codes go vet's drivers exit with, which a site's build reads: 3 for a diagnostic on a package named, 1
+// the codes go vet's drivers exit with, which a site's build reads: 3 for a diagnostic on a package named, 1
 // for a package that did not load or that the analysis failed on
 func exitCode(loadErrors int, graph *checker.Graph) int {
 	failed := loadErrors > 0
@@ -105,7 +105,7 @@ func exitCode(loadErrors int, graph *checker.Graph) int {
 }
 
 func cssSources(dirs []string) ([]string, error) {
-	// @trap: each directory checked here: Tailwind scans a missing one, or one of no Go
+	// each directory checked here: Tailwind scans a missing one, or one of no Go
 	// files, as empty, and the sheet would lack every utility its pages use, silently
 	var sources []string
 	for _, dir := range dirs {

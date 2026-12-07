@@ -17,7 +17,7 @@ func buildPage(css, unchecked, checked string) []byte {
 	return []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + css + `</style></head><body>` + body + "</body></html>\n")
 }
 
-// @invariant: page.html, the kit's parts that draw a state or a color in a color of
+// page.html, the kit's parts that draw a state or a color in a color of
 // their own, on the kit's CSS compiled as a site compiles it (kit.Compile): an
 // option unchecked and checked (the control: its state drawn by an edge).
 func writePage() error {

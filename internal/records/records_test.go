@@ -2,7 +2,7 @@ package records
 
 import "testing"
 
-// @invariant: a switch is off unset or empty and on at "1"; any other value is refused with its name, the value
+// a switch is off unset or empty and on at "1"; any other value is refused with its name, the value
 // and what the switch is for, never read as off
 func TestSwitchRefusesAValueThatIsNeitherEmptyNorOne(t *testing.T) {
 	t.Parallel()
@@ -24,7 +24,7 @@ func TestSwitchRefusesAValueThatIsNeitherEmptyNorOne(t *testing.T) {
 	}
 }
 
-// @invariant: UPDATE_GOLDEN=true verifies nothing in silence: the refusal names the command that re-records
+// UPDATE_GOLDEN=true verifies nothing in silence: the refusal names the command that re-records
 func TestRecordingRefusesAValueButOneWithTheCommandThatRecords(t *testing.T) {
 	t.Parallel()
 	command := ChromiumRecord + " ./components/site/btn"

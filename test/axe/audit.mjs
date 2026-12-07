@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-// @trap: axe must be a <script> of the page, not window.eval: the UMD reads
+// axe must be a <script> of the page, not window.eval: the UMD reads
 // module and exports of the eval context and hangs axe nowhere.
 const [tree, axePath, jobPath, outPath] = process.argv.slice(2);
 const { JSDOM } = await import(tree + "/node_modules/jsdom/lib/api.js");

@@ -6,7 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// @external: Apple Developer Forums' pager on a middle page (`/forums/latest?page=3`),
+// Apple Developer Forums' pager on a middle page (`/forums/latest?page=3`),
 // signed out: the nav, its row, the first page's button (a word), the previous and
 // next pages' (a chevron each, hovered and focused), the page's number between.
 // A direction with no page is not drawn (`../../developer-forums/`, page 1's).

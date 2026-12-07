@@ -1,4 +1,4 @@
-/* @invariant: bg-alt a card's ground; divider a table row's 1px line, not the 0.5px
+/* bg-alt a card's ground; divider a table row's 1px line, not the 0.5px
    hairline of a list or the tabs */
 :root {
   --cui-set-text-body: var(--cui-c-console-neutral-label-primary);

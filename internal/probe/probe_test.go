@@ -90,7 +90,7 @@ func TestSafariKeyActions(t *testing.T) {
 	}
 }
 
-// @invariant: a key with no code point is refused, as a chord with such a part
+// a key with no code point is refused, as a chord with such a part
 func TestSafariKeyActionsRefuseAKeyWithNoCodePoint(t *testing.T) {
 	for _, key := range []string{"F13", "Alt+Unknown", ""} {
 		if got, err := safariKeyActions(key); err == nil {
@@ -99,7 +99,7 @@ func TestSafariKeyActionsRefuseAKeyWithNoCodePoint(t *testing.T) {
 	}
 }
 
-// @external: WebDriver's code points for the keys, ControlOrMeta the Mac's Meta: safaridriver is the Mac's,
+// WebDriver's code points for the keys, ControlOrMeta the Mac's Meta: safaridriver is the Mac's,
 // so each name is the one code point
 func TestSafariKeysAreWebDriverCodePoints(t *testing.T) {
 	want := map[string]string{
@@ -161,7 +161,7 @@ func TestSafariMoveActions(t *testing.T) {
 	}
 }
 
-// @external: Safari 27 turns a timed pointer move into one jump, so a move takes one step a frame, the count
+// Safari 27 turns a timed pointer move into one jump, so a move takes one step a frame, the count
 // rounded to the nearest and never under one
 func TestMoveSteps(t *testing.T) {
 	cases := []struct {
@@ -182,7 +182,7 @@ func TestMoveSteps(t *testing.T) {
 	}
 }
 
-// @invariant: the expression's value crosses as the page's own JSON text, so an object keeps its keys' order;
+// the expression's value crosses as the page's own JSON text, so an object keeps its keys' order;
 // undefined crosses as itself
 func TestDecodedGivesTheKeysInThePagesOrder(t *testing.T) {
 	if got, err := decoded(nil); err != nil || got != nil {
@@ -201,7 +201,7 @@ func TestDecodedGivesTheKeysInThePagesOrder(t *testing.T) {
 	}
 }
 
-// @invariant: only the page's JSON text is a value: anything else is refused, as text that is not JSON
+// only the page's JSON text is a value: anything else is refused, as text that is not JSON
 func TestDecodedRefusesWhatIsNotJSONText(t *testing.T) {
 	cases := []struct {
 		name string
@@ -246,7 +246,7 @@ func TestBrowserGivesTheBrowserNamed(t *testing.T) {
 	}
 }
 
-// @invariant: one Safari probe at a time on a host agents share: a second run fails naming the first, by the
+// one Safari probe at a time on a host agents share: a second run fails naming the first, by the
 // owner its lock file names
 func TestLockSafariRefusedWhileHeldNamingTheHolder(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "safari.lock")
@@ -263,7 +263,7 @@ func TestLockSafariRefusedWhileHeldNamingTheHolder(t *testing.T) {
 	}
 }
 
-// @invariant: the lock tells who holds it and how a lock left by a run cut off is removed
+// the lock tells who holds it and how a lock left by a run cut off is removed
 func TestLockSafariRefusalNamesTheHolderAndItsRemoval(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "safari.lock")
 	unlock, err := lockSafari(dir, "pid 42 /src/ciderui/reference/scheme")
@@ -281,7 +281,7 @@ func TestLockSafariRefusalNamesTheHolderAndItsRemoval(t *testing.T) {
 	}
 }
 
-// @invariant: unlock gives the lock up: its directory is gone, and the next run takes it
+// unlock gives the lock up: its directory is gone, and the next run takes it
 func TestUnlockRemovesTheLock(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "safari.lock")
 	unlock, err := lockSafari(dir, "pid 42")
@@ -299,14 +299,14 @@ func TestUnlockRemovesTheLock(t *testing.T) {
 	}
 }
 
-// @invariant: a lock that cannot be made is an error, as one under a directory that is not there
+// a lock that cannot be made is an error, as one under a directory that is not there
 func TestLockSafariRefusedUnderAMissingDirectory(t *testing.T) {
 	if _, err := lockSafari(filepath.Join(t.TempDir(), "under", "it"), "x"); err == nil {
 		t.Errorf("lockSafari under a missing directory error = nil, want an error")
 	}
 }
 
-// @invariant: Open takes the lock for a Safari probe: with it taken, Safari is refused and the holder named.
+// Open takes the lock for a Safari probe: with it taken, Safari is refused and the holder named.
 // It holds the real lock for a moment, so a probe started beside it is refused
 func TestOpenSafariRefusedWhileLocked(t *testing.T) {
 	if _, err := exec.LookPath("safaridriver"); err != nil {
@@ -327,14 +327,14 @@ func TestOpenSafariRefusedWhileLocked(t *testing.T) {
 	}
 }
 
-// @invariant: Open names the browsers it has for one it has none: nothing is started for the answer
+// Open names the browsers it has for one it has none: nothing is started for the answer
 func TestOpenRefusesABrowserItHasNoneFor(t *testing.T) {
 	if _, err := Open("unknown", "http://127.0.0.1:1/", nil); err == nil || err.Error() != "no browser unknown: safari, ios, chrome, chromium or firefox" {
 		t.Errorf("Open(unknown) error = %v, want the browsers Open has", err)
 	}
 }
 
-// @invariant: with SafariStays no Safari is quit, before a session or after it; the simulator's never
+// with SafariStays no Safari is quit, before a session or after it; the simulator's never
 func TestSafariQuits(t *testing.T) {
 	cases := []struct {
 		name             string
@@ -355,7 +355,7 @@ func TestSafariQuits(t *testing.T) {
 	}
 }
 
-// @invariant: a failed session is asked once more where Safari stays, never the simulator's
+// a failed session is asked once more where Safari stays, never the simulator's
 func TestRetriesOpen(t *testing.T) {
 	cases := []struct {
 		name             string
@@ -376,7 +376,7 @@ func TestRetriesOpen(t *testing.T) {
 	}
 }
 
-// @external: safaridriver's one target on the Mac is Safari; the simulator's is the iPhone on the runtime pinned
+// safaridriver's one target on the Mac is Safari; the simulator's is the iPhone on the runtime pinned
 func TestSafariCapabilities(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -397,7 +397,7 @@ func TestSafariCapabilities(t *testing.T) {
 	}
 }
 
-// @invariant: a script's result comes as any, its JSON decoded, a number as a float64; an undefined one as nil
+// a script's result comes as any, its JSON decoded, a number as a float64; an undefined one as nil
 func TestEvaluated(t *testing.T) {
 	value, err := ojson.Parse([]byte(`{"a":[1,"x"],"b":null}`))
 	if err != nil {
@@ -422,7 +422,7 @@ func TestEvaluated(t *testing.T) {
 	}
 }
 
-// @invariant: no Playwright option reaches Safari or the simulator, and SafariStays belongs to safari alone:
+// no Playwright option reaches Safari or the simulator, and SafariStays belongs to safari alone:
 // each is refused under another browser, and nothing else is. The rows ask refused, which Open asks before it starts any browser, so a check that stops refusing launches none
 func TestRefused(t *testing.T) {
 	cases := []struct {
@@ -534,7 +534,7 @@ func TestPlanPlaywright(t *testing.T) {
 	})
 }
 
-// @invariant: Serve serves the built site: a directory's index.html for the directory, each type by its
+// Serve serves the built site: a directory's index.html for the directory, each type by its
 // extension, a file not there as 404
 func TestServe(t *testing.T) {
 	dir := t.TempDir()
@@ -597,7 +597,7 @@ func TestServe(t *testing.T) {
 	}
 }
 
-// @invariant: Serve listens on the port it is given, on 127.0.0.1
+// Serve listens on the port it is given, on 127.0.0.1
 func TestServeListensOnThePortGiven(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<h1>hi</h1>"), 0o644); err != nil {
@@ -633,21 +633,21 @@ func TestServeListensOnThePortGiven(t *testing.T) {
 	}
 }
 
-// @invariant: Date is now as JavaScript's toISOString writes it, the records' date: UTC to the millisecond
+// Date is now as JavaScript's toISOString writes it, the records' date: UTC to the millisecond
 func TestDateIsJavaScriptsISOString(t *testing.T) {
 	if got := string(Date()); !regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`).MatchString(got) {
 		t.Errorf("Date() = %q, want 2026-12-05T09:10:11.123Z's shape", got)
 	}
 }
 
-// @invariant: Dir is reference/<name>, under the repository's root
+// Dir is reference/<name>, under the repository's root
 func TestDirIsTheReferencesDirectoryUnderTheRoot(t *testing.T) {
 	if got, want := Dir("apple.com"), filepath.Join(kit.Root, "reference", "apple.com"); got != want {
 		t.Errorf("Dir(apple.com) = %q, want %q", got, want)
 	}
 }
 
-// @invariant: Script calls call() on the element selector names, and passes on what the page answered
+// Script calls call() on the element selector names, and passes on what the page answered
 func TestScriptCallsTheMethodOnTheElementSelected(t *testing.T) {
 	for _, tc := range []struct {
 		selector, call, want string
@@ -666,7 +666,7 @@ func TestScriptCallsTheMethodOnTheElementSelected(t *testing.T) {
 	}
 }
 
-// @invariant: Evaluate calls the function expression with arg as its one argument, and gives its result as any
+// Evaluate calls the function expression with arg as its one argument, and gives its result as any
 func TestEvaluateCallsTheScriptWithItsArgumentAndGivesTheResultAsAny(t *testing.T) {
 	answer, err := ojson.Parse([]byte(`{"a":[1,"x"]}`))
 	if err != nil {
@@ -685,7 +685,7 @@ func TestEvaluateCallsTheScriptWithItsArgumentAndGivesTheResultAsAny(t *testing.
 	}
 }
 
-// @invariant: a page that fails a script fails Evaluate with the page's error
+// a page that fails a script fails Evaluate with the page's error
 func TestEvaluateFailsWithThePagesError(t *testing.T) {
 	_, err := Evaluate(&pageDouble{err: errors.New("the page is gone")}, "(x) => x", 1)
 	if err == nil || err.Error() != "probe: evaluate: the page is gone" {
@@ -693,7 +693,7 @@ func TestEvaluateFailsWithThePagesError(t *testing.T) {
 	}
 }
 
-// @invariant: Run asks the page for its expression's JSON text and decodes it: the keys keep their order,
+// Run asks the page for its expression's JSON text and decodes it: the keys keep their order,
 // and the page's failure is Run's
 func TestPlaywrightRunAsksThePageForTheExpressionsJSONText(t *testing.T) {
 	double := &playwrightPageDouble{raw: `{"b":1,"a":2}`}
@@ -713,7 +713,7 @@ func TestPlaywrightRunAsksThePageForTheExpressionsJSONText(t *testing.T) {
 	}
 }
 
-// @invariant: Run refuses what the page gave that is not JSON text
+// Run refuses what the page gave that is not JSON text
 func TestPlaywrightRunRefusesWhatIsNotJSONText(t *testing.T) {
 	_, err := (&playwrightPage{page: &playwrightPageDouble{raw: 42}}).Run("1 + 1")
 	if err == nil || err.Error() != "probe: the page gave int, no JSON text" {
@@ -721,7 +721,7 @@ func TestPlaywrightRunRefusesWhatIsNotJSONText(t *testing.T) {
 	}
 }
 
-// @invariant: a page that fails the expression fails Run with the page's error
+// a page that fails the expression fails Run with the page's error
 func TestPlaywrightRunFailsWithThePagesError(t *testing.T) {
 	_, err := (&playwrightPage{page: &playwrightPageDouble{err: errors.New("Execution context was destroyed")}}).Run("1 + 1")
 	if err == nil || err.Error() != "probe: run: Execution context was destroyed" {
@@ -729,7 +729,7 @@ func TestPlaywrightRunFailsWithThePagesError(t *testing.T) {
 	}
 }
 
-// @invariant: wd sends WebDriver a request with a JSON body and gives the answer's value
+// wd sends WebDriver a request with a JSON body and gives the answer's value
 func TestSafariWdGivesTheAnswersValue(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":"ok"}`})
 	got, err := page.wd("POST", "/session/sid/url", map[string]any{"url": "http://127.0.0.1:1/", "wait": true})
@@ -742,7 +742,7 @@ func TestSafariWdGivesTheAnswersValue(t *testing.T) {
 	}
 }
 
-// @invariant: an answer outside the 2xx is an error naming the request, its status and the answer's value
+// an answer outside the 2xx is an error naming the request, its status and the answer's value
 func TestSafariWdRefusesAStatusOutsideThe2xx(t *testing.T) {
 	page, _ := newDriverDouble(t, answer{status: 404, body: `{"value":{"error":"invalid session id"}}`})
 	_, err := page.wd("GET", "/session/sid/screenshot", nil)
@@ -751,7 +751,7 @@ func TestSafariWdRefusesAStatusOutsideThe2xx(t *testing.T) {
 	}
 }
 
-// @invariant: an answer that is not JSON, or none at all, is an error naming the request
+// an answer that is not JSON, or none at all, is an error naming the request
 func TestSafariWdFailsWithARequestThatIsNotAnswered(t *testing.T) {
 	page, _ := newDriverDouble(t, answer{body: `not json`})
 	if _, err := page.wd("POST", "/session/sid/url", nil); err == nil || !strings.HasPrefix(err.Error(), "POST /session/sid/url: ") {
@@ -764,7 +764,7 @@ func TestSafariWdFailsWithARequestThatIsNotAnswered(t *testing.T) {
 	}
 }
 
-// @invariant: Run posts the expression to the async script endpoint wrapped so its promise reports back, and
+// Run posts the expression to the async script endpoint wrapped so its promise reports back, and
 // gives its JSON text as the page wrote it, keys in order
 func TestSafariRunPostsTheExpressionAsAnAsyncScript(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":{"ok":true,"undef":false,"r":"{\"b\":1,\"a\":2}"}}`})
@@ -797,7 +797,7 @@ func TestSafariRunPostsTheExpressionAsAnAsyncScript(t *testing.T) {
 	}
 }
 
-// @invariant: a script whose value is undefined gives nil
+// a script whose value is undefined gives nil
 func TestSafariRunGivesUndefinedAsNil(t *testing.T) {
 	page, _ := newDriverDouble(t, answer{body: `{"value":{"ok":true,"undef":true,"r":""}}`})
 	if got, err := page.Run("undefined"); err != nil || got != nil {
@@ -805,7 +805,7 @@ func TestSafariRunGivesUndefinedAsNil(t *testing.T) {
 	}
 }
 
-// @invariant: a script that rejects gives its error as Run's
+// a script that rejects gives its error as Run's
 func TestSafariRunGivesARejectedScriptAsAnError(t *testing.T) {
 	page, _ := newDriverDouble(t, answer{body: `{"value":{"ok":false,"e":"TypeError: x is not a function"}}`})
 	if got, err := page.Run("x()"); err == nil || err.Error() != "TypeError: x is not a function" {
@@ -813,7 +813,7 @@ func TestSafariRunGivesARejectedScriptAsAnError(t *testing.T) {
 	}
 }
 
-// @invariant: Click finds the element by its CSS selector and clicks the element WebDriver names
+// Click finds the element by its CSS selector and clicks the element WebDriver names
 func TestSafariClickFindsTheElementThenClicksIt(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":{"element-6066-11e4-a52e-4f735466cecf":"E1"}}`}, answer{body: `{"value":{}}`})
 	if err := page.Click("button.buy"); err != nil {
@@ -828,7 +828,7 @@ func TestSafariClickFindsTheElementThenClicksIt(t *testing.T) {
 	}
 }
 
-// @invariant: no element for the selector is an error naming it, and nothing is clicked
+// no element for the selector is an error naming it, and nothing is clicked
 func TestSafariClickRefusesASelectorNoElementMatches(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":{}}`})
 	err := page.Click("button.missing")
@@ -840,7 +840,7 @@ func TestSafariClickRefusesASelectorNoElementMatches(t *testing.T) {
 	}
 }
 
-// @invariant: Safari 27 takes two clicks at the element's middle, at once: the pointer jumps there, presses
+// Safari 27 takes two clicks at the element's middle, at once: the pointer jumps there, presses
 // twice, and is kept there for the next move
 func TestSafariDblclickPressesTwiceAtTheElementsMiddle(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":[51,101]}`}, answer{body: `{"value":{}}`})
@@ -875,7 +875,7 @@ func TestSafariDblclickPressesTwiceAtTheElementsMiddle(t *testing.T) {
 	}
 }
 
-// @invariant: Press sends WebDriver the key actions of the key, on a keyboard
+// Press sends WebDriver the key actions of the key, on a keyboard
 func TestSafariPressSendsTheKeysActions(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":{}}`})
 	if err := page.Press("Alt+Tab"); err != nil {
@@ -887,7 +887,7 @@ func TestSafariPressSendsTheKeysActions(t *testing.T) {
 	}
 }
 
-// @invariant: a key with no code point is refused before anything is sent
+// a key with no code point is refused before anything is sent
 func TestSafariPressRefusesAKeyWithNoCodePoint(t *testing.T) {
 	page, driver := newDriverDouble(t)
 	if err := page.Press("F13"); err == nil || err.Error() != "no WebDriver key for F13" {
@@ -898,7 +898,7 @@ func TestSafariPressRefusesAKeyWithNoCodePoint(t *testing.T) {
 	}
 }
 
-// @invariant: Type presses and releases each character of the text in turn
+// Type presses and releases each character of the text in turn
 func TestSafariTypePressesEachCharacter(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":{}}`})
 	if err := page.Type("aé"); err != nil {
@@ -910,7 +910,7 @@ func TestSafariTypePressesEachCharacter(t *testing.T) {
 	}
 }
 
-// @invariant: the simulator has no pointer to move, and nothing is sent for one
+// the simulator has no pointer to move, and nothing is sent for one
 func TestSafariMoveIsRefusedOnTheSimulator(t *testing.T) {
 	page, driver := newDriverDouble(t)
 	page.simulator = true
@@ -922,7 +922,7 @@ func TestSafariMoveIsRefusedOnTheSimulator(t *testing.T) {
 	}
 }
 
-// @invariant: on the Mac a move goes one step a frame from where the pointer is, and leaves it there
+// on the Mac a move goes one step a frame from where the pointer is, and leaves it there
 func TestSafariMoveStepsFromWhereThePointerIs(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":{}}`})
 	page.pointer = [2]float64{10, 20}
@@ -938,7 +938,7 @@ func TestSafariMoveStepsFromWhereThePointerIs(t *testing.T) {
 	}
 }
 
-// @invariant: Go and Size each use their WebDriver endpoint of the session
+// Go and Size each use their WebDriver endpoint of the session
 func TestSafariPageMethodsUseTheirWebDriverEndpoints(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -962,7 +962,7 @@ func TestSafariPageMethodsUseTheirWebDriverEndpoints(t *testing.T) {
 	}
 }
 
-// @invariant: Shot is the picture WebDriver gives, base64
+// Shot is the picture WebDriver gives, base64
 func TestSafariShotGivesThePicturesBase64(t *testing.T) {
 	page, driver := newDriverDouble(t, answer{body: `{"value":"aGVsbG8="}`})
 	got, err := page.Shot()
@@ -974,7 +974,7 @@ func TestSafariShotGivesThePicturesBase64(t *testing.T) {
 	}
 }
 
-// @invariant: a session takes the URL, timeouts of two minutes a script and three a page load, and the label of
+// a session takes the URL, timeouts of two minutes a script and three a page load, and the label of
 // the browser and platform WebDriver names
 func TestSafariOpenTakesTheSessionItsTimeoutsAndTheURL(t *testing.T) {
 	page, driver := newDriverDouble(t,
@@ -1002,7 +1002,7 @@ func TestSafariOpenTakesTheSessionItsTimeoutsAndTheURL(t *testing.T) {
 	}
 }
 
-// @invariant: the page is told what it is when a session cannot be read from the answer
+// the page is told what it is when a session cannot be read from the answer
 func TestSafariOpenFailsWithAnAnswerThatIsNoSession(t *testing.T) {
 	page, _ := newDriverDouble(t, answer{body: `{"value":"not an object"}`})
 	if err := page.open(map[string]any{"browserName": "safari"}, "http://127.0.0.1:1/"); err == nil {
@@ -1010,7 +1010,7 @@ func TestSafariOpenFailsWithAnAnswerThatIsNoSession(t *testing.T) {
 	}
 }
 
-// @invariant: a page standing in for a browser's: Run writes the expression it was asked and gives the answer set
+// a page standing in for a browser's: Run writes the expression it was asked and gives the answer set
 type pageDouble struct {
 	expr   string
 	answer ojson.Value
@@ -1035,7 +1035,7 @@ func (*pageDouble) Shot() (string, error)       { return "", nil }
 func (*pageDouble) Close() error                { return nil }
 func (*pageDouble) Playwright() playwright.Page { return nil }
 
-// @external: Playwright's page, standing in for the driver's: Evaluate gives what was set, after writing
+// Playwright's page, standing in for the driver's: Evaluate gives what was set, after writing
 // the expression it was asked
 type playwrightPageDouble struct {
 	playwright.Page
@@ -1049,7 +1049,7 @@ func (p *playwrightPageDouble) Evaluate(expression string, arg ...any) (any, err
 	return p.raw, p.err
 }
 
-// @external: safaridriver's wire protocol, as the tests answer it: each request takes the next answer in turn;
+// safaridriver's wire protocol, as the tests answer it: each request takes the next answer in turn;
 // /status is always ready. Every request is kept as it came
 type driverDouble struct {
 	server   *httptest.Server
@@ -1057,12 +1057,12 @@ type driverDouble struct {
 	answers  []answer
 }
 
-// @external: a WebDriver request as it came: the method, the path and the JSON body
+// a WebDriver request as it came: the method, the path and the JSON body
 type request struct {
 	method, path, body string
 }
 
-// @external: a WebDriver answer: its status and body
+// a WebDriver answer: its status and body
 type answer struct {
 	status int
 	body   string
@@ -1112,7 +1112,7 @@ func newDriverDouble(t *testing.T, answers ...answer) (*safariPage, *driverDoubl
 	return &safariPage{base: driver.server.URL, client: driver.server.Client(), id: "sid"}, driver
 }
 
-// @external: a map's keys come sorted from encoding/json, so a body is judged as the JSON it is
+// a map's keys come sorted from encoding/json, so a body is judged as the JSON it is
 func sameJSON(got, want string) bool {
 	if got == "" || want == "" {
 		return got == want

@@ -1,6 +1,6 @@
 //go:build browser
 
-// @trap: Every example on every surface, not listed cases: six times a site built on
+// Every example on every surface, not listed cases: six times a site built on
 // ciderui (crashcart) found a failing pair the cases had not listed.
 package surfaces
 
@@ -22,7 +22,7 @@ import (
 
 const workerCount = 4
 
-// @trap: axe puts 1:1 contrast in incomplete rather than violations
+// axe puts 1:1 contrast in incomplete rather than violations
 var rules = []string{"color-contrast", "link-in-text-block"}
 
 type surfaceCase struct {
@@ -40,7 +40,7 @@ func openSurfacePage(instance *browser.Browser, set, axeScript string) (*browser
 	if err != nil {
 		return nil, err
 	}
-	// @external: every face loaded before the first example is drawn, and the
+	// every face loaded before the first example is drawn, and the
 	// page settled once: a later example swaps the body of a ready page
 	if _, err := page.Page.Evaluate(`() => Promise.all([...document.fonts].map((face) => face.load()))`); err != nil {
 		return nil, errors.Join(err, page.Close())
@@ -79,7 +79,7 @@ func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) (
 	return violations, nil
 }
 
-// @invariant: a worker writes a case's findings at its index: the report keeps the cases' order
+// a worker writes a case's findings at its index: the report keeps the cases' order
 func TestSurfaces(t *testing.T) {
 	axeDir, err := pinned.Axe()
 	if err != nil {

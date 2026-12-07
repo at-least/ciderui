@@ -12,7 +12,7 @@ import (
 // ConsoleSidebarID is the [ConsoleSidebar]'s id, for a page's popovertarget
 // and script.
 //
-// @invariant: a page has one sidebar, so its id is the kit's, not the page's
+// a page has one sidebar, so its id is the kit's, not the page's
 const ConsoleSidebarID = "cui-console-sidebar"
 
 // ConsoleSidebar is a popover: below 1024px it is a sheet that its open

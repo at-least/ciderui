@@ -61,7 +61,7 @@ func (n GlobalNav) Render(w io.Writer) error {
 			continue
 		}
 		formID := GlobalNavPostID(i)
-		// @trap: not the <li> wrapping a <form>: the rows are li:has(> .cui-globalnav-link),
+		// not the <li> wrapping a <form>: the rows are li:has(> .cui-globalnav-link),
 		// and a form between drew the item full size in a closed phone bar
 		links = append(links, h.Li(h.Button(h.Class("cui-globalnav-link"), h.Type("submit"), h.FormAttr(formID), g.Text(link.Label))))
 		postForms = append(postForms, h.Form(h.ID(formID), h.Action(link.Href), h.Method("post"), g.Attr("hidden")))

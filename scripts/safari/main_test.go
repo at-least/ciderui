@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// @invariant: the round's command names the packages given, or every part with none, each run once with the
+// the round's command names the packages given, or every part with none, each run once with the
 // browser tag, one package at a time
 func TestRoundCommand(t *testing.T) {
 	cases := []struct {
@@ -40,7 +40,7 @@ func TestRoundCommand(t *testing.T) {
 	}
 }
 
-// @invariant: without UPDATE_GOLDEN the round is one verifying pass, in Safari
+// without UPDATE_GOLDEN the round is one verifying pass, in Safari
 func TestPassesVerifiesOnceWhenNotRecording(t *testing.T) {
 	got := passes(false, []string{"HOME=/Users/a"})
 	if len(got) != 1 || got[0].name != "verify" || !slices.Equal(got[0].env, []string{"HOME=/Users/a", "CIDERUI_SAFARI=1"}) {
@@ -48,7 +48,7 @@ func TestPassesVerifiesOnceWhenNotRecording(t *testing.T) {
 	}
 }
 
-// @invariant: a recording records, then verifies what it recorded: the second pass runs with no UPDATE_GOLDEN,
+// a recording records, then verifies what it recorded: the second pass runs with no UPDATE_GOLDEN,
 // the caller's included, or it would record again and verify nothing
 func TestPassesRecordsThenVerifiesWithoutTheVariable(t *testing.T) {
 	got := passes(true, []string{"UPDATE_GOLDEN=1", "HOME=/Users/a"})
@@ -66,7 +66,7 @@ func TestPassesRecordsThenVerifiesWithoutTheVariable(t *testing.T) {
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		cmd := exec.Command(os.Args[0], "./components/site/btn")
-		// @external: no go on the subprocess's PATH: were the refusal dropped, no Safari could start
+		// no go on the subprocess's PATH: were the refusal dropped, no Safari could start
 		cmd.Env = append(os.Environ(), runSafariMain+"=1", "UPDATE_GOLDEN="+value, "PATH="+t.TempDir())
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr

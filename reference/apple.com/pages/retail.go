@@ -16,18 +16,18 @@ func retailProbes() []pagespec.Probe {
 	field := func(f retailField) string {
 		return `<div class="form-textbox"><input type="text" class="form-textbox-input` + f.inputClass + `" id="` + f.id + `" required value=""><label class="form-textbox-label` + f.labelClass + `" for="` + f.id + `">Email</label></div>`
 	}
-	// @external: a field in error, as the gift card's page marks an empty required one the
+	// a field in error, as the gift card's page marks an empty required one the
 	// focus has left (giftcard:error*): its classes, its message and its icon
 	errorMarkup := "<div class=\"form-textbox is-error\"><input type=\"text\" class=\"form-textbox-input\" id=\"cui-error\" aria-invalid=\"true\" value=\"\"><label class=\"form-textbox-label\" for=\"cui-error\">Email</label><div><div class=\"is-error\"><div class=\"form-message-wrapper\" id=\"cui-error-message\"><span class=\"form-message\">Please enter a valid email.</span></div></div></div></div>"
 	disabledMarkup := "<div class=\"form-textbox\"><input type=\"text\" class=\"form-textbox-input\" id=\"cui-disabled\" disabled value=\"\"><label class=\"form-textbox-label\" for=\"cui-disabled\">Email</label></div>"
-	// @external: the multi-line field, the feedback form's markup (feedback:textarea*: a
+	// the multi-line field, the feedback form's markup (feedback:textarea*: a
 	// bordered box, its textarea in it, its label after it), with the store's
 	// stylesheet here: at rest, focused and in error (the classes apple.com's
 	// script sets: the box's focused, the label's eyebrow, the field's is-error)
 	area := func(a retailArea) string {
 		return `<div class="form-textbox` + a.class + `"><div class="form-textarea` + a.box + `"><textarea id="cui-area" aria-labelledby="cui-area-label"></textarea></div><span class="form-textbox-label` + a.label + `" id="cui-area-label">Comments</span></div>`
 	}
-	// @external: the store's dropdown (tradein:dropdown*), in error and disabled: the
+	// the store's dropdown (tradein:dropdown*), in error and disabled: the
 	// trade-in's markup, nothing chosen, with the class apple.com's script sets
 	// (is-error, as the feedback form's empty required dropdowns get it)
 	dropdown := func(d retailDropdown) string {
@@ -71,7 +71,7 @@ func retailProbes() []pagespec.Probe {
 	}
 }
 
-// @external: The retail page, for apple.com's own text field (its form-textbox, the
+// The retail page, for apple.com's own text field (its form-textbox, the
 // store's forms' field): the page's store search (with its icons) and a
 // plain field the probe adds with apple.com's classes, at rest, hovered,
 // focused; its label floated (the class apple.com's script sets on it as the
