@@ -1,6 +1,9 @@
 package records
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // a switch is off unset or empty and on at "1"; any other value is refused with its name, the value
 // and what the switch is for, never read as off
@@ -49,4 +52,14 @@ func errText(err error) string {
 		return ""
 	}
 	return err.Error()
+}
+
+// a command line and the docs spell these: scripts/safari and scripts/gate read the switches by them
+func TestTheSwitchesTheSafariCommandAndTheDirectoryKeepTheirSpelling(t *testing.T) {
+	t.Parallel()
+	got := []string{ChromeEnv, SafariEnv, SafariRecord, ChangedPicturesDir}
+	want := []string{"CIDERUI_CHROME", "CIDERUI_SAFARI", "UPDATE_GOLDEN=1 go run ./scripts/safari", "test/pictures-changed"}
+	if !slices.Equal(got, want) {
+		t.Errorf("ChromeEnv, SafariEnv, SafariRecord and ChangedPicturesDir are %q, want %q", got, want)
+	}
 }
