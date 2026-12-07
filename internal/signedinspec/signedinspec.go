@@ -1,7 +1,12 @@
 // Package signedinspec defines signed-in reference page probe and token specs; living under internal/ exempts probe literals from ciderui check's exhaustive-field rule.
 package signedinspec
 
-import "slices"
+import (
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+)
 
 // Probe is one element a spec reads; its JSON (the page's argument, and what the
 // probes digest is of) has the members set, in this order.
@@ -27,7 +32,8 @@ type Tokens struct {
 
 // Spec is one page's read: Path (its <app> and <team> filled from ids.json), and
 // either Probes (read by the probe reader) or Tokens (read by the tokens reader).
-// Wait is the milliseconds after the page's text appears, 3000 if 0.
+// Wait is the milliseconds after the page's text appears, where the spec waits
+// other than WaitMs's default.
 type Spec struct {
 	Path   string
 	Wait   int
@@ -35,6 +41,28 @@ type Spec struct {
 	Hover  string
 	Probes []Probe
 	Tokens *Tokens
+}
+
+// WaitMs is the milliseconds waited after the page's text appears: Wait, or 3000
+// where the spec names none.
+func (s Spec) WaitMs() int {
+	if s.Wait == 0 {
+		return 3000
+	}
+	return s.Wait
+}
+
+// Refused names, by name and in order, each spec that reads both probes and tokens:
+// the readers would read its tokens alone, and nothing would say its probes were
+// never read.
+func Refused(specs map[string]Spec) error {
+	var errs []error
+	for _, name := range slices.Sorted(maps.Keys(specs)) {
+		if spec := specs[name]; len(spec.Probes) > 0 && spec.Tokens != nil {
+			errs = append(errs, fmt.Errorf("%s: a spec reads probes or tokens, not both", name))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // The property lists the specs read, apple.com's specs' own.

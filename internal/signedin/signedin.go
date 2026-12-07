@@ -262,6 +262,9 @@ func (c siteCLI) cli(args []string) (int, error) {
 		}
 		return 0, c.login(cookies)
 	}
+	if err := signedinspec.Refused(c.specs); err != nil {
+		return 0, err
+	}
 	spec, ok := c.specs[cmd.name]
 	if !ok {
 		return 0, fmt.Errorf("no spec %q in reference/%s/pages", cmd.name, c.site)
@@ -591,10 +594,6 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	if err != nil {
 		return nil, err
 	}
-	wait := spec.Wait
-	if wait == 0 {
-		wait = 3000
-	}
 	pw, context, err := c.chrome(cookies)
 	if err != nil {
 		return nil, err
@@ -612,7 +611,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	if _, err = page.WaitForFunction("() => document.body.innerText.trim().length > 0", nil, playwright.PageWaitForFunctionOptions{Timeout: playwright.Float(60000)}); err != nil {
 		return nil, err
 	}
-	page.WaitForTimeout(float64(wait))
+	page.WaitForTimeout(float64(spec.WaitMs()))
 	// the sign-in redirect can come after the load; nothing is written then.
 	// The message names the spec's path, never the ids
 	if err = checkPageURL(page.URL(), resolvedPath, spec.Path, name, c.site); err != nil {

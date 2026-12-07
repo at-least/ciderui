@@ -87,10 +87,11 @@ func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
 	}
 }
 
-// a spec with tokens gives the token spec, whatever probes it lists
+// a spec with tokens gives the token spec: a spec reading both probes and tokens never reaches
+// the reader (TestCLIFailsASpecThatReadsProbesAndTokens)
 func TestSpecGivenGivesTheTokensForATokensSpec(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
+	spec := signedinspec.Spec{Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
 	if got, want := stringify(specGiven(spec)), `{"prefixes":["--tb-"],"exclude":["legacy"]}`; got != want {
 		t.Errorf("a tokens spec's argument = %s, want %s", got, want)
 	}
@@ -532,6 +533,19 @@ func TestCLIFailsASpecTheSiteHasNoneFor(t *testing.T) {
 	for _, args := range [][]string{{"nowhere"}, {"--run", "nowhere"}, {"--save", "nowhere", "f.json"}, {"--check", "nowhere"}} {
 		if status, err := (siteCLI{site: "asc"}).cli(args); err == nil || err.Error() != `no spec "nowhere" in reference/asc/pages` || status != 0 {
 			t.Errorf("cli(%q) = (%d, %v), want (0, no spec \"nowhere\" in reference/asc/pages)", args, status, err)
+		}
+	}
+}
+
+// a site holding a spec that reads both probes and tokens is refused before any spec is read or
+// browser opened: its probes would never be read, and nothing would say so
+func TestCLIFailsASpecThatReadsProbesAndTokens(t *testing.T) {
+	t.Parallel()
+	both := signedinspec.Spec{Path: "/apps/<app>/overview", Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}}}
+	specs := map[string]signedinspec.Spec{"button": probeSpec, "tokens": both}
+	for _, args := range [][]string{{"button"}, {"tokens"}, {"--run", "button"}, {"--save", "button", "f.json"}, {"--check", "button"}} {
+		if status, err := (siteCLI{site: "asc", specs: specs}).cli(args); err == nil || err.Error() != "tokens: a spec reads probes or tokens, not both" || status != 0 {
+			t.Errorf("cli(%q) with a spec reading both = (%d, %v), want (0, tokens: a spec reads probes or tokens, not both)", args, status, err)
 		}
 	}
 }
