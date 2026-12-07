@@ -12,6 +12,8 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/reference"
+	"github.com/at-least/ciderui/internal/refgen"
 	"github.com/at-least/ciderui/internal/signedinspec"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -416,14 +418,14 @@ func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 }
 
 // check returns 1 for a record that fails, and 0 for one that passes
-func TestCheckReturnsOneForAFailingRecordAndZeroForOneThatPasses(t *testing.T) {
+func TestPrintVerdictReturnsOneForAFailingRecordAndZeroForOneThatPasses(t *testing.T) {
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
-	if got := check("overview", probeSpec, record); got != 0 {
-		t.Errorf("check(a passing record) = %d, want 0", got)
+	if got := printVerdict("overview", probeSpec, record); got != 0 {
+		t.Errorf("printVerdict(a passing record) = %d, want 0", got)
 	}
 	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
-	if got := check("overview", probeSpec, record); got != 1 {
-		t.Errorf("check(a failing record) = %d, want 1", got)
+	if got := printVerdict("overview", probeSpec, record); got != 1 {
+		t.Errorf("printVerdict(a failing record) = %d, want 1", got)
 	}
 }
 
@@ -560,12 +562,67 @@ func TestCLIFailsARecordTheSiteHasNoneFor(t *testing.T) {
 	}
 }
 
+// --check of a record the page handed back for its spec passes: exit 0
+func TestCLICheckPassesARecordThePageHandedBack(t *testing.T) {
+	t.Parallel()
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	page, err := refgen.SignedInFromJSON("button", record)
+	if err != nil {
+		t.Fatalf("SignedInFromJSON(a record that passes) error = %v, want nil", err)
+	}
+	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": probeSpec}, records: map[string]reference.SignedInPage{"button": page}}
+	status, err := cli.cli([]string{"--check", "button"})
+	if err != nil || status != 0 {
+		t.Errorf("cli(--check button) with the record passing = (%d, %v), want (0, nil)", status, err)
+	}
+}
+
 // --save of a file that is not there is the read's error
 func TestCLISaveFailsWhenTheFileIsNotThere(t *testing.T) {
 	t.Parallel()
 	specs := map[string]signedinspec.Spec{"button": probeSpec}
 	if _, err := (siteCLI{site: "asc", specs: specs, resultsDir: t.TempDir()}).cli([]string{"--save", "button", filepath.Join(t.TempDir(), "missing.json")}); err == nil {
 		t.Error("cli(--save button missing.json) error = nil, want the read's error")
+	}
+}
+
+// ids.json is read before the command that launches Chrome does: none before any is saved
+func TestIDsAreNoneBeforeAnyIsSaved(t *testing.T) {
+	t.Parallel()
+	got, err := (siteCLI{profileDir: t.TempDir()}).ids()
+	if err != nil || got != nil {
+		t.Errorf("ids() before any is saved = (%v, %v), want (nil, nil)", got, err)
+	}
+}
+
+// what the file holds for the site is given back, under each placeholder's name; a file with no
+// entry for the site gives none
+func TestIDsGiveWhatTheFileHoldsForTheSite(t *testing.T) {
+	t.Parallel()
+	profileDir := t.TempDir()
+	saved := `{"asc":{"app":"1234567890","team":"11111111-2222-3333-4444-555555555555"},"developer-account":{"team":"other"}}`
+	if writeErr := os.WriteFile(filepath.Join(profileDir, "ids.json"), []byte(saved), 0o600); writeErr != nil {
+		t.Fatalf("WriteFile(ids.json): %v", writeErr)
+	}
+	got, err := (siteCLI{site: "asc", profileDir: profileDir}).ids()
+	if err != nil || got["app"] != "1234567890" || got["team"] != "11111111-2222-3333-4444-555555555555" || len(got) != 2 {
+		t.Errorf("ids() with the site's entry = (%v, %v), want asc's app and team alone", got, err)
+	}
+	if got, err := (siteCLI{site: "feedback-assistant", profileDir: profileDir}).ids(); err != nil || got != nil {
+		t.Errorf("ids() with no entry for the site = (%v, %v), want (nil, nil)", got, err)
+	}
+}
+
+// a file that is no JSON is said with its path
+func TestIDsFailWithAFileThatIsNoJSON(t *testing.T) {
+	t.Parallel()
+	profileDir := t.TempDir()
+	path := filepath.Join(profileDir, "ids.json")
+	if writeErr := os.WriteFile(path, []byte(`{"asc":`), 0o600); writeErr != nil {
+		t.Fatalf("WriteFile(ids.json): %v", writeErr)
+	}
+	if got, err := (siteCLI{site: "asc", profileDir: profileDir}).ids(); err == nil || !strings.HasPrefix(err.Error(), path+": ") || got != nil {
+		t.Errorf("ids() of a torn file = (%v, %v), want (nil, an error naming %s)", got, err, path)
 	}
 }
 

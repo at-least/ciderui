@@ -8,26 +8,29 @@ import (
 	"slices"
 )
 
-// Probe is one element a spec reads; its JSON (the page's argument, and what the
-// probes digest is of) has the members set, in this order.
+// Probe is one element a spec reads. Its JSON, the page's reader's argument and
+// what a probes record's probesDigest is of, has each field under its tag's name
+// and in the struct's order, without a field whose tag says omitempty and that
+// is empty.
 type Probe struct {
-	Name   string
-	Shadow string
-	Select string
-	Text   string
-	Nth    int
-	Up     int
-	Unseen bool
-	Pseudo string
-	Props  []string
-	Box    bool
+	Name   string   `json:"name"`
+	Shadow string   `json:"shadow,omitempty"`
+	Select string   `json:"select"`
+	Text   string   `json:"text,omitempty"`
+	Nth    int      `json:"nth,omitempty"`
+	Up     int      `json:"up,omitempty"`
+	Unseen bool     `json:"unseen,omitempty"`
+	Pseudo string   `json:"pseudo,omitempty"`
+	Props  []string `json:"props"`
+	Box    bool     `json:"box,omitempty"`
 }
 
 // Tokens names the tokens a spec reads: those beginning with one of Prefixes and
-// matching none of Exclude (regular expressions, the page's).
+// matching none of Exclude (regular expressions, the page's). Its JSON is the
+// tokens reader's argument.
 type Tokens struct {
-	Prefixes []string
-	Exclude  []string
+	Prefixes []string `json:"prefixes"`
+	Exclude  []string `json:"exclude"`
 }
 
 // Spec is one page's read: Path (its <app> and <team> filled from ids.json), and

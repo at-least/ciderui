@@ -1,6 +1,11 @@
 package signedinspec
 
-import "testing"
+import (
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+)
 
 // the wait after the page's text appears is the spec's own, and 3000 ms where it names none
 func TestWaitMsIsTheSpecsWaitOr3000(t *testing.T) {
@@ -44,5 +49,26 @@ func TestRefusedNamesEachSpecThatReadsProbesAndTokens(t *testing.T) {
 	}
 	if err := Refused(nil); err != nil {
 		t.Errorf("Refused(nil) = %v, want nil", err)
+	}
+}
+
+// the page's reader takes a probe as JSON: every field under its tag, named as the Go name is in
+// lower camel case and written in the field's order
+func TestProbesJSONTagsNameEachFieldInOrder(t *testing.T) {
+	typ := reflect.TypeOf(Probe{})
+	want := []string{"name", "shadow", "select", "text", "nth", "up", "unseen", "pseudo", "props", "box"}
+	got := make([]string, typ.NumField())
+	for i := range typ.NumField() {
+		name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
+		got[i] = name
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Probe's JSON names in field order = %q, want %q", got, want)
+	}
+	tokens := reflect.TypeOf(Tokens{})
+	for i, want := range []string{"prefixes", "exclude"} {
+		if got, _, _ := strings.Cut(tokens.Field(i).Tag.Get("json"), ","); got != want {
+			t.Errorf("Tokens's field %d JSON name = %q, want %q", i, got, want)
+		}
 	}
 }

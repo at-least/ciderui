@@ -31,61 +31,41 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-func probeJSON(probe signedinspec.Probe) ojson.Object {
-	out := ojson.Object{{Key: "name", Value: ojson.String(probe.Name)}}
-	add := func(key string, value ojson.Value) { out = append(out, ojson.Member{Key: key, Value: value}) }
-	if probe.Shadow != "" {
-		add("shadow", ojson.String(probe.Shadow))
-	}
-	add("select", ojson.String(probe.Select))
-	if probe.Text != "" {
-		add("text", ojson.String(probe.Text))
-	}
-	if probe.Nth != 0 {
-		add("nth", ojson.Float(float64(probe.Nth)))
-	}
-	if probe.Up != 0 {
-		add("up", ojson.Float(float64(probe.Up)))
-	}
-	if probe.Unseen {
-		add("unseen", ojson.Bool(true))
-	}
-	if probe.Pseudo != "" {
-		add("pseudo", ojson.String(probe.Pseudo))
-	}
-	add("props", stringArray(probe.Props))
-	if probe.Box {
-		add("box", ojson.Bool(true))
-	}
-	return out
-}
-
-func tokensJSON(spec signedinspec.Tokens) ojson.Object {
-	return ojson.Object{
-		{Key: "prefixes", Value: stringArray(spec.Prefixes)},
-		{Key: "exclude", Value: stringArray(spec.Exclude)},
-	}
-}
-
-// the reader's argument and what its digest is of: the probes, or the
-// token spec
+// the reader's argument and what its digest is of, as the spec's JSON tags write
+// it: the probes, or the token spec. A list none was named for is an empty array
 func specGiven(spec signedinspec.Spec) ojson.Value {
 	if spec.Tokens != nil {
-		return tokensJSON(*spec.Tokens)
+		tokens := *spec.Tokens
+		tokens.Exclude = listed(tokens.Exclude)
+		return jsonValue(tokens)
 	}
-	probes := make(ojson.Array, 0, len(spec.Probes))
-	for _, item := range spec.Probes {
-		probes = append(probes, probeJSON(item))
+	probes := make([]signedinspec.Probe, len(spec.Probes))
+	for i, probe := range spec.Probes {
+		probe.Props = listed(probe.Props)
+		probes[i] = probe
 	}
-	return probes
+	return jsonValue(probes)
 }
 
-func stringArray(values []string) ojson.Array {
-	out := make(ojson.Array, 0, len(values))
-	for _, value := range values {
-		out = append(out, ojson.String(value))
+func listed(names []string) []string {
+	if names == nil {
+		return []string{}
 	}
-	return out
+	return names
+}
+
+// jsonValue is v as encoding/json writes it. It panics where that fails, which
+// only a field of a kind it cannot write can make
+func jsonValue(v any) ojson.Value {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	value, err := ojson.Parse(raw)
+	if err != nil {
+		panic(err)
+	}
+	return value
 }
 
 // JSON.stringify(val) with no indent; panics if val holds a
@@ -275,7 +255,11 @@ func (c siteCLI) cli(args []string) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		raw, err := c.run(cmd.name, spec, cookies)
+		ids, err := c.ids()
+		if err != nil {
+			return 0, err
+		}
+		raw, err := c.run(cmd.name, spec, cookies, ids)
 		if err != nil {
 			return 0, err
 		}
@@ -289,12 +273,14 @@ func (c siteCLI) cli(args []string) (int, error) {
 	case "":
 		fmt.Println(script(cmd.name, spec))
 		return 0, nil
+	case "--check":
+		record, ok := c.records[cmd.name]
+		if !ok {
+			return 0, fmt.Errorf("no record %q in reference/%s/results", cmd.name, c.site)
+		}
+		return printVerdict(cmd.name, spec, refgen.SignedInJSON(record)), nil
 	}
-	record, ok := c.records[cmd.name]
-	if !ok {
-		return 0, fmt.Errorf("no record %q in reference/%s/results", cmd.name, c.site)
-	}
-	return check(cmd.name, spec, refgen.SignedInJSON(record)), nil
+	return 0, fmt.Errorf("no command %q: --login, --run, --save, --check or a spec alone", cmd.flag)
 }
 
 // a record is written only once it passes check: what fails it (a probe
@@ -308,7 +294,7 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	if !ok {
 		return 0, fmt.Errorf("%s holds no object", name)
 	}
-	if status := check(name, spec, file); status != 0 {
+	if status := printVerdict(name, spec, file); status != 0 {
 		return status, nil
 	}
 	page, err := refgen.SignedInFromJSON(name, file)
@@ -319,10 +305,16 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 }
 
 func script(name string, spec signedinspec.Spec) string {
+	return "await " + pageCall(name, spec)
+}
+
+// pageCall is the call the page runs for a spec: its reader with the argument
+// specGiven writes, the tokens reader with the download's name too
+func pageCall(name string, spec signedinspec.Spec) string {
 	if spec.Tokens != nil {
-		return fmt.Sprintf("await (%s)(%s, %s)", tokens, stringify(specGiven(spec)), ojson.Marshal(ojson.String(name+".json")))
+		return fmt.Sprintf("(%s)(%s, %s)", tokens, stringify(specGiven(spec)), ojson.Marshal(ojson.String(name+".json")))
 	}
-	return fmt.Sprintf("await (%s)(%s)", reader, stringify(specGiven(spec)))
+	return fmt.Sprintf("(%s)(%s)", reader, stringify(specGiven(spec)))
 }
 
 // nothing of the account in what was read: no id (six digits or more, not
@@ -424,7 +416,9 @@ func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (strin
 	return summary, nil
 }
 
-func check(name string, spec signedinspec.Spec, file ojson.Object) int {
+// printVerdict checks the record against the spec and prints what it finds: a
+// FAIL line for each fail, or the ok line. It returns 1 where any failed, else 0.
+func printVerdict(name string, spec signedinspec.Spec, file ojson.Object) int {
 	summary, fails := verifyRecord(name, spec, file)
 	if len(fails) > 0 {
 		for _, fail := range fails {
@@ -576,20 +570,26 @@ func keepCookies(read func(urls ...string) ([]playwright.Cookie, error), cookies
 	return os.WriteFile(cookiesPath, raw, 0o600)
 }
 
-func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.OptionalCookie) (out []byte, err error) {
+// ids is what ids.json holds for the site, each placeholder's value; none before
+// any is saved.
+func (c siteCLI) ids() (map[string]string, error) {
 	idsPath := c.idsFile()
-	ids := map[string]string{}
-	if raw, readErr := os.ReadFile(idsPath); readErr == nil {
-		var all map[string]map[string]string
-		if unmarshalErr := json.Unmarshal(raw, &all); unmarshalErr != nil {
-			return nil, fmt.Errorf("%s: %w", idsPath, unmarshalErr)
-		}
-		if len(all[c.site]) > 0 {
-			ids = all[c.site]
-		}
-	} else if !errors.Is(readErr, os.ErrNotExist) {
-		return nil, readErr
+	raw, err := os.ReadFile(idsPath)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
 	}
+	if err != nil {
+		return nil, err
+	}
+	var all map[string]map[string]string
+	if err := json.Unmarshal(raw, &all); err != nil {
+		return nil, fmt.Errorf("%s: %w", idsPath, err)
+	}
+	return all[c.site], nil
+}
+
+func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.OptionalCookie, ids map[string]string) (out []byte, err error) {
+	idsPath := c.idsFile()
 	resolvedPath, err := substitutePath(spec.Path, c.site, idsPath, ids)
 	if err != nil {
 		return nil, err
@@ -631,7 +631,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	}
 	if spec.Tokens != nil {
 		download, downloadErr := page.ExpectDownload(func() error {
-			_, evalErr := page.Evaluate(fmt.Sprintf("(%s)(%s, %s)", tokens, stringify(specGiven(spec)), ojson.Marshal(ojson.String(name+".json"))))
+			_, evalErr := page.Evaluate(pageCall(name, spec))
 			return evalErr
 		})
 		if downloadErr != nil {
@@ -648,7 +648,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	}
 	// the page's own JSON.stringify of what the reader handed back, so
 	// the record keeps its keys' order
-	rawVal, err := page.Evaluate(fmt.Sprintf("(%s)(%s).then((v) => JSON.stringify(v))", reader, stringify(specGiven(spec))))
+	rawVal, err := page.Evaluate(pageCall(name, spec) + ".then((v) => JSON.stringify(v))")
 	if err != nil {
 		return nil, err
 	}
