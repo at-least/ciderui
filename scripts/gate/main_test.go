@@ -168,22 +168,28 @@ func TestSummarizeBrowserReportsScannerDrainAndWaitErrors(t *testing.T) {
 	}
 }
 
-func TestCheckButtonClassAllowsExemptFilesAndOtherClasses(t *testing.T) {
-	allowedCases := []struct {
-		name    string
-		file    string
-		content string
+// btn.go alone writes its button's class, a test file may, and a file that is not Go has no class
+func TestIsButtonClassExemptNamesBtnGoTestFilesAndNonGoFiles(t *testing.T) {
+	for _, row := range []struct {
+		file string
+		want bool
 	}{
-		{name: "site btn.go", file: "pkg/btn.go", content: `Class("cui-btn")`},
-		{name: "console btn.go", file: "btn.go", content: `Class("cui-console-btn")`},
-		{name: "test file", file: "pkg/card_test.go", content: `Class("cui-btn")`},
-		{name: "non-go file", file: "pkg/notes.txt", content: `"cui-btn"`},
-		{name: "non-button class", file: "pkg/card.go", content: `Class("cui-btn-group cui-card")`},
-	}
-	for _, row := range allowedCases {
-		if err := checkButtonClass(row.file, []byte(row.content)); err != nil {
-			t.Errorf("%s: checkButtonClass(%q) = %v, want nil", row.name, row.file, err)
+		{file: "pkg/btn.go", want: true},
+		{file: "btn.go", want: true},
+		{file: "pkg/card_test.go", want: true},
+		{file: "pkg/notes.txt", want: true},
+		{file: "pkg/card.go", want: false},
+		{file: "pkg/panel.go", want: false},
+	} {
+		if got := isButtonClassExempt(row.file); got != row.want {
+			t.Errorf("isButtonClassExempt(%q) = %t, want %t", row.file, got, row.want)
 		}
+	}
+}
+
+func TestCheckButtonClassAllowsOtherClasses(t *testing.T) {
+	if err := checkButtonClass("pkg/card.go", []byte(`Class("cui-btn-group cui-card")`)); err != nil {
+		t.Errorf(`checkButtonClass("pkg/card.go", "cui-btn-group cui-card") = %v, want nil`, err)
 	}
 }
 

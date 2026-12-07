@@ -12,6 +12,10 @@ const UpdateEnv = "UPDATE_GOLDEN"
 // (decision 66); scripts/safari sets it
 const SafariEnv = "CIDERUI_SAFARI"
 
+// with ChromeEnv at 1 scripts/docker builds the image with Google Chrome too (reference/chrome.Dockerfile),
+// for a probe of a page Playwright's Chromium cannot play; the tests never run in it, and scripts/gate refuses it
+const ChromeEnv = "CIDERUI_CHROME"
+
 // a switch of the environment is off unset or empty and on at "1". Any other value is refused where it is
 // read, with what the switch is for: read as off, UPDATE_GOLDEN=true verifies a case against the record it was
 // told to rewrite, in silence

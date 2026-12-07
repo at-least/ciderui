@@ -62,22 +62,18 @@ func imageArch(content string) string {
 	return ""
 }
 
-// CIDERUI_CHROME=1: the image with Google Chrome too (reference/chrome.Dockerfile), for a probe of
-// a page Playwright's Chromium cannot play; the tests never run in it
-const chromeEnv = "CIDERUI_CHROME"
-
 // the two switches scripts/docker reads, each refused at any value but "1" before an image is built
 // or a container made: the recording it forwards into the container, and the image with Chrome
 func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
 	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" <package>"); err != nil {
 		return false, false, err
 	}
-	withChrome, err = records.Switch(chromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+chromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
+	withChrome, err = records.Switch(records.ChromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+records.ChromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
 	return recording, withChrome, err
 }
 
 func main() {
-	recording, chrome, err := switches(os.Getenv(records.UpdateEnv), os.Getenv(chromeEnv))
+	recording, chrome, err := switches(os.Getenv(records.UpdateEnv), os.Getenv(records.ChromeEnv))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(2)

@@ -58,7 +58,7 @@ func main() {
 	// scripts/docker builds the image with Google Chrome too under CIDERUI_CHROME=1, for a
 	// probe of a page Playwright's Chromium cannot play; the gate's tests would run in an image
 	// no record was made in
-	if os.Getenv("CIDERUI_CHROME") != "" {
+	if os.Getenv(records.ChromeEnv) != "" {
 		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>")
 		os.Exit(2)
 	}
@@ -153,9 +153,6 @@ func isButtonClassExempt(file string) bool {
 }
 
 func checkButtonClass(file string, content []byte) error {
-	if isButtonClassExempt(file) {
-		return nil
-	}
 	if buttonClass.Match(content) {
 		return fmt.Errorf("%s writes a button's class: use its Btn type", file)
 	}
