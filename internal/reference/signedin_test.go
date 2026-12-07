@@ -1,9 +1,6 @@
 package reference
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 // a signed-in page's hover menu as its record holds it: one probe with a style and a box, one with neither
 var hoverMenu = SignedInPage{
@@ -41,18 +38,18 @@ func TestSignedInPageValueReadsAStyleOrABoxSide(t *testing.T) {
 	}
 }
 
-// what the record lacks is an error naming it: a box, a property, a probe
+// what the record lacks is an error naming the page, the probe and it: a box, a property, a probe
 func TestSignedInPageValueRefusesWhatTheRecordLacks(t *testing.T) {
 	cases := []struct {
 		probe, prop, wantErr string
 	}{
-		{probe: "menu.label", prop: "box-height", wantErr: "has no box"},
-		{probe: "menu.item", prop: "font-size", wantErr: "has no font-size"},
-		{probe: "missing", prop: "color", wantErr: "has no probe missing"},
+		{probe: "menu.label", prop: "box-height", wantErr: "reference hover-menu:menu.label has no box"},
+		{probe: "menu.item", prop: "font-size", wantErr: "reference hover-menu:menu.item has no font-size"},
+		{probe: "missing", prop: "color", wantErr: "reference hover-menu has no probe missing"},
 	}
 	for _, entry := range cases {
-		if got, err := hoverMenu.Value(entry.probe, entry.prop); err == nil || !strings.Contains(err.Error(), entry.wantErr) {
-			t.Errorf("SignedInPage.Value(%s, %s) = (%q, %v), want an error saying %q", entry.probe, entry.prop, got, err, entry.wantErr)
+		if got, err := hoverMenu.Value(entry.probe, entry.prop); err == nil || err.Error() != entry.wantErr {
+			t.Errorf("SignedInPage.Value(%s, %s) = (%q, %v), want the error %q", entry.probe, entry.prop, got, err, entry.wantErr)
 		}
 	}
 }
@@ -65,11 +62,11 @@ func TestSignedInPageTokenReadsTheTokenByItsBareName(t *testing.T) {
 	}
 }
 
-// a token the record lacks is an error naming the prefixed name
+// a token the record lacks is an error naming the page and the prefixed name
 func TestSignedInPageTokenRefusesATokenTheRecordLacks(t *testing.T) {
 	page := SignedInPage{Name: "tokens"}
-	if got, err := page.Token("missing"); err == nil || !strings.Contains(err.Error(), "has no --tb-missing") {
-		t.Errorf("SignedInPage.Token(missing) = (%q, %v), want an error saying it has no --tb-missing", got, err)
+	if got, err := page.Token("missing"); err == nil || err.Error() != "reference tokens has no --tb-missing" {
+		t.Errorf("SignedInPage.Token(missing) = (%q, %v), want the error %q", got, err, "reference tokens has no --tb-missing")
 	}
 }
 
