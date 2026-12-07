@@ -159,6 +159,33 @@ func TestDecodeReadValuesTakesAnObjectOfStrings(t *testing.T) {
 	}
 }
 
+// On names where a state is forced: with none to force it names nothing, and the read says so before it
+// touches the page
+func TestReadRefusesAnOnWithNoState(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name    string
+		options ReadOptions
+		want    string
+		wantErr string
+	}{
+		{name: "neither", options: ReadOptions{}, want: ".cui-btn"},
+		{name: "a state alone", options: ReadOptions{State: []string{"hover"}}, want: ".cui-btn"},
+		{name: "a state on another element", options: ReadOptions{State: []string{"hover"}, On: ".cui-row"}, want: ".cui-row"},
+		{name: "another element and no state", options: ReadOptions{On: ".cui-row"}, wantErr: "on needs a state (on is where the state is forced)"},
+	} {
+		got, err := forcedOn(".cui-btn", tc.options)
+		if got != tc.want || errString(err) != tc.wantErr {
+			t.Errorf("forcedOn(.cui-btn, %s) = (%q, %q), want (%q, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
+		}
+	}
+	_, err := (&Page{}).read(".cui-btn", []string{"color"}, ReadOptions{On: ".cui-row"})
+	want := "browser: read .cui-btn: on needs a state (on is where the state is forced)"
+	if errString(err) != want {
+		t.Errorf("read(.cui-btn, color, On .cui-row) = %q, want %q", errString(err), want)
+	}
+}
+
 func TestDecodeReadsAnAnswerIntoTheGivenValue(t *testing.T) {
 	t.Parallel()
 	type sample struct {
@@ -306,7 +333,7 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 // scripts/gate's and internal/harness's messages spell it, so no cached pass stands in for the run
 func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
 	t.Setenv("CIDERUI_CONTAINER", "")
-	_, err := launch(t)
+	_, err := launch(t, "fonts")
 	want := "the browser runs only in test/Dockerfile's image: go run ./scripts/docker go test -count=1 -tags browser <package>"
 	if got := errString(err); got != want {
 		t.Errorf("launch outside the image = %q, want %q", got, want)

@@ -24,14 +24,15 @@ const (
 )
 
 type Browser struct {
-	pw      *playwright.Playwright
 	browser playwright.Browser
+	fonts   string
 }
 
-// Launch starts Chromium for tb's test; only test/Dockerfile's image guarantees matching Chromium and fallback fonts.
+// Launch starts Chromium for tb's test, serving it the repository's fonts; only test/Dockerfile's image
+// guarantees matching Chromium and fallback fonts.
 func Launch(tb testing.TB) *Browser {
 	tb.Helper()
-	launched, err := launch(tb)
+	launched, err := launch(tb, filepath.Join(kit.Root, "fonts"))
 	if err != nil {
 		tb.Fatalf("browser: %v", err)
 	}
@@ -39,8 +40,8 @@ func Launch(tb testing.TB) *Browser {
 }
 
 // a browser is stopped by tb's test, where an error to start one
-// is the caller's to report, from its own goroutine
-func launch(tb testing.TB) (*Browser, error) {
+// is the caller's to report, from its own goroutine. It serves fonts, a directory
+func launch(tb testing.TB, fonts string) (*Browser, error) {
 	tb.Helper()
 	if os.Getenv("CIDERUI_CONTAINER") != "1" {
 		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
@@ -66,7 +67,7 @@ func launch(tb testing.TB) (*Browser, error) {
 			tb.Errorf("browser: stop: %v", err)
 		}
 	})
-	return &Browser{pw: driver, browser: launched}, nil
+	return &Browser{browser: launched, fonts: fonts}, nil
 }
 
 // Pool lends up to limit browsers, each with a playwright-go pipe of its own.
@@ -82,7 +83,7 @@ func NewPool(tb testing.TB, limit int) *Pool {
 	if limit <= 0 {
 		tb.Fatalf("browser: pool limit %d must be positive", limit)
 	}
-	return newPool(limit, func() (*Browser, error) { return launch(tb) })
+	return newPool(limit, func() (*Browser, error) { return launch(tb, filepath.Join(kit.Root, "fonts")) })
 }
 
 // launches holds one right for each browser not yet launched, and nothing counts the live ones: a
@@ -142,6 +143,7 @@ type Page struct {
 	// unserved is why each request of the page that got no answer got none. Playwright's goroutine
 	// writes it, and the next call on the page takes it off and returns it, once, to the page's user: a page that
 	// drew without a file it asked for is not one to read
+	fonts    string
 	mu       sync.Mutex
 	unserved []error
 }
@@ -305,7 +307,7 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 			return nil, fmt.Errorf("browser: %s: %w", domain, err)
 		}
 	}
-	return &Page{Page: page, cdp: cdp, context: context, height: options.Height}, nil
+	return &Page{Page: page, cdp: cdp, context: context, height: options.Height, fonts: b.fonts}, nil
 }
 
 const failedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
@@ -321,7 +323,7 @@ func (p *Page) load(css, html string, options Options) error {
 	// about:blank's origin is opaque: a font from another needs CORS
 	err := p.context.Route(fontsOrigin+"*", func(route playwright.Route) {
 		name := strings.TrimPrefix(route.Request().URL(), fontsOrigin)
-		p.serve(route, "font "+name, filepath.Join(kit.Root, "fonts", name), playwright.RouteFulfillOptions{ContentType: playwright.String("font/woff2"), Headers: map[string]string{"access-control-allow-origin": "*"}})
+		p.serve(route, "font "+name, filepath.Join(p.fonts, name), playwright.RouteFulfillOptions{ContentType: playwright.String("font/woff2"), Headers: map[string]string{"access-control-allow-origin": "*"}})
 	})
 	if err != nil {
 		return fmt.Errorf("browser: route: %w", err)
@@ -403,7 +405,9 @@ type ReadOptions struct {
 	Pseudo string
 }
 
-// ReadValues is the page script Read runs: props of the element selector names, as strings.
+// ReadValues is the page script Read runs: props of the element selector names, as strings, failing for a
+// name that is none of them. CSS.supports(name, 'initial') holds every property and every custom property
+// and refuses a misspelt one in the image's Chromium and in Safari 27.2 (measured 2026-12-07).
 const ReadValues = `([selector, props, pseudo]) => {
   const el = document.querySelector(selector);
   if (!el) throw new Error('no element for ' + selector);
@@ -416,12 +420,20 @@ const ReadValues = `([selector, props, pseudo]) => {
     const e = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y);
     return e ? [e.tagName.toLowerCase(), ...e.classList].join('.') : 'none';
   }).join(' ');
-  return Object.fromEntries(props.map(p => [p, p in BOX ? BOX[p]() + 'px' : p === 'focused' ? String(document.activeElement === el) : p === 'hit' ? hit() : cs.getPropertyValue(p)]));
+  const read = (p) => {
+    if (p in BOX) return BOX[p]() + 'px';
+    if (p === 'focused') return String(document.activeElement === el);
+    if (p === 'hit') return hit();
+    if (!CSS.supports(p, 'initial')) throw new Error('unknown property ' + p);
+    return cs.getPropertyValue(p);
+  };
+  return Object.fromEntries(props.map(p => [p, read(p)]));
 }`
 
 // Read reads props of the element selector names: a computed property; the box,
 // box-height, box-width, box-top, box-left, box-right, box-x, box-y (from its
-// parent's); `focused`; or `hit`, what the pointer finds at five points of it.
+// parent's); `focused`; or `hit`, what the pointer finds at five points of it. A name
+// that is none of them fails the read, as does an On with no State to force there.
 func (p *Page) Read(selector string, props []string, options ReadOptions) (map[string]string, error) {
 	values, err := p.read(selector, props, options)
 	if err = p.withUnserved(err); err != nil {
@@ -430,64 +442,87 @@ func (p *Page) Read(selector string, props []string, options ReadOptions) (map[s
 	return values, nil
 }
 
-func (p *Page) read(selector string, props []string, options ReadOptions) (map[string]string, error) {
-	var node any
+// forcedOn is the element a read forces its state on: On's, else the one read. On names
+// nothing where no state is forced on it.
+func forcedOn(selector string, options ReadOptions) (string, error) {
+	if options.On == "" {
+		return selector, nil
+	}
+	if len(options.State) == 0 {
+		return "", errors.New("on needs a state (on is where the state is forced)")
+	}
+	return options.On, nil
+}
+
+func (p *Page) read(selector string, props []string, options ReadOptions) (values map[string]string, err error) {
+	target, err := forcedOn(selector, options)
+	if err != nil {
+		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
+	}
 	if len(options.State) > 0 {
-		stateTarget := selector
-		if options.On != "" {
-			stateTarget = options.On
+		node, forceErr := p.forceState(target, options.State)
+		if forceErr != nil {
+			return nil, forceErr
 		}
-		doc, err := p.cdp.Send("DOM.getDocument", map[string]any{"depth": 0})
-		if err != nil {
-			return nil, fmt.Errorf("browser: DOM.getDocument: %w", err)
-		}
-		docFields, ok := doc.(map[string]any)
-		if !ok {
-			return nil, fmt.Errorf("browser: DOM.getDocument gave %v", doc)
-		}
-		rootFields, ok := docFields["root"].(map[string]any)
-		if !ok {
-			return nil, fmt.Errorf("browser: DOM.getDocument root gave %v", docFields["root"])
-		}
-		root := rootFields["nodeId"]
-		found, err := p.cdp.Send("DOM.querySelector", map[string]any{"nodeId": root, "selector": stateTarget})
-		if err != nil {
-			return nil, fmt.Errorf("browser: DOM.querySelector %s: %w", stateTarget, err)
-		}
-		foundFields, ok := found.(map[string]any)
-		if !ok {
-			return nil, fmt.Errorf("browser: DOM.querySelector %s gave %v", stateTarget, found)
-		}
-		node = foundFields["nodeId"]
-		if node == float64(0) {
-			return nil, fmt.Errorf("browser: no element for %s", stateTarget)
-		}
-		// transitions off until styles are flushed after the forced state is
-		// dropped: a state's last change must land while they are off (reference/apple.com/)
-		still, err := p.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
-		if err != nil {
-			return nil, fmt.Errorf("browser: still: %w", err)
-		}
-		if _, err := still.Evaluate(`e => e.setAttribute('data-cui-still', '')`); err != nil {
-			return nil, fmt.Errorf("browser: still: %w", err)
-		}
-		if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": options.State}); err != nil {
-			return nil, fmt.Errorf("browser: force %v: %w", options.State, err)
-		}
+		defer func() { err = errors.Join(err, p.releaseState(node, options.State)) }()
 	}
 	raw, err := p.Page.Evaluate(ReadValues, []any{selector, props, options.Pseudo})
 	if err != nil {
 		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
 	}
-	if len(options.State) > 0 {
-		if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": []string{}}); err != nil {
-			return nil, fmt.Errorf("browser: unforce %v: %w", options.State, err)
-		}
-		if _, err := p.Page.Evaluate(`() => { void document.body.offsetHeight; document.querySelector('[data-cui-still]').remove(); }`); err != nil {
-			return nil, fmt.Errorf("browser: still: %w", err)
-		}
-	}
 	return DecodeReadValues(selector, raw)
+}
+
+func (p *Page) forceState(selector string, state []string) (any, error) {
+	doc, err := p.cdp.Send("DOM.getDocument", map[string]any{"depth": 0})
+	if err != nil {
+		return nil, fmt.Errorf("browser: DOM.getDocument: %w", err)
+	}
+	docFields, ok := doc.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("browser: DOM.getDocument gave %v", doc)
+	}
+	rootFields, ok := docFields["root"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("browser: DOM.getDocument root gave %v", docFields["root"])
+	}
+	root := rootFields["nodeId"]
+	found, err := p.cdp.Send("DOM.querySelector", map[string]any{"nodeId": root, "selector": selector})
+	if err != nil {
+		return nil, fmt.Errorf("browser: DOM.querySelector %s: %w", selector, err)
+	}
+	foundFields, ok := found.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("browser: DOM.querySelector %s gave %v", selector, found)
+	}
+	node := foundFields["nodeId"]
+	if node == float64(0) {
+		return nil, fmt.Errorf("browser: no element for %s", selector)
+	}
+	// transitions off until styles are flushed after the forced state is
+	// dropped: a state's last change must land while they are off (reference/apple.com/)
+	still, err := p.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
+	if err != nil {
+		return nil, fmt.Errorf("browser: still: %w", err)
+	}
+	if _, err := still.Evaluate(`e => e.setAttribute('data-cui-still', '')`); err != nil {
+		return nil, fmt.Errorf("browser: still: %w", err)
+	}
+	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": state}); err != nil {
+		return nil, fmt.Errorf("browser: force %v: %w", state, err)
+	}
+	return node, nil
+}
+
+// releaseState drops the forced state, then the still tag once styles are flushed
+func (p *Page) releaseState(node any, state []string) error {
+	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": []string{}}); err != nil {
+		return fmt.Errorf("browser: unforce %v: %w", state, err)
+	}
+	if _, err := p.Page.Evaluate(`() => { void document.body.offsetHeight; document.querySelector('[data-cui-still]').remove(); }`); err != nil {
+		return fmt.Errorf("browser: still: %w", err)
+	}
+	return nil
 }
 
 // DecodeReadValues reads what ReadValues gave, through Playwright's Evaluate or another browser's.

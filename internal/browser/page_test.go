@@ -93,3 +93,89 @@ func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 		t.Errorf("Close of a site's page whose index.html is missing = %v, want an error holding %q", err, want)
 	}
 }
+
+// Open serves the fonts of the directory Launch gives, a browser launched for the test as one a pool
+// lends: a face of a font there loads, where one of a file it lacks fails the open
+// (TestOpenFailsWhenAFontFileIsMissing)
+func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
+	const face = `@font-face{font-family:Inter;src:url(fonts/inter-roman-latin.woff2) format("woff2")}`
+	launched := Launch(t)
+	pool := NewPool(t, 1)
+	for _, tc := range []struct {
+		name string
+		open func() (*Page, error)
+	}{
+		{name: "a browser launched for the test", open: func() (*Page, error) {
+			return launched.Open(face, `<p style="font-family: Inter">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+		}},
+		{name: "a browser a pool lends", open: func() (*Page, error) {
+			var opened *Page
+			err := pool.Use(func(lent *Browser) error {
+				page, err := lent.Open(face, `<p style="font-family: Inter">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+				opened = page
+				return err
+			})
+			return opened, err
+		}},
+	} {
+		page, err := tc.open()
+		if err != nil {
+			t.Fatalf("Open(a page whose font is in the fonts directory) on %s = %v, want nil", tc.name, err)
+		}
+		loaded, err := page.Evaluate(`() => document.fonts.check('16px Inter')`, nil)
+		if err != nil {
+			t.Fatalf("document.fonts.check(16px Inter) on %s: %v", tc.name, err)
+		}
+		if loaded != true {
+			t.Errorf("document.fonts.check('16px Inter') on %s = %v, want true", tc.name, loaded)
+		}
+		if err := page.Close(); err != nil {
+			t.Errorf("Close of the page on %s = %v, want nil", tc.name, err)
+		}
+	}
+}
+
+// a name that is no property, box, focused or hit fails the read: a misspelt one read "" before,
+// and a recording held it
+func TestReadFailsForANameItDoesNotKnow(t *testing.T) {
+	page, err := Launch(t).Open("", `<p style="color: rgb(1, 2, 3)">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	if err != nil {
+		t.Fatalf("Open(a page with a paragraph): %v", err)
+	}
+	for _, name := range []string{"colr", "box-bottom", ""} {
+		_, err = page.Read("p", []string{"color", name}, ReadOptions{})
+		if err == nil || !strings.Contains(err.Error(), "unknown property "+name) {
+			t.Errorf("Read(p, [color, %q]) = %v, want an error holding %q", name, err, "unknown property "+name)
+		}
+	}
+	got, err := page.Read("p", []string{"color", "--not-set", "box-width", "focused"}, ReadOptions{})
+	if err != nil || got["color"] != "rgb(1, 2, 3)" || got["--not-set"] != "" || got["focused"] != "false" || !strings.HasSuffix(got["box-width"], "px") {
+		t.Errorf("Read(p, [color, --not-set, box-width, focused]) = (%v, %v), want color rgb(1, 2, 3), an empty --not-set, focused false and a box-width in px", got, err)
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}
+
+// a read that fails after it forced a state leaves the element as it found it: the state dropped and
+// the still tag gone, where one left forced kept its hover style for every read after
+func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
+	page, err := Launch(t).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	if err != nil {
+		t.Fatalf("Open(a page with a paragraph that changes color under the pointer): %v", err)
+	}
+	if _, err = page.Read("p", []string{"colr"}, ReadOptions{State: []string{"hover"}}); err == nil {
+		t.Fatalf("Read(p, colr, hover forced) = nil, want the unknown name to fail it")
+	}
+	values, readErr := page.Read("p", []string{"color"}, ReadOptions{})
+	if readErr != nil || values["color"] != "rgb(1, 2, 3)" {
+		t.Errorf("Read(p, color) after a failed read that forced hover = (%v, %v), want the color rgb(1, 2, 3) of an element under no pointer", values, readErr)
+	}
+	still, evalErr := page.Evaluate(`() => document.querySelector('[data-cui-still]') !== null`, nil)
+	if evalErr != nil || still != false {
+		t.Errorf("the still tag after a failed read that forced a state: there is one = %v (%v), want false", still, evalErr)
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}
