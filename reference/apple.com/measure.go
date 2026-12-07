@@ -363,20 +363,20 @@ func action(probeSpec pagespec.Probe, touch bool) (probeAction, error) {
 		if touch {
 			return probeAction{}, fmt.Errorf("%s: a hover on a touch spec", probeSpec.Name)
 		}
-		return probeAction{kind: hover, target: probeSpec.Hover, at: probeSpec.HoverAt}, nil
+		return probeAction{kind: hover, target: probeSpec.Hover, at: probeSpec.HoverAt, keys: nil, first: false}, nil
 	}
 	switch {
 	case probeSpec.Tap != "":
 		if !touch {
 			return probeAction{}, fmt.Errorf("%s: a tap on a spec that is not touch", probeSpec.Name)
 		}
-		return probeAction{kind: tap, target: probeSpec.Tap}, nil
+		return probeAction{kind: tap, target: probeSpec.Tap, at: nil, keys: nil, first: false}, nil
 	case len(probeSpec.Type) > 0:
-		return probeAction{kind: typing, keys: probeSpec.Type}, nil
+		return probeAction{kind: typing, target: "", at: nil, keys: probeSpec.Type, first: false}, nil
 	case probeSpec.Click != "" || probeSpec.ClickAt != nil:
-		return probeAction{kind: click, target: probeSpec.Click, at: probeSpec.ClickAt}, nil
+		return probeAction{kind: click, target: probeSpec.Click, at: probeSpec.ClickAt, keys: nil, first: false}, nil
 	}
-	return probeAction{}, nil
+	return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
 }
 
 // atWidth is the action at one width of the run, taken saying whether it was
@@ -388,7 +388,7 @@ func (a probeAction) atWidth(taken bool) probeAction {
 	case a.kind == none:
 		return a
 	case taken && a.kind != hover:
-		return probeAction{}
+		return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}
 	case taken:
 		a.first = false
 	default:
@@ -469,7 +469,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []null, err
 		path = "/"
 	}
 	date := probe.Date()
-	r := reading{spec: spec, page: pwPage, mainFrame: pwPage.MainFrame(), devTools: devTools, taken: map[string]bool{}}
+	r := reading{spec: spec, page: pwPage, mainFrame: pwPage.MainFrame(), devTools: devTools, taken: map[string]bool{}, frames: nil}
 	if spec.Wait > 0 {
 		pwPage.WaitForTimeout(float64(spec.Wait))
 	}
@@ -753,7 +753,7 @@ func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, width i
 		return nil, nil, err
 	}
 	if html == (ojson.Null{}) {
-		return ojson.Null{}, []null{{width: width, probe: probeSpec}}, nil
+		return ojson.Null{}, []null{{width: width, probe: probeSpec, keyframes: ""}}, nil
 	}
 	head, ok := html.(ojson.String)
 	if !ok {

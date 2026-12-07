@@ -86,10 +86,10 @@ func TestAction(t *testing.T) {
 // or a click opens stays so as the window narrows, so from the second width on it is none; a hover is at every
 // width, its animations watched at the first alone
 func TestProbeActionAtWidth(t *testing.T) {
-	hovered := probeAction{kind: hover, target: ".a"}
-	tapped := probeAction{kind: tap, target: ".b"}
-	typed := probeAction{kind: typing, keys: []string{"m"}}
-	clicked := probeAction{kind: click, target: ".c"}
+	hovered := probeAction{kind: hover, target: ".a", at: nil, keys: nil, first: false}
+	tapped := probeAction{kind: tap, target: ".b", at: nil, keys: nil, first: false}
+	typed := probeAction{kind: typing, target: "", at: nil, keys: []string{"m"}, first: false}
+	clicked := probeAction{kind: click, target: ".c", at: nil, keys: nil, first: false}
 	cases := []struct {
 		name   string
 		action probeAction
@@ -104,8 +104,8 @@ func TestProbeActionAtWidth(t *testing.T) {
 		{name: "typing at a later width", action: typed, taken: true, want: `none "" - [] false`},
 		{name: "a click at the first width", action: clicked, taken: false, want: `click ".c" - [] true`},
 		{name: "a click at a later width", action: clicked, taken: true, want: `none "" - [] false`},
-		{name: "no action", action: probeAction{}, taken: false, want: `none "" - [] false`},
-		{name: "no action at a later width", action: probeAction{}, taken: true, want: `none "" - [] false`},
+		{name: "no action", action: probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, taken: false, want: `none "" - [] false`},
+		{name: "no action at a later width", action: probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, taken: true, want: `none "" - [] false`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -154,6 +154,7 @@ func TestLines(t *testing.T) {
 				name:   "demo",
 				spec:   pagespec.Page{Widths: []int{1600, 390}, Probes: []pagespec.Probe{{Name: "nav"}, {Name: "type.title"}}},
 				record: ojson.Object{{Key: "browser", Value: ojson.String("chromium 151.0.7922.34 on linux")}, {Key: "finalUrl", Value: ojson.String("https://www.apple.com/tw/")}},
+				nulls:  nil,
 			},
 			want: []string{"demo: 2 probes at 1600, 390px, 0 null; chromium 151.0.7922.34 on linux; https://www.apple.com/tw/"},
 		},
@@ -164,7 +165,7 @@ func TestLines(t *testing.T) {
 				spec:   pagespec.Page{Widths: []int{1600, 390}, Probes: []pagespec.Probe{{Name: "nav"}, {Name: "type.title"}}},
 				record: ojson.Object{{Key: "browser", Value: ojson.String("chromium 151.0.7922.34 on linux")}, {Key: "finalUrl", Value: ojson.String("https://www.apple.com/tw/")}},
 				nulls: []null{
-					{width: 390, probe: pagespec.Probe{Name: "nav", Select: "#globalnav", StateOn: "#globalnav"}},
+					{width: 390, probe: pagespec.Probe{Name: "nav", Select: "#globalnav", StateOn: "#globalnav"}, keyframes: ""},
 					{width: 390, probe: pagespec.Probe{Name: "type.title"}, keyframes: "rise"},
 				},
 			},
