@@ -20,8 +20,8 @@ func tvPlayerPlaylist() pagespec.Page {
 		Widths:  []int{1600, 1200},
 		Probes: append(tvPlayerOpen(), []pagespec.Probe{
 			{Name: "tab", Select: "#playlist-tab-trigger", Props: slices.Concat(typeProps, boxProps, []string{"height", "cursor"}, focusProps), Box: true, States: []string{"hover", "focus-visible"}},
-			{Name: "paused", Click: "button.playback-play__pause", Clicked: 1500, Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: []string{"opacity"}},
-			{Name: "tab.chosen", Click: "#playlist-tab-trigger", Clicked: 1500, Pointer: pagespec.At(800, 200), Select: "#playlist-tab-trigger", Props: slices.Concat(typeProps, boxProps, []string{"height", "cursor", "aria-selected"}), Box: true, Position: true, States: []string{"hover"}},
+			{Name: "paused", Click: "button.playback-play__pause", AfterClick: pagespec.For(1500), Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: []string{"opacity"}},
+			{Name: "tab.chosen", Click: "#playlist-tab-trigger", AfterClick: pagespec.For(1500), Pointer: pagespec.At(800, 200), Select: "#playlist-tab-trigger", Props: slices.Concat(typeProps, boxProps, []string{"height", "cursor", "aria-selected"}), Box: true, Position: true, States: []string{"hover"}},
 			{Name: "pane", Select: "#playlist-tab-pane", Props: slices.Concat(boxProps, motionProps, []string{"opacity"}), Box: true, Position: true},
 			{Name: "row", Select: "#playlist-tab-pane .shelf-grid__list", Props: slices.Concat(flexProps, boxProps, []string{"grid-auto-flow", "grid-auto-columns", "grid-template-columns", "overflow-x", "scroll-snap-type", "scroll-padding-left", "padding-left", "padding-right"}), Box: true, Position: true},
 			{Name: "item", Select: ITEM, Props: slices.Concat(boxProps, []string{"padding-left", "padding-right", "scroll-snap-align"}), Box: true, Position: true},

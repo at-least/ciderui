@@ -118,7 +118,10 @@ func resolveApple(label string, chk Check, width int) ([]propWant, error) {
 		if mappedProp, ok := apple.As[prop]; ok {
 			theirs = mappedProp
 		}
-		want, err := apple.Page.Value(apple.Probe, refWidth, theirs, apple.State)
+		want, err := apple.Page.Value(apple.Probe, refWidth, theirs)
+		if apple.State != "" {
+			want, err = apple.Page.StateValue(apple.Probe, refWidth, apple.State, theirs)
+		}
 		if err != nil {
 			return nil, err
 		}

@@ -102,9 +102,18 @@ func (p Page) probe(name string, width int) (Probe, error) {
 	return Probe{}, fmt.Errorf("reference %s has no width %d", p.Name, width)
 }
 
-// Value is apple.com's measured value of prop on the page's probe at width, in state
-// if one is named.
-func (p Page) Value(name string, width int, prop, state string) (string, error) {
+// Value is apple.com's measured value of prop on the page's probe at width, at rest.
+func (p Page) Value(name string, width int, prop string) (string, error) {
+	return p.value(name, width, prop, "")
+}
+
+// StateValue is apple.com's measured value of prop on the page's probe at width with state
+// forced. A box is recorded at rest only, so a box property is an error here.
+func (p Page) StateValue(name string, width int, state, prop string) (string, error) {
+	return p.value(name, width, prop, state)
+}
+
+func (p Page) value(name string, width int, prop, state string) (string, error) {
 	found, err := p.probe(name, width)
 	if err != nil {
 		return "", err

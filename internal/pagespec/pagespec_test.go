@@ -2,7 +2,13 @@ package pagespec
 
 import (
 	"encoding/json"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -65,6 +71,22 @@ func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
 	}
 }
 
+// a probe's wait after its click is the page's own when it names one, and two frames and 900 ms when it
+// names none
+func TestResolvedDecidesEachProbesWaitAfterItsClick(t *testing.T) {
+	page := Page{Probes: []Probe{
+		{Name: "no wait named", Click: ".a"},
+		{Name: "6000 ms", ClickAt: At(700, 400), AfterClick: For(6000)},
+	}}
+	probes := page.Resolved().Probes
+	if !probes[0].AfterClick.Settles() {
+		t.Errorf(`Probe{Click: ".a"}.AfterClick after Resolved settles = false, want true`)
+	}
+	if settles, ms := probes[1].AfterClick.Settles(), probes[1].AfterClick.Ms(); settles || ms != 6000 {
+		t.Errorf("Probe{AfterClick: For(6000)}.AfterClick after Resolved settles, ms = %t, %d, want false, 6000", settles, ms)
+	}
+}
+
 // the default widths are the page's own: writing into one page's does not reach the next
 func TestResolvedGivesEachPageItsOwnDefaultWidths(t *testing.T) {
 	first := (Page{}).Resolved()
@@ -106,6 +128,47 @@ func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
 			if omitempty != wantOmitted {
 				t.Errorf("%s.%s's JSON omitempty = %q, want %q", typ.Name(), field.Name, omitempty, wantOmitted)
 			}
+		}
+	}
+}
+
+// the page script (reference/apple.com/measure.go's, its string literals) reads a probe by the
+// struct's JSON tags: a tag renamed from under a read gives the page undefined, and no browser run
+// here says so
+func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "..", "reference", "apple.com", "measure.go"))
+	if err != nil {
+		t.Fatalf("read measure.go: %v", err)
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), "measure.go", source, parser.SkipObjectResolution)
+	if err != nil {
+		t.Fatalf("parse measure.go: %v", err)
+	}
+	tagged := map[string]bool{}
+	typ := reflect.TypeOf(Probe{})
+	for i := range typ.NumField() {
+		name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
+		tagged[name] = true
+	}
+	// a key read off the probe the script is handed
+	read := regexp.MustCompile(`\bprobe\.([A-Za-z]+)\b`)
+	var keys []string
+	ast.Inspect(file, func(n ast.Node) bool {
+		literal, ok := n.(*ast.BasicLit)
+		if !ok || literal.Kind != token.STRING || !strings.HasPrefix(literal.Value, "`") {
+			return true
+		}
+		for _, match := range read.FindAllStringSubmatch(literal.Value, -1) {
+			keys = append(keys, match[1])
+		}
+		return true
+	})
+	if len(keys) == 0 {
+		t.Fatal("measure.go's string literals read no probe.<key>: the page script moved, and this test with it")
+	}
+	for _, key := range keys {
+		if !tagged[key] {
+			t.Errorf("the page script reads probe.%s: Probe has no JSON tag %q", key, key)
 		}
 	}
 }

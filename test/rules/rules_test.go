@@ -179,7 +179,7 @@ func TestRules(t *testing.T) {
 	}
 	ring := map[string]string{}
 	for _, prop := range harness.Outline {
-		v, err := apple.Home.Value("button", 1200, prop, "focus-visible")
+		v, err := apple.Home.StateValue("button", 1200, "focus-visible", prop)
 		if err != nil {
 			t.Fatal(err)
 		}

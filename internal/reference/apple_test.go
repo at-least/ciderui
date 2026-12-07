@@ -30,7 +30,7 @@ func TestPageValueReadsMeasuredStyle(t *testing.T) {
 		},
 	}
 
-	got, err := page.Value("hero", 1200, "color", "")
+	got, err := page.Value("hero", 1200, "color")
 	if err != nil {
 		t.Fatalf("Page.Value(hero, 1200, color) failed: %v", err)
 	}
@@ -39,13 +39,13 @@ func TestPageValueReadsMeasuredStyle(t *testing.T) {
 		t.Errorf("Page.Value(hero, 1200, color) = %q, want %q", got, want)
 	}
 
-	if _, err := page.Value("hero", 900, "color", ""); err == nil || !strings.Contains(err.Error(), "no width 900") {
+	if _, err := page.Value("hero", 900, "color"); err == nil || !strings.Contains(err.Error(), "no width 900") {
 		t.Errorf("Page.Value missing width error = %v, want missing width 900", err)
 	}
-	if _, err := page.Value("footer", 1200, "color", ""); err == nil || !strings.Contains(err.Error(), "has nothing at 1200px") {
+	if _, err := page.Value("footer", 1200, "color"); err == nil || !strings.Contains(err.Error(), "has nothing at 1200px") {
 		t.Errorf("Page.Value missing probe error = %v, want missing probe", err)
 	}
-	if _, err := page.Value("hero", 1200, "font-size", ""); err == nil || !strings.Contains(err.Error(), "has no font-size") {
+	if _, err := page.Value("hero", 1200, "font-size"); err == nil || !strings.Contains(err.Error(), "has no font-size") {
 		t.Errorf("Page.Value missing property error = %v, want missing font-size", err)
 	}
 }
@@ -72,16 +72,16 @@ func TestPageValueReadsForcedStateStyle(t *testing.T) {
 		},
 	}
 
-	got, err := page.Value("cta", 1200, "color", "hover")
+	got, err := page.StateValue("cta", 1200, "hover", "color")
 	if err != nil {
-		t.Fatalf("Page.Value(cta, 1200, color, hover) failed: %v", err)
+		t.Fatalf("Page.StateValue(cta, 1200, hover, color) failed: %v", err)
 	}
 	want := "rgb(0, 119, 237)"
 	if got != want {
-		t.Errorf("Page.Value(cta, 1200, color, hover) = %q, want %q", got, want)
+		t.Errorf("Page.StateValue(cta, 1200, hover, color) = %q, want %q", got, want)
 	}
 
-	if _, err := page.Value("cta", 1200, "color", "focus"); err == nil || !strings.Contains(err.Error(), ":focus has no color") {
+	if _, err := page.StateValue("cta", 1200, "focus", "color"); err == nil || !strings.Contains(err.Error(), ":focus has no color") {
 		t.Errorf("Page.Value missing state error = %v, want missing :focus color", err)
 	}
 }
@@ -107,7 +107,7 @@ func TestPageValueRejectsImageStyleAsText(t *testing.T) {
 		},
 	}
 
-	if _, err := page.Value("icon", 1200, "background-image", ""); err == nil || !strings.Contains(err.Error(), "is a picture, not text") {
+	if _, err := page.Value("icon", 1200, "background-image"); err == nil || !strings.Contains(err.Error(), "is a picture, not text") {
 		t.Errorf("Page.Value on image style = %v, want picture-not-text error", err)
 	}
 }
@@ -143,7 +143,7 @@ func TestPageValueReadsBoxGeometry(t *testing.T) {
 		{prop: "box-right", want: "230px"},
 	}
 	for _, entry := range cases {
-		got, err := page.Value("card", 1200, entry.prop, "")
+		got, err := page.Value("card", 1200, entry.prop)
 		if err != nil {
 			t.Errorf("Page.Value(card, 1200, %s) failed: %v", entry.prop, err)
 			continue
@@ -177,13 +177,13 @@ func TestPageValueRejectsUnavailableBoxGeometry(t *testing.T) {
 		},
 	}
 
-	if _, err := page.Value("no-box", 1200, "box-width", ""); err == nil || !strings.Contains(err.Error(), "has no box-width") {
+	if _, err := page.Value("no-box", 1200, "box-width"); err == nil || !strings.Contains(err.Error(), "has no box-width") {
 		t.Errorf("Page.Value nil box = %v, want missing box-width error", err)
 	}
-	if _, err := page.Value("no-position", 1200, "box-top", ""); err == nil || !strings.Contains(err.Error(), "has no box-top") {
+	if _, err := page.Value("no-position", 1200, "box-top"); err == nil || !strings.Contains(err.Error(), "has no box-top") {
 		t.Errorf("Page.Value nil box position = %v, want missing box-top error", err)
 	}
-	if _, err := page.Value("with-box", 1200, "box-width", "hover"); err == nil || !strings.Contains(err.Error(), "has no hover box-width") {
+	if _, err := page.StateValue("with-box", 1200, "hover", "box-width"); err == nil || !strings.Contains(err.Error(), "has no hover box-width") {
 		t.Errorf("Page.Value box in forced state = %v, want missing hover box-width error", err)
 	}
 }

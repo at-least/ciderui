@@ -41,6 +41,9 @@ func (p Page) Resolved() Page {
 		if probe.Typed == 0 {
 			probe.Typed = 2500
 		}
+		if probe.AfterClick == (ClickWait{}) {
+			probe.AfterClick = Settled()
+		}
 		p.Probes[i] = probe
 	}
 	return p
@@ -78,17 +81,35 @@ type Probe struct {
 	Tap     string   `json:"tap,omitempty"`
 	Type    []string `json:"type,omitempty"`
 	// Typed is ms waited after typing.
-	Typed   int    `json:"typed,omitempty"`
-	Click   string `json:"click,omitempty"`
-	ClickAt Point  `json:"-"`
-	// Clicked is ms waited after click; 0 defaults to two frames and 900ms.
-	Clicked    int    `json:"clicked,omitempty"`
-	Animations string `json:"animations,omitempty"`
-	Widths     []int  `json:"widths,omitempty"`
+	Typed      int       `json:"typed,omitempty"`
+	Click      string    `json:"click,omitempty"`
+	ClickAt    Point     `json:"-"`
+	AfterClick ClickWait `json:"-"`
+	Animations string    `json:"animations,omitempty"`
+	Widths     []int     `json:"widths,omitempty"`
 }
+
+// ClickWait is how a probe waits after its click.
+type ClickWait struct {
+	ms      int
+	settled bool
+}
+
+// For waits ms.
+func For(ms int) ClickWait { return ClickWait{ms: ms} }
+
+// Settled waits two frames, then 900 ms.
+func Settled() ClickWait { return ClickWait{settled: true} }
+
+// Settles says the wait is Settled's; otherwise Ms is its length.
+func (w ClickWait) Settles() bool { return w.settled }
+
+// Ms is the wait's length in milliseconds: 0 when it settles.
+func (w ClickWait) Ms() int { return w.ms }
 
 type Point func(width int) [2]float64
 
+// At is the point x, y at every width.
 func At(x, y float64) Point { return func(int) [2]float64 { return [2]float64{x, y} } }
 
 type setKind string

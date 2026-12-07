@@ -338,7 +338,13 @@ func TestTokens(t *testing.T) {
 		return fmt.Sprintf("rgba(%s, %s, %s, %s)", check.Number(rgba[0]), check.Number(rgba[1]), check.Number(rgba[2]), check.Number(rgba[3]))
 	}
 	ref := func(src source) string {
-		val, err := src.page.Value(src.probe, src.width, src.prop, src.state)
+		var val string
+		var err error
+		if src.state == "" {
+			val, err = src.page.Value(src.probe, src.width, src.prop)
+		} else {
+			val, err = src.page.StateValue(src.probe, src.width, src.state, src.prop)
+		}
 		if err != nil {
 			t.Fatal(err)
 		}

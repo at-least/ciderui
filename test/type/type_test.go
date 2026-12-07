@@ -64,7 +64,7 @@ func TestType(t *testing.T) {
 		if name == "body" {
 			probe = "page.body"
 		}
-		v, err := page.Value(probe, width, prop, "")
+		v, err := page.Value(probe, width, prop)
 		if err != nil {
 			t.Fatal(err)
 		}

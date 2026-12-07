@@ -11,8 +11,8 @@ const tvPlayerURL = "https://tv.apple.com/us/collection/trailers/uts.col.Trailer
 // opening the player, showing its controls and pausing it: each once, in turn
 func tvPlayerOpen() []pagespec.Probe {
 	return []pagespec.Probe{
-		{Name: "dialog", Click: "a.lockup", Clicked: 6000, Select: "dialog.playback-view", Props: []string{"background-color", "color", "padding-top", "padding-left"}, Box: true},
-		{Name: "scrim", ClickAt: pagespec.At(700, 400), Clicked: 1000, Select: ".video-player-scrim", Props: slices.Concat(flexProps, []string{"grid-template-rows", "grid-template-columns", "padding-top", "padding-left", "padding-right", "padding-bottom", "opacity"}, motionProps), Box: true},
+		{Name: "dialog", Click: "a.lockup", AfterClick: pagespec.For(6000), Select: "dialog.playback-view", Props: []string{"background-color", "color", "padding-top", "padding-left"}, Box: true},
+		{Name: "scrim", ClickAt: pagespec.At(700, 400), AfterClick: pagespec.For(1000), Select: ".video-player-scrim", Props: slices.Concat(flexProps, []string{"grid-template-rows", "grid-template-columns", "padding-top", "padding-left", "padding-right", "padding-bottom", "opacity"}, motionProps), Box: true},
 	}
 }
 
@@ -43,7 +43,7 @@ func tvPlayer() pagespec.Page {
 		Wait:    2000,
 		Widths:  []int{1600, 1200},
 		Probes: append(tvPlayerOpen(), []pagespec.Probe{
-			{Name: "play", Click: "button.playback-play__pause", Clicked: 1500, Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: CONTROL, Box: true, States: STATES},
+			{Name: "play", Click: "button.playback-play__pause", AfterClick: pagespec.For(1500), Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: CONTROL, Box: true, States: STATES},
 			{Name: "play.icon", Select: "button.playback-play__play amp-icon[slot=\"play\"]", Props: []string{"color", "width", "height"}, Box: true},
 			{Name: "pause.hidden", Select: "button.playback-play__pause", Props: slices.Concat([]string{"opacity", "visibility", "pointer-events"}, motionProps)},
 			{Name: "scrim.gradient", Select: ".scrim__gradient", Props: slices.Concat([]string{"background-image", "background-color", "opacity"}, motionProps), Box: true, Position: true},

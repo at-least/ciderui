@@ -20,8 +20,8 @@ func tvPlayerMenu() pagespec.Page {
 		Wait:    2000,
 		Widths:  []int{1600},
 		Probes: append(tvPlayerOpen(), []pagespec.Probe{
-			{Name: "paused", Click: "button.playback-play__pause", Clicked: 1500, Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: []string{"opacity"}},
-			{Name: "menu", Click: "button[aria-label=\"Subtitles\"]", Clicked: 1000, Pointer: pagespec.At(800, 200), Select: MENU, Props: slices.Concat(boxProps, blurProps, []string{"overflow-x", "overflow-y", "width", "z-index"}), Box: true, Position: true},
+			{Name: "paused", Click: "button.playback-play__pause", AfterClick: pagespec.For(1500), Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: []string{"opacity"}},
+			{Name: "menu", Click: "button[aria-label=\"Subtitles\"]", AfterClick: pagespec.For(1000), Pointer: pagespec.At(800, 200), Select: MENU, Props: slices.Concat(boxProps, blurProps, []string{"overflow-x", "overflow-y", "width", "z-index"}), Box: true, Position: true},
 			{Name: "menu.before", Select: MENU, Pseudo: "::before", Props: slices.Concat(boxProps, blurProps, []string{"content", "position", "inset"})},
 			{Name: "menu.overlay", Select: "amp-contextual-menu .contextual-menu__overlay", Props: slices.Concat(boxProps, blurProps, []string{"position"}), Box: true},
 			{Name: "menu.list", Select: MENU + " .contextual-menu__list", Props: slices.Concat(boxProps, blurProps, []string{"list-style-type"}), Box: true},

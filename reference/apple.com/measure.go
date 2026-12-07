@@ -624,10 +624,12 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 				if err = pointer(probeSpec, width); err != nil {
 					return nil, nil, err
 				}
-				if probeSpec.Clicked != 0 {
-					pwPage.WaitForTimeout(float64(probeSpec.Clicked))
-				} else if err = settle(); err != nil {
-					return nil, nil, err
+				if probeSpec.AfterClick.Settles() {
+					if err = settle(); err != nil {
+						return nil, nil, err
+					}
+				} else {
+					pwPage.WaitForTimeout(float64(probeSpec.AfterClick.Ms()))
 				}
 			case none:
 			}

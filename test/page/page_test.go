@@ -120,7 +120,13 @@ type appleProbe struct {
 
 func (a appleProbe) prop(name string) string {
 	a.t.Helper()
-	v, err := a.page.Value(a.probe, desktopWidth, name, a.state)
+	var v string
+	var err error
+	if a.state == "" {
+		v, err = a.page.Value(a.probe, desktopWidth, name)
+	} else {
+		v, err = a.page.StateValue(a.probe, desktopWidth, a.state, name)
+	}
 	if err != nil {
 		a.t.Fatal(err)
 	}
