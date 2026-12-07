@@ -14,7 +14,7 @@ import (
 func TestStaticcheckChecksAreItsDefaultsLessST1005(t *testing.T) {
 	b, err := os.ReadFile("../../.golangci.yml")
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("read .golangci.yml: %v", err)
 	}
 	var config struct {
 		Linters struct {
@@ -26,7 +26,7 @@ func TestStaticcheckChecksAreItsDefaultsLessST1005(t *testing.T) {
 		} `yaml:"linters"`
 	}
 	if err := yaml.Unmarshal(b, &config); err != nil {
-		t.Fatal(err)
+		t.Fatalf("parse .golangci.yml: %v", err)
 	}
 	want := []string{"all", "-QF*"}
 	for _, a := range slices.Concat(simple.Analyzers, staticcheck.Analyzers, stylecheck.Analyzers) {
