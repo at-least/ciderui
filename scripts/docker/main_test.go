@@ -107,39 +107,6 @@ func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
 	}
 }
 
-func TestCheckContainerValue(t *testing.T) {
-	dockerfileBytes, err := os.ReadFile(filepath.Join("..", "..", dockerfile))
-	if err != nil {
-		t.Fatalf("ReadFile(%s): %v", dockerfile, err)
-	}
-	browserPath := filepath.Join("..", "..", "internal", "browser", "browser.go")
-	browserBytes, err := os.ReadFile(browserPath)
-	if err != nil {
-		t.Fatalf("ReadFile(%s): %v", browserPath, err)
-	}
-	cases := []struct {
-		name       string
-		dockerfile string
-		browser    string
-		want       string
-	}{
-		{name: "the repository's files", dockerfile: string(dockerfileBytes), browser: string(browserBytes), want: ""},
-		{name: "another value", dockerfile: "ENV CIDERUI_CONTAINER=1 PATH=/bin", browser: `if os.Getenv("CIDERUI_CONTAINER") != "0" {`, want: `test/Dockerfile sets CIDERUI_CONTAINER="1", internal/browser/browser.go launches under "0", want one value`},
-		{name: "a spelling moved on", dockerfile: "ENV CIDERUI_CONTAINER=1 PATH=/bin", browser: `if os.Getenv("CIDERUI_IMAGE") != "1" {`, want: `test/Dockerfile sets CIDERUI_CONTAINER="1", internal/browser/browser.go launches under "", want one value`},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			var got string
-			if err := checkContainerValue([]byte(tc.dockerfile), []byte(tc.browser)); err != nil {
-				got = err.Error()
-			}
-			if got != tc.want {
-				t.Errorf("checkContainerValue(%s) = %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}
-
 func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 	root := t.TempDir()
 	archive := buildOuterWrittenTar(t, []tarEntrySpec{
@@ -314,25 +281,12 @@ func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
 	}
 }
 
-// the one git call repositoryFiles makes is `ls-files -z -co --exclude-standard`, answered from a file
-func fakeGit(t *testing.T, listing string) {
-	t.Helper()
-	bin := t.TempDir()
-	fake := "#!/bin/sh\nPATH=/usr/bin:/bin\n[ \"$1\" = ls-files ] && cat \"$FAKE_LS_FILE\"\n"
-	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(fake), 0o755); err != nil {
-		t.Fatalf("WriteFile(git): %v", err)
-	}
-	t.Setenv("PATH", bin)
-	list := filepath.Join(bin, "listing")
-	if err := os.WriteFile(list, []byte(listing), 0o644); err != nil {
-		t.Fatalf("WriteFile(the listing): %v", err)
-	}
-	t.Setenv("FAKE_LS_FILE", list)
-}
-
-func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
+// a file nobody tracks yet is taken, one tracked and gone from disk is left out, as is test/pictures-changed:
+// git's own listing, in a repository of the test's own
+func TestRepositoryFilesTakesWhatGitListsAndIsOnDisk(t *testing.T) {
 	root := t.TempDir()
-	for _, file := range []string{"go.mod", "components/site/btn/btn.css", "test/pictures-changed/btn-390.png"} {
+	tracked := []string{"go.mod", "components/site/btn/btn.css", "deleted.go", "test/pictures-changed/btn-390.png"}
+	for _, file := range append(slices.Clone(tracked), "untracked.go") {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o755); err != nil {
 			t.Fatalf("MkdirAll(%s): %v", file, err)
 		}
@@ -340,13 +294,33 @@ func TestRepositoryFilesLeavesOutWhatIsGoneAndPicturesFailed(t *testing.T) {
 			t.Fatalf("WriteFile(%s): %v", file, err)
 		}
 	}
-	fakeGit(t, "go.mod\x00components/site/btn/btn.css\x00deleted.go\x00test/pictures-changed/btn-390.png\x00")
+	for _, args := range [][]string{{"init", "-q"}, append([]string{"add"}, tracked...)} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = root
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %s: %v\n%s", strings.Join(args, " "), err, out)
+		}
+	}
+	if err := os.Remove(filepath.Join(root, "deleted.go")); err != nil {
+		t.Fatalf("Remove(deleted.go): %v", err)
+	}
 	got, err := repositoryFiles(root)
 	if err != nil {
 		t.Fatalf("repositoryFiles() error = %v, want nil", err)
 	}
-	if want := []string{"go.mod", "components/site/btn/btn.css"}; !slices.Equal(got, want) {
+	// git lists what nobody tracks yet before what it tracks
+	if want := []string{"untracked.go", "components/site/btn/btn.css", "go.mod"}; !slices.Equal(got, want) {
 		t.Errorf("repositoryFiles() = %q, want %q", got, want)
+	}
+}
+
+func TestListedPathsLeavesOutTheEmptyNameAndChangedPictures(t *testing.T) {
+	listing := "go.mod\x00test/pictures-changed/btn-390.png\x00components/site/btn/btn.css\x00"
+	if got, want := listedPaths(listing), []string{"go.mod", "components/site/btn/btn.css"}; !slices.Equal(got, want) {
+		t.Errorf("listedPaths(%q) = %q, want %q", listing, got, want)
+	}
+	if got := listedPaths(""); len(got) != 0 {
+		t.Errorf("listedPaths(empty) = %q, want none", got)
 	}
 }
 
@@ -359,43 +333,96 @@ func TestEnsureTestImageRefusesAnIgnoreFileAdmittingMoreThanTheHashReads(t *test
 	if err := os.WriteFile(filepath.Join(root, dockerfile+".dockerignore"), []byte(ignore), 0o755); err != nil {
 		t.Fatalf("WriteFile(%s.dockerignore): %v", dockerfile, err)
 	}
-	_, err := ensureTestImage(root, false)
+	_, err := ensureTestImage(root)
 	want := "test/Dockerfile.dockerignore admits [go.mod], the hash reads [go.mod go.sum internal/pinned/pinned.go scripts/fetch/main.go]"
 	if err == nil || err.Error() != want {
 		t.Errorf("ensureTestImage(another ignore list) error = %v, want %q", err, want)
 	}
 }
 
-func TestAdmittedByDockerignore(t *testing.T) {
+// a line dropped in silence would build the image from the whole tree or leave a path out of the hash
+func TestAdmittedByDockerignoreAdmitsThePathsAfterTheStarAndRefusesAnyOtherLine(t *testing.T) {
 	cases := []struct {
 		name    string
 		content string
 		want    []string
+		wantErr string
 	}{
-		{
-			name:    "standardIgnore",
-			content: "*\n!go.mod\n!go.sum\n# comment\n!internal/pinned/pinned.go\n",
-			want:    []string{"go.mod", "go.sum", "internal/pinned/pinned.go"},
-		},
-		{
-			name:    "noAdmittedEntries",
-			content: "*\n*.tmp\n",
-			want:    nil,
-		},
-		{
-			name:    "empty",
-			content: "",
-			want:    nil,
-		},
+		{name: "comments, * then !path", content: "*\n!go.mod\n!go.sum\n# comment\n!internal/pinned/pinned.go\n", want: []string{"go.mod", "go.sum", "internal/pinned/pinned.go"}, wantErr: ""},
+		{name: "* alone admits nothing", content: "*\n", want: nil, wantErr: ""},
+		{name: "a lost *", content: "!go.mod\n", want: nil, wantErr: `line "!go.mod": want a comment, the one * or a !path after it`},
+		{name: "a second *", content: "*\n!go.mod\n*\n", want: nil, wantErr: `line "*": want a comment, the one * or a !path after it`},
+		{name: "a pattern that is not !path", content: "*\n*.tmp\n", want: nil, wantErr: `line "*.tmp": want a comment, the one * or a !path after it`},
+		{name: "empty", content: "", want: nil, wantErr: `line "": want a comment, the one * or a !path after it`},
+		{name: "comments alone", content: "# nothing\n", want: nil, wantErr: "no * line: nothing is left out of the image's context"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := admittedByDockerignore(tc.content)
-			if !slices.Equal(got, tc.want) {
-				t.Errorf("admittedByDockerignore(%q) = %q, want %q", tc.content, got, tc.want)
+			got, err := admittedByDockerignore(tc.content)
+			if gotErr := errorText(err); !slices.Equal(got, tc.want) || gotErr != tc.wantErr {
+				t.Errorf("admittedByDockerignore(%q) = (%q, %q), want (%q, %q)", tc.content, got, gotErr, tc.want, tc.wantErr)
 			}
 		})
 	}
+}
+
+func TestLabelledImageRefusesMoreThanOneCarryingTheLabel(t *testing.T) {
+	cases := []struct {
+		name    string
+		listed  string
+		want    string
+		wantErr string
+	}{
+		{name: "none", listed: "", want: "", wantErr: ""},
+		{name: "one", listed: "sha256:aaaa\n", want: "sha256:aaaa", wantErr: ""},
+		{name: "two", listed: "sha256:aaaa\nsha256:bbbb\n", want: "", wantErr: "2 images carry the label ciderui.inputs=1 (sha256:aaaa sha256:bbbb): keep one, docker rmi the others"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := labelledImage(tc.listed, "ciderui.inputs=1")
+			if gotErr := errorText(err); got != tc.want || gotErr != tc.wantErr {
+				t.Errorf("labelledImage(%q) = (%q, %q), want (%q, %q)", tc.listed, got, gotErr, tc.want, tc.wantErr)
+			}
+		})
+	}
+}
+
+// the same bytes under another path, or other bytes under the same, name another image
+func TestInputsLabelNamesEachPathAndItsBytes(t *testing.T) {
+	root := t.TempDir()
+	for _, file := range []string{"go.mod", "go.sum"} {
+		if err := os.WriteFile(filepath.Join(root, file), []byte("one"), 0o644); err != nil {
+			t.Fatalf("WriteFile(%s): %v", file, err)
+		}
+	}
+	named, err := inputsLabel(root, []string{"go.mod"})
+	if err != nil {
+		t.Fatalf("inputsLabel(go.mod) error = %v, want nil", err)
+	}
+	other, err := inputsLabel(root, []string{"go.sum"})
+	if err != nil {
+		t.Fatalf("inputsLabel(go.sum) error = %v, want nil", err)
+	}
+	if !strings.HasPrefix(named, "ciderui.inputs=") || other == named {
+		t.Errorf("inputsLabel of go.mod and of go.sum, the same bytes = (%q, %q), want each under ciderui.inputs= and not the same", named, other)
+	}
+	if writeErr := os.WriteFile(filepath.Join(root, "go.mod"), []byte("two"), 0o644); writeErr != nil {
+		t.Fatalf("WriteFile(go.mod, other bytes): %v", writeErr)
+	}
+	rewritten, err := inputsLabel(root, []string{"go.mod"})
+	if err != nil {
+		t.Fatalf("inputsLabel(go.mod rewritten) error = %v, want nil", err)
+	}
+	if rewritten == named {
+		t.Errorf("inputsLabel(go.mod) after its bytes changed = %q, want another than %q", rewritten, named)
+	}
+}
+
+func errorText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
 }
 
 func TestChromeBaseTag(t *testing.T) {
@@ -404,6 +431,17 @@ func TestChromeBaseTag(t *testing.T) {
 	if got := chromeBaseTag(id); got != want {
 		t.Errorf("chromeBaseTag(%q) = %q, want %q", id, got, want)
 	}
+}
+
+// go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
+// names its image's architecture
+var goTarballArch = regexp.MustCompile(`https://go\.dev/dl/go[0-9.]+\.linux-([a-z0-9]+)\.tar\.gz`)
+
+func imageArch(content string) string {
+	if match := goTarballArch.FindStringSubmatch(content); len(match) > 0 {
+		return match[1]
+	}
+	return ""
 }
 
 func TestImageArch(t *testing.T) {

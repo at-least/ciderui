@@ -35,6 +35,8 @@ import (
 const (
 	image      = "ciderui-test"
 	dockerfile = "test/Dockerfile"
+	// Chrome's is built on the test image for a probe (CIDERUI_CHROME=1); the tests never run in it
+	chromeDockerfile = "reference/chrome.Dockerfile"
 )
 
 // the browser half of the gate. -count=1: go test would serve a passed
@@ -51,15 +53,9 @@ var context = []string{"go.mod", "go.sum", "internal/pinned/pinned.go", "scripts
 
 var imageID = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 
-var goTarballArch = regexp.MustCompile(`https://go\.dev/dl/go[0-9.]+\.linux-([a-z0-9]+)\.tar\.gz`)
-
-// go.dev names each Go tarball with its platform, so the tarball a Dockerfile adds
-// names its image's architecture
-func imageArch(content string) string {
-	if match := goTarballArch.FindStringSubmatch(content); len(match) > 0 {
-		return match[1]
-	}
-	return ""
+// Chrome's image is built FROM the test image, which takes a name, not an ID: a tag of the test image's own
+func chromeBaseTag(id string) string {
+	return image + ":" + id[len("sha256:"):len("sha256:")+12]
 }
 
 // the two switches scripts/docker reads, each refused at any value but "1" before an image is built
@@ -113,9 +109,14 @@ func run(command []string, recording, chrome bool) (int, error) {
 			return 0, fmt.Errorf("dist: %w", err)
 		}
 	}
-	id, err := ensureTestImage(root, chrome)
+	id, err := ensureTestImage(root)
 	if err != nil {
 		return 0, err
+	}
+	if chrome {
+		if id, err = buildChromeImage(root, id); err != nil {
+			return 0, err
+		}
 	}
 	args := []string{
 		"create", "--init", "--ipc=host",
@@ -189,32 +190,32 @@ func changedPictures(root string) (int, error) {
 	return len(entries), err
 }
 
-func ensureTestImage(root string, chrome bool) (string, error) {
+func ensureTestImage(root string) (string, error) {
 	ignore, err := os.ReadFile(filepath.Join(root, dockerfile+".dockerignore"))
 	if err != nil {
 		return "", err
 	}
-	admitted := admittedByDockerignore(string(ignore))
+	admitted, err := admittedByDockerignore(string(ignore))
+	if err != nil {
+		return "", fmt.Errorf("%s.dockerignore: %w", dockerfile, err)
+	}
 	// a file the image reads and the hash leaves out reuses a stale image
 	if !slices.Equal(admitted, context) {
 		return "", fmt.Errorf("%s.dockerignore admits %v, the hash reads %v", dockerfile, admitted, context)
 	}
-	// look up and run by image ID via hash label rather than tag so concurrent worktrees cannot move the tag mid-run.
-	inputs := sha256.New()
-	for _, path := range append([]string{dockerfile}, context...) {
-		data, readErr := os.ReadFile(filepath.Join(root, path))
-		if readErr != nil {
-			return "", readErr
-		}
-		inputs.Write([]byte(path))
-		inputs.Write(data)
+	label, err := inputsLabel(root, append([]string{dockerfile}, context...))
+	if err != nil {
+		return "", err
 	}
-	label := "ciderui.inputs=" + hex.EncodeToString(inputs.Sum(nil))
+	// look up and run by image ID via hash label rather than tag so concurrent worktrees cannot move the tag mid-run.
 	listed, err := docker("images", "-q", "--no-trunc", "--filter", "label="+label)
 	if err != nil {
 		return "", err
 	}
-	id, _, _ := strings.Cut(listed, "\n")
+	id, err := labelledImage(listed, label)
+	if err != nil {
+		return "", err
+	}
 	if id == "" {
 		if id, err = docker("build", "-q", "-t", image, "--label", label, "-f", filepath.Join(root, dockerfile), root); err != nil {
 			return "", err
@@ -223,26 +224,60 @@ func ensureTestImage(root string, chrome bool) (string, error) {
 	if !imageID.MatchString(id) {
 		return "", fmt.Errorf("docker gave no image ID: %s", id)
 	}
-	if !chrome {
-		return id, nil
+	return id, nil
+}
+
+// the label that names an image by what it was built from: each path under root and its bytes
+func inputsLabel(root string, paths []string) (string, error) {
+	inputs := sha256.New()
+	for _, path := range paths {
+		data, err := os.ReadFile(filepath.Join(root, path))
+		if err != nil {
+			return "", err
+		}
+		inputs.Write([]byte(path))
+		inputs.Write(data)
 	}
-	// FROM takes a name, not an ID: a tag of this image's own
-	base := chromeBaseTag(id)
-	if _, err = docker("tag", id, base); err != nil {
+	return "ciderui.inputs=" + hex.EncodeToString(inputs.Sum(nil)), nil
+}
+
+// none listed is an image to build; more than one is refused: which of them a run would get is not known
+func labelledImage(listed, label string) (string, error) {
+	ids := strings.Fields(listed)
+	switch len(ids) {
+	case 0:
+		return "", nil
+	case 1:
+		return ids[0], nil
+	}
+	return "", fmt.Errorf("%d images carry the label %s (%s): keep one, docker rmi the others", len(ids), label, strings.Join(ids, " "))
+}
+
+// built on each run: Chrome is the stable Google serves that day, not pinned (reference/chrome.Dockerfile)
+func buildChromeImage(root, testID string) (string, error) {
+	base := chromeBaseTag(testID)
+	if _, err := docker("tag", testID, base); err != nil {
 		return "", err
 	}
-	chromeDockerfile, err := os.ReadFile(filepath.Join(root, "reference/chrome.Dockerfile"))
+	// FROM the test image, it inherits that image's labels: its own value keeps the test image's lookup from
+	// listing it
+	label, err := inputsLabel(root, append(append([]string{dockerfile}, context...), chromeDockerfile))
 	if err != nil {
 		return "", err
 	}
-	cmd := exec.Command("docker", "build", "-q", "--build-arg", "BASE="+base, "-")
-	cmd.Stdin = bytes.NewReader(chromeDockerfile)
+	source, err := os.ReadFile(filepath.Join(root, chromeDockerfile))
+	if err != nil {
+		return "", err
+	}
+	cmd := exec.Command("docker", "build", "-q", "--label", label, "--build-arg", "BASE="+base, "-")
+	cmd.Stdin = bytes.NewReader(source)
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {
 		return "", fmt.Errorf("docker build chrome: %w", err)
 	}
-	if id = strings.TrimSpace(string(out)); !imageID.MatchString(id) {
+	id := strings.TrimSpace(string(out))
+	if !imageID.MatchString(id) {
 		return "", fmt.Errorf("docker gave no image ID for Chrome's: %s", id)
 	}
 	return id, nil
@@ -403,29 +438,6 @@ func extractInnerTar(innerStream io.Reader, root string) (int, error) {
 	}
 }
 
-var (
-	containerInDockerfile = regexp.MustCompile(`(?:^|\s)CIDERUI_CONTAINER=(\S*)`)
-	containerBrowserReads = regexp.MustCompile(`os\.Getenv\("CIDERUI_CONTAINER"\) != "([^"]*)"`)
-)
-
-// the image sets CIDERUI_CONTAINER to the value internal/browser launches under: two spellings in
-// two files that nothing else reads together
-func checkContainerValue(dockerfileBytes, browserBytes []byte) error {
-	set := containerInDockerfile.FindSubmatch(dockerfileBytes)
-	read := containerBrowserReads.FindSubmatch(browserBytes)
-	if len(set) != 2 || len(read) != 2 || string(set[1]) == "" || string(set[1]) != string(read[1]) {
-		return fmt.Errorf("test/Dockerfile sets CIDERUI_CONTAINER=%q, internal/browser/browser.go launches under %q, want one value", captured(set), captured(read))
-	}
-	return nil
-}
-
-func captured(match [][]byte) string {
-	if len(match) < 2 {
-		return ""
-	}
-	return string(match[1])
-}
-
 func cleanArchivePath(entryName string) (string, error) {
 	trimmed := strings.TrimPrefix(entryName, "./")
 	localPath, err := filepath.Localize(trimmed)
@@ -465,10 +477,7 @@ func repositoryFiles(root string) ([]string, error) {
 		return nil, fmt.Errorf("git ls-files: %w", err)
 	}
 	var files []string
-	for path := range strings.SplitSeq(strings.TrimSuffix(string(out), "\x00"), "\x00") {
-		if path == "" || strings.HasPrefix(path, records.ChangedPicturesDir+"/") {
-			continue
-		}
+	for _, path := range listedPaths(string(out)) {
 		// ls-files lists a tracked file deleted on disk, which tar fails on
 		if _, err := os.Lstat(filepath.Join(root, path)); errors.Is(err, os.ErrNotExist) {
 			continue
@@ -478,6 +487,16 @@ func repositoryFiles(root string) ([]string, error) {
 		files = append(files, path)
 	}
 	return files, nil
+}
+
+func listedPaths(listing string) []string {
+	var paths []string
+	for path := range strings.SplitSeq(listing, "\x00") {
+		if path != "" && !strings.HasPrefix(path, records.ChangedPicturesDir+"/") {
+			paths = append(paths, path)
+		}
+	}
+	return paths
 }
 
 // the packages that read dist/ as written: the tests under test/ that serve it (kit.Shipped), the
@@ -504,16 +523,24 @@ func readsDist(command []string) bool {
 	return !named
 }
 
-func admittedByDockerignore(content string) []string {
+// each line a comment, the one `*`, or a `!path` after it: a line dropped in silence could leave the
+// whole tree in the image's context, or a path out of the hash
+func admittedByDockerignore(content string) ([]string, error) {
 	var admitted []string
-	for line := range strings.SplitSeq(content, "\n") {
-		if path, ok := strings.CutPrefix(line, "!"); ok {
-			admitted = append(admitted, path)
+	excluded := false
+	for line := range strings.SplitSeq(strings.TrimSuffix(content, "\n"), "\n") {
+		switch {
+		case strings.HasPrefix(line, "#"):
+		case line == "*" && !excluded:
+			excluded = true
+		case strings.HasPrefix(line, "!") && excluded:
+			admitted = append(admitted, line[1:])
+		default:
+			return nil, fmt.Errorf("line %q: want a comment, the one * or a !path after it", line)
 		}
 	}
-	return admitted
-}
-
-func chromeBaseTag(id string) string {
-	return image + ":" + id[len("sha256:"):len("sha256:")+12]
+	if !excluded {
+		return nil, fmt.Errorf("no * line: nothing is left out of the image's context")
+	}
+	return admitted, nil
 }
