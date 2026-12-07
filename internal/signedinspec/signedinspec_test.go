@@ -1,9 +1,7 @@
 package signedinspec
 
 import (
-	"reflect"
-	"slices"
-	"strings"
+	"encoding/json"
 	"testing"
 )
 
@@ -52,23 +50,35 @@ func TestRefusedNamesEachSpecThatReadsProbesAndTokens(t *testing.T) {
 	}
 }
 
-// the page's reader takes a probe as JSON: every field under its tag, named as the Go name is in
-// lower camel case and written in the field's order
-func TestProbesJSONTagsNameEachFieldInOrder(t *testing.T) {
-	typ := reflect.TypeOf(Probe{})
-	want := []string{"name", "shadow", "select", "text", "nth", "up", "unseen", "pseudo", "props", "box"}
-	got := make([]string, typ.NumField())
-	for i := range typ.NumField() {
-		name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
-		got[i] = name
+// encoding/json writes each of Probe's fields under its JSON name in the struct's order, and
+// name, select and props alone where the rest are not set
+func TestProbeWritesEachFieldUnderItsJSONNameAndTheUnsetOnesNot(t *testing.T) {
+	got, err := json.Marshal(Probe{Name: "title", Shadow: "mdc", Select: "h1", Text: "Hi", Nth: 2, Up: 1, Unseen: true, Pseudo: "::before", Props: []string{"color"}, Box: true})
+	if err != nil {
+		t.Fatalf("json.Marshal(Probe with every field set) = %v, want no error", err)
 	}
-	if !slices.Equal(got, want) {
-		t.Errorf("Probe's JSON names in field order = %q, want %q", got, want)
+	want := `{"name":"title","shadow":"mdc","select":"h1","text":"Hi","nth":2,"up":1,"unseen":true,"pseudo":"::before","props":["color"],"box":true}`
+	if string(got) != want {
+		t.Errorf("json.Marshal(Probe with every field set) = %s, want %s", got, want)
 	}
-	tokens := reflect.TypeOf(Tokens{})
-	for i, want := range []string{"prefixes", "exclude"} {
-		if got, _, _ := strings.Cut(tokens.Field(i).Tag.Get("json"), ","); got != want {
-			t.Errorf("Tokens's field %d JSON name = %q, want %q", i, got, want)
-		}
+	got, err = json.Marshal(Probe{Name: "title", Select: "h1", Props: []string{}})
+	if err != nil {
+		t.Fatalf("json.Marshal(Probe with name, select and props) = %v, want no error", err)
+	}
+	want = `{"name":"title","select":"h1","props":[]}`
+	if string(got) != want {
+		t.Errorf("json.Marshal(Probe with name, select and props) = %s, want %s", got, want)
+	}
+}
+
+// encoding/json writes Tokens's prefixes and exclude under their JSON names
+func TestTokensWritesItsPrefixesAndExcludeUnderTheirJSONNames(t *testing.T) {
+	got, err := json.Marshal(Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"^--x"}})
+	if err != nil {
+		t.Fatalf("json.Marshal(Tokens) = %v, want no error", err)
+	}
+	want := `{"prefixes":["--tb-"],"exclude":["^--x"]}`
+	if string(got) != want {
+		t.Errorf("json.Marshal(Tokens) = %s, want %s", got, want)
 	}
 }
