@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -23,7 +24,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
-	var err error
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
 	if len(args) == 1 {
 		err = check()
 	} else {
@@ -38,7 +44,7 @@ func main() {
 func lucidePath() string { return filepath.Join(kit.Root, "go/lucide/lucide.go") }
 
 func generate() ([]byte, error) {
-	pkgDir, err := pinned.Lucide()
+	pkgDir, err := pinned.Tools.FetchLucide()
 	if err != nil {
 		return nil, err
 	}

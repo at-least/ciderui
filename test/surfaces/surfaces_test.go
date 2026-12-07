@@ -15,6 +15,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/mxschmitt/playwright-go"
@@ -81,7 +82,7 @@ func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) (
 
 // a worker writes a case's findings at its index: the report keeps the cases' order
 func TestSurfaces(t *testing.T) {
-	axeDir, err := pinned.Axe()
+	axeDir, err := pinned.Tools.FetchAxe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,3 +166,5 @@ func TestSurfaces(t *testing.T) {
 		check.Equal(t, fmt.Sprintf("%s/%s on the %s", item.part.Name, item.file, item.surface.Name), strings.Join(found[i], " | "), "")
 	}
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

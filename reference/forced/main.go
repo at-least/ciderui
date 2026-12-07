@@ -8,15 +8,23 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
 )
 
 func main() {
-	if err := writePage(); err != nil {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	if err = writePage(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

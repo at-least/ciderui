@@ -163,8 +163,8 @@ linters:
       - path: ^internal/(browser|probe|signedin)/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
-      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run); internal/pinned reads os.Environ in userCache so each child tailwindcss gets an isolated TMPDIR
-      - path: ^internal/(browser|harness|pinned)/[^/]+\.go$
+      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run; Main builds the pinned tools a test binary reads)
+      - path: ^internal/(browser|harness)/[^/]+\.go$
         linters: [forbidigo]
         text: package main alone
       # tests read the environment for subprocess setup and golden recording

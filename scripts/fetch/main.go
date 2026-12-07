@@ -6,6 +6,7 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"os"
 
 	"github.com/at-least/ciderui/internal/pinned"
@@ -17,7 +18,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: go run ./scripts/fetch")
 		os.Exit(2)
 	}
-	if err := pinned.Fetch(); err != nil {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	if err := pinned.Tools.Fetch(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

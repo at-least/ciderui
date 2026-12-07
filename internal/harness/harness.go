@@ -8,6 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/at-least/ciderui/internal/reference"
 )
@@ -129,8 +131,33 @@ func loadGolden(path string) (map[string]string, error) {
 	return parseGolden(path, raw)
 }
 
+// Main is the TestMain of a test binary whose tests read the pinned tools, as a part's do when
+// Run compiles the kit:
+//
+//	func TestMain(m *testing.M) { os.Exit(h.Main(m)) }
+//
+// It builds them from the environment the binary runs in, which a test may read and a library may not.
+func Main(m *testing.M) int {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	pinned.Tools = pinned.New(dir, os.Environ(), http.DefaultClient)
+	return m.Run()
+}
+
+// toolsBuilt fails where the package's test file has no TestMain running Main
+func toolsBuilt() error {
+	if pinned.Tools == nil {
+		return errors.New("pinned.Tools is not built: the package's TestMain runs Main")
+	}
+	return nil
+}
+
 func Run(t *testing.T, cases []Case) {
 	t.Helper()
+	must(t, toolsBuilt())
 	dir, err := os.Getwd()
 	must(t, err)
 	inSafari := os.Getenv(records.SafariEnv) == "1"

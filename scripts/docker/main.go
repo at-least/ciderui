@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,6 +28,7 @@ import (
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/records"
 )
 
@@ -84,6 +86,12 @@ func main() {
 	if len(command) == 0 {
 		command = browserHalf
 	}
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "docker:", err)
+		os.Exit(1)
+	}
+	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
 	status, err := run(command, recording, chrome)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)

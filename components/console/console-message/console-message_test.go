@@ -3,6 +3,7 @@
 package consolemessage
 
 import (
+	"os"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -24,3 +25,5 @@ func TestCases(t *testing.T) {
 		},
 	})
 }
+
+func TestMain(m *testing.M) { os.Exit(h.Main(m)) }

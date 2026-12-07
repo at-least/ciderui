@@ -4,6 +4,7 @@ package page
 
 import (
 	"fmt"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
@@ -271,3 +273,5 @@ func TestPage(t *testing.T) {
 	check.Equal(t, "the sets draw text-secondary apart", strconv.FormatBool(drawn["site"]["secondary"] != drawn["console"]["secondary"]), "true")
 	check.Equal(t, "the sets draw a bare border apart", strconv.FormatBool(drawn["site"]["bare"] != drawn["console"]["bare"]), "true")
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

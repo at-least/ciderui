@@ -5,11 +5,13 @@
 package assets
 
 import (
+	"os"
 	"strconv"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -65,3 +67,5 @@ func TestAssets(t *testing.T) {
 	check.Equal(t, "a part's own type ships: cui-console-h2", one(t, console, "#h", "font-size"), "26px")
 	check.Equal(t, "a part ships: cui-console-btn", strconv.FormatBool(one(t, console, "#btn", "display") != "inline"), "true")
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

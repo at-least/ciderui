@@ -7,30 +7,25 @@
 package axe
 
 import (
-	"bytes"
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/check"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/pinned"
 )
 
 // audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
 func TestExamples(t *testing.T) {
-	node, err := pinned.Node()
+	tree, err := pinned.Tools.FetchJSDom()
 	if err != nil {
 		t.Fatal(err)
 	}
-	tree, err := pinned.JSDom()
-	if err != nil {
-		t.Fatal(err)
-	}
-	axeDir, err := pinned.Axe()
+	axeDir, err := pinned.Tools.FetchAxe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,15 +58,13 @@ func TestExamples(t *testing.T) {
 	if err = os.WriteFile(jobFile, b, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	out := filepath.Join(dir, "out.json")
+	outPath := filepath.Join(dir, "out.json")
 
-	var logged bytes.Buffer
-	cmd := exec.Command(node, filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, out)
-	cmd.Stdout, cmd.Stderr = &logged, &logged
-	if err = cmd.Run(); err != nil {
-		t.Fatalf("the host axe audit failed:\n%s", logged.String())
+	logged, err := pinned.Tools.RunNode(filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
+	if err != nil {
+		t.Fatalf("the host axe audit failed:\n%s", logged)
 	}
-	raw, err := os.ReadFile(out)
+	raw, err := os.ReadFile(outPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,3 +86,5 @@ func TestExamples(t *testing.T) {
 func document(body string) string {
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>audit</title></head><body>` + body + `</body></html>`
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

@@ -1,6 +1,5 @@
 // Package pinned fetches and verifies external tools and npm packages at
-// pinned versions and SHA-256 digests in the user's cache, and compiles
-// stylesheets with the pinned standalone Tailwind binary.
+// pinned versions and SHA-256 digests in the user's cache, and runs them.
 package pinned
 
 import (
@@ -68,7 +67,7 @@ var (
 )
 
 // jsdom's full dependency tree at jsdomVersion, resolved so every package's
-// version range holds in a flat node_modules; bumping jsdomVersion requires re-resolving
+// version range holds in a flat node_modules; a package changed here is another tree
 var jsdomPkgs = []npmPkg{
 	{name: "jsdom", version: jsdomVersion, sha256: "53b0b47dbcebe37833e4cbcf162d9fc628a038eeddcb1e68255a4957381da109"},
 	{name: "@exodus/bytes", version: "1.16.0", sha256: "bc5282c79f68d01e1516385aee4ffbe6ba955f023e685f3cf2fd3ffcb00c8841"},
@@ -100,27 +99,31 @@ var jsdomPkgs = []npmPkg{
 	{name: "xml-name-validator", version: "5.0.0", sha256: "3d40b1428dae32a6328ea20543abaafb72101a2652a95f43ec8757fef213f0be"},
 }
 
-type cache struct {
+// Cache is the pinned tools in one directory for one platform, fetched and verified at
+// their sums, and the environment a tool runs in.
+type Cache struct {
 	dir      string
 	platform string
 	client   *http.Client
 	env      []string
 }
 
-func userCache() (cache, error) {
-	dir, err := os.UserCacheDir()
-	if err != nil {
-		return cache{}, fmt.Errorf("pinned: %w", err)
-	}
-	return cache{
+// Tools is nil until a command's main builds it from what it alone reads:
+//
+//	Tools = New(cacheDir, os.Environ(), http.DefaultClient)
+var Tools *Cache
+
+// New builds the cache under dir, a user's cache directory, for this binary's platform.
+func New(dir string, env []string, client *http.Client) *Cache {
+	return &Cache{
 		dir:      filepath.Join(dir, "ciderui"),
 		platform: runtime.GOOS + "/" + runtime.GOARCH,
-		client:   http.DefaultClient,
-		env:      os.Environ(),
-	}, nil
+		client:   client,
+		env:      env,
+	}
 }
 
-func (c cache) tailwind() (string, error) {
+func (c Cache) fetchTailwind() (string, error) {
 	asset, err := resolvePlatform("Tailwind", tailwindAssets, c.platform)
 	if err != nil {
 		return "", err
@@ -128,20 +131,20 @@ func (c cache) tailwind() (string, error) {
 	return c.fetch(asset.url, asset.sha256, 0o755)
 }
 
-func (c cache) zola() (string, error) { return c.archivedBin("Zola", zolaAssets) }
+func (c Cache) fetchZola() (string, error) { return c.archivedBin("Zola", zolaAssets) }
 
-func (c cache) node() (string, error) { return c.archivedBin("Node", nodeAssets) }
+func (c Cache) fetchNode() (string, error) { return c.archivedBin("Node", nodeAssets) }
 
-func (c cache) lucide() (string, error) {
+func (c Cache) FetchLucide() (string, error) {
 	return c.ensurePkg(lucidePkg, filepath.Join(c.dir, lucidePkg.sha256, "package"))
 }
 
-func (c cache) axe() (string, error) {
+func (c Cache) FetchAxe() (string, error) {
 	return c.ensurePkg(axePkg, filepath.Join(c.dir, axePkg.sha256, "package"))
 }
 
-func (c cache) jsdom() (string, error) {
-	tree := filepath.Join(c.dir, "jsdom-"+jsdomVersion)
+func (c Cache) FetchJSDom() (string, error) {
+	tree := jsdomTree(c.dir, jsdomPkgs)
 	for _, pkg := range jsdomPkgs {
 		if _, err := c.ensurePkg(pkg, filepath.Join(tree, "node_modules", filepath.FromSlash(pkg.name))); err != nil {
 			return "", err
@@ -150,27 +153,37 @@ func (c cache) jsdom() (string, error) {
 	return tree, nil
 }
 
+// jsdomTree names a jsdom tree by a digest of its packages: one sum changed is another tree,
+// never a tree holding a package of two resolutions
+func jsdomTree(dir string, pkgs []npmPkg) string {
+	sum := sha256.New()
+	for _, pkg := range pkgs {
+		fmt.Fprintf(sum, "%s@%s %s\n", pkg.name, pkg.version, pkg.sha256)
+	}
+	return filepath.Join(dir, "jsdom-"+hex.EncodeToString(sum.Sum(nil)))
+}
+
 // two lists, one fetch. The test image (Linux) runs the browser half alone, which reads Tailwind,
 // Zola and axe: Node, Lucide and jsdom it could not run. The host (a Mac) runs the gate's own checks too,
 // which read all six. A tool is named beside its fetch so a test can read a list
 type tool struct {
 	name  string
-	fetch func(cache) (string, error)
+	fetch func(Cache) (string, error)
 }
 
 var imageTools = toolList{
-	{name: "tailwind", fetch: cache.tailwind},
-	{name: "zola", fetch: cache.zola},
-	{name: "axe", fetch: cache.axe},
+	{name: "tailwind", fetch: Cache.fetchTailwind},
+	{name: "zola", fetch: Cache.fetchZola},
+	{name: "axe", fetch: Cache.FetchAxe},
 }
 
 var hostTools = toolList{
-	{name: "tailwind", fetch: cache.tailwind},
-	{name: "zola", fetch: cache.zola},
-	{name: "lucide", fetch: cache.lucide},
-	{name: "axe", fetch: cache.axe},
-	{name: "node", fetch: cache.node},
-	{name: "jsdom", fetch: cache.jsdom},
+	{name: "tailwind", fetch: Cache.fetchTailwind},
+	{name: "zola", fetch: Cache.fetchZola},
+	{name: "lucide", fetch: Cache.FetchLucide},
+	{name: "axe", fetch: Cache.FetchAxe},
+	{name: "node", fetch: Cache.fetchNode},
+	{name: "jsdom", fetch: Cache.FetchJSDom},
 }
 
 type toolList []tool
@@ -183,7 +196,7 @@ func (l toolList) names() []string {
 	return names
 }
 
-func (c cache) fetchEach(tools toolList) error {
+func (c Cache) fetchEach(tools toolList) error {
 	for _, tool := range tools {
 		if _, err := tool.fetch(c); err != nil {
 			return err
@@ -192,8 +205,20 @@ func (c cache) fetchEach(tools toolList) error {
 	return nil
 }
 
-func (c cache) runTailwind(entryPath, outPath string) error {
-	bin, err := c.tailwind()
+// the host (a Mac) fetches the host's list, the image (Linux) the image's: no other system runs a check
+func toolsFor(goos string) toolList {
+	if goos == "darwin" {
+		return hostTools
+	}
+	return imageTools
+}
+
+// Fetch fetches every tool this machine's checks read, the host's (a Mac) or the
+// image's, so that no check downloads one in the middle of its run.
+func (c Cache) Fetch() error { return c.fetchEach(toolsFor(runtime.GOOS)) }
+
+func (c Cache) RunTailwind(entryPath, outPath string) error {
+	bin, err := c.fetchTailwind()
 	if err != nil {
 		return err
 	}
@@ -216,48 +241,21 @@ func (c cache) runTailwind(entryPath, outPath string) error {
 	return nil
 }
 
-func userPath(fn func(cache) (string, error)) (string, error) {
-	user, err := userCache()
+// RunNode runs the pinned Node and returns what it wrote. RunZola runs the pinned Zola the same way.
+func (c Cache) RunNode(args ...string) ([]byte, error) {
+	bin, err := c.fetchNode()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	return fn(user)
+	return exec.Command(bin, args...).CombinedOutput()
 }
 
-func Zola() (string, error) { return userPath(cache.zola) }
-
-func Node() (string, error) { return userPath(cache.node) }
-
-func Lucide() (string, error) { return userPath(cache.lucide) }
-
-func Axe() (string, error) { return userPath(cache.axe) }
-
-func JSDom() (string, error) { return userPath(cache.jsdom) }
-
-// Fetch fetches what scripts/fetch names: every tool this machine's checks read, the host's (a Mac) or
-// the image's, so that no check downloads one in the middle of its run.
-func Fetch() error {
-	user, err := userCache()
+func (c Cache) RunZola(args ...string) ([]byte, error) {
+	bin, err := c.fetchZola()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return user.fetchEach(toolsFor(runtime.GOOS))
-}
-
-// the host (a Mac) fetches the host's list, the image (Linux) the image's: no other system runs a check
-func toolsFor(goos string) toolList {
-	if goos == "darwin" {
-		return hostTools
-	}
-	return imageTools
-}
-
-func RunTailwind(entryPath, outPath string) error {
-	user, err := userCache()
-	if err != nil {
-		return err
-	}
-	return user.runTailwind(entryPath, outPath)
+	return exec.Command(bin, args...).CombinedOutput()
 }
 
 func UtilitiesEntry(utilities string, sources ...string) string {
@@ -295,7 +293,7 @@ func withTMPDIR(env []string, tmpDir string) []string {
 	return append(out, "TMPDIR="+tmpDir)
 }
 
-func (c cache) archivedBin(tool string, assets map[string]binAsset) (string, error) {
+func (c Cache) archivedBin(tool string, assets map[string]binAsset) (string, error) {
 	asset, err := resolvePlatform(tool, assets, c.platform)
 	if err != nil {
 		return "", err
@@ -313,7 +311,7 @@ func (c cache) archivedBin(tool string, assets map[string]binAsset) (string, err
 	return unpackFile(tgz, asset.member, dest, 0o755)
 }
 
-func (c cache) ensurePkg(pkg npmPkg, destDir string) (string, error) {
+func (c Cache) ensurePkg(pkg npmPkg, destDir string) (string, error) {
 	if dirExists(destDir) {
 		return destDir, nil
 	}
@@ -324,7 +322,7 @@ func (c cache) ensurePkg(pkg npmPkg, destDir string) (string, error) {
 	return unpackDir(tgz, destDir)
 }
 
-func (c cache) fetch(url, sha256Hex string, mode fs.FileMode) (string, error) {
+func (c Cache) fetch(url, sha256Hex string, mode fs.FileMode) (string, error) {
 	dir := filepath.Join(c.dir, sha256Hex)
 	dest := filepath.Join(dir, path.Base(url))
 	if _, statErr := os.Stat(dest); statErr == nil {

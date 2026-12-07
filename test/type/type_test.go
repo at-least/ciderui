@@ -13,6 +13,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
@@ -137,3 +138,5 @@ func TestType(t *testing.T) {
 		}
 	}
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

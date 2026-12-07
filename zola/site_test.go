@@ -5,13 +5,13 @@ package zola
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/pinned"
 )
@@ -21,10 +21,6 @@ import (
 // (dist/site.css, fonts/) resolve as they do on a site
 func tryBuildSite(t *testing.T, extra map[string]string) (publicDir, buildLog string, err error) {
 	t.Helper()
-	zola, err := pinned.Zola()
-	if err != nil {
-		t.Fatal(err)
-	}
 	root := t.TempDir()
 	if err = os.CopyFS(root, os.DirFS(filepath.Join(kit.Root, "zola/test/site"))); err != nil {
 		t.Fatal(err)
@@ -44,7 +40,7 @@ func tryBuildSite(t *testing.T, extra map[string]string) (publicDir, buildLog st
 		}
 	}
 	publicDir = filepath.Join(root, "public")
-	msg, err := exec.Command(zola, "--root", root, "build", "--output-dir", publicDir).CombinedOutput()
+	msg, err := pinned.Tools.RunZola("--root", root, "build", "--output-dir", publicDir)
 	return publicDir, string(msg), err
 }
 
@@ -339,3 +335,5 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		}
 	}
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

@@ -16,10 +16,17 @@ import (
 	"sync"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
 )
 
 func main() {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
 	pageHTML, ringHTML, err := writePages()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

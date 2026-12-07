@@ -3,6 +3,7 @@
 package consolefield
 
 import (
+	"os"
 	"slices"
 	"testing"
 
@@ -89,3 +90,5 @@ func TestCases(t *testing.T) {
 		},
 	})
 }
+
+func TestMain(m *testing.M) { os.Exit(h.Main(m)) }

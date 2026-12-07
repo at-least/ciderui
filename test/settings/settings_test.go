@@ -15,6 +15,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/mxschmitt/playwright-go"
@@ -206,7 +207,7 @@ func TestSettings(t *testing.T) {
 
 	// ...and so no neutral text is under AAA's 7:1 in any example; a hue, on the
 	// text or under it, is an accent's, a link's or a status's, held to 4.5:1 (tokens.css)
-	axeDir, err := pinned.Axe()
+	axeDir, err := pinned.Tools.FetchAxe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,3 +299,5 @@ func hue(t *testing.T, hex string) bool {
 	}
 	return slices.Max(channels)-slices.Min(channels) > 16
 }
+
+func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

@@ -8,6 +8,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -25,7 +26,13 @@ const usage = `usage: go tool ciderui check ./...: fails a ciderui struct litera
        go tool ciderui css <out.css> <package dir>...: writes the utilities the directories' Go files use to <out.css>`
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stderr, check, pinned.RunTailwind))
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	os.Exit(run(os.Args[1:], os.Stderr, check, pinned.Tools.RunTailwind))
 }
 
 func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns []string) int, compile func(entry, out string) error) int {

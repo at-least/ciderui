@@ -3,6 +3,7 @@
 package btn
 
 import (
+	"os"
 	"slices"
 	"testing"
 
@@ -147,3 +148,5 @@ func TestCases(t *testing.T) {
 	)
 	h.Run(t, cases)
 }
+
+func TestMain(m *testing.M) { os.Exit(h.Main(m)) }

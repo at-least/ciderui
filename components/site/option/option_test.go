@@ -3,6 +3,7 @@
 package option
 
 import (
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -88,3 +89,5 @@ func TestCases(t *testing.T) {
 		},
 	})
 }
+
+func TestMain(m *testing.M) { os.Exit(h.Main(m)) }
