@@ -206,7 +206,7 @@ func TestEveryProbeJSONTagNamesAKeyThePageScriptReads(t *testing.T) {
 }
 
 // At is the same point at every width
-func TestAt(t *testing.T) {
+func TestAtIsTheSamePointAtEveryWidth(t *testing.T) {
 	point := At(120.5, 44)
 	want := [2]float64{120.5, 44}
 	for _, width := range []int{390, 900, 1600} {
@@ -217,7 +217,8 @@ func TestAt(t *testing.T) {
 	}
 }
 
-func TestSetMarshalJSON(t *testing.T) {
+// a Set is written with its kind, selector, and the name and value its kind sets
+func TestSetWritesTheKindSelectorNameAndValueItsKindSets(t *testing.T) {
 	cases := []struct {
 		name string
 		set  Set
@@ -264,11 +265,11 @@ func TestSetMarshalJSON(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			raw, err := json.Marshal(tc.set)
 			if err != nil {
-				t.Fatalf("json.Marshal(%+v) error = %v", tc.set, err)
+				t.Fatalf("json.Marshal(%s) = %v, want no error", tc.name, err)
 			}
 			got := string(raw)
 			if got != tc.want {
-				t.Errorf("json.Marshal(%+v) = %s, want %s", tc.set, got, tc.want)
+				t.Errorf("json.Marshal(%s) = %s, want %s", tc.name, got, tc.want)
 			}
 		})
 	}
