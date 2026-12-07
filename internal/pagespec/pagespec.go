@@ -57,7 +57,7 @@ type Probe struct {
 	Inject    string   `json:"inject,omitempty"`
 	Into      string   `json:"into,omitempty"`
 	StateOn   string   `json:"stateOn,omitempty"`
-	Frame     string   `json:"frame,omitempty"`
+	Frame     string   `json:"-"`
 	Pseudo    string   `json:"pseudo,omitempty"`
 	Props     []string `json:"props,omitempty"`
 	Vars      []string `json:"vars,omitempty"`
@@ -69,24 +69,24 @@ type Probe struct {
 	Box      bool     `json:"box,omitempty"`
 	Position bool     `json:"position,omitempty"`
 	// States forces pseudo-classes one at a time; "focus+focus-visible" forces both.
-	States  []string `json:"states,omitempty"`
+	States  []string `json:"-"`
 	Scroll  int      `json:"scroll,omitempty"`
 	Blur    bool     `json:"blur,omitempty"`
 	Set     []Set    `json:"set,omitempty"`
-	Hover   string   `json:"hover,omitempty"`
+	Hover   string   `json:"-"`
 	HoverAt Point    `json:"-"`
 	// Hovered is ms waited after hover.
-	Hovered int      `json:"hovered,omitempty"`
+	Hovered int      `json:"-"`
 	Pointer Point    `json:"-"`
-	Tap     string   `json:"tap,omitempty"`
-	Type    []string `json:"type,omitempty"`
+	Tap     string   `json:"-"`
+	Type    []string `json:"-"`
 	// Typed is ms waited after typing.
-	Typed      int       `json:"typed,omitempty"`
-	Click      string    `json:"click,omitempty"`
+	Typed      int       `json:"-"`
+	Click      string    `json:"-"`
 	ClickAt    Point     `json:"-"`
 	AfterClick ClickWait `json:"-"`
-	Animations string    `json:"animations,omitempty"`
-	Widths     []int     `json:"widths,omitempty"`
+	Animations string    `json:"-"`
+	Widths     []int     `json:"-"`
 }
 
 // ClickWait is how a probe waits after its click.

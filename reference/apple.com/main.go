@@ -32,7 +32,11 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
+	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/reference"
+	"github.com/at-least/ciderui/internal/refgen"
 	"github.com/at-least/ciderui/reference/apple.com/internal/report"
 	"github.com/at-least/ciderui/reference/apple.com/results"
 )
@@ -49,19 +53,36 @@ func main() {
 		if len(os.Args) == 4 {
 			prefix = os.Args[3]
 		}
-		err = report.Run(os.Stdout, results.Pages, os.Args[2], prefix)
+		var lines []string
+		if lines, err = reportLines(results.Pages, os.Args[2], prefix); err == nil {
+			_, err = fmt.Fprintln(os.Stdout, strings.Join(lines, "\n"))
+		}
 	case len(os.Args) > 1:
 		fmt.Fprintln(os.Stderr, "usage: PAGE=<name> go run ./reference/apple.com, or go run ./reference/apple.com report <name> [probe-prefix]")
 		os.Exit(2)
 	default:
-		var nulls int
-		nulls, err = measure(os.Getenv("PAGE"))
-		if err == nil && nulls > 0 {
-			os.Exit(1)
+		var m measurement
+		if m, err = measure(os.Getenv("PAGE")); err == nil {
+			err = refgen.WriteRecord(kit.ResultsDir("apple.com"), m.name, m.record)
+		}
+		if err == nil {
+			fmt.Fprintln(os.Stdout, strings.Join(lines(m), "\n"))
+			if len(m.nulls) > 0 {
+				os.Exit(1)
+			}
 		}
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+// reportLines is the report of the record name among a site's records, by name
+func reportLines(pages map[string]reference.Page, name, prefix string) ([]string, error) {
+	page, ok := pages[name]
+	if !ok {
+		return nil, fmt.Errorf("results/ holds no record %s", name)
+	}
+	return report.Lines(page, prefix)
 }

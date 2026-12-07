@@ -3,273 +3,225 @@ package report
 
 import (
 	"fmt"
-	"io"
 	"math/big"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf16"
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/reference"
-	"github.com/at-least/ciderui/internal/refgen"
 )
 
 // JavaScript's \s: the ASCII spaces and Unicode's, which Go's \s leaves out
 var space = regexp.MustCompile(`[\t\n\v\f\r \x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]+`)
 
-// a value as the Node report printed it: a string as itself, undefined and an
-// object as JavaScript's template literal writes them, an object never === another
-type shown struct {
-	text   string
-	object bool
-}
-
-var undefined = shown{text: "undefined", object: false}
-
-// Run writes to out, for the page name, each probe whose name begins with prefix: its values
-// across the widths of its record.
-func Run(out io.Writer, pages map[string]reference.Page, name, prefix string) error {
-	page, ok := pages[name]
-	if !ok {
-		return fmt.Errorf("results/ holds no record %s", name)
-	}
-	record := refgen.PageJSON(page)
-	widthsObj, ok := record.Get("widths").(ojson.Object)
-	if !ok {
-		return fmt.Errorf("%s: widths gave %T", name, record.Get("widths"))
-	}
-	var widths []string
-	byWidth := map[string]ojson.Object{}
-	for _, member := range widthsObj {
-		widthObj, isObj := member.Value.(ojson.Object)
-		if !isObj {
-			return fmt.Errorf("%s: width %s gave %T", name, member.Key, member.Value)
-		}
-		widths = append(widths, member.Key)
-		byWidth[member.Key] = widthObj
-	}
-	if _, err := fmt.Fprintf(out, "%s: %s %s %s\n", name, page.FinalURL, page.Browser, page.Date); err != nil {
-		return err
-	}
-	var probes []string
-	seen := map[string]bool{}
-	for _, width := range widths {
-		for _, member := range byWidth[width] {
-			if !seen[member.Key] && strings.HasPrefix(member.Key, prefix) {
-				seen[member.Key] = true
-				probes = append(probes, member.Key)
+// Lines is the report of the page: its header, then each probe whose name begins with prefix, its head and a
+// line per value that is read across the widths. A prefix no probe's name begins with is an error.
+func Lines(page reference.Page, prefix string) ([]string, error) {
+	var names []string
+	for _, width := range page.Widths {
+		for _, probe := range width.Probes {
+			if strings.HasPrefix(probe.Name, prefix) && !slices.Contains(names, probe.Name) {
+				names = append(names, probe.Name)
 			}
 		}
 	}
-	entry := func(width, probeName string) (ojson.Object, bool) {
-		obj, isObj := byWidth[width].Get(probeName).(ojson.Object)
-		return obj, isObj
+	if len(names) == 0 {
+		return nil, fmt.Errorf("%s: no probe's name begins with %q", page.Name, prefix)
 	}
-	// a typography class that reads as the unclassed paragraph at every width is
-	// one the page does not define
-	control := func(probeName string) bool {
-		if !strings.HasPrefix(probeName, "type.") || probeName == "type.none" {
-			return false
-		}
-		for _, width := range widths {
-			none, measured := entry(width, "type.none")
-			if !measured {
-				return false
-			}
-			mine, measured := entry(width, probeName)
-			if !measured || compact(mine.Get("styles")) != compact(none.Get("styles")) {
-				return false
-			}
-		}
-		return true
-	}
-	for _, probeName := range probes {
-		if control(probeName) {
-			if _, err := fmt.Fprintf(out, "\n%s  NOT DEFINED HERE: reads as type.none at every width\n", probeName); err != nil {
-				return err
-			}
+	lines := []string{fmt.Sprintf("%s: %s %s %s", page.Name, page.FinalURL, page.Browser, page.Date)}
+	for _, name := range names {
+		lines = append(lines, "")
+		if readsAsTypeNone(page, name) {
+			lines = append(lines, fmt.Sprintf("%s  NOT DEFINED HERE: reads as type.none at every width", name))
 			continue
 		}
 		head := "null"
-		if first, measured := entry(widths[0], probeName); measured {
-			if html, ok := first.Get("html").(ojson.String); ok {
-				head = string(html)
-			}
+		if probe, read := probeAt(page.Widths[0], name); read {
+			head = probe.HTML
 		}
-		if _, err := fmt.Fprintf(out, "\n%s  %s\n", probeName, utf16Prefix(space.ReplaceAllString(head, " "), 150)); err != nil {
-			return err
+		lines = append(lines, fmt.Sprintf("%s  %s", name, utf16Prefix(space.ReplaceAllString(head, " "), 150)))
+		for _, key := range valueKeys(page, name) {
+			line, err := valueLine(page, name, key)
+			if err != nil {
+				return nil, err
+			}
+			lines = append(lines, fmt.Sprintf("  %-28s %s", key, line))
 		}
-		var keys []string
-		has := map[string]bool{}
-		add := func(key string) {
-			if !has[key] {
-				has[key] = true
-				keys = append(keys, key)
-			}
+	}
+	return lines, nil
+}
+
+// the width's probe name names, read where the page had something where it was looked for
+func probeAt(width reference.Width, name string) (reference.Probe, bool) {
+	for _, probe := range width.Probes {
+		if probe.Name == name && !probe.Missing {
+			return probe, true
 		}
-		for _, width := range widths {
-			probe, measured := entry(width, probeName)
-			if !measured {
-				continue
-			}
-			styles, _ := probe.Get("styles").(ojson.Object)
-			for _, member := range styles {
-				add(member.Key)
-			}
-			if probe.Get("box") != nil {
-				add("box.width")
-				add("box.height")
-			}
-			// a state's value only where it differs from rest, and never its transition
-			// (the harness turns transitions off while it forces a state)
-			states, _ := probe.Get("states").(ojson.Object)
-			for _, stateMember := range states {
-				stateStyles, _ := stateMember.Value.(ojson.Object)
-				for _, propMember := range stateStyles {
-					propKey := propMember.Key
-					if strings.HasPrefix(propKey, "transition") {
+	}
+	return reference.Probe{}, false
+}
+
+// a typography class that reads as the unclassed paragraph at every width is
+// one the page does not define
+func readsAsTypeNone(page reference.Page, name string) bool {
+	if !strings.HasPrefix(name, "type.") || name == "type.none" {
+		return false
+	}
+	for _, width := range page.Widths {
+		none, noneRead := probeAt(width, "type.none")
+		mine, mineRead := probeAt(width, name)
+		if !noneRead || !mineRead || !slices.EqualFunc(mine.Styles, none.Styles, sameStyle) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameStyle(left, right reference.Style) bool {
+	return left.Name == right.Name && styleValue(left) == styleValue(right)
+}
+
+// valueKeys is each value of the probe the report reads, in the order the widths
+// name them: its styles, its box, and a state's value only where it differs
+// from rest, and never its transition (the harness turns transitions off
+// while it forces a state)
+func valueKeys(page reference.Page, name string) []string {
+	var keys []string
+	add := func(key string) {
+		if !slices.Contains(keys, key) {
+			keys = append(keys, key)
+		}
+	}
+	for _, width := range page.Widths {
+		probe, read := probeAt(width, name)
+		if !read {
+			continue
+		}
+		for _, style := range probe.Styles {
+			add(style.Name)
+		}
+		if probe.Box != nil {
+			add("box.width")
+			add("box.height")
+		}
+		for _, state := range probe.States {
+			for _, style := range state.Styles {
+				if strings.HasPrefix(style.Name, "transition") {
+					continue
+				}
+				for _, other := range page.Widths {
+					otherProbe, otherRead := probeAt(other, name)
+					if !otherRead {
 						continue
 					}
-					for _, otherWidth := range widths {
-						other, otherMeasured := entry(otherWidth, probeName)
-						if !otherMeasured {
-							continue
-						}
-						otherStates, _ := other.Get("states").(ojson.Object)
-						otherStateStyles, _ := otherStates.Get(stateMember.Key).(ojson.Object)
-						otherBaseStyles, _ := other.Get("styles").(ojson.Object)
-						if strictlyDiffer(otherStateStyles.Get(propKey), otherBaseStyles.Get(propKey)) {
-							add(":" + stateMember.Key + " " + propKey)
-							break
-						}
+					if differs(stateStyles(otherProbe, state.Name), otherProbe.Styles, style.Name) {
+						add(":" + state.Name + " " + style.Name)
+						break
 					}
 				}
 			}
 		}
-		for _, key := range keys {
-			vals := make([]shown, len(widths))
-			for i, width := range widths {
-				probe, measured := entry(width, probeName)
-				switch {
-				case !measured:
-					vals[i] = shown{text: "null", object: false}
-				case strings.HasPrefix(key, "box."):
-					box, ok := probe.Get("box").(ojson.Object)
-					if !ok {
-						return fmt.Errorf("%s at %s: no box to read %s", probeName, width, key)
-					}
-					number, ok := box.Get(key[4:]).(ojson.Number)
-					if !ok {
-						return fmt.Errorf("%s at %s: %s is no number", probeName, width, key)
-					}
-					formatted, err := toFixed3(string(number))
-					if err != nil {
-						return err
-					}
-					vals[i] = shown{text: formatted, object: false}
-				case strings.HasPrefix(key, ":"):
-					state, prop, _ := strings.Cut(key[1:], " ")
-					states, _ := probe.Get("states").(ojson.Object)
-					stateStyles, _ := states.Get(state).(ojson.Object)
-					vals[i] = templatedOr(stateStyles.Get(prop), "-")
-				default:
-					styles, _ := probe.Get("styles").(ojson.Object)
-					// a picture read as what it draws (`image`) prints as that
-					switch styleVal := styles.Get(key).(type) {
-					case nil:
-						vals[i] = undefined
-					case ojson.Object, ojson.Array, ojson.Null:
-						vals[i] = shown{text: compact(styleVal), object: false}
-					default:
-						vals[i] = templated(styleVal)
-					}
-				}
+	}
+	return keys
+}
+
+// valueLine is the line for one value of the probe: what each width read, or `all` where each read the same
+func valueLine(page reference.Page, name, key string) (string, error) {
+	values := make([]string, len(page.Widths))
+	for i, width := range page.Widths {
+		probe, read := probeAt(width, name)
+		switch {
+		case !read:
+			values[i] = "null"
+		case strings.HasPrefix(key, "box."):
+			if probe.Box == nil {
+				return "", fmt.Errorf("%s at %d: no box to read %s", name, width.Width, key)
 			}
-			same := true
-			for i, val := range vals {
-				if i > 0 && (val.object || vals[0].object || val.text != vals[0].text) {
-					same = false
-				}
-			}
-			line := ""
-			if same {
-				line = "all " + vals[0].text
+			if key == "box.width" {
+				values[i] = toFixed3(probe.Box.Width)
 			} else {
-				parts := make([]string, 0, len(widths))
-				for i, width := range widths {
-					parts = append(parts, width+":"+vals[i].text)
-				}
-				line = strings.Join(parts, "  ")
+				values[i] = toFixed3(probe.Box.Height)
 			}
-			if _, err := fmt.Fprintf(out, "  %-28s %s\n", key, line); err != nil {
-				return err
-			}
+		case strings.HasPrefix(key, ":"):
+			state, prop, _ := strings.Cut(key[1:], " ")
+			values[i] = styleOr(stateStyles(probe, state), prop, "-")
+		default:
+			values[i] = styleOr(probe.Styles, key, "undefined")
+		}
+	}
+	same := true
+	for _, value := range values[1:] {
+		same = same && value == values[0]
+	}
+	if same {
+		return "all " + values[0], nil
+	}
+	var parts []string
+	for i, width := range page.Widths {
+		parts = append(parts, strconv.Itoa(width.Width)+":"+values[i])
+	}
+	return strings.Join(parts, "  "), nil
+}
+
+// the styles of the probe's state named state; none where it has no such state
+func stateStyles(probe reference.Probe, state string) []reference.Style {
+	for _, forced := range probe.States {
+		if forced.Name == state {
+			return forced.Styles
 		}
 	}
 	return nil
 }
 
-func templated(val ojson.Value) shown {
-	switch typed := val.(type) {
-	case nil:
-		return undefined
-	case ojson.Null:
-		return shown{text: "null", object: false}
-	case ojson.String:
-		return shown{text: string(typed), object: false}
-	case ojson.Number:
-		return shown{text: string(typed), object: false}
-	case ojson.Bool:
-		return shown{text: strconv.FormatBool(bool(typed)), object: false}
-	}
-	return shown{text: "[object Object]", object: true}
-}
-
-func templatedOr(val ojson.Value, fallback string) shown {
-	switch val.(type) {
-	case nil, ojson.Null:
-		return shown{text: fallback, object: false}
-	default:
-		return templated(val)
-	}
-}
-
-// JavaScript's left !== right on two parsed JSON values: an object or array
-// is never === another
-func strictlyDiffer(left, right ojson.Value) bool {
-	switch leftVal := left.(type) {
-	case nil:
-		return right != nil
-	case ojson.Null:
-		_, same := right.(ojson.Null)
-		return !same
-	case ojson.String:
-		rightVal, ok := right.(ojson.String)
-		return !ok || leftVal != rightVal
-	case ojson.Bool:
-		rightVal, ok := right.(ojson.Bool)
-		return !ok || leftVal != rightVal
-	case ojson.Number:
-		rightVal, ok := right.(ojson.Number)
-		if !ok {
-			return true
+// the value the styles hold for prop, or absent where they hold none
+func styleOr(styles []reference.Style, prop, absent string) string {
+	for _, style := range styles {
+		if style.Name == prop {
+			return styleValue(style)
 		}
-		leftFloat, leftErr := strconv.ParseFloat(string(leftVal), 64)
-		rightFloat, rightErr := strconv.ParseFloat(string(rightVal), 64)
-		return leftErr != nil || rightErr != nil || leftFloat != rightFloat
 	}
-	return true
+	return absent
+}
+
+// a style's value as the Node report printed it: its text, or what an image draws
+func styleValue(style reference.Style) string {
+	if style.Image == nil {
+		return style.Text
+	}
+	shapes := ojson.Array{}
+	for _, shape := range style.Image.Shapes {
+		shapes = append(shapes, ojson.Object{{Key: "shape", Value: ojson.String(shape.Shape)}, {Key: "fill", Value: ojson.String(shape.Fill)}, {Key: "stroke", Value: ojson.String(shape.Stroke)}})
+	}
+	return string(ojson.MarshalCompact(ojson.Object{{Key: "viewBox", Value: ojson.String(style.Image.ViewBox)}, {Key: "shapes", Value: shapes}}))
+}
+
+// JavaScript's left !== right on the value each styles holds for prop, either undefined where none is
+// named: an image, an object, is never === another
+func differs(left, right []reference.Style, prop string) bool {
+	leftStyle, leftRead := styleNamed(left, prop)
+	rightStyle, rightRead := styleNamed(right, prop)
+	if leftRead != rightRead {
+		return true
+	}
+	return leftStyle.Image != nil || rightStyle.Image != nil || leftStyle.Text != rightStyle.Text
+}
+
+func styleNamed(styles []reference.Style, prop string) (reference.Style, bool) {
+	for _, style := range styles {
+		if style.Name == prop {
+			return style, true
+		}
+	}
+	return reference.Style{}, false
 }
 
 // String(+x.toFixed(3)): the integer nearest x·1000, a tie the larger in
 // magnitude (Go's FormatFloat rounds a tie to even), then the shortest number
-func toFixed3(literal string) (string, error) {
-	parsed, err := strconv.ParseFloat(literal, 64)
-	if err != nil {
-		return "", err
-	}
-	rat := new(big.Rat).SetFloat64(parsed)
+func toFixed3(x float64) string {
+	rat := new(big.Rat).SetFloat64(x)
 	negative := rat.Sign() < 0
 	rat.Abs(rat)
 	rat.Mul(rat, big.NewRat(1000, 1))
@@ -279,7 +231,7 @@ func toFixed3(literal string) (string, error) {
 	if negative {
 		roundedFloat = -roundedFloat
 	}
-	return string(ojson.Float(roundedFloat)), nil
+	return string(ojson.Float(roundedFloat))
 }
 
 // String.prototype.slice's prefix: maxUnits UTF-16 code units, not runes
@@ -292,11 +244,4 @@ func utf16Prefix(text string, maxUnits int) string {
 		}
 	}
 	return text
-}
-
-func compact(val ojson.Value) string {
-	if val == nil {
-		return "undefined"
-	}
-	return string(ojson.MarshalCompact(val))
 }

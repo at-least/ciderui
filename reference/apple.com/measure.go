@@ -11,11 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pagespec"
 	"github.com/at-least/ciderui/internal/probe"
-	"github.com/at-least/ciderui/internal/refgen"
 	"github.com/at-least/ciderui/reference/apple.com/pages"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -155,6 +153,12 @@ const read = `(probe) => {
   }
   return out;
 }`
+
+// in the frame: the animations watched since watchAnimations, and the watch ended
+const animationsWatched = `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`
+
+// in the frame: what probes injected, removed
+const removeInjected = `() => document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove())`
 
 const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))`
 
@@ -351,114 +355,111 @@ type probeAction struct {
 	first bool
 }
 
-// a tap, typing or a click once, at the first width the probe is
-// read: what it opens stays so as the window narrows; a hover at every width,
-// and the first kind a probe names alone
-func action(probeSpec pagespec.Probe, clicked, touch bool) (probeAction, error) {
+// action is what a probe does to the page before it is read: the first kind
+// a probe names alone, a hover on a spec that is not touch and a tap on one
+// that is
+func action(probeSpec pagespec.Probe, touch bool) (probeAction, error) {
 	if probeSpec.Hover != "" || probeSpec.HoverAt != nil {
 		if touch {
-			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a hover on a touch spec", probeSpec.Name)
+			return probeAction{}, fmt.Errorf("%s: a hover on a touch spec", probeSpec.Name)
 		}
-		return probeAction{kind: hover, target: probeSpec.Hover, at: probeSpec.HoverAt, keys: nil, first: !clicked}, nil
-	}
-	if clicked {
-		return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
+		return probeAction{kind: hover, target: probeSpec.Hover, at: probeSpec.HoverAt}, nil
 	}
 	switch {
 	case probeSpec.Tap != "":
 		if !touch {
-			return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, fmt.Errorf("%s: a tap on a spec that is not touch", probeSpec.Name)
+			return probeAction{}, fmt.Errorf("%s: a tap on a spec that is not touch", probeSpec.Name)
 		}
-		return probeAction{kind: tap, target: probeSpec.Tap, at: nil, keys: nil, first: true}, nil
+		return probeAction{kind: tap, target: probeSpec.Tap}, nil
 	case len(probeSpec.Type) > 0:
-		return probeAction{kind: typing, target: "", at: nil, keys: probeSpec.Type, first: true}, nil
+		return probeAction{kind: typing, keys: probeSpec.Type}, nil
 	case probeSpec.Click != "" || probeSpec.ClickAt != nil:
-		return probeAction{kind: click, target: probeSpec.Click, at: probeSpec.ClickAt, keys: nil, first: true}, nil
+		return probeAction{kind: click, target: probeSpec.Click, at: probeSpec.ClickAt}, nil
 	}
-	return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
+	return probeAction{}, nil
 }
 
-func measure(name string) (int, error) {
+// atWidth is the action at one width of the run, taken saying whether it was
+// taken at an earlier width: what a tap, typing or a click opens stays so as
+// the window narrows, so from the second width on it is none; a hover is at
+// every width
+func (a probeAction) atWidth(taken bool) probeAction {
+	switch {
+	case a.kind == none:
+		return a
+	case taken && a.kind != hover:
+		return probeAction{}
+	case taken:
+		a.first = false
+	default:
+		a.first = true
+	}
+	return a
+}
+
+// a probe that read nothing where the page was asked for it, or a keyframes
+// rule it names that the page's stylesheets lack
+type null struct {
+	width int
+	probe pagespec.Probe
+	// the rule not found; empty where the probe itself read nothing
+	keyframes string
+}
+
+// measurement is one page read at its widths
+type measurement struct {
+	name string
+	spec pagespec.Page
+	// what results/<name>.go is written from
+	record ojson.Object
+	nulls  []null
+}
+
+func measure(name string) (measurement, error) {
 	build, ok := pages.Specs[name]
 	if !ok {
-		return 0, fmt.Errorf("PAGE=%q names no spec in pages/", name)
+		return measurement{}, fmt.Errorf("PAGE=%q names no spec in pages/", name)
 	}
 	spec := build().Resolved()
 	page, err := probe.Open(spec.Browser, spec.URL, nil)
 	if err != nil {
-		return 0, err
+		return measurement{}, err
 	}
-	result, nulls, err := measureOpen(page, spec)
+	record, nulls, err := measureOpen(page, spec)
 	if cerr := page.Close(); err == nil {
 		err = cerr
 	}
 	if err != nil {
-		return 0, err
+		return measurement{}, err
 	}
-	if err := refgen.WriteRecord(kit.ResultsDir("apple.com"), name, result); err != nil {
-		return 0, err
-	}
-	widthLabels := make([]string, 0, len(spec.Widths))
-	for _, width := range spec.Widths {
-		widthLabels = append(widthLabels, strconv.Itoa(width))
-	}
-	fmt.Printf("%s: %d probes at %spx, %d null; %s; %s\n", name, len(spec.Probes), strings.Join(widthLabels, ", "), len(nulls), result.Get("browser"), result.Get("finalUrl"))
-	return len(nulls), nil
+	return measurement{name: name, spec: spec, record: record, nulls: nulls}, nil
 }
 
-func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, error) {
+// lines is what a run says: where the page was asked for each probe that read
+// nothing, then the run's summary
+func lines(m measurement) []string {
+	var lines []string
+	for _, n := range m.nulls {
+		if n.keyframes == "" {
+			lines = append(lines, fmt.Sprintf("NULL %dpx %s: %s %s %s %s", n.width, n.probe.Name, n.probe.Select, n.probe.Inject, n.probe.Into, n.probe.StateOn))
+		}
+	}
+	widthLabels := make([]string, 0, len(m.spec.Widths))
+	for _, width := range m.spec.Widths {
+		widthLabels = append(widthLabels, strconv.Itoa(width))
+	}
+	return append(lines, fmt.Sprintf("%s: %d probes at %spx, %d null; %s; %s", m.name, len(m.spec.Probes), strings.Join(widthLabels, ", "), len(m.nulls), m.record.Get("browser"), m.record.Get("finalUrl")))
+}
+
+func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []null, error) {
 	pwPage := page.Playwright()
 	if pwPage == nil {
 		return nil, nil, fmt.Errorf("%s: measure needs Playwright's page", page.Label())
 	}
-	mainFrame := pwPage.MainFrame()
-	reload := func() error {
-		_, err := pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad})
-		return err
-	}
-	// `colorScheme`: the page read in that scheme (prefers-color-scheme), from its load
-	if spec.ColorScheme != "" {
-		schemes := map[string]*playwright.ColorScheme{"dark": playwright.ColorSchemeDark, "light": playwright.ColorSchemeLight}
-		scheme, ok := schemes[spec.ColorScheme]
-		if !ok {
-			return nil, nil, fmt.Errorf("colorScheme %q: dark or light", spec.ColorScheme)
-		}
-		if err := pwPage.EmulateMedia(playwright.PageEmulateMediaOptions{ColorScheme: scheme}); err != nil {
-			return nil, nil, err
-		}
-		if err := reload(); err != nil {
-			return nil, nil, err
-		}
-	}
-	cdp, err := pwPage.Context().NewCDPSession(pwPage)
+	devTools, err := prepare(pwPage, spec)
 	if err != nil {
 		return nil, nil, err
 	}
-	devTools := session{page: pwPage, cdp: cdp}
-	// `touch`: the page read on a touch screen, from its load
-	if spec.Touch {
-		if err = probe.TouchScreen(cdp); err != nil {
-			return nil, nil, err
-		}
-		if err = reload(); err != nil {
-			return nil, nil, err
-		}
-		var hoverable ojson.Value
-		hoverable, err = call(mainFrame, `() => matchMedia('(hover: hover)').matches`, nil)
-		if err != nil {
-			return nil, nil, err
-		}
-		if hoverable == ojson.Bool(true) {
-			return nil, nil, errors.New("(hover: hover) matches on the emulated touch screen")
-		}
-	}
-	if _, err = devTools.send("DOM.enable", map[string]any{}); err != nil {
-		return nil, nil, err
-	}
-	if _, err = devTools.send("CSS.enable", map[string]any{}); err != nil {
-		return nil, nil, err
-	}
-
 	final, err := url.Parse(pwPage.URL())
 	if err != nil {
 		return nil, nil, err
@@ -468,263 +469,21 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 		path = "/"
 	}
 	date := probe.Date()
-	clicked := map[string]bool{}
-	// what a JavaScript object of width keys holds: integer keys in
-	// ascending order, whatever order they were set in
-	byWidth := map[int]ojson.Object{}
-	var nulls []string
-	var used []playwright.Frame
-	settle := func() error {
-		_, err := call(mainFrame, settleFor, 900)
-		return err
-	}
-	pointer := func(probeSpec pagespec.Probe, width int) error {
-		to := [2]float64{0, 899}
-		if probeSpec.Pointer != nil {
-			to = probeSpec.Pointer(width)
-		}
-		return pwPage.Mouse().Move(to[0], to[1])
-	}
+	r := reading{spec: spec, page: pwPage, mainFrame: pwPage.MainFrame(), devTools: devTools, taken: map[string]bool{}}
 	if spec.Wait > 0 {
 		pwPage.WaitForTimeout(float64(spec.Wait))
 	}
+	// what a JavaScript object of width keys holds: integer keys in
+	// ascending order, whatever order they were set in
+	byWidth := map[int]ojson.Object{}
+	var nulls []null
 	for _, width := range spec.Widths {
-		if err := pwPage.SetViewportSize(width, 900); err != nil {
+		got, found, err := r.atWidth(width)
+		nulls = append(nulls, found...)
+		if err != nil {
 			return nil, nil, err
-		}
-		if _, err := call(mainFrame, settleFor, spec.Settle); err != nil {
-			return nil, nil, err
-		}
-		got := ojson.Object{}
-		for _, probeSpec := range spec.Probes {
-			if len(probeSpec.Widths) > 0 && !slices.Contains(probeSpec.Widths, width) {
-				continue
-			}
-			frame, err := devTools.frameOf(probeSpec)
-			if err != nil {
-				return nil, nil, err
-			}
-			act, err := action(probeSpec, clicked[probeSpec.Name], spec.Touch)
-			if err != nil {
-				return nil, nil, err
-			}
-			if act.first {
-				clicked[probeSpec.Name] = true
-			}
-			watch := func() error {
-				if act.first && probeSpec.Animations != "" {
-					_, watchErr := call(frame, watchAnimations, probeSpec.Animations)
-					return watchErr
-				}
-				return nil
-			}
-			switch act.kind {
-			case hover:
-				// at every width: what the pointer opens a window's resize may close
-				if err = watch(); err != nil {
-					return nil, nil, err
-				}
-				// a probe's scroll before the pointer moves, so what it hovers is in
-				// the window (the read's own scroll then finds it there)
-				if probeSpec.Scroll != 0 {
-					if _, err = call(frame, `(y) => window.scrollTo(0, y)`, probeSpec.Scroll); err != nil {
-						return nil, nil, err
-					}
-					if err = settle(); err != nil {
-						return nil, nil, err
-					}
-				}
-				var to [2]float64
-				if act.at != nil {
-					to = act.at(width)
-				} else {
-					r, boxErr := frame.Locator(act.target).First().BoundingBox()
-					if boxErr != nil {
-						return nil, nil, boxErr
-					}
-					if r == nil || r.Width == 0 || r.Height == 0 {
-						return nil, nil, fmt.Errorf("%s: %s has no box to hover", probeSpec.Name, act.target)
-					}
-					to = [2]float64{r.X + r.Width/2, r.Y + r.Height/2}
-				}
-				if err = pwPage.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(12)}); err != nil {
-					return nil, nil, err
-				}
-				pwPage.WaitForTimeout(float64(probeSpec.Hovered))
-				if probeSpec.Pointer != nil {
-					to := probeSpec.Pointer(width)
-					if err = pwPage.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(6)}); err != nil {
-						return nil, nil, err
-					}
-					if err = settle(); err != nil {
-						return nil, nil, err
-					}
-				}
-			case tap:
-				if err = watch(); err != nil {
-					return nil, nil, err
-				}
-				target := frame.Locator(act.target).First()
-				if _, err = target.Evaluate(`e => e.scrollIntoView({ block: 'center' })`, nil); err != nil {
-					return nil, nil, err
-				}
-				if err = settle(); err != nil {
-					return nil, nil, err
-				}
-				r, boxErr := target.BoundingBox()
-				if boxErr != nil {
-					return nil, nil, boxErr
-				}
-				if r == nil || r.Width == 0 || r.Height == 0 {
-					return nil, nil, fmt.Errorf("%s: %s has no box to tap", probeSpec.Name, act.target)
-				}
-				if err = probe.TouchTap(cdp, r.X+r.Width/2, r.Y+r.Height/2); err != nil {
-					return nil, nil, err
-				}
-				if err = settle(); err != nil {
-					return nil, nil, err
-				}
-			case typing:
-				if err = watch(); err != nil {
-					return nil, nil, err
-				}
-				for _, key := range act.keys {
-					if err = pwPage.Keyboard().Press(key); err != nil {
-						return nil, nil, err
-					}
-					pwPage.WaitForTimeout(150)
-				}
-				pwPage.WaitForTimeout(float64(probeSpec.Typed))
-			case click:
-				if err = watch(); err != nil {
-					return nil, nil, err
-				}
-				// a point: the window clicked there (what a layer over the
-				// element would take a click on it for)
-				if act.at != nil {
-					to := act.at(width)
-					if err = pwPage.Mouse().Click(to[0], to[1]); err != nil {
-						return nil, nil, err
-					}
-				} else if err = frame.Click(act.target); err != nil {
-					return nil, nil, err
-				}
-				// the pointer off what it clicked, which it would leave hovered, to the
-				// window's bottom corner; or, once what the click opened has opened, to
-				// `pointer`, a point inside it, which the pointer leaving would close
-				// (moved at once, it lands beyond what is still growing)
-				if probeSpec.Pointer != nil {
-					if err = settle(); err != nil {
-						return nil, nil, err
-					}
-				}
-				if err = pointer(probeSpec, width); err != nil {
-					return nil, nil, err
-				}
-				if probeSpec.AfterClick.Settles() {
-					if err = settle(); err != nil {
-						return nil, nil, err
-					}
-				} else {
-					pwPage.WaitForTimeout(float64(probeSpec.AfterClick.Ms()))
-				}
-			case none:
-			}
-			if !slices.Contains(used, frame) {
-				used = append(used, frame)
-			}
-			// what the page is handed of the probe: its data, not its points
-			html, err := call(frame, place, probeSpec)
-			if err != nil {
-				return nil, nil, err
-			}
-			if html == (ojson.Null{}) {
-				got = got.With(ojson.Member{Key: probeSpec.Name, Value: ojson.Null{}})
-				nulls = append(nulls, fmt.Sprintf("%d %s", width, probeSpec.Name))
-				fmt.Printf("NULL %dpx %s: %s %s %s %s\n", width, probeSpec.Name, probeSpec.Select, probeSpec.Inject, probeSpec.Into, probeSpec.StateOn)
-				continue
-			}
-			head, ok := html.(ojson.String)
-			if !ok {
-				return nil, nil, fmt.Errorf("%s: place gave %T", probeSpec.Name, html)
-			}
-			values, err := call(frame, read, probeSpec)
-			if err != nil {
-				return nil, nil, err
-			}
-			valuesObject, ok := values.(ojson.Object)
-			if !ok {
-				return nil, nil, fmt.Errorf("%s: read gave %T", probeSpec.Name, values)
-			}
-			entry := ojson.Object{{Key: "html", Value: ojson.String(strip(string(head)))}}.With(valuesObject...)
-			if kf, ok := entry.Get("keyframes").(ojson.Object); ok {
-				for _, m := range kf {
-					if _, null := m.Value.(ojson.Null); null {
-						nulls = append(nulls, fmt.Sprintf("%d %s @keyframes %s", width, probeSpec.Name, m.Key))
-					}
-				}
-			}
-			if act.first && probeSpec.Animations != "" {
-				animations, err := call(frame, `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`, nil)
-				if err != nil {
-					return nil, nil, err
-				}
-				entry = entry.With(ojson.Member{Key: "animations", Value: animations})
-			}
-			if len(probeSpec.States) > 0 {
-				nodeID, err := devTools.stateNode(frame)
-				if err != nil {
-					return nil, nil, err
-				}
-				if id, _ := nodeID.(float64); id == 0 {
-					return nil, nil, fmt.Errorf("%s: the DevTools session does not see the tagged element", probeSpec.Name)
-				}
-				tag, err := frame.AddStyleTag(playwright.FrameAddStyleTagOptions{Content: playwright.String(still)})
-				if err != nil {
-					return nil, nil, err
-				}
-				if _, err := tag.Evaluate(`e => e.setAttribute('data-cui-still', '')`); err != nil {
-					return nil, nil, err
-				}
-				if _, err := call(frame, stillInShadow, nil); err != nil {
-					return nil, nil, err
-				}
-				states := ojson.Object{}
-				for _, state := range probeSpec.States {
-					// a state may be several at once: 'focus+focus-visible'
-					var forced []any
-					for _, c := range strings.Split(state, "+") {
-						forced = append(forced, c)
-					}
-					if _, err := devTools.send("CSS.forcePseudoState", map[string]any{"nodeId": nodeID, "forcedPseudoClasses": forced}); err != nil {
-						return nil, nil, err
-					}
-					v, err := call(frame, read, probeSpec)
-					if err != nil {
-						return nil, nil, err
-					}
-					o, ok := v.(ojson.Object)
-					if !ok {
-						return nil, nil, fmt.Errorf("%s: read gave %T", probeSpec.Name, v)
-					}
-					states = states.With(ojson.Member{Key: state, Value: o.Get("styles")})
-					if _, err := devTools.send("CSS.forcePseudoState", map[string]any{"nodeId": nodeID, "forcedPseudoClasses": []any{}}); err != nil {
-						return nil, nil, err
-					}
-				}
-				entry = entry.With(ojson.Member{Key: "states", Value: states})
-				if _, err := call(frame, unstill, nil); err != nil {
-					return nil, nil, err
-				}
-			}
-			got = got.With(ojson.Member{Key: probeSpec.Name, Value: entry})
 		}
 		byWidth[width] = got
-		for _, f := range used {
-			if _, err := call(f, `() => document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove())`, nil); err != nil {
-				return nil, nil, err
-			}
-		}
 	}
 	keys := make([]int, 0, len(byWidth))
 	for w := range byWidth {
@@ -742,4 +501,353 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 		{Key: "date", Value: date},
 		{Key: "widths", Value: orderedWidths},
 	}, nulls, nil
+}
+
+// prepare is the page's DevTools session, DOM and CSS on, on a page loaded
+// as its spec has it read: in its color scheme, on a touch screen
+func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
+	reload := func() error {
+		_, err := pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad})
+		return err
+	}
+	// `colorScheme`: the page read in that scheme (prefers-color-scheme), from its load
+	if spec.ColorScheme != "" {
+		schemes := map[string]*playwright.ColorScheme{"dark": playwright.ColorSchemeDark, "light": playwright.ColorSchemeLight}
+		scheme, ok := schemes[spec.ColorScheme]
+		if !ok {
+			return session{}, fmt.Errorf("colorScheme %q: dark or light", spec.ColorScheme)
+		}
+		if err := pwPage.EmulateMedia(playwright.PageEmulateMediaOptions{ColorScheme: scheme}); err != nil {
+			return session{}, err
+		}
+		if err := reload(); err != nil {
+			return session{}, err
+		}
+	}
+	cdp, err := pwPage.Context().NewCDPSession(pwPage)
+	if err != nil {
+		return session{}, err
+	}
+	devTools := session{page: pwPage, cdp: cdp}
+	// `touch`: the page read on a touch screen, from its load
+	if spec.Touch {
+		if err = probe.TouchScreen(cdp); err != nil {
+			return session{}, err
+		}
+		if err = reload(); err != nil {
+			return session{}, err
+		}
+		var hoverable ojson.Value
+		hoverable, err = call(pwPage.MainFrame(), `() => matchMedia('(hover: hover)').matches`, nil)
+		if err != nil {
+			return session{}, err
+		}
+		if hoverable == ojson.Bool(true) {
+			return session{}, errors.New("(hover: hover) matches on the emulated touch screen")
+		}
+	}
+	if _, err = devTools.send("DOM.enable", map[string]any{}); err != nil {
+		return session{}, err
+	}
+	if _, err = devTools.send("CSS.enable", map[string]any{}); err != nil {
+		return session{}, err
+	}
+	return devTools, nil
+}
+
+// reading is a page being read at its widths: its DevTools session, and what
+// the probes before have left
+type reading struct {
+	spec      pagespec.Page
+	page      playwright.Page
+	mainFrame playwright.Frame
+	devTools  session
+	// the probes whose action is taken: one that opens what stays open is
+	// taken at the first width alone
+	taken map[string]bool
+	// the frames read so far, which may hold markup a probe injected
+	frames []playwright.Frame
+}
+
+// atWidth reads, the viewport width wide, each probe that width is one of
+// those it is read at; what a probe injected is removed after
+func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
+	if err := r.page.SetViewportSize(width, 900); err != nil {
+		return nil, nil, err
+	}
+	if _, err := call(r.mainFrame, settleFor, r.spec.Settle); err != nil {
+		return nil, nil, err
+	}
+	var got ojson.Object
+	var nulls []null
+	for _, probeSpec := range r.spec.Probes {
+		if len(probeSpec.Widths) > 0 && !slices.Contains(probeSpec.Widths, width) {
+			continue
+		}
+		frame, err := r.devTools.frameOf(probeSpec)
+		if err != nil {
+			return nil, nil, err
+		}
+		value, found, err := r.probe(frame, probeSpec, width)
+		nulls = append(nulls, found...)
+		if err != nil {
+			return nil, nil, err
+		}
+		got = got.With(ojson.Member{Key: probeSpec.Name, Value: value})
+	}
+	for _, frame := range r.frames {
+		if _, err := call(frame, removeInjected, nil); err != nil {
+			return nil, nil, err
+		}
+	}
+	return got, nulls, nil
+}
+
+// probe reads one probe at the width: its action is taken, it is placed and
+// read, and read under each of its states forced
+func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width int) (ojson.Value, []null, error) {
+	act, err := action(probeSpec, r.spec.Touch)
+	if err != nil {
+		return nil, nil, err
+	}
+	act = act.atWidth(r.taken[probeSpec.Name])
+	if act.first {
+		r.taken[probeSpec.Name] = true
+	}
+	watched := act.first && probeSpec.Animations != ""
+	if err := r.perform(frame, probeSpec, act, width, watched); err != nil {
+		return nil, nil, err
+	}
+	if !slices.Contains(r.frames, frame) {
+		r.frames = append(r.frames, frame)
+	}
+	return r.read(frame, probeSpec, width, watched)
+}
+
+// perform takes the probe's action; where watched, what it opens is watched
+// for its animations from then on
+func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act probeAction, width int, watched bool) error {
+	if watched {
+		if _, err := call(frame, watchAnimations, probeSpec.Animations); err != nil {
+			return err
+		}
+	}
+	settle := func() error {
+		_, err := call(r.mainFrame, settleFor, 900)
+		return err
+	}
+	switch act.kind {
+	case hover:
+		// at every width: what the pointer opens a window's resize may close
+
+		// a probe's scroll before the pointer moves, so what it hovers is in
+		// the window (the read's own scroll then finds it there)
+		if probeSpec.Scroll != 0 {
+			if _, err := call(frame, `(y) => window.scrollTo(0, y)`, probeSpec.Scroll); err != nil {
+				return err
+			}
+			if err := settle(); err != nil {
+				return err
+			}
+		}
+		var to [2]float64
+		if act.at != nil {
+			to = act.at(width)
+		} else {
+			box, err := frame.Locator(act.target).First().BoundingBox()
+			if err != nil {
+				return err
+			}
+			if box == nil || box.Width == 0 || box.Height == 0 {
+				return fmt.Errorf("%s: %s has no box to hover", probeSpec.Name, act.target)
+			}
+			to = [2]float64{box.X + box.Width/2, box.Y + box.Height/2}
+		}
+		if err := r.page.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(12)}); err != nil {
+			return err
+		}
+		r.page.WaitForTimeout(float64(probeSpec.Hovered))
+		if probeSpec.Pointer != nil {
+			to := probeSpec.Pointer(width)
+			if err := r.page.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(6)}); err != nil {
+				return err
+			}
+			if err := settle(); err != nil {
+				return err
+			}
+		}
+	case tap:
+		target := frame.Locator(act.target).First()
+		if _, err := target.Evaluate(`e => e.scrollIntoView({ block: 'center' })`, nil); err != nil {
+			return err
+		}
+		if err := settle(); err != nil {
+			return err
+		}
+		box, err := target.BoundingBox()
+		if err != nil {
+			return err
+		}
+		if box == nil || box.Width == 0 || box.Height == 0 {
+			return fmt.Errorf("%s: %s has no box to tap", probeSpec.Name, act.target)
+		}
+		if err := probe.TouchTap(r.devTools.cdp, box.X+box.Width/2, box.Y+box.Height/2); err != nil {
+			return err
+		}
+		if err := settle(); err != nil {
+			return err
+		}
+	case typing:
+		for _, key := range act.keys {
+			if err := r.page.Keyboard().Press(key); err != nil {
+				return err
+			}
+			r.page.WaitForTimeout(150)
+		}
+		r.page.WaitForTimeout(float64(probeSpec.Typed))
+	case click:
+		// a point: the window clicked there (what a layer over the
+		// element would take a click on it for)
+		if act.at != nil {
+			to := act.at(width)
+			if err := r.page.Mouse().Click(to[0], to[1]); err != nil {
+				return err
+			}
+		} else if err := frame.Click(act.target); err != nil {
+			return err
+		}
+		// the pointer off what it clicked, which it would leave hovered, to the
+		// window's bottom corner; or, once what the click opened has opened, to
+		// `pointer`, a point inside it, which the pointer leaving would close
+		// (moved at once, it lands beyond what is still growing)
+		if probeSpec.Pointer != nil {
+			if err := settle(); err != nil {
+				return err
+			}
+		}
+		to := [2]float64{0, 899}
+		if probeSpec.Pointer != nil {
+			to = probeSpec.Pointer(width)
+		}
+		if err := r.page.Mouse().Move(to[0], to[1]); err != nil {
+			return err
+		}
+		if probeSpec.AfterClick.Settles() {
+			if err := settle(); err != nil {
+				return err
+			}
+		} else {
+			r.page.WaitForTimeout(float64(probeSpec.AfterClick.Ms()))
+		}
+	case none:
+	}
+	return nil
+}
+
+// read places the probe and reads it: what the record holds for it at the
+// width, with what read nothing
+func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, width int, watched bool) (ojson.Value, []null, error) {
+	// what the page is handed of the probe: its data, not its points
+	html, err := call(frame, place, probeSpec)
+	if err != nil {
+		return nil, nil, err
+	}
+	if html == (ojson.Null{}) {
+		return ojson.Null{}, []null{{width: width, probe: probeSpec}}, nil
+	}
+	head, ok := html.(ojson.String)
+	if !ok {
+		return nil, nil, fmt.Errorf("%s: place gave %T", probeSpec.Name, html)
+	}
+	values, err := call(frame, read, probeSpec)
+	if err != nil {
+		return nil, nil, err
+	}
+	valueObject, ok := values.(ojson.Object)
+	if !ok {
+		return nil, nil, fmt.Errorf("%s: read gave %T", probeSpec.Name, values)
+	}
+	entry := ojson.Object{{Key: "html", Value: ojson.String(strip(string(head)))}}.With(valueObject...)
+	var nulls []null
+	for _, rule := range keyframeNulls(entry) {
+		nulls = append(nulls, null{width: width, probe: probeSpec, keyframes: rule})
+	}
+	if watched {
+		var animations ojson.Value
+		if animations, err = call(frame, animationsWatched, nil); err != nil {
+			return nil, nil, err
+		}
+		entry = entry.With(ojson.Member{Key: "animations", Value: animations})
+	}
+	if len(probeSpec.States) > 0 {
+		if entry, err = r.forceStates(frame, probeSpec, entry); err != nil {
+			return nil, nil, err
+		}
+	}
+	return entry, nulls, nil
+}
+
+// keyframeNulls names each @keyframes rule the entry's keyframes hold as
+// null: the page's stylesheets lack it
+func keyframeNulls(entry ojson.Object) []string {
+	rules, ok := entry.Get("keyframes").(ojson.Object)
+	if !ok {
+		return nil
+	}
+	var names []string
+	for _, rule := range rules {
+		if _, missing := rule.Value.(ojson.Null); missing {
+			names = append(names, rule.Key)
+		}
+	}
+	return names
+}
+
+// forceStates reads the probe under each of its states forced in turn,
+// transitions off, and gives the entry with them as its `states`
+func (r *reading) forceStates(frame playwright.Frame, probeSpec pagespec.Probe, entry ojson.Object) (ojson.Object, error) {
+	nodeID, err := r.devTools.stateNode(frame)
+	if err != nil {
+		return nil, err
+	}
+	if id, _ := nodeID.(float64); id == 0 {
+		return nil, fmt.Errorf("%s: the DevTools session does not see the tagged element", probeSpec.Name)
+	}
+	tag, err := frame.AddStyleTag(playwright.FrameAddStyleTagOptions{Content: playwright.String(still)})
+	if err != nil {
+		return nil, err
+	}
+	if _, err := tag.Evaluate(`e => e.setAttribute('data-cui-still', '')`); err != nil {
+		return nil, err
+	}
+	if _, err := call(frame, stillInShadow, nil); err != nil {
+		return nil, err
+	}
+	states := ojson.Object{}
+	for _, state := range probeSpec.States {
+		// a state may be several at once: 'focus+focus-visible'
+		var forced []any
+		for _, class := range strings.Split(state, "+") {
+			forced = append(forced, class)
+		}
+		if _, err := r.devTools.send("CSS.forcePseudoState", map[string]any{"nodeId": nodeID, "forcedPseudoClasses": forced}); err != nil {
+			return nil, err
+		}
+		value, err := call(frame, read, probeSpec)
+		if err != nil {
+			return nil, err
+		}
+		under, ok := value.(ojson.Object)
+		if !ok {
+			return nil, fmt.Errorf("%s: read gave %T", probeSpec.Name, value)
+		}
+		states = states.With(ojson.Member{Key: state, Value: under.Get("styles")})
+		if _, err := r.devTools.send("CSS.forcePseudoState", map[string]any{"nodeId": nodeID, "forcedPseudoClasses": []any{}}); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := call(frame, unstill, nil); err != nil {
+		return nil, err
+	}
+	return entry.With(ojson.Member{Key: "states", Value: states}), nil
 }

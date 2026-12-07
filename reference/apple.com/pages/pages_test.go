@@ -11,7 +11,9 @@ import (
 )
 
 // TestSpecs holds the registry to the records: every spec builds (touched and pick panic on
-// a name their base lacks) and has its record in results/, and every record its spec.
+// a name their base lacks), names a url and probes, reads each of its probes at a width of
+// its own (a probe read at none is counted in the run's line and never read), and has its
+// record in results/, and every record its spec.
 func TestSpecs(t *testing.T) {
 	for name, build := range Specs {
 		func() {
@@ -20,8 +22,12 @@ func TestSpecs(t *testing.T) {
 					t.Errorf("%s: %v", name, recovered)
 				}
 			}()
-			if spec := build(); spec.URL == "" || len(spec.Probes) == 0 {
+			spec := build().Resolved()
+			if spec.URL == "" || len(spec.Probes) == 0 {
 				t.Errorf("%s: no url or no probes", name)
+			}
+			for _, probe := range probesReadAtNoWidth(spec) {
+				t.Errorf("%s: probe %s is read at none of the page's widths: its %v, the page's %v", name, probe.Name, probe.Widths, spec.Widths)
 			}
 		}()
 		if _, ok := results.Pages[name]; !ok {
@@ -34,6 +40,50 @@ func TestSpecs(t *testing.T) {
 			t.Errorf("results/%s.go: no spec in Specs", name)
 		}
 	}
+}
+
+// probesReadAtNoWidth is each probe that names widths of its own and not one of them is one of the page's: the
+// run counts it and never reads it
+func probesReadAtNoWidth(spec pagespec.Page) []pagespec.Probe {
+	var unread []pagespec.Probe
+	for _, probe := range spec.Probes {
+		if len(probe.Widths) > 0 && !slices.ContainsFunc(probe.Widths, func(width int) bool { return slices.Contains(spec.Widths, width) }) {
+			unread = append(unread, probe)
+		}
+	}
+	return unread
+}
+
+func TestProbesReadAtNoWidth(t *testing.T) {
+	cases := []struct {
+		name string
+		spec pagespec.Page
+		want []string
+	}{
+		{name: "a probe whose widths meet none of the page's", spec: pagespec.Page{Widths: []int{1600, 390}, Probes: []pagespec.Probe{{Name: "phone", Widths: []int{734}}}}, want: []string{"phone"}},
+		{name: "one of several widths meets", spec: pagespec.Page{Widths: []int{1600, 390}, Probes: []pagespec.Probe{{Name: "wide", Widths: []int{1600, 1068}}}}, want: nil},
+		{name: "a probe read at every width names none", spec: pagespec.Page{Widths: []int{1600}, Probes: []pagespec.Probe{{Name: "all"}}}, want: nil},
+		{name: "each unread, in the spec's order", spec: pagespec.Page{Widths: []int{390}, Probes: []pagespec.Probe{{Name: "b", Widths: []int{900}}, {Name: "read"}, {Name: "a", Widths: []int{735}}}}, want: []string{"b", "a"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var got []string
+			for _, probe := range probesReadAtNoWidth(tc.spec) {
+				got = append(got, probe.Name)
+			}
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("probesReadAtNoWidth(a page of widths %v holding %s) = %q, want %q", tc.spec.Widths, probeNames(tc.spec.Probes), got, tc.want)
+			}
+		})
+	}
+}
+
+func probeNames(probes []pagespec.Probe) string {
+	var names []string
+	for _, probe := range probes {
+		names = append(names, fmt.Sprintf("%s %v", probe.Name, probe.Widths))
+	}
+	return "[" + strings.Join(names, ", ") + "]"
 }
 
 func TestTouched(t *testing.T) {

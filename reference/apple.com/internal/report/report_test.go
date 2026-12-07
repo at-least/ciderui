@@ -1,116 +1,99 @@
 package report
 
 import (
-	"bytes"
+	"slices"
 	"strings"
 	"testing"
 
-	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-func TestReportUnknownPage(t *testing.T) {
-	var out bytes.Buffer
-	err := Run(&out, map[string]reference.Page{}, "missing", "")
-	if err == nil {
-		t.Fatal("report(missing) = nil, want error")
-	}
-	if !strings.Contains(err.Error(), "results/ holds no record missing") {
-		t.Errorf("report(missing) error = %q, want substring %q", err.Error(), "results/ holds no record missing")
-	}
-	if out.Len() != 0 {
-		t.Errorf("report(missing) wrote %q, want empty output", out.String())
-	}
-}
-
 func TestReportProbeDumpAndPrefix(t *testing.T) {
-	pages := map[string]reference.Page{
-		"demo": {
-			Name:     "demo",
-			URL:      "https://www.apple.com/",
-			FinalURL: "https://www.apple.com/",
-			Browser:  "chromium 130",
-			Date:     "2026-11-01",
-			Widths: []reference.Width{
-				{
-					Width: 1600,
-					Probes: []reference.Probe{
-						{
-							Name: "nav.link",
-							HTML: "<a\tclass=\"link\">\u00a0</a>",
-							Styles: []reference.Style{
-								{Name: "color", Text: "rgb(0, 0, 0)"},
-								{Name: "font-size", Text: "17px"},
-								{Name: "background-image", Image: &reference.Image{
-									ViewBox: "0 0 10 10",
-									Shapes:  []reference.Shape{{Shape: "rect", Fill: "#000"}},
-								}},
-							},
-							Box: &reference.Box{Width: 120.1235, Height: 44},
-							States: []reference.State{
-								{
-									Name: "hover",
-									Styles: []reference.Style{
-										{Name: "color", Text: "rgb(0, 102, 204)"},
-										{Name: "font-size", Text: "17px"},
-										{Name: "transition-duration", Text: "0.2s"},
-									},
+	demo := reference.Page{
+		Name:     "demo",
+		URL:      "https://www.apple.com/",
+		FinalURL: "https://www.apple.com/",
+		Browser:  "chromium 130",
+		Date:     "2026-11-01",
+		Widths: []reference.Width{
+			{
+				Width: 1600,
+				Probes: []reference.Probe{
+					{
+						Name: "nav.link",
+						HTML: "<a\tclass=\"link\">\u00a0</a>",
+						Styles: []reference.Style{
+							{Name: "color", Text: "rgb(0, 0, 0)"},
+							{Name: "font-size", Text: "17px"},
+							{Name: "background-image", Image: &reference.Image{
+								ViewBox: "0 0 10 10",
+								Shapes:  []reference.Shape{{Shape: "rect", Fill: "#000"}},
+							}},
+						},
+						Box: &reference.Box{Width: 120.1235, Height: 44},
+						States: []reference.State{
+							{
+								Name: "hover",
+								Styles: []reference.Style{
+									{Name: "color", Text: "rgb(0, 102, 204)"},
+									{Name: "font-size", Text: "17px"},
+									{Name: "transition-duration", Text: "0.2s"},
 								},
-							},
-						},
-						{
-							Name: "type.none",
-							HTML: "<p></p>",
-							Styles: []reference.Style{
-								{Name: "font-size", Text: "17px"},
-							},
-						},
-						{
-							Name: "type.unused",
-							HTML: "<p class=\"unused\"></p>",
-							Styles: []reference.Style{
-								{Name: "font-size", Text: "17px"},
 							},
 						},
 					},
+					{
+						Name: "type.none",
+						HTML: "<p></p>",
+						Styles: []reference.Style{
+							{Name: "font-size", Text: "17px"},
+						},
+					},
+					{
+						Name: "type.unused",
+						HTML: "<p class=\"unused\"></p>",
+						Styles: []reference.Style{
+							{Name: "font-size", Text: "17px"},
+						},
+					},
 				},
-				{
-					Width: 390,
-					Probes: []reference.Probe{
-						{
-							Name: "nav.link",
-							HTML: "<a class=\"link\"></a>",
-							Styles: []reference.Style{
-								{Name: "color", Text: "rgb(0, 0, 0)"},
-								{Name: "font-size", Text: "14px"},
-								{Name: "background-image", Image: &reference.Image{
-									ViewBox: "0 0 10 10",
-									Shapes:  []reference.Shape{{Shape: "rect", Fill: "#000"}},
-								}},
-							},
-							Box: &reference.Box{Width: 80, Height: 44},
-							States: []reference.State{
-								{
-									Name: "hover",
-									Styles: []reference.Style{
-										{Name: "font-size", Text: "14px"},
-									},
+			},
+			{
+				Width: 390,
+				Probes: []reference.Probe{
+					{
+						Name: "nav.link",
+						HTML: "<a class=\"link\"></a>",
+						Styles: []reference.Style{
+							{Name: "color", Text: "rgb(0, 0, 0)"},
+							{Name: "font-size", Text: "14px"},
+							{Name: "background-image", Image: &reference.Image{
+								ViewBox: "0 0 10 10",
+								Shapes:  []reference.Shape{{Shape: "rect", Fill: "#000"}},
+							}},
+						},
+						Box: &reference.Box{Width: 80, Height: 44},
+						States: []reference.State{
+							{
+								Name: "hover",
+								Styles: []reference.Style{
+									{Name: "font-size", Text: "14px"},
 								},
 							},
 						},
-						{
-							Name: "type.none",
-							HTML: "<p></p>",
-							Styles: []reference.Style{
-								{Name: "font-size", Text: "17px"},
-							},
+					},
+					{
+						Name: "type.none",
+						HTML: "<p></p>",
+						Styles: []reference.Style{
+							{Name: "font-size", Text: "17px"},
 						},
-						{
-							Name: "type.unused",
-							HTML: "<p class=\"unused\"></p>",
-							Styles: []reference.Style{
-								{Name: "font-size", Text: "17px"},
-							},
+					},
+					{
+						Name: "type.unused",
+						HTML: "<p class=\"unused\"></p>",
+						Styles: []reference.Style{
+							{Name: "font-size", Text: "17px"},
 						},
 					},
 				},
@@ -118,9 +101,9 @@ func TestReportProbeDumpAndPrefix(t *testing.T) {
 		},
 	}
 
-	var allOut bytes.Buffer
-	if err := Run(&allOut, pages, "demo", ""); err != nil {
-		t.Fatalf("report(demo, \"\") = %v, want nil", err)
+	all, err := Lines(demo, "")
+	if err != nil {
+		t.Fatalf("Lines(demo, \"\") error = %v, want nil", err)
 	}
 	wantAll := strings.Join([]string{
 		"demo: https://www.apple.com/ chromium 130 2026-11-01",
@@ -139,13 +122,13 @@ func TestReportProbeDumpAndPrefix(t *testing.T) {
 		"type.unused  NOT DEFINED HERE: reads as type.none at every width",
 		"",
 	}, "\n")
-	if got := allOut.String(); got != wantAll {
-		t.Errorf("report(demo, \"\") =\n%s\nwant:\n%s", got, wantAll)
+	if got := strings.Join(all, "\n") + "\n"; got != wantAll {
+		t.Errorf("Lines(demo, \"\") =\n%s\nwant:\n%s", got, wantAll)
 	}
 
-	var prefixOut bytes.Buffer
-	if err := Run(&prefixOut, pages, "demo", "type."); err != nil {
-		t.Fatalf("report(demo, \"type.\") = %v, want nil", err)
+	typed, err := Lines(demo, "type.")
+	if err != nil {
+		t.Fatalf("Lines(demo, \"type.\") error = %v, want nil", err)
 	}
 	wantPrefix := strings.Join([]string{
 		"demo: https://www.apple.com/ chromium 130 2026-11-01",
@@ -156,45 +139,43 @@ func TestReportProbeDumpAndPrefix(t *testing.T) {
 		"type.unused  NOT DEFINED HERE: reads as type.none at every width",
 		"",
 	}, "\n")
-	if got := prefixOut.String(); got != wantPrefix {
-		t.Errorf("report(demo, \"type.\") =\n%s\nwant:\n%s", got, wantPrefix)
+	if got := strings.Join(typed, "\n") + "\n"; got != wantPrefix {
+		t.Errorf("Lines(demo, \"type.\") =\n%s\nwant:\n%s", got, wantPrefix)
 	}
 }
 
 func TestReportMissingProbeAtWidth(t *testing.T) {
-	pages := map[string]reference.Page{
-		"partial": {
-			Name:     "partial",
-			FinalURL: "https://www.apple.com/",
-			Browser:  "chromium",
-			Date:     "2026-11-01",
-			Widths: []reference.Width{
-				{
-					Width: 1600,
-					Probes: []reference.Probe{
-						{
-							Name:   "hero",
-							HTML:   "<section></section>",
-							Styles: []reference.Style{{Name: "display", Text: "block"}},
-						},
+	partial := reference.Page{
+		Name:     "partial",
+		FinalURL: "https://www.apple.com/",
+		Browser:  "chromium",
+		Date:     "2026-11-01",
+		Widths: []reference.Width{
+			{
+				Width: 1600,
+				Probes: []reference.Probe{
+					{
+						Name:   "hero",
+						HTML:   "<section></section>",
+						Styles: []reference.Style{{Name: "display", Text: "block"}},
 					},
 				},
-				{
-					Width: 390,
-					Probes: []reference.Probe{
-						{
-							Name:    "hero",
-							Missing: true,
-						},
+			},
+			{
+				Width: 390,
+				Probes: []reference.Probe{
+					{
+						Name:    "hero",
+						Missing: true,
 					},
 				},
 			},
 		},
 	}
 
-	var out bytes.Buffer
-	if err := Run(&out, pages, "partial", ""); err != nil {
-		t.Fatalf("report(partial) = %v, want nil", err)
+	got, err := Lines(partial, "")
+	if err != nil {
+		t.Fatalf("Lines(partial, \"\") error = %v, want nil", err)
 	}
 	want := strings.Join([]string{
 		"partial: https://www.apple.com/ chromium 2026-11-01",
@@ -203,131 +184,107 @@ func TestReportMissingProbeAtWidth(t *testing.T) {
 		"  display                      1600:block  390:null",
 		"",
 	}, "\n")
-	if got := out.String(); got != want {
-		t.Errorf("report(partial) =\n%s\nwant:\n%s", got, want)
+	if got := strings.Join(got, "\n") + "\n"; got != want {
+		t.Errorf("Lines(partial, \"\") =\n%s\nwant:\n%s", got, want)
 	}
 }
 
-func TestTemplatedAndTemplatedOr(t *testing.T) {
+func TestStyleValue(t *testing.T) {
 	cases := []struct {
-		name     string
-		input    ojson.Value
-		want     shown
-		wantOr   shown
-		fallback string
+		name  string
+		style reference.Style
+		want  string
 	}{
-		{
-			name:     "nil",
-			input:    nil,
-			want:     shown{text: "undefined", object: false},
-			fallback: "-",
-			wantOr:   shown{text: "-", object: false},
-		},
-		{
-			name:     "null",
-			input:    ojson.Null{},
-			want:     shown{text: "null", object: false},
-			fallback: "-",
-			wantOr:   shown{text: "-", object: false},
-		},
-		{
-			name:     "null with empty fallback",
-			input:    ojson.Null{},
-			want:     shown{text: "null", object: false},
-			fallback: "",
-			wantOr:   shown{text: "", object: false},
-		},
-		{
-			name:     "string",
-			input:    ojson.String("17px"),
-			want:     shown{text: "17px", object: false},
-			fallback: "-",
-			wantOr:   shown{text: "17px", object: false},
-		},
-		{
-			name:     "number",
-			input:    ojson.Number("42.5"),
-			want:     shown{text: "42.5", object: false},
-			fallback: "-",
-			wantOr:   shown{text: "42.5", object: false},
-		},
-		{
-			name:     "bool",
-			input:    ojson.Bool(true),
-			want:     shown{text: "true", object: false},
-			fallback: "-",
-			wantOr:   shown{text: "true", object: false},
-		},
-		{
-			name:     "object",
-			input:    ojson.Object{{Key: "a", Value: ojson.Number("1")}},
-			want:     shown{text: "[object Object]", object: true},
-			fallback: "-",
-			wantOr:   shown{text: "[object Object]", object: true},
-		},
+		{name: "text", style: reference.Style{Name: "color", Text: "rgb(0, 0, 0)"}, want: "rgb(0, 0, 0)"},
+		{name: "empty text", style: reference.Style{Name: "color", Text: ""}, want: ""},
+		{name: "image", style: reference.Style{Name: "background-image", Image: &reference.Image{
+			ViewBox: "0 0 10 10",
+			Shapes:  []reference.Shape{{Shape: "rect", Fill: "#000", Stroke: ""}},
+		}}, want: `{"viewBox":"0 0 10 10","shapes":[{"shape":"rect","fill":"#000","stroke":""}]}`},
+		{name: "image of no shape", style: reference.Style{Image: &reference.Image{ViewBox: "0 0 1 1"}}, want: `{"viewBox":"0 0 1 1","shapes":[]}`},
 	}
 	for _, tc := range cases {
-		if got := templated(tc.input); got != tc.want {
-			t.Errorf("%s: templated(%#v) = %#v, want %#v", tc.name, tc.input, got, tc.want)
-		}
-		if got := templatedOr(tc.input, tc.fallback); got != tc.wantOr {
-			t.Errorf("%s: templatedOr(%#v, %q) = %#v, want %#v", tc.name, tc.input, tc.fallback, got, tc.wantOr)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			if got := styleValue(tc.style); got != tc.want {
+				t.Errorf("styleValue(%+v) = %q, want %q", tc.style, got, tc.want)
+			}
+		})
 	}
 }
 
-func TestStrictlyDiffer(t *testing.T) {
+func TestStyleOr(t *testing.T) {
+	styles := []reference.Style{{Name: "color", Text: "rgb(0, 0, 0)"}, {Name: "font-size", Text: "17px"}}
+	cases := []struct {
+		name   string
+		styles []reference.Style
+		prop   string
+		want   string
+	}{
+		{name: "held", styles: styles, prop: "font-size", want: "17px"},
+		{name: "the first of two named alike", styles: append(slices.Clone(styles), reference.Style{Name: "color", Text: "red"}), prop: "color", want: "rgb(0, 0, 0)"},
+		{name: "no style named", styles: styles, prop: "margin-top", want: "undefined"},
+		{name: "no styles", styles: nil, prop: "color", want: "undefined"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := styleOr(tc.styles, tc.prop, "undefined"); got != tc.want {
+				t.Errorf("styleOr(%v, %q, %q) = %q, want %q", tc.styles, tc.prop, "undefined", got, tc.want)
+			}
+		})
+	}
+	if got := styleOr(nil, "color", "-"); got != "-" {
+		t.Errorf("styleOr(nil, %q, %q) = %q, want %q", "color", "-", got, "-")
+	}
+}
+
+// a state's value is one the report reads where it differs from rest at any width: an image always does, two
+// absent values never do, two texts by theirs
+func TestDiffers(t *testing.T) {
+	text := func(name, value string) []reference.Style { return []reference.Style{{Name: name, Text: value}} }
+	image := []reference.Style{{Name: "mask", Image: &reference.Image{ViewBox: "0 0 1 1"}}}
 	cases := []struct {
 		name        string
-		left, right ojson.Value
+		left, right []reference.Style
+		prop        string
 		want        bool
 	}{
-		{name: "nil vs nil", left: nil, right: nil, want: false},
-		{name: "nil vs null", left: nil, right: ojson.Null{}, want: true},
-		{name: "null vs null", left: ojson.Null{}, right: ojson.Null{}, want: false},
-		{name: "null vs string", left: ojson.Null{}, right: ojson.String("null"), want: true},
-		{name: "equal strings", left: ojson.String("17px"), right: ojson.String("17px"), want: false},
-		{name: "different strings", left: ojson.String("17px"), right: ojson.String("14px"), want: true},
-		{name: "equal bools", left: ojson.Bool(false), right: ojson.Bool(false), want: false},
-		{name: "different bools", left: ojson.Bool(false), right: ojson.Bool(true), want: true},
-		{name: "numerically equal numbers", left: ojson.Number("1.0"), right: ojson.Number("1"), want: false},
-		{name: "different numbers", left: ojson.Number("1"), right: ojson.Number("2"), want: true},
-		{name: "number vs string", left: ojson.Number("1"), right: ojson.String("1"), want: true},
-		{name: "identical objects always differ", left: ojson.Object{{Key: "a", Value: ojson.Number("1")}}, right: ojson.Object{{Key: "a", Value: ojson.Number("1")}}, want: true},
-		{name: "identical arrays always differ", left: ojson.Array{ojson.Number("1")}, right: ojson.Array{ojson.Number("1")}, want: true},
+		{name: "both absent", left: nil, right: nil, prop: "color", want: false},
+		{name: "absent against a text", left: nil, right: text("color", "red"), prop: "color", want: true},
+		{name: "a text against absent", left: text("color", "red"), right: nil, prop: "color", want: true},
+		{name: "equal texts", left: text("color", "red"), right: text("color", "red"), prop: "color", want: false},
+		{name: "different texts", left: text("color", "red"), right: text("color", "blue"), prop: "color", want: true},
+		{name: "an empty text is a value", left: text("color", ""), right: nil, prop: "color", want: true},
+		{name: "the same image twice", left: image, right: []reference.Style{{Name: "mask", Image: &reference.Image{ViewBox: "0 0 1 1"}}}, prop: "mask", want: true},
+		{name: "an image against a text", left: image, right: text("mask", "none"), prop: "mask", want: true},
+		{name: "a text against an image", left: text("mask", "none"), right: image, prop: "mask", want: true},
+		{name: "a style of another name beside it is no difference", left: []reference.Style{{Name: "color", Text: "red"}, {Name: "font-size", Text: "17px"}}, right: text("font-size", "17px"), prop: "font-size", want: false},
 	}
 	for _, tc := range cases {
-		if got := strictlyDiffer(tc.left, tc.right); got != tc.want {
-			t.Errorf("%s: strictlyDiffer(%#v, %#v) = %v, want %v", tc.name, tc.left, tc.right, got, tc.want)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			if got := differs(tc.left, tc.right, tc.prop); got != tc.want {
+				t.Errorf("differs(%v, %v, %q) = %t, want %t", tc.left, tc.right, tc.prop, got, tc.want)
+			}
+		})
 	}
 }
 
 func TestToFixed3(t *testing.T) {
 	cases := []struct {
-		literal string
-		want    string
+		x    float64
+		want string
 	}{
-		{literal: "0", want: "0"},
-		{literal: "44", want: "44"},
-		{literal: "120.1234", want: "120.123"},
-		{literal: "120.1235", want: "120.124"},
-		{literal: "120.1225", want: "120.123"},
-		{literal: "-0.0005", want: "-0.001"},
-		{literal: "1.2000", want: "1.2"},
+		{x: 0, want: "0"},
+		{x: 44, want: "44"},
+		{x: 120.1234, want: "120.123"},
+		{x: 120.1235, want: "120.124"},
+		{x: 120.1225, want: "120.123"},
+		{x: -0.0005, want: "-0.001"},
+		{x: 1.2000, want: "1.2"},
 	}
 	for _, tc := range cases {
-		got, err := toFixed3(tc.literal)
-		if err != nil {
-			t.Errorf("toFixed3(%q) error = %v, want nil", tc.literal, err)
-			continue
+		if got := toFixed3(tc.x); got != tc.want {
+			t.Errorf("toFixed3(%v) = %q, want %q", tc.x, got, tc.want)
 		}
-		if got != tc.want {
-			t.Errorf("toFixed3(%q) = %q, want %q", tc.literal, got, tc.want)
-		}
-	}
-	if _, err := toFixed3("not-a-number"); err == nil {
-		t.Errorf("toFixed3(%q) = nil error, want error", "not-a-number")
 	}
 }
 
@@ -351,20 +308,138 @@ func TestUTF16Prefix(t *testing.T) {
 	}
 }
 
-func TestCompact(t *testing.T) {
+func TestLinesRefusesAPrefixNoProbesNameBeginsWith(t *testing.T) {
+	page := reference.Page{Name: "home", Widths: []reference.Width{{Width: 390, Probes: []reference.Probe{{Name: "nav.link", HTML: "<a>"}}}}}
+	got, err := Lines(page, "type.")
+	if err == nil || err.Error() != `home: no probe's name begins with "type."` {
+		t.Errorf("Lines(home, %q) error = %v, want %q", "type.", err, `home: no probe's name begins with "type."`)
+	}
+	if len(got) != 0 {
+		t.Errorf("Lines(home, %q) = %q, want no lines", "type.", got)
+	}
+}
+
+// the same image at two widths is one value, read alike; a probe that read nothing at a width is null there,
+// as is one the width does not read
+func TestLinesReadsAlikeImagesAndWhatAWidthDidNotRead(t *testing.T) {
+	image := func() *reference.Image {
+		return &reference.Image{ViewBox: "0 0 1 1", Shapes: []reference.Shape{{Shape: "path", Fill: "", Stroke: "#000"}}}
+	}
+	page := reference.Page{
+		Name:     "icons",
+		FinalURL: "https://www.apple.com/",
+		Browser:  "chromium 130",
+		Date:     "2026-11-01",
+		Widths: []reference.Width{
+			{Width: 1600, Probes: []reference.Probe{
+				{Name: "a", HTML: "<svg>", Styles: []reference.Style{{Name: "mask", Image: image()}, {Name: "color", Text: ""}}},
+				{Name: "b", HTML: "<svg>", Styles: []reference.Style{{Name: "color", Text: "red"}}},
+			}},
+			{Width: 390, Probes: []reference.Probe{
+				{Name: "a", HTML: "<svg>", Styles: []reference.Style{{Name: "mask", Image: image()}, {Name: "color", Text: "blue"}}},
+				{Name: "b", Missing: true},
+			}},
+		},
+	}
+	got, err := Lines(page, "")
+	if err != nil {
+		t.Fatalf("Lines(icons, \"\") error = %v, want nil", err)
+	}
+	want := strings.Join([]string{
+		"icons: https://www.apple.com/ chromium 130 2026-11-01",
+		"",
+		"a  <svg>",
+		`  mask                         all {"viewBox":"0 0 1 1","shapes":[{"shape":"path","fill":"","stroke":"#000"}]}`,
+		"  color                        1600:  390:blue",
+		"",
+		"b  <svg>",
+		"  color                        1600:red  390:null",
+		"",
+	}, "\n")
+	if got := strings.Join(got, "\n") + "\n"; got != want {
+		t.Errorf("Lines(icons, \"\") =\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// a probe is reported whose name begins with the prefix, not one that holds it further in
+func TestLinesReportsTheProbesWhoseNamesBeginWithThePrefix(t *testing.T) {
+	page := reference.Page{Name: "home", Widths: []reference.Width{{Width: 390, Probes: []reference.Probe{
+		{Name: "nav.link", HTML: "<a>"},
+		{Name: "localnav.link", HTML: "<nav>"},
+		{Name: "link.nav", HTML: "<a>"},
+	}}}}
+	got, err := Lines(page, "nav.")
+	if err != nil {
+		t.Fatalf("Lines(home, %q) error = %v, want nil", "nav.", err)
+	}
+	want := []string{
+		"home:   ",
+		"",
+		"nav.link  <a>",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lines(home, %q) = %q, want %q", "nav.", got, want)
+	}
+}
+
+// a typography class is one the page does not define only where it reads as type.none at every width: one that
+// differs at a width is reported by its values
+func TestLinesReportsATypographyClassThatDiffersFromTypeNoneAtOneWidth(t *testing.T) {
+	typeNone := reference.Probe{Name: "type.none", HTML: "<p>", Styles: []reference.Style{{Name: "font-size", Text: "17px"}}}
+	page := reference.Page{Name: "home", Widths: []reference.Width{
+		{Width: 1600, Probes: []reference.Probe{typeNone, {Name: "type.used", HTML: "<p>", Styles: []reference.Style{{Name: "font-size", Text: "17px"}}}}},
+		{Width: 390, Probes: []reference.Probe{typeNone, {Name: "type.used", HTML: "<p>", Styles: []reference.Style{{Name: "font-size", Text: "14px"}}}}},
+	}}
+	got, err := Lines(page, "type.")
+	if err != nil {
+		t.Fatalf("Lines(home, %q) error = %v, want nil", "type.", err)
+	}
+	want := []string{
+		"home:   ",
+		"",
+		"type.none  <p>",
+		"  font-size                    all 17px",
+		"",
+		"type.used  <p>",
+		"  font-size                    1600:17px  390:14px",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lines(home, %q) = %q, want %q", "type.", got, want)
+	}
+}
+
+// a typography class of no values, read as type.none at one width, is not held to it at a width that reads
+// neither: their lack of values is no likeness, whether the width reads the class or type.none
+func TestLinesReportsATypographyClassAWidthDoesNotReadByItsValues(t *testing.T) {
+	typeNone := reference.Probe{Name: "type.none", HTML: "<p>"}
+	alike := reference.Probe{Name: "type.alike", HTML: "<p>"}
 	cases := []struct {
-		name  string
-		input ojson.Value
-		want  string
+		name   string
+		widths []reference.Width
 	}{
-		{name: "nil", input: nil, want: "undefined"},
-		{name: "null", input: ojson.Null{}, want: "null"},
-		{name: "object omits nil member", input: ojson.Object{{Key: "a", Value: nil}, {Key: "b", Value: ojson.String("x")}}, want: `{"b":"x"}`},
-		{name: "array writes nil as null", input: ojson.Array{nil, ojson.Number("1")}, want: `[null,1]`},
+		{name: "a width reads type.none alone", widths: []reference.Width{
+			{Width: 1600, Probes: []reference.Probe{typeNone, alike}},
+			{Width: 390, Probes: []reference.Probe{typeNone}},
+		}},
+		{name: "a width reads the class alone", widths: []reference.Width{
+			{Width: 1600, Probes: []reference.Probe{typeNone, alike}},
+			{Width: 390, Probes: []reference.Probe{alike}},
+		}},
+	}
+	want := []string{
+		"home:   ",
+		"",
+		"type.alike  <p>",
 	}
 	for _, tc := range cases {
-		if got := compact(tc.input); got != tc.want {
-			t.Errorf("%s: compact(%#v) = %q, want %q", tc.name, tc.input, got, tc.want)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := Lines(reference.Page{Name: "home", Widths: tc.widths}, "type.a")
+			if err != nil {
+				t.Fatalf("Lines(home, %q) error = %v, want nil", "type.a", err)
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("Lines(home, %q) = %q, want %q", "type.a", got, want)
+			}
+		})
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -132,10 +133,10 @@ func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
 	}
 }
 
-// the page script (reference/apple.com/measure.go's, its string literals) reads a probe by the
-// struct's JSON tags: a tag renamed from under a read gives the page undefined, and no browser run
-// here says so
-func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
+// pageScriptProbeKeys is each key read off the probe the page script is handed (reference/apple.com/measure.go's,
+// its string literals)
+func pageScriptProbeKeys(t *testing.T) []string {
+	t.Helper()
 	source, err := os.ReadFile(filepath.Join("..", "..", "reference", "apple.com", "measure.go"))
 	if err != nil {
 		t.Fatalf("read measure.go: %v", err)
@@ -144,21 +145,19 @@ func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse measure.go: %v", err)
 	}
-	tagged := map[string]bool{}
-	typ := reflect.TypeOf(Probe{})
-	for i := range typ.NumField() {
-		name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
-		tagged[name] = true
-	}
 	// a key read off the probe the script is handed
 	read := regexp.MustCompile(`\bprobe\.([A-Za-z]+)\b`)
 	var keys []string
 	ast.Inspect(file, func(n ast.Node) bool {
 		literal, ok := n.(*ast.BasicLit)
-		if !ok || literal.Kind != token.STRING || !strings.HasPrefix(literal.Value, "`") {
+		if !ok || literal.Kind != token.STRING {
 			return true
 		}
-		for _, match := range read.FindAllStringSubmatch(literal.Value, -1) {
+		text, err := strconv.Unquote(literal.Value)
+		if err != nil {
+			t.Fatalf("unquote %s: %v", literal.Value, err)
+		}
+		for _, match := range read.FindAllStringSubmatch(text, -1) {
 			keys = append(keys, match[1])
 		}
 		return true
@@ -166,9 +165,42 @@ func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
 	if len(keys) == 0 {
 		t.Fatal("measure.go's string literals read no probe.<key>: the page script moved, and this test with it")
 	}
-	for _, key := range keys {
+	return keys
+}
+
+// probeJSONTags is each JSON name a Probe's fields carry, by the name
+func probeJSONTags() map[string]bool {
+	tags := map[string]bool{}
+	typ := reflect.TypeOf(Probe{})
+	for i := range typ.NumField() {
+		name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
+		if name != "-" {
+			tags[name] = true
+		}
+	}
+	return tags
+}
+
+// the page script reads a probe by the struct's JSON tags: a tag renamed from under a read gives the page
+// undefined, and no browser run here says so
+func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
+	tagged := probeJSONTags()
+	for _, key := range pageScriptProbeKeys(t) {
 		if !tagged[key] {
 			t.Errorf("the page script reads probe.%s: Probe has no JSON tag %q", key, key)
+		}
+	}
+}
+
+// a Probe JSON tag no page script reads crosses to the page for nothing: the key is the struct's field read in Go
+func TestEveryProbeJSONTagNamesAKeyThePageScriptReads(t *testing.T) {
+	read := map[string]bool{}
+	for _, key := range pageScriptProbeKeys(t) {
+		read[key] = true
+	}
+	for tag := range probeJSONTags() {
+		if !read[tag] {
+			t.Errorf("Probe's JSON tag %q names a key no page script reads", tag)
 		}
 	}
 }
