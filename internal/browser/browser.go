@@ -32,12 +32,15 @@ type Browser struct {
 // guarantees matching Chromium and fallback fonts.
 func Launch(tb testing.TB) *Browser {
 	tb.Helper()
-	launched, err := launch(tb, filepath.Join(kit.Root, "fonts"))
+	launched, err := launch(tb, fontsDir())
 	if err != nil {
 		tb.Fatalf("browser: %v", err)
 	}
 	return launched
 }
+
+// fontsDir is the repository's fonts, which Launch and NewPool give the browsers they start
+func fontsDir() string { return filepath.Join(kit.Root, "fonts") }
 
 // a browser is stopped by tb's test, where an error to start one
 // is the caller's to report, from its own goroutine. It serves fonts, a directory
@@ -83,7 +86,7 @@ func NewPool(tb testing.TB, limit int) *Pool {
 	if limit <= 0 {
 		tb.Fatalf("browser: pool limit %d must be positive", limit)
 	}
-	return newPool(limit, func() (*Browser, error) { return launch(tb, filepath.Join(kit.Root, "fonts")) })
+	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir()) })
 }
 
 // launches holds one right for each browser not yet launched, and nothing counts the live ones: a
@@ -442,6 +445,9 @@ func (p *Page) Read(selector string, props []string, options ReadOptions) (map[s
 	return values, nil
 }
 
+// ErrOnNeedsState refuses an On with no State to force on it.
+var ErrOnNeedsState = errors.New("on needs a state (on is where the state is forced)")
+
 // forcedOn is the element a read forces its state on: On's, else the one read. On names
 // nothing where no state is forced on it.
 func forcedOn(selector string, options ReadOptions) (string, error) {
@@ -449,7 +455,7 @@ func forcedOn(selector string, options ReadOptions) (string, error) {
 		return selector, nil
 	}
 	if len(options.State) == 0 {
-		return "", errors.New("on needs a state (on is where the state is forced)")
+		return "", ErrOnNeedsState
 	}
 	return options.On, nil
 }
@@ -506,12 +512,20 @@ func (p *Page) forceState(selector string, state []string) (any, error) {
 		return nil, fmt.Errorf("browser: still: %w", err)
 	}
 	if _, err := still.Evaluate(`e => e.setAttribute('data-cui-still', '')`); err != nil {
-		return nil, fmt.Errorf("browser: still: %w", err)
+		return nil, errors.Join(fmt.Errorf("browser: still: %w", err), dropStill(still))
 	}
 	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": state}); err != nil {
-		return nil, fmt.Errorf("browser: force %v: %w", state, err)
+		return nil, errors.Join(fmt.Errorf("browser: force %v: %w", state, err), dropStill(still))
 	}
 	return node, nil
+}
+
+// dropStill takes the still tag out of a page whose read will not reach releaseState
+func dropStill(still playwright.ElementHandle) error {
+	if _, err := still.Evaluate(`e => e.remove()`); err != nil {
+		return fmt.Errorf("browser: still: %w", err)
+	}
+	return nil
 }
 
 // releaseState drops the forced state, then the still tag once styles are flushed

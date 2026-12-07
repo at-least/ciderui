@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	asc "github.com/at-least/ciderui/reference/asc/results"
@@ -59,7 +60,7 @@ func validateRun(part string, cases []Case, recording bool, runFilter string) er
 				return fmt.Errorf("%s %s: %s: a check is one of apple, asc, tb or golden", part, testCase.Name, chk.Target)
 			}
 			if chk.On != "" && len(chk.State) == 0 {
-				return fmt.Errorf("%s %s: %s: on needs a state (on is where the state is forced)", part, testCase.Name, chk.Target)
+				return fmt.Errorf("%s %s: %s: %w", part, testCase.Name, chk.Target, browser.ErrOnNeedsState)
 			}
 		}
 	}

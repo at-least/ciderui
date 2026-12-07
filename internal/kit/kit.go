@@ -4,7 +4,9 @@ package kit
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -98,13 +100,17 @@ func partsIn(root string) ([]Part, error) {
 // entry, a file of its own: `@import` resolves from where it sits. Minified,
 // as a site ships it.
 func tailwind(entry string) (string, error) {
+	tools := pinned.Tools
+	if tools == nil {
+		return "", errors.New("kit: the pinned tools are not built: a main, or a test binary's TestMain, builds pinned.Tools")
+	}
 	dir, err := os.MkdirTemp("", "ciderui-out-")
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
 	}
 	defer os.RemoveAll(dir)
 	out := filepath.Join(dir, "out.css")
-	if err = pinned.Tools.RunTailwind(entry, out); err != nil {
+	if err = tools.RunTailwind(entry, out); err != nil {
 		return "", fmt.Errorf("kit: %s: %w", entry, err)
 	}
 	css, err := os.ReadFile(out)
@@ -239,33 +245,86 @@ func WriteAll() error {
 }
 
 func writeAll(root string, sets []Set, buildDist func(string) (string, error), buildZola func() (string, error)) error {
-	sheets := make([]string, len(sets))
-	for i, set := range sets {
+	distDir, zolaDir := filepath.Join(root, "dist"), filepath.Join(root, "zola/static")
+	var built []builtSheet
+	for _, set := range sets {
 		css, err := buildDist(set.Name)
 		if err != nil {
 			return err
 		}
-		sheets[i] = css
+		built = append(built, builtSheet{path: filepath.Join(distDir, set.Name+".css"), css: css})
 	}
 	zolaCSS, err := buildZola()
 	if err != nil {
 		return err
 	}
-	distDir, zolaDir := filepath.Join(root, "dist"), filepath.Join(root, "zola/static")
+	built = append(built, builtSheet{path: filepath.Join(zolaDir, "ciderui-zola.css"), css: zolaCSS})
 	for _, dir := range []string{distDir, zolaDir} {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return fmt.Errorf("kit: %w", err)
+		if mkdirErr := os.MkdirAll(dir, 0o755); mkdirErr != nil {
+			return fmt.Errorf("kit: %w", mkdirErr)
 		}
 	}
-	for i, set := range sets {
-		if err := os.WriteFile(filepath.Join(distDir, set.Name+".css"), []byte(sheets[i]), 0o644); err != nil {
-			return fmt.Errorf("kit: %w", err)
+	// each sheet is written beside its file and takes the file's name once every one is written: a
+	// write that fails midway leaves each file as it was. A name not yet placed goes with the return
+	written := make([]string, len(built))
+	defer func() {
+		for _, name := range written {
+			os.Remove(name)
+		}
+	}()
+	for i, sheet := range built {
+		if written[i], err = sheet.write(); err != nil {
+			return err
 		}
 	}
-	if err := os.WriteFile(filepath.Join(zolaDir, "ciderui-zola.css"), []byte(zolaCSS), 0o644); err != nil {
-		return fmt.Errorf("kit: %w", err)
+	for i, sheet := range built {
+		if err := os.Rename(written[i], sheet.path); err != nil {
+			return fmt.Errorf("kit: %w", err)
+		}
+		written[i] = ""
 	}
 	return nil
+}
+
+// A builtSheet is a compiled stylesheet on its way to the file path names.
+type builtSheet struct {
+	path string
+	css  string
+}
+
+// write writes the sheet to a name of its own beside its file and returns the name. The file, where there is
+// one, gives the permissions the new one takes; a directory in its place is refused here, before any sheet
+// is placed
+func (s builtSheet) write() (string, error) {
+	mode := fs.FileMode(0o644)
+	if info, err := os.Stat(s.path); err == nil {
+		if info.IsDir() {
+			return "", fmt.Errorf("kit: %s is a directory", s.path)
+		}
+		mode = info.Mode().Perm()
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	file, err := os.CreateTemp(filepath.Dir(s.path), "."+filepath.Base(s.path)+"-*")
+	if err != nil {
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	name := file.Name()
+	if _, err = file.WriteString(s.css); err != nil {
+		file.Close()
+		os.Remove(name)
+		return "", fmt.Errorf("kit: write %s: %w", s.path, err)
+	}
+	if err = file.Chmod(mode); err != nil {
+		file.Close()
+		os.Remove(name)
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	if err = file.Close(); err != nil {
+		os.Remove(name)
+		return "", fmt.Errorf("kit: %w", err)
+	}
+	return name, nil
 }
 
 // ReferenceDir is the directory of a reference site's pages and results: reference/<site>.

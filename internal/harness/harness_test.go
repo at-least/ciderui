@@ -11,7 +11,6 @@ import (
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
-	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/reference"
 )
 
@@ -89,21 +88,6 @@ func TestExamplePanicsWithoutTheFile(t *testing.T) {
 	got := fmt.Sprint(panicOf(func() { Example("missing") }))
 	if !strings.HasPrefix(got, "harness: ") || !strings.Contains(got, "examples/missing.html") {
 		t.Errorf(`Example("missing") panicked with %q, want "harness: " and the file's path`, got)
-	}
-}
-
-// Run fails where the package's test file has no TestMain running Main, naming it
-func TestToolsBuiltNamesTheTestMainWhenTheToolsAreNotBuilt(t *testing.T) {
-	built := pinned.Tools
-	pinned.Tools = nil
-	t.Cleanup(func() { pinned.Tools = built })
-	want := "pinned.Tools is not built: the package's TestMain runs Main"
-	if got := toolsBuilt(); got == nil || got.Error() != want {
-		t.Errorf("toolsBuilt() with the tools not built = %v, want %q", got, want)
-	}
-	pinned.Tools = pinned.New(t.TempDir(), nil, nil)
-	if got := toolsBuilt(); got != nil {
-		t.Errorf("toolsBuilt() with the tools built = %v, want nil", got)
 	}
 }
 

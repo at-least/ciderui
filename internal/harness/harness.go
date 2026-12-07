@@ -147,17 +147,8 @@ func Main(m *testing.M) int {
 	return m.Run()
 }
 
-// toolsBuilt fails where the package's test file has no TestMain running Main
-func toolsBuilt() error {
-	if pinned.Tools == nil {
-		return errors.New("pinned.Tools is not built: the package's TestMain runs Main")
-	}
-	return nil
-}
-
 func Run(t *testing.T, cases []Case) {
 	t.Helper()
-	must(t, toolsBuilt())
 	dir, err := os.Getwd()
 	must(t, err)
 	inSafari := os.Getenv(records.SafariEnv) == "1"

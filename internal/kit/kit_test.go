@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/at-least/ciderui/internal/pinned"
 )
 
 func TestTailwindEntryWritesTailwindTheClassesTheSourcesAndTheSheet(t *testing.T) {
@@ -42,10 +44,10 @@ func TestTailwindEntryWritesTailwindTheClassesTheSourcesAndTheSheet(t *testing.T
 	} {
 		got, err := tailwindEntry(tc.root, tc.sheet)
 		if err != nil {
-			t.Fatalf("compileEntry(%s): %v", tc.name, err)
+			t.Fatalf("tailwindEntry(%s): %v", tc.name, err)
 		}
 		if got != tc.want {
-			t.Errorf("compileEntry(%s) =\n%s\nwant:\n%s", tc.name, got, tc.want)
+			t.Errorf("tailwindEntry(%s) =\n%s\nwant:\n%s", tc.name, got, tc.want)
 		}
 	}
 }
@@ -274,6 +276,72 @@ func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 	}
 }
 
+// a sheet that cannot be placed fails the run with every sheet as it was: written one after another, the
+// first was new while the last stayed old
+func TestWriteAllLeavesEachSheetAsItWasWhenTheLastCannotBeWritten(t *testing.T) {
+	root := t.TempDir()
+	old := map[string]string{"dist/site.css": "/* old site */\n", "zola/static/ciderui-zola.css": "/* old zola */\n"}
+	for relPath, content := range old {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, relPath)), 0o755); err != nil {
+			t.Fatalf("mkdir the directory of %s: %v", relPath, err)
+		}
+		if err := os.WriteFile(filepath.Join(root, relPath), []byte(content), 0o644); err != nil {
+			t.Fatalf("write %s: %v", relPath, err)
+		}
+	}
+	blocked := filepath.Join(root, "zola", "static", "ciderui-zola.css")
+	if err := os.Remove(blocked); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(blocked, 0o755); err != nil {
+		t.Fatalf("make the zola sheet's path a directory: %v", err)
+	}
+	dist := func(string) (string, error) { return "/* new */\n", nil }
+	zola := func() (string, error) { return "/* new */\n", nil }
+	if err := writeAll(root, []Set{{Name: "site"}}, dist, zola); err == nil {
+		t.Errorf("writeAll with the zola sheet a directory = nil, want an error")
+	}
+	if got, err := os.ReadFile(filepath.Join(root, "dist/site.css")); err != nil || string(got) != old["dist/site.css"] {
+		t.Errorf("dist/site.css after the zola sheet could not be written = (%q, %v), want (%q, nil)", got, err, old["dist/site.css"])
+	}
+	// no file of the run's own is left beside the sheets
+	entries, err := os.ReadDir(filepath.Join(root, "dist"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "site.css" {
+		names := make([]string, len(entries))
+		for i, entry := range entries {
+			names[i] = entry.Name()
+		}
+		t.Errorf("dist/ after the zola sheet could not be written holds %q, want [site.css] alone", names)
+	}
+}
+
+// a sheet that is written again keeps the permissions its file had, as one written in place did
+func TestWriteAllKeepsThePermissionsOfASheetItReplaces(t *testing.T) {
+	root := t.TempDir()
+	sheet := filepath.Join(root, "dist", "site.css")
+	if err := os.MkdirAll(filepath.Dir(sheet), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(sheet, []byte("/* old */\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dist := func(string) (string, error) { return "/* new */\n", nil }
+	zola := func() (string, error) { return "/* zola */\n", nil }
+	if err := writeAll(root, []Set{{Name: "site"}}, dist, zola); err != nil {
+		t.Fatalf("writeAll over a sheet of mode 0600: %v", err)
+	}
+	info, err := os.Stat(sheet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := info.Mode().Perm(), os.FileMode(0o600); got != want {
+		t.Errorf("dist/site.css's permissions after writeAll = %o, want %o", got, want)
+	}
+}
+
 // a part with three files in its examples, one not a page
 func writeExamples(t *testing.T, root string) Part {
 	t.Helper()
@@ -350,6 +418,28 @@ func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
 		}
 		if got := ResultsDir(site); got != want {
 			t.Errorf("ResultsDir(%q) = %q, want %q", site, got, want)
+		}
+	}
+}
+
+// a test binary that builds a sheet with no TestMain building the tools hears why, each way in: the nil
+// read panicked with a temp directory left behind
+func TestTheBuildsFailNamingTheToolsNoTestMainBuilt(t *testing.T) {
+	if pinned.Tools != nil {
+		t.Fatal("pinned.Tools is built in this test binary, which has no TestMain: its not being built is what this test reads")
+	}
+	want := "kit: the pinned tools are not built: a main, or a test binary's TestMain, builds pinned.Tools"
+	for _, build := range []struct {
+		name string
+		call func() error
+	}{
+		{"Compile", func() error { _, err := Compile(Sheet{}); return err }},
+		{"CompileOwnSheet", func() error { _, err := CompileOwnSheet("px-8"); return err }},
+		{"WriteAll", WriteAll},
+	} {
+		err := build.call()
+		if err == nil || err.Error() != want {
+			t.Errorf("%s with the tools not built = %v, want %q", build.name, err, want)
 		}
 	}
 }

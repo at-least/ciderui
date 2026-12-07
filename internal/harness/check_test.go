@@ -1,10 +1,12 @@
 package harness
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/reference"
 )
 
@@ -87,6 +89,8 @@ func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
 		recording bool
 		runFilter string
 		want      string
+		// refused: the line wraps browser.ErrOnNeedsState
+		refused bool
 	}{
 		{
 			name:      "recording under -run",
@@ -111,14 +115,15 @@ func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
 			want:   oneSource,
 		},
 		{
-			name:   "on without state",
-			checks: []Check{{Target: ".cui-btn", Props: []string{"color"}, On: ".cui-row", Golden: "kit"}},
-			want:   "btn default: .cui-btn: on needs a state (on is where the state is forced)",
+			name:    "on without state",
+			checks:  []Check{{Target: ".cui-btn", Props: []string{"color"}, On: ".cui-row", Golden: "kit"}},
+			want:    "btn default: .cui-btn: on needs a state (on is where the state is forced)",
+			refused: true,
 		},
 	} {
 		err := validateRun("btn", []Case{{Name: "default", Checks: tc.checks}}, tc.recording, tc.runFilter)
-		if err == nil || err.Error() != tc.want {
-			t.Errorf("validateRun(%s) = %v, want %q", tc.name, err, tc.want)
+		if err == nil || err.Error() != tc.want || errors.Is(err, browser.ErrOnNeedsState) != tc.refused {
+			t.Errorf("validateRun(%s) = %v (%t ErrOnNeedsState), want %q (%t)", tc.name, err, errors.Is(err, browser.ErrOnNeedsState), tc.want, tc.refused)
 		}
 	}
 }

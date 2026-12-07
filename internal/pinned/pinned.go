@@ -241,7 +241,8 @@ func (c Cache) RunTailwind(entryPath, outPath string) error {
 	return nil
 }
 
-// RunNode runs the pinned Node and returns what it wrote. RunZola runs the pinned Zola the same way.
+// RunNode runs the pinned Node with args and returns what it wrote to its output and its error stream as
+// one, which a failed run returns with its error. RunZola runs the pinned Zola the same way.
 func (c Cache) RunNode(args ...string) ([]byte, error) {
 	bin, err := c.fetchNode()
 	if err != nil {

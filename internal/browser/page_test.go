@@ -94,9 +94,9 @@ func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 	}
 }
 
-// Open serves the fonts of the directory Launch gives, a browser launched for the test as one a pool
-// lends: a face of a font there loads, where one of a file it lacks fails the open
-// (TestOpenFailsWhenAFontFileIsMissing)
+// Open serves the fonts of the directory Launch gives and no other: a browser launched for the test and
+// one a pool lends load a face of a font there, and one launched with a directory that lacks the file
+// fails the open naming it (TestOpenFailsWhenAFontFileIsMissing)
 func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 	const face = `@font-face{font-family:Inter;src:url(fonts/inter-roman-latin.woff2) format("woff2")}`
 	launched := Launch(t)
@@ -104,6 +104,8 @@ func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		open func() (*Page, error)
+		// wantErr is set where the directory Launch gave lacks the file
+		wantErr string
 	}{
 		{name: "a browser launched for the test", open: func() (*Page, error) {
 			return launched.Open(face, `<p style="font-family: Inter">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
@@ -117,8 +119,21 @@ func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 			})
 			return opened, err
 		}},
+		{name: "a browser launched with a directory that lacks the font", wantErr: "browser: font inter-roman-latin.woff2: ", open: func() (*Page, error) {
+			other, err := launch(t, t.TempDir())
+			if err != nil {
+				return nil, err
+			}
+			return other.Open(face, `<p style="font-family: Inter">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+		}},
 	} {
 		page, err := tc.open()
+		if tc.wantErr != "" {
+			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("Open(a page whose font is not in the directory Launch gave) on %s = %v, want an error holding %q", tc.name, err, tc.wantErr)
+			}
+			continue
+		}
 		if err != nil {
 			t.Fatalf("Open(a page whose font is in the fonts directory) on %s = %v, want nil", tc.name, err)
 		}

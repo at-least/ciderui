@@ -167,22 +167,22 @@ func TestReadRefusesAnOnWithNoState(t *testing.T) {
 		name    string
 		options ReadOptions
 		want    string
-		wantErr string
+		// refused: On names no state to force, which is ErrOnNeedsState
+		refused bool
 	}{
 		{name: "neither", options: ReadOptions{}, want: ".cui-btn"},
 		{name: "a state alone", options: ReadOptions{State: []string{"hover"}}, want: ".cui-btn"},
 		{name: "a state on another element", options: ReadOptions{State: []string{"hover"}, On: ".cui-row"}, want: ".cui-row"},
-		{name: "another element and no state", options: ReadOptions{On: ".cui-row"}, wantErr: "on needs a state (on is where the state is forced)"},
+		{name: "another element and no state", options: ReadOptions{On: ".cui-row"}, refused: true},
 	} {
 		got, err := forcedOn(".cui-btn", tc.options)
-		if got != tc.want || errString(err) != tc.wantErr {
-			t.Errorf("forcedOn(.cui-btn, %s) = (%q, %q), want (%q, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
+		if got != tc.want || (errors.Is(err, ErrOnNeedsState) != tc.refused) || (err != nil) != tc.refused {
+			t.Errorf("forcedOn(.cui-btn, %s) = (%q, %v), want (%q, ErrOnNeedsState %t)", tc.name, got, err, tc.want, tc.refused)
 		}
 	}
 	_, err := (&Page{}).read(".cui-btn", []string{"color"}, ReadOptions{On: ".cui-row"})
-	want := "browser: read .cui-btn: on needs a state (on is where the state is forced)"
-	if errString(err) != want {
-		t.Errorf("read(.cui-btn, color, On .cui-row) = %q, want %q", errString(err), want)
+	if !errors.Is(err, ErrOnNeedsState) {
+		t.Errorf("read(.cui-btn, color, On .cui-row) = %v, want ErrOnNeedsState", err)
 	}
 }
 

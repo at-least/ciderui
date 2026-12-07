@@ -26,13 +26,17 @@ const usage = `usage: go tool ciderui check ./...: fails a ciderui struct litera
        go tool ciderui css <out.css> <package dir>...: writes the utilities the directories' Go files use to <out.css>`
 
 func main() {
+	os.Exit(run(os.Args[1:], os.Stderr, check, compile))
+}
+
+// compile runs the pinned Tailwind on the entry: check and the usage read no tool, so a machine with no cache
+// directory hears of it on css's path alone
+func compile(entry, out string) error {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return fmt.Errorf("pinned: %w", err)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
-	os.Exit(run(os.Args[1:], os.Stderr, check, pinned.Tools.RunTailwind))
+	return pinned.New(cacheDir, os.Environ(), http.DefaultClient).RunTailwind(entry, out)
 }
 
 func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns []string) int, compile func(entry, out string) error) int {

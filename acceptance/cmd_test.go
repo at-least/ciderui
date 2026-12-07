@@ -82,6 +82,44 @@ func TestCideruiCommandRefusesFlagsAndChecksStructLiterals(t *testing.T) {
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: incompleteDir}, "check", "./..."); code == 0 || stdout != "" || !strings.Contains(stderr, "site.Btn is missing field FullWidth") {
 		t.Errorf("ciderui check(incomplete) = (code %d, stdout %q, stderr %q), want non-zero and missing FullWidth message", code, stdout, stderr)
 	}
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "nomatch/..."); code != 1 || stdout != "" || stderr != "exhaustruct: nomatch/... matched no packages\n" {
+		t.Errorf("ciderui check(nomatch/...) = (code %d, stdout %q, stderr %q), want (1, \"\", \"exhaustruct: nomatch/... matched no packages\\n\")", code, stdout, stderr)
+	}
+}
+
+// with no cache directory the command still checks and still says its usage: css alone reads a tool, and the
+// cache it cannot name comes under pinned's prefix
+func TestCideruiCommandNeedsNoCacheDirectoryToCheckOrToSayItsUsage(t *testing.T) {
+	bin := buildCLI(t)
+	complete := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
+	dir := makeConsumerModule(t, complete)
+	// go finds its own build cache and module directory through the home directory
+	for _, name := range []string{"GOCACHE", "GOPATH"} {
+		out, err := exec.Command("go", "env", name).Output()
+		if err != nil {
+			t.Fatalf("go env %s: %v (%s)", name, err, out)
+		}
+		t.Setenv(name, strings.TrimSpace(string(out)))
+	}
+	t.Setenv("HOME", "")
+	_, cacheErr := os.UserCacheDir()
+	if cacheErr == nil {
+		t.Fatal("os.UserCacheDir() with no HOME = nil, want the error css prints")
+	}
+	for _, row := range []struct {
+		name       string
+		args       []string
+		wantCode   int
+		wantStderr string
+	}{
+		{"the usage", []string{"fmt", "./..."}, 2, cideruiUsage},
+		{"a check", []string{"check", "./..."}, 0, ""},
+		{"css", []string{"css", "out.css", "."}, 1, "css: pinned: " + cacheErr.Error() + "\n"},
+	} {
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, row.args...); code != row.wantCode || stdout != "" || stderr != row.wantStderr {
+			t.Errorf("ciderui %v with no cache directory (%s) = (code %d, stdout %q, stderr %q), want (%d, \"\", %q)", row.args, row.name, code, stdout, stderr, row.wantCode, row.wantStderr)
+		}
+	}
 }
 
 func TestCideruiCommandCSSCompilesUtilitiesAndRefusesInvalidInputs(t *testing.T) {
