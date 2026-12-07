@@ -7,11 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
-	"sync"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
@@ -37,7 +35,50 @@ type claim struct {
 	ok   bool
 }
 
-func claimsOf(parsed any, ios, keyboard bool) []claim {
+type drive uint8
+
+const (
+	pointer drive = iota
+	keyboard
+	script
+)
+
+func driveOf(browser string) drive {
+	switch browser {
+	case "ios":
+		return script
+	case "safari":
+		return keyboard
+	}
+	return pointer
+}
+
+func (d drive) click(page probe.Page, selector string) error {
+	switch d {
+	case script:
+		return probe.Script(page, selector, "click")
+	case keyboard:
+		if err := probe.Script(page, selector, "focus"); err != nil {
+			return err
+		}
+		return page.Press("Enter")
+	case pointer:
+	}
+	return page.Click(selector)
+}
+
+func (d drive) said() string {
+	switch d {
+	case script:
+		return " (clicked by script; no Tab, no Escape)"
+	case keyboard:
+		return " (by its keyboard: Return, Option-Tab)"
+	case pointer:
+	}
+	return ""
+}
+
+func claimsOf(parsed any, d drive) []claim {
 	near := func(have any, want float64) bool { return math.Abs(number(have)-want) <= 0.05 }
 	wantLines := [][]float64{{3.5, 3.5, 11.5, 11.5}, {3.5, 3.5, 11.5, 11.5}}
 	open1, close1 := at(parsed, "samples", 0), at(parsed, "samples", 1)
@@ -83,15 +124,15 @@ func claimsOf(parsed any, ios, keyboard bool) []claim {
 		{"the focus is on its close button", at(opened, "focus") == "close"},
 		{"the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", underOne && anX},
 	}
-	if !ios {
+	if d != script {
 		key := "Tab"
-		if keyboard {
+		if d == keyboard {
 			key = "Option-Tab"
 		}
 		claims = append(claims, claim{key + " goes from the close button to the first link", at(tabbed, "focus") == "one"})
 	}
 	claims = append(claims, claim{"the close button closes it at once", at(again, "open") == false && at(again, "position") == "static" && number(at(again, "height")) == 48 && at(close1, "to") == "closed" && closedFlat})
-	if !ios {
+	if d != script {
 		claims = append(claims,
 			claim{"the focus is back on the button", at(again, "focus") == "button"},
 			claim{"Escape closes it, the focus back on the button", at(escaped, "open") == false && at(escaped, "focus") == "button"})
@@ -108,42 +149,25 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	server, origin, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("content-type", "text/html; charset=utf-8")
+		w.Write(html)
+	}))
 	if err != nil {
 		return false, err
 	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("content-type", "text/html; charset=utf-8")
-		w.Write(html)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
+	defer server.Close()
 	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("popover"), "popover.js"))
 	if err != nil {
 		return false, err
 	}
 	call := func(fn string) string { return "(async () => {\n" + string(src) + "\nreturn " + fn + ";\n})()" }
-	ios := browser == "ios"
-	keyboard := browser == "safari"
-	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
-	if !isTCP {
-		return false, fmt.Errorf("listen addr: %T", listener.Addr())
-	}
-	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), nil)
+	d := driveOf(browser)
+	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
 	}
-	got, err := steps(page, ios, keyboard, call)
+	got, err := steps(page, d, call)
 	label := page.Label()
 	if cerr := page.Close(); err == nil {
 		err = cerr
@@ -159,14 +183,8 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	claims := claimsOf(parsed, ios, keyboard)
-	how := ""
-	if ios {
-		how = " (clicked by script; no Tab, no Escape)"
-	} else if keyboard {
-		how = " (by its keyboard: Return, Option-Tab)"
-	}
-	fmt.Println(label + how)
+	claims := claimsOf(parsed, d)
+	fmt.Println(label + d.said())
 	pass := true
 	for _, entry := range claims {
 		pass = pass && entry.ok
@@ -192,20 +210,9 @@ func run() (bool, error) {
 	return true, nil
 }
 
-func steps(page probe.Page, ios, keyboard bool, call func(string) string) (ojson.Object, error) {
+func steps(page probe.Page, d drive, call func(string) string) (ojson.Object, error) {
 	got := ojson.Object{}
-	click := func(selector string) error {
-		if ios {
-			return probe.Script(page, selector, "click")
-		}
-		if keyboard {
-			if err := probe.Script(page, selector, "focus"); err != nil {
-				return err
-			}
-			return page.Press("Enter")
-		}
-		return page.Click(selector)
-	}
+	click := func(selector string) error { return d.click(page, selector) }
 	record := func(key, expr string) error {
 		value, err := page.Run(expr)
 		got = got.With(ojson.Member{Key: key, Value: value})
@@ -227,9 +234,9 @@ func steps(page probe.Page, ios, keyboard bool, call func(string) string) (ojson
 	if err := record("opened", call("state()")); err != nil {
 		return nil, err
 	}
-	if !ios {
+	if d != script {
 		key := "Tab"
-		if keyboard {
+		if d == keyboard {
 			key = "Alt+Tab"
 		}
 		if err := page.Press(key); err != nil {
@@ -248,7 +255,7 @@ func steps(page probe.Page, ios, keyboard bool, call func(string) string) (ojson
 	if err := record("closedAgain", call("state()")); err != nil {
 		return nil, err
 	}
-	if !ios {
+	if d != script {
 		if err := wait(800); err != nil {
 			return nil, err
 		}

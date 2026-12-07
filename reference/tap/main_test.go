@@ -2,7 +2,9 @@ package main
 
 import (
 	"math"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/at-least/ciderui/internal/ojson"
 )
@@ -221,5 +223,40 @@ func TestValueHelpers(t *testing.T) {
 	}
 	if got := at(list(decoded), 0, "ok"); got != true {
 		t.Errorf("at(list(decoded), 0, \"ok\") = %v, want true", got)
+	}
+}
+
+// take gives the report the page sent after a tap as it comes, and waits the wait it is given before it
+// gives up, naming the wait and what was tapped
+func TestTake(t *testing.T) {
+	reports := make(chan ojson.Value, 1)
+	reports <- ojson.String("plain's report")
+	got, err := take(reports, reportWait, "plain")
+	if err != nil || got != ojson.String("plain's report") {
+		t.Errorf("take(a channel holding plain's report, %s, %q) = (%v, %v), want (%q, nil)", reportWait, "plain", got, err, "plain's report")
+	}
+	if _, err := take(reports, 5*time.Millisecond, "gated"); err == nil || err.Error() != "no report 5ms after tapping gated" {
+		t.Errorf("take(a channel holding nothing, 5ms, %q) error = %v, want %q", "gated", err, "no report 5ms after tapping gated")
+	}
+	began := time.Now()
+	if _, err := take(reports, 150*time.Millisecond, "gated"); err == nil || err.Error() != "no report 150ms after tapping gated" {
+		t.Errorf("take(a channel holding nothing, 150ms, %q) error = %v, want %q", "gated", err, "no report 150ms after tapping gated")
+	}
+	if waited := time.Since(began); waited < 150*time.Millisecond {
+		t.Errorf("take(a channel holding nothing, 150ms, %q) gave up after %s, want no sooner than 150ms", "gated", waited)
+	}
+}
+
+// arrived takes each report the page has sent, in the order it came, and waits for none
+func TestArrived(t *testing.T) {
+	reports := make(chan ojson.Value, len(steps))
+	if got := arrived(reports); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("arrived(a channel holding nothing) = %s, want []", ojson.MarshalCompact(got))
+	}
+	reports <- ojson.String("plain")
+	reports <- ojson.String("gated")
+	want := ojson.Array{ojson.String("plain"), ojson.String("gated")}
+	if got := arrived(reports); !slices.Equal(got, want) {
+		t.Errorf("arrived(a channel holding two reports) = %s, want %s", ojson.MarshalCompact(got), ojson.MarshalCompact(want))
 	}
 }

@@ -316,3 +316,13 @@ func TestJSONHelpers(t *testing.T) {
 		t.Errorf("truthy values reported falsy")
 	}
 }
+
+// index.html names each frame as measure asks for it: the page, then its width
+func TestFrameID(t *testing.T) {
+	if got := frames[0].id(); got != "tabs-320" {
+		t.Errorf("the first frame's id = %q, want %q", got, "tabs-320")
+	}
+	if got := frames[len(frames)-1].id(); got != "content-1920" {
+		t.Errorf("the last frame's id = %q, want %q", got, "content-1920")
+	}
+}

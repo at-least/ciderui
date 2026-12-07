@@ -168,7 +168,7 @@ func run() (pass bool, err error) {
 	}
 
 	pageURL := origin + "/page.html"
-	pass = true
+	var measured []measurement
 	for _, entry := range modes {
 		opts := entry.options
 		page, openErr := probe.Open(entry.browser, pageURL, &opts)
@@ -182,10 +182,15 @@ func run() (pass bool, err error) {
 		if readErr != nil {
 			return false, readErr
 		}
-		if recErr := probe.Record(kit.ResultsDir("forced"), entry.name+".json", meas.record(probe.Date())); recErr != nil {
+		measured = append(measured, meas)
+	}
+	date := probe.Date()
+	pass = true
+	for i, entry := range modes {
+		if recErr := probe.Record(kit.ResultsDir("forced"), entry.name+".json", measured[i].record(date)); recErr != nil {
 			return false, recErr
 		}
-		report, modePass := formatReport(entry.name, meas.browser, evaluateClaims(entry.options.ForcedColors, meas))
+		report, modePass := formatReport(entry.name, measured[i].browser, evaluateClaims(entry.options.ForcedColors, measured[i]))
 		fmt.Print(report)
 		pass = pass && modePass
 	}

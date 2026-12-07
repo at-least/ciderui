@@ -61,20 +61,27 @@ func writeSite(out string) error {
 			return writeErr
 		}
 	}
-	frames := []struct {
-		name          string
-		width, height int
-	}{
-		{name: "tabs", width: 320, height: 60},
-		{name: "content", width: 900, height: 200},
-		{name: "content", width: 1200, height: 200},
-		{name: "content", width: 1920, height: 200},
-	}
 	var iframes strings.Builder
-	for _, frameSpec := range frames {
-		fmt.Fprintf(&iframes, `<iframe id="%s-%d" src="%s.html" width="%d" height="%d"></iframe>`, frameSpec.name, frameSpec.width, frameSpec.name, frameSpec.width, frameSpec.height)
+	for _, f := range frames {
+		fmt.Fprintf(&iframes, `<iframe id="%s" src="%s.html" width="%d" height="%d"></iframe>`, f.id(), f.page, f.width, f.height)
 	}
 	return os.WriteFile(filepath.Join(out, "index.html"), []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body { margin: 0; background: white; } iframe { display: block; border: 0; }</style></head><body>`+iframes.String()+"</body></html>\n"), 0o644)
+}
+
+// a frame of index.html: the page named, at a width. The tabs' row first, then
+// the page column's, which measure reads in their order
+type frame struct {
+	page          string
+	width, height int
+}
+
+func (f frame) id() string { return fmt.Sprintf("%s-%d", f.page, f.width) }
+
+var frames = []frame{
+	{page: "tabs", width: 320, height: 60},
+	{page: "content", width: 900, height: 200},
+	{page: "content", width: 1200, height: 200},
+	{page: "content", width: 1920, height: 200},
 }
 
 // src's tree into dst, a file there already overwritten, as Node's cpSync

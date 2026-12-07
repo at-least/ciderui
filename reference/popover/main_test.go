@@ -85,7 +85,7 @@ func passingPopoverRun() popoverFixture {
 }
 
 func TestClaimsOfDesktopPass(t *testing.T) {
-	got := claimsOf(passingPopoverRun().value(), false, false)
+	got := claimsOf(passingPopoverRun().value(), pointer)
 	want := []claim{
 		{name: "closed, the page shows the list as its row", ok: true},
 		{name: "its button opens it over the window", ok: true},
@@ -105,7 +105,7 @@ func TestClaimsOfDesktopPass(t *testing.T) {
 }
 
 func TestClaimsOfSafariKeyboardPass(t *testing.T) {
-	got := claimsOf(passingPopoverRun().value(), false, true)
+	got := claimsOf(passingPopoverRun().value(), keyboard)
 	want := []claim{
 		{name: "closed, the page shows the list as its row", ok: true},
 		{name: "its button opens it over the window", ok: true},
@@ -128,7 +128,7 @@ func TestClaimsOfIOSOmitsTabFocusReturnAndEscape(t *testing.T) {
 	input := passingPopoverRun().value()
 	delete(input, "tabbed")
 	delete(input, "afterEscape")
-	got := claimsOf(input, true, false)
+	got := claimsOf(input, script)
 	want := []claim{
 		{name: "closed, the page shows the list as its row", ok: true},
 		{name: "its button opens it over the window", ok: true},
@@ -283,7 +283,7 @@ func TestClaimsOfFailures(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			fixture := passingPopoverRun()
 			tc.mutate(&fixture)
-			got := claimsOf(fixture.value(), false, false)
+			got := claimsOf(fixture.value(), pointer)
 			if got[tc.wantIdx].ok {
 				t.Errorf("claims[%d] (%q).ok = true, want false", tc.wantIdx, got[tc.wantIdx].name)
 			}
@@ -327,5 +327,29 @@ func TestValueHelpers(t *testing.T) {
 	}
 	if got := list("not-a-slice"); got != nil {
 		t.Errorf("list(non-slice) = %v, want nil", got)
+	}
+}
+
+// the simulator's page is driven by script, Safari's by its keyboard, the others' by the pointer
+func TestDriveOf(t *testing.T) {
+	for _, tc := range []struct {
+		browser string
+		want    drive
+	}{{"ios", script}, {"safari", keyboard}, {"chrome", pointer}, {"chromium", pointer}, {"firefox", pointer}} {
+		if got := driveOf(tc.browser); got != tc.want {
+			t.Errorf("driveOf(%q) = %d, want %d", tc.browser, got, tc.want)
+		}
+	}
+}
+
+// a run's first line names the drive that is not the pointer's
+func TestDriveSaid(t *testing.T) {
+	for _, tc := range []struct {
+		drive drive
+		want  string
+	}{{script, " (clicked by script; no Tab, no Escape)"}, {keyboard, " (by its keyboard: Return, Option-Tab)"}, {pointer, ""}} {
+		if got := tc.drive.said(); got != tc.want {
+			t.Errorf("drive(%d).said() = %q, want %q", tc.drive, got, tc.want)
+		}
 	}
 }

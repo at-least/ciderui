@@ -7,13 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
-	"sync"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
@@ -99,40 +97,27 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return false, err
-	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server, origin, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		if r.URL.RequestURI() == "/ring.html" {
 			w.Write(ringHTML)
 			return
 		}
 		w.Write(pageHTML)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
-	tcpAddr, ok := listener.Addr().(*net.TCPAddr)
-	if !ok {
-		return false, fmt.Errorf("listen address %T is not *net.TCPAddr", listener.Addr())
+	}))
+	if err != nil {
+		return false, err
 	}
-	origin := fmt.Sprintf("http://127.0.0.1:%d", tcpAddr.Port)
+	defer server.Close()
+	ringJS, err := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), "ring.js"))
+	if err != nil {
+		return false, err
+	}
 	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
 	}
-	got, err := steps(page, runTarget{browser: browser, origin: origin})
+	got, err := steps(page, runTarget{drive: driveOf(browser), origin: origin, ringJS: string(ringJS)})
 	label := page.Label()
 	err = closeAfter(page, err)
 	if err != nil {
@@ -155,18 +140,33 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 	return allHeld, nil
 }
 
+type drive uint8
+
+const (
+	pointer drive = iota
+	keyboard
+	script
+)
+
+func driveOf(browser string) drive {
+	switch browser {
+	case "ios":
+		return script
+	case "safari":
+		return keyboard
+	}
+	return pointer
+}
+
 type runTarget struct {
-	browser string
-	origin  string
+	drive  drive
+	origin string
+	ringJS string
 }
 
 func steps(page probe.Page, target runTarget) (ojson.Object, error) {
-	srcBytes, readErr := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), "ring.js"))
-	if readErr != nil {
-		return nil, readErr
-	}
-	src := string(srcBytes)
-	browser, origin := target.browser, target.origin
+	src := target.ringJS
+	d, origin := target.drive, target.origin
 	waited := ojson.Object{}
 	// Safari matches :focus and delivers clicks only when the window is in
 	// front, so what needs it waits up to 10s and names how long (null: never)
@@ -198,7 +198,7 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	waited = waited.With(ojson.Member{Key: "click", Value: clickWait})
-	if browser == "ios" {
+	if d == script {
 		_, err = page.Run("Promise.resolve((document.querySelector('" + item + " > summary').click(), true))")
 	} else {
 		err = page.Click(item + " > summary")
@@ -221,9 +221,9 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	var ringsGot ojson.Value
-	if browser != "ios" {
+	if d != script {
 		tab := "Tab"
-		if browser == "safari" {
+		if d == keyboard {
 			tab = "Alt+Tab"
 		}
 		ringResults := ojson.Object{}

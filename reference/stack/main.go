@@ -1,6 +1,6 @@
 // Command stack: BROWSER=safari|ios|chrome|chromium|firefox EXPECT=sf|inter go run ./reference/stack
-// Serves the repository on 127.0.0.1 and opens page.html (the browsers:
-// internal/probe). EXPECT=sf: the stack draws the system font and no Inter
+// Serves the repository on 127.0.0.1 and opens page.html (the browsers and the
+// server: internal/probe). EXPECT=sf: the stack draws the system font and no Inter
 // face was fetched; EXPECT=inter: the stack draws Inter, and its Latin face
 // was fetched. The result is results/<browser>.json.
 package main
@@ -10,15 +10,11 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"net"
-	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
@@ -72,46 +68,12 @@ func run() (bool, error) {
 		return false, err
 	}
 
-	types := map[string]string{".html": "text/html; charset=utf-8", ".css": "text/css", ".woff2": "font/woff2"}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	server, origin, err := probe.Serve(kit.Root)
 	if err != nil {
 		return false, err
 	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path, reqErr := url.PathUnescape(r.URL.EscapedPath())
-		if reqErr != nil || strings.Contains(path, "..") {
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-		body, reqErr := os.ReadFile(filepath.Join(kit.Root, filepath.FromSlash(path)))
-		if reqErr != nil {
-			w.WriteHeader(http.StatusNotFound)
-			return
-		}
-		contentType, ok := types[filepath.Ext(path)]
-		if !ok {
-			contentType = "application/octet-stream"
-		}
-		w.Header().Set("content-type", contentType)
-		w.Write(body)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
-	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
-	if !isTCP {
-		return false, fmt.Errorf("listen addr: %T", listener.Addr())
-	}
-	pageURL := fmt.Sprintf("http://127.0.0.1:%d/reference/stack/page.html", tcpAddr.Port)
+	defer server.Close()
+	pageURL := origin + "/reference/stack/page.html"
 
 	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("stack"), "stack.js"))
 	if err != nil {

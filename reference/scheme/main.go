@@ -7,13 +7,11 @@ package main
 import (
 	"errors"
 	"fmt"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
@@ -94,31 +92,15 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	server, origin, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("content-type", "text/html; charset=utf-8")
+		w.Write(html)
+	}))
 	if err != nil {
 		return false, err
 	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("content-type", "text/html; charset=utf-8")
-		w.Write(html)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
-	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
-	if !isTCP {
-		return false, fmt.Errorf("listen addr: %T", listener.Addr())
-	}
-	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), nil)
+	defer server.Close()
+	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
 	}

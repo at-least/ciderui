@@ -6,12 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
-	"sync"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
@@ -37,7 +35,50 @@ type claim struct {
 	ok   bool
 }
 
-func claimsOf(got ojson.Object, ios bool) ([]claim, error) {
+type drive uint8
+
+const (
+	pointer drive = iota
+	keyboard
+	script
+)
+
+func driveOf(browser string) drive {
+	switch browser {
+	case "ios":
+		return script
+	case "safari":
+		return keyboard
+	}
+	return pointer
+}
+
+func (d drive) click(page probe.Page, selector string) error {
+	switch d {
+	case script:
+		return probe.Script(page, selector, "click")
+	case keyboard:
+		if err := probe.Script(page, selector, "focus"); err != nil {
+			return err
+		}
+		return page.Press("Enter")
+	case pointer:
+	}
+	return page.Click(selector)
+}
+
+func (d drive) said() string {
+	switch d {
+	case script:
+		return " (clicked by script; no Escape)"
+	case keyboard:
+		return " (by its keyboard: Return)"
+	case pointer:
+	}
+	return ""
+}
+
+func claimsOf(got ojson.Object, d drive) ([]claim, error) {
 	samples, _ := got.Get("samples").(ojson.Array)
 	if len(samples) == 0 {
 		return nil, fmt.Errorf("no samples: %v", got.Get("samples"))
@@ -70,7 +111,7 @@ func claimsOf(got ojson.Object, ios bool) ([]claim, error) {
 		{"it fades in: an open frame under 1, then 1", someUnder1 && truthy(get(opened, "open")) && number(at(frames[len(frames)-1], 1)) == 1},
 		{"its close button closes it", get(closedAgain, "open") == ojson.Bool(false)},
 	}
-	if !ios {
+	if d != script {
 		claims = append(claims,
 			claim{"the focus is back on the button that opened it", is(get(closedAgain, "focus"), "button")},
 			claim{"Escape closes it, the focus back on the button", get(afterEscape, "open") == ojson.Bool(false) && is(get(afterEscape, "focus"), "button")},
@@ -92,73 +133,38 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	server, origin, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("content-type", "text/html; charset=utf-8")
+		w.Write(html)
+	}))
 	if err != nil {
 		return false, err
 	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("content-type", "text/html; charset=utf-8")
-		w.Write(html)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
+	defer server.Close()
 	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("dialog"), "dialog.js"))
 	if err != nil {
 		return false, err
 	}
 	call := func(fn string) string { return "(async () => {\n" + string(src) + "\nreturn " + fn + ";\n})()" }
-	ios := browser == "ios"
-	keyboard := browser == "safari"
-	tcpAddr, ok := listener.Addr().(*net.TCPAddr)
-	if !ok {
-		return false, fmt.Errorf("listen address %T is not *net.TCPAddr", listener.Addr())
-	}
-	page, err := probe.Open(browser, fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port), nil)
+	d := driveOf(browser)
+	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
 	}
-	click := func(selector string) error {
-		switch {
-		case ios:
-			return probe.Script(page, selector, "click")
-		case keyboard:
-			if focusErr := probe.Script(page, selector, "focus"); focusErr != nil {
-				return focusErr
-			}
-			return page.Press("Enter")
-		}
-		return page.Click(selector)
-	}
-	got, err := steps(page, ios, click, call)
+	got, err := steps(page, d, call)
 	label := page.Label()
 	err = closeAfter(page, err)
 	if err != nil {
 		return false, err
 	}
-	if err = probe.Record(kit.ResultsDir("dialog"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
-		return false, err
-	}
-	claims, err := claimsOf(got, ios)
+	claims, err := claimsOf(got, d)
 	if err != nil {
 		return false, err
 	}
-	suffix := ""
-	if ios {
-		suffix = " (clicked by script; no Escape)"
-	} else if keyboard {
-		suffix = " (by its keyboard: Return)"
+	if err := probe.Record(kit.ResultsDir("dialog"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
+		return false, err
 	}
-	fmt.Println(label + suffix)
+	fmt.Println(label + d.said())
 	allHeld := true
 	for _, entry := range claims {
 		allHeld = allHeld && entry.ok
@@ -184,7 +190,7 @@ func run() (bool, error) {
 }
 
 // got's keys in the order the steps set them, as the record keeps them
-func steps(page probe.Page, ios bool, click func(string) error, call func(string) string) (ojson.Object, error) {
+func steps(page probe.Page, d drive, call func(string) string) (ojson.Object, error) {
 	var got ojson.Object
 	set := func(key, expr string) error {
 		value, err := page.Run(expr)
@@ -195,7 +201,8 @@ func steps(page probe.Page, ios bool, click func(string) error, call func(string
 		_, err := page.Run(probe.Wait(ms))
 		return err
 	}
-	if !ios {
+	click := func(selector string) error { return d.click(page, selector) }
+	if d != script {
 		if err := page.Size(1440, 900); err != nil {
 			return nil, err
 		}
@@ -227,7 +234,7 @@ func steps(page probe.Page, ios bool, click func(string) error, call func(string
 	if err := set("closedAgain", call("state()")); err != nil {
 		return nil, err
 	}
-	if !ios {
+	if d != script {
 		if err := click("#button"); err != nil {
 			return nil, err
 		}

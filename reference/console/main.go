@@ -67,7 +67,7 @@ func main() {
 	}
 }
 
-func frame(id string) string {
+func contentWindow(id string) string {
 	return "document.getElementById(" + string(ojson.Marshal(ojson.String(id))) + ").contentWindow"
 }
 
@@ -152,8 +152,9 @@ func measure(page probe.Page) (measurements, error) {
 		return measurements{}, err
 	}
 
+	tabs := frames[0].id()
 	tabsRow, err := page.Run(`(async () => {
-    const w = ` + frame("tabs-320") + `;
+    const w = ` + contentWindow(tabs) + `;
     const bar = w.document.querySelector('.cui-console-tabs');
     return { wrap: w.getComputedStyle(bar).flexWrap, scrollHeight: bar.scrollHeight, clientHeight: bar.clientHeight, offsetHeight: bar.offsetHeight, scrollWidth: bar.scrollWidth, clientWidth: bar.clientWidth };
   })()`)
@@ -162,7 +163,7 @@ func measure(page probe.Page) (measurements, error) {
 	}
 
 	focusValue, err := page.Run(`(async () => {
-    const w = ` + frame("tabs-320") + `;
+    const w = ` + contentWindow(tabs) + `;
     const bar = w.document.querySelector('.cui-console-tabs');
     bar.scrollLeft = 0;
     const tab = bar.querySelector('[href="#settings"]');
@@ -181,10 +182,11 @@ func measure(page probe.Page) (measurements, error) {
 		return measurements{}, err
 	}
 
+	column := frames[1:]
 	content := map[string]ojson.Value{}
-	for _, id := range []string{"content-900", "content-1200", "content-1920"} {
+	for _, f := range column {
 		val, runErr := page.Run(`(async () => {
-      const w = ` + frame(id) + `;
+      const w = ` + contentWindow(f.id()) + `;
       const c = w.document.querySelector('.cui-console-content');
       const s = w.document.querySelector('.cui-console-sidebar');
       const m = w.document.querySelector('.cui-console-content > main');
@@ -196,15 +198,15 @@ func measure(page probe.Page) (measurements, error) {
 		if runErr != nil {
 			return measurements{}, runErr
 		}
-		content[id] = val
+		content[f.id()] = val
 	}
 
 	return measurements{
 		tabsRow:     tabsRow,
 		focus:       focusValue,
-		content900:  content["content-900"],
-		content1200: content["content-1200"],
-		content1920: content["content-1920"],
+		content900:  content[column[0].id()],
+		content1200: content[column[1].id()],
+		content1920: content[column[2].id()],
 	}, nil
 }
 

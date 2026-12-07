@@ -8,12 +8,10 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
@@ -35,28 +33,34 @@ func main() {
 	}
 }
 
-// what the page sent to /report, in the order it came
-type reports struct {
-	mu     sync.Mutex
-	values []ojson.Value
+type drive uint8
+
+const (
+	pointer drive = iota
+	keyboard
+	simulator
+)
+
+func driveOf(browser string) drive {
+	switch browser {
+	case "ios":
+		return simulator
+	case "safari":
+		return keyboard
+	}
+	return pointer
 }
 
-func (r *reports) add(val ojson.Value) {
-	r.mu.Lock()
-	r.values = append(r.values, val)
-	r.mu.Unlock()
-}
+// the taps the simulator's test makes on each page, in order: each ends with the page sending a report
+var simulatorSteps = []string{"Search", "type:mac", "More", "press:Explore"}
 
-func (r *reports) since(from int) ojson.Array {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return append(ojson.Array{}, r.values[from:]...)
-}
-
-func (r *reports) len() int {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return len(r.values)
+// arrived takes each report the page has sent, waiting for none
+func arrived(reports <-chan ojson.Value) ojson.Array {
+	taken := ojson.Array{}
+	for len(reports) > 0 {
+		taken = append(taken, <-reports)
+	}
+	return taken
 }
 
 type claim struct {
@@ -69,18 +73,14 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	ios := browser == "ios"
+	d := driveOf(browser)
+	reports := make(chan ojson.Value, len(simulatorSteps))
 	raw, err := os.ReadFile(filepath.Join(kit.ReferenceDir("select"), "page.html"))
 	if err != nil {
 		return false, err
 	}
 	html := string(raw)
-	sent := &reports{mu: sync.Mutex{}, values: nil}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return false, err
-	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+	server, origin, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		if req.Method == http.MethodPost && req.RequestURI == "/report" {
 			body, reqErr := io.ReadAll(req.Body)
 			if reqErr != nil {
@@ -92,7 +92,7 @@ func run() (bool, error) {
 				http.Error(w, reqErr.Error(), http.StatusBadRequest)
 				return
 			}
-			sent.add(val)
+			reports <- val
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
@@ -102,38 +102,25 @@ func run() (bool, error) {
 			return
 		}
 		w.Write(raw)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
-	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
-	if !isTCP {
-		return false, fmt.Errorf("listen addr: %T", listener.Addr())
+	}))
+	if err != nil {
+		return false, err
 	}
-	origin := fmt.Sprintf("http://127.0.0.1:%d", tcpAddr.Port)
+	defer server.Close()
 
 	got := ojson.Object{}
 	var label, tip string
-	if ios {
+	if d == simulator {
 		// the same steps on each page, each on a simulator of its own
-		steps := []string{"Search", "type:mac", "More", "press:Explore"}
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
-			from := sent.len()
-			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, steps)
+			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, simulatorSteps)
 			if tapErr != nil {
-				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(sent.since(from)))
+				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(arrived(reports)))
 				return xcuitest.Result{}, nil, tapErr
 			}
-			return result, sent.since(from), nil
+			// the page shows `reported N` once the server answered its Nth POST, and the test
+			// waits for that before its next tap: every report has landed by the time Taps returns
+			return result, arrived(reports), nil
 		}
 		_, plain, plainErr := onIOS("/?plain")
 		if plainErr != nil {
@@ -159,7 +146,7 @@ func run() (bool, error) {
 			return false, err
 		}
 		label = page.Label()
-		err = inBrowser(page, browser, origin, &got)
+		err = inBrowser(page, d, origin, &got)
 		if cerr := page.Close(); err == nil {
 			err = cerr
 		}
@@ -179,9 +166,9 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	claims := claimsOf(ios, parsed)
+	claims := claimsOf(d, parsed)
 	how := ""
-	if !ios && browser == "safari" {
+	if d == keyboard {
 		how = " (the search button by its keyboard: Return)"
 	}
 	fmt.Println(label + how)
@@ -219,8 +206,8 @@ func put(dst ojson.Object, keys []string, values ojson.Array) (ojson.Object, err
 	return out, nil
 }
 
-func claimsOf(ios bool, parsed any) []claim {
-	if ios {
+func claimsOf(d drive, parsed any) []claim {
+	if d == simulator {
 		moved := true
 		for _, row := range []any{at(parsed, "plainMore"), at(parsed, "more")} {
 			moved = moved && at(row, "open") == false && at(row, "moreOpen") == true && at(row, "focus") != "input"
@@ -285,14 +272,14 @@ func recordStep(page probe.Page, out *ojson.Object, taken step) error {
 	return nil
 }
 
-func inBrowser(page probe.Page, browser, origin string, got *ojson.Object) error {
+func inBrowser(page probe.Page, d drive, origin string, got *ojson.Object) error {
 	if err := page.Size(1440, 900); err != nil {
 		return err
 	}
 	// a button: by Return in Safari, else clicked
 	press := func(selector string) func() error {
 		return func() error {
-			if browser == "safari" {
+			if d == keyboard {
 				if _, err := page.Run(fmt.Sprintf("Promise.resolve((document.querySelector('%s').focus(), true))", selector)); err != nil {
 					return err
 				}

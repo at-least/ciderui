@@ -312,3 +312,15 @@ func TestJSONHelpers(t *testing.T) {
 		})
 	}
 }
+
+// the simulator's page is driven by script, Safari's by its keyboard, the others' by the pointer
+func TestDriveOf(t *testing.T) {
+	for _, tc := range []struct {
+		browser string
+		want    drive
+	}{{"ios", script}, {"safari", keyboard}, {"chrome", pointer}, {"chromium", pointer}, {"firefox", pointer}} {
+		if got := driveOf(tc.browser); got != tc.want {
+			t.Errorf("driveOf(%q) = %d, want %d", tc.browser, got, tc.want)
+		}
+	}
+}

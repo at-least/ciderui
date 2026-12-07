@@ -363,7 +363,11 @@ func form() (bool, error) {
 		fmt.Println("FAIL alert is the examples'")
 	}
 	pass := iou(result.Get("alert")) >= mark && alertShipped
-	passLine(pass, "FAIL")
+	if pass {
+		fmt.Println("PASS: the alert shares at least 0.85 of its ink with apple.com's; the dropdown is recorded alone")
+	} else {
+		fmt.Println("FAIL")
+	}
 	return pass, nil
 }
 

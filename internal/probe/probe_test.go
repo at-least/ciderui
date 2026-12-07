@@ -593,6 +593,52 @@ func TestServe(t *testing.T) {
 	}
 }
 
+// ServeHandler serves a page built in memory, answering each path and method with it: what a probe's own
+// handler is asked for reaches it, and its answer is the page's
+func TestServeHandlerAnswersWithTheHandler(t *testing.T) {
+	asked := make(chan string, 8)
+	server, origin, err := ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked <- r.Method + " " + r.URL.RequestURI()
+		w.Header().Set("content-type", "text/html; charset=utf-8")
+		w.Write([]byte("<h1>in memory</h1>"))
+	}))
+	if err != nil {
+		t.Fatalf("ServeHandler(a handler) error = %v", err)
+	}
+	defer server.Close()
+
+	if !strings.HasPrefix(origin, "http://127.0.0.1:") || origin == "http://127.0.0.1:0" {
+		t.Fatalf("ServeHandler origin = %q, want http://127.0.0.1:<a port it took>", origin)
+	}
+	res, err := http.Post(origin+"/?plain", "text/plain", strings.NewReader("a report"))
+	if err != nil {
+		t.Fatalf("POST %s/?plain error = %v", origin, err)
+	}
+	body, err := io.ReadAll(res.Body)
+	res.Body.Close()
+	if err != nil {
+		t.Fatalf("read the answer error = %v", err)
+	}
+	if res.StatusCode != http.StatusOK || res.Header.Get("content-type") != "text/html; charset=utf-8" || string(body) != "<h1>in memory</h1>" {
+		t.Errorf("POST %s/?plain = %d %q %q, want 200, text/html; charset=utf-8 and %q", origin, res.StatusCode, res.Header.Get("content-type"), body, "<h1>in memory</h1>")
+	}
+	select {
+	case got := <-asked:
+		if want := "POST /?plain"; got != want {
+			t.Errorf("the handler was asked %q, want %q", got, want)
+		}
+	case <-time.After(5 * time.Second):
+		t.Errorf("the handler was asked nothing, want %q", "POST /?plain")
+	}
+
+	if err := server.Close(); err != nil {
+		t.Errorf("ServeHandler's server Close() error = %v, want nil", err)
+	}
+	if _, err := http.Get(origin + "/"); err == nil {
+		t.Errorf("GET %s/ after Close answered, want the connection refused", origin)
+	}
+}
+
 // Date is now as JavaScript's toISOString writes it, the records' date: UTC to the millisecond
 func TestDateIsJavaScriptsISOString(t *testing.T) {
 	if got := string(Date()); !regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`).MatchString(got) {

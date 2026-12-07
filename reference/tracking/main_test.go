@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -241,5 +242,78 @@ func TestAnalyzeVerify(t *testing.T) {
 	}
 	if !strings.Contains(report, "NaN") || !strings.Contains(report, "FAIL:") {
 		t.Errorf("analyzeVerify(missingStack) report missing NaN/FAIL:\n%s", report)
+	}
+}
+
+// MODE names one of the three modes, and an unset or other value is refused: never a default,
+// which would have run measure over its record
+func TestModeOf(t *testing.T) {
+	for _, tc := range []struct {
+		named string
+		want  mode
+	}{{"measure", modeMeasure}, {"verify", modeVerify}, {"inter", modeInter}} {
+		got, err := modeOf(tc.named)
+		if err != nil || got != tc.want {
+			t.Errorf("modeOf(%q) = (%q, %v), want (%q, nil)", tc.named, got, err, tc.want)
+		}
+	}
+	for _, named := range []string{"", "Measure", "tables"} {
+		want := fmt.Sprintf("MODE=%s: no such mode (measure, verify, inter)", named)
+		if got, err := modeOf(named); err == nil || err.Error() != want || got != "" {
+			t.Errorf("modeOf(%q) = (%q, %v), want (%q, %s)", named, got, err, "", want)
+		}
+	}
+}
+
+// a measurement of no rows passes nothing: in no mode was anything held to a mark
+func TestAnalysisRefusesAResultWithNoRows(t *testing.T) {
+	for _, m := range []mode{modeMeasure, modeVerify, modeInter} {
+		pass, report, err := analysis(m, "Safari", result{Browser: "Safari", UA: "", Rows: nil}, "", nil)
+		if err == nil || err.Error() != "tracking: Safari measured no rows" {
+			t.Errorf("analysis(%s, a result of no rows) error = %v, want %q", m, err, "tracking: Safari measured no rows")
+		}
+		if pass || report != "" {
+			t.Errorf("analysis(%s, a result of no rows) = (%t, %q), want (false, \"\")", m, pass, report)
+		}
+	}
+}
+
+// analysis gives each mode its own verdict and report: system-ui against apple.com's cut, the
+// kit's stack within its tolerance, Inter drawn
+func TestAnalysisGivesEachModeItsVerdictAndReport(t *testing.T) {
+	stack := `-apple-system, BlinkMacSystemFont, "Inter", sans-serif`
+	families := []string{"system-ui", stack}
+	verified := result{Browser: "Safari", UA: "Safari/1.0", Rows: []row{{
+		Size: 17, Weight: 400, Text: 0, Display: 0, System: 0, Families: map[string]float64{"system-ui": 500.5, stack: 500.5}, Web: 500, Inter: 0, Inter0: 0, Web0: 0,
+	}}}
+	undrawn := syntheticInterResult(0, 0)
+	undrawn.Rows = undrawn.Rows[:1]
+	undrawn.Rows[0].Inter0 = 0
+	cases := []struct {
+		name     string
+		mode     mode
+		measured result
+		wantPass bool
+		wantLine string
+	}{
+		{name: "measure, system-ui off the cut", mode: modeMeasure, measured: syntheticMeasureResult("Safari", 0.01), wantPass: false, wantLine: "FAIL: system-ui off apple.com's cut by 0.003em or more somewhere"},
+		{name: "measure, system-ui within", mode: modeMeasure, measured: syntheticMeasureResult("Safari", 0.001), wantPass: true, wantLine: "PASS: system-ui within 0.003em of apple.com's cut at every size"},
+		{name: "verify, the stack on apple.com's widths", mode: modeVerify, measured: verified, wantPass: true, wantLine: "PASS: the kit's font stack at ciderui's letter-spacing lands on apple.com's widths"},
+		{name: "inter, drawn", mode: modeInter, measured: syntheticInterResult(-0.005, 0.001), wantPass: true, wantLine: "worst |Δ| Inter at ciderui's letter-spacing: 0.0050em a character"},
+		{name: "inter, not drawn", mode: modeInter, measured: undrawn, wantPass: false, wantLine: "worst |Δ| Inter at ciderui's letter-spacing: 0.0000em a character"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			pass, report, err := analysis(tc.mode, tc.measured.Browser, tc.measured, stack, families)
+			if err != nil {
+				t.Fatalf("analysis(%s, %s) error = %v, want nil", tc.mode, tc.measured.Browser, err)
+			}
+			if pass != tc.wantPass {
+				t.Errorf("analysis(%s, %s) pass = %t, want %t\n%s", tc.mode, tc.measured.Browser, pass, tc.wantPass, report)
+			}
+			if !strings.Contains(report, tc.wantLine) {
+				t.Errorf("analysis(%s, %s) report lacks %q:\n%s", tc.mode, tc.measured.Browser, tc.wantLine, report)
+			}
+		})
 	}
 }

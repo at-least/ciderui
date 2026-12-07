@@ -172,7 +172,7 @@ var serveContentTypes = map[string]string{
 // index.html for the directory; it returns once it listens along with its origin URL
 // ("http://127.0.0.1:<port>"). Call Server.Close to stop serving.
 func Serve(dir string) (*http.Server, string, error) {
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := filepath.Join(dir, filepath.FromSlash(r.URL.Path))
 		if info, err := os.Stat(path); err == nil && info.IsDir() {
 			path = filepath.Join(path, "index.html")
@@ -188,7 +188,13 @@ func Serve(dir string) (*http.Server, string, error) {
 		}
 		w.Header().Set("content-type", contentType)
 		w.Write(body)
-	})}
+	}))
+}
+
+// ServeHandler serves handler, a page built in memory, as Serve serves a directory: on a port of
+// 127.0.0.1's own choosing, giving its origin URL once it listens. Call Server.Close to stop serving.
+func ServeHandler(handler http.Handler) (*http.Server, string, error) {
+	server := &http.Server{Handler: handler}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, "", fmt.Errorf("probe: serve: %w", err)

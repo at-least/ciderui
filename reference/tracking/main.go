@@ -296,31 +296,42 @@ func analyzeInter(label string, measured result) (bool, string, error) {
 	return drew, out.String(), nil
 }
 
-func validMode(runMode string) bool {
-	return runMode == "measure" || runMode == "verify" || runMode == "inter"
+type mode string
+
+const (
+	modeMeasure mode = "measure"
+	modeVerify  mode = "verify"
+	modeInter   mode = "inter"
+)
+
+func modeOf(named string) (mode, error) {
+	switch m := mode(named); m {
+	case modeMeasure, modeVerify, modeInter:
+		return m, nil
+	}
+	return "", fmt.Errorf("MODE=%s: no such mode (measure, verify, inter)", named)
 }
 
-func printAnalysis(runMode, label string, measured result, stack string, families []string) (bool, error) {
+// analysis is the mode's verdict on what was measured, with its report; a
+// measurement of no rows is refused, as nothing in it was held to a mark
+func analysis(m mode, label string, measured result, stack string, families []string) (bool, string, error) {
+	if len(measured.Rows) == 0 {
+		return false, "", fmt.Errorf("tracking: %s measured no rows", label)
+	}
 	var (
 		pass   bool
 		report string
 		err    error
 	)
-	switch runMode {
-	case "measure":
+	switch m {
+	case modeMeasure:
 		pass, report, err = analyze(label, measured)
-	case "verify":
+	case modeVerify:
 		pass, report = analyzeVerify(label, measured, stack, families)
-	case "inter":
+	case modeInter:
 		pass, report, err = analyzeInter(label, measured)
-	default:
-		return false, fmt.Errorf("MODE=%s: no such mode (measure, verify, inter)", runMode)
 	}
-	if err != nil {
-		return false, err
-	}
-	fmt.Print(report)
-	return pass, nil
+	return pass, report, err
 }
 
 func main() {
@@ -340,13 +351,6 @@ func main() {
 	if !pass {
 		os.Exit(1)
 	}
-}
-
-func mode() string {
-	if value := os.Getenv("MODE"); value != "" {
-		return value
-	}
-	return "measure"
 }
 
 func dir(name string) string { return filepath.Join(kit.ReferenceDir("tracking"), name) }
@@ -403,11 +407,11 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	runMode := mode()
-	if !validMode(runMode) {
-		return false, fmt.Errorf("MODE=%s: no such mode (measure, verify, inter)", runMode)
+	runMode, err := modeOf(os.Getenv("MODE"))
+	if err != nil {
+		return false, err
 	}
-	src, err := os.ReadFile(dir(runMode + ".js"))
+	src, err := os.ReadFile(dir(string(runMode) + ".js"))
 	if err != nil {
 		return false, err
 	}
@@ -417,19 +421,19 @@ func run() (bool, error) {
 		families []string
 	)
 	switch runMode {
-	case "measure":
+	case modeMeasure:
 		sizes := []int{}
 		for _, entry := range scale {
 			sizes = append(sizes, entry.size)
 		}
 		args = ojson.Array{intArray(sizes), intArray(weights), ojson.String(sample)}
-	case "verify":
+	case modeVerify:
 		stack, families, err = fontStack()
 		if err != nil {
 			return false, err
 		}
 		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intArray(weights), ojson.String(sample), stringArray(families)}
-	case "inter":
+	case modeInter:
 		// INTER names the font file, by default the kit's Latin subset
 		font := os.Getenv("INTER")
 		if font == "" {
@@ -458,26 +462,31 @@ func run() (bool, error) {
 		return false, fmt.Errorf("%s() gave %T", runMode, raw)
 	}
 	record := ojson.Object{{Key: "browser", Value: ojson.String(page.Label())}, {Key: "date", Value: probe.Date()}}.With(got...)
-	if recErr := probe.Record(kit.ResultsDir("tracking"), browser+"-"+runMode+".json", record); recErr != nil {
+	if recErr := probe.Record(kit.ResultsDir("tracking"), browser+"-"+string(runMode)+".json", record); recErr != nil {
 		return false, recErr
 	}
 	var measured result
 	if unmarshalErr := json.Unmarshal(ojson.Marshal(got), &measured); unmarshalErr != nil {
 		return false, unmarshalErr
 	}
-	return printAnalysis(runMode, page.Label(), measured, stack, families)
+	pass, report, err := analysis(runMode, page.Label(), measured, stack, families)
+	if err != nil {
+		return false, err
+	}
+	fmt.Print(report)
+	return pass, nil
 }
 
 func reanalyze() (bool, error) {
-	runMode := mode()
-	if !validMode(runMode) {
-		return false, fmt.Errorf("MODE=%s: no such mode (measure, verify, inter)", runMode)
-	}
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	measured, err := load(browser + "-" + runMode)
+	runMode, err := modeOf(os.Getenv("MODE"))
+	if err != nil {
+		return false, err
+	}
+	measured, err := load(browser + "-" + string(runMode))
 	if err != nil {
 		return false, err
 	}
@@ -485,13 +494,18 @@ func reanalyze() (bool, error) {
 		stack    string
 		families []string
 	)
-	if runMode == "verify" {
+	if runMode == modeVerify {
 		stack, families, err = fontStack()
 		if err != nil {
 			return false, err
 		}
 	}
-	return printAnalysis(runMode, measured.Browser, measured, stack, families)
+	pass, report, err := analysis(runMode, measured.Browser, measured, stack, families)
+	if err != nil {
+		return false, err
+	}
+	fmt.Print(report)
+	return pass, nil
 }
 
 type derivedTable struct {

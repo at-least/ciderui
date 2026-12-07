@@ -8,12 +8,10 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
-	"sync"
 	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
@@ -41,27 +39,24 @@ func main() {
 	}
 }
 
-// what the page sent to /report, in the order it came
-type reports struct {
-	mu     sync.Mutex
-	values ojson.Array
-}
+const reportWait = 10 * time.Second
 
-func (r *reports) all() ojson.Array {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return append(ojson.Array{}, r.values...)
-}
-
-// the page's report of the i-th tap
-func (r *reports) reported(i int, id string) error {
-	for attempt := 0; len(r.all()) < i+1; attempt++ {
-		if attempt == 100 {
-			return fmt.Errorf("no report 10s after tapping %s", id)
-		}
-		time.Sleep(100 * time.Millisecond)
+func take(reports <-chan ojson.Value, wait time.Duration, id string) (ojson.Value, error) {
+	select {
+	case report := <-reports:
+		return report, nil
+	case <-time.After(wait):
+		return nil, fmt.Errorf("no report %s after tapping %s", wait, id)
 	}
-	return nil
+}
+
+// arrived takes each report the page has sent, waiting for none
+func arrived(reports <-chan ojson.Value) ojson.Array {
+	taken := ojson.Array{}
+	for len(reports) > 0 {
+		taken = append(taken, <-reports)
+	}
+	return taken
 }
 
 type claim struct {
@@ -114,12 +109,8 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	sent := &reports{mu: sync.Mutex{}, values: nil}
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return false, err
-	}
-	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	reports := make(chan ojson.Value, len(steps))
+	server, url, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.RequestURI == "/report" {
 			body, reqErr := io.ReadAll(r.Body)
 			if reqErr != nil {
@@ -131,34 +122,20 @@ func run() (bool, error) {
 				http.Error(w, reqErr.Error(), http.StatusBadRequest)
 				return
 			}
-			sent.mu.Lock()
-			sent.values = append(sent.values, val)
-			sent.mu.Unlock()
+			reports <- val
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		w.Write(html)
-	})}
-	var serving sync.WaitGroup
-	serving.Add(1)
-	go func() {
-		defer serving.Done()
-		if serveErr := server.Serve(listener); !errors.Is(serveErr, http.ErrServerClosed) {
-			fmt.Fprintln(os.Stderr, "serve:", serveErr)
-		}
-	}()
-	defer func() {
-		server.Close()
-		serving.Wait()
-	}()
-	tcpAddr, isTCP := listener.Addr().(*net.TCPAddr)
-	if !isTCP {
-		return false, fmt.Errorf("listen addr: %T", listener.Addr())
+	}))
+	if err != nil {
+		return false, err
 	}
-	url := fmt.Sprintf("http://127.0.0.1:%d/", tcpAddr.Port)
+	defer server.Close()
 
 	var label, tip string
+	var recorded ojson.Array
 	switch browser {
 	case "ios":
 		var labels []string
@@ -171,29 +148,29 @@ func run() (bool, error) {
 			return false, err
 		}
 		label, tip = result.Label, result.Tip
+		recorded = arrived(reports)
 	case "firefox":
-		label, err = viaTouchscreen(browser, url, sent)
+		recorded, label, err = viaTouchscreen(browser, url, reports)
 	default:
-		label, err = viaDevTools(browser, url, sent)
+		recorded, label, err = viaDevTools(browser, url, reports)
 	}
 	if err != nil {
 		return false, err
 	}
-	all := sent.all()
 	record := ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}
 	if tip != "" {
 		record = record.With(ojson.Member{Key: "tip", Value: ojson.String(tip)})
 	}
-	if recErr := probe.Record(kit.ResultsDir("tap"), browser+".json", record.With(ojson.Member{Key: "reports", Value: all})); recErr != nil {
+	if recErr := probe.Record(kit.ResultsDir("tap"), browser+".json", record.With(ojson.Member{Key: "reports", Value: recorded})); recErr != nil {
 		return false, recErr
 	}
 
-	parsedAll, err := js(all)
+	parsedAll, err := js(recorded)
 	if err != nil {
 		return false, err
 	}
-	recorded := list(parsedAll)
-	claims := claimsOf(recorded)
+	decoded := list(parsedAll)
+	claims := claimsOf(decoded)
 	fmt.Println(label)
 	pass := true
 	for _, item := range claims {
@@ -207,9 +184,9 @@ func run() (bool, error) {
 	// what is recorded beside the claims: where the hover goes with the next tap,
 	// and the focus a tap gives
 	fmt.Printf("seen: the plain button tapped, focused %s; the gated one tapped, the plain one still hovered %s, the gated one focused %s; somewhere else tapped, the gated one still hovered %s\n",
-		text(at(recorded, 0, "plain", "focus")), text(at(recorded, 1, "plain", "hover")), text(at(recorded, 1, "gated", "focus")), text(at(recorded, 2, "gated", "hover")))
+		text(at(decoded, 0, "plain", "focus")), text(at(decoded, 1, "plain", "hover")), text(at(decoded, 1, "gated", "focus")), text(at(decoded, 2, "gated", "hover")))
 	if !pass {
-		fmt.Println(string(ojson.Marshal(all)))
+		fmt.Println(string(ojson.Marshal(recorded)))
 		fmt.Println("FAIL")
 		return false, nil
 	}
@@ -225,10 +202,10 @@ func center(page playwright.Page, id string) (float64, float64, error) {
 	return box.X + box.Width/2, box.Y + box.Height/2, nil
 }
 
-func viaDevTools(browser, url string, sent *reports) (label string, err error) {
+func viaDevTools(browser, url string, reports <-chan ojson.Value) (recorded ojson.Array, label string, err error) {
 	page, err := probe.Open(browser, url, nil)
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 	defer func() {
 		if cerr := page.Close(); err == nil {
@@ -237,39 +214,41 @@ func viaDevTools(browser, url string, sent *reports) (label string, err error) {
 	}()
 	pw := page.Playwright()
 	if err = pw.SetViewportSize(390, 844); err != nil {
-		return "", err
+		return nil, "", err
 	}
 	cdp, err := pw.Context().NewCDPSession(pw)
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 	if err = probe.TouchScreen(cdp); err != nil {
-		return "", err
+		return nil, "", err
 	}
 	if _, err = pw.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad}); err != nil {
-		return "", err
+		return nil, "", err
 	}
-	for i, step := range steps {
+	for _, step := range steps {
 		x, y, stepErr := center(pw, step.id)
 		if stepErr != nil {
-			return "", stepErr
+			return nil, "", stepErr
 		}
 		if stepErr = probe.TouchTap(cdp, x, y); stepErr != nil {
-			return "", stepErr
+			return nil, "", stepErr
 		}
-		if stepErr = sent.reported(i, step.id); stepErr != nil {
-			return "", stepErr
+		report, stepErr := take(reports, reportWait, step.id)
+		if stepErr != nil {
+			return nil, "", stepErr
 		}
+		recorded = append(recorded, report)
 	}
-	return page.Label() + ", the DevTools protocol's touch events", nil
+	return recorded, page.Label() + ", the DevTools protocol's touch events", nil
 }
 
-func viaTouchscreen(browser, url string, sent *reports) (label string, err error) {
+func viaTouchscreen(browser, url string, reports <-chan ojson.Value) (recorded ojson.Array, label string, err error) {
 	page, err := probe.Open(browser, url, &probe.Options{
 		Page: &playwright.BrowserNewPageOptions{Viewport: &playwright.Size{Width: 390, Height: 844}, HasTouch: playwright.Bool(true)},
 	})
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 	defer func() {
 		if cerr := page.Close(); err == nil {
@@ -277,21 +256,23 @@ func viaTouchscreen(browser, url string, sent *reports) (label string, err error
 		}
 	}()
 	pw := page.Playwright()
-	for i, step := range steps {
+	for _, step := range steps {
 		x, y, stepErr := center(pw, step.id)
 		if stepErr != nil {
-			return "", stepErr
+			return nil, "", stepErr
 		}
 		// playwright-go's Touchscreen.Tap takes whole pixels where Node's took the
 		// box's exact middle: rounded to the nearest
 		if stepErr = pw.Touchscreen().Tap(int(math.Round(x)), int(math.Round(y))); stepErr != nil {
-			return "", stepErr
+			return nil, "", stepErr
 		}
-		if stepErr = sent.reported(i, step.id); stepErr != nil {
-			return "", stepErr
+		report, stepErr := take(reports, reportWait, step.id)
+		if stepErr != nil {
+			return nil, "", stepErr
 		}
+		recorded = append(recorded, report)
 	}
-	return page.Label() + ", Playwright's touchscreen taps", nil
+	return recorded, page.Label() + ", Playwright's touchscreen taps", nil
 }
 
 func text(value any) string {
