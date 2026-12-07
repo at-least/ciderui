@@ -5,9 +5,9 @@ package example
 import "strings"
 
 func Trimmed(html string) string {
-	var want strings.Builder
+	var trimmed strings.Builder
 	for line := range strings.SplitSeq(html, "\n") {
-		want.WriteString(strings.TrimSpace(line))
+		trimmed.WriteString(strings.TrimSpace(line))
 	}
-	return want.String()
+	return trimmed.String()
 }
