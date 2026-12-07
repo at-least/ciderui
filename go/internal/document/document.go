@@ -46,14 +46,14 @@ func (p Page) Render(w io.Writer) error {
 		return err
 	}
 	if testing.Testing() {
-		Check(p.Owner, html.String())
+		PanicIfRefused(p.Owner, html.String())
 	}
 	_, err := io.WriteString(w, html.String())
 	return err
 }
 
-// Check panics with what ciderui.CheckMarkup refuses so httptest.NewServer logs the reason before EOF.
-func Check(owner, html string) {
+// PanicIfRefused panics with what ciderui.CheckMarkup refuses so httptest.NewServer logs the reason before EOF.
+func PanicIfRefused(owner, html string) {
 	if problems := ciderui.CheckMarkup(html); len(problems) > 0 {
 		panic(owner + ", refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n"))
 	}

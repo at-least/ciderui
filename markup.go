@@ -43,17 +43,18 @@ var requiredDataAttr = map[string]string{
 // other aria-* are the page's own. For a site's tests, on each page it renders;
 // site.Page and console.ConsolePage check themselves under go test.
 func CheckMarkup(html string) []string {
-	return checkMarkup(embeddedKit(), html)
+	sheets := embeddedKit()
+	tags := scanHTML(html)
+	return checkMarkup(sheets, detectSet(sheets, tags), isPage(tags), tags)
 }
 
-func checkMarkup(sheets facts, html string) []string {
-	tags := scanHTML(html)
-	active := &sheets.sets[detectSet(sheets, tags)]
+func checkMarkup(sheets facts, set sheetSet, page bool, tags []startTag) []string {
+	active := &sheets.sets[set]
 	var problems []string
 	for _, tag := range tags {
 		problems = append(problems, elementProblems(active, tag)...)
 	}
-	if slices.ContainsFunc(tags, func(tag startTag) bool { return tag.lower == "html" }) {
+	if page {
 		problems = append(problems, pageIDProblems(tags)...)
 	}
 	return problems
@@ -72,6 +73,10 @@ func detectSet(sheets facts, tags []startTag) sheetSet {
 		}
 	}
 	return setBoth
+}
+
+func isPage(tags []startTag) bool {
+	return slices.ContainsFunc(tags, func(tag startTag) bool { return tag.lower == "html" })
 }
 
 func elementProblems(active *vocab, tag startTag) []string {

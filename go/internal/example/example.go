@@ -27,7 +27,7 @@ func Render(node g.Node) string {
 		panic(err)
 	}
 	html := strings.NewReplacer("&#39;", "'", "&#34;", "&quot;").Replace(buf.String())
-	document.Check("example.Render", html)
+	document.PanicIfRefused("example.Render", html)
 	return html
 }
 

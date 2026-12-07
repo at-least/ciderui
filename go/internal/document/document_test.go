@@ -158,7 +158,7 @@ func TestPageReturnsTheWritersError(t *testing.T) {
 	}
 }
 
-func TestCheckPanicsWithTheOwnerAndTheProblem(t *testing.T) {
+func TestPanicIfRefusedPanicsWithTheOwnerAndTheProblem(t *testing.T) {
 	t.Parallel()
 
 	const markup = `<div class="cui-no-such"></div>`
@@ -167,10 +167,10 @@ func TestCheckPanicsWithTheOwnerAndTheProblem(t *testing.T) {
 		t.Fatalf("CheckMarkup(%s) found %d problems, want 1: %q", markup, len(problems), problems)
 	}
 	want := "Example, refused by ciderui.CheckMarkup under go test: " + problems[0]
-	if got := panicOf(func() { document.Check("Example", markup) }); got != want {
-		t.Errorf("Check(%q) panicked with %v, want %q", markup, got, want)
+	if got := panicOf(func() { document.PanicIfRefused("Example", markup) }); got != want {
+		t.Errorf("PanicIfRefused(%q) panicked with %v, want %q", markup, got, want)
 	}
-	if got := panicOf(func() { document.Check("Example", "<p></p>") }); got != nil {
-		t.Errorf("Check of a clean page panicked with %v, want no panic", got)
+	if got := panicOf(func() { document.PanicIfRefused("Example", "<p></p>") }); got != nil {
+		t.Errorf("PanicIfRefused of a clean page panicked with %v, want no panic", got)
 	}
 }
