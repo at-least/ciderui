@@ -131,8 +131,6 @@ func Taps(env []string, url string, steps []string) (result Result, err error) {
 		return Result{}, err
 	}
 	simulator := ""
-	// from here the directory is removed when Taps returns, and the simulator
-	// once it is made, whether the steps failed or not
 	defer func() { err = errors.Join(err, cleanUp(simctl, simulator, dir)) }()
 	out, err = simctl("create", "ciderui-tap", simulatorType, runtimeID)
 	if err != nil {
@@ -154,16 +152,15 @@ func Taps(env []string, url string, steps []string) (result Result, err error) {
 	if err != nil {
 		return Result{}, err
 	}
-	shown, err := tip(log)
+	safariTip, err := tip(log)
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", probe.IOSVersion, simulatorName), Tip: shown}, nil
+	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", probe.IOSVersion, simulatorName), Tip: safariTip}, nil
 }
 
-// cleanUp shuts the simulator down if it is booted, deletes it, and removes the
-// directory, whether or not the steps failed. A step that fails is joined with
-// the others' errors, and the steps after it run all the same.
+// cleanUp removes what Taps made, each step though an earlier one fails:
+// a failed run leaves no simulator behind, and their errors are joined.
 func cleanUp(simctl func(args ...string) (string, error), simulator, dir string) error {
 	if simulator == "" {
 		return os.RemoveAll(dir)

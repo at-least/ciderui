@@ -280,7 +280,7 @@ func (c siteCLI) cli(args []string) (int, error) {
 		}
 		return printVerdict(cmd.name, spec, refgen.SignedInJSON(record)), nil
 	}
-	return 0, fmt.Errorf("no command %q: --login, --run, --save, --check or a spec alone", cmd.flag)
+	panic("cli: parseCLIArgs gave the flag " + strconv.Quote(cmd.flag) + ", which cli does not run")
 }
 
 // a record is written only once it passes check: what fails it (a probe

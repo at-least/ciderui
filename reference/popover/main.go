@@ -35,50 +35,18 @@ type claim struct {
 	ok   bool
 }
 
-type drive uint8
-
-const (
-	pointer drive = iota
-	keyboard
-	script
-)
-
-func driveOf(browser string) drive {
-	switch browser {
-	case "ios":
-		return script
-	case "safari":
-		return keyboard
-	}
-	return pointer
-}
-
-func (d drive) click(page probe.Page, selector string) error {
+func said(d probe.Drive) string {
 	switch d {
-	case script:
-		return probe.Script(page, selector, "click")
-	case keyboard:
-		if err := probe.Script(page, selector, "focus"); err != nil {
-			return err
-		}
-		return page.Press("Enter")
-	case pointer:
-	}
-	return page.Click(selector)
-}
-
-func (d drive) said() string {
-	switch d {
-	case script:
+	case probe.Simulator:
 		return " (clicked by script; no Tab, no Escape)"
-	case keyboard:
+	case probe.Safari:
 		return " (by its keyboard: Return, Option-Tab)"
-	case pointer:
+	case probe.Playwright:
 	}
 	return ""
 }
 
-func claimsOf(parsed any, d drive) []claim {
+func claimsOf(parsed any, d probe.Drive) []claim {
 	near := func(have any, want float64) bool { return math.Abs(number(have)-want) <= 0.05 }
 	wantLines := [][]float64{{3.5, 3.5, 11.5, 11.5}, {3.5, 3.5, 11.5, 11.5}}
 	open1, close1 := at(parsed, "samples", 0), at(parsed, "samples", 1)
@@ -124,15 +92,15 @@ func claimsOf(parsed any, d drive) []claim {
 		{"the focus is on its close button", at(opened, "focus") == "close"},
 		{"the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", underOne && anX},
 	}
-	if d != script {
+	if d != probe.Simulator {
 		key := "Tab"
-		if d == keyboard {
+		if d == probe.Safari {
 			key = "Option-Tab"
 		}
 		claims = append(claims, claim{key + " goes from the close button to the first link", at(tabbed, "focus") == "one"})
 	}
 	claims = append(claims, claim{"the close button closes it at once", at(again, "open") == false && at(again, "position") == "static" && number(at(again, "height")) == 48 && at(close1, "to") == "closed" && closedFlat})
-	if d != script {
+	if d != probe.Simulator {
 		claims = append(claims,
 			claim{"the focus is back on the button", at(again, "focus") == "button"},
 			claim{"Escape closes it, the focus back on the button", at(escaped, "open") == false && at(escaped, "focus") == "button"})
@@ -162,7 +130,7 @@ func run() (bool, error) {
 		return false, err
 	}
 	call := func(fn string) string { return "(async () => {\n" + string(src) + "\nreturn " + fn + ";\n})()" }
-	d := driveOf(browser)
+	d := probe.DriveOf(browser)
 	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
@@ -184,7 +152,7 @@ func run() (bool, error) {
 		return false, err
 	}
 	claims := claimsOf(parsed, d)
-	fmt.Println(label + d.said())
+	fmt.Println(label + said(d))
 	pass := true
 	for _, entry := range claims {
 		pass = pass && entry.ok
@@ -210,9 +178,9 @@ func run() (bool, error) {
 	return true, nil
 }
 
-func steps(page probe.Page, d drive, call func(string) string) (ojson.Object, error) {
+func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Object, error) {
 	got := ojson.Object{}
-	click := func(selector string) error { return d.click(page, selector) }
+	click := func(selector string) error { return d.Click(page, selector) }
 	record := func(key, expr string) error {
 		value, err := page.Run(expr)
 		got = got.With(ojson.Member{Key: key, Value: value})
@@ -234,9 +202,9 @@ func steps(page probe.Page, d drive, call func(string) string) (ojson.Object, er
 	if err := record("opened", call("state()")); err != nil {
 		return nil, err
 	}
-	if d != script {
+	if d != probe.Simulator {
 		key := "Tab"
-		if d == keyboard {
+		if d == probe.Safari {
 			key = "Alt+Tab"
 		}
 		if err := page.Press(key); err != nil {
@@ -255,7 +223,7 @@ func steps(page probe.Page, d drive, call func(string) string) (ojson.Object, er
 	if err := record("closedAgain", call("state()")); err != nil {
 		return nil, err
 	}
-	if d != script {
+	if d != probe.Simulator {
 		if err := wait(800); err != nil {
 			return nil, err
 		}

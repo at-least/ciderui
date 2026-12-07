@@ -54,7 +54,8 @@ func Lines(page reference.Page, prefix string) ([]string, error) {
 	return lines, nil
 }
 
-// the width's probe name names, read where the page had something where it was looked for
+// probeAt is the probe of the width that is named, read where the page had
+// something where it was looked for
 func probeAt(width reference.Width, name string) (reference.Probe, bool) {
 	for _, probe := range width.Probes {
 		if probe.Name == name && !probe.Missing {

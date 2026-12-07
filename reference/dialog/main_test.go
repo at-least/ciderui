@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/probe"
 )
 
 func passingDialogRun() ojson.Object {
@@ -69,7 +70,7 @@ func passingDialogRun() ojson.Object {
 }
 
 func TestClaimsOfDesktopPass(t *testing.T) {
-	got, err := claimsOf(passingDialogRun(), pointer)
+	got, err := claimsOf(passingDialogRun(), probe.Playwright)
 	if err != nil {
 		t.Fatalf("claimsOf() error = %v, want nil", err)
 	}
@@ -96,7 +97,7 @@ func TestClaimsOfDesktopPass(t *testing.T) {
 
 func TestClaimsOfIOSOmitsFocusReturnAndEscape(t *testing.T) {
 	input := passingDialogRun().With(ojson.Member{Key: "afterEscape", Value: nil})
-	got, err := claimsOf(input, script)
+	got, err := claimsOf(input, probe.Simulator)
 	if err != nil {
 		t.Fatalf("claimsOf(ios) error = %v, want nil", err)
 	}
@@ -131,7 +132,7 @@ func TestClaimsOfNoSamplesErrors(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			input := passingDialogRun().With(ojson.Member{Key: "samples", Value: tc.samples})
-			got, err := claimsOf(input, pointer)
+			got, err := claimsOf(input, probe.Playwright)
 			if err == nil {
 				t.Fatalf("claimsOf() error = nil, want non-nil")
 			}
@@ -253,7 +254,7 @@ func TestClaimsOfFailures(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := claimsOf(base.With(tc.override), pointer)
+			got, err := claimsOf(base.With(tc.override), probe.Playwright)
 			if err != nil {
 				t.Fatalf("claimsOf() error = %v, want nil", err)
 			}
@@ -314,26 +315,14 @@ func TestJSONHelpers(t *testing.T) {
 	}
 }
 
-// the simulator's page is driven by script, Safari's by its keyboard, the others' by the pointer
-func TestDriveOf(t *testing.T) {
-	for _, tc := range []struct {
-		browser string
-		want    drive
-	}{{"ios", script}, {"safari", keyboard}, {"chrome", pointer}, {"chromium", pointer}, {"firefox", pointer}} {
-		if got := driveOf(tc.browser); got != tc.want {
-			t.Errorf("driveOf(%q) = %d, want %d", tc.browser, got, tc.want)
-		}
-	}
-}
-
 // a run's first line names the drive that is not the pointer's
 func TestDriveSaid(t *testing.T) {
 	for _, tc := range []struct {
-		drive drive
+		drive probe.Drive
 		want  string
-	}{{script, " (clicked by script; no Escape)"}, {keyboard, " (by its keyboard: Return)"}, {pointer, ""}} {
-		if got := tc.drive.said(); got != tc.want {
-			t.Errorf("drive(%d).said() = %q, want %q", tc.drive, got, tc.want)
+	}{{probe.Simulator, " (clicked by script; no Escape)"}, {probe.Safari, " (by its keyboard: Return)"}, {probe.Playwright, ""}} {
+		if got := said(tc.drive); got != tc.want {
+			t.Errorf("said(%d) = %q, want %q", tc.drive, got, tc.want)
 		}
 	}
 }

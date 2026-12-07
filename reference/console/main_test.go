@@ -326,3 +326,27 @@ func TestFrameID(t *testing.T) {
 		t.Errorf("the last frame's id = %q, want %q", got, "content-1920")
 	}
 }
+
+// a frame is found by its page and width, not by where it stands in frames: measure reads each
+// width's own frame when two are swapped, and finds none where a width has none
+func TestFrameOfFindsAFrameByItsPageAndWidthWhereverItStands(t *testing.T) {
+	swapped := []frame{frames[0], frames[2], frames[1], frames[3]}
+	for _, tc := range []struct {
+		page  string
+		width int
+		want  frame
+	}{
+		{page: "tabs", width: 320, want: frame{page: "tabs", width: 320, height: 60}},
+		{page: "content", width: 900, want: frame{page: "content", width: 900, height: 200}},
+		{page: "content", width: 1200, want: frame{page: "content", width: 1200, height: 200}},
+		{page: "content", width: 1920, want: frame{page: "content", width: 1920, height: 200}},
+	} {
+		if got, ok := frameOf(swapped, tc.page, tc.width); !ok || got != tc.want {
+			t.Errorf("frameOf(frames with 900 and 1200 swapped, %q, %d) = (%+v, %v), want (%+v, true)", tc.page, tc.width, got, ok, tc.want)
+		}
+	}
+	wantNone := frame{page: "", width: 0, height: 0}
+	if got, ok := frameOf(swapped, "content", 390); ok || got != wantNone {
+		t.Errorf("frameOf(frames, %q, %d) = (%+v, %v), want (%+v, false)", "content", 390, got, ok, wantNone)
+	}
+}

@@ -152,9 +152,9 @@ func measure(page probe.Page) (measurements, error) {
 		return measurements{}, err
 	}
 
-	tabs := frames[0].id()
+	tabs, _ := frameOf(frames, "tabs", 320)
 	tabsRow, err := page.Run(`(async () => {
-    const w = ` + contentWindow(tabs) + `;
+    const w = ` + contentWindow(tabs.id()) + `;
     const bar = w.document.querySelector('.cui-console-tabs');
     return { wrap: w.getComputedStyle(bar).flexWrap, scrollHeight: bar.scrollHeight, clientHeight: bar.clientHeight, offsetHeight: bar.offsetHeight, scrollWidth: bar.scrollWidth, clientWidth: bar.clientWidth };
   })()`)
@@ -163,7 +163,7 @@ func measure(page probe.Page) (measurements, error) {
 	}
 
 	focusValue, err := page.Run(`(async () => {
-    const w = ` + contentWindow(tabs) + `;
+    const w = ` + contentWindow(tabs.id()) + `;
     const bar = w.document.querySelector('.cui-console-tabs');
     bar.scrollLeft = 0;
     const tab = bar.querySelector('[href="#settings"]');
@@ -182,9 +182,12 @@ func measure(page probe.Page) (measurements, error) {
 		return measurements{}, err
 	}
 
-	column := frames[1:]
-	content := map[string]ojson.Value{}
-	for _, f := range column {
+	// each read kept by its frame's width, never by where its frame stands
+	content := map[int]ojson.Value{}
+	for _, f := range frames {
+		if f.page != "content" {
+			continue
+		}
 		val, runErr := page.Run(`(async () => {
       const w = ` + contentWindow(f.id()) + `;
       const c = w.document.querySelector('.cui-console-content');
@@ -198,15 +201,15 @@ func measure(page probe.Page) (measurements, error) {
 		if runErr != nil {
 			return measurements{}, runErr
 		}
-		content[f.id()] = val
+		content[f.width] = val
 	}
 
 	return measurements{
 		tabsRow:     tabsRow,
 		focus:       focusValue,
-		content900:  content[column[0].id()],
-		content1200: content[column[1].id()],
-		content1920: content[column[2].id()],
+		content900:  content[900],
+		content1200: content[1200],
+		content1920: content[1920],
 	}, nil
 }
 

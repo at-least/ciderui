@@ -244,6 +244,119 @@ func TestBrowserGivesTheBrowserNamed(t *testing.T) {
 	}
 }
 
+// each browser's page has the drive of its kind: Playwright's for chrome, chromium and firefox, the
+// Mac's Safari for safari, the simulator's for ios
+func TestDriveOf(t *testing.T) {
+	for _, tc := range []struct {
+		browser string
+		want    Drive
+	}{{"ios", Simulator}, {"safari", Safari}, {"chrome", Playwright}, {"chromium", Playwright}, {"firefox", Playwright}} {
+		if got := DriveOf(tc.browser); got != tc.want {
+			t.Errorf("DriveOf(%q) = %d, want %d", tc.browser, got, tc.want)
+		}
+	}
+}
+
+// pageCalls is a page that does nothing and writes down each call it takes: a Run by its expression, a Click
+// by its selector, a Press by its key
+type pageCalls struct {
+	calls []string
+}
+
+func (p *pageCalls) Label() string { return "a page" }
+func (p *pageCalls) Run(expr string) (ojson.Value, error) {
+	p.calls = append(p.calls, "run "+expr)
+	return nil, nil
+}
+
+func (p *pageCalls) Click(selector string) error {
+	p.calls = append(p.calls, "click "+selector)
+	return nil
+}
+func (p *pageCalls) Dblclick(selector string) error { return nil }
+func (p *pageCalls) Press(key string) error         { p.calls = append(p.calls, "press "+key); return nil }
+func (p *pageCalls) Type(text string) error         { return nil }
+func (p *pageCalls) Move(x, y float64, duration time.Duration) error {
+	return nil
+}
+func (p *pageCalls) Go(url string) error          { return nil }
+func (p *pageCalls) Size(width, height int) error { return nil }
+func (p *pageCalls) Shot() (string, error)        { return "", nil }
+func (p *pageCalls) Close() error                 { return nil }
+func (p *pageCalls) Playwright() playwright.Page  { return nil }
+
+// Click drives the element as its drive does: Playwright's pointer clicks it, the Mac's keyboard
+// focuses it and presses Return, the simulator's page clicks it by its own script
+func TestDriveClick(t *testing.T) {
+	for _, tc := range []struct {
+		drive Drive
+		named string
+		want  []string
+	}{
+		{Playwright, "Playwright", []string{"click #button"}},
+		{Safari, "Safari", []string{"run Promise.resolve((document.querySelector(\"#button\").focus(), true))", "press Enter"}},
+		{Simulator, "Simulator", []string{"run Promise.resolve((document.querySelector(\"#button\").click(), true))"}},
+	} {
+		t.Run(tc.named, func(t *testing.T) {
+			page := &pageCalls{}
+			if err := tc.drive.Click(page, "#button"); err != nil {
+				t.Errorf("Click(%s, #button) error = %v, want nil", tc.named, err)
+			}
+			if !slices.Equal(page.calls, tc.want) {
+				t.Errorf("Click(%s, #button) made the page take %q, want %q", tc.named, page.calls, tc.want)
+			}
+		})
+	}
+}
+
+// a page's reports are kept without a bound, so one more than a run's steps sends still arrives, and Arrived
+// takes them in the order they came, then nothing
+func TestReportsKeepEveryReportInItsOrder(t *testing.T) {
+	reports := &Reports{}
+	if got := reports.Arrived(); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("Arrived() on reports holding none = %s, want []", ojson.MarshalCompact(got))
+	}
+	const steps = 5
+	for i := range steps + 1 {
+		reports.Add(ojson.Float(float64(i)))
+	}
+	want := ojson.Array{ojson.Float(0), ojson.Float(1), ojson.Float(2), ojson.Float(3), ojson.Float(4), ojson.Float(5)}
+	if got := reports.Arrived(); !slices.Equal(got, want) {
+		t.Errorf("Arrived() on reports holding one more than %d = %s, want %s", steps, ojson.MarshalCompact(got), ojson.MarshalCompact(want))
+	}
+	if got := reports.Arrived(); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("Arrived() on reports already taken from = %s, want []", ojson.MarshalCompact(got))
+	}
+}
+
+// Take gives the first report not yet taken, waiting for one to come as long as it is told, and says false
+// where none did
+func TestReportsTake(t *testing.T) {
+	reports := &Reports{}
+	began := time.Now()
+	if got, ok := reports.Take(30 * time.Millisecond); ok || got != nil {
+		t.Errorf("Take(30ms) on reports holding none = (%v, %v), want (nil, false)", got, ok)
+	}
+	if waited := time.Since(began); waited < 30*time.Millisecond {
+		t.Errorf("Take(30ms) on reports holding none gave up after %s, want no sooner than 30ms", waited)
+	}
+	reports.Add(ojson.String("first"))
+	reports.Add(ojson.String("second"))
+	if got, ok := reports.Take(0); !ok || got != ojson.String("first") {
+		t.Errorf("Take(0) on reports holding two = (%v, %v), want (%q, true)", got, ok, "first")
+	}
+	if got, ok := reports.Take(0); !ok || got != ojson.String("second") {
+		t.Errorf("Take(0) again = (%v, %v), want (%q, true)", got, ok, "second")
+	}
+	go reports.Add(ojson.String("while it waits"))
+	if got, ok := reports.Take(5 * time.Second); !ok || got != ojson.String("while it waits") {
+		t.Errorf("Take(5s) on reports given one while waiting = (%v, %v), want (%q, true)", got, ok, "while it waits")
+	}
+	if got := reports.Arrived(); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("Arrived() after each report was taken = %s, want []", ojson.MarshalCompact(got))
+	}
+}
+
 // one Safari probe at a time on a host agents share: a second run fails naming the first, by the
 // owner its lock file names
 func TestLockSafariRefusedWhileHeldNamingTheHolder(t *testing.T) {

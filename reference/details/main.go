@@ -117,7 +117,7 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	got, err := steps(page, runTarget{drive: driveOf(browser), origin: origin, ringJS: string(ringJS)})
+	got, err := steps(page, runTarget{drive: probe.DriveOf(browser), origin: origin, ringJS: string(ringJS)})
 	label := page.Label()
 	err = closeAfter(page, err)
 	if err != nil {
@@ -140,26 +140,8 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 	return allHeld, nil
 }
 
-type drive uint8
-
-const (
-	pointer drive = iota
-	keyboard
-	script
-)
-
-func driveOf(browser string) drive {
-	switch browser {
-	case "ios":
-		return script
-	case "safari":
-		return keyboard
-	}
-	return pointer
-}
-
 type runTarget struct {
-	drive  drive
+	drive  probe.Drive
 	origin string
 	ringJS string
 }
@@ -198,9 +180,11 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	waited = waited.With(ojson.Member{Key: "click", Value: clickWait})
-	if d == script {
-		_, err = page.Run("Promise.resolve((document.querySelector('" + item + " > summary').click(), true))")
+	if d == probe.Simulator {
+		err = d.Click(page, item+" > summary")
 	} else {
+		// the question is clicked by the pointer in Safari too, as Chrome's is (MEASURED.md), where
+		// that drive's Click would press it by its keyboard
 		err = page.Click(item + " > summary")
 	}
 	if err != nil {
@@ -221,9 +205,9 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	var ringsGot ojson.Value
-	if d != script {
+	if d != probe.Simulator {
 		tab := "Tab"
-		if d == keyboard {
+		if d == probe.Safari {
 			tab = "Alt+Tab"
 		}
 		ringResults := ojson.Object{}

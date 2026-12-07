@@ -8,10 +8,9 @@ import (
 	"slices"
 )
 
-// Probe is one element a spec reads. Its JSON, the page's reader's argument and
-// what a probes record's probesDigest is of, has each field under its tag's name
-// and in the struct's order, without a field whose tag says omitempty and that
-// is empty.
+// Probe is one element a spec reads. Its JSON is the page's probe reader's
+// argument and what a probes record's probesDigest is of: a changed tag, or a
+// field moved, fails every stored record's check.
 type Probe struct {
 	Name   string   `json:"name"`
 	Shadow string   `json:"shadow,omitempty"`

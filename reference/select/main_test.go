@@ -2,10 +2,10 @@ package main
 
 import (
 	"math"
-	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/probe"
 )
 
 func passingIOSRecord() map[string]any {
@@ -82,9 +82,9 @@ func passingDesktopRecord() map[string]any {
 }
 
 func TestClaimsOfIOS(t *testing.T) {
-	claims := claimsOf(simulator, passingIOSRecord())
+	claims := claimsOf(probe.Simulator, passingIOSRecord())
 	if got, want := len(claims), 5; got != want {
-		t.Fatalf("len(claimsOf(simulator, ...)) = %d, want %d", got, want)
+		t.Fatalf("len(claimsOf(probe.Simulator, ...)) = %d, want %d", got, want)
 	}
 	for i, item := range claims {
 		if !item.ok {
@@ -137,7 +137,7 @@ func TestClaimsOfIOS(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := passingIOSRecord()
 			tc.mutate(rec)
-			got := claimsOf(simulator, rec)
+			got := claimsOf(probe.Simulator, rec)
 			for i, item := range got {
 				want := i != tc.failIndex
 				if item.ok != want {
@@ -149,9 +149,9 @@ func TestClaimsOfIOS(t *testing.T) {
 }
 
 func TestClaimsOfDesktop(t *testing.T) {
-	claims := claimsOf(pointer, passingDesktopRecord())
+	claims := claimsOf(probe.Playwright, passingDesktopRecord())
 	if got, want := len(claims), 10; got != want {
-		t.Fatalf("len(claimsOf(pointer, ...)) = %d, want %d", got, want)
+		t.Fatalf("len(claimsOf(probe.Playwright, ...)) = %d, want %d", got, want)
 	}
 	for i, item := range claims {
 		if !item.ok {
@@ -166,7 +166,7 @@ func TestClaimsOfDesktop(t *testing.T) {
 				"bar": []any{"", "none"},
 			},
 		}
-		got := claimsOf(pointer, rec)
+		got := claimsOf(probe.Playwright, rec)
 		if !got[0].ok {
 			t.Errorf("claim[0] (%s) = false, want true", got[0].name)
 		}
@@ -252,7 +252,7 @@ func TestClaimsOfDesktop(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := passingDesktopRecord()
 			tc.mutate(rec)
-			got := claimsOf(pointer, rec)
+			got := claimsOf(probe.Playwright, rec)
 			for i, item := range got {
 				want := i != tc.failIndex
 				if item.ok != want {
@@ -319,33 +319,14 @@ func TestValueHelpers(t *testing.T) {
 	}
 }
 
-// arrived takes each report the page has sent, in the order it came, and waits for none: what has not
-// arrived is not taken
-func TestArrived(t *testing.T) {
-	reports := make(chan ojson.Value, len(simulatorSteps))
-	if got := arrived(reports); string(ojson.MarshalCompact(got)) != "[]" {
-		t.Errorf("arrived(a channel holding nothing) = %s, want []", ojson.MarshalCompact(got))
+// a page sends a report for each burst of a step's events, which may be more than the steps: one more than
+// the steps still arrives
+func TestReportsHoldOneMoreThanTheSteps(t *testing.T) {
+	var reports probe.Reports
+	for range len(simulatorSteps) + 1 {
+		reports.Add(ojson.String("a report"))
 	}
-	reports <- ojson.String("first")
-	reports <- ojson.Number("2")
-	reports <- ojson.Bool(true)
-	want := ojson.Array{ojson.String("first"), ojson.Number("2"), ojson.Bool(true)}
-	if got := arrived(reports); !slices.Equal(got, want) {
-		t.Errorf("arrived(a channel holding three reports) = %s, want %s", ojson.MarshalCompact(got), ojson.MarshalCompact(want))
-	}
-	if got := arrived(reports); string(ojson.MarshalCompact(got)) != "[]" {
-		t.Errorf("arrived(a channel already taken from) = %s, want []", ojson.MarshalCompact(got))
-	}
-}
-
-// the simulator's page is driven by XCUITest's taps, Safari's by its keyboard, the others' by the pointer
-func TestDriveOf(t *testing.T) {
-	for _, tc := range []struct {
-		browser string
-		want    drive
-	}{{"ios", simulator}, {"safari", keyboard}, {"chrome", pointer}, {"chromium", pointer}, {"firefox", pointer}} {
-		if got := driveOf(tc.browser); got != tc.want {
-			t.Errorf("driveOf(%q) = %d, want %d", tc.browser, got, tc.want)
-		}
+	if got, want := len(reports.Arrived()), len(simulatorSteps)+1; got != want {
+		t.Errorf("Arrived() on reports holding one more than the %d steps = %d reports, want %d", len(simulatorSteps), got, want)
 	}
 }

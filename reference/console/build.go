@@ -69,13 +69,23 @@ func writeSite(out string) error {
 }
 
 // a frame of index.html: the page named, at a width. The tabs' row first, then
-// the page column's, which measure reads in their order
+// the page column's, the order index.html sets them in
 type frame struct {
 	page          string
 	width, height int
 }
 
 func (f frame) id() string { return fmt.Sprintf("%s-%d", f.page, f.width) }
+
+// frameOf is the frame the table holds for the page at the width; false where it holds none.
+func frameOf(table []frame, page string, width int) (frame, bool) {
+	for _, f := range table {
+		if f.page == page && f.width == width {
+			return f, true
+		}
+	}
+	return frame{page: "", width: 0, height: 0}, false
+}
 
 var frames = []frame{
 	{page: "tabs", width: 320, height: 60},

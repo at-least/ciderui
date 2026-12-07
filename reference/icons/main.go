@@ -167,9 +167,14 @@ type exampleCheck struct {
 	ok  bool
 }
 
+// passed is the line of a pass: what shares at least the mark of its ink with apple.com's
+func passed(what string) string {
+	return fmt.Sprintf("PASS: %s shares at least %s of its ink with apple.com's", what, ojson.Float(mark))
+}
+
 func passLine(pass bool, failing string) {
 	if pass {
-		fmt.Println("PASS: each shares at least 0.85 of its ink with apple.com's")
+		fmt.Println(passed("each"))
 	} else {
 		fmt.Println(failing)
 	}
@@ -364,7 +369,7 @@ func form() (bool, error) {
 	}
 	pass := iou(result.Get("alert")) >= mark && alertShipped
 	if pass {
-		fmt.Println("PASS: the alert shares at least 0.85 of its ink with apple.com's; the dropdown is recorded alone")
+		fmt.Println(passed("the alert") + "; the dropdown is recorded alone")
 	} else {
 		fmt.Println("FAIL")
 	}

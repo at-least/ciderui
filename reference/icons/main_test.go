@@ -154,3 +154,19 @@ func TestOpenPointsSummary(t *testing.T) {
 		t.Errorf("openPointsSummary(empty) = %q, want \"\"", got)
 	}
 }
+
+// a pass's line says the mark each pair is judged by: the one the judge holds, for each pair and
+// for the alert alone
+func TestPassedSaysTheMark(t *testing.T) {
+	for _, tc := range []struct {
+		what string
+		want string
+	}{
+		{what: "each", want: "PASS: each shares at least 0.85 of its ink with apple.com's"},
+		{what: "the alert", want: "PASS: the alert shares at least 0.85 of its ink with apple.com's"},
+	} {
+		if got := passed(tc.what); got != tc.want {
+			t.Errorf("passed(%q) = %q, want %q", tc.what, got, tc.want)
+		}
+	}
+}

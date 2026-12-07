@@ -33,35 +33,8 @@ func main() {
 	}
 }
 
-type drive uint8
-
-const (
-	pointer drive = iota
-	keyboard
-	simulator
-)
-
-func driveOf(browser string) drive {
-	switch browser {
-	case "ios":
-		return simulator
-	case "safari":
-		return keyboard
-	}
-	return pointer
-}
-
 // the taps the simulator's test makes on each page, in order: each ends with the page sending a report
 var simulatorSteps = []string{"Search", "type:mac", "More", "press:Explore"}
-
-// arrived takes each report the page has sent, waiting for none
-func arrived(reports <-chan ojson.Value) ojson.Array {
-	taken := ojson.Array{}
-	for len(reports) > 0 {
-		taken = append(taken, <-reports)
-	}
-	return taken
-}
 
 type claim struct {
 	name string
@@ -73,8 +46,8 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	d := driveOf(browser)
-	reports := make(chan ojson.Value, len(simulatorSteps))
+	d := probe.DriveOf(browser)
+	reports := &probe.Reports{}
 	raw, err := os.ReadFile(filepath.Join(kit.ReferenceDir("select"), "page.html"))
 	if err != nil {
 		return false, err
@@ -92,7 +65,7 @@ func run() (bool, error) {
 				http.Error(w, reqErr.Error(), http.StatusBadRequest)
 				return
 			}
-			reports <- val
+			reports.Add(val)
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
@@ -110,17 +83,17 @@ func run() (bool, error) {
 
 	got := ojson.Object{}
 	var label, tip string
-	if d == simulator {
+	if d == probe.Simulator {
 		// the same steps on each page, each on a simulator of its own
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
 			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, simulatorSteps)
 			if tapErr != nil {
-				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(arrived(reports)))
+				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(reports.Arrived()))
 				return xcuitest.Result{}, nil, tapErr
 			}
 			// the page shows `reported N` once the server answered its Nth POST, and the test
 			// waits for that before its next tap: every report has landed by the time Taps returns
-			return result, arrived(reports), nil
+			return result, reports.Arrived(), nil
 		}
 		_, plain, plainErr := onIOS("/?plain")
 		if plainErr != nil {
@@ -168,7 +141,7 @@ func run() (bool, error) {
 	}
 	claims := claimsOf(d, parsed)
 	how := ""
-	if d == keyboard {
+	if d == probe.Safari {
 		how = " (the search button by its keyboard: Return)"
 	}
 	fmt.Println(label + how)
@@ -206,8 +179,8 @@ func put(dst ojson.Object, keys []string, values ojson.Array) (ojson.Object, err
 	return out, nil
 }
 
-func claimsOf(d drive, parsed any) []claim {
-	if d == simulator {
+func claimsOf(d probe.Drive, parsed any) []claim {
+	if d == probe.Simulator {
 		moved := true
 		for _, row := range []any{at(parsed, "plainMore"), at(parsed, "more")} {
 			moved = moved && at(row, "open") == false && at(row, "moreOpen") == true && at(row, "focus") != "input"
@@ -272,21 +245,12 @@ func recordStep(page probe.Page, out *ojson.Object, taken step) error {
 	return nil
 }
 
-func inBrowser(page probe.Page, d drive, origin string, got *ojson.Object) error {
+func inBrowser(page probe.Page, d probe.Drive, origin string, got *ojson.Object) error {
 	if err := page.Size(1440, 900); err != nil {
 		return err
 	}
-	// a button: by Return in Safari, else clicked
 	press := func(selector string) func() error {
-		return func() error {
-			if d == keyboard {
-				if _, err := page.Run(fmt.Sprintf("Promise.resolve((document.querySelector('%s').focus(), true))", selector)); err != nil {
-					return err
-				}
-				return page.Press("Enter")
-			}
-			return page.Click(selector)
-		}
+		return func() error { return d.Click(page, selector) }
 	}
 	pressKey := func(chord string) func() error { return func() error { return page.Press(chord) } }
 	dblclick := func(selector string) func() error { return func() error { return page.Dblclick(selector) } }

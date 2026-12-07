@@ -379,21 +379,22 @@ func action(probeSpec pagespec.Probe, touch bool) (probeAction, error) {
 	return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
 }
 
-// atWidth is the action at one width of the run, taken saying whether it was
-// taken at an earlier width: what a tap, typing or a click opens stays so as
-// the window narrows, so from the second width on it is none; a hover is at
-// every width
-func (a probeAction) atWidth(taken bool) probeAction {
-	switch {
-	case a.kind == none:
-		return a
-	case taken && a.kind != hover:
+// atFirstWidth is the action at the first width of the run the probe is read
+// at: its animations are watched and read there
+func (a probeAction) atFirstWidth() probeAction {
+	a.first = a.kind != none
+	return a
+}
+
+// atLaterWidth is the action at a width after one that took it: what a tap,
+// typing or a click opens stays so as the window narrows, so it is none; a
+// hover is at every width, for what the pointer opens a window's resize may
+// close
+func (a probeAction) atLaterWidth() probeAction {
+	if a.kind != hover {
 		return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}
-	case taken:
-		a.first = false
-	default:
-		a.first = true
 	}
+	a.first = false
 	return a
 }
 
@@ -610,12 +611,16 @@ func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width 
 	if err != nil {
 		return nil, nil, err
 	}
-	act = act.atWidth(r.taken[probeSpec.Name])
+	if r.taken[probeSpec.Name] {
+		act = act.atLaterWidth()
+	} else {
+		act = act.atFirstWidth()
+	}
 	if act.first {
 		r.taken[probeSpec.Name] = true
 	}
 	watched := act.first && probeSpec.Animations != ""
-	if err := r.perform(frame, probeSpec, act, width, watched); err != nil {
+	if err := r.perform(frame, probeSpec, act, width); err != nil {
 		return nil, nil, err
 	}
 	if !slices.Contains(r.frames, frame) {
@@ -624,10 +629,10 @@ func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width 
 	return r.read(frame, probeSpec, width, watched)
 }
 
-// perform takes the probe's action; where watched, what it opens is watched
-// for its animations from then on
-func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act probeAction, width int, watched bool) error {
-	if watched {
+// perform takes the probe's action; what it opens at the first width is
+// watched for its animations from then on, where the probe names some
+func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act probeAction, width int) error {
+	if act.first && probeSpec.Animations != "" {
 		if _, err := call(frame, watchAnimations, probeSpec.Animations); err != nil {
 			return err
 		}
@@ -638,8 +643,6 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 	}
 	switch act.kind {
 	case hover:
-		// at every width: what the pointer opens a window's resize may close
-
 		// a probe's scroll before the pointer moves, so what it hovers is in
 		// the window (the read's own scroll then finds it there)
 		if probeSpec.Scroll != 0 {

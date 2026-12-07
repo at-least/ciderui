@@ -25,6 +25,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/at-least/ciderui/internal/ojson"
@@ -209,6 +210,78 @@ func ServeHandler(handler http.Handler) (*http.Server, string, error) {
 
 // the expression's value crosses as the page's own JSON.stringify text,
 // so an object keeps its keys' order; undefined crosses as itself
+// Reports is what a page posts to a probe's server, kept without a bound and
+// in the order each came: a page goes on once its post is answered, so the
+// handler adding one never waits on the reader, whatever a run's steps send.
+// The zero value holds none.
+type Reports struct {
+	mu     sync.Mutex
+	values ojson.Array
+	// a report's coming puts one token in it, which wakes a Take that waits
+	wake chan struct{}
+}
+
+// Add takes a report the page posted.
+func (r *Reports) Add(value ojson.Value) {
+	r.mu.Lock()
+	r.values = append(r.values, value)
+	wake := r.signal()
+	r.mu.Unlock()
+	select {
+	case wake <- struct{}{}:
+	default:
+	}
+}
+
+// Arrived takes each report that has come, in its order, and waits for none.
+func (r *Reports) Arrived() ojson.Array {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	taken := r.values
+	r.values = nil
+	return taken
+}
+
+// Take gives the first report not yet taken, waiting as long as wait for one
+// to come; false where none did.
+func (r *Reports) Take(wait time.Duration) (ojson.Value, bool) {
+	timer := time.NewTimer(wait)
+	defer timer.Stop()
+	for {
+		if value, ok := r.first(); ok {
+			return value, true
+		}
+		r.mu.Lock()
+		wake := r.signal()
+		r.mu.Unlock()
+		select {
+		case <-wake:
+		case <-timer.C:
+			return r.first()
+		}
+	}
+}
+
+// first takes the first report that has come; false where none has
+func (r *Reports) first() (ojson.Value, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if len(r.values) == 0 {
+		return nil, false
+	}
+	value := r.values[0]
+	r.values = r.values[1:]
+	return value, true
+}
+
+// signal is the reader's wake, made where none was; the caller holds the lock
+func (r *Reports) signal() chan struct{} {
+	if r.wake == nil {
+		r.wake = make(chan struct{}, 1)
+	}
+	return r.wake
+}
+
 const asJSON = `(async () => { const v = await (%s); return v === undefined ? undefined : JSON.stringify(v); })()`
 
 func decoded(raw any) (ojson.Value, error) {
@@ -829,6 +902,45 @@ func TouchTap(session playwright.CDPSession, x, y float64) error {
 		return fmt.Errorf("Input.dispatchTouchEvent: %w", err)
 	}
 	return nil
+}
+
+// Drive is the kind of page a command's browser opens, which decides how the command drives its
+// controls: Playwright's (chrome, chromium, firefox), Safari's on the Mac or the simulator's (ios).
+type Drive uint8
+
+const (
+	Playwright Drive = iota
+	Safari
+	Simulator
+)
+
+// DriveOf gives the drive of the browser Browser names.
+func DriveOf(browser string) Drive {
+	switch browser {
+	case "ios":
+		return Simulator
+	case "safari":
+		return Safari
+	}
+	return Playwright
+}
+
+// Click makes the element selector names click as the drive reaches it: Playwright's pointer; the Mac's
+// keyboard in Safari, which focuses the element, then presses Return; the page's own script on the
+// simulator, where WebDriver's taps never click (XCUITest's, reference/tap and reference/select, are
+// no Click).
+func (d Drive) Click(page Page, selector string) error {
+	switch d {
+	case Simulator:
+		return Script(page, selector, "click")
+	case Safari:
+		if err := Script(page, selector, "focus"); err != nil {
+			return err
+		}
+		return page.Press("Enter")
+	case Playwright:
+	}
+	return page.Click(selector)
 }
 
 // ErrNoBrowser is returned by Browser when it is given no browser's name.

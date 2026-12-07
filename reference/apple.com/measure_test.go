@@ -39,7 +39,7 @@ func saying(act probeAction) string {
 var kinds = []string{"none", "hover", "tap", "typing", "click"}
 
 // action holds action to what it decides from a probe's fields and a spec's touch: every kind, both refusals, and
-// the first kind a probe names alone; which width an action is first at is atWidth's
+// the first kind a probe names alone; which width an action is first at is TestProbeActionAtEachWidth's
 func TestAction(t *testing.T) {
 	at := pagespec.At(120, 44)
 	cases := []struct {
@@ -82,10 +82,10 @@ func TestAction(t *testing.T) {
 	}
 }
 
-// atWidth holds atWidth to what the browser loop performed for a probe read at a later width: what a tap, typing
-// or a click opens stays so as the window narrows, so from the second width on it is none; a hover is at every
-// width, its animations watched at the first alone
-func TestProbeActionAtWidth(t *testing.T) {
+// an action at the first width the probe is read at is the action, its animations watched there; at a later
+// width, what a tap, typing or a click opens stays so as the window narrows, so it is none, and a hover is at
+// every width, its animations watched at the first alone
+func TestProbeActionAtEachWidth(t *testing.T) {
 	hovered := probeAction{kind: hover, target: ".a", at: nil, keys: nil, first: false}
 	tapped := probeAction{kind: tap, target: ".b", at: nil, keys: nil, first: false}
 	typed := probeAction{kind: typing, target: "", at: nil, keys: []string{"m"}, first: false}
@@ -93,24 +93,28 @@ func TestProbeActionAtWidth(t *testing.T) {
 	cases := []struct {
 		name   string
 		action probeAction
-		taken  bool
+		later  bool
 		want   string
 	}{
-		{name: "a hover at the first width", action: hovered, taken: false, want: `hover ".a" - [] true`},
-		{name: "a hover at a later width", action: hovered, taken: true, want: `hover ".a" - [] false`},
-		{name: "a tap at the first width", action: tapped, taken: false, want: `tap ".b" - [] true`},
-		{name: "a tap at a later width", action: tapped, taken: true, want: `none "" - [] false`},
-		{name: "typing at the first width", action: typed, taken: false, want: `typing "" - [m] true`},
-		{name: "typing at a later width", action: typed, taken: true, want: `none "" - [] false`},
-		{name: "a click at the first width", action: clicked, taken: false, want: `click ".c" - [] true`},
-		{name: "a click at a later width", action: clicked, taken: true, want: `none "" - [] false`},
-		{name: "no action", action: probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, taken: false, want: `none "" - [] false`},
-		{name: "no action at a later width", action: probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, taken: true, want: `none "" - [] false`},
+		{name: "a hover at the first width", action: hovered, later: false, want: `hover ".a" - [] true`},
+		{name: "a hover at a later width", action: hovered, later: true, want: `hover ".a" - [] false`},
+		{name: "a tap at the first width", action: tapped, later: false, want: `tap ".b" - [] true`},
+		{name: "a tap at a later width", action: tapped, later: true, want: `none "" - [] false`},
+		{name: "typing at the first width", action: typed, later: false, want: `typing "" - [m] true`},
+		{name: "typing at a later width", action: typed, later: true, want: `none "" - [] false`},
+		{name: "a click at the first width", action: clicked, later: false, want: `click ".c" - [] true`},
+		{name: "a click at a later width", action: clicked, later: true, want: `none "" - [] false`},
+		{name: "no action at the first width", action: probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, later: false, want: `none "" - [] false`},
+		{name: "no action at a later width", action: probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, later: true, want: `none "" - [] false`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := saying(tc.action.atWidth(tc.taken)); got != tc.want {
-				t.Errorf("%s.atWidth(%t) = %s, want %s", saying(tc.action), tc.taken, got, tc.want)
+			got := tc.action.atFirstWidth()
+			if tc.later {
+				got = tc.action.atLaterWidth()
+			}
+			if got := saying(got); got != tc.want {
+				t.Errorf("%s at a later width %t = %s, want %s", saying(tc.action), tc.later, got, tc.want)
 			}
 		})
 	}

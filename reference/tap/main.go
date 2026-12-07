@@ -41,22 +41,12 @@ func main() {
 
 const reportWait = 10 * time.Second
 
-func take(reports <-chan ojson.Value, wait time.Duration, id string) (ojson.Value, error) {
-	select {
-	case report := <-reports:
-		return report, nil
-	case <-time.After(wait):
+func take(reports *probe.Reports, wait time.Duration, id string) (ojson.Value, error) {
+	report, ok := reports.Take(wait)
+	if !ok {
 		return nil, fmt.Errorf("no report %s after tapping %s", wait, id)
 	}
-}
-
-// arrived takes each report the page has sent, waiting for none
-func arrived(reports <-chan ojson.Value) ojson.Array {
-	taken := ojson.Array{}
-	for len(reports) > 0 {
-		taken = append(taken, <-reports)
-	}
-	return taken
+	return report, nil
 }
 
 type claim struct {
@@ -109,7 +99,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	reports := make(chan ojson.Value, len(steps))
+	reports := &probe.Reports{}
 	server, url, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.RequestURI == "/report" {
 			body, reqErr := io.ReadAll(r.Body)
@@ -122,7 +112,7 @@ func run() (bool, error) {
 				http.Error(w, reqErr.Error(), http.StatusBadRequest)
 				return
 			}
-			reports <- val
+			reports.Add(val)
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
@@ -148,7 +138,7 @@ func run() (bool, error) {
 			return false, err
 		}
 		label, tip = result.Label, result.Tip
-		recorded = arrived(reports)
+		recorded = reports.Arrived()
 	case "firefox":
 		recorded, label, err = viaTouchscreen(browser, url, reports)
 	default:
@@ -202,7 +192,7 @@ func center(page playwright.Page, id string) (float64, float64, error) {
 	return box.X + box.Width/2, box.Y + box.Height/2, nil
 }
 
-func viaDevTools(browser, url string, reports <-chan ojson.Value) (recorded ojson.Array, label string, err error) {
+func viaDevTools(browser, url string, reports *probe.Reports) (recorded ojson.Array, label string, err error) {
 	page, err := probe.Open(browser, url, nil)
 	if err != nil {
 		return nil, "", err
@@ -243,7 +233,7 @@ func viaDevTools(browser, url string, reports <-chan ojson.Value) (recorded ojso
 	return recorded, page.Label() + ", the DevTools protocol's touch events", nil
 }
 
-func viaTouchscreen(browser, url string, reports <-chan ojson.Value) (recorded ojson.Array, label string, err error) {
+func viaTouchscreen(browser, url string, reports *probe.Reports) (recorded ojson.Array, label string, err error) {
 	page, err := probe.Open(browser, url, &probe.Options{
 		Page: &playwright.BrowserNewPageOptions{Viewport: &playwright.Size{Width: 390, Height: 844}, HasTouch: playwright.Bool(true)},
 	})

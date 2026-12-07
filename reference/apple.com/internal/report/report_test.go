@@ -361,6 +361,63 @@ func TestLinesReadsAlikeImagesAndWhatAWidthDidNotRead(t *testing.T) {
 	}
 }
 
+// an image under a state is reported by its own JSON, as the image at rest is: a state's image never equals
+// another's, so its line is one where the state's image differs from rest, per width, `-` where a width's
+// state holds none, and `all` where each width's state holds the same image
+func TestLinesReportsAnImageUnderAStateByItsJSON(t *testing.T) {
+	atRest := func() *reference.Image {
+		return &reference.Image{ViewBox: "0 0 1 1", Shapes: []reference.Shape{{Shape: "path", Fill: "", Stroke: "#000"}}}
+	}
+	hovered := func() *reference.Image {
+		return &reference.Image{ViewBox: "0 0 2 2", Shapes: []reference.Shape{{Shape: "circle", Fill: "#fff"}}}
+	}
+	for _, tc := range []struct {
+		name      string
+		hover390  []reference.Style
+		stateLine string
+	}{
+		{
+			name:      "a width's state holds no image",
+			hover390:  nil,
+			stateLine: `  :hover mask                  1600:{"viewBox":"0 0 2 2","shapes":[{"shape":"circle","fill":"#fff","stroke":""}]}  390:-`,
+		},
+		{
+			name:      "each width's state holds the same image",
+			hover390:  []reference.Style{{Name: "mask", Image: hovered()}},
+			stateLine: `  :hover mask                  all {"viewBox":"0 0 2 2","shapes":[{"shape":"circle","fill":"#fff","stroke":""}]}`,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			page := reference.Page{Name: "home", Widths: []reference.Width{
+				{Width: 1600, Probes: []reference.Probe{{
+					Name: "a", HTML: "<svg>",
+					Styles: []reference.Style{{Name: "mask", Image: atRest()}},
+					States: []reference.State{{Name: "hover", Styles: []reference.Style{{Name: "mask", Image: hovered()}}}},
+				}}},
+				{Width: 390, Probes: []reference.Probe{{
+					Name: "a", HTML: "<svg>",
+					Styles: []reference.Style{{Name: "mask", Image: atRest()}},
+					States: []reference.State{{Name: "hover", Styles: tc.hover390}},
+				}}},
+			}}
+			got, err := Lines(page, "")
+			if err != nil {
+				t.Fatalf("Lines(home, \"\") error = %v, want nil", err)
+			}
+			want := []string{
+				"home:   ",
+				"",
+				"a  <svg>",
+				`  mask                         all {"viewBox":"0 0 1 1","shapes":[{"shape":"path","fill":"","stroke":"#000"}]}`,
+				tc.stateLine,
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("Lines(home, \"\") = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
 // a probe is reported whose name begins with the prefix, not one that holds it further in
 func TestLinesReportsTheProbesWhoseNamesBeginWithThePrefix(t *testing.T) {
 	page := reference.Page{Name: "home", Widths: []reference.Width{{Width: 390, Probes: []reference.Probe{
