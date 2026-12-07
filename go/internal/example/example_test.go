@@ -1,4 +1,4 @@
-package example_test
+package example
 
 import (
 	"errors"
@@ -6,11 +6,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui"
-	"github.com/at-least/ciderui/go/internal/example"
+	markup "github.com/at-least/ciderui/internal/example"
 	"github.com/at-least/ciderui/internal/kit"
 	g "maragu.dev/gomponents"
 	h "maragu.dev/gomponents/html"
@@ -19,82 +20,65 @@ import (
 type recorder struct {
 	testing.TB
 	failures int
-	message  string
 }
 
 func (r *recorder) Helper() {}
 
 func (r *recorder) Errorf(format string, args ...any) {
 	r.failures++
-	r.message = fmt.Sprintf(format, args...)
 }
 
-func TestCheckComparesTheExamplesLinesTrimmedAndJoined(t *testing.T) {
-	path := exampleOf(t, "<p>\n  <b>a b</b>\t\n</p>\n")
-	for _, testCase := range []struct {
+func TestCheckFailsWhereThePartDoesNotRenderAsTheExampleAtPath(t *testing.T) {
+	const path = "site/footer/examples/footer.html"
+	raw, err := os.ReadFile(filepath.Join(kit.Root, "components", path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range []struct {
 		name     string
-		node     g.Node
+		got      string
 		failures int
 	}{
-		{"the example's lines trimmed and joined", g.Raw("<p><b>a b</b></p>"), 0},
-		{"the example's lines as written", g.Raw("<p>\n  <b>a b</b>\t\n</p>\n"), 1},
-		{"markup the example does not have", g.Raw("<p><b>a b</b></p>x"), 1},
-		{"markup as long as the example's, not it", g.Raw("<p><b>a c</b></p>"), 1},
+		{"the example's lines trimmed and joined", markup.Trimmed(string(raw)), 0},
+		{"markup the example does not have", markup.Trimmed(string(raw)) + "x", 1},
+		{"markup as long as the example's, not it", strings.TrimSuffix(markup.Trimmed(string(raw)), ">") + "?", 1},
 	} {
 		var rec recorder
-		example.Check(&rec, testCase.node, path)
-		if rec.failures != testCase.failures {
-			t.Errorf("%s: Check failed %d times, want %d", testCase.name, rec.failures, testCase.failures)
+		Check(&rec, g.Raw(row.got), path)
+		if rec.failures != row.failures {
+			t.Errorf("%s: Check of %s failed %d times, want %d", row.name, row.got, rec.failures, row.failures)
 		}
 	}
 }
 
-func exampleOf(t *testing.T, markup string) string {
-	t.Helper()
-	file := filepath.Join(t.TempDir(), "example.html")
-	if err := os.WriteFile(file, []byte(markup), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	path, err := filepath.Rel(filepath.Join(kit.Root, "components"), file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return path
-}
-
-func TestCheckNamesTheExampleBothMarkupsAndWhereTheyFirstDiffer(t *testing.T) {
+func TestDifferenceNamesTheExampleBothMarkupsAndWhereTheyFirstDiffer(t *testing.T) {
+	const path = "site/btn/examples/btn.html"
 	const short = "<p><b>a b</b></p>"
 	digits := strings.Repeat("0123456789", 10)
 	for _, row := range []struct {
-		name, example, got string
-		at                 int
-		gotAround          string
-		exampleAround      string
+		name, got, want, difference string
 	}{
-		{"a byte of another value", short, "<p><b>a c</b></p>", 8, "<p><b>a c</b></p>", short},
-		{"the first byte", short, "a", 0, "a", short},
-		{"markup that ends where the example goes on", short, "<p><b>a b</b>", 13, "<p><b>a b</b>", short},
-		{"long markup, 40 bytes each side of the difference", digits, digits[:50] + "x" + digits[51:], 50, digits[10:50] + "x" + digits[51:90], digits[10:90]},
+		{"the same markup", short, short, ""},
+		{"a byte of another value", "<p><b>a c</b></p>", short, path + "\n got: <p><b>a c</b></p>\nwant: <p><b>a b</b></p>\nfirst differs at byte 8:\n got: \"<p><b>a c</b></p>\"\nwant: \"<p><b>a b</b></p>\""},
+		{"the first byte", "a", short, path + "\n got: a\nwant: <p><b>a b</b></p>\nfirst differs at byte 0:\n got: \"a\"\nwant: \"<p><b>a b</b></p>\""},
+		{"markup that ends where the example goes on", "<p><b>a b</b>", short, path + "\n got: <p><b>a b</b>\nwant: <p><b>a b</b></p>\nfirst differs at byte 13:\n got: \"<p><b>a b</b>\"\nwant: \"<p><b>a b</b></p>\""},
+		{"long markup, 40 bytes each side of the difference", digits[:50] + "x" + digits[51:], digits, path + "\n got: " + digits[:50] + "x" + digits[51:] + "\nwant: " + digits + "\nfirst differs at byte 50:\n got: " + strconv.Quote(digits[10:50]+"x"+digits[51:90]) + "\nwant: " + strconv.Quote(digits[10:90])},
 	} {
-		path := exampleOf(t, row.example)
-		want := fmt.Sprintf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q", path, row.got, row.example, row.at, row.gotAround, row.exampleAround)
-		var rec recorder
-		example.Check(&rec, g.Raw(row.got), path)
-		if rec.message != want {
-			t.Errorf("%s: Check's failure is\n%s\nwant\n%s", row.name, rec.message, want)
+		if got := difference(path, row.got, row.want); got != row.difference {
+			t.Errorf("difference(%q, %s, %s) =\n%s\nwant\n%s", path, row.got, row.want, got, row.difference)
 		}
 	}
 }
 
 func TestCheckPanicsOnAnExampleThatIsNotThere(t *testing.T) {
 	var rec recorder
-	if got, panicked := panicOf(func() { example.Check(&rec, g.Raw(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {
+	if got, panicked := panicOf(func() { Check(&rec, g.Raw(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {
 		t.Errorf("Check of an example that is not there panicked with %q, want the missing file named", got)
 	}
 }
 
 func TestRenderWritesQuotesAsTheExamplesDo(t *testing.T) {
-	got := example.Render(h.P(h.Title(`it's "a"`), g.Text(`it's "a"`)))
+	got := Render(h.P(h.Title(`it's "a"`), g.Text(`it's "a"`)))
 	if want := `<p title="it's &quot;a&quot;">it's &quot;a&quot;</p>`; got != want {
 		t.Errorf("Render wrote %s, want %s", got, want)
 	}
@@ -110,7 +94,7 @@ func TestRenderPanicsWithEachProblemCheckMarkupFinds(t *testing.T) {
 			t.Fatalf("CheckMarkup found %d problems in %s, want %d: %q", len(problems), html, count, problems)
 		}
 		want := "example.Render, refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n")
-		if got, panicked := panicOf(func() { example.Render(g.Raw(html)) }); !panicked || got != want {
+		if got, panicked := panicOf(func() { Render(g.Raw(html)) }); !panicked || got != want {
 			t.Errorf("Render of %s panicked with %q, want %q", html, got, want)
 		}
 	}
@@ -121,7 +105,7 @@ type failing struct{}
 func (failing) Render(io.Writer) error { return errors.New("disk full") }
 
 func TestRenderPanicsWithTheNodesError(t *testing.T) {
-	if got, panicked := panicOf(func() { example.Render(failing{}) }); !panicked || got != "disk full" {
+	if got, panicked := panicOf(func() { Render(failing{}) }); !panicked || got != "disk full" {
 		t.Errorf("Render of a node that cannot write panicked with %q, want its error", got)
 	}
 }
@@ -152,23 +136,23 @@ func TestPagesClassFailsOnAPartWithoutThePagesClassAfterItsRootOrARow(t *testing
 			t.Fatal(err)
 		}
 	}
-	writes := example.ClassRow{Root: "root large", Node: Classed{Class: example.PageClass}}
-	row := func(class string) []example.ClassRow {
-		return []example.ClassRow{{Root: writes.Root, Node: Classed{Class: class}}}
+	writes := ClassRow{Root: "root large", Node: Classed{Class: PageClass}}
+	row := func(class string) []ClassRow {
+		return []ClassRow{{Root: writes.Root, Node: Classed{Class: class}}}
 	}
 	for _, testCase := range []struct {
 		name     string
-		rows     []example.ClassRow
+		rows     []ClassRow
 		failures int
 	}{
-		{"each exported struct of the package a row's part", []example.ClassRow{writes}, 0},
+		{"each exported struct of the package a row's part", []ClassRow{writes}, 0},
 		{"a part that writes a class of its own where the page's goes", row("small"), 1},
-		{"a part that writes a class of its own after the page's", row(example.PageClass + " small"), 1},
-		{"a part that writes the page's class after more classes than its Root", []example.ClassRow{{Root: "large", Node: writes.Node}}, 1},
+		{"a part that writes a class of its own after the page's", row(PageClass + " small"), 1},
+		{"a part that writes the page's class after more classes than its Root", []ClassRow{{Root: "large", Node: writes.Node}}, 1},
 		{"a struct with a Class and no row", nil, 1},
 	} {
 		var rec recorder
-		example.PagesClass(&rec, dir, testCase.rows)
+		PagesClass(&rec, dir, testCase.rows)
 		if rec.failures != testCase.failures {
 			t.Errorf("%s: PagesClass failed %d times, want %d", testCase.name, rec.failures, testCase.failures)
 		}
@@ -178,7 +162,7 @@ func TestPagesClassFailsOnAPartWithoutThePagesClassAfterItsRootOrARow(t *testing
 func TestPagesClassPanicsOnADirectoryThatIsNotThere(t *testing.T) {
 	var rec recorder
 	missing := filepath.Join(t.TempDir(), "no-such")
-	if got, panicked := panicOf(func() { example.PagesClass(&rec, missing, nil) }); !panicked || !strings.Contains(got, missing) {
+	if got, panicked := panicOf(func() { PagesClass(&rec, missing, nil) }); !panicked || !strings.Contains(got, missing) {
 		t.Errorf("PagesClass(%q) panicked with %q, want the missing directory named", missing, got)
 	}
 }

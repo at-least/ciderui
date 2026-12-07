@@ -38,13 +38,20 @@ func Check(tb testing.TB, node g.Node, path string) {
 	if err != nil {
 		panic(err)
 	}
-	if got, want := Render(node), markup.Trimmed(string(raw)); got != want {
-		at := 0
-		for at < min(len(got), len(want)) && got[at] == want[at] {
-			at++
-		}
-		tb.Errorf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q", path, got, want, at, around(got, at), around(want, at))
+	if message := difference(path, Render(node), markup.Trimmed(string(raw))); message != "" {
+		tb.Errorf("%s", message)
 	}
+}
+
+func difference(path, got, want string) string {
+	if got == want {
+		return ""
+	}
+	at := 0
+	for at < min(len(got), len(want)) && got[at] == want[at] {
+		at++
+	}
+	return fmt.Sprintf("%s\n got: %s\nwant: %s\nfirst differs at byte %d:\n got: %q\nwant: %q", path, got, want, at, around(got, at), around(want, at))
 }
 
 const differenceContext = 40
