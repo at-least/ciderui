@@ -8,6 +8,7 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"testing"
 
 	"golang.org/x/tools/go/analysis"
+	analysischecker "golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/go/analysis/passes/inspect"
 	"golang.org/x/tools/go/ast/inspector"
 )
@@ -109,20 +111,13 @@ func analyzeConsumerBody(t *testing.T, body string) []string {
 
 func runWithCompile(compile func(entry, out string) error, args ...string) (int, string) {
 	var stderr bytes.Buffer
-	code := run(
-		args,
-		&stderr,
-		func([]string) {},
-		func(out string, dirs []string) error {
-			return css(out, dirs, compile)
-		},
-	)
+	code := run(args, &stderr, func(io.Writer, []string) int { return 0 }, compile)
 	return code, stderr.String()
 }
 
-// @invariant: hold makes each file under a directory of its own, which the test then runs in: css names the
-// directories it reads as given
-func hold(t *testing.T, files ...string) {
+// @invariant: holdHere makes each file under a directory of its own and makes it the working directory: css names
+// the directories it reads as given
+func holdHere(t *testing.T, files ...string) {
 	t.Helper()
 	dir := t.TempDir()
 	for _, file := range files {
@@ -151,6 +146,8 @@ func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
 		{"css", "-h", "."},
 		{"css", "out.css", "-h"},
 		{"lint", "./..."},
+		// @external: go vet -vettool=ciderui asks the tool for its flags first
+		{"-flags"},
 	} {
 		var stderr bytes.Buffer
 		checkCalled := false
@@ -158,8 +155,11 @@ func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
 		code := run(
 			args,
 			&stderr,
-			func([]string) { checkCalled = true },
-			func(string, []string) error {
+			func(io.Writer, []string) int {
+				checkCalled = true
+				return 0
+			},
+			func(string, string) error {
 				cssCalled = true
 				return nil
 			},
@@ -171,23 +171,56 @@ func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
 	}
 }
 
-func TestRunChecksThePackagesItIsGiven(t *testing.T) {
+func TestRunHandsCheckItsPatternsAndStderrAndExitsWithItsCode(t *testing.T) {
 	var stderr bytes.Buffer
-	var gotPackages []string
+	var gotPatterns []string
 	cssCalled := false
 	code := run(
 		[]string{"check", "./...", "./pages"},
 		&stderr,
-		func(packages []string) { gotPackages = packages },
-		func(string, []string) error {
+		func(w io.Writer, patterns []string) int {
+			gotPatterns = patterns
+			if _, err := fmt.Fprintln(w, "site.Btn is missing field FullWidth"); err != nil {
+				t.Fatal(err)
+			}
+			return 3
+		},
+		func(string, string) error {
 			cssCalled = true
 			return nil
 		},
 	)
-	wantPackages := []string{"./...", "./pages"}
-	if code != 0 || stderr.String() != "" || !slices.Equal(gotPackages, wantPackages) || cssCalled {
-		t.Errorf("run(check ./..., ./pages) = (code %d, stderr %q, packages %q, cssCalled %t), want (0, \"\", %q, false)",
-			code, stderr.String(), gotPackages, cssCalled, wantPackages)
+	wantPatterns := []string{"./...", "./pages"}
+	const wantStderr = "site.Btn is missing field FullWidth\n"
+	if code != 3 || stderr.String() != wantStderr || !slices.Equal(gotPatterns, wantPatterns) || cssCalled {
+		t.Errorf("run(check ./..., ./pages) = (code %d, stderr %q, patterns %q, cssCalled %t), want (3, %q, %q, false)",
+			code, stderr.String(), gotPatterns, cssCalled, wantStderr, wantPatterns)
+	}
+}
+
+func TestExitCodeIsThreeForADiagnosticAndOneForAFailure(t *testing.T) {
+	failed := errors.New("analysis skipped due to errors in package")
+	missing := []analysis.Diagnostic{{Message: "site.Btn is missing field FullWidth"}}
+	for _, row := range []struct {
+		name       string
+		loadErrors int
+		roots      []*analysischecker.Action
+		want       int
+	}{
+		{"a package with each field", 0, []*analysischecker.Action{{IsRoot: true}}, 0},
+		{"a diagnostic on a package named", 0, []*analysischecker.Action{{IsRoot: true, Diagnostics: missing}}, 3},
+		{"a diagnostic on a dependency alone", 0, []*analysischecker.Action{{IsRoot: true, Deps: []*analysischecker.Action{{Diagnostics: missing}}}}, 0},
+		{"a package that did not load", 1, nil, 1},
+		{"a package the analysis failed on", 0, []*analysischecker.Action{{IsRoot: true, Err: failed}}, 1},
+		{"a dependency the analysis failed on", 0, []*analysischecker.Action{{IsRoot: true, Deps: []*analysischecker.Action{{Err: failed}}}}, 1},
+		{"a diagnostic and a package the analysis failed on", 0, []*analysischecker.Action{{IsRoot: true, Diagnostics: missing}, {IsRoot: true, Err: failed}}, 1},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			graph := &analysischecker.Graph{Roots: row.roots}
+			if got := exitCode(row.loadErrors, graph); got != row.want {
+				t.Errorf("exitCode(%d, a graph of %s) = %d, want %d", row.loadErrors, row.name, got, row.want)
+			}
+		})
 	}
 }
 
@@ -231,7 +264,7 @@ func TestCSSNamesADirectoryItCannotScanAndCompilesNothing(t *testing.T) {
 		{"the working directory, whose Go files are in a subdirectory alone", []string{"pages/page.go"}, ".", "css: ." + noGoFiles},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			hold(t, row.files...)
+			holdHere(t, row.files...)
 			want := row.want
 			if want == "" {
 				_, statErr := os.Stat(row.arg)
@@ -250,7 +283,7 @@ func TestCSSNamesADirectoryItCannotScanAndCompilesNothing(t *testing.T) {
 }
 
 func TestCSSHandsTailwindAnEntryNamingEachPackagesGoFiles(t *testing.T) {
-	hold(t, "pages/page.go", "pages/page_test.go", "admin/admin.go", "admin/admin_test.go")
+	holdHere(t, "pages/page.go", "pages/page_test.go", "admin/admin.go", "admin/admin_test.go")
 	workingDir, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)
@@ -295,7 +328,7 @@ func TestCSSLeavesNoTempDirBehindWhetherTailwindSucceedsOrFails(t *testing.T) {
 		{"fails", errors.New("tailwindcss: exit status 1")},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			hold(t, "pages/page.go")
+			holdHere(t, "pages/page.go")
 			var tempDir string
 			_, _ = runWithCompile(func(entry, _ string) error {
 				tempDir = filepath.Dir(entry)
@@ -309,7 +342,7 @@ func TestCSSLeavesNoTempDirBehindWhetherTailwindSucceedsOrFails(t *testing.T) {
 }
 
 func TestRunPrintsACssErrorAndExitsOne(t *testing.T) {
-	hold(t, "pages/page.go")
+	holdHere(t, "pages/page.go")
 	compileErr := errors.New("tailwindcss: exit status 1\nEISDIR: illegal operation on a directory")
 	code, gotStderr := runWithCompile(func(string, string) error { return compileErr }, "css", "out.css", "pages")
 	if want := "css: " + compileErr.Error() + "\n"; code != 1 || gotStderr != want {
@@ -318,7 +351,7 @@ func TestRunPrintsACssErrorAndExitsOne(t *testing.T) {
 }
 
 func TestRunExitsOneWhenItCannotWriteStderr(t *testing.T) {
-	if code := run(nil, failingWriter{}, func([]string) {}, func(string, []string) error { return nil }); code != 1 {
+	if code := run(nil, failingWriter{}, nil, nil); code != 1 {
 		t.Errorf("run(nil) to a stderr that cannot be written exited %d, want 1", code)
 	}
 }

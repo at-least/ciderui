@@ -17,28 +17,26 @@ import (
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/internal/pinned"
 	"golang.org/x/tools/go/analysis"
-	"golang.org/x/tools/go/analysis/singlechecker"
+	"golang.org/x/tools/go/analysis/checker"
+	"golang.org/x/tools/go/packages"
 )
 
 const usage = `usage: go tool ciderui check ./...: fails a ciderui struct literal that leaves a field out
        go tool ciderui css <out.css> <package dir>...: writes the utilities the directories' Go files use to <out.css>`
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stderr, check, func(out string, dirs []string) error {
-		return css(out, dirs, pinned.RunTailwind)
-	}))
+	os.Exit(run(os.Args[1:], os.Stderr, check, pinned.RunTailwind))
 }
 
-func run(args []string, stderr io.Writer, runCheck func([]string), runCSS func(string, []string) error) int {
-	// @trap: no flags: singlechecker's (-e, -i) would each be a second
-	// way to run the one check, and a flag given to css would be a file named -h
+func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns []string) int, compile func(entry, out string) error) int {
+	// @trap: no flags: an option of the check would be a second way to run
+	// it, and a flag given to css would be a file named -h
 	flagged := slices.ContainsFunc(args, func(arg string) bool { return strings.HasPrefix(arg, "-") })
 	switch {
 	case !flagged && len(args) >= 2 && args[0] == "check":
-		runCheck(args[1:])
-		return 0
+		return check(stderr, args[1:])
 	case !flagged && len(args) >= 3 && args[0] == "css":
-		if err := runCSS(args[1], args[2:]); err != nil {
+		if err := css(args[1], args[2:], compile); err != nil {
 			return writeStderr(stderr, 1, "css:", err)
 		}
 		return 0
@@ -63,14 +61,47 @@ func newExhaustructAnalyzer() (*analysis.Analyzer, error) {
 	)
 }
 
-func check(packages []string) {
+func check(stderr io.Writer, patterns []string) int {
 	exhaustruct, err := newExhaustructAnalyzer()
 	if err != nil {
 		panic(err)
 	}
-	// @external: singlechecker reads os.Args itself
-	os.Args = append([]string{os.Args[0]}, packages...)
-	singlechecker.Main(exhaustruct)
+	analyzers := []*analysis.Analyzer{exhaustruct}
+	// @external: go list loads the packages and prints each one's errors to os.Stderr
+	loaded, err := packages.Load(&packages.Config{Mode: packages.LoadSyntax | packages.NeedModule, Tests: true}, patterns...)
+	if err == nil && len(loaded) == 0 {
+		err = fmt.Errorf("%s matched no packages", strings.Join(patterns, " "))
+	}
+	if err != nil {
+		return writeStderr(stderr, 1, exhaustruct.Name+":", err)
+	}
+	loadErrors := packages.PrintErrors(loaded)
+	graph, err := checker.Analyze(analyzers, loaded, nil)
+	if err != nil {
+		return writeStderr(stderr, 1, exhaustruct.Name+":", err)
+	}
+	if err := graph.PrintText(stderr, -1); err != nil {
+		return 1
+	}
+	return exitCode(loadErrors, graph)
+}
+
+// @external: the codes go vet's drivers exit with, which a site's build reads: 3 for a diagnostic on a package named, 1
+// for a package that did not load or that the analysis failed on
+func exitCode(loadErrors int, graph *checker.Graph) int {
+	failed := loadErrors > 0
+	diagnosed := false
+	for act := range graph.All() {
+		failed = failed || act.Err != nil
+		diagnosed = diagnosed || act.IsRoot && len(act.Diagnostics) > 0
+	}
+	switch {
+	case failed:
+		return 1
+	case diagnosed:
+		return 3
+	}
+	return 0
 }
 
 func cssSources(dirs []string) ([]string, error) {
