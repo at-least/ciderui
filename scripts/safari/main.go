@@ -8,6 +8,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -71,6 +72,10 @@ func main() {
 		cmd.Env = each.env
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
+			var exited *exec.ExitError
+			if !errors.As(err, &exited) {
+				fmt.Fprintln(os.Stderr, "safari:", err)
+			}
 			if recording {
 				fmt.Fprintf(os.Stderr, "safari: %s failed\n", each.name)
 			}

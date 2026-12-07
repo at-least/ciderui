@@ -63,6 +63,22 @@ func TestPassesRecordsThenVerifiesWithoutTheVariable(t *testing.T) {
 	}
 }
 
+// go test prints its own diagnostics; a go that does not start prints none, so main says the error
+func TestMainPrintsTheErrorWhenGoDoesNotStartAndExitsOne(t *testing.T) {
+	cmd := exec.Command(os.Args[0], "./components/site/btn")
+	cmd.Env = append(os.Environ(), runSafariMain+"=1", "PATH="+t.TempDir())
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	var exit *exec.ExitError
+	if err := cmd.Run(); err != nil && !errors.As(err, &exit) {
+		t.Fatalf("run subprocess: %v", err)
+	}
+	want := "safari: exec: \"go\": executable file not found in $PATH\n"
+	if code := cmd.ProcessState.ExitCode(); code != 1 || stdout.String() != "" || stderr.String() != want {
+		t.Errorf("go not on PATH: got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout.String(), stderr.String(), "", want)
+	}
+}
+
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		cmd := exec.Command(os.Args[0], "./components/site/btn")
