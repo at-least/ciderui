@@ -55,7 +55,7 @@ func openSurfacePage(instance *browser.Browser, set, axeScript string) (*browser
 }
 
 func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) ([]string, error) {
-	example, err := os.ReadFile(filepath.Join(kit.Root, item.part.Dir, "examples", item.file))
+	example, err := kit.ExampleHTML(item.part, item.file)
 	if err != nil {
 		return nil, err
 	}

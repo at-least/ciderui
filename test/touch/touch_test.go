@@ -10,8 +10,6 @@ package touch
 import (
 	"fmt"
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -97,7 +95,7 @@ func TestTouch(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, file := range files {
-			example, err := os.ReadFile(filepath.Join(kit.Root, part.Dir, "examples", file))
+			example, err := kit.ExampleHTML(part, file)
 			if err != nil {
 				t.Fatal(err)
 			}

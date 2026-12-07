@@ -47,7 +47,7 @@ func TestExamples(t *testing.T) {
 			t.Fatal(filesErr)
 		}
 		for _, file := range files {
-			example, readErr := os.ReadFile(filepath.Join(kit.Root, part.Dir, "examples", file))
+			example, readErr := kit.ExampleHTML(part, file)
 			if readErr != nil {
 				t.Fatal(readErr)
 			}

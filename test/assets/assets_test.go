@@ -42,7 +42,7 @@ func one(t *testing.T, p *browser.Page, selector, prop string) string {
 }
 
 func TestAssets(t *testing.T) {
-	own, err := kit.OwnSheet("px-8 md:px-8")
+	own, err := kit.CompileOwnSheet("px-8 md:px-8")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -204,7 +204,7 @@ func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[st
 		site:       site,
 		origin:     origin,
 		profileDir: filepath.Join(homeDir, "Library", "Application Support", "ciderui-signed-in"),
-		resultsDir: filepath.Join(kit.Root, "reference", site, "results"),
+		resultsDir: kit.ResultsDir(site),
 		specs:      specs,
 		records:    records,
 	}

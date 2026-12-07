@@ -38,9 +38,11 @@ type Surface struct {
 }
 
 // A Set is one of the kit's sets, the parts under components/<name>. Surfaces are its
-// scheme and card grounds, every one: axe audits each example on each.
+// scheme and card grounds, every one: axe audits each example on each. Frame is what an
+// example is set in when no surface is asked for.
 type Set struct {
 	Name     string
+	Frame    Surface
 	Surfaces []Surface
 }
 
@@ -53,7 +55,8 @@ var Sets = []Set{
 		},
 	},
 	{
-		Name: "console",
+		Name:  "console",
+		Frame: Surface{Open: `<div class="cui-console-page">`, Close: `</div>`},
 		Surfaces: []Surface{
 			{"page", `<div class="cui-console-page">`, `</div>`},
 			{"dark", `<div class="cui-console-page cui-dark">`, `</div>`},
@@ -67,6 +70,7 @@ type Part struct {
 	Set      string
 	Name     string
 	Dir      string
+	Frame    Surface
 	Surfaces []Surface
 }
 
@@ -84,7 +88,7 @@ func partsIn(root string) ([]Part, error) {
 			if !entry.IsDir() {
 				continue
 			}
-			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name(), Surfaces: set.Surfaces})
+			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name(), Frame: set.Frame, Surfaces: set.Surfaces})
 		}
 	}
 	slices.SortStableFunc(parts, func(left, right Part) int { return strings.Compare(left.Name, right.Name) })
@@ -118,7 +122,7 @@ type Sheet struct {
 
 var importPath = regexp.MustCompile(`@import "([^"]+)"`)
 
-func compileEntry(root string, sheet Sheet) (string, error) {
+func tailwindEntry(root string, sheet Sheet) (string, error) {
 	classes, err := json.Marshal(sheet.Classes)
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
@@ -138,12 +142,8 @@ func compileEntry(root string, sheet Sheet) (string, error) {
 	return entry.String(), nil
 }
 
-func Compile(sheet Sheet) (string, error) {
-	entry, err := compileEntry(Root, sheet)
-	if err != nil {
-		return "", err
-	}
-	dir, err := os.MkdirTemp("", "ciderui-test-")
+func tailwindSource(entry string) (string, error) {
+	dir, err := os.MkdirTemp("", "ciderui-entry-")
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
 	}
@@ -155,17 +155,16 @@ func Compile(sheet Sheet) (string, error) {
 	return tailwind(path)
 }
 
-func OwnSheet(classes string) (string, error) {
-	dir, err := os.MkdirTemp("", "ciderui-own-")
+func Compile(sheet Sheet) (string, error) {
+	entry, err := tailwindEntry(Root, sheet)
 	if err != nil {
-		return "", fmt.Errorf("kit: %w", err)
+		return "", err
 	}
-	defer os.RemoveAll(dir)
-	path := filepath.Join(dir, "entry.css")
-	if err := os.WriteFile(path, []byte(pinned.UtilitiesEntry(filepath.Join(Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes))), 0o644); err != nil {
-		return "", fmt.Errorf("kit: %w", err)
-	}
-	return tailwind(path)
+	return tailwindSource(entry)
+}
+
+func CompileOwnSheet(classes string) (string, error) {
+	return tailwindSource(pinned.UtilitiesEntry(filepath.Join(Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes)))
 }
 
 func Shipped(set string) (string, error) {
@@ -214,8 +213,7 @@ func distSheet(imports, classes, sources []string) Sheet {
 	}
 }
 
-// Dist compiles dist/<set>.css with Tailwind base, Inter, set parts, and example utilities.
-func Dist(set string) (string, error) {
+func compileDist(set string) (string, error) {
 	all, err := Parts()
 	if err != nil {
 		return "", err
@@ -232,35 +230,37 @@ func Dist(set string) (string, error) {
 	return Compile(distSheet(imports, classes, sources))
 }
 
-func CompileZolaTheme() (string, error) {
+func compileZolaTheme() (string, error) {
 	return tailwind(filepath.Join(Root, "zola/css/ciderui-zola.css"))
 }
 
 func WriteAll() error {
-	return writeAll(Root, Sets, Dist, CompileZolaTheme)
+	return writeAll(Root, Sets, compileDist, compileZolaTheme)
 }
 
 func writeAll(root string, sets []Set, buildDist func(string) (string, error), buildZola func() (string, error)) error {
-	distDir := filepath.Join(root, "dist")
-	if err := os.MkdirAll(distDir, 0o755); err != nil {
-		return fmt.Errorf("kit: %w", err)
-	}
-	for _, set := range sets {
+	sheets := make([]string, len(sets))
+	for i, set := range sets {
 		css, err := buildDist(set.Name)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(distDir, set.Name+".css"), []byte(css), 0o644); err != nil {
-			return fmt.Errorf("kit: %w", err)
-		}
+		sheets[i] = css
 	}
 	zolaCSS, err := buildZola()
 	if err != nil {
 		return err
 	}
-	zolaDir := filepath.Join(root, "zola/static")
-	if err := os.MkdirAll(zolaDir, 0o755); err != nil {
-		return fmt.Errorf("kit: %w", err)
+	distDir, zolaDir := filepath.Join(root, "dist"), filepath.Join(root, "zola/static")
+	for _, dir := range []string{distDir, zolaDir} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return fmt.Errorf("kit: %w", err)
+		}
+	}
+	for i, set := range sets {
+		if err := os.WriteFile(filepath.Join(distDir, set.Name+".css"), []byte(sheets[i]), 0o644); err != nil {
+			return fmt.Errorf("kit: %w", err)
+		}
 	}
 	if err := os.WriteFile(filepath.Join(zolaDir, "ciderui-zola.css"), []byte(zolaCSS), 0o644); err != nil {
 		return fmt.Errorf("kit: %w", err)
@@ -268,8 +268,12 @@ func writeAll(root string, sets []Set, buildDist func(string) (string, error), b
 	return nil
 }
 
-func ExampleFiles(part Part) ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join(Root, part.Dir, "examples"))
+func ResultsDir(site string) string { return filepath.Join(Root, "reference", site, "results") }
+
+func ExampleFiles(part Part) ([]string, error) { return exampleFilesIn(Root, part) }
+
+func exampleFilesIn(root string, part Part) ([]string, error) {
+	entries, err := os.ReadDir(filepath.Join(root, part.Dir, "examples"))
 	if err != nil {
 		return nil, fmt.Errorf("kit: %w", err)
 	}
@@ -279,17 +283,25 @@ func ExampleFiles(part Part) ([]string, error) {
 			files = append(files, entry.Name())
 		}
 	}
-	slices.Sort(files)
 	return files, nil
 }
 
-func FramedExampleHTML(part Part, file string) (string, error) {
-	raw, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
+func ExampleHTML(part Part, file string) (string, error) { return exampleHTMLIn(Root, part, file) }
+
+func exampleHTMLIn(root string, part Part, file string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(root, part.Dir, "examples", file))
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
 	}
-	if part.Set == "console" {
-		return `<div class="cui-console-page">` + string(raw) + `</div>`, nil
-	}
 	return string(raw), nil
 }
+
+func FramedExampleHTML(part Part, file string) (string, error) {
+	html, err := ExampleHTML(part, file)
+	if err != nil {
+		return "", err
+	}
+	return framed(part, html), nil
+}
+
+func framed(part Part, html string) string { return part.Frame.Open + html + part.Frame.Close }

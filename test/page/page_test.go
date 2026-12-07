@@ -187,7 +187,7 @@ func TestPage(t *testing.T) {
 		id        string
 		below, at int
 	}{{"md", 734, 735}, {"lg", 1068, 1069}, {"xl", 1440, 1441}}
-	breakpointSheet, err := kit.OwnSheet("sm:underline md:underline lg:underline xl:underline 2xl:underline")
+	breakpointSheet, err := kit.CompileOwnSheet("sm:underline md:underline lg:underline xl:underline 2xl:underline")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +220,7 @@ func TestPage(t *testing.T) {
 
 	// @invariant: a site's setup as README.md tells it: its own utilities' stylesheet, built once,
 	// linked after the set's dist stylesheet
-	own, err := kit.OwnSheet(ownClasses)
+	own, err := kit.CompileOwnSheet(ownClasses)
 	if err != nil {
 		t.Fatal(err)
 	}

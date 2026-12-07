@@ -52,7 +52,7 @@ func TestComponentsWriteTheExamples(t *testing.T) {
 			t.Fatalf("%s: no end comment in the built page", row.example)
 		}
 		part, file, _ := strings.Cut(row.example, "/")
-		src, err := os.ReadFile(filepath.Join(kit.Root, "components/site", part, "examples", file+".html"))
+		src, err := kit.ExampleHTML(kit.Part{Set: "site", Name: part, Dir: "components/site/" + part}, file+".html")
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -5,13 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pagespec"
 	"github.com/at-least/ciderui/internal/probe"
@@ -395,7 +395,7 @@ func measure(name string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := refgen.WriteRecord(filepath.Join(probe.Dir("apple.com"), "results"), name, result); err != nil {
+	if err := refgen.WriteRecord(kit.ResultsDir("apple.com"), name, result); err != nil {
 		return 0, err
 	}
 	widthLabels := make([]string, 0, len(spec.Widths))

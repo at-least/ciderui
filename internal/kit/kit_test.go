@@ -9,15 +9,7 @@ import (
 	"testing"
 )
 
-// @external: withRoot points the package's Root at dir for the test. Not from a parallel test: Root is the package's.
-func withRoot(t *testing.T, dir string) {
-	t.Helper()
-	before := Root
-	Root = dir
-	t.Cleanup(func() { Root = before })
-}
-
-func TestCompileEntryWritesTailwindTheClassesTheSourcesAndTheSheet(t *testing.T) {
+func TestTailwindEntryWritesTailwindTheClassesTheSourcesAndTheSheet(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name  string
@@ -48,7 +40,7 @@ func TestCompileEntryWritesTailwindTheClassesTheSourcesAndTheSheet(t *testing.T)
 			want:  "@import \"tailwindcss\" source(none);\n@source inline(\"a \\\"b\\\"\");\n@import \"/work/tree/index.css\";\n",
 		},
 	} {
-		got, err := compileEntry(tc.root, tc.sheet)
+		got, err := tailwindEntry(tc.root, tc.sheet)
 		if err != nil {
 			t.Fatalf("compileEntry(%s): %v", tc.name, err)
 		}
@@ -114,24 +106,19 @@ func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("partsIn(%s): %v", root, err)
 	}
-	var site, console []Surface
+	sets := map[string]Set{}
 	for _, set := range Sets {
-		if set.Name == "site" {
-			site = set.Surfaces
-		}
-		if set.Name == "console" {
-			console = set.Surfaces
-		}
+		sets[set.Name] = set
 	}
 	want := []Part{
-		{Set: "console", Name: "alert", Dir: "components/console/alert", Surfaces: console},
-		{Set: "site", Name: "nav", Dir: "components/site/nav", Surfaces: site},
+		{Set: "console", Name: "alert", Dir: "components/console/alert", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
+		{Set: "site", Name: "nav", Dir: "components/site/nav", Frame: sets["site"].Frame, Surfaces: sets["site"].Surfaces},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("partsIn(%s) = %+v, want %+v", root, got, want)
 	}
 	for i := range want {
-		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || !slices.Equal(got[i].Surfaces, want[i].Surfaces) {
+		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || got[i].Frame != want[i].Frame || !slices.Equal(got[i].Surfaces, want[i].Surfaces) {
 			t.Errorf("partsIn(%s)[%d] = %+v, want %+v", root, i, got[i], want[i])
 		}
 	}
@@ -218,10 +205,9 @@ func TestWriteAllWritesEachSetsSheetThenTheZolaSheet(t *testing.T) {
 func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	sentinel := errors.New("compile boom")
 	for _, tc := range []struct {
-		name   string
-		failed string
-		dist   func(string) (string, error)
-		zola   func() (string, error)
+		name string
+		dist func(string) (string, error)
+		zola func() (string, error)
 	}{
 		{
 			name: "a set's",
@@ -239,7 +225,28 @@ func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	} {
 		err := writeAll(t.TempDir(), []Set{{Name: "site"}}, tc.dist, tc.zola)
 		if !errors.Is(err, sentinel) {
-			t.Errorf("writeAll with %s build failing = %v, want %v", tc.failed, err, sentinel)
+			t.Errorf("writeAll with %s build failing = %v, want %v", tc.name, err, sentinel)
+		}
+	}
+}
+
+// @invariant: every sheet is built before one is written: a build that fails leaves dist/ as it was
+func TestWriteAllWritesNoSheetWhenALaterBuildFails(t *testing.T) {
+	sentinel := errors.New("compile boom")
+	dist := func(set string) (string, error) {
+		if set == "console" {
+			return "", sentinel
+		}
+		return "/* " + set + " */\n", nil
+	}
+	zola := func() (string, error) { return "/* zola */\n", nil }
+	root := t.TempDir()
+	if err := writeAll(root, []Set{{Name: "site"}, {Name: "console"}}, dist, zola); !errors.Is(err, sentinel) {
+		t.Fatalf("writeAll with the console build failing = %v, want %v", err, sentinel)
+	}
+	for _, sheet := range []string{"dist/site.css", "zola/static/ciderui-zola.css"} {
+		if _, err := os.Stat(filepath.Join(root, sheet)); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("after the console build failed, %s reads back with %v, want %v", sheet, err, os.ErrNotExist)
 		}
 	}
 }
@@ -268,9 +275,9 @@ func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 }
 
 // @external: a part with three files in its examples, one not a page
-func writeExamples(t *testing.T, root, set string) Part {
+func writeExamples(t *testing.T, root string) Part {
 	t.Helper()
-	part := Part{Set: set, Name: "x", Dir: "components/" + set + "/x"}
+	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
 	dir := filepath.Join(root, part.Dir, "examples")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("mkdir %s: %v", dir, err)
@@ -284,30 +291,44 @@ func writeExamples(t *testing.T, root, set string) Part {
 }
 
 // @invariant: a part's examples are its .html files, by name
-func TestExampleFilesListsAPartsPagesByName(t *testing.T) {
+func TestExampleFilesInListsAPartsPagesByName(t *testing.T) {
 	root := t.TempDir()
-	withRoot(t, root)
-	part := writeExamples(t, root, "site")
-	got, err := ExampleFiles(part)
+	part := writeExamples(t, root)
+	got, err := exampleFilesIn(root, part)
 	want := []string{"first.html", "second.html"}
 	if err != nil || !slices.Equal(got, want) {
-		t.Errorf("ExampleFiles(%s) = (%q, %v), want (%q, nil)", part.Dir, got, err, want)
+		t.Errorf("exampleFilesIn(%s) = (%q, %v), want (%q, nil)", part.Dir, got, err, want)
 	}
 }
 
-func TestFramedExampleHTMLFramesAConsolePartsPageInItsPageClass(t *testing.T) {
+func TestExampleHTMLInReadsAnExamplesMarkup(t *testing.T) {
 	root := t.TempDir()
-	withRoot(t, root)
+	part := writeExamples(t, root)
+	got, err := exampleHTMLIn(root, part, "first.html")
+	want := "<p>first.html</p>"
+	if err != nil || got != want {
+		t.Errorf("exampleHTMLIn(%s, first.html) = (%q, %v), want (%q, nil)", part.Dir, got, err, want)
+	}
+}
+
+// @invariant: a console example with no surface asked for is set in the console page, a site one in nothing
+func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		set  string
 		want string
 	}{
-		{set: "site", want: "<p>first.html</p>"},
-		{set: "console", want: `<div class="cui-console-page"><p>first.html</p></div>`},
+		{set: "site", want: "<p>example</p>"},
+		{set: "console", want: `<div class="cui-console-page"><p>example</p></div>`},
 	} {
-		got, err := FramedExampleHTML(writeExamples(t, root, tc.set), "first.html")
-		if err != nil || got != tc.want {
-			t.Errorf("FramedExampleHTML(a %s part, first.html) = (%q, %v), want (%q, nil)", tc.set, got, err, tc.want)
+		var part Part
+		for _, set := range Sets {
+			if set.Name == tc.set {
+				part = Part{Set: set.Name, Frame: set.Frame}
+			}
+		}
+		if got := framed(part, "<p>example</p>"); got != tc.want {
+			t.Errorf("framed(a %s part, <p>example</p>) = %q, want %q", tc.set, got, tc.want)
 		}
 	}
 }

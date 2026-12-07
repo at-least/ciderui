@@ -772,7 +772,7 @@ func Dir(name string) string { return filepath.Join(kit.Root, "reference", name)
 
 // Record writes reference/<name>/results/<file> as JSON.stringify(v, null, 1) wrote it.
 func Record(name, file string, value ojson.Value) error {
-	dir := filepath.Join(Dir(name), "results")
+	dir := kit.ResultsDir(name)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
