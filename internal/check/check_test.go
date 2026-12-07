@@ -41,8 +41,9 @@ func TestSameTakesEqualTextAndPixelLengthsWithinTheMaxDiff(t *testing.T) {
 		{got: "16px", want: "1rem", maxDiff: tolerance, wantSame: false},
 		{got: "16", want: "16px", maxDiff: tolerance, wantSame: false},
 		{got: "8px 16px", want: "8px 16.01px", maxDiff: tolerance, wantSame: false},
-		{got: "1.2.3px", want: "1.2px", maxDiff: tolerance, wantSame: false},
-		{got: "1.2px", want: "1.2.3px", maxDiff: tolerance, wantSame: false},
+		// ParseFloat gives 0 for a number it cannot read: 0px must not then pass
+		{got: "1.2.3px", want: "0px", maxDiff: tolerance, wantSame: false},
+		{got: "0px", want: "1.2.3px", maxDiff: tolerance, wantSame: false},
 	} {
 		if got := same(tc.got, tc.want, tc.maxDiff); got != tc.wantSame {
 			t.Errorf("same(%q, %q, %v) = %v, want %v", tc.got, tc.want, tc.maxDiff, got, tc.wantSame)
