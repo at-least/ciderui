@@ -16,10 +16,13 @@ final class TapTests: XCTestCase {
         let web = safari.webViews.firstMatch
         XCTAssertTrue(web.staticTexts["ready"].waitForExistence(timeout: 60), "the page did not show")
         let dismiss = safari.otherElements["PopoverDismissRegion"]
+        // One line for each way this went: the run reading the log fails without it.
         if dismiss.waitForExistence(timeout: 5) {
             safari.popovers.firstMatch.buttons["xmark.circle.fill"].tap()
             XCTAssertTrue(dismiss.waitForNonExistence(timeout: 5), "Safari's tip did not close")
             print("ciderui-tap: Safari's tip closed")
+        } else {
+            print("ciderui-tap: Safari's tip was not shown")
         }
         for (i, step) in steps.enumerated() {
             XCTAssertFalse(dismiss.exists, "a popover of Safari's is over the page")

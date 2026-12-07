@@ -102,7 +102,7 @@ func evaluated(value ojson.Value) (any, error) {
 
 // the simulator's runtime is named, never left to safaridriver's selection: unpinned selection can pick
 // unreachable runtimes. 27.2 is the mini's, the one machine the probes run on (decision 67)
-const iosVersion = "27.2"
+const IOSVersion = "27.2"
 
 // Options configures Open.
 type Options struct {
@@ -375,7 +375,7 @@ func (t safariTarget) capabilities() map[string]any {
 	if !t.simulator {
 		return map[string]any{"browserName": "safari"}
 	}
-	return map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": iosVersion}
+	return map[string]any{"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": IOSVersion}
 }
 
 type safariPage struct {

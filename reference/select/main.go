@@ -128,7 +128,7 @@ func run() (bool, error) {
 		steps := []string{"Search", "type:mac", "More", "press:Explore"}
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
 			from := sent.len()
-			result, tapErr := xcuitest.Taps(origin+path, steps)
+			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, steps)
 			if tapErr != nil {
 				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(sent.since(from)))
 				return xcuitest.Result{}, nil, tapErr

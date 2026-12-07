@@ -166,7 +166,7 @@ func run() (bool, error) {
 			labels = append(labels, step.label)
 		}
 		var result xcuitest.Result
-		result, err = xcuitest.Taps(url, labels)
+		result, err = xcuitest.Taps(os.Environ(), url, labels)
 		if err != nil {
 			return false, err
 		}
