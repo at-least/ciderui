@@ -27,6 +27,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
@@ -71,7 +72,7 @@ func frame(id string) string {
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
@@ -82,7 +83,7 @@ func run() (bool, error) {
 	if err = writeSite(site); err != nil {
 		return false, err
 	}
-	server, origin, err := probe.Serve(site, 0)
+	server, origin, err := probe.Serve(site)
 	if err != nil {
 		return false, err
 	}
@@ -127,7 +128,7 @@ func run() (bool, error) {
 		{Key: "claims", Value: claims},
 		{Key: "label", Value: ojson.String(label)},
 	}
-	if err := probe.Record("console", browser+".json", got); err != nil {
+	if err := probe.Record(kit.ResultsDir("console"), browser+".json", got); err != nil {
 		return false, err
 	}
 	if len(fails) > 0 {

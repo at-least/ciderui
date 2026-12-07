@@ -43,7 +43,7 @@ func main() {
 }
 
 func svgJS() (string, error) {
-	src, err := os.ReadFile(filepath.Join(probe.Dir("icons"), "svg.js"))
+	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("icons"), "svg.js"))
 	if err != nil {
 		return "", err
 	}
@@ -102,7 +102,7 @@ type iconRecord struct {
 }
 
 func record(rec iconRecord) error {
-	return probe.Record("icons", rec.file, ojson.Object{
+	return probe.Record(kit.ResultsDir("icons"), rec.file, ojson.Object{
 		{Key: "browser", Value: ojson.String(rec.label)},
 		{Key: "date", Value: probe.Date()},
 		{Key: "ours", Value: rec.ours},

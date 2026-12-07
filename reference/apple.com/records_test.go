@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	"github.com/at-least/ciderui/reference/apple.com/results"
 )
@@ -15,7 +15,7 @@ import (
 // each results/<name>.go is a key of results.Pages: a record is written before the registry that
 // names it, so a registry that failed to write leaves a file on disk that no map holds
 func TestEveryRecordIsRegistered(t *testing.T) {
-	dir := filepath.Join(probe.Dir("apple.com"), "results")
+	dir := kit.ResultsDir("apple.com")
 	got, err := unregistered(dir, results.Pages)
 	if err != nil {
 		t.Fatalf("unregistered(%s, results.Pages): %v", dir, err)

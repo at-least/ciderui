@@ -67,7 +67,7 @@ func run() (bool, error) {
 	if expect != "sf" && expect != "inter" {
 		return false, fmt.Errorf("EXPECT must be sf or inter, not %s", expect)
 	}
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
@@ -113,7 +113,7 @@ func run() (bool, error) {
 	}
 	pageURL := fmt.Sprintf("http://127.0.0.1:%d/reference/stack/page.html", tcpAddr.Port)
 
-	src, err := os.ReadFile(filepath.Join(probe.Dir("stack"), "stack.js"))
+	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("stack"), "stack.js"))
 	if err != nil {
 		return false, err
 	}
@@ -133,7 +133,7 @@ func run() (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("stack() gave %T", value)
 	}
-	if err := probe.Record("stack", browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}, {Key: "expect", Value: ojson.String(expect)}}.With(result...)); err != nil {
+	if err := probe.Record(kit.ResultsDir("stack"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}, {Key: "expect", Value: ojson.String(expect)}}.With(result...)); err != nil {
 		return false, err
 	}
 

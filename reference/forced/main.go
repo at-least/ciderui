@@ -12,6 +12,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
@@ -143,7 +144,7 @@ func parseForcedAndBrowser(raw ojson.Value) (bool, string, error) {
 }
 
 func run() (pass bool, err error) {
-	server, origin, err := probe.Serve(probe.Dir("forced"), 0)
+	server, origin, err := probe.Serve(kit.ReferenceDir("forced"))
 	if err != nil {
 		return false, err
 	}
@@ -181,7 +182,7 @@ func run() (pass bool, err error) {
 		if readErr != nil {
 			return false, readErr
 		}
-		if recErr := probe.Record("forced", entry.name+".json", meas.record(probe.Date())); recErr != nil {
+		if recErr := probe.Record(kit.ResultsDir("forced"), entry.name+".json", meas.record(probe.Date())); recErr != nil {
 			return false, recErr
 		}
 		report, modePass := formatReport(entry.name, meas.browser, evaluateClaims(entry.options.ForcedColors, meas))

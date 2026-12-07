@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/probe"
 )
 
 // page.html, the accordion's example on the kit's CSS, compiled as a site
@@ -45,7 +44,7 @@ func writePages() ([]byte, []byte, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	dir := probe.Dir("details")
+	dir := kit.ReferenceDir("details")
 	if err := os.WriteFile(filepath.Join(dir, "page.html"), pageHTML, 0o644); err != nil {
 		return nil, nil, err
 	}

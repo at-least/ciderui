@@ -155,8 +155,8 @@ linters:
       - path: ^go/console/[^/]+\.go$
         linters: [revive]
         text: 'stutters; consider calling this'
-      # package main and shared reference CLI runners (internal/probe, internal/signedin, internal/xcuitest) form the command boundary: they read CLI env vars and forward os.Environ to child processes
-      - path: ^(go/cmd/[^/]+|scripts/[^/]+|reference/[^/]+|internal/(probe|signedin|xcuitest))/[^/]+\.go$
+      # package main and the reference CLI runners that start child processes (internal/signedin, internal/xcuitest) form the command boundary: they read CLI env vars and forward os.Environ to child processes
+      - path: ^(go/cmd/[^/]+|scripts/[^/]+|reference/[^/]+|internal/(signedin|xcuitest))/[^/]+\.go$
         linters: [forbidigo]
         text: (package main alone|context\.Background starts in main)
       # internal/browser, internal/probe and internal/signedin are the three Playwright runners

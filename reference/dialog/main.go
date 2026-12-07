@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 )
@@ -83,11 +84,11 @@ func claimsOf(got ojson.Object, ios bool) ([]claim, error) {
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	html, err := os.ReadFile(filepath.Join(probe.Dir("dialog"), "page.html"))
+	html, err := os.ReadFile(filepath.Join(kit.ReferenceDir("dialog"), "page.html"))
 	if err != nil {
 		return false, err
 	}
@@ -111,7 +112,7 @@ func run() (bool, error) {
 		server.Close()
 		serving.Wait()
 	}()
-	src, err := os.ReadFile(filepath.Join(probe.Dir("dialog"), "dialog.js"))
+	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("dialog"), "dialog.js"))
 	if err != nil {
 		return false, err
 	}
@@ -144,7 +145,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err = probe.Record("dialog", browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
+	if err = probe.Record(kit.ResultsDir("dialog"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
 		return false, err
 	}
 	claims, err := claimsOf(got, ios)

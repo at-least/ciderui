@@ -268,7 +268,11 @@ func writeAll(root string, sets []Set, buildDist func(string) (string, error), b
 	return nil
 }
 
-func ResultsDir(site string) string { return filepath.Join(Root, "reference", site, "results") }
+// ReferenceDir is the directory of a reference site's pages and results: reference/<site>.
+func ReferenceDir(site string) string { return filepath.Join(Root, "reference", site) }
+
+// ResultsDir is where a reference site's records are written: reference/<site>/results.
+func ResultsDir(site string) string { return filepath.Join(ReferenceDir(site), "results") }
 
 func ExampleFiles(part Part) ([]string, error) { return exampleFilesIn(Root, part) }
 

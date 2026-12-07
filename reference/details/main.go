@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
@@ -94,7 +95,7 @@ func claimsOf(got ojson.Object) []claim {
 }
 
 func run(pageHTML, ringHTML []byte) (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
@@ -137,7 +138,7 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err := probe.Record("details", browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
+	if err := probe.Record(kit.ResultsDir("details"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
 		return false, err
 	}
 	claims := claimsOf(got)
@@ -160,7 +161,7 @@ type runTarget struct {
 }
 
 func steps(page probe.Page, target runTarget) (ojson.Object, error) {
-	srcBytes, readErr := os.ReadFile(filepath.Join(probe.Dir("details"), "ring.js"))
+	srcBytes, readErr := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), "ring.js"))
 	if readErr != nil {
 		return nil, readErr
 	}

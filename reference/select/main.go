@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/xcuitest"
@@ -64,12 +65,12 @@ type claim struct {
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
 	ios := browser == "ios"
-	raw, err := os.ReadFile(filepath.Join(probe.Dir("select"), "page.html"))
+	raw, err := os.ReadFile(filepath.Join(kit.ReferenceDir("select"), "page.html"))
 	if err != nil {
 		return false, err
 	}
@@ -170,7 +171,7 @@ func run() (bool, error) {
 	if tip != "" {
 		record = record.With(ojson.Member{Key: "tip", Value: ojson.String(tip)})
 	}
-	if err = probe.Record("select", browser+".json", record.With(got...)); err != nil {
+	if err = probe.Record(kit.ResultsDir("select"), browser+".json", record.With(got...)); err != nil {
 		return false, err
 	}
 

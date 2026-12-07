@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 )
@@ -81,15 +82,15 @@ func claimsOf(result ojson.Object) []claim {
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	html, err := os.ReadFile(filepath.Join(probe.Dir("scheme"), "page.html"))
+	html, err := os.ReadFile(filepath.Join(kit.ReferenceDir("scheme"), "page.html"))
 	if err != nil {
 		return false, err
 	}
-	src, err := os.ReadFile(filepath.Join(probe.Dir("scheme"), "scheme.js"))
+	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("scheme"), "scheme.js"))
 	if err != nil {
 		return false, err
 	}
@@ -131,7 +132,7 @@ func run() (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("scheme() gave %T", value)
 	}
-	if err := probe.Record("scheme", browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(result...)); err != nil {
+	if err := probe.Record(kit.ResultsDir("scheme"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(result...)); err != nil {
 		return false, err
 	}
 	fmt.Printf("%s\n%s\n", label, result.Get("ua"))

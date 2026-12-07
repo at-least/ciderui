@@ -437,7 +437,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 	devTools := session{page: pwPage, cdp: cdp}
 	// `touch`: the page read on a touch screen, from its load
 	if spec.Touch {
-		if _, err = devTools.send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
+		if err = probe.TouchScreen(cdp); err != nil {
 			return nil, nil, err
 		}
 		if err = reload(); err != nil {
@@ -578,10 +578,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []string, e
 				if r == nil || r.Width == 0 || r.Height == 0 {
 					return nil, nil, fmt.Errorf("%s: %s has no box to tap", probeSpec.Name, act.target)
 				}
-				if _, err = devTools.send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": r.X + r.Width/2, "y": r.Y + r.Height/2}}}); err != nil {
-					return nil, nil, err
-				}
-				if _, err = devTools.send("Input.dispatchTouchEvent", map[string]any{"type": "touchEnd", "touchPoints": []any{}}); err != nil {
+				if err = probe.TouchTap(cdp, r.X+r.Width/2, r.Y+r.Height/2); err != nil {
 					return nil, nil, err
 				}
 				if err = settle(); err != nil {

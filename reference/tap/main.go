@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/xcuitest"
@@ -105,11 +106,11 @@ func claimsOf(recorded []any) []claim {
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	html, err := os.ReadFile(filepath.Join(probe.Dir("tap"), "page.html"))
+	html, err := os.ReadFile(filepath.Join(kit.ReferenceDir("tap"), "page.html"))
 	if err != nil {
 		return false, err
 	}
@@ -183,7 +184,7 @@ func run() (bool, error) {
 	if tip != "" {
 		record = record.With(ojson.Member{Key: "tip", Value: ojson.String(tip)})
 	}
-	if recErr := probe.Record("tap", browser+".json", record.With(ojson.Member{Key: "reports", Value: all})); recErr != nil {
+	if recErr := probe.Record(kit.ResultsDir("tap"), browser+".json", record.With(ojson.Member{Key: "reports", Value: all})); recErr != nil {
 		return false, recErr
 	}
 
@@ -242,7 +243,7 @@ func viaDevTools(browser, url string, sent *reports) (label string, err error) {
 	if err != nil {
 		return "", err
 	}
-	if _, err = cdp.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
+	if err = probe.TouchScreen(cdp); err != nil {
 		return "", err
 	}
 	if _, err = pw.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad}); err != nil {
@@ -253,12 +254,7 @@ func viaDevTools(browser, url string, sent *reports) (label string, err error) {
 		if stepErr != nil {
 			return "", stepErr
 		}
-		// plain maps and []any down to the leaves: playwright-go's argument
-		// serializer panics on any other map
-		if _, stepErr = cdp.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": x, "y": y}}}); stepErr != nil {
-			return "", stepErr
-		}
-		if _, stepErr = cdp.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchEnd", "touchPoints": []any{}}); stepErr != nil {
+		if stepErr = probe.TouchTap(cdp, x, y); stepErr != nil {
 			return "", stepErr
 		}
 		if stepErr = sent.reported(i, step.id); stepErr != nil {

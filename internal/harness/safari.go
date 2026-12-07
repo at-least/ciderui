@@ -185,7 +185,7 @@ func safariServe(t *testing.T) (string, string) {
 	t.Helper()
 	dir := t.TempDir()
 	must(t, os.Symlink(filepath.Join(kit.Root, "fonts"), filepath.Join(dir, "fonts")))
-	server, origin, err := probe.Serve(dir, 0)
+	server, origin, err := probe.Serve(dir)
 	must(t, err)
 	t.Cleanup(func() {
 		if err := server.Close(); err != nil {

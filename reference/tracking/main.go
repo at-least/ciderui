@@ -349,7 +349,7 @@ func mode() string {
 	return "measure"
 }
 
-func dir(name string) string { return filepath.Join(probe.Dir("tracking"), name) }
+func dir(name string) string { return filepath.Join(kit.ReferenceDir("tracking"), name) }
 
 func load(name string) (result, error) {
 	var loaded result
@@ -399,7 +399,7 @@ func scaleJSON() ojson.Object {
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
@@ -458,7 +458,7 @@ func run() (bool, error) {
 		return false, fmt.Errorf("%s() gave %T", runMode, raw)
 	}
 	record := ojson.Object{{Key: "browser", Value: ojson.String(page.Label())}, {Key: "date", Value: probe.Date()}}.With(got...)
-	if recErr := probe.Record("tracking", browser+"-"+runMode+".json", record); recErr != nil {
+	if recErr := probe.Record(kit.ResultsDir("tracking"), browser+"-"+runMode+".json", record); recErr != nil {
 		return false, recErr
 	}
 	var measured result
@@ -473,7 +473,7 @@ func reanalyze() (bool, error) {
 	if !validMode(runMode) {
 		return false, fmt.Errorf("MODE=%s: no such mode (measure, verify, inter)", runMode)
 	}
-	browser, err := probe.Browser()
+	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}

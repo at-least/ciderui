@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 )
@@ -221,7 +222,7 @@ func run() (bool, error) {
 		return false, err
 	}
 	record := ojson.Object{{Key: "date", Value: probe.Date()}}.With(got...)
-	if err := probe.Record("anchor", "apple.json", record); err != nil {
+	if err := probe.Record(kit.ResultsDir("anchor"), "apple.json", record); err != nil {
 		return false, err
 	}
 	return ok, nil

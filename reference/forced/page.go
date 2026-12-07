@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/probe"
 )
 
 func buildPage(css, unchecked, checked string) []byte {
@@ -40,5 +39,5 @@ func writePage() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(probe.Dir("forced"), "page.html"), buildPage(css, unchecked, checked), 0o644)
+	return os.WriteFile(filepath.Join(kit.ReferenceDir("forced"), "page.html"), buildPage(css, unchecked, checked), 0o644)
 }

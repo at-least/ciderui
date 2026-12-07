@@ -27,7 +27,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -46,6 +45,8 @@ type Page interface {
 	Type(text string) error
 	Move(x, y float64, duration time.Duration) error
 	Go(url string) error
+	// Size sizes the viewport on Playwright's browsers and the whole window in Safari, whose
+	// toolbar then leaves the page shorter than height.
 	Size(width, height int) error
 	// Shot is a picture of the page, base64 PNG.
 	Shot() (string, error)
@@ -135,9 +136,9 @@ func Open(name, url string, options *Options) (Page, error) {
 	case "firefox":
 		return viaPlaywright(playwrightTarget{engine: "firefox", channel: ""}, url, options)
 	case "safari":
-		return viaSafariDriver(safariTarget{}, url, options)
+		return viaSafariDriver(safariTarget{}, safariLock, url, options)
 	case "ios":
-		return viaSafariDriver(safariTarget{simulator: true}, url, nil)
+		return viaSafariDriver(safariTarget{simulator: true}, safariLock, url, nil)
 	}
 	return nil, fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
 }
@@ -167,10 +168,10 @@ var serveContentTypes = map[string]string{
 	".json":  "application/json",
 }
 
-// Serve serves the built site in dir on 127.0.0.1:port, a directory's index.html for
-// the directory; it returns once it listens along with its origin URL
+// Serve serves the built site in dir on a port of 127.0.0.1's own choosing, a directory's
+// index.html for the directory; it returns once it listens along with its origin URL
 // ("http://127.0.0.1:<port>"). Call Server.Close to stop serving.
-func Serve(dir string, port int) (*http.Server, string, error) {
+func Serve(dir string) (*http.Server, string, error) {
 	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := filepath.Join(dir, filepath.FromSlash(r.URL.Path))
 		if info, err := os.Stat(path); err == nil && info.IsDir() {
@@ -188,7 +189,7 @@ func Serve(dir string, port int) (*http.Server, string, error) {
 		w.Header().Set("content-type", contentType)
 		w.Write(body)
 	})}
-	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port))
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, "", fmt.Errorf("probe: serve: %w", err)
 	}
@@ -470,12 +471,12 @@ func retriesOpen(simulator, stays bool) bool {
 	return stays && !simulator
 }
 
-func viaSafariDriver(target safariTarget, url string, options *Options) (Page, error) {
+func viaSafariDriver(target safariTarget, lockDir, url string, options *Options) (Page, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
 	}
-	unlock, err := lockSafari(safariLock, fmt.Sprintf("pid %d %s", os.Getpid(), cwd))
+	unlock, err := lockSafari(lockDir, fmt.Sprintf("pid %d %s", os.Getpid(), cwd))
 	if err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
 	}
@@ -484,34 +485,37 @@ func viaSafariDriver(target safariTarget, url string, options *Options) (Page, e
 		stays = options.SafariStays
 	}
 	quit := safariQuits(target.simulator, stays)
-	// quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock}
 	if quit {
-		if err := quitSafari(); err != nil {
-			return nil, errors.Join(err, unlock())
+		if quitErr := quitSafari(); quitErr != nil {
+			return nil, errors.Join(quitErr, unlock())
 		}
 	}
-	if err := opened.start(); err != nil {
+	driver, err := startSafariDriver()
+	if err != nil {
 		return nil, errors.Join(err, unlock())
 	}
+	// quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
+	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock, driver: driver}
 	capabilities := target.capabilities()
-	if err := opened.open(capabilities, url); err != nil {
-		if !retriesOpen(target.simulator, stays) {
-			return nil, errors.Join(err, opened.Close())
-		}
-		// a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
-		// lived through its screen going unseen answered "The session timed out while connecting to a Safari
-		// instance"): it is quit, and the session asked once more
-		first := errors.Join(err, kill(opened.driver))
-		if quitErr := quitSafari(); quitErr != nil {
-			return nil, errors.Join(first, quitErr, opened.Close())
-		}
-		if startErr := opened.start(); startErr != nil {
-			return nil, errors.Join(first, startErr, opened.Close())
-		}
-		if err = opened.open(capabilities, url); err != nil {
-			return nil, errors.Join(first, err, opened.Close())
-		}
+	err = opened.open(capabilities, url)
+	if err == nil {
+		return opened, nil
+	}
+	if !retriesOpen(target.simulator, stays) {
+		return nil, errors.Join(err, opened.Close())
+	}
+	// a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
+	// lived through its screen going unseen answered "The session timed out while connecting to a Safari
+	// instance"): it is quit, and the session asked once more
+	first := errors.Join(err, opened.stop())
+	if quitErr := quitSafari(); quitErr != nil {
+		return nil, errors.Join(first, quitErr, opened.Close())
+	}
+	if opened.driver, err = startSafariDriver(); err != nil {
+		return nil, errors.Join(first, err, opened.Close())
+	}
+	if err = opened.open(capabilities, url); err != nil {
+		return nil, errors.Join(first, err, opened.Close())
 	}
 	return opened, nil
 }
@@ -519,20 +523,26 @@ func viaSafariDriver(target safariTarget, url string, options *Options) (Page, e
 // safaridriver listens on the WebDriver port, one on a host
 const safariPort = 4473
 
-// start runs safaridriver, and caffeinate beside it: with the Mac's display asleep a Safari picture came
-// back all black (on the air, 2026-11-07), and caffeinate keeps it awake as long as safaridriver runs
-func (s *safariPage) start() error {
-	s.driver = exec.Command("/usr/bin/safaridriver", "-p", strconv.Itoa(safariPort))
-	s.driver.Stdout, s.driver.Stderr = os.Stdout, os.Stderr
-	if err := s.driver.Start(); err != nil {
-		return fmt.Errorf("probe: %w", err)
+func startSafariDriver() (*exec.Cmd, error) {
+	driver := exec.Command("/usr/bin/safaridriver", "-p", strconv.Itoa(safariPort))
+	driver.Stdout, driver.Stderr = os.Stdout, os.Stderr
+	return startDriver(driver, func(pid int) *exec.Cmd {
+		return exec.Command("caffeinate", "-du", "-w", strconv.Itoa(pid))
+	})
+}
+
+// startDriver starts driver, then awake beside it: with the Mac's display asleep a Safari picture
+// came back all black (on the air, 2026-11-07), and caffeinate keeps it awake as long as the
+// driver runs. awake is built with the driver's pid and not waited for: caffeinate -w ends when
+// the driver does. When awake fails to start, the driver started beside it is ended
+func startDriver(driver *exec.Cmd, awake func(pid int) *exec.Cmd) (*exec.Cmd, error) {
+	if err := driver.Start(); err != nil {
+		return nil, fmt.Errorf("probe: %w", err)
 	}
-	// the caffeinate is not kept: started with -w on safaridriver's pid, it ends when the driver does
-	awake := exec.Command("caffeinate", "-du", "-w", strconv.Itoa(s.driver.Process.Pid))
-	if err := awake.Start(); err != nil {
-		return fmt.Errorf("probe: caffeinate: %w", err)
+	if err := awake(driver.Process.Pid).Start(); err != nil {
+		return nil, errors.Join(fmt.Errorf("probe: caffeinate: %w", err), kill(driver))
 	}
-	return nil
+	return driver, nil
 }
 
 func (s *safariPage) open(capabilities map[string]any, url string) error {
@@ -579,8 +589,13 @@ func (s *safariPage) at(path string) string { return "/session/" + s.id + path }
 
 func (s *safariPage) Label() string { return s.label }
 
+// Safari's Error.stack names its functions and never its message (measured on macOS 27.2's
+// JavaScriptCore: a thrown Error's stack reads "global code@", its message lost): a message the
+// stack lacks is put before it, where Chromium's stack holds it
+const safariError = `e instanceof Error && e.stack && !e.stack.includes(e.message) ? String(e) + '\n' + e.stack : String((e && e.stack) || e)`
+
 func (s *safariPage) Run(expr string) (ojson.Value, error) {
-	script := "const done = arguments[arguments.length - 1];\n" + expr + ".then(r => done({ ok: true, undef: r === undefined, r: r === undefined ? '' : JSON.stringify(r) }), e => done({ ok: false, e: String((e && e.stack) || e) }));"
+	script := "const done = arguments[arguments.length - 1];\n" + expr + ".then(r => done({ ok: true, undef: r === undefined, r: r === undefined ? '' : JSON.stringify(r) }), e => done({ ok: false, e: " + safariError + " }));"
 	raw, err := s.wd("POST", s.at("/execute/async"), map[string]any{"script": script, "args": []any{}})
 	if err != nil {
 		return nil, err
@@ -742,7 +757,7 @@ func (s *safariPage) Close() error {
 			errs = append(errs, fmt.Errorf("delete session: %w", err))
 		}
 	}
-	if err := kill(s.driver); err != nil {
+	if err := s.stop(); err != nil {
 		errs = append(errs, err)
 	}
 	if s.launched && safariRunning() {
@@ -760,6 +775,16 @@ func (s *safariPage) Close() error {
 	return errors.Join(append(errs, s.unlock())...)
 }
 
+// stop ends the driver the page holds, and forgets it: nothing is held after a start that failed
+func (s *safariPage) stop() error {
+	if s.driver == nil {
+		return nil
+	}
+	err := kill(s.driver)
+	s.driver = nil
+	return err
+}
+
 func (s *safariPage) Playwright() playwright.Page { return nil }
 
 // Date is now as JavaScript's toISOString writes it, the records' date.
@@ -767,26 +792,46 @@ func Date() ojson.String {
 	return ojson.String(time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
 }
 
-// Dir is reference/<name>, the probe's own directory.
-func Dir(name string) string { return filepath.Join(kit.Root, "reference", name) }
-
-// Record writes reference/<name>/results/<file> as JSON.stringify(v, null, 1) wrote it.
-func Record(name, file string, value ojson.Value) error {
-	dir := kit.ResultsDir(name)
+// Record writes dir/<file> as JSON.stringify(value, null, 1) wrote it, making dir where it is not
+// there.
+func Record(dir, file string, value ojson.Value) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(dir, file), ojson.Marshal(value), 0o644)
 }
 
-// ErrNoBrowser is returned by Browser when the BROWSER environment variable is unset or empty.
+// TouchScreen turns on the DevTools protocol's touch screen for the page session's target: a
+// page loads as a touch device from its next load.
+func TouchScreen(session playwright.CDPSession) error {
+	// the params a map[string]any: playwright-go's argument serializer panics on another map
+	if _, err := session.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
+		return fmt.Errorf("Emulation.setTouchEmulationEnabled: %w", err)
+	}
+	return nil
+}
+
+// TouchTap touches x, y by the DevTools protocol: a touch screen's touch, which Playwright's
+// mouse cannot send. It needs TouchScreen.
+func TouchTap(session playwright.CDPSession, x, y float64) error {
+	// plain maps and []any down to the leaves: playwright-go's argument serializer panics on any
+	// other map
+	if _, err := session.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": x, "y": y}}}); err != nil {
+		return fmt.Errorf("Input.dispatchTouchEvent: %w", err)
+	}
+	if _, err := session.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchEnd", "touchPoints": []any{}}); err != nil {
+		return fmt.Errorf("Input.dispatchTouchEvent: %w", err)
+	}
+	return nil
+}
+
+// ErrNoBrowser is returned by Browser when it is given no browser's name.
 var ErrNoBrowser = errors.New("BROWSER=safari|ios|chrome|chromium|firefox names the browser")
 
-// Browser is the browser BROWSER names, which a probe requires.
-func Browser() (string, error) {
-	browser := os.Getenv("BROWSER")
-	if browser == "" {
+// Browser is the browser the BROWSER variable names, which every probe requires.
+func Browser(named string) (string, error) {
+	if named == "" {
 		return "", ErrNoBrowser
 	}
-	return browser, nil
+	return named, nil
 }

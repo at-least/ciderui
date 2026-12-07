@@ -332,3 +332,24 @@ func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
 		}
 	}
 }
+
+// a reference site's directory is reference/<site> under the root and its records' directory under
+// it, for every site the repository holds records for
+func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
+	results, err := filepath.Glob(filepath.Join(Root, "reference", "*", "results"))
+	if err != nil {
+		t.Fatalf("glob reference/*/results: %v", err)
+	}
+	if len(results) == 0 {
+		t.Fatalf("reference/*/results names no directory")
+	}
+	for _, want := range results {
+		site := filepath.Base(filepath.Dir(want))
+		if got := ReferenceDir(site); got != filepath.Dir(want) {
+			t.Errorf("ReferenceDir(%q) = %q, want %q", site, got, filepath.Dir(want))
+		}
+		if got := ResultsDir(site); got != want {
+			t.Errorf("ResultsDir(%q) = %q, want %q", site, got, want)
+		}
+	}
+}

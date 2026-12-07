@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"maps"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,12 +15,11 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -232,17 +231,16 @@ func TestWait(t *testing.T) {
 	}
 }
 
+// Browser refuses an empty name with ErrNoBrowser: a probe needs one
 func TestBrowserRefusedWhenNoBrowserIsNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
-	if got, err := Browser(); !errors.Is(err, ErrNoBrowser) {
-		t.Errorf("Browser() with BROWSER empty = (%q, %v), want ErrNoBrowser", got, err)
+	if got, err := Browser(""); !errors.Is(err, ErrNoBrowser) {
+		t.Errorf("Browser(\"\") = (%q, %v), want ErrNoBrowser", got, err)
 	}
 }
 
 func TestBrowserGivesTheBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "chromium")
-	if got, err := Browser(); err != nil || got != "chromium" {
-		t.Errorf("Browser() with BROWSER=chromium = (%q, %v), want (\"chromium\", nil)", got, err)
+	if got, err := Browser("chromium"); err != nil || got != "chromium" {
+		t.Errorf("Browser(chromium) = (%q, %v), want (\"chromium\", nil)", got, err)
 	}
 }
 
@@ -306,24 +304,22 @@ func TestLockSafariRefusedUnderAMissingDirectory(t *testing.T) {
 	}
 }
 
-// Open takes the lock for a Safari probe: with it taken, Safari is refused and the holder named.
-// It holds the real lock for a moment, so a probe started beside it is refused
-func TestOpenSafariRefusedWhileLocked(t *testing.T) {
-	if _, err := exec.LookPath("safaridriver"); err != nil {
-		t.Skip("no safaridriver on this machine")
-	}
-	unlock, err := lockSafari(safariLock, "pid 42 /src/ciderui/reference/scheme")
+// viaSafariDriver takes the lock for a Safari probe before it quits a Safari or starts a driver:
+// with the lock taken, the session is refused and the holder named
+func TestViaSafariDriverRefusedWhileLocked(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "safari.lock")
+	unlock, err := lockSafari(dir, "pid 42 /src/ciderui/reference/scheme")
 	if err != nil {
-		t.Skipf("another Safari probe holds the lock, so Open would be refused for that alone: %v", err)
+		t.Fatalf("lockSafari(%s) error = %v, want nil", dir, err)
 	}
 	t.Cleanup(func() {
 		if unlockErr := unlock(); unlockErr != nil {
 			t.Errorf("unlock() error = %v, want nil", unlockErr)
 		}
 	})
-	_, err = Open("safari", "http://127.0.0.1:1/", nil)
-	if err == nil || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+safariLock) {
-		t.Errorf("Open(safari) under a held lock error = %v, want one naming the holder and rm -r %s", err, safariLock)
+	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/", nil)
+	if err == nil || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+dir) {
+		t.Errorf("viaSafariDriver under a held lock error = %v, want one naming the holder and rm -r %s", err, dir)
 	}
 }
 
@@ -549,14 +545,14 @@ func TestServe(t *testing.T) {
 		}
 	}
 
-	server, origin, err := Serve(dir, 0)
+	server, origin, err := Serve(dir)
 	if err != nil {
-		t.Fatalf("Serve(%q, 0) error = %v", dir, err)
+		t.Fatalf("Serve(%q) error = %v", dir, err)
 	}
 	defer server.Close()
 
-	if !strings.HasPrefix(origin, "http://127.0.0.1:") {
-		t.Fatalf("Serve origin = %q, want http://127.0.0.1:<port>", origin)
+	if !strings.HasPrefix(origin, "http://127.0.0.1:") || origin == "http://127.0.0.1:0" {
+		t.Fatalf("Serve origin = %q, want http://127.0.0.1:<a port it took>", origin)
 	}
 
 	cases := []struct {
@@ -597,53 +593,10 @@ func TestServe(t *testing.T) {
 	}
 }
 
-// Serve listens on the port it is given, on 127.0.0.1
-func TestServeListensOnThePortGiven(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<h1>hi</h1>"), 0o644); err != nil {
-		t.Fatalf("write index.html: %v", err)
-	}
-	free, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("listen for a free port: %v", err)
-	}
-	addr, ok := free.Addr().(*net.TCPAddr)
-	if !ok {
-		t.Fatalf("the free port's address is %T, want *net.TCPAddr", free.Addr())
-	}
-	port := addr.Port
-	if closeErr := free.Close(); closeErr != nil {
-		t.Fatalf("close the free port: %v", closeErr)
-	}
-
-	server, origin, err := Serve(dir, port)
-	if err != nil {
-		t.Fatalf("Serve(%q, %d) error = %v", dir, port, err)
-	}
-	defer server.Close()
-	if want := "http://127.0.0.1:" + strconv.Itoa(port); origin != want {
-		t.Errorf("Serve(%q, %d) origin = %q, want %q", dir, port, origin, want)
-	}
-	res, err := http.Get(origin)
-	if err != nil {
-		t.Fatalf("GET %s error = %v", origin, err)
-	}
-	if res.StatusCode != http.StatusOK {
-		t.Errorf("GET %s status = %d, want 200: the server listens where it says", origin, res.StatusCode)
-	}
-}
-
 // Date is now as JavaScript's toISOString writes it, the records' date: UTC to the millisecond
 func TestDateIsJavaScriptsISOString(t *testing.T) {
 	if got := string(Date()); !regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`).MatchString(got) {
 		t.Errorf("Date() = %q, want 2026-12-05T09:10:11.123Z's shape", got)
-	}
-}
-
-// Dir is reference/<name>, under the repository's root
-func TestDirIsTheReferencesDirectoryUnderTheRoot(t *testing.T) {
-	if got, want := Dir("apple.com"), filepath.Join(kit.Root, "reference", "apple.com"); got != want {
-		t.Errorf("Dir(apple.com) = %q, want %q", got, want)
 	}
 }
 
@@ -789,7 +742,7 @@ func TestSafariRunPostsTheExpressionAsAnAsyncScript(t *testing.T) {
 	if err := json.Unmarshal([]byte(driver.requests[0].body), &sent); err != nil {
 		t.Fatalf("Run's request body %s is not JSON: %v", driver.requests[0].body, err)
 	}
-	if !strings.Contains(sent.Script, "(async () => ({b: 1, a: 2}))()") || !strings.HasPrefix(sent.Script, "const done = arguments[arguments.length - 1];") || !strings.Contains(sent.Script, ".then(r => done(") {
+	if !strings.Contains(sent.Script, "(async () => ({b: 1, a: 2}))()") || !strings.HasPrefix(sent.Script, "const done = arguments[arguments.length - 1];") || !strings.Contains(sent.Script, ".then(r => done(") || !strings.Contains(sent.Script, "e: "+safariError+" }") {
 		t.Errorf("Run sent the script %q, want the expression wrapped in a promise reporting to done", sent.Script)
 	}
 	if len(sent.Args) != 0 {
@@ -1008,6 +961,221 @@ func TestSafariOpenFailsWithAnAnswerThatIsNoSession(t *testing.T) {
 	if err := page.open(map[string]any{"browserName": "safari"}, "http://127.0.0.1:1/"); err == nil {
 		t.Errorf("open with a string for a session error = nil, want an error")
 	}
+}
+
+// the test binary run as a process that only waits, so a driver or its caffeinate can be started
+// and ended without an outside program: it only sleeps a minute, then passes
+func TestWaitingProcess(t *testing.T) {
+	if os.Getenv("CIDERUI_WAITING_PROCESS") == "" {
+		return
+	}
+	time.Sleep(time.Minute)
+}
+
+// waitingProcess is the test binary waiting
+func waitingProcess() *exec.Cmd {
+	cmd := exec.Command(os.Args[0], "-test.run=^TestWaitingProcess$")
+	cmd.Env = append(os.Environ(), "CIDERUI_WAITING_PROCESS=1")
+	return cmd
+}
+
+// processEnded says no process has the pid now: a signal of none is refused for one already gone
+func processEnded(pid int) bool {
+	process, err := os.FindProcess(pid)
+	if err != nil {
+		return true
+	}
+	return errors.Is(process.Signal(syscall.Signal(0)), os.ErrProcessDone)
+}
+
+// caffeinate failing to start ends the driver started beside it: none is given, and none is left
+// running
+func TestStartDriverEndsTheDriverWhenAwakeFails(t *testing.T) {
+	driver := waitingProcess()
+	given, err := startDriver(driver, func(int) *exec.Cmd {
+		return exec.Command("/nonexistent/caffeinate")
+	})
+	if err == nil || !strings.Contains(err.Error(), "probe: caffeinate: ") {
+		t.Errorf("startDriver with an awake that cannot start error = %v, want probe: caffeinate: …", err)
+	}
+	if given != nil {
+		t.Errorf("startDriver with an awake that cannot start gave a driver %s, want none", given.Path)
+	}
+	if driver.Process == nil {
+		t.Fatal("the driver never started, so nothing shows it was ended")
+	}
+	if !processEnded(driver.Process.Pid) {
+		t.Errorf("the driver started beside a caffeinate that failed (pid %d) is still running, want it ended", driver.Process.Pid)
+	}
+}
+
+// startDriver gives the driver it started, and starts awake beside it built with the driver's pid
+func TestStartDriverGivesTheDriverItStartedAndWakesWithItsPid(t *testing.T) {
+	var awake *exec.Cmd
+	var awakeFor int
+	driver, err := startDriver(waitingProcess(), func(pid int) *exec.Cmd {
+		awakeFor = pid
+		awake = waitingProcess()
+		return awake
+	})
+	if err != nil {
+		t.Fatalf("startDriver error = %v, want nil", err)
+	}
+	if driver == nil || driver.Process == nil || awake == nil || awake.Process == nil {
+		t.Fatalf("startDriver gave driver %v and started awake %v, want both running", driver, awake)
+	}
+	if awakeFor != driver.Process.Pid {
+		t.Errorf("awake was built for pid %d, want the driver's %d", awakeFor, driver.Process.Pid)
+	}
+	if err := kill(driver); err != nil {
+		t.Errorf("kill(the driver startDriver gave) error = %v, want nil", err)
+	}
+	if err := kill(awake); err != nil {
+		t.Errorf("kill(the awake startDriver started) error = %v, want nil", err)
+	}
+}
+
+// stop ends the driver a page holds and forgets it: a second stop ends nothing, as does one on a
+// page whose start failed, whose Close fails not either
+func TestStopEndsTheDriverAPageHoldsOnceAndNoneItHoldsNot(t *testing.T) {
+	none := &safariPage{unlock: func() error { return nil }}
+	if err := none.stop(); err != nil {
+		t.Errorf("stop() on a page holding no driver error = %v, want nil", err)
+	}
+	if err := none.Close(); err != nil {
+		t.Errorf("Close() on a page holding no driver error = %v, want nil", err)
+	}
+	page := &safariPage{driver: waitingProcess()}
+	if err := page.driver.Start(); err != nil {
+		t.Fatalf("start the waiting process: %v", err)
+	}
+	pid := page.driver.Process.Pid
+	if err := page.stop(); err != nil {
+		t.Errorf("stop() on a page holding a driver error = %v, want nil", err)
+	}
+	if page.driver != nil {
+		t.Errorf("after stop the page still holds a driver, want none")
+	}
+	if !processEnded(pid) {
+		t.Errorf("the driver a page stopped (pid %d) is still running, want it ended", pid)
+	}
+	if err := page.stop(); err != nil {
+		t.Errorf("a second stop() error = %v, want nil: the driver is no longer held", err)
+	}
+}
+
+// Safari's Error.stack names its functions and never its message, so the error a Safari script
+// rejects with keeps the message the stack lacks, and a stack holding it, or a value that is no
+// Error, as it is: the expression runs in the Mac's JavaScriptCore, Safari's engine
+func TestSafariErrorKeepsAMessageTheStackLacks(t *testing.T) {
+	if _, err := exec.LookPath("osascript"); err != nil {
+		t.Skip("no JavaScriptCore on this machine to run the expression in")
+	}
+	cases := []struct {
+		name   string
+		throws string
+		want   string
+	}{
+		{name: "an Error whose stack lacks its message", throws: "(() => { throw new Error('unknown property nope'); })()", want: "Error: unknown property nope\n"},
+		{name: "an Error whose stack holds its message", throws: "(() => { const e = new Error('twice'); e.stack = 'Error: twice\\n    at read'; throw e; })()", want: "Error: twice\n    at read"},
+		{name: "a string thrown", throws: "(() => { throw 'x'; })()", want: "x"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			script := fmt.Sprintf("var asText = (e => %s); var e; try { %s } catch (caught) { e = caught; } JSON.stringify(asText(e));", safariError, tc.throws)
+			out, err := exec.Command("osascript", "-l", "JavaScript", "-e", script).CombinedOutput()
+			if err != nil {
+				t.Fatalf("osascript: %v: %s", err, out)
+			}
+			var got string
+			if err := json.Unmarshal(bytes.TrimSpace(out), &got); err != nil {
+				t.Fatalf("osascript printed %q, want a JSON string: %v", out, err)
+			}
+			if tc.name == "an Error whose stack lacks its message" {
+				if !strings.HasPrefix(got, tc.want) {
+					t.Errorf("an Error whose stack lacks its message reads %q, want one opening %q", got, tc.want)
+				}
+			} else if got != tc.want {
+				t.Errorf("%s reads %q, want %q", tc.name, got, tc.want)
+			}
+		})
+	}
+}
+
+// TouchScreen asks the session for a touch screen of five points
+func TestTouchScreenTurnsOnATouchScreen(t *testing.T) {
+	session := &cdpDouble{}
+	if err := TouchScreen(session); err != nil {
+		t.Fatalf("TouchScreen error = %v, want nil", err)
+	}
+	want := []cdpRequest{{"Emulation.setTouchEmulationEnabled", `{"enabled":true,"maxTouchPoints":5}`}}
+	if !sameCDPRequests(session.requests, want) {
+		t.Errorf("TouchScreen sent %+v, want %+v", session.requests, want)
+	}
+}
+
+// TouchTap touches x, y: one touch starts there and ends at once
+func TestTouchTapTouchesThePoint(t *testing.T) {
+	session := &cdpDouble{}
+	if err := TouchTap(session, 195.5, 422); err != nil {
+		t.Fatalf("TouchTap(195.5, 422) error = %v, want nil", err)
+	}
+	want := []cdpRequest{
+		{"Input.dispatchTouchEvent", `{"touchPoints":[{"x":195.5,"y":422}],"type":"touchStart"}`},
+		{"Input.dispatchTouchEvent", `{"touchPoints":[],"type":"touchEnd"}`},
+	}
+	if !sameCDPRequests(session.requests, want) {
+		t.Errorf("TouchTap sent %+v, want %+v", session.requests, want)
+	}
+}
+
+// a request the session fails fails the function naming the method, and the touch's second request
+// is not sent
+func TestTouchFunctionsFailNamingTheMethod(t *testing.T) {
+	session := &cdpDouble{err: errors.New("target closed")}
+	if err := TouchScreen(session); err == nil || err.Error() != "Emulation.setTouchEmulationEnabled: target closed" {
+		t.Errorf("TouchScreen on a closed target error = %v, want the method named", err)
+	}
+	session = &cdpDouble{err: errors.New("target closed")}
+	if err := TouchTap(session, 1, 2); err == nil || err.Error() != "Input.dispatchTouchEvent: target closed" {
+		t.Errorf("TouchTap on a closed target error = %v, want the method named", err)
+	}
+	if len(session.requests) != 1 {
+		t.Errorf("TouchTap on a closed target sent %+v, want the touch's start alone", session.requests)
+	}
+}
+
+// a DevTools session's outgoing requests, as a test answers them
+type cdpDouble struct {
+	playwright.CDPSession
+	requests []cdpRequest
+	err      error
+}
+
+// a DevTools request as it came: the method and the JSON of its parameters
+type cdpRequest struct {
+	method, params string
+}
+
+func (d *cdpDouble) Send(method string, params map[string]any) (any, error) {
+	encoded, err := json.Marshal(params)
+	if err != nil {
+		return nil, err
+	}
+	d.requests = append(d.requests, cdpRequest{method: method, params: string(encoded)})
+	return map[string]any{}, d.err
+}
+
+func sameCDPRequests(got, want []cdpRequest) bool {
+	if len(got) != len(want) {
+		return false
+	}
+	for i := range got {
+		if got[i].method != want[i].method || !sameJSON(got[i].params, want[i].params) {
+			return false
+		}
+	}
+	return true
 }
 
 // a page standing in for a browser's: Run writes the expression it was asked and gives the answer set
