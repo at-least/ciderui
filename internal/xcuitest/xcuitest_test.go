@@ -79,8 +79,9 @@ func TestTipFailsOnALogWithNoResultLineOrTwo(t *testing.T) {
 		{name: "a result line reworded", log: "ciderui-tap: Safari's tip was closed"},
 		{name: "both result lines", log: tipClosed + "\n" + tipNotShown},
 	} {
-		if got, err := tip(tc.log); err == nil {
-			t.Errorf("tip(a log with %s) = (%q, nil), want an error", tc.name, got)
+		want := `the tap test's log holds not one of "ciderui-tap: Safari's tip closed" and "ciderui-tap: Safari's tip was not shown"`
+		if got, err := tip(tc.log); err == nil || err.Error() != want {
+			t.Errorf("tip(a log with %s) = (%q, %v), want (%q, %q)", tc.name, got, err, "", want)
 		}
 	}
 }
@@ -132,7 +133,9 @@ func TestCleanUpShutsDownDeletesAndRemoves(t *testing.T) {
 	if want := []string{"list devices -j", "shutdown SIM-1", "delete SIM-1"}; !slices.Equal(simctl.calls, want) {
 		t.Errorf("cleanUp(booted) called simctl %q, want %q", simctl.calls, want)
 	}
-	assertGone(t, dir)
+	if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("after cleanUp Stat(%s) error = %v, want %v", dir, err, os.ErrNotExist)
+	}
 }
 
 // one not booted is deleted without a shutdown
@@ -172,7 +175,9 @@ func TestCleanUpRunsEachStepThoughAnEarlierOneFails(t *testing.T) {
 			if !slices.Equal(simctl.calls, tc.want) {
 				t.Errorf("cleanUp with %s failing called simctl %q, want %q", tc.name, simctl.calls, tc.want)
 			}
-			assertGone(t, dir)
+			if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("after cleanUp Stat(%s) error = %v, want %v", dir, err, os.ErrNotExist)
+			}
 		})
 	}
 }
@@ -188,17 +193,14 @@ func TestCleanUpRemovesTheDirectoryAloneWhenNoSimulatorWasMade(t *testing.T) {
 	if len(simctl.calls) != 0 {
 		t.Errorf("cleanUp(no simulator) called simctl %q, want nothing", simctl.calls)
 	}
-	assertGone(t, dir)
-}
-
-func assertGone(t *testing.T, dir string) {
-	t.Helper()
 	if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("after cleanUp Stat(%s) error = %v, want %v", dir, err, os.ErrNotExist)
 	}
 }
 
-func TestIsDeviceBooted(t *testing.T) {
+// a device is booted where simctl lists it under that udid in the state Booted: shut down, or another
+// udid, is not
+func TestIsDeviceBootedIsTrueForADeviceBootedAlone(t *testing.T) {
 	t.Parallel()
 
 	simctlJSON := []byte(`{
@@ -210,7 +212,7 @@ func TestIsDeviceBooted(t *testing.T) {
 		}
 	}`)
 
-	cases := []struct {
+	for _, tc := range []struct {
 		name string
 		udid string
 		want bool
@@ -218,29 +220,44 @@ func TestIsDeviceBooted(t *testing.T) {
 		{name: "booted", udid: "UDID-BOOTED", want: true},
 		{name: "shutdown", udid: "UDID-SHUTDOWN", want: false},
 		{name: "missing", udid: "UDID-MISSING", want: false},
-	}
-
-	for _, tc := range cases {
+	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			got, err := isDeviceBooted(simctlJSON, tc.udid)
 			if err != nil {
-				t.Fatalf("isDeviceBooted(%q) error = %v, want nil", tc.udid, err)
+				t.Fatalf("isDeviceBooted(%s) error = %v, want nil", tc.udid, err)
 			}
 			if got != tc.want {
-				t.Errorf("isDeviceBooted(%q) = %v, want %v", tc.udid, got, tc.want)
+				t.Errorf("isDeviceBooted(a list with %s) = %v, want %v", tc.udid, got, tc.want)
 			}
 		})
 	}
+}
 
-	t.Run("malformed JSON returns error", func(t *testing.T) {
-		t.Parallel()
-		_, err := isDeviceBooted([]byte(`{not json`), "UDID-BOOTED")
-		if err == nil {
-			t.Fatalf("isDeviceBooted error = nil, want error")
-		}
-		if !strings.Contains(err.Error(), "simctl list devices") {
-			t.Errorf("error = %q, want substring %q", err.Error(), "simctl list devices")
-		}
-	})
+// a list simctl wrote that is no JSON is the error, naming simctl's command
+func TestIsDeviceBootedNamesSimctlsCommandForAListItCannotRead(t *testing.T) {
+	t.Parallel()
+	if _, err := isDeviceBooted([]byte(`{not json`), "UDID-BOOTED"); err == nil || !strings.HasPrefix(err.Error(), "simctl list devices: ") {
+		t.Errorf("isDeviceBooted(a list that is no JSON) = %v, want an error starting %q", err, "simctl list devices: ")
+	}
+}
+
+// run gives what a command wrote to its output and its error as one, the command running in the
+// environment it was given
+func TestRunGivesACommandsOutputAndErrorAsOneInTheEnvironmentGiven(t *testing.T) {
+	got, err := run([]string{"TAP_ONLY=kept"}, "/bin/sh", "-c", `printf 'first\n%s\n' "[$TAP_ONLY]"; printf 'second\n' >&2`)
+	if want := "first\n[kept]\nsecond\n"; err != nil || got != want {
+		t.Errorf("run(sh -c …) in an environment of TAP_ONLY alone = (%q, %v), want (%q, nil)", got, err, want)
+	}
+}
+
+// a command that fails fails run naming it, its arguments, its exit code and the last of what it wrote
+func TestRunFailsNamingTheCommandItsExitCodeAndItsOutput(t *testing.T) {
+	_, err := run(nil, "/bin/sh", "-c", `i=0; while [ $i -lt 7000 ]; do printf x; i=$((i+1)); done; printf 'the tail\n'; exit 3`)
+	want := "/bin/sh -c " + `i=0; while [ $i -lt 7000 ]; do printf x; i=$((i+1)); done; printf 'the tail\n'; exit 3` + " exited 3:\n"
+	if err == nil || !strings.HasPrefix(err.Error(), want) {
+		t.Errorf("run(sh -c … exiting 3) error = %v, want one starting %q", err, want)
+	} else if output := strings.TrimPrefix(err.Error(), want); len(output) != 6000 || !strings.HasSuffix(output, strings.Repeat("x", 5991)+"the tail\n") {
+		t.Errorf("run(sh -c … writing 7000 characters and a tail) kept %d characters ending %q, want the last 6000", len(output), output[max(0, len(output)-12):])
+	}
 }
