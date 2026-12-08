@@ -1,8 +1,11 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
@@ -85,7 +88,7 @@ func passingPopoverRun() popoverFixture {
 	}
 }
 
-func TestClaimsOfDesktopPass(t *testing.T) {
+func TestClaimsOfHoldsAPointersRunToEveryClaim(t *testing.T) {
 	got := claimsOf(passingPopoverRun().value(), probe.Playwright)
 	want := []claim{
 		{name: "closed, the page shows the list as its row", ok: true},
@@ -105,7 +108,7 @@ func TestClaimsOfDesktopPass(t *testing.T) {
 	}
 }
 
-func TestClaimsOfSafariKeyboardPass(t *testing.T) {
+func TestClaimsOfInSafariNamesOptionTab(t *testing.T) {
 	got := claimsOf(passingPopoverRun().value(), probe.Safari)
 	want := []claim{
 		{name: "closed, the page shows the list as its row", ok: true},
@@ -145,12 +148,130 @@ func TestClaimsOfIOSOmitsTabFocusReturnAndEscape(t *testing.T) {
 	}
 }
 
-func TestClaimsOfFailures(t *testing.T) {
+func TestClaimsOfFailsTheOneClaimAStateBreaks(t *testing.T) {
 	cases := []struct {
 		name    string
 		mutate  func(*popoverFixture)
 		wantIdx int
 	}{
+		{
+			name: "open before its button is pressed",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closed["open"] = true
+			},
+			wantIdx: 0,
+		},
+		{
+			name: "closed list not a flex row",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closed["display"] = "block"
+			},
+			wantIdx: 0,
+		},
+		{
+			name: "closed list out of the page's flow",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closed["position"] = "fixed"
+			},
+			wantIdx: 0,
+		},
+		{
+			name: "button did not open it",
+			mutate: func(fixture *popoverFixture) {
+				fixture.opened["open"] = false
+			},
+			wantIdx: 1,
+		},
+		{
+			name: "opened not fixed",
+			mutate: func(fixture *popoverFixture) {
+				fixture.opened["position"] = "absolute"
+			},
+			wantIdx: 1,
+		},
+		{
+			name: "opened below the window's top",
+			mutate: func(fixture *popoverFixture) {
+				fixture.opened["top"] = 10.0
+			},
+			wantIdx: 1,
+		},
+		{
+			name: "first sample not of opening",
+			mutate: func(fixture *popoverFixture) {
+				fixture.openSample["to"] = "closed"
+			},
+			wantIdx: 2,
+		},
+		{
+			name: "rows do not end opaque",
+			mutate: func(fixture *popoverFixture) {
+				fixture.opened["rowOpacity"] = 0.5
+			},
+			wantIdx: 3,
+		},
+		{
+			name: "root overflow not hidden while open",
+			mutate: func(fixture *popoverFixture) {
+				fixture.opened["rootOverflow"] = "visible"
+			},
+			wantIdx: 4,
+		},
+		{
+			name: "a frame with no line and none under 1px tall",
+			mutate: func(fixture *popoverFixture) {
+				fixture.openSample["frames"] = []any{
+					[]any{1.0, 48.0, 0.0, nil},
+					[]any{30.0, 200.0, 0.4, 2.5},
+				}
+			},
+			wantIdx: 6,
+		},
+		{
+			name: "close line's start outside tolerance",
+			mutate: func(fixture *popoverFixture) {
+				fixture.opened["lines"] = []any{
+					[]any{4.0, 3.5, 11.5, 11.5},
+					[]any{3.5, 3.5, 11.5, 11.5},
+				}
+			},
+			wantIdx: 6,
+		},
+		{
+			name: "close button left it open",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closedAgain["open"] = true
+			},
+			wantIdx: 8,
+		},
+		{
+			name: "closed again but still out of the page's flow",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closedAgain["position"] = "fixed"
+			},
+			wantIdx: 8,
+		},
+		{
+			name: "closed again taller than the bar",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closedAgain["height"] = 60.0
+			},
+			wantIdx: 8,
+		},
+		{
+			name: "second sample not of closing",
+			mutate: func(fixture *popoverFixture) {
+				fixture.closeSample["to"] = "open"
+			},
+			wantIdx: 8,
+		},
+		{
+			name: "focus not back on the button after Escape",
+			mutate: func(fixture *popoverFixture) {
+				fixture.afterEscape["focus"] = "BODY"
+			},
+			wantIdx: 10,
+		},
 		{
 			name: "closed height not 48",
 			mutate: func(fixture *popoverFixture) {
@@ -285,14 +406,16 @@ func TestClaimsOfFailures(t *testing.T) {
 			fixture := passingPopoverRun()
 			tc.mutate(&fixture)
 			got := claimsOf(fixture.value(), probe.Playwright)
-			if got[tc.wantIdx].ok {
-				t.Errorf("claims[%d] (%q).ok = true, want false", tc.wantIdx, got[tc.wantIdx].name)
+			for i, entry := range got {
+				if want := i != tc.wantIdx; entry.ok != want {
+					t.Errorf("claims[%d] (%q).ok = %v, want %v", i, entry.name, entry.ok, want)
+				}
 			}
 		})
 	}
 }
 
-func TestValueHelpers(t *testing.T) {
+func TestJSDecodesAValueForAtNumberAndListToRead(t *testing.T) {
 	gotNil, err := js(nil)
 	if err != nil {
 		t.Fatalf("js(nil) error = %v, want nil", err)
@@ -317,6 +440,9 @@ func TestValueHelpers(t *testing.T) {
 	if got := at(gotObj, "arr", -1); got != nil {
 		t.Errorf("at(obj, \"arr\", -1) = %v, want nil", got)
 	}
+	if got := at(gotObj, "arr", 2); got != nil {
+		t.Errorf("at(obj, \"arr\", 2) = %v, want nil", got)
+	}
 	if got := at(gotObj, "arr", 5); got != nil {
 		t.Errorf("at(obj, \"arr\", 5) = %v, want nil", got)
 	}
@@ -331,8 +457,7 @@ func TestValueHelpers(t *testing.T) {
 	}
 }
 
-// a run's first line names the drive that is not the pointer's
-func TestDriveSaid(t *testing.T) {
+func TestSaidNamesTheDriveThatIsNotThePointers(t *testing.T) {
 	for _, tc := range []struct {
 		drive probe.Drive
 		want  string
@@ -340,5 +465,140 @@ func TestDriveSaid(t *testing.T) {
 		if got := said(tc.drive); got != tc.want {
 			t.Errorf("said(%d) = %q, want %q", tc.drive, got, tc.want)
 		}
+	}
+}
+
+// stepPage records each call steps makes, in order, and fails the call numbered failAt.
+type stepPage struct {
+	probe.Page
+
+	log    []string
+	failAt int
+	err    error
+}
+
+func (p *stepPage) note(line string) error {
+	p.log = append(p.log, line)
+	if len(p.log) == p.failAt {
+		return p.err
+	}
+	return nil
+}
+
+func (p *stepPage) Click(selector string) error { return p.note("click " + selector) }
+func (p *stepPage) Press(key string) error      { return p.note("press " + key) }
+func (p *stepPage) Run(expr string) (ojson.Value, error) {
+	return ojson.String(expr), p.note("run " + expr)
+}
+
+func callNamed(fn string) string { return "call " + fn }
+
+func pointerSteps() []string {
+	return []string{
+		"run call arm()",
+		"run call state()",
+		"click #button",
+		"run " + probe.Wait(900),
+		"run call state()",
+		"press Tab",
+		"run call state()",
+		`run Promise.resolve((document.querySelector("#close").focus(), true))`,
+		"click #close",
+		"run call state()",
+		"run " + probe.Wait(800),
+		"click #button",
+		"run " + probe.Wait(600),
+		"press Escape",
+		"run call state()",
+		"run Promise.resolve(window.cuiSamples)",
+	}
+}
+
+func TestStepsDrivesThePopoverAndKeepsEachStateUnderItsKey(t *testing.T) {
+	page := &stepPage{Page: nil, log: nil, failAt: 0, err: nil}
+	got, err := steps(page, probe.Playwright, callNamed)
+	if err != nil {
+		t.Fatalf("steps(page, Playwright): %v", err)
+	}
+	if want := pointerSteps(); !slices.Equal(page.log, want) {
+		t.Errorf("steps(page, Playwright) made the calls\n%s\nwant\n%s", strings.Join(page.log, "\n"), strings.Join(want, "\n"))
+	}
+	want := ojson.Object{
+		{Key: "closed", Value: ojson.String("call state()")},
+		{Key: "opened", Value: ojson.String("call state()")},
+		{Key: "tabbed", Value: ojson.String("call state()")},
+		{Key: "closedAgain", Value: ojson.String("call state()")},
+		{Key: "afterEscape", Value: ojson.String("call state()")},
+		{Key: "samples", Value: ojson.String("Promise.resolve(window.cuiSamples)")},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("steps(page, Playwright) = %v, want %v", got, want)
+	}
+}
+
+func TestStepsInSafariLeavesTheCloseButtonByOptionTab(t *testing.T) {
+	page := &stepPage{Page: nil, log: nil, failAt: 0, err: nil}
+	if _, err := steps(page, probe.Safari, callNamed); err != nil {
+		t.Fatalf("steps(page, Safari): %v", err)
+	}
+	var pressed []string
+	for _, line := range page.log {
+		if key, isPress := strings.CutPrefix(line, "press "); isPress {
+			pressed = append(pressed, key)
+		}
+	}
+	// Enter is how the Safari drive clicks: the open, the close and the second open
+	if want := []string{"Enter", "Alt+Tab", "Enter", "Enter", "Escape"}; !slices.Equal(pressed, want) {
+		t.Errorf("steps(page, Safari) pressed %v, want %v", pressed, want)
+	}
+}
+
+func TestStepsOnTheSimulatorPressesNoKey(t *testing.T) {
+	page := &stepPage{Page: nil, log: nil, failAt: 0, err: nil}
+	got, err := steps(page, probe.Simulator, callNamed)
+	if err != nil {
+		t.Fatalf("steps(page, Simulator): %v", err)
+	}
+	for _, line := range page.log {
+		if strings.HasPrefix(line, "press ") || strings.HasPrefix(line, "click ") {
+			t.Errorf("steps(page, Simulator) made the call %q, want scripts alone", line)
+		}
+	}
+	keys := make([]string, 0, len(got))
+	for _, member := range got {
+		keys = append(keys, member.Key)
+	}
+	if want := []string{"closed", "opened", "closedAgain", "samples"}; !slices.Equal(keys, want) {
+		t.Errorf("steps(page, Simulator) keys = %v, want %v", keys, want)
+	}
+}
+
+func TestStepsStopsAtTheCallThatFails(t *testing.T) {
+	errCall := errors.New("the page is gone")
+	for failAt, line := range pointerSteps() {
+		t.Run(fmt.Sprintf("call %d %s", failAt+1, line), func(t *testing.T) {
+			page := &stepPage{Page: nil, log: nil, failAt: failAt + 1, err: errCall}
+			got, err := steps(page, probe.Playwright, callNamed)
+			if !errors.Is(err, errCall) {
+				t.Errorf("steps(page failing call %d): error %v, want %v", failAt+1, err, errCall)
+			}
+			if got != nil {
+				t.Errorf("steps(page failing call %d) = %v, want nil", failAt+1, got)
+			}
+			if len(page.log) != failAt+1 {
+				t.Errorf("steps(page failing call %d) made %d calls, want %d", failAt+1, len(page.log), failAt+1)
+			}
+		})
+	}
+}
+
+func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
+	t.Setenv("BROWSER", "")
+	held, err := run()
+	if !errors.Is(err, probe.ErrNoBrowser) {
+		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
+	}
+	if held {
+		t.Errorf("run() with BROWSER empty = true, want false")
 	}
 }
