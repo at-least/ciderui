@@ -20,7 +20,7 @@ import (
 )
 
 // audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
-func TestExamples(t *testing.T) {
+func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testing.T) {
 	tree, err := pinned.Tools.FetchJSDom()
 	if err != nil {
 		t.Fatal(err)
@@ -34,8 +34,14 @@ func TestExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	type jobCase struct{ Name, HTML string }
-	var job []jobCase
+	type jobCase struct {
+		Name string `json:"name"`
+		HTML string `json:"html"`
+	}
+	// the control, first: a button with no name. An audit that reads no page answers every page with nothing
+	// found
+	const control = "the control: a button with no name"
+	job := []jobCase{{Name: control, HTML: document(`<button type="button"></button>`)}}
 	for _, part := range parts {
 		files, filesErr := kit.ExampleFiles(part)
 		if filesErr != nil {
@@ -78,7 +84,16 @@ func TestExamples(t *testing.T) {
 	if len(found) != len(job) {
 		t.Fatalf("the audit answered %d pages of %d", len(found), len(job))
 	}
-	for _, c := range found {
+	for i, c := range found {
+		if c.Name != job[i].Name {
+			t.Fatalf("the audit's answer %d is of %q, want %q", i, c.Name, job[i].Name)
+		}
+		if c.Name == control {
+			if got := strings.Join(c.Found, " | "); !strings.HasPrefix(got, "button-name button: ") {
+				t.Fatalf("%s: the audit found %q, want its button-name", control, got)
+			}
+			continue
+		}
 		check.Equal(t, c.Name, strings.Join(c.Found, " | "), "")
 	}
 }
