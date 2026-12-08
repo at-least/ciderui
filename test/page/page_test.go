@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
@@ -133,30 +133,56 @@ func (a appleProbe) prop(name string) string {
 	return v
 }
 
-func TestPage(t *testing.T) {
-	css, err := kit.Compile(kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: "dark:underline outline-none md:underline lg:underline xl:underline bg-secondary bg-error text-alt bg-alt font-sans", Sources: nil})
+const kitClasses = "dark:underline outline-none md:underline lg:underline xl:underline bg-secondary bg-error text-alt bg-alt font-sans"
+
+// compiled once for the package: each compile is a Tailwind run
+var compileKitSheet = sync.OnceValues(func() (string, error) {
+	return kit.Compile(kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
+})
+
+// kitSheet is the site set's sources with the utilities html and the tests name
+func kitSheet(t *testing.T) string {
+	t.Helper()
+	css, err := compileKitSheet()
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := browser.Launch(t)
+	return css
+}
 
-	opened := open(t, b, pageDoc{css: css, html: html}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+func openKitPage(t *testing.T, b *browser.Browser, o browser.Options) page {
+	t.Helper()
+	return open(t, b, pageDoc{css: kitSheet(t), html: html}, o)
+}
+
+var desktop = browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight}
+
+func TestTheBodyDrawsAppleComsTextInTheKitsStack(t *testing.T) {
+	css := kitSheet(t)
+	opened := open(t, browser.Launch(t), pageDoc{css: css, html: html}, desktop)
 	body := opened.read("body", []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering", "letter-spacing", "font-family"}, browser.ReadOptions{})
 	homeBody := appleProbe{t: t, page: apple.Home, probe: "page.body", state: ""}
 	for _, prop := range []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"} {
 		check.Equal(t, fmt.Sprintf("body %s is apple.com's home:page.body", prop), body[prop], homeBody.prop(prop))
 	}
 	// Firefox's, on macOS: Chromium drops it, so the stylesheet is read
-	check.Equal(t, "body declares -moz-osx-font-smoothing grayscale, as apple.com's stylesheets do", strconv.FormatBool(mozSmooth.MatchString(css)), "true")
+	check.Hold(t, mozSmooth.MatchString(css), "body declares no -moz-osx-font-smoothing: grayscale, which apple.com's stylesheets do")
 	fitted := 17.0
 	check.Within(t, "body letter-spacing is the 17px fitted value", body["letter-spacing"], check.Number(fitted*0.0029)+"px", 0.001)
 	check.Equal(t, "body font-family is the stack", body["font-family"], stack)
 	check.Equal(t, "font-sans is the stack, not Tailwind's", opened.elem("#sans").prop("font-family"), stack)
+}
+
+func TestStrongAndBAreAppleComsBoldWeight(t *testing.T) {
+	opened := openKitPage(t, browser.Launch(t), desktop)
 	storeStrong := appleProbe{t: t, page: apple.Store, probe: "page.strong", state: ""}.prop("font-weight")
 	for _, id := range []string{"strong", "b"} {
 		check.Equal(t, fmt.Sprintf("%s is apple.com's store:page.strong weight", id), opened.elem("#"+id).prop("font-weight"), storeStrong)
 	}
+}
 
+func TestTheFocusRingIsAppleComsOnKeyboardFocusAloneAndAUtilityDropsIt(t *testing.T) {
+	opened := openKitPage(t, browser.Launch(t), desktop)
 	ringProps := []string{"outline-style", "outline-color", "outline-width", "outline-offset"}
 	ring := opened.read("#button", ringProps, browser.ReadOptions{State: []string{"focus-visible"}})
 	homeFocus := appleProbe{t: t, page: apple.Home, probe: "button", state: "focus-visible"}
@@ -165,23 +191,50 @@ func TestPage(t *testing.T) {
 	}
 	check.Equal(t, "no ring at rest", opened.elem("#button").prop("outline-style"), "none")
 	check.Equal(t, "a utility on the element wins over base.css: outline-none drops the ring", opened.read("#plain", []string{"outline-style"}, browser.ReadOptions{State: []string{"focus-visible"}})["outline-style"], "none")
+}
 
-	for _, s := range [][3]string{{"text", "text on the page", "light"}, {"dark", "a cui-dark block", "dark"}, {"in-dark", "text in a cui-dark block", "dark"}, {"light", "a cui-light block inside a dark one", "light"}, {"in-light", "text in a cui-light block inside a dark one", "light"}} {
-		id, what, scheme := s[0], s[1], s[2]
+func TestACuiDarkOrCuiLightBlockDrawsItsOwnSchemesTextAndGround(t *testing.T) {
+	opened := openKitPage(t, browser.Launch(t), desktop)
+	for _, block := range []struct {
+		id, what, scheme string
+		// a paragraph paints no ground of its own: only the blocks do
+		ground bool
+	}{
+		{id: "text", what: "text on the page", scheme: "light", ground: false},
+		{id: "dark", what: "a cui-dark block", scheme: "dark", ground: true},
+		{id: "in-dark", what: "text in a cui-dark block", scheme: "dark", ground: false},
+		{id: "light", what: "a cui-light block inside a dark one", scheme: "light", ground: true},
+		{id: "in-light", what: "text in a cui-light block inside a dark one", scheme: "light", ground: false},
+	} {
 		want := light
-		if scheme == "dark" {
+		if block.scheme == "dark" {
 			want = dark
 		}
-		got := opened.read("#"+id, []string{"color", "background-color"}, browser.ReadOptions{})
-		check.Equal(t, fmt.Sprintf("%s: its color %s", what, scheme), got["color"], want["color"])
-		// a paragraph paints no ground of its own: only the blocks do
-		if !strings.HasPrefix(id, "in-") && id != "text" {
-			check.Equal(t, fmt.Sprintf("%s: its ground %s", what, scheme), got["background-color"], want["background-color"])
+		got := opened.read("#"+block.id, []string{"color", "background-color"}, browser.ReadOptions{})
+		check.Equal(t, fmt.Sprintf("%s: its color %s", block.what, block.scheme), got["color"], want["color"])
+		if block.ground {
+			check.Equal(t, fmt.Sprintf("%s: its ground %s", block.what, block.scheme), got["background-color"], want["background-color"])
 		}
 	}
-	for _, s := range [][3]string{{"dark", "applies to the dark block itself", "underline"}, {"in-dark", "applies in a dark block", "underline"}, {"outside", "does not apply outside", "none"}, {"in-light", "applies in a light block inside a dark one too: for what no token carries", "underline"}} {
-		check.Equal(t, "dark: "+s[1], opened.elem("#"+s[0]).prop("text-decoration-line"), s[2])
+}
+
+func TestTheDarkVariantAppliesInACuiDarkBlockWhateverTheSystemsAppearance(t *testing.T) {
+	b := browser.Launch(t)
+	opened := openKitPage(t, b, desktop)
+	for _, block := range []struct{ id, what, want string }{
+		{"dark", "applies to the dark block itself", "underline"},
+		{"in-dark", "applies in a dark block", "underline"},
+		{"outside", "does not apply outside", "none"},
+		{"in-light", "applies in a light block inside a dark one too: for what no token carries", "underline"},
+	} {
+		check.Equal(t, "dark: "+block.what, opened.elem("#"+block.id).prop("text-decoration-line"), block.want)
 	}
+	inDark := openKitPage(t, b, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: true})
+	check.Equal(t, "dark: does not follow the OS's appearance", inDark.elem("#outside").prop("text-decoration-line"), "none")
+}
+
+func TestOfATextAndAGroundColorsNamesOnlyItsOwnKindIsAUtility(t *testing.T) {
+	css := kitSheet(t)
 	var utilities []string
 	for _, u := range []string{"bg-alt", "bg-secondary", "bg-error", "text-alt"} {
 		if strings.Contains(css, "."+u+"{") {
@@ -189,8 +242,9 @@ func TestPage(t *testing.T) {
 		}
 	}
 	check.Equal(t, "text- and bg- names apart: of bg-alt, bg-secondary, bg-error and text-alt, bg-alt alone a utility", strings.Join(utilities, " "), "bg-alt")
-	check.Equal(t, "a transition moves without the preference", opened.elem("#moving").prop("transition-duration"), "1s")
+}
 
+func TestTheBreakpointsAreAppleComsThreeAndNoOther(t *testing.T) {
 	breakpoints := []struct {
 		id        string
 		below, at int
@@ -204,34 +258,64 @@ func TestPage(t *testing.T) {
 		want = append(want, fmt.Sprintf("min-width:%dpx", bp.at))
 	}
 	check.Equal(t, "the kit's breakpoints alone: no sm: or 2xl:", strings.Join(minWidth.FindAllString(breakpointSheet, -1), " "), strings.Join(want, " "))
+	opened := openKitPage(t, browser.Launch(t), desktop)
 	for _, bp := range breakpoints {
 		opened.resize(bp.below)
 		check.Equal(t, fmt.Sprintf("%s: not at %dpx", bp.id, bp.below), opened.elem("#"+bp.id).prop("text-decoration-line"), "none")
 		opened.resize(bp.at)
 		check.Equal(t, fmt.Sprintf("%s: from %dpx, apple.com's", bp.id, bp.at), opened.elem("#"+bp.id).prop("text-decoration-line"), "underline")
 	}
+}
 
-	opened = open(t, b, pageDoc{css: css, html: html}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: true, ReducedMotion: true})
-	check.Equal(t, "dark: does not follow the OS's appearance", opened.elem("#outside").prop("text-decoration-line"), "none")
-	for _, s := range [][4]string{{"#moving", "#animated", "", "an element"}, {"#pseudo", "#pseudo", "::before", "a pseudo-element"}} {
-		moving, animated, pseudo, what := s[0], s[1], s[2], s[3]
-		transition := opened.read(moving, []string{"transition-duration", "transition-delay"}, browser.ReadOptions{Pseudo: pseudo})
-		check.Equal(t, fmt.Sprintf("reduced motion stills %s's transition", what), transition["transition-duration"], "0s")
-		check.Equal(t, fmt.Sprintf("reduced motion drops %s's transition delay", what), transition["transition-delay"], "0s")
-		animation := opened.read(animated, []string{"animation-duration", "animation-delay", "animation-iteration-count"}, browser.ReadOptions{Pseudo: pseudo})
+func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testing.T) {
+	b := browser.Launch(t)
+	check.Equal(t, "a transition moves without the preference", openKitPage(t, b, desktop).elem("#moving").prop("transition-duration"), "1s")
+	opened := openKitPage(t, b, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, ReducedMotion: true})
+	for _, drawn := range []struct{ moving, animated, pseudo, what string }{
+		{"#moving", "#animated", "", "an element"},
+		{"#pseudo", "#pseudo", "::before", "a pseudo-element"},
+	} {
+		transition := opened.read(drawn.moving, []string{"transition-duration", "transition-delay"}, browser.ReadOptions{Pseudo: drawn.pseudo})
+		check.Equal(t, fmt.Sprintf("reduced motion stills %s's transition", drawn.what), transition["transition-duration"], "0s")
+		check.Equal(t, fmt.Sprintf("reduced motion drops %s's transition delay", drawn.what), transition["transition-delay"], "0s")
+		animation := opened.read(drawn.animated, []string{"animation-duration", "animation-delay", "animation-iteration-count"}, browser.ReadOptions{Pseudo: drawn.pseudo})
 		for _, pw := range [][2]string{{"animation-duration", "0.001s"}, {"animation-delay", "-0.001s"}, {"animation-iteration-count", "1"}} {
-			check.Equal(t, fmt.Sprintf("reduced motion ends %s's animation at once, once: %s", what, pw[0]), animation[pw[0]], pw[1])
+			check.Equal(t, fmt.Sprintf("reduced motion ends %s's animation at once, once: %s", drawn.what, pw[0]), animation[pw[0]], pw[1])
 		}
 	}
 	check.Equal(t, "reduced motion scrolls at once", opened.elem("#smooth").prop("scroll-behavior"), "auto")
 	check.Equal(t, "reduced motion scrolls a fixed background with its page", opened.elem("#fixed").prop("background-attachment"), "scroll")
+}
 
-	// a site's setup as README.md tells it: its own utilities' stylesheet, built once,
-	// linked after the set's dist stylesheet
-	own, err := kit.CompileOwnSheet(ownClasses)
+// openSetPage is a site's setup as README.md tells it: the set's dist stylesheet, then the site's own
+// utilities' stylesheet, built once and linked after it
+func openSetPage(t *testing.T, b *browser.Browser, set, own, html string) page {
+	t.Helper()
+	shipped, err := kit.Shipped(set)
 	if err != nil {
 		t.Fatal(err)
 	}
+	opened := open(t, b, pageDoc{css: shipped, html: html}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, ReducedMotion: true})
+	if _, err := opened.Page.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(own)}); err != nil {
+		t.Fatal(err)
+	}
+	return opened
+}
+
+var compileOwnSheet = sync.OnceValues(func() (string, error) { return kit.CompileOwnSheet(ownClasses) })
+
+func ownSheet(t *testing.T) string {
+	t.Helper()
+	own, err := compileOwnSheet()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return own
+}
+
+func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
+	own := ownSheet(t)
+	b := browser.Launch(t)
 	drawn := map[string]map[string]string{}
 	for _, set := range kit.Sets {
 		var html strings.Builder
@@ -239,15 +323,7 @@ func TestPage(t *testing.T) {
 			fmt.Fprintf(&html, `<p id="%s" class="%s">a</p><p id="%s-want" style="%s: var(%s); border-style: solid">a</p>`, c.id, c.classes, c.id, c.prop, c.token[set.Name])
 		}
 		html.WriteString(`<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`)
-		html.WriteString(`<span id="spinner" class="animate-spin">a</span><span id="still" style="animation: spin 1s infinite">a</span>`)
-		shipped, err := kit.Shipped(set.Name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		opened := open(t, b, pageDoc{css: shipped, html: html.String()}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, ReducedMotion: true})
-		if _, err := opened.Page.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(own)}); err != nil {
-			t.Fatal(err)
-		}
+		opened := openSetPage(t, b, set.Name, own, html.String())
 		drawn[set.Name] = map[string]string{}
 		// dark too: the console's link and accent share a light side
 		for _, scheme := range []string{"light", "dark"} {
@@ -263,21 +339,37 @@ func TestPage(t *testing.T) {
 				if _, ok := drawn[set.Name][c.id]; !ok {
 					drawn[set.Name][c.id] = got
 				}
-				check.Equal(t, fmt.Sprintf("%s, %s: a site's own %s draws %s", set, scheme, c.classes, c.token[set.Name]), got, want[c.id])
+				check.Equal(t, fmt.Sprintf("%s, %s: a site's own %s draws %s", set.Name, scheme, c.classes, c.token[set.Name]), got, want[c.id])
 			}
 			for _, pseudo := range []string{"::before", "::after"} {
-				check.Equal(t, fmt.Sprintf("%s, %s: a bare border on %s draws %s too", set, scheme, pseudo, divider[set.Name]), opened.read("#bare-pseudo", []string{"border-top-color"}, browser.ReadOptions{Pseudo: pseudo})["border-top-color"], want["bare"])
+				check.Equal(t, fmt.Sprintf("%s, %s: a bare border on %s draws %s too", set.Name, scheme, pseudo, divider[set.Name]), opened.read("#bare-pseudo", []string{"border-top-color"}, browser.ReadOptions{Pseudo: pseudo})["border-top-color"], want["bare"])
 			}
 		}
-		spinner := opened.read("#spinner", []string{"animation-duration", "animation-iteration-count"}, browser.ReadOptions{})
-		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
-		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
-		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
 	}
 	// a set whose names drew the other set's colors would pass the checks above were
 	// the two the same
-	check.Equal(t, "the sets draw text-secondary apart", strconv.FormatBool(drawn["site"]["secondary"] != drawn["console"]["secondary"]), "true")
-	check.Equal(t, "the sets draw a bare border apart", strconv.FormatBool(drawn["site"]["bare"] != drawn["console"]["bare"]), "true")
+	for _, apart := range []struct{ id, what string }{{"secondary", "text-secondary"}, {"bare", "a bare border"}} {
+		site, console := drawn["site"][apart.id], drawn["console"][apart.id]
+		check.Hold(t, site != console, fmt.Sprintf("the sets draw %s apart: both %s", apart.what, site))
+	}
+}
+
+func TestUnderReducedMotionASpinnerAndABusyMarkStillTurnAndAnotherAnimationEndsAtOnce(t *testing.T) {
+	own := ownSheet(t)
+	b := browser.Launch(t)
+	const marks = `<span id="spinner" class="animate-spin">a</span><span id="still" style="animation: spin 1s infinite">a</span>
+<style>#busy::before { content: ""; animation: spin 1s infinite; }</style><span id="busy" aria-busy="true">a</span>`
+	turning := []string{"animation-duration", "animation-iteration-count"}
+	for _, set := range kit.Sets {
+		opened := openSetPage(t, b, set.Name, own, marks)
+		spinner := opened.read("#spinner", turning, browser.ReadOptions{})
+		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
+		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
+		busy := opened.read("#busy", turning, browser.ReadOptions{Pseudo: "::before"})
+		check.Equal(t, set.Name+": under reduced motion a busy element's ::before still turns, its own duration", busy["animation-duration"], "1s")
+		check.Equal(t, set.Name+": under reduced motion a busy element's ::before still turns, without end", busy["animation-iteration-count"], "infinite")
+		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
+	}
 }
 
 func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }
