@@ -204,6 +204,8 @@ func TestSafariValue(t *testing.T) {
 		"oklch(0.7 0.1 200)":                    "oklch(0.7 0.1 200)",
 		"color(display-p3 1 0.50001 0.2 / 0.5)": "color(display-p3 1 0.5 0.2 / 0.5)",
 		"oklch(0.5 0.1 123.4567)":               "oklch(0.5 0.1 123.457)",
+		// a color function inside a longer value is no color alone: the whole value is kept
+		"oklch(0.5 0.1 123.4567) 0px 1px 2px": "oklch(0.5 0.1 123.4567) 0px 1px 2px",
 	}
 	for in, want := range cases {
 		if got := safariValue(in); got != want {

@@ -1,6 +1,7 @@
 package harness
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -118,8 +119,8 @@ func TestRunCasesCountsACaseThatSkipsAsRun(t *testing.T) {
 			t.Skip("left to Chromium (input)")
 		}
 	})
-	if ranCount != len(ran) || failed != 0 {
-		t.Errorf("runCases(passes, skips) = (%d ran, %d failed), want (%d, 0)", ranCount, failed, len(ran))
+	if want := []string{"passes", "skips"}; ranCount != 2 || failed != 0 || !slices.Equal(ran, want) {
+		t.Errorf("runCases(passes, skips) = (%d ran, %d failed) after running %q, want (2, 0) after running %q", ranCount, failed, ran, want)
 	}
 }
 
@@ -127,6 +128,7 @@ func TestRunCasesCountsACaseThatSkipsAsRun(t *testing.T) {
 // is held back; read for values no check read by a verification alone; -run matching no case refused, recording or not
 func TestPlanRecordDecidesTheRecordsFateFromTheCounts(t *testing.T) {
 	t.Parallel()
+	plans := map[recordPlan]string{refusedRun: "refusedRun", holdRecord: "holdRecord", writeRecord: "writeRecord", readStale: "readStale", leaveRecord: "leaveRecord"}
 	for _, tc := range []struct {
 		name      string
 		ran       int
@@ -145,17 +147,22 @@ func TestPlanRecordDecidesTheRecordsFateFromTheCounts(t *testing.T) {
 		{name: "verification under -run", ran: 2, runFilter: "Btn/click", want: leaveRecord},
 	} {
 		if got := planRecord(tc.ran, tc.failed, tc.runFilter, tc.recording); got != tc.want {
-			t.Errorf("planRecord(%s) = %d, want %d", tc.name, got, tc.want)
+			t.Errorf("planRecord(%s) = %s, want %s", tc.name, plans[got], plans[tc.want])
 		}
 	}
 }
 
-// fakePage is a case's page: Read gives what the test set for each prop, Evaluate what it set once, as the
-// tokens' values, and calls holds what runCase asked of it, in order
+// fakePage is a case's page: Read gives what the test set for each prop, or readErr; Evaluate what it set
+// once, as the tokens' values, or evalErr; calls holds what runCase and check asked of it, in order: a read
+// by its selector, pseudo element, state and the element the state is forced on, an evaluation by its argument
 type fakePage struct {
-	read      map[string]string
-	evaluated any
-	calls     []string
+	read        map[string]string
+	readErr     error
+	evaluated   any
+	evalErr     error
+	closeErr    error
+	calls       []string
+	evaluations []string
 }
 
 func (p *fakePage) Resize(width int) error {
@@ -169,15 +176,22 @@ func (p *fakePage) Inputs(Case) error {
 }
 
 func (p *fakePage) Read(selector string, _ []string, options browser.ReadOptions) (map[string]string, error) {
-	p.calls = append(p.calls, "read "+selector+stateSuffix(options.State))
-	return p.read, nil
+	read := "read " + selector + options.Pseudo + stateSuffix(options.State)
+	if options.On != "" {
+		read += " on " + options.On
+	}
+	p.calls = append(p.calls, read)
+	return p.read, p.readErr
 }
 
-func (p *fakePage) Evaluate(string, any) (any, error) { return p.evaluated, nil }
+func (p *fakePage) Evaluate(_ string, arg any) (any, error) {
+	p.evaluations = append(p.evaluations, fmt.Sprintf("evaluate %v", arg))
+	return p.evaluated, p.evalErr
+}
 
 func (p *fakePage) Close() error {
 	p.calls = append(p.calls, "close")
-	return nil
+	return p.closeErr
 }
 
 // failures is a testing.TB that keeps each failure's line, a Fatal stopping its caller as it would a test
@@ -322,40 +336,124 @@ func TestCheckPassesAGoldenReadEqualToItsRecord(t *testing.T) {
 	current.check(t, &fakePage{read: map[string]string{"color": "red", "display": "flex"}}, Case{Name: "default"}, chk, 1200)
 }
 
-func TestCheckPassesATBReadEqualToItsTokens(t *testing.T) {
+// a tb check holds each prop read to its token's value on a block probe beside the target, and fails a
+// read unlike it naming the token
+func TestCheckHoldsATBReadToItsTokensValue(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-console-btn", Props: []string{"outline-width", "box-height"}, TB: []string{"border-focus-brand-width", "border-rule-width"}}
-	(&run{part: "console-btn", file: chromiumGolden}).check(
-		t,
-		&fakePage{read: map[string]string{"outline-width": "3px", "box-height": "0.5px"}, evaluated: []string{"3px", "0.5px"}},
-		Case{Name: "default"},
-		chk,
-		1200,
-	)
+	page := &fakePage{read: map[string]string{"outline-width": "3px", "box-height": "0.5px"}, evaluated: []string{"3px", "0.5px"}}
+	(&run{part: "console-btn", file: chromiumGolden}).check(t, page, Case{Name: "default"}, chk, 1200)
+	if want := []string{"evaluate [.cui-console-btn [map[cssProp:outline-width value:3px] map[cssProp:height value:0.5px]]]"}; !slices.Equal(page.evaluations, want) {
+		t.Errorf("check(a tb check) asked its page %q, want %q: each token's value read as its css prop, a box as a length", page.evaluations, want)
+	}
+	heard := &failures{}
+	(&run{part: "console-btn", file: chromiumGolden}).check(heard, &fakePage{read: map[string]string{"outline-width": "3px", "box-height": "36px"}, evaluated: []string{"3px", "0.5px"}}, Case{Name: "default"}, chk, 1200)
+	want := []string{"console-btn default: .cui-console-btn at 1200px box-height is App Store Connect's --tb-border-rule-width: 36px (want 0.5px)"}
+	if !slices.Equal(heard.lines, want) {
+		t.Errorf("check(a tb check whose box-height differs from its token's) told the test %q, want %q", heard.lines, want)
+	}
 }
 
-func TestCheckPassesAnAppleReadEqualToTheProbes(t *testing.T) {
+// an apple.com check holds each prop read to the probe's value at the width, and fails a read unlike it
+// naming apple.com's probe
+func TestCheckHoldsAnAppleReadToTheProbesValue(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-btn", Props: []string{"font-size"}, Apple: &Apple{Page: appleHome(), Probe: "cta"}}
-	(&run{part: "btn", file: chromiumGolden}).check(
-		t,
-		&fakePage{read: map[string]string{"font-size": "17px"}},
-		Case{Name: "default"},
-		chk,
-		1200,
-	)
+	(&run{part: "btn", file: chromiumGolden}).check(t, &fakePage{read: map[string]string{"font-size": "17px"}}, Case{Name: "default"}, chk, 1200)
+	heard := &failures{}
+	(&run{part: "btn", file: chromiumGolden}).check(heard, &fakePage{read: map[string]string{"font-size": "16px"}}, Case{Name: "default"}, chk, 1200)
+	want := []string{"btn default: .cui-btn at 1200px font-size is apple.com's home:cta font-size at 1200px: 16px (want 17px)"}
+	if !slices.Equal(heard.lines, want) {
+		t.Errorf("check(an apple.com check whose font-size differs from the probe's) told the test %q, want %q", heard.lines, want)
+	}
 }
 
-func TestCheckPassesAnASCReadEqualToTheProbes(t *testing.T) {
+// an asc check holds each prop read to the probe's value, and fails a read unlike it naming the probe
+func TestCheckHoldsAnASCReadToTheProbesValue(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-console-menu-item", Props: []string{"color", "box-height"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}
-	(&run{part: "console-menu", file: chromiumGolden}).check(
-		t,
-		&fakePage{read: map[string]string{"color": "rgb(0, 0, 0)", "box-height": "36px"}},
-		Case{Name: "default"},
-		chk,
-		1200,
-	)
+	(&run{part: "console-menu", file: chromiumGolden}).check(t, &fakePage{read: map[string]string{"color": "rgb(0, 0, 0)", "box-height": "36px"}}, Case{Name: "default"}, chk, 1200)
+	heard := &failures{}
+	(&run{part: "console-menu", file: chromiumGolden}).check(heard, &fakePage{read: map[string]string{"color": "rgb(0, 0, 0)", "box-height": "36.5px"}}, Case{Name: "default"}, chk, 1200)
+	want := []string{"console-menu default: .cui-console-menu-item at 1200px box-height is App Store Connect's hover-menu:menu.item box-height: 36.5px (want 36px)"}
+	if !slices.Equal(heard.lines, want) {
+		t.Errorf("check(an asc check whose box-height differs from the probe's) told the test %q, want %q", heard.lines, want)
+	}
+}
+
+// a read that fails fails the check before anything is held or kept: a recording would otherwise keep an
+// empty value for the prop
+func TestCheckFailsTheTestWhenTheReadFails(t *testing.T) {
+	t.Parallel()
+	chk := Check{Target: ".cui-btn", Props: []string{"color"}, Golden: "kit layout"}
+	heard := &failures{}
+	current := &run{part: "btn", recording: true, file: chromiumGolden, recorded: map[string]string{}}
+	halt := panicOf(func() {
+		current.check(heard, &fakePage{readErr: errors.New("no element for .cui-btn")}, Case{Name: "default"}, chk, 1200)
+	})
+	want := []string{"no element for .cui-btn"}
+	if stopped := halt == any(halted); !slices.Equal(heard.lines, want) || !stopped || len(current.read) != 0 {
+		t.Errorf("check(a read that fails) told the test %q (stopped it: %t) and kept %+v, want %q alone, the test stopped and nothing kept", heard.lines, stopped, current.read, want)
+	}
+}
+
+// a check whose source gives no wants fails the check with the source's error, before a page is asked
+// for tokens
+func TestCheckFailsTheTestWhenItsSourceResolvesToNothing(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		part string
+		chk  Check
+		want string
+	}{
+		{name: "an apple.com check reading a width", part: "btn", chk: Check{Target: ".cui-btn", Props: []string{"width"}, Apple: &Apple{Page: appleHome(), Probe: "cta"}}, want: "btn default: .cui-btn at 1200px: an apple.com check reads no width (width)"},
+		{name: "an asc check reading a width", part: "console-menu", chk: Check{Target: ".cui-btn", Props: []string{"box-width"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}, want: "console-menu default: .cui-btn at 1200px: an asc check reads no width (box-width)"},
+	} {
+		heard := &failures{}
+		page := &fakePage{}
+		halt := panicOf(func() {
+			(&run{part: tc.part, file: chromiumGolden}).check(heard, page, Case{Name: "default"}, tc.chk, 1200)
+		})
+		if stopped := halt == any(halted); !slices.Equal(heard.lines, []string{tc.want}) || !stopped || len(page.evaluations) != 0 {
+			t.Errorf("check(%s) told the test %q (stopped it: %t) and asked its page %q, want %q alone, the test stopped and no evaluation", tc.name, heard.lines, stopped, page.evaluations, tc.want)
+		}
+	}
+}
+
+// a tb check whose tokens cannot be read on the page fails the check with that failure
+func TestCheckFailsTheTestWhenTheTokensCannotBeRead(t *testing.T) {
+	t.Parallel()
+	chk := Check{Target: ".cui-console-btn", Props: []string{"outline-width"}, TB: []string{"border-focus-brand-width"}}
+	for _, tc := range []struct {
+		name string
+		page *fakePage
+	}{
+		{name: "the page fails the evaluation", page: &fakePage{evalErr: errors.New("execution context was destroyed")}},
+		{name: "the evaluation gives no list of strings", page: &fakePage{evaluated: "3px"}},
+	} {
+		heard := &failures{}
+		halt := panicOf(func() {
+			(&run{part: "console-btn", file: chromiumGolden}).check(heard, tc.page, Case{Name: "default"}, chk, 1200)
+		})
+		if stopped := halt == any(halted); len(heard.lines) != 1 || !strings.HasPrefix(heard.lines[0], "harness: tokens: ") || !stopped {
+			t.Errorf("check(a tb check, %s) told the test %q (stopped it: %t), want one line starting %q and the test stopped", tc.name, heard.lines, stopped, "harness: tokens: ")
+		}
+	}
+}
+
+// each check reaches the page with its pseudo element, its state and the element the state is forced on
+func TestRunCaseReadsEachCheckWithItsPseudoElementStateAndOn(t *testing.T) {
+	current := &run{part: "tip", recording: true, file: chromiumGolden, recorded: map[string]string{}, left: map[string]int{}}
+	page := &fakePage{read: map[string]string{"color": "red"}}
+	current.open = func(Case) (casePage, error) { return page, nil }
+	current.runCase(t, Case{Name: "strip", Widths: []int{390}, Checks: []Check{
+		{Target: ".cui-tip", Props: []string{"color"}, Pseudo: "::before", State: []string{"focus-visible"}, On: ".cui-item", Golden: "kit"},
+	}})
+	want := []string{"resize 390", "inputs", "read .cui-tip::before:focus-visible on .cui-item", "close"}
+	if !slices.Equal(page.calls, want) {
+		t.Errorf("runCase(a check with a pseudo element, a state and an On) asked its page %q, want %q", page.calls, want)
+	}
 }
 
 // under Safari what is read and what is wanted are each rounded, a color's parts to three decimals,

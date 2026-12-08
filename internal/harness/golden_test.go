@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/kit"
@@ -16,7 +17,7 @@ import (
 )
 
 // btnHint is the hint btn's failures carry: the command that re-records it, at its package
-const btnHint = "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./components/console/btn"
+var btnHint = records.ChromiumRecord + " ./components/console/btn"
 
 func TestRecordHintNamesTheCommandAtThePartsPackage(t *testing.T) {
 	t.Parallel()
@@ -41,6 +42,15 @@ func TestParseGoldenNamesTheFileInItsError(t *testing.T) {
 	_, err := parseGolden("/tmp/btn/golden.json", []byte("{bad"))
 	if err == nil || !strings.HasPrefix(err.Error(), "/tmp/btn/golden.json: ") {
 		t.Errorf("parseGolden({bad) = %v, want an error naming /tmp/btn/golden.json", err)
+	}
+}
+
+// a record that cannot be read is the read's error: an empty record would fail every check as unrecorded
+func TestLoadGoldenGivesTheReadSErrorForARecordItCannotRead(t *testing.T) {
+	t.Parallel()
+	got, err := loadGolden(t.TempDir())
+	if got != nil || !errors.Is(err, syscall.EISDIR) {
+		t.Errorf("loadGolden(a directory) = (%v, %v), want (nil, the read's error: it is a directory)", got, err)
 	}
 }
 
@@ -125,7 +135,7 @@ func TestEndRecordingWritesWhatTheCasesReadAKeyReadAgainInItsPlace(t *testing.T)
 // stops the test
 func TestEndTellsTheTestWhatBecameOfTheRecord(t *testing.T) {
 	t.Parallel()
-	const stale = `btn golden.json holds "removed | .cui-btn | 1200 | color", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint
+	stale := `btn golden.json holds "removed | .cui-btn | 1200 | color", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint
 	for _, tc := range []struct {
 		name      string
 		recording bool
@@ -148,8 +158,8 @@ func TestEndTellsTheTestWhatBecameOfTheRecord(t *testing.T) {
 		}
 		heard := &failures{}
 		halt := panicOf(func() { current.end(heard, tc.ran, tc.failed, tc.runFilter, path) })
-		if !slices.Equal(heard.lines, tc.want) || (halt == any(halted)) != tc.wantHalt {
-			t.Errorf("end(%s) told the test %q (stopped it: %v), want %q (stopped it: %t)", tc.name, heard.lines, halt, tc.want, tc.wantHalt)
+		if stopped := halt == any(halted); !slices.Equal(heard.lines, tc.want) || stopped != tc.wantHalt {
+			t.Errorf("end(%s) told the test %q (stopped it: %t), want %q (stopped it: %t)", tc.name, heard.lines, stopped, tc.want, tc.wantHalt)
 		}
 		if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("end(%s) left a record at %s (stat: %v), want none written", tc.name, path, err)
