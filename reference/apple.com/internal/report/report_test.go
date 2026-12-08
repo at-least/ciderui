@@ -8,7 +8,7 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-func TestReportProbeDumpAndPrefix(t *testing.T) {
+func TestLinesReportsEachProbesValuesAcrossTheWidthsAndOnlyThoseUnderAPrefix(t *testing.T) {
 	demo := reference.Page{
 		Name:     "demo",
 		URL:      "https://www.apple.com/",
@@ -144,7 +144,7 @@ func TestReportProbeDumpAndPrefix(t *testing.T) {
 	}
 }
 
-func TestReportMissingProbeAtWidth(t *testing.T) {
+func TestLinesWritesNullForAWidthWhoseProbeReadNothing(t *testing.T) {
 	partial := reference.Page{
 		Name:     "partial",
 		FinalURL: "https://www.apple.com/",
@@ -189,7 +189,7 @@ func TestReportMissingProbeAtWidth(t *testing.T) {
 	}
 }
 
-func TestStyleValue(t *testing.T) {
+func TestStyleValueIsAStylesTextOrWhatItsImageDraws(t *testing.T) {
 	cases := []struct {
 		name  string
 		style reference.Style
@@ -212,7 +212,7 @@ func TestStyleValue(t *testing.T) {
 	}
 }
 
-func TestStyleOr(t *testing.T) {
+func TestStyleOrGivesTheFirstStyleNamedOrTheAbsentValue(t *testing.T) {
 	styles := []reference.Style{{Name: "color", Text: "rgb(0, 0, 0)"}, {Name: "font-size", Text: "17px"}}
 	cases := []struct {
 		name   string
@@ -239,7 +239,7 @@ func TestStyleOr(t *testing.T) {
 
 // a state's value is one the report reads where it differs from rest at any width: an image always does, two
 // absent values never do, two texts by theirs
-func TestDiffers(t *testing.T) {
+func TestDiffersIsJavaScriptsStrictInequalityOfTwoStylesValues(t *testing.T) {
 	text := func(name, value string) []reference.Style { return []reference.Style{{Name: name, Text: value}} }
 	image := []reference.Style{{Name: "mask", Image: &reference.Image{ViewBox: "0 0 1 1"}}}
 	cases := []struct {
@@ -258,6 +258,9 @@ func TestDiffers(t *testing.T) {
 		{name: "an image against a text", left: image, right: text("mask", "none"), prop: "mask", want: true},
 		{name: "a text against an image", left: text("mask", "none"), right: image, prop: "mask", want: true},
 		{name: "a style of another name beside it is no difference", left: []reference.Style{{Name: "color", Text: "red"}, {Name: "font-size", Text: "17px"}}, right: text("font-size", "17px"), prop: "font-size", want: false},
+		{name: "an image against an empty text", left: image, right: text("mask", ""), prop: "mask", want: true},
+		{name: "an empty text against an image", left: text("mask", ""), right: image, prop: "mask", want: true},
+		{name: "the first of two named alike is the one compared", left: []reference.Style{{Name: "color", Text: "red"}, {Name: "color", Text: "blue"}}, right: text("color", "red"), prop: "color", want: false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -268,7 +271,7 @@ func TestDiffers(t *testing.T) {
 	}
 }
 
-func TestToFixed3(t *testing.T) {
+func TestToFixed3RoundsATieAwayFromZeroAndWritesTheShortestNumber(t *testing.T) {
 	cases := []struct {
 		x    float64
 		want string
@@ -288,7 +291,7 @@ func TestToFixed3(t *testing.T) {
 	}
 }
 
-func TestUTF16Prefix(t *testing.T) {
+func TestUTF16PrefixCutsAtUTF16CodeUnitsAndNeverInsideACharacter(t *testing.T) {
 	cases := []struct {
 		text     string
 		maxUnits int
@@ -498,5 +501,175 @@ func TestLinesReportsATypographyClassAWidthDoesNotReadByItsValues(t *testing.T) 
 				t.Errorf("Lines(home, %q) = %q, want %q", "type.a", got, want)
 			}
 		})
+	}
+}
+
+// the head is the first width's markup, each run of white space one space, cut at 150 UTF-16 code units; null
+// where the first width read nothing
+func TestLinesHeadsAProbeWithItsFirstWidthsMarkupInOneLineOf150Units(t *testing.T) {
+	cases := []struct {
+		name   string
+		first  reference.Probe
+		second reference.Probe
+		want   string
+	}{
+		{
+			name:   "a run of white space",
+			first:  reference.Probe{Name: "a", HTML: "<a \t\n  href>"},
+			second: reference.Probe{Name: "a", HTML: "<b>"},
+			want:   "a  <a href>",
+		},
+		{
+			name:   "markup of 151 units",
+			first:  reference.Probe{Name: "a", HTML: "<" + strings.Repeat("x", 150)},
+			second: reference.Probe{Name: "a", HTML: "<b>"},
+			want:   "a  <" + strings.Repeat("x", 149),
+		},
+		{
+			name:   "the first width read nothing",
+			first:  reference.Probe{Name: "a", Missing: true},
+			second: reference.Probe{Name: "a", HTML: "<b>"},
+			want:   "a  null",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			page := reference.Page{Name: "home", Widths: []reference.Width{
+				{Width: 1600, Probes: []reference.Probe{tc.first}},
+				{Width: 390, Probes: []reference.Probe{tc.second}},
+			}}
+			got, err := Lines(page, "")
+			if err != nil {
+				t.Fatalf("Lines(home, \"\"): %v", err)
+			}
+			if want := []string{"home:   ", "", tc.want}; !slices.Equal(got, want) {
+				t.Errorf("Lines(home, \"\") = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+// a width that read nothing does not end the values: those the next width names are read, null at the first
+func TestLinesReadsTheValuesOfAWidthAfterOneThatReadNothing(t *testing.T) {
+	page := reference.Page{Name: "home", Widths: []reference.Width{
+		{Width: 1600, Probes: []reference.Probe{{Name: "a", Missing: true}}},
+		{Width: 390, Probes: []reference.Probe{{Name: "a", HTML: "<a>", Styles: []reference.Style{{Name: "color", Text: "red"}}}}},
+	}}
+	got, err := Lines(page, "")
+	if err != nil {
+		t.Fatalf("Lines(home, \"\"): %v", err)
+	}
+	want := []string{"home:   ", "", "a  null", "  color                        1600:null  390:red"}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lines(home, \"\") = %q, want %q", got, want)
+	}
+}
+
+func TestLinesFailsNamingTheWidthWhoseProbeHasNoBoxWhereAnotherHas(t *testing.T) {
+	page := reference.Page{Name: "home", Widths: []reference.Width{
+		{Width: 1600, Probes: []reference.Probe{{Name: "a", HTML: "<a>", Box: &reference.Box{Width: 10, Height: 20}}}},
+		{Width: 390, Probes: []reference.Probe{{Name: "a", HTML: "<a>"}}},
+	}}
+	got, err := Lines(page, "")
+	if want := "a at 390: no box to read box.width"; err == nil || err.Error() != want {
+		t.Errorf("Lines(home, \"\"): error %v, want %s", err, want)
+	}
+	if got != nil {
+		t.Errorf("Lines(home, \"\") = %q, want no lines", got)
+	}
+}
+
+// a value three widths read is `all` only where each read the same, and a width whose probe has no such style
+// reads undefined
+func TestLinesWritesAValuePerWidthUnlessEveryWidthReadTheSame(t *testing.T) {
+	probe := func(styles ...reference.Style) []reference.Probe {
+		return []reference.Probe{{Name: "a", HTML: "<a>", Styles: styles}}
+	}
+	page := reference.Page{Name: "home", Widths: []reference.Width{
+		{Width: 1600, Probes: probe(reference.Style{Name: "color", Text: "red"}, reference.Style{Name: "margin", Text: "0px"})},
+		{Width: 800, Probes: probe(reference.Style{Name: "color", Text: "blue"})},
+		{Width: 390, Probes: probe(reference.Style{Name: "color", Text: "red"})},
+	}}
+	got, err := Lines(page, "")
+	if err != nil {
+		t.Fatalf("Lines(home, \"\"): %v", err)
+	}
+	want := []string{
+		"home:   ",
+		"",
+		"a  <a>",
+		"  color                        1600:red  800:blue  390:red",
+		"  margin                       1600:0px  800:undefined  390:undefined",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lines(home, \"\") = %q, want %q", got, want)
+	}
+}
+
+// a state's value is read at every width once it differs from rest at one: here 390's hover names no color
+// while its rest does, and 1600's hover names the color it has at rest
+func TestLinesReadsAStatesValueThatDiffersFromRestAtAnotherWidthAlone(t *testing.T) {
+	page := reference.Page{Name: "home", Widths: []reference.Width{
+		{Width: 1600, Probes: []reference.Probe{{
+			Name: "a", HTML: "<a>",
+			Styles: []reference.Style{{Name: "color", Text: "red"}},
+			States: []reference.State{
+				{Name: "focus", Styles: []reference.Style{{Name: "color", Text: "green"}}},
+				{Name: "hover", Styles: []reference.Style{{Name: "color", Text: "red"}}},
+			},
+		}}},
+		{Width: 390, Probes: []reference.Probe{{
+			Name: "a", HTML: "<a>",
+			Styles: []reference.Style{{Name: "color", Text: "red"}},
+			States: []reference.State{
+				{Name: "focus", Styles: []reference.Style{{Name: "color", Text: "green"}}},
+				{Name: "hover", Styles: nil},
+			},
+		}}},
+	}}
+	got, err := Lines(page, "")
+	if err != nil {
+		t.Fatalf("Lines(home, \"\"): %v", err)
+	}
+	want := []string{
+		"home:   ",
+		"",
+		"a  <a>",
+		"  color                        all red",
+		"  :focus color                 all green",
+		"  :hover color                 1600:red  390:-",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lines(home, \"\") = %q, want %q", got, want)
+	}
+}
+
+// a class is not defined here only under type.: another probe that reads as type.none is reported by its
+// values, and so is one whose styles have type.none's values under other names
+func TestLinesHoldsOnlyATypographyClassOfTheSameStylesAsNotDefined(t *testing.T) {
+	typeNone := reference.Probe{Name: "type.none", HTML: "<p>", Styles: []reference.Style{{Name: "font-size", Text: "17px"}}}
+	page := reference.Page{Name: "home", Widths: []reference.Width{{Width: 390, Probes: []reference.Probe{
+		typeNone,
+		{Name: "nav.link", HTML: "<a>", Styles: []reference.Style{{Name: "font-size", Text: "17px"}}},
+		{Name: "type.renamed", HTML: "<p>", Styles: []reference.Style{{Name: "line-height", Text: "17px"}}},
+	}}}}
+	got, err := Lines(page, "")
+	if err != nil {
+		t.Fatalf("Lines(home, \"\"): %v", err)
+	}
+	want := []string{
+		"home:   ",
+		"",
+		"type.none  <p>",
+		"  font-size                    all 17px",
+		"",
+		"nav.link  <a>",
+		"  font-size                    all 17px",
+		"",
+		"type.renamed  <p>",
+		"  line-height                  all 17px",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Lines(home, \"\") = %q, want %q", got, want)
 	}
 }
