@@ -11,21 +11,23 @@ import (
 	"github.com/at-least/ciderui/go/internal/glyph"
 )
 
-func TestZeroIconRendersNothing(t *testing.T) {
-	var plainOut strings.Builder
-	if err := (glyph.Icon{}).Render(&plainOut); err != nil {
+func TestAZeroIconRendersNothing(t *testing.T) {
+	var out strings.Builder
+	if err := (glyph.Icon{}).Render(&out); err != nil {
 		t.Fatal(err)
 	}
-	if got := plainOut.String(); got != "" {
-		t.Errorf("zero Icon.Render wrote %q, want empty string", got)
+	if got := out.String(); got != "" {
+		t.Errorf("Icon{}.Render wrote %q, want nothing", got)
 	}
+}
 
-	var classedOut strings.Builder
-	if err := (glyph.Icon{}).Class("cui-console-menu-icon").Render(&classedOut); err != nil {
+func TestAZeroIconWithAClassRendersNothing(t *testing.T) {
+	var out strings.Builder
+	if err := (glyph.Icon{}).Class("cui-console-menu-icon").Render(&out); err != nil {
 		t.Fatal(err)
 	}
-	if got := classedOut.String(); got != "" {
-		t.Errorf("zero Icon.Class.Render wrote %q, want empty string", got)
+	if got := out.String(); got != "" {
+		t.Errorf("Icon{}.Class(%q).Render wrote %q, want nothing", "cui-console-menu-icon", got)
 	}
 }
 
@@ -41,52 +43,34 @@ func TestLucideRendersOneEmInlineSVGWithPaint(t *testing.T) {
 	}
 }
 
-func TestClassAddsEscapedClassAttributeToSVG(t *testing.T) {
+func TestClassEscapesTheClassItAdds(t *testing.T) {
 	var out strings.Builder
 	if err := glyph.Menu.Class(`a"b<c&d`).Render(&out); err != nil {
 		t.Fatal(err)
 	}
-	wantPrefix := `<svg class="a&#34;b&lt;c&amp;d" aria-hidden="true" `
-	if got := out.String(); !strings.HasPrefix(got, wantPrefix) {
-		t.Errorf("icon with class starts %q, want prefix %q", got, wantPrefix)
+	want := `<svg class="a&#34;b&lt;c&amp;d" aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`
+	if got := out.String(); got != want {
+		t.Errorf("Menu.Class(%q) rendered\n%s\nwant\n%s", `a"b<c&d`, got, want)
 	}
 }
 
-func TestBuiltInIconsRenderWithTheirFixedBoxes(t *testing.T) {
-	cases := []struct {
-		name       string
-		icon       glyph.Icon
-		wantPrefix string
+func TestBuiltInIconsRenderTheirOwnBoxesAndShapes(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		icon glyph.Icon
+		want string
 	}{
-		{
-			name:       "Menu",
-			icon:       glyph.Menu,
-			wantPrefix: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><`,
-		},
-		{
-			name:       "Disclosure",
-			icon:       glyph.Disclosure,
-			wantPrefix: `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 17 8.85"><`,
-		},
-		{
-			name:       "Alert",
-			icon:       glyph.Alert,
-			wantPrefix: `<svg aria-hidden="true" width="1.171em" height="0.995em" viewBox="0 0 1171 995"><`,
-		},
-	}
-
-	for _, testCase := range cases {
-		t.Run(testCase.name, func(t *testing.T) {
+		{"Menu", glyph.Menu, `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`},
+		{"Disclosure", glyph.Disclosure, `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 17 8.85"><path d="M15 1.13 8.5 7.72 2 1.13" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+		{"Alert", glyph.Alert, `<svg aria-hidden="true" width="1.171em" height="0.995em" viewBox="0 0 1171 995"><circle cx="585" cy="497.5" r="456.25" fill="none" stroke="currentColor" stroke-width="82.5"/><path d="M584 280V550" fill="none" stroke="currentColor" stroke-width="70" stroke-linecap="round"/><circle cx="585" cy="692.5" r="50" fill="currentColor"/></svg>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			var out strings.Builder
-			if err := testCase.icon.Render(&out); err != nil {
+			if err := tc.icon.Render(&out); err != nil {
 				t.Fatal(err)
 			}
-			got := out.String()
-			if !strings.HasPrefix(got, testCase.wantPrefix) {
-				t.Errorf("%s icon starts %q, want prefix %q", testCase.name, got, testCase.wantPrefix)
-			}
-			if !strings.HasSuffix(got, "</svg>") {
-				t.Errorf("%s icon ends %q, want closing </svg>", testCase.name, got)
+			if got := out.String(); got != tc.want {
+				t.Errorf("%s rendered\n%s\nwant\n%s", tc.name, got, tc.want)
 			}
 		})
 	}
@@ -98,9 +82,15 @@ type failingWriter struct{}
 
 func (failingWriter) Write([]byte) (int, error) { return 0, errDiskFull }
 
-func TestRenderPropagatesWriterError(t *testing.T) {
+func TestARenderReturnsTheWritersError(t *testing.T) {
 	if err := glyph.Menu.Render(failingWriter{}); !errors.Is(err, errDiskFull) {
-		t.Errorf("Render to failing writer returned %v, want %v", err, errDiskFull)
+		t.Errorf("Menu.Render to a failing writer returned %v, want %v", err, errDiskFull)
+	}
+}
+
+func TestAClassReturnsTheWritersError(t *testing.T) {
+	if err := glyph.Menu.Class("cui-console-menu-icon").Render(failingWriter{}); !errors.Is(err, errDiskFull) {
+		t.Errorf("Menu.Class(cui-console-menu-icon).Render to a failing writer returned %v, want %v", err, errDiskFull)
 	}
 }
 
@@ -132,7 +122,7 @@ func TestGlobalnavCSSTurnsMenusLinesIntoAnX(t *testing.T) {
 		middle := (parseNum(lines[i][1]) + parseNum(lines[i][3])) / 2
 		lineY := parseNum(lines[i][2])
 		if parseNum(turns[i][1]) != middle || parseNum(turns[i][2]) != lineY {
-			t.Errorf("line %d transform-origin is %s %s, want line middle %v %v", i, turns[i][1], turns[i][2], middle, lineY)
+			t.Errorf("globalnav.css gives Menu's line %d a transform-origin of %s %s px, want the line's own middle %v %v px", i+1, turns[i][1], turns[i][2], middle, lineY)
 		}
 		crossings[i] = [2]float64{middle + parseNum(turns[i][3]), lineY + parseNum(turns[i][4])}
 	}
