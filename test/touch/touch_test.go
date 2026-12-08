@@ -2,14 +2,12 @@
 
 // Every part's example at 390px on an emulated touch screen
 // (browser.Options.Touch): each control a finger can press, its box and its target
-// (hit-tested from its center, below), held to the HIG's control sizes (Accessibility,
-// Mobility: 44x44pt the default on iOS, 28x28pt the minimum). A control under the
-// default fails; -v prints every control.
+// (hit-tested from its center, below), held to the HIG's control sizes (verdict_test.go). A control
+// under the default fails; -v prints every control.
 package touch
 
 import (
 	"fmt"
-	"math"
 	"strings"
 	"testing"
 
@@ -78,7 +76,7 @@ type row struct {
 	Target [2]float64 `json:"target"`
 }
 
-func TestTouch(t *testing.T) {
+func TestEveryControlOfEveryExampleIsATargetOf44ptOnATouchScreen(t *testing.T) {
 	parts, err := kit.Parts()
 	if err != nil {
 		t.Fatal(err)
@@ -117,21 +115,12 @@ func TestTouch(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, ctrl := range rows {
-				least := math.Min(ctrl.Target[0], ctrl.Target[1])
-				verdict := "ok   "
-				switch {
-				case ctrl.InText:
-					verdict = "text "
-				case least < 28:
-					verdict = "SHORT"
-				case least < 43:
-					verdict = "MIN  "
-				}
-				line := fmt.Sprintf("%s %s/%s %s box %s target %s", verdict, part.Name, file, ctrl.Name, pair(ctrl.Box), pair(ctrl.Target))
+				judged := verdictOf(ctrl.Target, ctrl.InText)
+				line := fmt.Sprintf("%-5s %s/%s %s box %s target %s", judged, part.Name, file, ctrl.Name, pair(ctrl.Box), pair(ctrl.Target))
 				count++
-				if least < 43 && !ctrl.InText {
+				if judged.fails() {
 					short++
-					t.Error(line)
+					t.Error(line + ", want a target of 44x44")
 				} else {
 					t.Log(line)
 				}
