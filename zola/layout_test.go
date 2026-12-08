@@ -91,3 +91,43 @@ func TestNoPageScrollsSideways(t *testing.T) {
 		}
 	}
 }
+
+func TestTheThemeDrawsItsHeaderItsMeasureAndTheRoomOverItsListAsItsStylesheetSays(t *testing.T) {
+	out := buildSite(t, nil)
+	origin := siteOrigin(t)
+	page, err := browser.Launch(t).OpenSite(origin, out, 1600, browser.DefaultHeight)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if closeErr := page.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	const secondary = "rgb(110, 110, 115)"
+	shown := ""
+	for _, tc := range []struct{ path, selector, prop, want string }{
+		{"writing/", ".cz-title", "font-size", "48px"},
+		{"writing/", ".cz-title", "line-height", "52px"},
+		{"writing/", ".cz-description", "color", secondary},
+		{"writing/", ".cz-description", "margin-top", "12px"},
+		{"writing/", ".cz-date", "color", secondary},
+		{"writing/", ".cz-prose", "max-width", "692px"},
+		{"news/", ".cz-pages-heading", "margin-top", "52px"},
+		{"news/", ".cz-pages", "margin-top", "12px"},
+	} {
+		if tc.path != shown {
+			if _, err := page.Page.Goto(origin + tc.path); err != nil {
+				t.Fatal(err)
+			}
+			shown = tc.path
+		}
+		got, err := page.Read(tc.selector, []string{tc.prop}, browser.ReadOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got[tc.prop] != tc.want {
+			t.Errorf("/%s: %s draws its %s %s, want %s", tc.path, tc.selector, tc.prop, got[tc.prop], tc.want)
+		}
+	}
+}

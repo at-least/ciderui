@@ -116,6 +116,8 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 			{description.MatchString(html), "a description"},
 			{stylesheets.MatchString(html), "dist/site.css, then the theme's stylesheet"},
 			{htmlTag.MatchString(html) && !strings.Contains(htmlTag.FindString(html), "class"), "a light page: an <html> with nothing set on it"},
+			{strings.Contains(html, `<html lang="en">`), "the site's language on <html>"},
+			{strings.Contains(html, `<meta name="viewport" content="width=device-width, initial-scale=1">`), "a viewport of the device's width"},
 			{!tera.MatchString(text), "no Tera showing"},
 			{!markdown.MatchString(text), "no markdown showing"},
 		} {
@@ -126,6 +128,29 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 		for _, problem := range ciderui.CheckMarkup(html) {
 			t.Errorf("%s: %s", path, problem)
 		}
+	}
+}
+
+func TestAPagesTitleIsItsOwnThenTheSitesAndTheHomePagesTheSitesAlone(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	for path, want := range map[string]string{
+		"index.html":               "<title>Cider</title>",
+		"news/index.html":          "<title>News - Cider</title>",
+		"writing/index.html":       "<title>Writing - Cider</title>",
+		"products/book/index.html": "<title>Cider Book 13 - Cider</title>",
+		"404.html":                 "<title>The page you’re looking for can’t be found. - Cider</title>",
+	} {
+		if got := title.FindString(found[path]); got != want {
+			t.Errorf("%s: its title is %q, want %q", path, got, want)
+		}
+	}
+}
+
+func TestThe404LinksHomeInTheKitsLink(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	const want = `<p><a class="cui-link" href="https://check.test">`
+	if !strings.Contains(found["404.html"], want) {
+		t.Errorf("404.html has no %s:\n%s", want, found["404.html"])
 	}
 }
 
@@ -324,14 +349,20 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		{map[string]string{
 			"content/untitled/_index.md": "+++\n+++\n\nA body.\n",
 		}, "ciderui-zola: untitled/_index.md needs a title in its front matter"},
+		{map[string]string{
+			"content/paged/_index.md": "+++\ntitle = \"Paged\"\npaginate_by = 1\n+++\n",
+			"content/paged/one.md":    "+++\ntitle = \"One\"\n+++\n",
+			"content/paged/two.md":    "+++\ntitle = \"Two\"\n+++\n",
+		}, "ciderui-zola: no pager; remove paginate_by from paged/_index.md"},
 	} {
 		_, msg, err := tryBuildSite(t, row.extra)
 		if err == nil {
 			t.Errorf("%q: zola build succeeded", row.want)
 			continue
 		}
-		if !strings.Contains(msg, row.want) {
-			t.Errorf("got:\n%s\nwant %q", msg, row.want)
+		// the whole message: one that only starts with the words names another setting
+		if !strings.Contains(msg, "ERROR Reason: error: "+row.want+"\n") {
+			t.Errorf("zola build failed with:\n%s\nwant the reason %q", msg, row.want)
 		}
 	}
 }
