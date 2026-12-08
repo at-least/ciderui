@@ -59,7 +59,7 @@ func TestBtnAttrsGoOnItsLink(t *testing.T) {
 	link.Attrs = h.Aria("current", "page")
 	want := `<a class="cui-btn" href="/buy" aria-current="page">Buy</a>`
 	if got := example.Render(link); got != want {
-		t.Errorf("the link button lost its Attrs\n got: %s\nwant: %s", got, want)
+		t.Errorf("a Btn link with Attrs rendered\n got: %s\nwant: %s", got, want)
 	}
 }
 
@@ -68,7 +68,7 @@ func TestBtnSubmitsItsForm(t *testing.T) {
 	button.Submit = true
 	want := `<button class="cui-btn" type="submit">Sign In</button>`
 	if got := example.Render(button); got != want {
-		t.Errorf("the submit button lost its type\n got: %s\nwant: %s", got, want)
+		t.Errorf("a Btn that submits its form rendered\n got: %s\nwant: %s", got, want)
 	}
 }
 
