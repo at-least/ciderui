@@ -16,9 +16,10 @@ import (
 	feedbackResults "github.com/at-least/ciderui/reference/feedback-assistant/results"
 )
 
-// every record a site holds carries the digest of its spec's argument as this package writes it: a
-// change in how the argument is written shows here, where --check would fail on every record
-func TestEveryRecordsProbesDigestIsOfItsSpecAsWritten(t *testing.T) {
+// every record a site holds carries the digest of its spec's argument as this package writes it and of
+// the reader its text is here: a change in how the argument is written or in a reader's text shows here,
+// where --check would fail on every record
+func TestEveryRecordsDigestsAreOfItsSpecAndReaderAsWritten(t *testing.T) {
 	sites := map[string]struct {
 		specs   map[string]signedinspec.Spec
 		records map[string]reference.SignedInPage
@@ -38,9 +39,16 @@ func TestEveryRecordsProbesDigestIsOfItsSpecAsWritten(t *testing.T) {
 				t.Errorf("reference/%s/results holds %s, which pages/ has no spec for", site, name)
 				continue
 			}
-			given, heldDigest := stringify(digest(canonical(specGiven(spec)))), stringify(refgen.SignedInJSON(record).Get("probesDigest"))
-			if given != heldDigest {
+			file := refgen.SignedInJSON(record)
+			if given, heldDigest := stringify(digest(canonical(specGiven(spec)))), stringify(file.Get("probesDigest")); given != heldDigest {
 				t.Errorf("%s/%s: the digest of the spec's argument as written = %s, want the record's %s", site, name, given, heldDigest)
+			}
+			readerText := reader
+			if spec.Tokens != nil {
+				readerText = tokens
+			}
+			if given, heldDigest := stringify(digest(readerText)), stringify(file.Get("readerDigest")); given != heldDigest {
+				t.Errorf("%s/%s: the digest of the reader's text as it is here = %s, want the record's %s", site, name, given, heldDigest)
 			}
 		}
 	}

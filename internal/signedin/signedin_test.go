@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -89,13 +90,21 @@ func TestProbeJSONWritesEachMemberAProbeHas(t *testing.T) {
 	}
 }
 
-// a spec with tokens gives the token spec: a spec reading both probes and tokens never reaches
-// the reader (TestCLIFailsASpecThatReadsProbesAndTokens)
+// a spec with tokens gives the token spec, its exclude list an array where none was named: a spec reading
+// both probes and tokens never reaches the reader (TestCLIFailsASpecThatReadsProbesAndTokens)
 func TestSpecGivenGivesTheTokensForATokensSpec(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}}
-	if got, want := stringify(specGiven(spec)), `{"prefixes":["--tb-"],"exclude":["legacy"]}`; got != want {
-		t.Errorf("a tokens spec's argument = %s, want %s", got, want)
+	for _, tc := range []struct {
+		name   string
+		tokens *signedinspec.Tokens
+		want   string
+	}{
+		{name: "a prefix and excludes", tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}, Exclude: []string{"legacy"}}, want: `{"prefixes":["--tb-"],"exclude":["legacy"]}`},
+		{name: "no exclude named", tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}}, want: `{"prefixes":["--tb-"],"exclude":[]}`},
+	} {
+		if got := stringify(specGiven(signedinspec.Spec{Tokens: tc.tokens})); got != tc.want {
+			t.Errorf("a tokens spec's argument (%s) = %s, want %s", tc.name, got, tc.want)
+		}
 	}
 }
 
@@ -162,25 +171,26 @@ func TestParseCLIArgs(t *testing.T) {
 	}
 
 	invalidCases := []struct {
-		name string
-		args []string
+		name    string
+		args    []string
+		wantErr string
 	}{
-		{name: "empty", args: nil},
-		{name: "login extra arg", args: []string{"--login", "extra"}},
-		{name: "check missing spec", args: []string{"--check"}},
-		{name: "check extra arg", args: []string{"--check", "button", "extra"}},
-		{name: "run missing spec", args: []string{"--run"}},
-		{name: "run extra arg", args: []string{"--run", "head", "extra"}},
-		{name: "save missing file", args: []string{"--save", "tokens"}},
-		{name: "save extra arg", args: []string{"--save", "tokens", "a.json", "extra"}},
-		{name: "spec extra arg", args: []string{"apps", "extra"}},
+		{name: "empty", args: nil, wantErr: "usage: go run ./reference/asc --login | --run <spec> | <spec> | --save <spec> <file> | --check <spec>"},
+		{name: "login extra arg", args: []string{"--login", "extra"}, wantErr: "usage: go run ./reference/asc --login"},
+		{name: "check missing spec", args: []string{"--check"}, wantErr: "usage: go run ./reference/asc --check <spec>"},
+		{name: "check extra arg", args: []string{"--check", "button", "extra"}, wantErr: "usage: go run ./reference/asc --check <spec>"},
+		{name: "run missing spec", args: []string{"--run"}, wantErr: "usage: go run ./reference/asc --run <spec>"},
+		{name: "run extra arg", args: []string{"--run", "head", "extra"}, wantErr: "usage: go run ./reference/asc --run <spec>"},
+		{name: "save missing file", args: []string{"--save", "tokens"}, wantErr: "usage: go run ./reference/asc --save <spec> <file>"},
+		{name: "save extra arg", args: []string{"--save", "tokens", "a.json", "extra"}, wantErr: "usage: go run ./reference/asc --save <spec> <file>"},
+		{name: "spec extra arg", args: []string{"apps", "extra"}, wantErr: "usage: go run ./reference/asc <spec>"},
 	}
 	for _, tc := range invalidCases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			got, err := parseCLIArgs("asc", tc.args)
-			if err == nil {
-				t.Errorf("parseCLIArgs(%q) = %+v, want error", tc.args, got)
+			if err == nil || err.Error() != tc.wantErr || got != (cliCommand{}) {
+				t.Errorf("parseCLIArgs(%q) = (%+v, %v), want no command and the usage %q", tc.args, got, err, tc.wantErr)
 			}
 		})
 	}
@@ -286,6 +296,8 @@ func TestHoldsIDOrAddress(t *testing.T) {
 		{name: "clean styles", input: `/apps/<app>{"font-size":"14px","line-height":"1.428571"}`, want: false},
 		{name: "five digits allowed", input: `height: 12345px`, want: false},
 		{name: "six digits flagged", input: `/apps/123456`, want: true},
+		{name: "seven digits flagged", input: `/apps/1234567`, want: true},
+		{name: "a uuid of letters and digits, none six in a row, flagged", input: `abcdefab-cdef-abcd-efab-cdefabcdefab`, want: true},
 		{name: "six digits after a point are a fraction's", input: `line-height: 1.428571`, want: false},
 		{name: "uuid flagged", input: `11111111-2222-3333-4444-555555555555`, want: true},
 		{name: "email flagged", input: `owner@example.com`, want: true},
@@ -298,6 +310,16 @@ func TestHoldsIDOrAddress(t *testing.T) {
 				t.Errorf("holdsIDOrAddress(%q) = %v, want %v", tc.input, got, tc.want)
 			}
 		})
+	}
+}
+
+// a record whose probes are no object fails, saying so: nothing can be counted or read of them
+func TestVerifyRecordFailsARecordWhoseProbesAreNoObject(t *testing.T) {
+	t.Parallel()
+	_, fails := verifyRecord("overview", probeSpec, buildSignedRecord(probeSpec, probeSpec.Path, "probes", ojson.Array{ojson.String("title")}, reader))
+	want := []string{"probes is not an object"}
+	if !slices.Equal(fails, want) {
+		t.Errorf("verifyRecord(a record whose probes are a list) fails = %q, want %q", fails, want)
 	}
 }
 
@@ -417,28 +439,56 @@ func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 	}
 }
 
-// check returns 1 for a record that fails, and 0 for one that passes
-func TestPrintVerdictReturnsOneForAFailingRecordAndZeroForOneThatPasses(t *testing.T) {
+// the check prints a FAIL line for each fail of a record and returns 1
+func TestPrintVerdictPrintsEachFailAndReturnsOne(t *testing.T) {
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
-	if got := printVerdict("overview", probeSpec, record); got != 0 {
-		t.Errorf("printVerdict(a passing record) = %d, want 0", got)
-	}
 	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
-	if got := printVerdict("overview", probeSpec, record); got != 1 {
-		t.Errorf("printVerdict(a failing record) = %d, want 1", got)
+	var status int
+	out := stdoutOf(t, func() { status = printVerdict("overview", probeSpec, record) })
+	if want := "FAIL overview: the result is not what the page handed back (its digest differs)\n"; status != 1 || out != want {
+		t.Errorf("printVerdict(a tampered record) = %d printing %q, want 1 printing %q", status, out, want)
 	}
+}
+
+// a spec's name alone prints the script the page runs for it
+func TestCLIPrintsASpecsScript(t *testing.T) {
+	specs := map[string]signedinspec.Spec{"button": probeSpec}
+	var status int
+	var err error
+	out := stdoutOf(t, func() { status, err = (siteCLI{site: "asc", specs: specs}).cli([]string{"button"}) })
+	if want := script("button", probeSpec) + "\n"; err != nil || status != 0 || out != want {
+		t.Errorf("cli(button) = (%d, %v) printing %d bytes, want (0, nil) printing the spec's script and a newline (%d bytes)", status, err, len(out), len(want))
+	}
+}
+
+// stdoutOf runs call with the process's standard output caught, and gives what it wrote
+func stdoutOf(t *testing.T, call func()) string {
+	t.Helper()
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe: %v", err)
+	}
+	saved := os.Stdout
+	os.Stdout = writer
+	call()
+	os.Stdout = saved
+	if closeErr := writer.Close(); closeErr != nil {
+		t.Fatalf("close the output's pipe: %v", closeErr)
+	}
+	out, err := io.ReadAll(reader)
+	if err != nil {
+		t.Fatalf("read the output: %v", err)
+	}
+	return string(out)
 }
 
 // the reader's output, unwrapped: the result's members and sha256 as an ojson file
 func TestUnwrapReaderOutputGivesTheResultWithItsDigest(t *testing.T) {
 	t.Parallel()
-	got, err := unwrapReaderOutput("apps", []byte(`{"result":{"path":"/apps","probes":{}},"sha256":[1,2,3]}`))
-	if err != nil {
-		t.Fatalf("unwrapReaderOutput(valid) unexpected error: %v", err)
-	}
-	want := ojson.Object{{Key: "path", Value: ojson.String("/apps")}, {Key: "probes", Value: ojson.Object{}}, {Key: "sha256", Value: ojson.Array{ojson.Float(1), ojson.Float(2), ojson.Float(3)}}}
-	if string(ojson.MarshalCompact(gotValue(t, got))) != string(ojson.MarshalCompact(want)) {
-		t.Errorf("unwrapReaderOutput(valid) = %s, want the result's members then sha256", got)
+	got, err := unwrapReaderOutput("apps", []byte(`{"sha256":[1,2,3],"result":{"path":"/apps","probes":{}}}`))
+	want := "{\n \"path\": \"/apps\",\n \"probes\": {},\n \"sha256\": [\n  1,\n  2,\n  3\n ]\n}\n"
+	if err != nil || string(got) != want {
+		t.Errorf("unwrapReaderOutput(the digest before the result) = (%q, %v), want (%q, nil): the result's members, the digest, a newline", got, err, want)
 	}
 }
 
@@ -500,12 +550,12 @@ func TestSaveRefusesWhatIsNoRecord(t *testing.T) {
 	cases := []struct {
 		name, raw, wantErr string
 	}{
-		{name: "torn JSON", raw: `{"path":`, wantErr: "overview: ojson: "},
+		{name: "torn JSON", raw: `{"path":`, wantErr: "overview: "},
 		{name: "an array", raw: `[]`, wantErr: "overview holds no object"},
 	}
 	for _, tc := range cases {
 		if status, err := (siteCLI{resultsDir: t.TempDir()}).save("overview", probeSpec, []byte(tc.raw)); err == nil || !strings.HasPrefix(err.Error(), tc.wantErr) || status != 0 {
-			t.Errorf("%s: save(%s) = (%d, %v), want (0, an error naming the spec)", tc.name, tc.raw, status, err)
+			t.Errorf("%s: save(%s) = (%d, %v), want (0, an error starting %q)", tc.name, tc.raw, status, err, tc.wantErr)
 		}
 	}
 }
@@ -562,18 +612,37 @@ func TestCLIFailsARecordTheSiteHasNoneFor(t *testing.T) {
 	}
 }
 
-// --check of a record the page handed back for its spec passes: exit 0
-func TestCLICheckPassesARecordThePageHandedBack(t *testing.T) {
-	t.Parallel()
+// --check of a record the page handed back for its spec passes: exit 0, the ok line printed
+func TestCLICheckPassesARecordThePageHandedBackPrintingItsOkLine(t *testing.T) {
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
 	page, err := refgen.SignedInFromJSON("button", record)
 	if err != nil {
 		t.Fatalf("SignedInFromJSON(a record that passes) error = %v, want nil", err)
 	}
 	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": probeSpec}, records: map[string]reference.SignedInPage{"button": page}}
-	status, err := cli.cli([]string{"--check", "button"})
-	if err != nil || status != 0 {
-		t.Errorf("cli(--check button) with the record passing = (%d, %v), want (0, nil)", status, err)
+	var status int
+	var checkErr error
+	out := stdoutOf(t, func() { status, checkErr = cli.cli([]string{"--check", "button"}) })
+	if want := "ok button: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z\n"; checkErr != nil || status != 0 || out != want {
+		t.Errorf("--check button with the record passing = (%d, %v) printing %q, want (0, nil) printing %q", status, checkErr, out, want)
+	}
+}
+
+// --check of a record read with other probes than its spec's fails the command, printing each fail
+func TestCLICheckFailsARecordReadWithOtherProbes(t *testing.T) {
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	page, err := refgen.SignedInFromJSON("button", record)
+	if err != nil {
+		t.Fatalf("SignedInFromJSON(a record the page handed back) error = %v, want nil", err)
+	}
+	other := probeSpec
+	other.Probes = []signedinspec.Probe{{Name: "title", Select: "h2"}}
+	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": other}, records: map[string]reference.SignedInPage{"button": page}}
+	var status int
+	var checkErr error
+	out := stdoutOf(t, func() { status, checkErr = cli.cli([]string{"--check", "button"}) })
+	if want := "FAIL button: the page was given other probes than pages/button's\n"; checkErr != nil || status != 1 || out != want {
+		t.Errorf("--check button, a record read with other probes = (%d, %v) printing %q, want (1, nil) printing %q", status, checkErr, out, want)
 	}
 }
 
@@ -663,6 +732,48 @@ func TestCookiesFailWithAFileThatIsNoJSON(t *testing.T) {
 	}
 }
 
+// the first page of the context is taken where there is one, and one is opened where there is none
+func TestFirstPageTakesTheContextsFirstPageOrOpensOne(t *testing.T) {
+	t.Parallel()
+	page, second, opened := &blankPage{}, &blankPage{}, &blankPage{}
+	for _, tc := range []struct {
+		name   string
+		pages  []playwright.Page
+		want   playwright.Page
+		opened int
+	}{
+		{name: "a context holding a page", pages: []playwright.Page{page}, want: page},
+		{name: "a context holding two pages", pages: []playwright.Page{page, second}, want: page},
+		{name: "a context holding no page", want: opened, opened: 1},
+	} {
+		context := &contextDouble{pages: tc.pages, opened: opened}
+		got, err := firstPage(context)
+		if err != nil || got != tc.want || context.newPages != tc.opened {
+			t.Errorf("firstPage(%s) = (%v, %v) after opening %d, want the page %v after opening %d", tc.name, got, err, context.newPages, tc.want, tc.opened)
+		}
+	}
+}
+
+// blankPage is a page standing for one of the context's
+type blankPage struct {
+	playwright.Page
+}
+
+// contextDouble is a browser context: the pages it holds, and the one it opens
+type contextDouble struct {
+	playwright.BrowserContext
+	pages    []playwright.Page
+	opened   playwright.Page
+	newPages int
+}
+
+func (c *contextDouble) Pages() []playwright.Page { return c.pages }
+
+func (c *contextDouble) NewPage() (playwright.Page, error) {
+	c.newPages++
+	return c.opened, nil
+}
+
 // each failure of the 5s save is returned for --login to print: the window may never close, and a
 // silent one leaves the next run signed out with no cause shown
 func TestKeepCookies(t *testing.T) {
@@ -705,15 +816,6 @@ func TestKeepCookies(t *testing.T) {
 			}
 		})
 	}
-}
-
-func gotValue(t *testing.T, raw []byte) ojson.Value {
-	t.Helper()
-	value, err := ojson.Parse(raw)
-	if err != nil {
-		t.Fatalf("the unwrapped output is no JSON: %v\n%s", err, raw)
-	}
-	return value
 }
 
 func readFile(t *testing.T, path string) []byte {
