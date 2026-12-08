@@ -1,10 +1,12 @@
 package main
 
 import (
+	"errors"
 	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/probe"
 )
 
 func passingSchemeResult() ojson.Object {
@@ -23,7 +25,7 @@ func passingSchemeResult() ojson.Object {
 	}
 }
 
-func TestClaimsOfPass(t *testing.T) {
+func TestClaimsOfHoldsEachSectionToItsSchemesColors(t *testing.T) {
 	got := claimsOf(passingSchemeResult())
 	light := []string{"rgb(29, 29, 31)", "rgb(255, 255, 255)"}
 	dark := []string{"rgb(245, 245, 247)", "rgb(0, 0, 0)"}
@@ -43,7 +45,7 @@ func TestClaimsOfPass(t *testing.T) {
 	}
 }
 
-func TestClaimsOfFailures(t *testing.T) {
+func TestClaimsOfFailsASectionWhoseColorsAreNotItsSchemes(t *testing.T) {
 	light := ojson.Array{ojson.String("rgb(29, 29, 31)"), ojson.String("rgb(255, 255, 255)")}
 	dark := ojson.Array{ojson.String("rgb(245, 245, 247)"), ojson.String("rgb(0, 0, 0)")}
 	cases := []struct {
@@ -128,6 +130,12 @@ func TestClaimsOfFailures(t *testing.T) {
 		},
 	}
 
+	wantPairs := [][]string{
+		{"rgb(29, 29, 31)", "rgb(255, 255, 255)"},
+		{"rgb(245, 245, 247)", "rgb(0, 0, 0)"},
+		{"rgb(245, 245, 247)", "rgb(0, 0, 0)"},
+		{"rgb(29, 29, 31)", "rgb(255, 255, 255)"},
+	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			got := claimsOf(tc.result)
@@ -137,6 +145,9 @@ func TestClaimsOfFailures(t *testing.T) {
 			for i, wantOK := range tc.wantOK {
 				if got[i].ok != wantOK {
 					t.Errorf("claims[%d] (%s).ok = %v, want %v", i, got[i].id, got[i].ok, wantOK)
+				}
+				if !slices.Equal(got[i].want, wantPairs[i]) {
+					t.Errorf("claims[%d] (%s).want = %q, want %q", i, got[i].id, got[i].want, wantPairs[i])
 				}
 			}
 			for idx, wantHave := range tc.wantHave {
@@ -148,7 +159,7 @@ func TestClaimsOfFailures(t *testing.T) {
 	}
 }
 
-func TestClaimLine(t *testing.T) {
+func TestClaimLineShowsWhatASectionHasAndWhatAFailedOneWanted(t *testing.T) {
 	cases := []struct {
 		name  string
 		entry claim
@@ -192,5 +203,56 @@ func TestClaimLine(t *testing.T) {
 				t.Errorf("claim.line() = %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// closingPage is a page of which only Close is called; it counts the calls.
+type closingPage struct {
+	probe.Page
+
+	closed   int
+	closeErr error
+}
+
+func (p *closingPage) Close() error {
+	p.closed++
+	return p.closeErr
+}
+
+func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
+	errRun := errors.New("run failed")
+	errClose := errors.New("close failed")
+	cases := []struct {
+		name     string
+		runErr   error
+		closeErr error
+		want     error
+	}{
+		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
+		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
+		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
+		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			page := &closingPage{Page: nil, closed: 0, closeErr: tc.closeErr}
+			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
+				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
+			}
+			if page.closed != 1 {
+				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
+			}
+		})
+	}
+}
+
+func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
+	t.Setenv("BROWSER", "")
+	held, err := run()
+	if !errors.Is(err, probe.ErrNoBrowser) {
+		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
+	}
+	if held {
+		t.Errorf("run() with BROWSER empty = true, want false")
 	}
 }
