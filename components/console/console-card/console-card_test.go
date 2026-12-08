@@ -31,7 +31,7 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("list"),
 			Widths: []int{1200},
 			Checks: []h.Check{
-				{Target: ".cui-console-card-header", Props: []string{"display", "justify-content", "align-items"}, Golden: "a header: its title at its start, its link at its end, on the baseline"},
+				{Target: ".cui-console-card-header", Props: []string{"display", "justify-content", "align-items", "column-gap"}, Golden: "a header: its title at its start, its link at its end, on the baseline, 0.75rem between them where the title runs long"},
 			},
 		},
 		{

@@ -2,6 +2,7 @@
  "card list | .cui-console-card-header | 1200 | display": "flex",
  "card list | .cui-console-card-header | 1200 | justify-content": "space-between",
  "card list | .cui-console-card-header | 1200 | align-items": "baseline",
+ "card list | .cui-console-card-header | 1200 | column-gap": "12px",
  "card forced colors | .cui-console-card | 1200 | outline-style": "solid",
  "card forced colors | .cui-console-card | 1200 | outline-width": "1px",
  "card forced colors | .cui-console-card | 1200 | outline-offset": "-1px",

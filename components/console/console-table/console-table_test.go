@@ -101,7 +101,7 @@ func TestCases(t *testing.T) {
 			Checks: []h.Check{
 				{Target: "tbody tr:first-child", Props: []string{"display", "padding-top", "padding-bottom", "border-bottom-width"}, Golden: "below 640px a row is a block, 12px above and below, its hairline under it"},
 				{Target: "thead", Props: []string{"display"}, Golden: "the header hidden: each value says its own label"},
-				{Target: "tbody tr:first-child td:nth-child(2)", Props: []string{"display", "justify-content", "padding-top", "border-bottom-width"}, Golden: "a cell a line, its label at its start, its value at its end, 2px above and below"},
+				{Target: "tbody tr:first-child td:nth-child(2)", Props: []string{"display", "justify-content", "padding-top", "border-bottom-width", "column-gap"}, Golden: "a cell a line, its label at its start, its value at its end, 2px above and below, 16px between the two where the value runs long"},
 				{Target: "tbody tr:first-child td:nth-child(2)", Pseudo: "::before", Props: []string{"content", "color", "font-size", "font-weight"}, Golden: "its label, the cell's data-label, 13px at 500, the secondary label"},
 				{Target: "tbody tr:first-child td:first-child", Pseudo: "::before", Props: []string{"content"}, Golden: "a cell with no data-label, its value alone"},
 				{Target: "tbody tr:first-child td[data-empty]", Props: []string{"display"}, Golden: "a cell that says nothing (data-empty) left out of the block"},
