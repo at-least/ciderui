@@ -2,6 +2,7 @@ package probe
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,6 +19,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/at-least/ciderui/internal/ojson"
@@ -233,8 +235,9 @@ func TestWait(t *testing.T) {
 
 // Browser refuses an empty name with ErrNoBrowser: a probe needs one
 func TestBrowserRefusedWhenNoBrowserIsNamed(t *testing.T) {
-	if got, err := Browser(""); !errors.Is(err, ErrNoBrowser) {
-		t.Errorf("Browser(\"\") = (%q, %v), want ErrNoBrowser", got, err)
+	got, err := Browser("")
+	if want := "BROWSER=safari|ios|chrome|chromium|firefox names the browser"; !errors.Is(err, ErrNoBrowser) || err.Error() != want || got != "" {
+		t.Errorf("Browser(\"\") = (%q, %v), want (\"\", %q)", got, err, want)
 	}
 }
 
@@ -357,6 +360,31 @@ func TestReportsTake(t *testing.T) {
 	}
 }
 
+// Take waits no longer than a report needs to come: the report's coming wakes it, where it would
+// otherwise sit until its whole wait was over
+func TestReportsTakeIsWokenByTheReportItWaitsFor(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		reports := &Reports{}
+		taken := make(chan ojson.Value, 1)
+		go func() {
+			value, _ := reports.Take(time.Hour)
+			taken <- value
+		}()
+		synctest.Wait()
+		reports.Add(ojson.String("posted"))
+		synctest.Wait()
+		select {
+		case value := <-taken:
+			if value != ojson.String("posted") {
+				t.Errorf("Take(an hour) given a report = %v, want %v", value, ojson.String("posted"))
+			}
+		default:
+			t.Fatal("Take(an hour) is still waiting the moment after a report came, want it woken at once")
+		}
+	})
+}
+
 // one Safari probe at a time on a host agents share: a second run fails naming the first, by the
 // owner its lock file names
 func TestLockSafariRefusedWhileHeldNamingTheHolder(t *testing.T) {
@@ -431,8 +459,8 @@ func TestViaSafariDriverRefusedWhileLocked(t *testing.T) {
 		}
 	})
 	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/", nil)
-	if err == nil || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+dir) {
-		t.Errorf("viaSafariDriver under a held lock error = %v, want one naming the holder and rm -r %s", err, dir)
+	if err == nil || !strings.HasPrefix(err.Error(), "probe: ") || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+dir) {
+		t.Errorf("viaSafariDriver under a held lock error = %v, want probe's error naming the holder and rm -r %s", err, dir)
 	}
 }
 
@@ -536,23 +564,24 @@ func TestEvaluated(t *testing.T) {
 func TestRefused(t *testing.T) {
 	cases := []struct {
 		name    string
+		browser string
 		options *Options
 		want    string
 	}{
-		{name: "safari with page options", options: &Options{Page: &playwright.BrowserNewPageOptions{}}, want: "no Playwright options in safari"},
-		{name: "ios with page options", options: &Options{Page: &playwright.BrowserNewPageOptions{}}, want: "no Playwright options in ios"},
-		{name: "safari with ForcedColors", options: &Options{ForcedColors: true}, want: "no Playwright options in safari"},
-		{name: "ios with ForcedColors", options: &Options{ForcedColors: true}, want: "no Playwright options in ios"},
-		{name: "safari with Dark", options: &Options{Dark: true}, want: "no Playwright options in safari"},
-		{name: "safari with SafariStays", options: &Options{SafariStays: true}, want: ""},
-		{name: "ios with SafariStays", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not ios"},
-		{name: "firefox with SafariStays", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not firefox"},
-		{name: "chromium with everything Playwright's", options: &Options{Page: &playwright.BrowserNewPageOptions{}, ForcedColors: true, Dark: true}, want: ""},
-		{name: "ios with no options", options: nil, want: ""},
+		{name: "safari with page options", browser: "safari", options: &Options{Page: &playwright.BrowserNewPageOptions{}}, want: "no Playwright options in safari"},
+		{name: "ios with page options", browser: "ios", options: &Options{Page: &playwright.BrowserNewPageOptions{}}, want: "no Playwright options in ios"},
+		{name: "safari with ForcedColors", browser: "safari", options: &Options{ForcedColors: true}, want: "no Playwright options in safari"},
+		{name: "ios with ForcedColors", browser: "ios", options: &Options{ForcedColors: true}, want: "no Playwright options in ios"},
+		{name: "safari with Dark", browser: "safari", options: &Options{Dark: true}, want: "no Playwright options in safari"},
+		{name: "safari with SafariStays", browser: "safari", options: &Options{SafariStays: true}, want: ""},
+		{name: "ios with SafariStays", browser: "ios", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not ios"},
+		{name: "firefox with SafariStays", browser: "firefox", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not firefox"},
+		{name: "chromium with everything Playwright's", browser: "chromium", options: &Options{Page: &playwright.BrowserNewPageOptions{}, ForcedColors: true, Dark: true}, want: ""},
+		{name: "ios with no options", browser: "ios", options: nil, want: ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			err := refused(tc.name[:strings.Index(tc.name, " with")], tc.options)
+			err := refused(tc.browser, tc.options)
 			if got, want := errText(err), tc.want; got != want {
 				t.Errorf("%s: error = %q, want %q", tc.name, got, want)
 			}
@@ -650,6 +679,13 @@ func TestServe(t *testing.T) {
 	files := map[string]string{
 		"index.html": "<h1>hi</h1>",
 		"style.css":  "body{}",
+		"app.js":     "console.log(1)",
+		"font.woff2": "font",
+		"a.png":      "png",
+		"a.svg":      "<svg/>",
+		"feed.xml":   "<rss/>",
+		"notes.txt":  "text",
+		"data.json":  "{}",
 		"data.bin":   "raw",
 	}
 	for name, content := range files {
@@ -676,6 +712,13 @@ func TestServe(t *testing.T) {
 	}{
 		{path: "/", wantStatus: http.StatusOK, wantType: "text/html; charset=utf-8", wantContent: "<h1>hi</h1>"},
 		{path: "/style.css", wantStatus: http.StatusOK, wantType: "text/css", wantContent: "body{}"},
+		{path: "/app.js", wantStatus: http.StatusOK, wantType: "text/javascript", wantContent: "console.log(1)"},
+		{path: "/font.woff2", wantStatus: http.StatusOK, wantType: "font/woff2", wantContent: "font"},
+		{path: "/a.png", wantStatus: http.StatusOK, wantType: "image/png", wantContent: "png"},
+		{path: "/a.svg", wantStatus: http.StatusOK, wantType: "image/svg+xml", wantContent: "<svg/>"},
+		{path: "/feed.xml", wantStatus: http.StatusOK, wantType: "application/xml", wantContent: "<rss/>"},
+		{path: "/notes.txt", wantStatus: http.StatusOK, wantType: "text/plain", wantContent: "text"},
+		{path: "/data.json", wantStatus: http.StatusOK, wantType: "application/json", wantContent: "{}"},
 		{path: "/data.bin", wantStatus: http.StatusOK, wantType: "application/octet-stream", wantContent: "raw"},
 		{path: "/missing.html", wantStatus: http.StatusNotFound},
 	}
@@ -754,8 +797,16 @@ func TestServeHandlerAnswersWithTheHandler(t *testing.T) {
 
 // Date is now as JavaScript's toISOString writes it, the records' date: UTC to the millisecond
 func TestDateIsJavaScriptsISOString(t *testing.T) {
-	if got := string(Date()); !regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`).MatchString(got) {
-		t.Errorf("Date() = %q, want 2026-12-05T09:10:11.123Z's shape", got)
+	got := string(Date())
+	if !regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`).MatchString(got) {
+		t.Fatalf("Date() = %q, want 2026-12-05T09:10:11.123Z's shape", got)
+	}
+	instant, err := time.Parse(time.RFC3339, got)
+	if err != nil {
+		t.Fatalf("Date() = %q is no instant: %v", got, err)
+	}
+	if apart := time.Since(instant); apart < 0 || apart > time.Minute {
+		t.Errorf("Date() = %q, %s before now, want now in UTC to the minute", got, apart)
 	}
 }
 
@@ -794,6 +845,15 @@ func TestEvaluateCallsTheScriptWithItsArgumentAndGivesTheResultAsAny(t *testing.
 	}
 	if want := `Promise.resolve().then(() => ((x) => x + 1)(...[2]))`; page.expr != want {
 		t.Errorf("Evaluate((x) => x + 1, 2) ran %q, want %q", page.expr, want)
+	}
+}
+
+// an argument JSON cannot write fails Evaluate before the page is asked
+func TestEvaluateFailsAnArgumentJSONCannotWrite(t *testing.T) {
+	page := &pageDouble{}
+	_, err := Evaluate(page, "(x) => x", func() {})
+	if err == nil || !strings.HasPrefix(err.Error(), "probe: evaluate: ") || page.expr != "" {
+		t.Errorf("Evaluate((x) => x, a function) = %v after asking the page %q, want probe's error and nothing asked", err, page.expr)
 	}
 }
 
@@ -962,25 +1022,11 @@ func TestSafariDblclickPressesTwiceAtTheElementsMiddle(t *testing.T) {
 	if len(driver.requests) != 2 || driver.requests[0].path != "/session/sid/execute/sync" || !strings.Contains(driver.requests[0].body, `"args":["button.buy"]`) {
 		t.Fatalf("Dblclick(button.buy) sent %+v, want the element's middle asked with the selector", driver.requests)
 	}
-	var sent struct {
-		Actions []struct {
-			Type    string           `json:"type"`
-			ID      string           `json:"id"`
-			Actions []map[string]any `json:"actions"`
-		} `json:"actions"`
-	}
-	if err := json.Unmarshal([]byte(driver.requests[1].body), &sent); err != nil || len(sent.Actions) != 1 {
-		t.Fatalf("Dblclick's actions %s: %v", driver.requests[1].body, err)
-	}
-	want := []map[string]any{
-		{"type": "pointerMove", "duration": float64(0), "origin": "viewport", "x": float64(51), "y": float64(101)},
-		{"type": "pointerDown", "button": float64(0)},
-		{"type": "pointerUp", "button": float64(0)},
-		{"type": "pointerDown", "button": float64(0)},
-		{"type": "pointerUp", "button": float64(0)},
-	}
-	if sent.Actions[0].Type != "pointer" || !sameActions(sent.Actions[0].Actions, want) {
-		t.Errorf("Dblclick's actions = %+v, want a mouse's %+v", sent.Actions, want)
+	want := `{"actions":[{"type":"pointer","id":"mouse","parameters":{"pointerType":"mouse"},"actions":[` +
+		`{"type":"pointerMove","duration":0,"origin":"viewport","x":51,"y":101},` +
+		`{"type":"pointerDown","button":0},{"type":"pointerUp","button":0},{"type":"pointerDown","button":0},{"type":"pointerUp","button":0}]}]}`
+	if !sameJSON(driver.requests[1].body, want) {
+		t.Errorf("Dblclick(button.buy) sent %s to /actions, want a mouse's %s", driver.requests[1].body, want)
 	}
 	if page.pointer != [2]float64{51, 101} {
 		t.Errorf("after Dblclick the pointer is at %v, want [51 101]", page.pointer)
@@ -1223,6 +1269,63 @@ func TestStopEndsTheDriverAPageHoldsOnceAndNoneItHoldsNot(t *testing.T) {
 	}
 }
 
+// Close deletes the session, ends the driver and gives the lock up, in that order
+func TestSafariCloseDeletesTheSessionEndsTheDriverAndUnlocks(t *testing.T) {
+	page, driver := newDriverDouble(t, answer{body: `{"value":{}}`})
+	unlocked := false
+	page.unlock = func() error {
+		unlocked = true
+		return nil
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Close() error = %v, want nil", err)
+	}
+	if want := []request{{"DELETE", "/session/sid", ""}}; !sameRequests(driver.requests, want) {
+		t.Errorf("Close sent %+v, want %+v", driver.requests, want)
+	}
+	if !unlocked {
+		t.Error("Close left the Safari lock held, want it given up")
+	}
+}
+
+// a page the driver refuses to open fails Go with the driver's refusal, naming the request
+func TestSafariGoFailsWithTheDriversRefusal(t *testing.T) {
+	page, _ := newDriverDouble(t, answer{status: 500, body: `{"value":{"error":"unknown error"}}`})
+	err := page.Go("https://nowhere.test/")
+	if want := "POST /session/sid/url: 500 "; err == nil || !strings.HasPrefix(err.Error(), want) {
+		t.Errorf("Go(a page the driver refuses) error = %v, want one starting %q", err, want)
+	}
+}
+
+// a session the driver will not delete fails Close saying which step failed, the lock given up all the same
+func TestSafariCloseNamesTheSessionItCouldNotDeleteAndUnlocks(t *testing.T) {
+	page, _ := newDriverDouble(t, answer{status: 404, body: `{"value":{"error":"invalid session id"}}`})
+	unlocked := false
+	page.unlock = func() error {
+		unlocked = true
+		return nil
+	}
+	err := page.Close()
+	if want := "delete session: DELETE /session/sid: 404 "; err == nil || !strings.HasPrefix(err.Error(), want) || !unlocked {
+		t.Errorf("Close(a session the driver will not delete) error = %v (lock given up: %t), want one starting %q and the lock given up", err, unlocked, want)
+	}
+}
+
+// Record writes the value as the records' JSON under the directory named, making it where it is not
+func TestRecordWritesTheRecordUnderTheDirectoryNamed(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "results", "apple.com", "home.json")
+	value, err := ojson.Parse([]byte(`{"b":1,"a":[true,null]}`))
+	if err != nil {
+		t.Fatalf("ojson.Parse error = %v", err)
+	}
+	if err := Record(filepath.Dir(path), filepath.Base(path), value); err != nil {
+		t.Fatalf("Record(%s) error = %v, want nil", path, err)
+	}
+	if want := "{\n \"b\": 1,\n \"a\": [\n  true,\n  null\n ]\n}"; !slices.Equal(mustRead(t, path), []byte(want)) {
+		t.Errorf("Record wrote %s, want %s", mustRead(t, path), want)
+	}
+}
+
 // Safari's Error.stack names its functions and never its message, so the error a Safari script
 // rejects with keeps the message the stack lacks, and a stack holding it, or a value that is no
 // Error, as it is: the expression runs in the Mac's JavaScriptCore, Safari's engine
@@ -1362,18 +1465,93 @@ func (*pageDouble) Shot() (string, error)       { return "", nil }
 func (*pageDouble) Close() error                { return nil }
 func (*pageDouble) Playwright() playwright.Page { return nil }
 
-// Playwright's page, standing in for the driver's: Evaluate gives what was set, after writing
-// the expression it was asked
+// Playwright's page, standing in for the driver's: Evaluate gives what was set, after writing the
+// expression it was asked; a click and a viewport size are each written down as asked
 type playwrightPageDouble struct {
 	playwright.Page
-	expr string
-	raw  any
-	err  error
+	expr  string
+	raw   any
+	err   error
+	png   []byte
+	calls []string
 }
 
 func (p *playwrightPageDouble) Evaluate(expression string, arg ...any) (any, error) {
 	p.expr = expression
 	return p.raw, p.err
+}
+
+func (p *playwrightPageDouble) Click(selector string, _ ...playwright.PageClickOptions) error {
+	p.calls = append(p.calls, "click "+selector)
+	return p.err
+}
+
+func (p *playwrightPageDouble) Dblclick(selector string, _ ...playwright.PageDblclickOptions) error {
+	p.calls = append(p.calls, "dblclick "+selector)
+	return p.err
+}
+
+func (p *playwrightPageDouble) SetViewportSize(width, height int) error {
+	p.calls = append(p.calls, fmt.Sprintf("viewport %dx%d", width, height))
+	return p.err
+}
+
+func (p *playwrightPageDouble) Screenshot(_ ...playwright.PageScreenshotOptions) ([]byte, error) {
+	return p.png, p.err
+}
+
+// mustRead is a file the test's own call wrote; where it is not there the test cannot go on
+func mustRead(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile(%s): %v", path, err)
+	}
+	return data
+}
+
+// Shot is the picture base64
+func TestPlaywrightPageShotGivesThePictureAsBase64(t *testing.T) {
+	double := &playwrightPageDouble{png: []byte("picture bytes")}
+	got, err := (&playwrightPage{page: double}).Shot()
+	if want := base64.StdEncoding.EncodeToString([]byte("picture bytes")); err != nil || got != want {
+		t.Errorf("Shot() = (%q, %v), want (%q, nil)", got, err, want)
+	}
+}
+
+// Click and Dblclick hand Playwright the selector
+func TestPlaywrightPageHandsPlaywrightItsClicks(t *testing.T) {
+	double := &playwrightPageDouble{}
+	page := &playwrightPage{page: double}
+	for _, call := range []func() error{
+		func() error { return page.Click("#button") },
+		func() error { return page.Dblclick("#button") },
+	} {
+		if err := call(); err != nil {
+			t.Fatalf("a call on the page error = %v, want nil", err)
+		}
+	}
+	if want := []string{"click #button", "dblclick #button"}; !slices.Equal(double.calls, want) {
+		t.Errorf("Click and Dblclick asked Playwright %q, want %q", double.calls, want)
+	}
+}
+
+// Size sets the viewport's width and height
+func TestPlaywrightPageSizeSetsTheViewport(t *testing.T) {
+	double := &playwrightPageDouble{}
+	if err := (&playwrightPage{page: double}).Size(390, 844); err != nil {
+		t.Fatalf("Size(390, 844) error = %v, want nil", err)
+	}
+	if want := []string{"viewport 390x844"}; !slices.Equal(double.calls, want) {
+		t.Errorf("Size(390, 844) asked Playwright %q, want %q", double.calls, want)
+	}
+}
+
+// Label is the label the page was opened with
+func TestPlaywrightPageLabelNamesTheBrowserItWasOpenedWith(t *testing.T) {
+	if got := (&playwrightPage{label: "chrome 154.0.0.0 on darwin"}).Label(); got != "chrome 154.0.0.0 on darwin" {
+		t.Errorf("Label() = %q, want the label set at the open", got)
+	}
 }
 
 // safaridriver's wire protocol, as the tests answer it: each request takes the next answer in turn;
