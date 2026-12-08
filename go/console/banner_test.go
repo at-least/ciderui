@@ -36,14 +36,14 @@ func TestBannerRendersTheExamples(t *testing.T) {
 func TestBannerWithNoBodyOrActionsWritesNoBlockForThem(t *testing.T) {
 	want := `<div><p class="cui-console-banner-title">Synced</p></div></div>`
 	if got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Synced", Body: nil, Actions: nil}); !strings.HasSuffix(got, want) {
-		t.Errorf("a banner with no Body or Actions wrote a block for one after its title:\n got: %s\nwant: …%s", got, want)
+		t.Errorf("a Banner with no Body or Actions rendered\n got: %s\nwant: …%s", got, want)
 	}
 }
 
 func TestBannerOfActionsAloneWritesThem(t *testing.T) {
 	want := `<div><p class="cui-console-banner-actions">Try Again</p></div></div>`
 	if got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "", Body: nil, Actions: g.Text("Try Again")}); !strings.HasSuffix(got, want) {
-		t.Errorf("a banner of Actions alone is not its actions after the icon:\n got: %s\nwant: …%s", got, want)
+		t.Errorf("a Banner of Actions alone rendered\n got: %s\nwant: …%s", got, want)
 	}
 }
 

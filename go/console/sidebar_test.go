@@ -1,6 +1,7 @@
 package console_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -65,5 +66,15 @@ func TestSidebarPanics(t *testing.T) {
 				t.Errorf("a Sidebar with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestSidebarSetsASectionWithNoTitleAfterTheFirstApartByARule(t *testing.T) {
+	got := example.Render(sidebar())
+	if want := `<span class="cui-console-menu-label">x</span></a><hr class="cui-console-menu-rule"><a class="cui-console-menu-item" href="#y" aria-current="page">`; !strings.Contains(got, want) {
+		t.Errorf("a Sidebar whose second section has no Title wrote\n%s\nwant …%s…, a rule between the first section's last item and the second's first", got, want)
+	}
+	if count := strings.Count(got, "<hr "); count != 1 {
+		t.Errorf("a Sidebar of two sections with no Title wrote %d rules, want 1: before the first section there is nothing to set apart", count)
 	}
 }
