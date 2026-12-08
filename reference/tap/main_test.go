@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"math"
 	"testing"
 	"time"
@@ -85,19 +86,31 @@ func (f tapFixture) recorded() []any {
 	}
 }
 
-func TestClaimsOfPass(t *testing.T) {
+func TestClaimsOfHoldsATapsReportsToEveryClaim(t *testing.T) {
 	claims := claimsOf(passingFixture().recorded())
 	if len(claims) != 7 {
 		t.Fatalf("len(claimsOf) = %d, want 7", len(claims))
+	}
+	wantNames := []string{
+		"a tap is a touch: its pointerdown and pointerup `touch` and trusted, then mouseover, mousedown, mouseup and a click on the button",
+		"the screen has no hover: (hover: hover) does not match, (pointer: coarse) does",
+		"the tapped button is left hovered (:hover 800ms on), and a hover rule of its own shows there (apple.com's way: #0076df)",
+		"a hover behind (hover: hover) does not: the tapped button hovered, at its rest #0071e3 (ciderui's way)",
+		"no focus ring after a tap: :focus-visible on neither button",
+		"the menu's button opens its popover by a tap",
+		"its close button, tapped, closes it",
 	}
 	for i, item := range claims {
 		if !item.ok {
 			t.Errorf("claim[%d] (%s) = false, want true", i, item.name)
 		}
+		if item.name != wantNames[i] {
+			t.Errorf("claim[%d].name = %q, want %q", i, item.name, wantNames[i])
+		}
 	}
 }
 
-func TestClaimsOfFailures(t *testing.T) {
+func TestClaimsOfFailsTheOneClaimAReportBreaks(t *testing.T) {
 	cases := []struct {
 		name      string
 		mutate    func(fix *tapFixture)
@@ -116,6 +129,69 @@ func TestClaimsOfFailures(t *testing.T) {
 				fix.events[5]["trusted"] = false
 			},
 			failIndex: 0,
+		},
+		{
+			name: "the mouseover on another element",
+			mutate: func(fix *tapFixture) {
+				fix.events[2]["on"] = "gated"
+			},
+			failIndex: 0,
+		},
+		{
+			name: "no pointerup",
+			mutate: func(fix *tapFixture) {
+				fix.events[1]["type"] = "pointercancel"
+			},
+			failIndex: 0,
+		},
+		{
+			name: "pointer media not coarse",
+			mutate: func(fix *tapFixture) {
+				fix.elsewhere["media"] = map[string]any{"hover": false, "coarse": false}
+			},
+			failIndex: 1,
+		},
+		{
+			name: "plain button not left hovered",
+			mutate: func(fix *tapFixture) {
+				fix.plain["hover"] = false
+			},
+			failIndex: 2,
+		},
+		{
+			name: "gated button not left hovered",
+			mutate: func(fix *tapFixture) {
+				fix.gated["hover"] = false
+			},
+			failIndex: 3,
+		},
+		{
+			name: "focus-visible ring shown on plain button",
+			mutate: func(fix *tapFixture) {
+				fix.plain["focusVisible"] = true
+			},
+			failIndex: 4,
+		},
+		{
+			name: "menu open in a report of another tap",
+			mutate: func(fix *tapFixture) {
+				fix.menu["after"] = "elsewhere"
+			},
+			failIndex: 5,
+		},
+		{
+			name: "menu shut in a report of another tap",
+			mutate: func(fix *tapFixture) {
+				fix.closed["after"] = "menu-button"
+			},
+			failIndex: 6,
+		},
+		{
+			name: "close report with no word of the menu",
+			mutate: func(fix *tapFixture) {
+				delete(fix.closed, "menuOpen")
+			},
+			failIndex: 6,
 		},
 		{
 			name: "hover media matches",
@@ -175,7 +251,7 @@ func TestClaimsOfFailures(t *testing.T) {
 	}
 }
 
-func TestClaimsOfEmpty(t *testing.T) {
+func TestClaimsOfWithNoReportsFailsEveryClaimThatNeedsOne(t *testing.T) {
 	claims := claimsOf(nil)
 	if len(claims) != 7 {
 		t.Fatalf("len(claimsOf(nil)) = %d, want 7", len(claims))
@@ -188,47 +264,80 @@ func TestClaimsOfEmpty(t *testing.T) {
 	}
 }
 
-func TestValueHelpers(t *testing.T) {
+func TestAtFollowsAPathAndIsNilOutsideAList(t *testing.T) {
 	nested := []any{map[string]any{"a": "ok"}}
-	if got := at(nested, 0, "a"); got != "ok" {
-		t.Errorf("at(nested, 0, \"a\") = %v, want %q", got, "ok")
+	cases := []struct {
+		name string
+		path []any
+		want any
+	}{
+		{name: "an item's key", path: []any{0, "a"}, want: "ok"},
+		{name: "before the list", path: []any{-1, "a"}, want: nil},
+		{name: "one past the list's end", path: []any{1, "a"}, want: nil},
+		{name: "far past the list's end", path: []any{2, "a"}, want: nil},
+		{name: "a key the item has not", path: []any{0, "b"}, want: nil},
 	}
-	if got := at(nested, -1, "a"); got != nil {
-		t.Errorf("at(nested, -1, \"a\") = %v, want nil", got)
-	}
-	if got := at(nested, 2, "a"); got != nil {
-		t.Errorf("at(nested, 2, \"a\") = %v, want nil", got)
-	}
-
-	if truthy(nil) || truthy(false) || truthy("") || truthy(float64(0)) || truthy(math.NaN()) {
-		t.Errorf("falsy values reported truthy")
-	}
-	if !truthy(true) || !truthy("x") || !truthy(float64(1)) || !truthy(map[string]any{}) {
-		t.Errorf("truthy values reported falsy")
-	}
-
-	if got := text(nil); got != "undefined" {
-		t.Errorf("text(nil) = %q, want %q", got, "undefined")
-	}
-	if got := text("plain"); got != "plain" {
-		t.Errorf("text(\"plain\") = %q, want %q", got, "plain")
-	}
-	if got := text(true); got != "true" {
-		t.Errorf("text(true) = %q, want %q", got, "true")
-	}
-
-	decoded, err := js(ojson.Array{ojson.Object{{Key: "ok", Value: ojson.Bool(true)}}})
-	if err != nil {
-		t.Fatalf("js() error = %v, want nil", err)
-	}
-	if got := at(list(decoded), 0, "ok"); got != true {
-		t.Errorf("at(list(decoded), 0, \"ok\") = %v, want true", got)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := at(nested, tc.path...); got != tc.want {
+				t.Errorf("at(nested, %v) = %v, want %v", tc.path, got, tc.want)
+			}
+		})
 	}
 }
 
-// take gives the report the page sent after a tap as it comes; where none came in the wait it says so,
-// naming the wait and what was tapped
-func TestTake(t *testing.T) {
+func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
+	cases := []struct {
+		name  string
+		value any
+		want  bool
+	}{
+		{name: "undefined", value: nil, want: false},
+		{name: "false", value: false, want: false},
+		{name: "the empty string", value: "", want: false},
+		{name: "zero", value: float64(0), want: false},
+		{name: "NaN", value: math.NaN(), want: false},
+		{name: "true", value: true, want: true},
+		{name: "a string", value: "x", want: true},
+		{name: "a number", value: float64(1), want: true},
+		{name: "an empty object", value: map[string]any{}, want: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := truthy(tc.value); got != tc.want {
+				t.Errorf("truthy(%#v) = %v, want %v", tc.value, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestTextWritesAStringBareUndefinedByNameAndTheRestAsJSON(t *testing.T) {
+	cases := []struct {
+		value any
+		want  string
+	}{
+		{value: nil, want: "undefined"},
+		{value: "plain", want: "plain"},
+		{value: true, want: "true"},
+	}
+	for _, tc := range cases {
+		if got := text(tc.value); got != tc.want {
+			t.Errorf("text(%#v) = %q, want %q", tc.value, got, tc.want)
+		}
+	}
+}
+
+func TestJSDecodesAValueIntoGosMapsAndLists(t *testing.T) {
+	decoded, err := js(ojson.Array{ojson.Object{{Key: "ok", Value: ojson.Bool(true)}}})
+	if err != nil {
+		t.Fatalf("js([{ok: true}]): %v", err)
+	}
+	if got := at(list(decoded), 0, "ok"); got != true {
+		t.Errorf("js([{ok: true}])[0].ok = %v, want true", got)
+	}
+}
+
+func TestTakeGivesTheReportThatCameOrFailsNamingTheWaitAndTheTap(t *testing.T) {
 	reports := &probe.Reports{}
 	reports.Add(ojson.String("plain's report"))
 	if got, err := take(reports, reportWait, "plain"); err != nil || got != ojson.String("plain's report") {
@@ -239,14 +348,13 @@ func TestTake(t *testing.T) {
 	}
 }
 
-// a page sends a report for each burst of a step's events, which may be more than the steps: one more than
-// the steps still arrives
-func TestReportsHoldOneMoreThanTheSteps(t *testing.T) {
-	var reports probe.Reports
-	for range len(steps) + 1 {
-		reports.Add(ojson.String("a report"))
+func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
+	t.Setenv("BROWSER", "")
+	pass, err := run()
+	if !errors.Is(err, probe.ErrNoBrowser) {
+		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}
-	if got, want := len(reports.Arrived()), len(steps)+1; got != want {
-		t.Errorf("Arrived() on reports holding one more than the %d steps = %d reports, want %d", len(steps), got, want)
+	if pass {
+		t.Errorf("run() with BROWSER empty = true, want false")
 	}
 }
