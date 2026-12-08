@@ -92,6 +92,24 @@ func TestExamplePanicsWithoutTheFile(t *testing.T) {
 	}
 }
 
+func TestReplaceReplacesTheFirstOldAlone(t *testing.T) {
+	t.Parallel()
+	const markup = `<input value="a"><input value="a">`
+	got, want := Replace(markup, `value="a"`, `value="a" disabled`), `<input value="a" disabled><input value="a">`
+	if got != want {
+		t.Errorf("Replace(%q, value=\"a\", value=\"a\" disabled) = %q, want %q", markup, got, want)
+	}
+}
+
+func TestReplacePanicsWhenTheMarkupHoldsNoOld(t *testing.T) {
+	t.Parallel()
+	got := panicOf(func() { Replace(`<input value="a">`, ` checked`, ` checked disabled`) })
+	want := `harness: nothing to replace: the markup holds no " checked"`
+	if fmt.Sprint(got) != want {
+		t.Errorf(`Replace(<input value="a">, " checked", " checked disabled") panicked with %v, want %q`, got, want)
+	}
+}
+
 func TestKitSheetImportsTheFontsTheIndexThenEveryPart(t *testing.T) {
 	t.Parallel()
 	parts := []kit.Part{

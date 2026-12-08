@@ -107,6 +107,15 @@ func Example(id string) string {
 	return strings.TrimSpace(string(raw))
 }
 
+// Replace is markup with its first old replaced, for a case that draws an example in another state. It
+// panics where markup holds no old: the case would be read off the example as it is and pass.
+func Replace(markup, old, replacement string) string {
+	if !strings.Contains(markup, old) {
+		panic(fmt.Sprintf("harness: nothing to replace: the markup holds no %q", old))
+	}
+	return strings.Replace(markup, old, replacement, 1)
+}
+
 const chromiumGolden = "golden.json"
 
 // recordHint is the whole command that re-records a part, with its package as the script takes it,

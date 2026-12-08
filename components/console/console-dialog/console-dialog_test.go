@@ -4,7 +4,6 @@ package consoledialog
 
 import (
 	"os"
-	"strings"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -14,7 +13,7 @@ const modal = "component-Modal"
 
 // shown by its open attribute, not showModal(): no ::backdrop
 func open() string {
-	return strings.Replace(h.Example("dialog"), ` aria-labelledby="ignore-title">`, ` aria-labelledby="ignore-title" open>`, 1)
+	return h.Replace(h.Example("dialog"), ` aria-labelledby="ignore-title">`, ` aria-labelledby="ignore-title" open>`)
 }
 
 func TestCases(t *testing.T) {

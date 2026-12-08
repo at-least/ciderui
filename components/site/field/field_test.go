@@ -5,7 +5,6 @@ package field
 import (
 	"os"
 	"slices"
-	"strings"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -72,7 +71,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "long label",
-			HTML:   strings.Replace(h.Example("field"), ">Email</label>", ">"+long+"</label>", 1),
+			HTML:   h.Replace(h.Example("field"), ">Email</label>", ">"+long+"</label>"),
 			Widths: []int{390},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"box-width", "overflow-x", "text-overflow", "white-space"}, Golden: "a long label stops 17px short of the field's end, with an ellipsis, where it ran past the field (apple.com's labels are short: not measured)"},

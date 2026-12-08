@@ -5,7 +5,6 @@ package option
 import (
 	"os"
 	"slices"
-	"strings"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -62,7 +61,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disabled",
-			HTML:   strings.Replace(h.Example("option"), `value="256"`, `value="256" disabled`, 1),
+			HTML:   h.Replace(h.Example("option"), `value="256"`, `value="256" disabled`),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"opacity", "border-top-color"}, Golden: "disabled, dimmed to 0.42 with its rest edge: apple.com's buy page, read 2026-10-31 (its disabled tiles 0.42, the base rule; a whole disabled step keeps 1, the page's choice)"},
@@ -71,7 +70,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disabled checked",
-			HTML:   strings.Replace(h.Example("checked"), " checked", " checked disabled", 1),
+			HTML:   h.Replace(h.Example("checked"), " checked", " checked disabled"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"opacity", "border-top-color", "border-top-width"}, Golden: "chosen and disabled, dimmed, its 2px edge the rest one's gray: the disabled rule after the checked one, as apple.com's are ordered"},

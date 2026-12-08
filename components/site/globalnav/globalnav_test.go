@@ -5,7 +5,6 @@ package globalnav
 import (
 	"os"
 	"slices"
-	"strings"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -33,7 +32,7 @@ func appleAt(page reference.Page, probe string, at map[int]int) *h.Apple {
 
 func TestCases(t *testing.T) {
 	nav := h.Example("globalnav")
-	dark := strings.Replace(nav, `class="cui-globalnav"`, `class="cui-globalnav cui-dark"`, 1)
+	dark := h.Replace(nav, `class="cui-globalnav"`, `class="cui-globalnav cui-dark"`)
 	desktop := []int{1600, 1200, 900}
 	flex := []string{"display", "flex-direction", "flex-wrap", "align-items", "justify-content"}
 	inline := []string{"padding-left", "padding-right"}

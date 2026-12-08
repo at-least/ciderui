@@ -5,7 +5,6 @@ package list
 import (
 	"os"
 	"slices"
-	"strings"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -63,7 +62,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "list zh",
-			HTML:   strings.Replace(h.Example("list"), "<ul class", `<ul lang="zh-Hant" class`, 1),
+			HTML:   h.Replace(h.Example("list"), "<ul class", `<ul lang="zh-Hant" class`),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: title, Props: []string{"line-height"}, Golden: "Traditional Chinese a step taller, as cui-body-tight is"},

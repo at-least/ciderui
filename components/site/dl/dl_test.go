@@ -4,7 +4,6 @@ package dl
 
 import (
 	"os"
-	"strings"
 	"testing"
 
 	h "github.com/at-least/ciderui/internal/harness"
@@ -34,7 +33,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dl zh",
-			HTML:   strings.Replace(h.Example("dl"), "<dl class", `<dl lang="zh-Hant" class`, 1),
+			HTML:   h.Replace(h.Example("dl"), "<dl class", `<dl lang="zh-Hant" class`),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: dl + " > div:first-child > dt", Props: []string{"line-height"}, Golden: "Traditional Chinese a pixel taller, as cui-body-reduced is"},
