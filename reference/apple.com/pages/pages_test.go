@@ -10,11 +10,11 @@ import (
 	"github.com/at-least/ciderui/reference/apple.com/results"
 )
 
-// TestSpecs holds the registry to the records: every spec builds (touched and pick panic on
+// The registry is held to the records: every spec builds (touched and pick panic on
 // a name their base lacks), names a url and probes, reads each of its probes at a width of
 // its own (a probe read at none is counted in the run's line and never read), and has its
 // record in results/, and every record its spec.
-func TestSpecs(t *testing.T) {
+func TestEverySpecBuildsReadsEachProbeAtAWidthAndHasItsRecord(t *testing.T) {
 	for name, build := range Specs {
 		func() {
 			defer func() {
@@ -54,7 +54,30 @@ func probesReadAtNoWidth(spec pagespec.Page) []pagespec.Probe {
 	return unread
 }
 
-func TestProbesReadAtNoWidth(t *testing.T) {
+// A record is its spec's reading: the url the spec names, at its widths (the record keeps them ascending).
+// A spec whose url or widths changed since stands against its record until the page is read again.
+func TestEveryRecordIsOfItsSpecsURLAndWidths(t *testing.T) {
+	for name, build := range Specs {
+		record, recorded := results.Pages[name]
+		if !recorded {
+			continue
+		}
+		spec := build().Resolved()
+		if record.URL != spec.URL {
+			t.Errorf("results/%s.go is of %s, its spec names %s", name, record.URL, spec.URL)
+		}
+		wantWidths := slices.Sorted(slices.Values(spec.Widths))
+		var gotWidths []int
+		for _, width := range record.Widths {
+			gotWidths = append(gotWidths, width.Width)
+		}
+		if !slices.Equal(gotWidths, wantWidths) {
+			t.Errorf("results/%s.go holds the widths %v, its spec names %v", name, gotWidths, wantWidths)
+		}
+	}
+}
+
+func TestProbesReadAtNoWidthAreThoseWhoseWidthsMeetNoneOfThePages(t *testing.T) {
 	cases := []struct {
 		name string
 		spec pagespec.Page
@@ -86,7 +109,7 @@ func probeNames(probes []pagespec.Probe) string {
 	return "[" + strings.Join(names, ", ") + "]"
 }
 
-func TestTouched(t *testing.T) {
+func TestTouchedKeepsTheNamedProbesInTheSpecsOrderForcingTheNamedStatesAlone(t *testing.T) {
 	base := pagespec.Page{
 		URL: "https://example.com/",
 		Probes: []pagespec.Probe{
@@ -115,12 +138,13 @@ func TestTouched(t *testing.T) {
 	if got.Probes[1].States != nil {
 		t.Errorf("got plain.States = %v, want nil", got.Probes[1].States)
 	}
-	if len(got.Probes[2].States) != 0 {
-		t.Errorf("got active-only.States = %v, want empty", got.Probes[2].States)
+	// empty and not nil: a probe that had states is still one that forces states, here none
+	if got.Probes[2].States == nil || len(got.Probes[2].States) != 0 {
+		t.Errorf("got active-only.States = %#v, want an empty list that is not nil", got.Probes[2].States)
 	}
 }
 
-func TestTouchedPanics(t *testing.T) {
+func TestTouchedPanicsOnNoStatesAndOnNamesTheSpecLacks(t *testing.T) {
 	base := pagespec.Page{
 		URL: "https://example.com/",
 		Probes: []pagespec.Probe{
@@ -138,19 +162,19 @@ func TestTouchedPanics(t *testing.T) {
 			name:      "nil states",
 			names:     []string{"first"},
 			states:    nil,
-			wantMatch: "empty states",
+			wantMatch: "touched(https://example.com/): empty states",
 		},
 		{
 			name:      "empty states",
 			names:     []string{"first"},
 			states:    []string{},
-			wantMatch: "empty states",
+			wantMatch: "touched(https://example.com/): empty states",
 		},
 		{
-			name:      "missing probe",
-			names:     []string{"first", "ghost"},
+			name:      "two missing probes",
+			names:     []string{"ghost", "first", "shade"},
 			states:    []string{"hover"},
-			wantMatch: "ghost",
+			wantMatch: "no probe [ghost shade] in https://example.com/'s spec",
 		},
 	}
 
@@ -169,14 +193,14 @@ func TestTouchedPanics(t *testing.T) {
 				t.Errorf("got no panic, want panic containing %q", tc.wantMatch)
 				return
 			}
-			if !strings.Contains(gotPanic, tc.wantMatch) {
-				t.Errorf("got panic %q, want substring %q", gotPanic, tc.wantMatch)
+			if gotPanic != tc.wantMatch {
+				t.Errorf("got panic %q, want %q", gotPanic, tc.wantMatch)
 			}
 		})
 	}
 }
 
-func TestPick(t *testing.T) {
+func TestPickGivesTheNamedProbesInTheProbesOrder(t *testing.T) {
 	probes := []pagespec.Probe{
 		{Name: "alpha"},
 		{Name: "beta"},
@@ -194,7 +218,7 @@ func TestPick(t *testing.T) {
 	}
 }
 
-func TestPickPanicsOnMissing(t *testing.T) {
+func TestPickPanicsNamingEachProbeItLacks(t *testing.T) {
 	probes := []pagespec.Probe{
 		{Name: "alpha"},
 	}
@@ -206,13 +230,9 @@ func TestPickPanicsOnMissing(t *testing.T) {
 				gotPanic = fmt.Sprint(recovered)
 			}
 		}()
-		pick(probes, "alpha", "missing-probe")
+		pick(probes, "missing-probe", "alpha", "another")
 	}()
-	if gotPanic == "" {
-		t.Errorf("got no panic, want panic naming missing-probe")
-		return
-	}
-	if !strings.Contains(gotPanic, "missing-probe") {
-		t.Errorf("got panic %q, want substring %q", gotPanic, "missing-probe")
+	if want := "pick: no probe [missing-probe another]"; gotPanic != want {
+		t.Errorf("pick(alpha; missing-probe, alpha, another) panicked with %q, want %q", gotPanic, want)
 	}
 }
