@@ -1,15 +1,15 @@
 package main
 
 import (
+	"errors"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 )
 
-func TestModes(t *testing.T) {
+func TestModesAreChromiumAndFirefoxUnforcedAndForced(t *testing.T) {
 	want := []mode{
 		{name: "chromium", browser: "chromium", options: probe.Options{}},
 		{name: "chromium-forced", browser: "chromium", options: probe.Options{ForcedColors: true}},
@@ -22,7 +22,7 @@ func TestModes(t *testing.T) {
 	}
 }
 
-func TestBuildPage(t *testing.T) {
+func TestBuildPagePutsTheUncheckedOptionThenTheCheckedOneInOneRow(t *testing.T) {
 	got := string(buildPage("body{color:red}", "  <span>off</span>\n", "\t<span>on</span> "))
 	want := "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><style>body{color:red}</style></head><body>" +
 		"<div style=\"padding: 24px\">\n" +
@@ -33,7 +33,7 @@ func TestBuildPage(t *testing.T) {
 	}
 }
 
-func TestPicturePixel(t *testing.T) {
+func TestPicturePixelIsTheColorAtAColumnAndRow(t *testing.T) {
 	pic := picture{
 		Width:  2,
 		Height: 2,
@@ -58,41 +58,43 @@ func TestPicturePixel(t *testing.T) {
 	}
 }
 
-func TestParseForcedAndBrowser(t *testing.T) {
+func TestParseForcedAndBrowserReadsTheMatchAndTheBrowser(t *testing.T) {
 	forced, browser, err := parseForcedAndBrowser(ojson.Object{
 		{Key: "forced", Value: ojson.Bool(true)},
 		{Key: "browser", Value: ojson.String("Chrome/151.0")},
 	})
 	if err != nil {
-		t.Fatalf("parsePageInfo() unexpected error: %v", err)
+		t.Fatalf("parseForcedAndBrowser(forced, Chrome/151.0): %v", err)
 	}
 	if !forced {
-		t.Errorf("forced = %v, want true", forced)
+		t.Errorf("parseForcedAndBrowser(forced, Chrome/151.0) forced = %v, want true", forced)
 	}
 	if browser != "Chrome/151.0" {
-		t.Errorf("browser = %q, want %q", browser, "Chrome/151.0")
+		t.Errorf("parseForcedAndBrowser(forced, Chrome/151.0) browser = %q, want %q", browser, "Chrome/151.0")
 	}
+}
 
-	errCases := []struct {
-		name    string
-		raw     ojson.Value
-		wantSub string
+func TestParseForcedAndBrowserFailsNamingWhatThePageDidNotGive(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  ojson.Value
+		want string
 	}{
-		{name: "non-object", raw: ojson.String("bad"), wantSub: "the page gave ojson.String"},
-		{name: "missing forced", raw: ojson.Object{{Key: "browser", Value: ojson.String("Firefox/153.0")}}, wantSub: "no forced-colors match"},
-		{name: "missing browser", raw: ojson.Object{{Key: "forced", Value: ojson.Bool(false)}}, wantSub: "no browser in the user agent"},
+		{name: "non-object", raw: ojson.String("bad"), want: "the page gave ojson.String"},
+		{name: "missing forced", raw: ojson.Object{{Key: "browser", Value: ojson.String("Firefox/153.0")}}, want: "no forced-colors match"},
+		{name: "missing browser", raw: ojson.Object{{Key: "forced", Value: ojson.Bool(false)}}, want: "no browser in the user agent"},
 	}
-	for _, tc := range errCases {
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, _, parseErr := parseForcedAndBrowser(tc.raw)
-			if parseErr == nil || !strings.Contains(parseErr.Error(), tc.wantSub) {
-				t.Errorf("parsePageInfo(%#v) err = %v, want substring %q", tc.raw, parseErr, tc.wantSub)
+			_, _, err := parseForcedAndBrowser(tc.raw)
+			if err == nil || err.Error() != tc.want {
+				t.Errorf("parseForcedAndBrowser(%#v): error %v, want %s", tc.raw, err, tc.want)
 			}
 		})
 	}
 }
 
-func TestMeasurementRecord(t *testing.T) {
+func TestMeasurementRecordHoldsTheDateTheMatchTheBrowserAndBothOptions(t *testing.T) {
 	meas := measurement{
 		forced:  true,
 		browser: "Firefox/153.0",
@@ -126,7 +128,7 @@ func TestMeasurementRecord(t *testing.T) {
 	}
 }
 
-func TestEvaluateClaims(t *testing.T) {
+func TestEvaluateClaimsHoldsTheMatchToTheModeAndTheOptionsToDiffer(t *testing.T) {
 	cases := []struct {
 		name       string
 		wantForced bool
@@ -170,7 +172,7 @@ func TestEvaluateClaims(t *testing.T) {
 	}
 }
 
-func TestFormatReport(t *testing.T) {
+func TestFormatReportMarksEachClaimUnderTheModeAndItsBrowser(t *testing.T) {
 	gotText, gotPass := formatReport("chromium-forced", "Chrome/151.0", []claim{
 		{text: "forced colors matched (the control)", ok: true},
 		{text: "the checked option drawn unlike the unchecked one (the control)", ok: false},
@@ -184,11 +186,107 @@ func TestFormatReport(t *testing.T) {
 	if gotPass {
 		t.Errorf("pass = %v, want false", gotPass)
 	}
+}
 
-	_, allPass := formatReport("chromium", "Chrome/151.0", []claim{
-		{text: "forced colors not matched (the control)", ok: true},
-	})
-	if !allPass {
-		t.Errorf("pass = %v, want true", allPass)
+func TestFormatReportPassesOnlyWhenEveryClaimHolds(t *testing.T) {
+	cases := []struct {
+		name string
+		oks  []bool
+		want bool
+	}{
+		{name: "one claim that holds", oks: []bool{true}, want: true},
+		{name: "every claim holds", oks: []bool{true, true}, want: true},
+		{name: "the first claim fails", oks: []bool{false, true}, want: false},
+		{name: "the last claim fails", oks: []bool{true, false}, want: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			claims := make([]claim, 0, len(tc.oks))
+			for _, ok := range tc.oks {
+				claims = append(claims, claim{text: "a claim", ok: ok})
+			}
+			if _, got := formatReport("chromium", "Chrome/151.0", claims); got != tc.want {
+				t.Errorf("formatReport(claims %v) pass = %v, want %v", tc.oks, got, tc.want)
+			}
+		})
+	}
+}
+
+type runAnswer struct {
+	value ojson.Value
+	err   error
+}
+
+// readPage answers Size and Run and records what each was called with; read
+// reaches Playwright's own page only after both, which no test here goes past.
+type readPage struct {
+	probe.Page
+
+	sizeErr error
+	answers []runAnswer
+	sizes   [][2]int
+	ran     []string
+}
+
+func (p *readPage) Size(width, height int) error {
+	p.sizes = append(p.sizes, [2]int{width, height})
+	return p.sizeErr
+}
+
+func (p *readPage) Run(expr string) (ojson.Value, error) {
+	p.ran = append(p.ran, expr)
+	if len(p.ran) > len(p.answers) {
+		return nil, nil
+	}
+	answer := p.answers[len(p.ran)-1]
+	return answer.value, answer.err
+}
+
+func TestReadSizesThePageWaitsForItsFontsAndStopsAtTheFirstFailure(t *testing.T) {
+	errSize := errors.New("no window")
+	errFonts := errors.New("fonts never ready")
+	errInfo := errors.New("page gone")
+	cases := []struct {
+		name     string
+		sizeErr  error
+		answers  []runAnswer
+		want     error
+		wantRuns int
+	}{
+		{name: "the page cannot be sized", sizeErr: errSize, answers: nil, want: errSize, wantRuns: 0},
+		{name: "the fonts never load", sizeErr: nil, answers: []runAnswer{{value: nil, err: errFonts}}, want: errFonts, wantRuns: 1},
+		{name: "the page gives no answer", sizeErr: nil, answers: []runAnswer{{value: nil, err: nil}, {value: nil, err: errInfo}}, want: errInfo, wantRuns: 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			page := &readPage{Page: nil, sizeErr: tc.sizeErr, answers: tc.answers, sizes: nil, ran: nil}
+			got, err := read(page, nil)
+			if !errors.Is(err, tc.want) {
+				t.Errorf("read(page): error %v, want %v", err, tc.want)
+			}
+			if got != (measurement{forced: false, browser: "", options: [2]string{"", ""}}) {
+				t.Errorf("read(page) = %+v, want no measurement", got)
+			}
+			if want := [][2]int{{1200, 900}}; !slices.Equal(page.sizes, want) {
+				t.Errorf("read(page) sized the page %v, want %v", page.sizes, want)
+			}
+			if len(page.ran) != tc.wantRuns {
+				t.Errorf("read(page) ran %d scripts %q, want %d", len(page.ran), page.ran, tc.wantRuns)
+			}
+			if len(page.ran) > 0 && page.ran[0] != "document.fonts.ready" {
+				t.Errorf("read(page) ran %q first, want document.fonts.ready", page.ran[0])
+			}
+		})
+	}
+}
+
+func TestReadFailsOnAnAnswerThatIsNoObject(t *testing.T) {
+	page := &readPage{Page: nil, sizeErr: nil, answers: []runAnswer{{value: nil, err: nil}, {value: ojson.String("bad"), err: nil}}, sizes: nil, ran: nil}
+	got, err := read(page, nil)
+	if err == nil || err.Error() != "the page gave ojson.String" {
+		t.Errorf("read(page answering a string): error %v, want the page gave ojson.String", err)
+	}
+	if got != (measurement{forced: false, browser: "", options: [2]string{"", ""}}) {
+		t.Errorf("read(page answering a string) = %+v, want no measurement", got)
 	}
 }
