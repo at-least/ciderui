@@ -5,9 +5,9 @@ import (
 	"testing"
 )
 
-// TestToFixed holds toFixed to Node's Number.prototype.toFixed: a half rounds
-// away from zero, where strconv's 'f' rounds 0.03125 to 0.0312.
-func TestToFixed(t *testing.T) {
+// Node's Number.prototype.toFixed rounds a half away from zero, where strconv's
+// 'f' rounds 0.03125 to 0.0312.
+func TestToFixedRoundsAHalfAwayFromZeroAsJavaScriptDoes(t *testing.T) {
 	for _, test := range []struct {
 		x      float64
 		digits int
