@@ -1,80 +1,43 @@
 package main
 
 import (
+	"errors"
 	"math"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/probe"
 )
 
-func TestEvaluateTabsRow(t *testing.T) {
+func compact(value ojson.Value) string { return string(ojson.MarshalCompact(value)) }
+
+func rowRead(wrap, scrollHeight, clientHeight, offsetHeight, scrollWidth, clientWidth string) ojson.Object {
+	return ojson.Object{
+		{Key: "wrap", Value: ojson.String(wrap)},
+		{Key: "scrollHeight", Value: ojson.Number(scrollHeight)},
+		{Key: "clientHeight", Value: ojson.Number(clientHeight)},
+		{Key: "offsetHeight", Value: ojson.Number(offsetHeight)},
+		{Key: "scrollWidth", Value: ojson.Number(scrollWidth)},
+		{Key: "clientWidth", Value: ojson.Number(clientWidth)},
+	}
+}
+
+func TestEvaluateTabsRowHoldsOneRowThatScrollsSidewaysWithNoScrollbar(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
 		name string
-		row  ojson.Value
+		row  ojson.Object
 		want bool
 	}{
-		{
-			name: "single overflowing row without scrollbar height",
-			row: ojson.Object{
-				{Key: "wrap", Value: ojson.String("nowrap")},
-				{Key: "scrollHeight", Value: ojson.Number("30")},
-				{Key: "clientHeight", Value: ojson.Number("30")},
-				{Key: "offsetHeight", Value: ojson.Number("31")},
-				{Key: "scrollWidth", Value: ojson.Number("372")},
-				{Key: "clientWidth", Value: ojson.Number("320")},
-			},
-			want: true,
-		},
-		{
-			name: "wrapped row fails",
-			row: ojson.Object{
-				{Key: "wrap", Value: ojson.String("wrap")},
-				{Key: "scrollHeight", Value: ojson.Number("30")},
-				{Key: "clientHeight", Value: ojson.Number("30")},
-				{Key: "offsetHeight", Value: ojson.Number("30")},
-				{Key: "scrollWidth", Value: ojson.Number("372")},
-				{Key: "clientWidth", Value: ojson.Number("320")},
-			},
-			want: false,
-		},
-		{
-			name: "scrollbar height exceeds 1px border",
-			row: ojson.Object{
-				{Key: "wrap", Value: ojson.String("nowrap")},
-				{Key: "scrollHeight", Value: ojson.Number("30")},
-				{Key: "clientHeight", Value: ojson.Number("30")},
-				{Key: "offsetHeight", Value: ojson.Number("45")},
-				{Key: "scrollWidth", Value: ojson.Number("372")},
-				{Key: "clientWidth", Value: ojson.Number("320")},
-			},
-			want: false,
-		},
-		{
-			name: "vertical overflow fails",
-			row: ojson.Object{
-				{Key: "wrap", Value: ojson.String("nowrap")},
-				{Key: "scrollHeight", Value: ojson.Number("60")},
-				{Key: "clientHeight", Value: ojson.Number("30")},
-				{Key: "offsetHeight", Value: ojson.Number("30")},
-				{Key: "scrollWidth", Value: ojson.Number("372")},
-				{Key: "clientWidth", Value: ojson.Number("320")},
-			},
-			want: false,
-		},
-		{
-			name: "no horizontal overflow fails",
-			row: ojson.Object{
-				{Key: "wrap", Value: ojson.String("nowrap")},
-				{Key: "scrollHeight", Value: ojson.Number("30")},
-				{Key: "clientHeight", Value: ojson.Number("30")},
-				{Key: "offsetHeight", Value: ojson.Number("30")},
-				{Key: "scrollWidth", Value: ojson.Number("320")},
-				{Key: "clientWidth", Value: ojson.Number("320")},
-			},
-			want: false,
-		},
+		{name: "single overflowing row without scrollbar height", row: rowRead("nowrap", "30", "30", "31", "372", "320"), want: true},
+		{name: "wrapped row fails", row: rowRead("wrap", "30", "30", "30", "372", "320"), want: false},
+		{name: "scrollbar height exceeds 1px border", row: rowRead("nowrap", "30", "30", "45", "372", "320"), want: false},
+		{name: "vertical overflow fails", row: rowRead("nowrap", "60", "30", "30", "372", "320"), want: false},
+		{name: "no horizontal overflow fails", row: rowRead("nowrap", "30", "30", "30", "320", "320"), want: false},
 	}
 
 	for _, testCase := range cases {
@@ -84,11 +47,27 @@ func TestEvaluateTabsRow(t *testing.T) {
 			if got.ok != testCase.want {
 				t.Errorf("evaluateTabsRow(%s).ok = %v, want %v", testCase.name, got.ok, testCase.want)
 			}
+			if want := "1 tabs one row, scrolling sideways"; got.name != want {
+				t.Errorf("evaluateTabsRow(%s).name = %q, want %q", testCase.name, got.name, want)
+			}
+			if have, want := compact(got.value), compact(testCase.row); have != want {
+				t.Errorf("evaluateTabsRow(%s).value = %s, want the read %s", testCase.name, have, want)
+			}
 		})
 	}
 }
 
-func TestEvaluateFocus(t *testing.T) {
+func focusRead(focused, focusVisible bool, outlineOffset, tabStart, tabEnd string) ojson.Object {
+	return ojson.Object{
+		{Key: "focused", Value: ojson.Bool(focused)},
+		{Key: "focusVisible", Value: ojson.Bool(focusVisible)},
+		{Key: "outlineOffset", Value: ojson.String(outlineOffset)},
+		{Key: "tab", Value: ojson.Array{ojson.Number(tabStart), ojson.Number(tabEnd)}},
+		{Key: "row", Value: ojson.Number("320")},
+	}
+}
+
+func TestEvaluateFocusHoldsATabBroughtInWholeWithItsRingInside(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
@@ -98,69 +77,56 @@ func TestEvaluateFocus(t *testing.T) {
 		wantShown ojson.Value
 	}{
 		{
-			name: "focused in full with focus-visible ring inside",
-			focus: ojson.Object{
-				{Key: "focused", Value: ojson.Bool(true)},
-				{Key: "focusVisible", Value: ojson.Bool(true)},
-				{Key: "outlineOffset", Value: ojson.String("-2px")},
-				{Key: "tab", Value: ojson.Array{ojson.Number("265"), ojson.Number("320")}},
-				{Key: "row", Value: ojson.Number("320")},
-			},
+			name:      "focused in full with focus-visible ring inside",
+			focus:     focusRead(true, true, "-2px", "265", "320"),
 			wantOK:    true,
 			wantShown: ojson.Number("55"),
 		},
 		{
-			name: "focus-visible false allows any outline offset",
-			focus: ojson.Object{
-				{Key: "focused", Value: ojson.Bool(true)},
-				{Key: "focusVisible", Value: ojson.Bool(false)},
-				{Key: "outlineOffset", Value: ojson.String("0px")},
-				{Key: "tab", Value: ojson.Array{ojson.Number("265"), ojson.Number("320")}},
-				{Key: "row", Value: ojson.Number("320")},
-			},
+			name:      "focus-visible false allows any outline offset",
+			focus:     focusRead(true, false, "0px", "265", "320"),
 			wantOK:    true,
 			wantShown: ojson.Number("55"),
 		},
 		{
-			name: "focus-visible true with wrong outline offset fails",
-			focus: ojson.Object{
-				{Key: "focused", Value: ojson.Bool(true)},
-				{Key: "focusVisible", Value: ojson.Bool(true)},
-				{Key: "outlineOffset", Value: ojson.String("0px")},
-				{Key: "tab", Value: ojson.Array{ojson.Number("265"), ojson.Number("320")}},
-				{Key: "row", Value: ojson.Number("320")},
-			},
+			name:      "focus-visible true with wrong outline offset fails",
+			focus:     focusRead(true, true, "0px", "265", "320"),
 			wantOK:    false,
 			wantShown: ojson.Number("55"),
 		},
 		{
-			name: "clipped tab beyond 1px tolerance fails",
-			focus: ojson.Object{
-				{Key: "focused", Value: ojson.Bool(true)},
-				{Key: "focusVisible", Value: ojson.Bool(true)},
-				{Key: "outlineOffset", Value: ojson.String("-2px")},
-				{Key: "tab", Value: ojson.Array{ojson.Number("317"), ojson.Number("372")}},
-				{Key: "row", Value: ojson.Number("320")},
-			},
+			name:      "tab clipped by 1px at the row's end passes",
+			focus:     focusRead(true, true, "-2px", "266", "321"),
+			wantOK:    true,
+			wantShown: ojson.Number("54"),
+		},
+		{
+			name:      "tab clipped by 2px at the row's end fails",
+			focus:     focusRead(true, true, "-2px", "267", "322"),
+			wantOK:    false,
+			wantShown: ojson.Number("53"),
+		},
+		{
+			name:      "clipped tab beyond 1px tolerance fails",
+			focus:     focusRead(true, true, "-2px", "317", "372"),
 			wantOK:    false,
 			wantShown: ojson.Number("3"),
 		},
 		{
-			name: "not focused fails",
-			focus: ojson.Object{
-				{Key: "focused", Value: ojson.Bool(false)},
-				{Key: "focusVisible", Value: ojson.Bool(false)},
-				{Key: "tab", Value: ojson.Array{ojson.Number("265"), ojson.Number("320")}},
-				{Key: "row", Value: ojson.Number("320")},
-			},
+			name:      "tab starting before the row fails",
+			focus:     focusRead(true, true, "-2px", "-5", "50"),
+			wantOK:    false,
+			wantShown: ojson.Number("50"),
+		},
+		{
+			name:      "not focused fails",
+			focus:     focusRead(false, false, "-2px", "265", "320"),
 			wantOK:    false,
 			wantShown: ojson.Number("55"),
 		},
 		{
-			name: "missing geometry produces null shown and fails without panicking",
-			focus: ojson.Object{
-				{Key: "focused", Value: ojson.Bool(true)},
-			},
+			name:      "missing geometry produces null shown and fails without panicking",
+			focus:     ojson.Object{{Key: "focused", Value: ojson.Bool(true)}},
 			wantOK:    false,
 			wantShown: ojson.Null{},
 		},
@@ -171,34 +137,57 @@ func TestEvaluateFocus(t *testing.T) {
 			t.Parallel()
 			got, err := evaluateFocus(testCase.focus)
 			if err != nil {
-				t.Fatalf("evaluateFocus(%s) error = %v, want nil", testCase.name, err)
+				t.Fatalf("evaluateFocus(%s): %v", testCase.name, err)
 			}
 			if got.ok != testCase.wantOK {
 				t.Errorf("evaluateFocus(%s).ok = %v, want %v", testCase.name, got.ok, testCase.wantOK)
 			}
-			gotShown := get(got.value, "shown")
-			if gotShown != testCase.wantShown {
-				t.Errorf("evaluateFocus(%s).value.shown = %#v, want %#v", testCase.name, gotShown, testCase.wantShown)
+			if want := "3 a tab focused by script: brought in whole, its ring inside where :focus-visible matches"; got.name != want {
+				t.Errorf("evaluateFocus(%s).name = %q, want %q", testCase.name, got.name, want)
+			}
+			wantValue := compact(testCase.focus.With(ojson.Member{Key: "shown", Value: testCase.wantShown}))
+			if have := compact(got.value); have != wantValue {
+				t.Errorf("evaluateFocus(%s).value = %s, want the read with the width shown, %s", testCase.name, have, wantValue)
 			}
 		})
 	}
+}
 
-	if _, err := evaluateFocus(ojson.String("not-an-object")); err == nil {
-		t.Errorf("evaluateFocus(String) error = nil, want non-nil")
+func TestEvaluateFocusFailsOnAReadThatIsNoObject(t *testing.T) {
+	t.Parallel()
+
+	_, err := evaluateFocus(ojson.String("not-an-object"))
+	if want := "the focus read gave ojson.String"; err == nil || err.Error() != want {
+		t.Errorf("evaluateFocus(a string): error %v, want %s", err, want)
 	}
 }
 
-func TestEvaluateContentClaims(t *testing.T) {
+func TestEvaluateContent900HoldsAnythingButAGrid(t *testing.T) {
 	t.Parallel()
 
-	if got := evaluateContent900(ojson.Object{{Key: "display", Value: ojson.String("block")}}); !got.ok {
-		t.Errorf("evaluateContent900(block).ok = %v, want true", got.ok)
+	for _, tc := range []struct {
+		display string
+		want    bool
+	}{
+		{display: "block", want: true},
+		{display: "grid", want: false},
+	} {
+		read := ojson.Object{{Key: "display", Value: ojson.String(tc.display)}}
+		got := evaluateContent900(read)
+		if got.ok != tc.want {
+			t.Errorf("evaluateContent900(display %s).ok = %v, want %v", tc.display, got.ok, tc.want)
+		}
+		if want := "4 page column at 900: one column"; got.name != want {
+			t.Errorf("evaluateContent900(display %s).name = %q, want %q", tc.display, got.name, want)
+		}
+		if have, want := compact(got.value), compact(read); have != want {
+			t.Errorf("evaluateContent900(display %s).value = %s, want the read %s", tc.display, have, want)
+		}
 	}
-	if got := evaluateContent900(ojson.Object{{Key: "display", Value: ojson.String("grid")}}); got.ok {
-		t.Errorf("evaluateContent900(grid).ok = %v, want false", got.ok)
-	}
+}
 
-	valid1200 := ojson.Object{
+func column1200() ojson.Object {
+	return ojson.Object{
 		{Key: "display", Value: ojson.String("grid")},
 		{Key: "sidebarLeft", Value: ojson.Number("40")},
 		{Key: "sidebarWidth", Value: ojson.Number("225")},
@@ -206,98 +195,158 @@ func TestEvaluateContentClaims(t *testing.T) {
 		{Key: "header", Value: ojson.String("0px")},
 		{Key: "body", Value: ojson.String("0px")},
 	}
-	if got := evaluateContent1200(valid1200); !got.ok {
-		t.Errorf("evaluateContent1200(valid).ok = %v, want true", got.ok)
-	}
-	if got := evaluateContent1200(valid1200.With(ojson.Member{Key: "header", Value: ojson.String("16px")})); got.ok {
-		t.Errorf("evaluateContent1200(padded header).ok = %v, want false", got.ok)
-	}
+}
 
-	valid1920 := ojson.Object{
+func TestEvaluateContent1200HoldsTheSidebarAndThePagePastIt(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name   string
+		change ojson.Member
+		want   bool
+	}{
+		{name: "as measured", change: ojson.Member{Key: "display", Value: ojson.String("grid")}, want: true},
+		{name: "no grid", change: ojson.Member{Key: "display", Value: ojson.String("block")}, want: false},
+		{name: "sidebar not 40px in", change: ojson.Member{Key: "sidebarLeft", Value: ojson.Number("24")}, want: false},
+		{name: "sidebar not 225px wide", change: ojson.Member{Key: "sidebarWidth", Value: ojson.Number("240")}, want: false},
+		{name: "page 32px past the sidebar", change: ojson.Member{Key: "mainLeft", Value: ojson.Number("297")}, want: false},
+		{name: "padded header", change: ojson.Member{Key: "header", Value: ojson.String("16px")}, want: false},
+		{name: "padded body", change: ojson.Member{Key: "body", Value: ojson.String("16px")}, want: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			read := column1200().With(tc.change)
+			got := evaluateContent1200(read)
+			if got.ok != tc.want {
+				t.Errorf("evaluateContent1200(%s).ok = %v, want %v", compact(read), got.ok, tc.want)
+			}
+			if want := "4 page column at 1200: the sidebar 225px, 40px in, the page 30px past it, no room at its sides"; got.name != want {
+				t.Errorf("evaluateContent1200(%s).name = %q, want %q", compact(read), got.name, want)
+			}
+			if have, want := compact(got.value), compact(read); have != want {
+				t.Errorf("evaluateContent1200(%s).value = %s, want the read", want, have)
+			}
+		})
+	}
+}
+
+func column1920() ojson.Object {
+	return ojson.Object{
 		{Key: "contentLeft", Value: ojson.Number("240")},
 		{Key: "contentWidth", Value: ojson.Number("1440")},
 		{Key: "sidebarLeft", Value: ojson.Number("280")},
 	}
-	if got := evaluateContent1920(valid1920); !got.ok {
-		t.Errorf("evaluateContent1920(valid).ok = %v, want true", got.ok)
-	}
-	if got := evaluateContent1920(valid1920.With(ojson.Member{Key: "sidebarLeft", Value: ojson.Number("240")})); got.ok {
-		t.Errorf("evaluateContent1920(shifted sidebar).ok = %v, want false", got.ok)
-	}
 }
 
-func TestEvaluateClaimsOrderAndError(t *testing.T) {
+func TestEvaluateContent1920HoldsTheColumnCentered(t *testing.T) {
 	t.Parallel()
 
-	measured := measurements{
-		tabsRow: ojson.Object{
-			{Key: "wrap", Value: ojson.String("nowrap")},
-			{Key: "scrollHeight", Value: ojson.Number("30")},
-			{Key: "clientHeight", Value: ojson.Number("30")},
-			{Key: "offsetHeight", Value: ojson.Number("31")},
-			{Key: "scrollWidth", Value: ojson.Number("372")},
-			{Key: "clientWidth", Value: ojson.Number("320")},
-		},
-		focus: ojson.Object{
-			{Key: "focused", Value: ojson.Bool(true)},
-			{Key: "focusVisible", Value: ojson.Bool(true)},
-			{Key: "outlineOffset", Value: ojson.String("-2px")},
-			{Key: "tab", Value: ojson.Array{ojson.Number("265"), ojson.Number("320")}},
-			{Key: "row", Value: ojson.Number("320")},
-		},
-		content900: ojson.Object{{Key: "display", Value: ojson.String("block")}},
-		content1200: ojson.Object{
-			{Key: "display", Value: ojson.String("grid")},
-			{Key: "sidebarLeft", Value: ojson.Number("40")},
-			{Key: "sidebarWidth", Value: ojson.Number("225")},
-			{Key: "mainLeft", Value: ojson.Number("295")},
-			{Key: "header", Value: ojson.String("0px")},
-			{Key: "body", Value: ojson.String("0px")},
-		},
-		content1920: ojson.Object{
-			{Key: "contentLeft", Value: ojson.Number("240")},
-			{Key: "contentWidth", Value: ojson.Number("1440")},
-			{Key: "sidebarLeft", Value: ojson.Number("280")},
-		},
+	cases := []struct {
+		name   string
+		change ojson.Member
+		want   bool
+	}{
+		{name: "as measured", change: ojson.Member{Key: "contentLeft", Value: ojson.Number("240")}, want: true},
+		{name: "column not centered", change: ojson.Member{Key: "contentLeft", Value: ojson.Number("0")}, want: false},
+		{name: "column not 1440px wide", change: ojson.Member{Key: "contentWidth", Value: ojson.Number("1920")}, want: false},
+		{name: "shifted sidebar", change: ojson.Member{Key: "sidebarLeft", Value: ojson.Number("240")}, want: false},
 	}
-
-	results, err := evaluateClaims(measured)
-	if err != nil {
-		t.Fatalf("evaluateClaims(valid) error = %v, want nil", err)
-	}
-	if len(results) != 5 {
-		t.Fatalf("len(evaluateClaims(valid)) = %d, want 5", len(results))
-	}
-	for _, result := range results {
-		if !result.ok {
-			t.Errorf("claim %q ok = false, want true", result.name)
-		}
-	}
-
-	measured.focus = ojson.Null{}
-	if _, err := evaluateClaims(measured); err == nil {
-		t.Errorf("evaluateClaims(null focus) error = nil, want non-nil")
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			read := column1920().With(tc.change)
+			got := evaluateContent1920(read)
+			if got.ok != tc.want {
+				t.Errorf("evaluateContent1920(%s).ok = %v, want %v", compact(read), got.ok, tc.want)
+			}
+			if want := "4 page column at 1920: 1440px, centered, the sidebar 240px in"; got.name != want {
+				t.Errorf("evaluateContent1920(%s).name = %q, want %q", compact(read), got.name, want)
+			}
+			if have, want := compact(got.value), compact(read); have != want {
+				t.Errorf("evaluateContent1920(%s).value = %s, want the read", want, have)
+			}
+		})
 	}
 }
 
-func TestJSONHelpers(t *testing.T) {
+func heldMeasurements() measurements {
+	return measurements{
+		tabsRow:     rowRead("nowrap", "30", "30", "31", "372", "320"),
+		focus:       focusRead(true, true, "-2px", "265", "320"),
+		content900:  ojson.Object{{Key: "display", Value: ojson.String("block")}},
+		content1200: column1200(),
+		content1920: column1920(),
+	}
+}
+
+func TestEvaluateClaimsGivesTheFiveClaimsInTheirOrder(t *testing.T) {
+	t.Parallel()
+
+	results, err := evaluateClaims(heldMeasurements())
+	if err != nil {
+		t.Fatalf("evaluateClaims(held measurements): %v", err)
+	}
+	wantNames := []string{
+		"1 tabs one row, scrolling sideways",
+		"3 a tab focused by script: brought in whole, its ring inside where :focus-visible matches",
+		"4 page column at 900: one column",
+		"4 page column at 1200: the sidebar 225px, 40px in, the page 30px past it, no room at its sides",
+		"4 page column at 1920: 1440px, centered, the sidebar 240px in",
+	}
+	if len(results) != len(wantNames) {
+		t.Fatalf("len(evaluateClaims(held measurements)) = %d, want %d", len(results), len(wantNames))
+	}
+	for i, result := range results {
+		if result.name != wantNames[i] {
+			t.Errorf("evaluateClaims(held measurements)[%d].name = %q, want %q", i, result.name, wantNames[i])
+		}
+		if !result.ok {
+			t.Errorf("evaluateClaims(held measurements)[%d] (%s).ok = false, want true", i, result.name)
+		}
+	}
+}
+
+func TestEvaluateClaimsFailsOnAFocusReadThatIsNoObject(t *testing.T) {
+	t.Parallel()
+
+	measured := heldMeasurements()
+	measured.focus = ojson.Null{}
+	results, err := evaluateClaims(measured)
+	if want := "the focus read gave ojson.Null"; err == nil || err.Error() != want {
+		t.Errorf("evaluateClaims(null focus): error %v, want %s", err, want)
+	}
+	if results != nil {
+		t.Errorf("evaluateClaims(null focus) = %d claims, want none", len(results))
+	}
+}
+
+func TestGetFollowsAPathAndIsNilOutsideWhatItReads(t *testing.T) {
 	t.Parallel()
 
 	nested := ojson.Object{
 		{Key: "arr", Value: ojson.Array{ojson.Number("10"), ojson.String("hi")}},
 	}
-	if got := get(nested, "arr", 1); got != ojson.String("hi") {
-		t.Errorf("get(arr, 1) = %#v, want %q", got, "hi")
+	cases := []struct {
+		name string
+		path []any
+		want ojson.Value
+	}{
+		{name: "an array's item", path: []any{"arr", 1}, want: ojson.String("hi")},
+		{name: "before the array", path: []any{"arr", -1}, want: nil},
+		{name: "one past the array's end", path: []any{"arr", 2}, want: nil},
+		{name: "far past the array's end", path: []any{"arr", 5}, want: nil},
+		{name: "a key of a missing member", path: []any{"missing", "x"}, want: nil},
 	}
-	if got := get(nested, "arr", -1); got != nil {
-		t.Errorf("get(arr, -1) = %#v, want nil", got)
+	for _, tc := range cases {
+		if got := get(nested, tc.path...); got != tc.want {
+			t.Errorf("get(nested, %v) = %#v, want %#v", tc.path, got, tc.want)
+		}
 	}
-	if got := get(nested, "arr", 5); got != nil {
-		t.Errorf("get(arr, 5) = %#v, want nil", got)
-	}
-	if got := get(nested, "missing", "x"); got != nil {
-		t.Errorf("get(missing, x) = %#v, want nil", got)
-	}
+}
+
+func TestNumberValueIsNaNForWhatIsNoNumber(t *testing.T) {
+	t.Parallel()
 
 	if got := numberValue(ojson.Number("42.5")); got != 42.5 {
 		t.Errorf("numberValue(42.5) = %v, want 42.5", got)
@@ -308,17 +357,36 @@ func TestJSONHelpers(t *testing.T) {
 	if got := numberValue(ojson.Number("nope")); !math.IsNaN(got) {
 		t.Errorf("numberValue(bad Number) = %v, want NaN", got)
 	}
+}
 
-	if truthy(ojson.Bool(false)) || truthy(ojson.Number("0")) || truthy(ojson.String("")) || truthy(ojson.Null{}) || truthy(nil) {
-		t.Errorf("falsy values reported truthy")
+func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name  string
+		value ojson.Value
+		want  bool
+	}{
+		{name: "undefined", value: nil, want: false},
+		{name: "null", value: ojson.Null{}, want: false},
+		{name: "false", value: ojson.Bool(false), want: false},
+		{name: "zero", value: ojson.Number("0"), want: false},
+		{name: "the empty string", value: ojson.String(""), want: false},
+		{name: "true", value: ojson.Bool(true), want: true},
+		{name: "a number", value: ojson.Number("1"), want: true},
+		{name: "a string", value: ojson.String("x"), want: true},
+		{name: "an empty object", value: ojson.Object{}, want: true},
+		{name: "an empty array", value: ojson.Array{}, want: true},
 	}
-	if !truthy(ojson.Bool(true)) || !truthy(ojson.Number("1")) || !truthy(ojson.String("x")) || !truthy(ojson.Object{}) || !truthy(ojson.Array{}) {
-		t.Errorf("truthy values reported falsy")
+	for _, tc := range cases {
+		if got := truthy(tc.value); got != tc.want {
+			t.Errorf("truthy(%s) = %v, want %v", tc.name, got, tc.want)
+		}
 	}
 }
 
 // index.html names each frame as measure asks for it: the page, then its width
-func TestFrameID(t *testing.T) {
+func TestFrameIDIsItsPageThenItsWidth(t *testing.T) {
 	if got := frames[0].id(); got != "tabs-320" {
 		t.Errorf("the first frame's id = %q, want %q", got, "tabs-320")
 	}
@@ -348,5 +416,185 @@ func TestFrameOfFindsAFrameByItsPageAndWidthWhereverItStands(t *testing.T) {
 	wantNone := frame{page: "", width: 0, height: 0}
 	if got, ok := frameOf(swapped, "content", 390); ok || got != wantNone {
 		t.Errorf("frameOf(frames, %q, %d) = (%+v, %v), want (%+v, false)", "content", 390, got, ok, wantNone)
+	}
+}
+
+func TestContentWindowNamesAFramesWindowByItsQuotedId(t *testing.T) {
+	if got, want := contentWindow("tabs-320"), `document.getElementById("tabs-320").contentWindow`; got != want {
+		t.Errorf("contentWindow(%q) = %s, want %s", "tabs-320", got, want)
+	}
+}
+
+// readPage answers each script with its number, counted from 1, and keeps the scripts; the
+// script numbered failAt fails.
+type readPage struct {
+	probe.Page
+
+	ran    []string
+	failAt int
+	err    error
+	closed int
+}
+
+func (p *readPage) Run(expr string) (ojson.Value, error) {
+	p.ran = append(p.ran, expr)
+	if len(p.ran) == p.failAt {
+		return nil, p.err
+	}
+	return ojson.Float(float64(len(p.ran))), nil
+}
+
+func (p *readPage) Close() error {
+	p.closed++
+	return p.err
+}
+
+func TestMeasureReadsTheRowTheFocusAndEachColumnInItsOwnFrame(t *testing.T) {
+	page := &readPage{Page: nil, ran: nil, failAt: 0, err: nil, closed: 0}
+	got, err := measure(page)
+	if err != nil {
+		t.Fatalf("measure(page): %v", err)
+	}
+	// the first script waits for the frames; the next five read, each in the frame named
+	wantFrames := []string{"", "tabs-320", "tabs-320", "content-900", "content-1200", "content-1920"}
+	if len(page.ran) != len(wantFrames) {
+		t.Fatalf("measure(page) ran %d scripts, want %d", len(page.ran), len(wantFrames))
+	}
+	if !strings.Contains(page.ran[0], "f.contentDocument.fonts.ready") {
+		t.Errorf("measure(page) ran first\n%s\nwant the wait for each frame's fonts", page.ran[0])
+	}
+	for i, id := range wantFrames[1:] {
+		if window := `document.getElementById("` + id + `").contentWindow`; !strings.Contains(page.ran[i+1], window) {
+			t.Errorf("measure(page) script %d is\n%s\nwant one reading %s", i+2, page.ran[i+1], window)
+		}
+	}
+	reads := []struct {
+		name string
+		got  ojson.Value
+		want ojson.Value
+	}{
+		{name: "tabsRow", got: got.tabsRow, want: ojson.Float(2)},
+		{name: "focus", got: got.focus, want: ojson.Float(3)},
+		{name: "content900", got: got.content900, want: ojson.Float(4)},
+		{name: "content1200", got: got.content1200, want: ojson.Float(5)},
+		{name: "content1920", got: got.content1920, want: ojson.Float(6)},
+	}
+	for _, read := range reads {
+		if read.got != read.want {
+			t.Errorf("measure(page).%s = %v, want script %v's answer", read.name, read.got, read.want)
+		}
+	}
+}
+
+func TestMeasureStopsAtTheScriptThatFails(t *testing.T) {
+	errRead := errors.New("the frame is gone")
+	for failAt := 1; failAt <= 6; failAt++ {
+		page := &readPage{Page: nil, ran: nil, failAt: failAt, err: errRead, closed: 0}
+		got, err := measure(page)
+		if !errors.Is(err, errRead) {
+			t.Errorf("measure(page failing script %d): error %v, want %v", failAt, err, errRead)
+		}
+		if len(page.ran) != failAt {
+			t.Errorf("measure(page failing script %d) ran %d scripts, want %d", failAt, len(page.ran), failAt)
+		}
+		if got.tabsRow != nil || got.focus != nil || got.content900 != nil || got.content1200 != nil || got.content1920 != nil {
+			t.Errorf("measure(page failing script %d) = %+v, want no measurement", failAt, got)
+		}
+	}
+}
+
+func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
+	errRun := errors.New("run failed")
+	errClose := errors.New("close failed")
+	cases := []struct {
+		name     string
+		runErr   error
+		closeErr error
+		want     error
+	}{
+		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
+		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
+		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
+		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			page := &readPage{Page: nil, ran: nil, failAt: 0, err: tc.closeErr, closed: 0}
+			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
+				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
+			}
+			if page.closed != 1 {
+				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
+			}
+		})
+	}
+}
+
+func TestCopyDirCopiesATreeOverWhatIsThere(t *testing.T) {
+	src, dst := filepath.Join(t.TempDir(), "fonts"), filepath.Join(t.TempDir(), "site", "fonts")
+	files := map[string]string{
+		"inter.woff2":        "roman",
+		"italic/inter.woff2": "italic",
+	}
+	for name, content := range files {
+		path := filepath.Join(src, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatalf("make %s: %v", filepath.Dir(path), err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatalf("write %s: %v", path, err)
+		}
+	}
+	if err := os.MkdirAll(dst, 0o755); err != nil {
+		t.Fatalf("make %s: %v", dst, err)
+	}
+	if err := os.WriteFile(filepath.Join(dst, "inter.woff2"), []byte("an older face"), 0o644); err != nil {
+		t.Fatalf("write the file already there: %v", err)
+	}
+
+	if err := copyDir(src, dst); err != nil {
+		t.Fatalf("copyDir(src, dst): %v", err)
+	}
+	for name, want := range files {
+		got, err := os.ReadFile(filepath.Join(dst, name))
+		if err != nil {
+			t.Errorf("copyDir(src, dst) left no %s: %v", name, err)
+			continue
+		}
+		if string(got) != want {
+			t.Errorf("copyDir(src, dst) %s = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestCopyDirFailsOnATreeThatIsNotThere(t *testing.T) {
+	dir := t.TempDir()
+	err := copyDir(filepath.Join(dir, "missing"), filepath.Join(dir, "site"))
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("copyDir(a directory that is not there, dst) = %v, want os.ErrNotExist", err)
+	}
+}
+
+func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
+	t.Setenv("BROWSER", "")
+	t.Setenv("SITE", t.TempDir())
+	held, err := run()
+	if !errors.Is(err, probe.ErrNoBrowser) {
+		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
+	}
+	if held {
+		t.Errorf("run() with BROWSER empty = true, want false")
+	}
+}
+
+func TestRunRefusesToBuildWithNoSITENamed(t *testing.T) {
+	t.Setenv("BROWSER", "chromium")
+	t.Setenv("SITE", "")
+	held, err := run()
+	if want := "SITE=<the directory the pages are built into>"; err == nil || err.Error() != want {
+		t.Errorf("run() with SITE empty: error %v, want %s", err, want)
+	}
+	if held {
+		t.Errorf("run() with SITE empty = true, want false")
 	}
 }
