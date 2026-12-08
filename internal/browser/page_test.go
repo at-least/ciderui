@@ -194,3 +194,82 @@ func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
 		t.Errorf("Close of the page = %v, want nil", closeErr)
 	}
 }
+
+// a page opened for touch has no hover: the DevTools protocol's touch emulation is what makes (hover: none)
+// match, and Chromium ignores an emulated hover media feature
+func TestAPageOpenedWithTouchMatchesNoHover(t *testing.T) {
+	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, Touch: true})
+	if err != nil {
+		t.Fatalf("Open(a page for touch): %v", err)
+	}
+	hover, err := page.Matches("(hover: hover)")
+	if err != nil || hover {
+		t.Errorf("Matches((hover: hover)) on a page opened with Touch = (%v, %v), want (false, nil)", hover, err)
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}
+
+// a page opened for forced colors has them active
+func TestAPageOpenedForcedColorsMatchesForcedColorsActive(t *testing.T) {
+	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, ForcedColors: true})
+	if err != nil {
+		t.Fatalf("Open(a page for forced colors): %v", err)
+	}
+	active, err := page.Matches("(forced-colors: active)")
+	if err != nil || !active {
+		t.Errorf("Matches((forced-colors: active)) on a page opened with ForcedColors = (%v, %v), want (true, nil)", active, err)
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}
+
+// Resize sets the width and keeps the height the page was opened with
+func TestResizeKeepsTheHeightThePageWasOpenedWith(t *testing.T) {
+	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: 640})
+	if err != nil {
+		t.Fatalf("Open(a page 640 high): %v", err)
+	}
+	if resizeErr := page.Resize(390); resizeErr != nil {
+		t.Fatalf("Resize(390): %v", resizeErr)
+	}
+	size, err := page.Evaluate(`() => innerWidth + "x" + innerHeight`, nil)
+	if err != nil {
+		t.Fatalf("the page's size after Resize(390): %v", err)
+	}
+	if got, want := size, "390x640"; got != want {
+		t.Errorf("the page's width x height after Resize(390) of a page opened 640 high = %v, want %q", got, want)
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}
+
+// a read forces the state it is asked for on the element it names and drops it once read: the hover color
+// is read with hover forced, the element's own after, and no still tag is left in the page
+func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
+	page, err := Launch(t).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	if err != nil {
+		t.Fatalf("Open(a page with a paragraph that changes color under the pointer): %v", err)
+	}
+	hovered, err := page.Read("p", []string{"color"}, ReadOptions{State: []string{"hover"}})
+	if err != nil || hovered["color"] != "rgb(9, 9, 9)" {
+		t.Errorf("Read(p, color, hover forced) = (%v, %v), want the hover color rgb(9, 9, 9)", hovered, err)
+	}
+	own, err := page.Read("p", []string{"color"}, ReadOptions{})
+	if err != nil || own["color"] != "rgb(1, 2, 3)" {
+		t.Errorf("Read(p, color) after a read that forced hover = (%v, %v), want the color rgb(1, 2, 3) of an element under no pointer", own, err)
+	}
+	still, err := page.Evaluate(`() => document.querySelector('[data-cui-still]') !== null`, nil)
+	if err != nil || still != false {
+		t.Errorf("a still tag is left after a read that forced a state: %v (%v), want false", still, err)
+	}
+	if _, err := page.Read("#nowhere", []string{"color"}, ReadOptions{State: []string{"hover"}}); err == nil || !strings.Contains(err.Error(), "browser: no element for #nowhere") {
+		t.Errorf("Read(#nowhere, color, hover forced) = %v, want an error holding %q", err, "browser: no element for #nowhere")
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}

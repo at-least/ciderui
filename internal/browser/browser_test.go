@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"github.com/at-least/ciderui/internal/records"
 	"github.com/mxschmitt/playwright-go"
 )
 
@@ -163,26 +165,26 @@ func TestDecodeReadValuesTakesAnObjectOfStrings(t *testing.T) {
 // touches the page
 func TestReadRefusesAnOnWithNoState(t *testing.T) {
 	t.Parallel()
+	const refused = "on needs a state (on is where the state is forced)"
 	for _, tc := range []struct {
 		name    string
 		options ReadOptions
-		want    string
-		// refused: On names no state to force, which is ErrOnNeedsState
-		refused bool
+		target  string
+		wantErr string
 	}{
-		{name: "neither", options: ReadOptions{}, want: ".cui-btn"},
-		{name: "a state alone", options: ReadOptions{State: []string{"hover"}}, want: ".cui-btn"},
-		{name: "a state on another element", options: ReadOptions{State: []string{"hover"}, On: ".cui-row"}, want: ".cui-row"},
-		{name: "another element and no state", options: ReadOptions{On: ".cui-row"}, refused: true},
+		{name: "neither", options: ReadOptions{}, target: ".cui-btn"},
+		{name: "a state alone", options: ReadOptions{State: []string{"hover"}}, target: ".cui-btn"},
+		{name: "a state on another element", options: ReadOptions{State: []string{"hover"}, On: ".cui-row"}, target: ".cui-row"},
+		{name: "another element and no state", options: ReadOptions{On: ".cui-row"}, wantErr: refused},
 	} {
 		got, err := forcedOn(".cui-btn", tc.options)
-		if got != tc.want || (errors.Is(err, ErrOnNeedsState) != tc.refused) || (err != nil) != tc.refused {
-			t.Errorf("forcedOn(.cui-btn, %s) = (%q, %v), want (%q, ErrOnNeedsState %t)", tc.name, got, err, tc.want, tc.refused)
+		if got != tc.target || errString(err) != tc.wantErr || errors.Is(err, ErrOnNeedsState) != (tc.wantErr != "") {
+			t.Errorf("forcedOn(.cui-btn, %s) = (%q, %q), want (%q, %q, which is ErrOnNeedsState)", tc.name, got, errString(err), tc.target, tc.wantErr)
 		}
 	}
 	_, err := (&Page{}).read(".cui-btn", []string{"color"}, ReadOptions{On: ".cui-row"})
-	if !errors.Is(err, ErrOnNeedsState) {
-		t.Errorf("read(.cui-btn, color, On .cui-row) = %v, want ErrOnNeedsState", err)
+	if got, want := errString(err), "browser: read .cui-btn: "+refused; got != want || !errors.Is(err, ErrOnNeedsState) {
+		t.Errorf("read(.cui-btn, color, On .cui-row) = %q, want %q wrapping ErrOnNeedsState", got, want)
 	}
 }
 
@@ -204,8 +206,8 @@ func TestDecodeReadsAnAnswerIntoTheGivenValue(t *testing.T) {
 	} {
 		var got sample
 		err := Decode(tc.value, &got)
-		if got != tc.want || (err != nil) != tc.wantErr {
-			t.Errorf("Decode(%s) = (%+v, %v), want (%+v, error %v)", tc.name, got, err, tc.want, tc.wantErr)
+		if got != tc.want || (err != nil) != tc.wantErr || (err != nil && !strings.HasPrefix(err.Error(), "browser: decode: ")) {
+			t.Errorf("Decode(%s) = (%+v, %v), want (%+v, an error starting %q)", tc.name, got, err, tc.want, "browser: decode: ")
 		}
 	}
 }
@@ -241,6 +243,148 @@ func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
 	if !slices.Equal(recorder.failures, want) {
 		t.Errorf("NewPool(limit 0) told the test %q, want %q", recorder.failures, want)
 	}
+}
+
+// Document is one page: the doctype, the document's language and charset, the stylesheet in its head and
+// the markup in its body
+func TestDocumentSetsAStylesheetAndAMarkupInOnePage(t *testing.T) {
+	t.Parallel()
+	want := `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>p{color:red}</style></head><body><p>text</p></body></html>`
+	if got := Document(`p{color:red}`, `<p>text</p>`); got != want {
+		t.Errorf("Document(a stylesheet, a paragraph) = %q, want %q", got, want)
+	}
+}
+
+// holdUntil is a pool use that holds its browser until hold is closed, then says it is done
+func holdUntil(pool *Pool, hold chan struct{}, done chan<- error) {
+	done <- pool.Use(func(*Browser) error {
+		<-hold
+		return nil
+	})
+}
+
+// the pool lends as many browsers as its limit, no more: a taker beyond them waits for one given back
+func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		launched := 0
+		pool := newPool(2, func() (*Browser, error) {
+			launched++
+			return &Browser{}, nil
+		})
+		hold, done := make(chan struct{}), make(chan error, 3)
+		go holdUntil(pool, hold, done)
+		go holdUntil(pool, hold, done)
+		synctest.Wait()
+		if launched != 2 {
+			t.Errorf("two uses of a pool of 2 launched %d browsers, want 2", launched)
+		}
+		go holdUntil(pool, hold, done)
+		synctest.Wait()
+		select {
+		case err := <-done:
+			t.Fatalf("a third use of a pool of 2 whose two browsers are held ended with %v, want it still waiting", err)
+		default:
+		}
+		close(hold)
+		for waiting := 3; waiting > 0; waiting-- {
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Errorf("a use of a pool of 2 = %v, want nil", err)
+				}
+			case <-time.After(time.Minute):
+				t.Fatalf("after every holder gave its browser back %d of 3 uses are still waiting, want none", waiting)
+			}
+		}
+		if launched != 2 {
+			t.Errorf("three uses of a pool of 2, two at a time, launched %d browsers, want 2", launched)
+		}
+	})
+}
+
+// every browser given back is kept for the next taker: two given back with nobody waiting leave two
+// to lend, and a later use launches none
+func TestPoolUseKeepsEveryBrowserGivenBackForTheNextTaker(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		launched := 0
+		pool := newPool(2, func() (*Browser, error) {
+			launched++
+			return &Browser{}, nil
+		})
+		hold, done := make(chan struct{}), make(chan error, 2)
+		go holdUntil(pool, hold, done)
+		go holdUntil(pool, hold, done)
+		synctest.Wait()
+		close(hold)
+		for given := 2; given > 0; given-- {
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Errorf("a use of a pool of 2 = %v, want nil", err)
+				}
+			case <-time.After(time.Minute):
+				t.Fatalf("after hold closed %d of 2 uses still hold their browser, want both given back with nobody waiting", given)
+			}
+		}
+		for range 2 {
+			if err := pool.Use(func(*Browser) error { return nil }); err != nil {
+				t.Fatalf("a use after two browsers were given back = %v, want nil", err)
+			}
+		}
+		if launched != 2 {
+			t.Errorf("two uses after two browsers were given back launched %d in all, want the 2 already launched", launched)
+		}
+	})
+}
+
+// a browser given back goes to the taker waiting for it, which launches none: a select between an idle
+// browser and a right to launch takes either
+func TestPoolUseGivesABrowserReturnedToTheTakerWaitingForIt(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		launched := 0
+		pool := newPool(1, func() (*Browser, error) {
+			launched++
+			return &Browser{}, nil
+		})
+		lent, hold, done := make(chan *Browser, 2), make(chan struct{}), make(chan error, 2)
+		use := func() {
+			done <- pool.Use(func(browser *Browser) error {
+				lent <- browser
+				<-hold
+				return nil
+			})
+		}
+		go use()
+		first := <-lent
+		go use()
+		synctest.Wait()
+		close(hold)
+		synctest.Wait()
+		select {
+		case second := <-lent:
+			if second != first {
+				t.Errorf("the taker that waited was lent %p, want the browser given back %p", second, first)
+			}
+		default:
+			t.Fatal("the taker that waited behind a use of a pool of 1 is still waiting after the browser was given back, want it lent that browser")
+		}
+		for waiting := 2; waiting > 0; waiting-- {
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Errorf("a use of a pool of 1 = %v, want nil", err)
+				}
+			case <-time.After(time.Minute):
+				t.Fatalf("%d of 2 uses of a pool of 1 are still waiting, want none", waiting)
+			}
+		}
+		if launched != 1 {
+			t.Errorf("two uses of a pool of 1, one behind the other, launched %d browsers, want 1", launched)
+		}
+	})
 }
 
 // a taker waiting behind a launch that fails is not left waiting for a browser nobody gives back: the
@@ -334,7 +478,7 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
 	t.Setenv("CIDERUI_CONTAINER", "")
 	_, err := launch(t, "fonts")
-	want := "the browser runs only in test/Dockerfile's image: go run ./scripts/docker go test -count=1 -tags browser <package>"
+	want := "the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>"
 	if got := errString(err); got != want {
 		t.Errorf("launch outside the image = %q, want %q", got, want)
 	}
