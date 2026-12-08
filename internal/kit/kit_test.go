@@ -96,7 +96,9 @@ func TestDistInputsListsASetsPartsSheetsImportsAndSources(t *testing.T) {
 // Parts takes a directory under components/<set>/ as a part, never a file beside the directories
 func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 	root := t.TempDir()
-	for _, dir := range []string{"components/site/nav", "components/console/alert", "components/site"} {
+	// one site part named between the console set's two: the sets' order, an order by name and an order by
+	// set then name each give another list
+	for _, dir := range []string{"components/site/beta", "components/console/gamma", "components/console/alpha", "components/site"} {
 		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
 			t.Fatalf("mkdir %s: %v", dir, err)
 		}
@@ -113,8 +115,9 @@ func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 		sets[set.Name] = set
 	}
 	want := []Part{
-		{Set: "console", Name: "alert", Dir: "components/console/alert", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
-		{Set: "site", Name: "nav", Dir: "components/site/nav", Frame: sets["site"].Frame, Surfaces: sets["site"].Surfaces},
+		{Set: "console", Name: "alpha", Dir: "components/console/alpha", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
+		{Set: "site", Name: "beta", Dir: "components/site/beta", Frame: sets["site"].Frame, Surfaces: sets["site"].Surfaces},
+		{Set: "console", Name: "gamma", Dir: "components/console/gamma", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("partsIn(%s) = %+v, want %+v", root, got, want)
@@ -207,27 +210,26 @@ func TestWriteAllWritesEachSetsSheetThenTheZolaSheet(t *testing.T) {
 func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	sentinel := errors.New("compile boom")
 	for _, tc := range []struct {
-		name string
-		dist func(string) (string, error)
-		zola func() (string, error)
+		name      string
+		distErr   error
+		zolaErr   error
+		wantBuilt []string
 	}{
-		{
-			name: "a set's",
-			dist: func(string) (string, error) { return "", sentinel },
-			zola: func() (string, error) {
-				t.Error("writeAll built the zola sheet after a set's build failed")
-				return "", nil
-			},
-		},
-		{
-			name: "the zola sheet's",
-			dist: func(string) (string, error) { return "ok", nil },
-			zola: func() (string, error) { return "", sentinel },
-		},
+		{name: "a set's", distErr: sentinel, zolaErr: nil, wantBuilt: []string{"dist:site"}},
+		{name: "the zola sheet's", distErr: nil, zolaErr: sentinel, wantBuilt: []string{"dist:site", "dist:console", "zola"}},
 	} {
-		err := writeAll(t.TempDir(), []Set{{Name: "site"}}, tc.dist, tc.zola)
-		if !errors.Is(err, sentinel) {
-			t.Errorf("writeAll with %s build failing = %v, want %v", tc.name, err, sentinel)
+		var built []string
+		dist := func(set string) (string, error) {
+			built = append(built, "dist:"+set)
+			return "ok", tc.distErr
+		}
+		zola := func() (string, error) {
+			built = append(built, "zola")
+			return "ok", tc.zolaErr
+		}
+		err := writeAll(t.TempDir(), []Set{{Name: "site"}, {Name: "console"}}, dist, zola)
+		if !errors.Is(err, sentinel) || !slices.Equal(built, tc.wantBuilt) {
+			t.Errorf("writeAll with %s build failing = %v after building %q, want %v after building %q", tc.name, err, built, sentinel, tc.wantBuilt)
 		}
 	}
 }
@@ -259,19 +261,15 @@ func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 	zola := func() (string, error) { return "ok", nil }
 	for _, tc := range []struct {
 		name  string
-		block func(root string) error
-	}{
-		{name: "a set's sheet", block: func(root string) error { return os.MkdirAll(filepath.Join(root, "dist", "site.css"), 0o755) }},
-		{name: "the zola sheet", block: func(root string) error {
-			return os.MkdirAll(filepath.Join(root, "zola", "static", "ciderui-zola.css"), 0o755)
-		}},
-	} {
+		sheet string
+	}{{name: "a set's sheet", sheet: "dist/site.css"}, {name: "the zola sheet", sheet: "zola/static/ciderui-zola.css"}} {
 		root := t.TempDir()
-		if err := tc.block(root); err != nil {
-			t.Fatalf("make %s a directory: %v", tc.name, err)
+		if err := os.MkdirAll(filepath.Join(root, tc.sheet), 0o755); err != nil {
+			t.Fatalf("make %s a directory: %v", tc.sheet, err)
 		}
-		if err := writeAll(root, []Set{{Name: "site"}}, dist, zola); err == nil {
-			t.Errorf("writeAll with %s a directory = nil, want an error naming it", tc.name)
+		want := "kit: " + filepath.Join(root, tc.sheet) + " is a directory"
+		if err := writeAll(root, []Set{{Name: "site"}}, dist, zola); err == nil || err.Error() != want {
+			t.Errorf("writeAll with %s a directory = %v, want %q", tc.sheet, err, want)
 		}
 	}
 }
@@ -291,7 +289,7 @@ func TestWriteAllLeavesEachSheetAsItWasWhenTheLastCannotBeWritten(t *testing.T) 
 	}
 	blocked := filepath.Join(root, "zola", "static", "ciderui-zola.css")
 	if err := os.Remove(blocked); err != nil {
-		t.Fatal(err)
+		t.Fatalf("remove the old zola sheet: %v", err)
 	}
 	if err := os.MkdirAll(blocked, 0o755); err != nil {
 		t.Fatalf("make the zola sheet's path a directory: %v", err)
@@ -307,7 +305,7 @@ func TestWriteAllLeavesEachSheetAsItWasWhenTheLastCannotBeWritten(t *testing.T) 
 	// no file of the run's own is left beside the sheets
 	entries, err := os.ReadDir(filepath.Join(root, "dist"))
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("ReadDir(dist): %v", err)
 	}
 	if len(entries) != 1 || entries[0].Name() != "site.css" {
 		names := make([]string, len(entries))
@@ -323,10 +321,10 @@ func TestWriteAllKeepsThePermissionsOfASheetItReplaces(t *testing.T) {
 	root := t.TempDir()
 	sheet := filepath.Join(root, "dist", "site.css")
 	if err := os.MkdirAll(filepath.Dir(sheet), 0o755); err != nil {
-		t.Fatal(err)
+		t.Fatalf("mkdir dist: %v", err)
 	}
 	if err := os.WriteFile(sheet, []byte("/* old */\n"), 0o600); err != nil {
-		t.Fatal(err)
+		t.Fatalf("write the old dist/site.css: %v", err)
 	}
 	dist := func(string) (string, error) { return "/* new */\n", nil }
 	zola := func() (string, error) { return "/* zola */\n", nil }
@@ -335,47 +333,105 @@ func TestWriteAllKeepsThePermissionsOfASheetItReplaces(t *testing.T) {
 	}
 	info, err := os.Stat(sheet)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("Stat(dist/site.css): %v", err)
 	}
 	if got, want := info.Mode().Perm(), os.FileMode(0o600); got != want {
 		t.Errorf("dist/site.css's permissions after writeAll = %o, want %o", got, want)
 	}
 }
 
-// a part with three files in its examples, one not a page
-func writeExamples(t *testing.T, root string) Part {
-	t.Helper()
-	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
-	dir := filepath.Join(root, part.Dir, "examples")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("mkdir %s: %v", dir, err)
+// a sheet written where there was none is one every user can read, 0644: not the 0600 of the
+// temporary file it is staged as
+func TestWriteAllWritesANewSheetWithMode0644(t *testing.T) {
+	root := t.TempDir()
+	dist := func(string) (string, error) { return "/* new */\n", nil }
+	zola := func() (string, error) { return "/* new */\n", nil }
+	if err := writeAll(root, []Set{{Name: "site"}}, dist, zola); err != nil {
+		t.Fatalf("writeAll into an empty tree: %v", err)
 	}
-	for _, file := range []string{"second.html", "first.html", "notes.txt"} {
-		if err := os.WriteFile(filepath.Join(dir, file), []byte("<p>"+file+"</p>"), 0o644); err != nil {
-			t.Fatalf("write %s: %v", file, err)
+	info, err := os.Stat(filepath.Join(root, "dist", "site.css"))
+	if err != nil {
+		t.Fatalf("Stat(dist/site.css): %v", err)
+	}
+	if got, want := info.Mode().Perm(), os.FileMode(0o644); got != want {
+		t.Errorf("a new dist/site.css's permissions = %o, want %o", got, want)
+	}
+}
+
+// a part with no examples directory is refused in the kit's words, naming it
+func TestExampleFilesInRefusesAPartWithNoExamples(t *testing.T) {
+	root := t.TempDir()
+	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
+	_, err := exampleFilesIn(root, part)
+	if want := "kit: open " + filepath.Join(root, "components/site/x/examples"); err == nil || !strings.HasPrefix(err.Error(), want) {
+		t.Errorf("exampleFilesIn(a part with no examples) = %v, want an error starting %q", err, want)
+	}
+}
+
+// aConsolePart is the first part of the console set under the repository's root, with one of its pages
+func aConsolePart(t *testing.T) (Part, string) {
+	t.Helper()
+	parts, err := Parts()
+	if err != nil {
+		t.Fatalf("Parts() under the repository's root: %v", err)
+	}
+	for _, part := range parts {
+		if part.Set != "console" {
+			continue
+		}
+		files, err := ExampleFiles(part)
+		if err != nil {
+			t.Fatalf("ExampleFiles(%s): %v", part.Name, err)
+		}
+		if len(files) == 0 {
+			continue
+		}
+		return part, files[0]
+	}
+	t.Fatal("no part of the console set under the repository's root has an example page")
+	return Part{}, ""
+}
+
+// a part's pages are the .html files of its examples directory under the repository's root, each read
+// as it is there
+func TestExampleFilesAndExampleHTMLReadAPartsPagesUnderTheRoot(t *testing.T) {
+	part, file := aConsolePart(t)
+	entries, err := os.ReadDir(filepath.Join(Root, part.Dir, "examples"))
+	if err != nil {
+		t.Fatalf("ReadDir(%s/examples): %v", part.Dir, err)
+	}
+	var want []string
+	for _, entry := range entries {
+		if filepath.Ext(entry.Name()) == ".html" {
+			want = append(want, entry.Name())
 		}
 	}
-	return part
-}
-
-// a part's examples are its .html files, by name
-func TestExampleFilesInListsAPartsPagesByName(t *testing.T) {
-	root := t.TempDir()
-	part := writeExamples(t, root)
-	got, err := exampleFilesIn(root, part)
-	want := []string{"first.html", "second.html"}
-	if err != nil || !slices.Equal(got, want) {
-		t.Errorf("exampleFilesIn(%s) = (%q, %v), want (%q, nil)", part.Dir, got, err, want)
+	files, err := ExampleFiles(part)
+	if err != nil || !slices.Equal(files, want) {
+		t.Errorf("ExampleFiles(%s) = (%q, %v), want (%q, nil)", part.Name, files, err, want)
+	}
+	markup, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
+	if err != nil {
+		t.Fatalf("ReadFile(%s/examples/%s): %v", part.Dir, file, err)
+	}
+	if got, err := ExampleHTML(part, file); err != nil || got != string(markup) {
+		t.Errorf("ExampleHTML(%s, %s) = (%d bytes, %v), want the file's %d bytes and no error", part.Name, file, len(got), err, len(markup))
 	}
 }
 
-func TestExampleHTMLInReadsAnExamplesMarkup(t *testing.T) {
-	root := t.TempDir()
-	part := writeExamples(t, root)
-	got, err := exampleHTMLIn(root, part, "first.html")
-	want := "<p>first.html</p>"
-	if err != nil || got != want {
-		t.Errorf("exampleHTMLIn(%s, first.html) = (%q, %v), want (%q, nil)", part.Dir, got, err, want)
+// a console part's page is set in the console page when it is framed
+func TestFramedExampleHTMLFramesAConsolePartInTheConsolePage(t *testing.T) {
+	part, file := aConsolePart(t)
+	markup, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
+	if err != nil {
+		t.Fatalf("ReadFile(%s/examples/%s): %v", part.Dir, file, err)
+	}
+	if part.Frame.Open != `<div class="cui-console-page">` || part.Frame.Close != `</div>` {
+		t.Fatalf("the console set's frame is %q…%q, want the console page's", part.Frame.Open, part.Frame.Close)
+	}
+	got, err := FramedExampleHTML(part, file)
+	if want := part.Frame.Open + string(markup) + part.Frame.Close; err != nil || got != want {
+		t.Errorf("FramedExampleHTML(%s, %s) = (%q, %v), want (%q, nil)", part.Name, file, got, err, want)
 	}
 }
 
@@ -419,6 +475,23 @@ func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
 		if got := ResultsDir(site); got != want {
 			t.Errorf("ResultsDir(%q) = %q, want %q", site, got, want)
 		}
+	}
+}
+
+// a set's shipped sheet is dist/<set>.css under the repository's root, as it is there; a set that ships
+// none is refused in the kit's words
+func TestShippedReadsASetsSheetFromDist(t *testing.T) {
+	for _, set := range Sets {
+		want, err := os.ReadFile(filepath.Join(Root, "dist", set.Name+".css"))
+		if err != nil {
+			t.Fatalf("ReadFile(dist/%s.css): %v", set.Name, err)
+		}
+		if got, err := Shipped(set.Name); err != nil || got != string(want) {
+			t.Errorf("Shipped(%s) = (%d bytes, %v), want dist/%s.css's %d bytes and no error", set.Name, len(got), err, set.Name, len(want))
+		}
+	}
+	if got, err := Shipped("no-such-set"); got != "" || !errors.Is(err, os.ErrNotExist) || !strings.HasPrefix(err.Error(), "kit: ") {
+		t.Errorf("Shipped(no-such-set) = (%q, %v), want (\"\", the kit's error that the sheet does not exist)", got, err)
 	}
 }
 
