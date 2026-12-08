@@ -23,16 +23,15 @@ import (
 const desktopWidth = 1200
 
 type source struct {
-	page        reference.Page
-	probe       string
-	width       int
-	prop, state string
-	// fitted is why a side is not apple.com's, and value what it is fitted to
-	fitted, value string
+	page                reference.Page
+	probe               string
+	width               int
+	prop, state         string
+	fittedWhy, fittedTo string
 }
 
 func appleAt(page reference.Page, probe string, width int, prop string) source {
-	return source{page: page, probe: probe, width: width, prop: prop, state: "", fitted: "", value: ""}
+	return source{page: page, probe: probe, width: width, prop: prop, state: "", fittedWhy: "", fittedTo: ""}
 }
 
 func (s source) in(state string) source {
@@ -41,7 +40,7 @@ func (s source) in(state string) source {
 }
 
 func fitted(value, why string) source {
-	return source{page: reference.Page{}, probe: "", width: 0, prop: "", state: "", fitted: why, value: value}
+	return source{page: reference.Page{}, probe: "", width: 0, prop: "", state: "", fittedWhy: why, fittedTo: value}
 }
 
 var contract = []struct {
@@ -342,8 +341,8 @@ func TestEachSideOfASiteColorIsAppleComsOrItsFittedValue(t *testing.T) {
 	for _, entry := range contract {
 		pair := css.sides(t, entry.name)
 		for side, src := range [2]source{entry.light, entry.dark} {
-			if src.fitted != "" {
-				check.Equal(t, fmt.Sprintf("%s %s is its fitted value (%s)", entry.name, sideNames[side], src.fitted), pair[side], src.value)
+			if src.fittedWhy != "" {
+				check.Equal(t, fmt.Sprintf("%s %s is its fitted value (%s)", entry.name, sideNames[side], src.fittedWhy), pair[side], src.fittedTo)
 				continue
 			}
 			// a ring drawn as a box-shadow reads as its color first

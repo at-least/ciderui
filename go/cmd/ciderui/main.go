@@ -97,8 +97,13 @@ func check(stderr io.Writer, patterns []string) int {
 	return exitCode(loadErrors, graph)
 }
 
-// the codes go vet's drivers exit with, which a site's build reads: 3 for a diagnostic on a package named, 1
-// for a package that did not load or that the analysis failed on
+// the codes go vet's drivers exit with, which a site's build reads
+const (
+	exitClean      = 0
+	exitNotChecked = 1
+	exitDiagnosed  = 3
+)
+
 func exitCode(loadErrors int, graph *checker.Graph) int {
 	failed := loadErrors > 0
 	diagnosed := false
@@ -108,11 +113,11 @@ func exitCode(loadErrors int, graph *checker.Graph) int {
 	}
 	switch {
 	case failed:
-		return 1
+		return exitNotChecked
 	case diagnosed:
-		return 3
+		return exitDiagnosed
 	}
-	return 0
+	return exitClean
 }
 
 func cssSources(dirs []string) ([]string, error) {

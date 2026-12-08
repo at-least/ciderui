@@ -376,8 +376,8 @@ func dataSelector(inside string) (taking, error) {
 	case !hasValue || value == "":
 	case value[0] == '"' && len(value) >= 2 && strings.IndexAny(value[1:], `"\`) == len(value)-2:
 		plain, read = value[1:len(value)-1], true
-	case value[0] != '"' && value[0] != '\'' && unescaped(value) != "":
-		plain, read = unescaped(value), true
+	case value[0] != '"' && value[0] != '\'':
+		plain, read = unescaped(value)
 	}
 	if !read {
 		return taking{}, unread(fmt.Sprintf("the attribute selector [%s]: the checker reads [data-x], [data-x=value] and [data-x=\"value\"] as Tailwind builds them", inside))
@@ -385,21 +385,20 @@ func dataSelector(inside string) (taking, error) {
 	return taking{attr: attr, value: plain}, nil
 }
 
-// value with each escape dropped, "" where it holds one the checker cannot read: an unquoted space, a quote or a closing escape
-func unescaped(value string) string {
+func unescaped(value string) (plain string, read bool) {
 	var out strings.Builder
 	for i := 0; i < len(value); i++ {
 		if value[i] == '\\' {
 			i++
 			if i == len(value) {
-				return ""
+				return "", false
 			}
 		} else if strings.ContainsAny(value[i:i+1], `"'`) || isASCIISpace(value[i]) {
-			return ""
+			return "", false
 		}
 		out.WriteByte(value[i])
 	}
-	return out.String()
+	return out.String(), true
 }
 
 // a form css.go has no reading of is refused, never passed over: a rule taken for what it is not would drop a
