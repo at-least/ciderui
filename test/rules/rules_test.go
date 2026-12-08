@@ -91,7 +91,7 @@ type found struct {
 	Texts   int      `json:"texts"`
 }
 
-func TestRules(t *testing.T) {
+func TestEveryHoverRuleASetShipsSitsInsideAHoverQuery(t *testing.T) {
 	for _, set := range kit.Sets {
 		css, err := kit.Shipped(set.Name)
 		if err != nil {
@@ -99,6 +99,9 @@ func TestRules(t *testing.T) {
 		}
 		check.Equal(t, set.Name+": every :hover sits inside (hover: hover) (rule 5)", strings.Join(hoverOutsideItsQuery(css), " | "), "")
 	}
+}
+
+func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheOneFocusRing(t *testing.T) {
 	// map[string]any: playwright-go's argument serializer panics on any other
 	// map type ("interface {} is map[string]float64, not map[string]interface {}")
 	tracking := map[string]any{}
@@ -120,21 +123,6 @@ func TestRules(t *testing.T) {
 		examples, controls int
 		texts              int
 	)
-	// the bookkeeping after every example, in t.Cleanup: an example that
-	// calls t.Parallel resumes once this function has returned
-	t.Cleanup(func() {
-		// an exception nothing needs is a part let off for nothing
-		var idle []string
-		for _, c := range slices.Concat(noRing, ringInside) {
-			if !noRingUsed[c] {
-				idle = append(idle, c)
-			}
-		}
-		check.Equal(t, "every part that sets the ring aside or draws it inside is still read in an example", strings.Join(idle, " "), "")
-		// a rule read off nothing would pass having held nothing
-		check.Equal(t, fmt.Sprintf("the rules read every example (%d), its controls (%d) and its text (%d)", examples, controls, texts), strconv.FormatBool(examples > 0 && controls > 0 && texts > 0), "true")
-	})
-	suite := t
 	pool := browser.NewPool(t, 4)
 	// reuse one page per set per browser by swapping body (no example has a script) because page opens dominate runtime.
 	pages := map[*browser.Browser]map[string]*browser.Page{}
@@ -153,17 +141,6 @@ func TestRules(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// the page is closed with the suite's test, after every example's,
-		// and before the browser's (a later cleanup runs first): a browser the pool
-		// holds outlives the example that opened a page on it
-		suite.Cleanup(func() {
-			mu.Lock()
-			defer mu.Unlock()
-			delete(pages[b], set)
-			if err := page.Close(); err != nil {
-				suite.Errorf("rules: page: %v", err)
-			}
-		})
 		if pages[b] == nil {
 			pages[b] = map[string]*browser.Page{}
 		}
@@ -174,115 +151,137 @@ func TestRules(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, part := range parts {
-		files, err := kit.ExampleFiles(part)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, file := range files {
-			t.Run(part.Name+"/"+file, func(t *testing.T) {
-				t.Parallel()
-				if err := pool.Use(func(b *browser.Browser) error {
-					page := pageFor(t, b, part.Set)
-					name := part.Name + "/" + file
-					html, err := kit.FramedExampleHTML(part, file)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if _, evalErr := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, html); evalErr != nil {
-						t.Fatal(evalErr)
-					}
-					mu.Lock()
-					examples++
-					mu.Unlock()
-					for _, width := range []int{390, 900, 1200} {
-						if resizeErr := page.Resize(width); resizeErr != nil {
-							t.Fatal(resizeErr)
-						}
-						wv, evalErr := page.Page.Evaluate(readTextAndMotion, []any{part.Set, tracking})
-						if evalErr != nil {
-							t.Fatal(evalErr)
-						}
-						var f found
-						if decodeErr := browser.Decode(wv, &f); decodeErr != nil {
-							t.Fatal(decodeErr)
-						}
-						mu.Lock()
-						texts += f.Texts
-						mu.Unlock()
-						check.Equal(t, fmt.Sprintf("%s at %dpx: no color moves (rule 10)", name, width), strings.Join(f.Motion, " | "), "")
-						what := "each size its fitted letter-spacing (tokens.css)"
-						if part.Set == "console" {
-							what = "the font tracks itself"
-						}
-						check.Equal(t, fmt.Sprintf("%s at %dpx: %s", name, width, what), strings.Join(f.Spacing, " | "), "")
-					}
-					v, err := page.Page.Evaluate(`([selector, inside]) => [...document.body.querySelectorAll(selector)].map((e, i) => {
-  e.setAttribute('data-cui-control', i);
-  return { own: [...e.classList], inside: inside.find((s) => e.matches(s)) || '' };
-})`, []any{keyboardReachable, ringInside})
-					if err != nil {
-						t.Fatal(err)
-					}
-					var stops []struct {
-						Own    []string `json:"own"`
-						Inside string   `json:"inside"`
-					}
-					if err := browser.Decode(v, &stops); err != nil {
-						t.Fatal(err)
-					}
-					for i, tabStop := range stops {
-						own := tabStop.Own
-						mu.Lock()
-						controls++
-						mu.Unlock()
-						var exempt []string
-						for _, c := range noRing {
-							if slices.Contains(own, c) {
-								exempt = append(exempt, c)
-							}
-						}
-						selector := fmt.Sprintf(`[data-cui-control="%d"]`, i)
-						// both, as a keyboard's focus is: a field's :focus sets the ring aside
-						got, err := page.Read(selector, harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
+	// the examples run in parallel inside this group, which returns once each of them has ended
+	t.Run("examples", func(t *testing.T) {
+		for _, part := range parts {
+			files, err := kit.ExampleFiles(part)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, file := range files {
+				t.Run(part.Name+"/"+file, func(t *testing.T) {
+					t.Parallel()
+					if err := pool.Use(func(b *browser.Browser) error {
+						page := pageFor(t, b, part.Set)
+						name := part.Name + "/" + file
+						html, err := kit.FramedExampleHTML(part, file)
 						if err != nil {
 							t.Fatal(err)
 						}
-						want := ring
-						if tabStop.Inside != "" {
-							want = maps.Clone(ring)
-							want["outline-offset"] = "-" + ring["outline-width"]
-							mu.Lock()
-							noRingUsed[tabStop.Inside] = true
-							mu.Unlock()
+						if _, evalErr := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, html); evalErr != nil {
+							t.Fatal(evalErr)
 						}
-						var off []string
-						for _, prop := range harness.Outline {
-							if got[prop] != want[prop] {
-								off = append(off, prop+" "+got[prop])
+						mu.Lock()
+						examples++
+						mu.Unlock()
+						for _, width := range []int{390, 900, 1200} {
+							if resizeErr := page.Resize(width); resizeErr != nil {
+								t.Fatal(resizeErr)
 							}
+							wv, evalErr := page.Page.Evaluate(readTextAndMotion, []any{part.Set, tracking})
+							if evalErr != nil {
+								t.Fatal(evalErr)
+							}
+							var f found
+							if decodeErr := browser.Decode(wv, &f); decodeErr != nil {
+								t.Fatal(decodeErr)
+							}
+							mu.Lock()
+							texts += f.Texts
+							mu.Unlock()
+							check.Equal(t, fmt.Sprintf("%s at %dpx: no color moves (rule 10)", name, width), strings.Join(f.Motion, " | "), "")
+							what := "each size its fitted letter-spacing (tokens.css)"
+							if part.Set == "console" {
+								what = "the font tracks itself"
+							}
+							check.Equal(t, fmt.Sprintf("%s at %dpx: %s", name, width, what), strings.Join(f.Spacing, " | "), "")
 						}
-						if len(exempt) > 0 {
-							if len(off) > 0 {
-								mu.Lock()
-								for _, c := range exempt {
-									noRingUsed[c] = true
+						v, err := page.Page.Evaluate(`([selector, inside]) => [...document.body.querySelectorAll(selector)].map((e, i) => {
+  e.setAttribute('data-cui-control', i);
+  return { own: [...e.classList], inside: inside.find((s) => e.matches(s)) || '' };
+})`, []any{keyboardReachable, ringInside})
+						if err != nil {
+							t.Fatal(err)
+						}
+						var stops []struct {
+							Own    []string `json:"own"`
+							Inside string   `json:"inside"`
+						}
+						if err := browser.Decode(v, &stops); err != nil {
+							t.Fatal(err)
+						}
+						for i, tabStop := range stops {
+							own := tabStop.Own
+							mu.Lock()
+							controls++
+							mu.Unlock()
+							var exempt []string
+							for _, c := range noRing {
+								if slices.Contains(own, c) {
+									exempt = append(exempt, c)
 								}
+							}
+							selector := fmt.Sprintf(`[data-cui-control="%d"]`, i)
+							// both, as a keyboard's focus is: a field's :focus sets the ring aside
+							got, err := page.Read(selector, harness.Outline, browser.ReadOptions{State: []string{"focus", "focus-visible"}})
+							if err != nil {
+								t.Fatal(err)
+							}
+							want := ring
+							if tabStop.Inside != "" {
+								want = maps.Clone(ring)
+								want["outline-offset"] = "-" + ring["outline-width"]
+								mu.Lock()
+								noRingUsed[tabStop.Inside] = true
 								mu.Unlock()
 							}
-							continue
+							var off []string
+							for _, prop := range harness.Outline {
+								if got[prop] != want[prop] {
+									off = append(off, prop+" "+got[prop])
+								}
+							}
+							if len(exempt) > 0 {
+								if len(off) > 0 {
+									mu.Lock()
+									for _, c := range exempt {
+										noRingUsed[c] = true
+									}
+									mu.Unlock()
+								}
+								continue
+							}
+							control := "no class"
+							if len(own) > 0 {
+								control = "." + strings.Join(own, ".")
+							}
+							check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is base.css's one ring, apple.com's (rule 9)", name, i, control), strings.Join(off, " "), "")
 						}
-						control := "no class"
-						if len(own) > 0 {
-							control = "." + strings.Join(own, ".")
-						}
-						check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is base.css's one ring, apple.com's (rule 9)", name, i, control), strings.Join(off, " "), "")
+						return nil
+					}); err != nil {
+						t.Fatal(err)
 					}
-					return nil
-				}); err != nil {
-					t.Fatal(err)
-				}
-			})
+				})
+			}
 		}
+	})
+	for _, opened := range pages {
+		for _, page := range opened {
+			if err := page.Close(); err != nil {
+				t.Errorf("rules: page: %v", err)
+			}
+		}
+	}
+	// an exception nothing needs is a part let off for nothing
+	var idle []string
+	for _, c := range slices.Concat(noRing, ringInside) {
+		if !noRingUsed[c] {
+			idle = append(idle, c)
+		}
+	}
+	check.Equal(t, "every part that sets the ring aside or draws it inside is still read in an example", strings.Join(idle, " "), "")
+	// a rule read off nothing would pass having held nothing
+	if examples == 0 || controls == 0 || texts == 0 {
+		t.Errorf("the rules read %d examples, %d controls and %d texts, want some of each", examples, controls, texts)
 	}
 }

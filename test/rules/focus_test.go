@@ -131,61 +131,61 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 		mu    sync.Mutex
 		short = map[string]bool{}
 	)
-	// after every example, which runs once this function has returned
-	t.Cleanup(func() {
-		for _, known := range shortOnADarkCardsBanner {
-			if !short[known] {
-				t.Errorf("%s is listed as under %d:1 and no outline of it was read under it, want it off the list", known, focusContrast)
+	pool := browser.NewPool(t, 4)
+	// the examples run in parallel inside this group, which returns once each of them has ended
+	t.Run("examples", func(t *testing.T) {
+		for _, part := range parts {
+			if part.Set != "console" {
+				continue
+			}
+			files, err := kit.ExampleFiles(part)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, file := range files {
+				t.Run(part.Name+"/"+file, func(t *testing.T) {
+					t.Parallel()
+					html, err := kit.ExampleHTML(part, file)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := pool.Use(func(b *browser.Browser) (err error) {
+						page, err := b.Open(css, "", browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+						if err != nil {
+							return err
+						}
+						defer func() { err = errors.Join(err, page.Close()) }()
+						for _, surface := range surfaces {
+							if _, err := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, surface.Open+html+surface.Close); err != nil {
+								return err
+							}
+							// a phone's width too: there a row of tabs scrolls and the sidebar's button shows
+							for _, width := range []int{390, browser.DefaultWidth} {
+								if err := page.Resize(width); err != nil {
+									return err
+								}
+								under, err := readFocusOutlines(t, page, file+" on "+surface.Name, width)
+								if err != nil {
+									return err
+								}
+								mu.Lock()
+								for _, stop := range under {
+									short[stop] = true
+								}
+								mu.Unlock()
+							}
+						}
+						return nil
+					}); err != nil {
+						t.Fatal(err)
+					}
+				})
 			}
 		}
 	})
-	pool := browser.NewPool(t, 4)
-	for _, part := range parts {
-		if part.Set != "console" {
-			continue
-		}
-		files, err := kit.ExampleFiles(part)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, file := range files {
-			t.Run(part.Name+"/"+file, func(t *testing.T) {
-				t.Parallel()
-				html, err := kit.ExampleHTML(part, file)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err := pool.Use(func(b *browser.Browser) (err error) {
-					page, err := b.Open(css, "", browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
-					if err != nil {
-						return err
-					}
-					defer func() { err = errors.Join(err, page.Close()) }()
-					for _, surface := range surfaces {
-						if _, err := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, surface.Open+html+surface.Close); err != nil {
-							return err
-						}
-						// a phone's width too: there a row of tabs scrolls and the sidebar's button shows
-						for _, width := range []int{390, browser.DefaultWidth} {
-							if err := page.Resize(width); err != nil {
-								return err
-							}
-							under, err := readFocusOutlines(t, page, file+" on "+surface.Name, width)
-							if err != nil {
-								return err
-							}
-							mu.Lock()
-							for _, stop := range under {
-								short[stop] = true
-							}
-							mu.Unlock()
-						}
-					}
-					return nil
-				}); err != nil {
-					t.Fatal(err)
-				}
-			})
+	for _, known := range shortOnADarkCardsBanner {
+		if !short[known] {
+			t.Errorf("%s is listed as under %d:1 and no outline of it was read under it, want it off the list", known, focusContrast)
 		}
 	}
 }
