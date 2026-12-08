@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -107,24 +108,86 @@ func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
 	}
 }
 
-func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
-	root := t.TempDir()
-	archive := buildOuterWrittenTar(t, []tarEntrySpec{
-		{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
-		{name: "./.git/config", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
-	})
-	archivePath := filepath.Join(t.TempDir(), "written.tar")
-	if err := os.WriteFile(archivePath, archive.Bytes(), 0o600); err != nil {
-		t.Fatalf("WriteFile(written.tar): %v", err)
-	}
+// a docker that writes each call's arguments as a line of FAKE_DOCKER_LOG, and what a build read from
+// its standard input after them. It lists FAKE_DOCKER_IMAGES, answers a build with FAKE_DOCKER_BUILT, a
+// cp with the file FAKE_WRITTEN_TAR names, and exits as FAKE_DOCKER_EXIT says
+const fakeDockerScript = `#!/bin/sh
+PATH=/usr/bin:/bin
+echo "$*" >> "$FAKE_DOCKER_LOG"
+for last; do :; done
+case "$1" in
+images) printf '%s' "$FAKE_DOCKER_IMAGES" ;;
+build)
+	if [ "$last" = - ]; then echo "stdin: $(cat)" >> "$FAKE_DOCKER_LOG"; fi
+	echo "$FAKE_DOCKER_BUILT" ;;
+cp) cat "$FAKE_WRITTEN_TAR" ;;
+esac
+exit "${FAKE_DOCKER_EXIT:-0}"
+`
+
+// the fake docker alone on PATH, answering as answers says; the path is of the log of its calls
+func fakeDocker(t *testing.T, answers map[string]string) string {
+	t.Helper()
 	bin := t.TempDir()
-	// the one docker call copyBack makes is `cp <container>:/tmp/written.tar -`, answered from a file
-	fake := "#!/bin/sh\nPATH=/usr/bin:/bin\n[ \"$1\" = cp ] && [ \"$3\" = - ] && cat \"$FAKE_WRITTEN_TAR\"\n"
-	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(fake), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(fakeDockerScript), 0o755); err != nil {
 		t.Fatalf("WriteFile(docker): %v", err)
 	}
+	log := filepath.Join(t.TempDir(), "docker.log")
+	if err := os.WriteFile(log, nil, 0o600); err != nil {
+		t.Fatalf("WriteFile(docker.log): %v", err)
+	}
 	t.Setenv("PATH", bin)
-	t.Setenv("FAKE_WRITTEN_TAR", archivePath)
+	t.Setenv("FAKE_DOCKER_LOG", log)
+	for name, value := range answers {
+		t.Setenv(name, value)
+	}
+	return log
+}
+
+func writtenTarFile(t *testing.T, entries []tarEntrySpec) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "written.tar")
+	if err := os.WriteFile(path, buildOuterWrittenTar(t, entries).Bytes(), 0o600); err != nil {
+		t.Fatalf("WriteFile(written.tar): %v", err)
+	}
+	return path
+}
+
+func TestCopyBackWritesWhatTheContainersWrittenTarHolds(t *testing.T) {
+	root := t.TempDir()
+	log := fakeDocker(t, map[string]string{"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{
+		{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+	})})
+	if err := copyBack("container", root); err != nil {
+		t.Errorf("copyBack(one entry) = %v, want nil", err)
+	}
+	if copied, readErr := os.ReadFile(filepath.Join(root, "components", "site", "btn", "golden.json")); readErr != nil || string(copied) != "{\"a\": 1}\n" {
+		t.Errorf("golden.json copied back = (%q, %v), want the entry's bytes", copied, readErr)
+	}
+	if got, want := string(readFile(t, log)), "cp container:/tmp/written.tar -\n"; got != want {
+		t.Errorf("copyBack(container) called docker with %q, want %q", got, want)
+	}
+}
+
+// what was extracted may be short of what the container wrote
+func TestCopyBackFailsWhenDockerCpDid(t *testing.T) {
+	fakeDocker(t, map[string]string{
+		"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{}\n", linkname: ""}}),
+		"FAKE_DOCKER_EXIT": "3",
+	})
+	err := copyBack("container", t.TempDir())
+	var exit *exec.ExitError
+	if want := "docker cp written.tar: "; err == nil || !strings.HasPrefix(err.Error(), want) || !errors.As(err, &exit) || exit.ExitCode() != 3 {
+		t.Errorf("copyBack(docker cp exits 3) = %v, want an error that starts with %q and wraps an exit of 3", err, want)
+	}
+}
+
+func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
+	root := t.TempDir()
+	fakeDocker(t, map[string]string{"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{
+		{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+		{name: "./.git/config", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
+	})})
 	err := copyBack("container", root)
 	want := `copy back: 1 file(s) copied, then unsafe archive path "./.git/config"`
 	if err == nil || err.Error() != want {
@@ -135,7 +198,7 @@ func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 	}
 }
 
-func TestReadsDist(t *testing.T) {
+func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T) {
 	cases := []struct {
 		name    string
 		command []string
@@ -175,6 +238,21 @@ func TestReadsDist(t *testing.T) {
 			name:    "aPatternOverTheReaders",
 			command: []string{"go", "test", "-tags", "browser", "./test/"},
 			want:    true,
+		},
+		{
+			name:    "everyPackageUnderTest",
+			command: []string{"go", "test", "-tags", "browser", "./test/..."},
+			want:    true,
+		},
+		{
+			name:    "everyPackage",
+			command: []string{"go", "test", "./..."},
+			want:    true,
+		},
+		{
+			name:    "everyPart",
+			command: []string{"go", "test", "-tags", "browser", "./components/..."},
+			want:    false,
 		},
 		{
 			name:    "aPatternOverEverything",
@@ -281,6 +359,37 @@ func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
 	}
 }
 
+func TestExtractWrittenTarKeepsAnEntrysPermissionBits(t *testing.T) {
+	dstRoot := t.TempDir()
+	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "./scripts/run.sh", typeflag: tar.TypeReg, mode: 0o755, body: "#!/bin/sh\n", linkname: ""}})
+	if count, err := extractWrittenTar(stream, dstRoot); err != nil || count != 1 {
+		t.Fatalf("extractWrittenTar(an entry of mode 0755) = (%d, %v), want (1, nil)", count, err)
+	}
+	info, err := os.Stat(filepath.Join(dstRoot, "scripts", "run.sh"))
+	if err != nil {
+		t.Fatalf("Stat(run.sh): %v", err)
+	}
+	if got := info.Mode().Perm(); got != 0o755 {
+		t.Errorf("the entry's mode on disk = %#o, want 0755", got)
+	}
+}
+
+func TestExtractWrittenTarFindsWrittenTarNamedUnderDotSlash(t *testing.T) {
+	dstRoot := t.TempDir()
+	inner := buildTarBytes(t, []tarEntrySpec{{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{}\n", linkname: ""}})
+	outer := buildTarBytes(t, []tarEntrySpec{{name: "./written.tar", typeflag: tar.TypeReg, mode: 0o644, body: string(inner), linkname: ""}})
+	if count, err := extractWrittenTar(bytes.NewBuffer(outer), dstRoot); err != nil || count != 1 {
+		t.Errorf("extractWrittenTar(./written.tar) = (%d, %v), want (1, nil)", count, err)
+	}
+}
+
+func TestExtractWrittenTarRefusesAWrittenTarThatIsNoFile(t *testing.T) {
+	outer := buildTarBytes(t, []tarEntrySpec{{name: "written.tar", typeflag: tar.TypeDir, mode: 0o755, body: "", linkname: ""}})
+	if count, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil || err.Error() != "outer written.tar has unexpected type 53" || count != 0 {
+		t.Errorf("extractWrittenTar(written.tar a directory) = (%d, %v), want (0, outer written.tar has unexpected type 53)", count, err)
+	}
+}
+
 // a file nobody tracks yet is taken, one tracked and gone from disk is left out, as is test/pictures-changed:
 // git's own listing, in a repository of the test's own
 func TestRepositoryFilesTakesWhatGitListsAndIsOnDisk(t *testing.T) {
@@ -314,6 +423,28 @@ func TestRepositoryFilesTakesWhatGitListsAndIsOnDisk(t *testing.T) {
 	}
 }
 
+// node_modules beside the repository's files would be 101MB of the copy
+func TestRepositoryFilesLeavesOutWhatGitIgnores(t *testing.T) {
+	root := t.TempDir()
+	for file, content := range map[string]string{".gitignore": "node_modules/\n", "node_modules/tailwindcss/index.js": "x", "kept.go": "x"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o755); err != nil {
+			t.Fatalf("MkdirAll(%s): %v", file, err)
+		}
+		if err := os.WriteFile(filepath.Join(root, file), []byte(content), 0o644); err != nil {
+			t.Fatalf("WriteFile(%s): %v", file, err)
+		}
+	}
+	cmd := exec.Command("git", "init", "-q")
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	got, err := repositoryFiles(root)
+	if want := []string{".gitignore", "kept.go"}; err != nil || !slices.Equal(got, want) {
+		t.Errorf("repositoryFiles() = (%q, %v), want (%q, nil)", got, err, want)
+	}
+}
+
 func TestListedPathsLeavesOutTheEmptyNameAndChangedPictures(t *testing.T) {
 	listing := "go.mod\x00test/pictures-changed/btn-390.png\x00components/site/btn/btn.css\x00"
 	if got, want := listedPaths(listing), []string{"go.mod", "components/site/btn/btn.css"}; !slices.Equal(got, want) {
@@ -337,6 +468,124 @@ func TestEnsureTestImageRefusesAnIgnoreFileAdmittingMoreThanTheHashReads(t *test
 	want := "test/Dockerfile.dockerignore admits [go.mod], the hash reads [go.mod go.sum internal/pinned/pinned.go scripts/fetch/main.go]"
 	if err == nil || err.Error() != want {
 		t.Errorf("ensureTestImage(another ignore list) error = %v, want %q", err, want)
+	}
+}
+
+func TestEnsureTestImageRefusesAnIgnoreFileItCannotReadNamingTheFile(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "test"), 0o755); err != nil {
+		t.Fatalf("MkdirAll(%s/test): %v", root, err)
+	}
+	if err := os.WriteFile(filepath.Join(root, dockerfile+".dockerignore"), []byte("*\n*.tmp\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile(%s.dockerignore): %v", dockerfile, err)
+	}
+	_, err := ensureTestImage(root)
+	want := `test/Dockerfile.dockerignore: line "*.tmp": want a comment, the one * or a !path after it`
+	if err == nil || err.Error() != want {
+		t.Errorf("ensureTestImage(an ignore file with *.tmp) error = %v, want %q", err, want)
+	}
+}
+
+// a root holding what the two images are built from, each file of bytes the tests' labels are the hash of
+func imageRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	for file, content := range map[string]string{
+		"test/Dockerfile":              "FROM scratch\n",
+		"test/Dockerfile.dockerignore": "# what the build reads\n*\n!go.mod\n!go.sum\n!internal/pinned/pinned.go\n!scripts/fetch/main.go\n",
+		"go.mod":                       "module example\n",
+		"go.sum":                       "sum\n",
+		"internal/pinned/pinned.go":    "package pinned\n",
+		"scripts/fetch/main.go":        "package main\n",
+		"reference/chrome.Dockerfile":  "ARG BASE\nFROM $BASE\n",
+	} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o755); err != nil {
+			t.Fatalf("MkdirAll(%s): %v", file, err)
+		}
+		if err := os.WriteFile(filepath.Join(root, file), []byte(content), 0o644); err != nil {
+			t.Fatalf("WriteFile(%s): %v", file, err)
+		}
+	}
+	return root
+}
+
+// the SHA-256 of imageRoot's Dockerfile and the four files its ignore file admits, each path then its
+// bytes, and the same with Chrome's Dockerfile after them
+const (
+	imageRootLabel       = "ciderui.inputs=3c556ac75d40a882a1e003b833e32709964021f9d4313ab45d73cc290385f8a0"
+	imageRootChromeLabel = "ciderui.inputs=b0cce368cf9f93c30bc7db8086e19e70c2e12ee58edf78fb4c5e846126b95f69"
+	listedID             = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	builtID              = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+)
+
+func TestEnsureTestImageTakesTheImageThatCarriesTheLabelOfItsInputsAndBuildsNone(t *testing.T) {
+	root := imageRoot(t)
+	log := fakeDocker(t, map[string]string{"FAKE_DOCKER_IMAGES": listedID + "\n", "FAKE_DOCKER_BUILT": builtID})
+	if got, err := ensureTestImage(root); err != nil || got != listedID {
+		t.Errorf("ensureTestImage(one image listed) = (%q, %v), want (%q, nil)", got, err, listedID)
+	}
+	if got, want := string(readFile(t, log)), "images -q --no-trunc --filter label="+imageRootLabel+"\n"; got != want {
+		t.Errorf("ensureTestImage(one image listed) called docker with %q, want %q", got, want)
+	}
+}
+
+func TestEnsureTestImageBuildsTheImageUnderItsLabelWhenNoneCarriesIt(t *testing.T) {
+	root := imageRoot(t)
+	log := fakeDocker(t, map[string]string{"FAKE_DOCKER_IMAGES": "", "FAKE_DOCKER_BUILT": builtID})
+	if got, err := ensureTestImage(root); err != nil || got != builtID {
+		t.Errorf("ensureTestImage(no image listed) = (%q, %v), want (%q, nil)", got, err, builtID)
+	}
+	want := "images -q --no-trunc --filter label=" + imageRootLabel + "\n" +
+		"build -q -t ciderui-test --label " + imageRootLabel + " -f " + root + "/test/Dockerfile " + root + "\n"
+	if got := string(readFile(t, log)); got != want {
+		t.Errorf("ensureTestImage(no image listed) called docker with %q, want %q", got, want)
+	}
+}
+
+// a container is made from what docker answered: an answer that is not one whole ID is no image
+func TestEnsureTestImageRefusesAnAnswerThatIsNotOneWholeImageID(t *testing.T) {
+	for _, answer := range []string{"sha256:bbbbbbbbbbbb", "Step 1/9 : FROM scratch\n" + builtID, "ciderui-test:latest"} {
+		root := imageRoot(t)
+		fakeDocker(t, map[string]string{"FAKE_DOCKER_IMAGES": "", "FAKE_DOCKER_BUILT": answer})
+		got, err := ensureTestImage(root)
+		if want := "docker gave no image ID: " + answer; got != "" || err == nil || err.Error() != want {
+			t.Errorf("ensureTestImage(docker build answers %q) = (%q, %v), want (%q, %q)", answer, got, err, "", want)
+		}
+	}
+}
+
+func TestEnsureTestImageFailsNamingTheDockerCommandThatDid(t *testing.T) {
+	root := imageRoot(t)
+	fakeDocker(t, map[string]string{"FAKE_DOCKER_EXIT": "7"})
+	_, err := ensureTestImage(root)
+	var exit *exec.ExitError
+	if want := "docker images: "; err == nil || !strings.HasPrefix(err.Error(), want) || !errors.As(err, &exit) || exit.ExitCode() != 7 {
+		t.Errorf("ensureTestImage(docker images exits 7) error = %v, want one that starts with %q and wraps an exit of 7", err, want)
+	}
+}
+
+// Chrome's image is built from its Dockerfile on standard input, on the test image under a tag of
+// its own, and carries a label the test image's lookup does not list
+func TestBuildChromeImageTagsTheTestImageAndBuildsOnItUnderALabelOfItsOwn(t *testing.T) {
+	root := imageRoot(t)
+	log := fakeDocker(t, map[string]string{"FAKE_DOCKER_BUILT": builtID})
+	if got, err := buildChromeImage(root, listedID); err != nil || got != builtID {
+		t.Errorf("buildChromeImage() = (%q, %v), want (%q, nil)", got, err, builtID)
+	}
+	want := "tag " + listedID + " ciderui-test:aaaaaaaaaaaa\n" +
+		"build -q --label " + imageRootChromeLabel + " --build-arg BASE=ciderui-test:aaaaaaaaaaaa -\n" +
+		"stdin: ARG BASE\nFROM $BASE\n"
+	if got := string(readFile(t, log)); got != want {
+		t.Errorf("buildChromeImage() called docker with %q, want %q", got, want)
+	}
+}
+
+func TestBuildChromeImageRefusesAnAnswerThatIsNoImageID(t *testing.T) {
+	root := imageRoot(t)
+	fakeDocker(t, map[string]string{"FAKE_DOCKER_BUILT": "ciderui-chrome:latest"})
+	got, err := buildChromeImage(root, listedID)
+	if want := "docker gave no image ID for Chrome's: ciderui-chrome:latest"; got != "" || err == nil || err.Error() != want {
+		t.Errorf("buildChromeImage(docker build answers a tag) = (%q, %v), want (%q, %q)", got, err, "", want)
 	}
 }
 
@@ -388,33 +637,17 @@ func TestLabelledImageRefusesMoreThanOneCarryingTheLabel(t *testing.T) {
 }
 
 // the same bytes under another path, or other bytes under the same, name another image
-func TestInputsLabelNamesEachPathAndItsBytes(t *testing.T) {
+func TestInputsLabelIsTheSHA256OfEachPathThenItsBytesInOrder(t *testing.T) {
 	root := t.TempDir()
-	for _, file := range []string{"go.mod", "go.sum"} {
-		if err := os.WriteFile(filepath.Join(root, file), []byte("one"), 0o644); err != nil {
+	for file, content := range map[string]string{"go.mod": "one", "go.sum": "two"} {
+		if err := os.WriteFile(filepath.Join(root, file), []byte(content), 0o644); err != nil {
 			t.Fatalf("WriteFile(%s): %v", file, err)
 		}
 	}
-	named, err := inputsLabel(root, []string{"go.mod"})
-	if err != nil {
-		t.Fatalf("inputsLabel(go.mod) error = %v, want nil", err)
-	}
-	other, err := inputsLabel(root, []string{"go.sum"})
-	if err != nil {
-		t.Fatalf("inputsLabel(go.sum) error = %v, want nil", err)
-	}
-	if !strings.HasPrefix(named, "ciderui.inputs=") || other == named {
-		t.Errorf("inputsLabel of go.mod and of go.sum, the same bytes = (%q, %q), want each under ciderui.inputs= and not the same", named, other)
-	}
-	if writeErr := os.WriteFile(filepath.Join(root, "go.mod"), []byte("two"), 0o644); writeErr != nil {
-		t.Fatalf("WriteFile(go.mod, other bytes): %v", writeErr)
-	}
-	rewritten, err := inputsLabel(root, []string{"go.mod"})
-	if err != nil {
-		t.Fatalf("inputsLabel(go.mod rewritten) error = %v, want nil", err)
-	}
-	if rewritten == named {
-		t.Errorf("inputsLabel(go.mod) after its bytes changed = %q, want another than %q", rewritten, named)
+	// the SHA-256 of "go.modonego.sumtwo"
+	want := "ciderui.inputs=cbf0e5a91451b2d3374ce9ee78164f5f5c61efa615a2b12cacebb5e46880e695"
+	if got, err := inputsLabel(root, []string{"go.mod", "go.sum"}); err != nil || got != want {
+		t.Errorf("inputsLabel(go.mod of one, go.sum of two) = (%q, %v), want (%q, nil)", got, err, want)
 	}
 }
 
@@ -425,7 +658,7 @@ func errorText(err error) string {
 	return err.Error()
 }
 
-func TestChromeBaseTag(t *testing.T) {
+func TestChromeBaseTagIsTheTestImagesNameAndTwelveDigitsOfItsID(t *testing.T) {
 	id := "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 	want := "ciderui-test:0123456789ab"
 	if got := chromeBaseTag(id); got != want {
@@ -442,37 +675,6 @@ func imageArch(content string) string {
 		return match[1]
 	}
 	return ""
-}
-
-func TestImageArch(t *testing.T) {
-	cases := []struct {
-		name    string
-		content string
-		want    string
-	}{
-		{
-			name:    "arm64",
-			content: "ADD --checksum=sha256:339258 https://go.dev/dl/go1.27.4.linux-arm64.tar.gz /tmp/go.tar.gz\n",
-			want:    "arm64",
-		},
-		{
-			name:    "amd64",
-			content: "ADD --checksum=sha256:722673 https://go.dev/dl/go1.27.4.linux-amd64.tar.gz /tmp/go.tar.gz\n",
-			want:    "amd64",
-		},
-		{
-			name:    "noTarball",
-			content: "FROM golang:1.27.4\n",
-			want:    "",
-		},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := imageArch(tc.content); got != tc.want {
-				t.Errorf("imageArch(%q) = %q, want %q", tc.content, got, tc.want)
-			}
-		})
-	}
 }
 
 // the records in this tree are of the linux/arm64 image, so there is one set of
@@ -541,7 +743,7 @@ func buildOuterWrittenTar(t *testing.T, innerEntries []tarEntrySpec) *bytes.Buff
 	return bytes.NewBuffer(outer)
 }
 
-func TestWriteRepositoryTar(t *testing.T) {
+func TestWriteRepositoryTarWritesFilesLinksAndDirectoriesOwnedByRootUnderNoHostName(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module example\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile(go.mod): %v", err)
@@ -562,7 +764,11 @@ func TestWriteRepositoryTar(t *testing.T) {
 	var archive bytes.Buffer
 	err := writeRepositoryTar(&archive, root, []string{"go.mod", "bin/run.sh", "go.mod.link", "emptydir"})
 	if err != nil {
-		t.Fatalf("writeRepositoryTar() unexpected error: %v", err)
+		t.Fatalf("writeRepositoryTar() error = %v, want nil", err)
+	}
+	// an archive ends with two blocks of zeros
+	if raw := archive.Bytes(); !bytes.HasSuffix(raw, make([]byte, 1024)) {
+		t.Errorf("writeRepositoryTar() wrote %d bytes that do not end with the archive's two closing blocks of zeros", len(raw))
 	}
 
 	type gotEntry struct {
@@ -588,6 +794,9 @@ func TestWriteRepositoryTar(t *testing.T) {
 		if header.Uid != 0 || header.Gid != 0 {
 			t.Errorf("header %q uid:gid = %d:%d, want 0:0", header.Name, header.Uid, header.Gid)
 		}
+		if header.Uname != "" || header.Gname != "" {
+			t.Errorf("header %q user and group names = %q, %q, want none", header.Name, header.Uname, header.Gname)
+		}
 		body, readErr := io.ReadAll(reader)
 		if readErr != nil {
 			t.Fatalf("ReadAll(%s): %v", header.Name, readErr)
@@ -609,6 +818,40 @@ func TestWriteRepositoryTar(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("writeRepositoryTar() entries = %+v, want %+v", got, want)
+	}
+}
+
+// git lists a directory that is a repository of its own, nobody tracking it, with a closing slash
+func TestWriteRepositoryTarTakesADirectoryListedWithAClosingSlash(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "vendored"), 0o755); err != nil {
+		t.Fatalf("MkdirAll(vendored): %v", err)
+	}
+	var archive bytes.Buffer
+	if err := writeRepositoryTar(&archive, root, []string{"vendored/"}); err != nil {
+		t.Fatalf("writeRepositoryTar(vendored/) error = %v, want nil", err)
+	}
+	header, err := tar.NewReader(&archive).Next()
+	if err != nil {
+		t.Fatalf("tar Next(): %v", err)
+	}
+	if header.Name != "vendored/" || header.Typeflag != tar.TypeDir {
+		t.Errorf("writeRepositoryTar(vendored/) wrote %q of type %d, want vendored/ of type %d", header.Name, header.Typeflag, tar.TypeDir)
+	}
+}
+
+func TestWriteRepositoryTarRefusesWhatIsNoFileLinkOrDirectory(t *testing.T) {
+	root := t.TempDir()
+	pipe := filepath.Join(root, "pipe")
+	if err := syscall.Mkfifo(pipe, 0o644); err != nil {
+		t.Fatalf("Mkfifo(pipe): %v", err)
+	}
+	if err := os.Chmod(pipe, 0o644); err != nil {
+		t.Fatalf("Chmod(pipe): %v", err)
+	}
+	var archive bytes.Buffer
+	if err := writeRepositoryTar(&archive, root, []string{"pipe"}); err == nil || err.Error() != "unsupported file mode prw-r--r-- for pipe" {
+		t.Errorf("writeRepositoryTar(a named pipe) error = %v, want unsupported file mode prw-r--r-- for pipe", err)
 	}
 }
 
@@ -679,9 +922,33 @@ func TestExtractWrittenTarRefusesAnUnsafePath(t *testing.T) {
 	}
 }
 
-func TestCleanArchivePathRefusesTheRootItself(t *testing.T) {
-	if got, err := cleanArchivePath("./"); err == nil || err.Error() != `unsafe archive path "./"` {
-		t.Errorf("cleanArchivePath(\"./\") = (%q, %v), want the path refused", got, err)
+// an entry lands under the root and never in .git, whose hooks git runs; a name that only starts
+// like .git is a file of the repository
+func TestCleanArchivePathGivesThePathUnderTheRootAndRefusesTheRootGitsAndWhatLeavesIt(t *testing.T) {
+	cases := []struct {
+		entry   string
+		want    string
+		wantErr string
+	}{
+		{entry: "./components/site/btn/golden.json", want: "components/site/btn/golden.json", wantErr: ""},
+		{entry: "test/pictures.json", want: "test/pictures.json", wantErr: ""},
+		{entry: ".gitignore", want: ".gitignore", wantErr: ""},
+		{entry: "./.github/workflows/gate.yml", want: ".github/workflows/gate.yml", wantErr: ""},
+		{entry: ".", want: "", wantErr: `unsafe archive path "."`},
+		{entry: "./", want: "", wantErr: `unsafe archive path "./"`},
+		{entry: "", want: "", wantErr: `unsafe archive path ""`},
+		{entry: ".git", want: "", wantErr: `unsafe archive path ".git"`},
+		{entry: "./.git", want: "", wantErr: `unsafe archive path "./.git"`},
+		{entry: ".git/hooks/pre-commit", want: "", wantErr: `unsafe archive path ".git/hooks/pre-commit"`},
+		{entry: "../escape.json", want: "", wantErr: `unsafe archive path "../escape.json"`},
+		{entry: "nested/../escape.json", want: "", wantErr: `unsafe archive path "nested/../escape.json"`},
+		{entry: "/etc/passwd", want: "", wantErr: `unsafe archive path "/etc/passwd"`},
+	}
+	for _, tc := range cases {
+		got, err := cleanArchivePath(tc.entry)
+		if gotErr := errorText(err); got != tc.want || gotErr != tc.wantErr {
+			t.Errorf("cleanArchivePath(%q) = (%q, %q), want (%q, %q)", tc.entry, got, gotErr, tc.want, tc.wantErr)
+		}
 	}
 }
 
