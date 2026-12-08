@@ -26,6 +26,7 @@ func TestDeriveFactsRefusesACSSFormItDoesNotRead(t *testing.T) {
 		{"a nesting selector", `.cui-a>&{color:red}`, `the console stylesheet: the selector .cui-a>&: the form at &, which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
 		{"an id selector", `.cui-a#b{color:red}`, `the console stylesheet: the selector .cui-a#b: the form at #b, which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
 		{"a pseudo-class with arguments it has no reading of", `.cui-a:nth-col(2){color:red}`, `the console stylesheet: the selector .cui-a:nth-col(2): the pseudo-class :nth-col(), which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
+		{"an unquoted value with a space in it", `.cui-a[data-x=v w]{color:red}`, `the console stylesheet: the selector .cui-a[data-x=v w]: the attribute selector [data-x=v w]: the checker reads [data-x], [data-x=value] and [data-x="value"] as Tailwind builds them, which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
 		{"an operator other than = on a data-*", `.cui-a[data-x~=b]{color:red}`, `the console stylesheet: the selector .cui-a[data-x~=b]: the attribute selector [data-x~=b]: the checker reads [data-x], [data-x=value] and [data-x="value"] as Tailwind builds them, which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
 		{"a case flag on a data-*", `.cui-a[data-x="b" i]{color:red}`, `the console stylesheet: the selector .cui-a[data-x="b" i]: the attribute selector [data-x="b" i]: the checker reads [data-x], [data-x=value] and [data-x="value"] as Tailwind builds them, which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
 		{"a single-quoted value of a data-*", `.cui-a[data-x='b']{color:red}`, `the console stylesheet: the selector .cui-a[data-x='b']: the attribute selector [data-x='b']: the checker reads [data-x], [data-x=value] and [data-x="value"] as Tailwind builds them, which the checker does not read: write it in a form css.go reads, or teach css.go to read it`},
@@ -104,6 +105,7 @@ func TestDeriveFactsRefusesTwoUtilitiesForOnePrefixAndSlot(t *testing.T) {
 		{"in one set", `:root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-x)}`, `:root{--cui-set-a:var(--cui-c-y);--cui-set-b:var(--cui-c-z)}`, `the site stylesheet: text-(--cui-c-x) has two utilities, text-a and text-b: give the two variables different slots`},
 		{"between the two sets, which a fragment is judged against together", `:root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}`, `:root{--cui-set-a:var(--cui-c-z);--cui-set-b:var(--cui-c-x)}`, `the two stylesheets together: text-(--cui-c-x) has two utilities, text-a and text-b: give the two variables different slots`},
 		{"one utility for a slot both sets bind", `:root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}`, `:root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-z)}`, ``},
+		{"one set variable bound to the same slot twice", `:root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-x)}`, `:root{--cui-set-a:var(--cui-c-z);--cui-set-b:var(--cui-c-w)}`, ``},
 		{"one set variable bound to two slots", `:root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-z)}`, ``, `the site stylesheet: --cui-set-a is bound to two slots, --cui-c-x and --cui-c-z`},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -131,6 +133,15 @@ func TestDeriveFactsRefusesAClassWithNoDefaultNoRuleSelectsAValueOn(t *testing.T
 				t.Errorf("deriveFacts with the console stylesheet %s refuses with %q, want %q", row.consoleCSS, got, row.want)
 			}
 		})
+	}
+}
+
+func TestDeriveFactsNamesThemeCSSWhenItRefusesItsForm(t *testing.T) {
+	t.Parallel()
+
+	got, want := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: "", consoleCSS: "", themeCSS: "}"}), "theme.css: a } that closes no block"
+	if got != want {
+		t.Errorf("deriveFacts with a theme.css it cannot read refuses with %q, want %q", got, want)
 	}
 }
 

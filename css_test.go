@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -72,5 +73,21 @@ func TestNoPartResetsItsMarginOverAContainer(t *testing.T) {
 func TestBtnIconRuleAddsNoSpecificity(t *testing.T) {
 	if !strings.Contains(source(t, "components/site/btn/btn.css"), ":where(.cui-btn) > :where(*)") {
 		t.Error("components/site/btn/btn.css: .cui-btn's child fallback must sit behind :where(.cui-btn) > :where(*) (rule 4)")
+	}
+}
+
+func TestReadSelectorTakesAValueOfADataAttributeAlone(t *testing.T) {
+	t.Parallel()
+
+	for _, row := range []struct {
+		selector string
+		want     []taking
+	}{
+		{".cui-a[data-v]", []taking{{class: "cui-a", attr: "data-v", value: "", anyValue: true}}},
+		{".cui-a[datav],.cui-a[title]", nil},
+	} {
+		if _, got, err := readSelector(row.selector); err != nil || !slices.Equal(got, row.want) {
+			t.Errorf("readSelector(%s) takes %+v (%v), want %+v: only a data-* attribute's value is a class's to take", row.selector, got, err, row.want)
+		}
 	}
 }

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestASCIIFolding(t *testing.T) {
+func TestASCIILowerLowercasesTheCapitalLettersOfASCIIAlone(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
@@ -15,6 +15,7 @@ func TestASCIIFolding(t *testing.T) {
 		{input: "div", want: "div"},
 		{input: "DIV", want: "div"},
 		{input: "DATA-Color", want: "data-color"},
+		{input: "Z", want: "z"},
 		{input: "ſcript", want: "ſcript"},
 		{input: "Klass", want: "Klass"},
 	}
@@ -25,7 +26,7 @@ func TestASCIIFolding(t *testing.T) {
 	}
 }
 
-func TestScanHTML(t *testing.T) {
+func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
@@ -278,6 +279,11 @@ func TestCheckMarkupNamesTheUtilityForAColorWrittenByItsSlot(t *testing.T) {
 			want: []string{`class "md:text-(--cui-c-console-2)/80" on <p class="md:text-(--cui-c-console-2)/80">: write md:text-secondary/80, the set's name for this color`},
 		},
 		markupRow{
+			name: "a slot left unclosed is no slot",
+			set:  setConsole, html: `<p class="text-(--cui-c-console-div">x</p>`,
+			want: nil,
+		},
+		markupRow{
 			name: "a fragment takes either set's utility",
 			html: `<p class="bg-(--cui-c-shared)">x</p>`,
 			want: []string{`class "bg-(--cui-c-shared)" on <p class="bg-(--cui-c-shared)">: write bg-alt, the set's name for this color`},
@@ -372,6 +378,11 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWrittenWithoutItsAttribute(t *test
 			name: "the same class with its attribute",
 			html: `<div class="cui-console-banner" data-color="info"></div>`,
 			want: nil,
+		},
+		{
+			name: "a class attribute written in capitals",
+			html: `<div CLASS="cui-console-banner"></div>`,
+			want: []string{`class "cui-console-banner" on <div class="cui-console-banner">: write data-color "error" or "info"; it has no default`},
 		},
 		{
 			name: "a class with a default needs no attribute",
@@ -474,6 +485,11 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 			want: []string{`data-align="start" on <div class="cui-console-slot">: cui-console-slot takes data-align "end", or none for its default`},
 		},
 		{
+			name: "a value neither of two classes takes, each named in one message",
+			html: `<div class="cui-console-tag cui-console-chip" data-tone="cold"></div>`,
+			want: []string{`data-tone="cold" on <div class="cui-console-tag cui-console-chip">: cui-console-tag takes data-tone "warm", or none for its default; cui-console-chip takes data-tone "warm", or none for its default`},
+		},
+		{
 			name: "the selector after a list's comma",
 			html: `<span class="cui-console-dot" data-state="off"></span>`,
 			want: []string{`data-state="off" on <span class="cui-console-dot">: cui-console-dot takes data-state "on", or none for its default`},
@@ -507,6 +523,11 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 			name: "a bare state attribute",
 			html: `<div class="cui-btn" aria-expanded>plain</div>`,
 			want: []string{`aria-expanded on <div class="cui-btn">: not a value of aria-expanded ("false" or "true")`},
+		},
+		{
+			name: "an attribute written in capitals, named as the page wrote it",
+			html: `<div class="cui-btn" ARIA-INVALID="maybe">plain</div>`,
+			want: []string{`ARIA-INVALID="maybe" on <div class="cui-btn">: not a value of aria-invalid ("false", "grammar", "spelling" or "true")`},
 		},
 		{
 			name: "on an element with no cui-* class, the page's own",
@@ -559,6 +580,11 @@ func TestCheckMarkupRefusesADuplicateIDOnAPage(t *testing.T) {
 			want: []string{`id="dup" on <p>: already on <p>`},
 		},
 		{
+			name: "an id on two elements of different names, the first one named",
+			page: true, html: `<p id="dup"></p><span class="cui-body" id="dup"></span>`,
+			want: []string{`id="dup" on <span class="cui-body">: already on <p>`},
+		},
+		{
 			name: "a second id on one element is no id for a reference",
 			page: true, html: `<div id="a" ID="b"></div><label for="b">x</label>`,
 			want: []string{`ID on <div>: written twice, and the browser keeps the first`, `for="b" on <label>: this page has no id "b"`},
@@ -607,6 +633,11 @@ func TestCheckMarkupRefusesAReferenceToAnIDThePageLacks(t *testing.T) {
 			name: "each id of an aria list",
 			page: true, html: `<div id="ok"></div><button aria-labelledby="ok m1"></button>`,
 			want: []string{`aria-labelledby="ok m1" on <button>: this page has no id "m1"`},
+		},
+		{
+			name: "each id of an aria-describedby list, and the one aria-controls names",
+			page: true, html: `<div id="ok"></div><p aria-describedby="ok m2" aria-controls="m3"></p>`,
+			want: []string{`aria-describedby="ok m2" on <p>: this page has no id "m2"`, `aria-controls="m3" on <p>: this page has no id "m3"`},
 		},
 		{
 			name: "a popover's target and a command's",
@@ -676,6 +707,7 @@ func TestIsPageIsTrueWhereTheMarkupHoldsAnHTMLTag(t *testing.T) {
 		{name: "a doctype before a fragment", html: `<!doctype html><p id="a"></p>`, want: false},
 		{name: "an html tag in a script's text", html: `<script>const t = "<html>";</script><p></p>`, want: false},
 		{name: "an html tag in a comment", html: `<!-- <html> --><p></p>`, want: false},
+		{name: "a body a page swapped in, with no html element around it", html: `<body><p id="a"></p><p id="a"></p></body>`, want: false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -716,6 +748,53 @@ func TestPartClassesHintNamesTheClassesOfThePart(t *testing.T) {
 	} {
 		if got := partClassesHint(row.class, sorted); got != row.want {
 			t.Errorf("partClassesHint(%q) = %q, want %q", row.class, got, row.want)
+		}
+	}
+}
+
+func TestCheckMarkupPassesEachValueARIAHoldsForAStatefulAttribute(t *testing.T) {
+	t.Parallel()
+
+	kit := syntheticKit(t)
+	for _, row := range []struct {
+		attr   string
+		values []string
+	}{
+		{"aria-checked", []string{"false", "mixed", "true"}},
+		{"aria-current", []string{"date", "false", "location", "page", "step", "time", "true"}},
+		{"aria-disabled", []string{"false", "true"}},
+		{"aria-expanded", []string{"false", "true"}},
+		{"aria-invalid", []string{"false", "grammar", "spelling", "true"}},
+		{"aria-pressed", []string{"false", "mixed", "true"}},
+		{"aria-selected", []string{"false", "true"}},
+		{"aria-sort", []string{"ascending", "descending", "none", "other"}},
+	} {
+		for _, value := range row.values {
+			html := `<div class="cui-btn" ` + row.attr + `="` + value + `">plain</div>`
+			if got := checkMarkup(kit, setBoth, false, scanHTML(html)); len(got) != 0 {
+				t.Errorf("checkMarkup(%s) = %q, want no problem: %s is a value ARIA holds for %s", html, got, value, row.attr)
+			}
+		}
+	}
+}
+
+func TestEditDistanceCountsWhatItTakesToTurnOneIntoTheOther(t *testing.T) {
+	t.Parallel()
+
+	for _, row := range []struct {
+		source, target string
+		want           int
+	}{
+		{"cui-btn", "cui-btn", 0},
+		{"cui-btnz", "cui-btn", 1},
+		{"cui-bt", "cui-btn", 1},
+		{"cui-btx", "cui-btn", 1},
+		{"cui-btn", "cui-console-btn", 8},
+		{"ab", "b", 1},
+		{"bbaa", "abba", 2},
+	} {
+		if got := editDistance(row.source, row.target); got != row.want {
+			t.Errorf("editDistance(%q, %q) = %d, want %d", row.source, row.target, got, row.want)
 		}
 	}
 }
