@@ -62,6 +62,26 @@ func TestRunErrorIncludesStdoutAndStderr(t *testing.T) {
 	}
 }
 
+// a failed check is read from its error alone: which command, with which arguments, and how it ended
+func TestRunErrorNamesTheCommandWithItsArgumentsAndCarriesItsExit(t *testing.T) {
+	_, err := run("sh", "-c", "exit 3")
+	if err == nil {
+		t.Fatalf("run(sh -c 'exit 3') = nil, want an error")
+	}
+	var exit *exec.ExitError
+	if want := "sh -c exit 3: "; !strings.HasPrefix(err.Error(), want) || !errors.As(err, &exit) || exit.ExitCode() != 3 {
+		t.Errorf("run(sh -c 'exit 3') error = %q, want it to start with %q and wrap an exit of 3", err, want)
+	}
+}
+
+// the checks name their packages from the root (./...); the test's own directory holds no go.mod
+func TestRunRunsTheCommandInTheRepositorysRoot(t *testing.T) {
+	got, err := run("ls", "go.mod")
+	if want := "go.mod\n"; err != nil || got != want {
+		t.Errorf("run(ls go.mod) = (%q, %v), want (%q, nil)", got, err, want)
+	}
+}
+
 func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
 	// no go on the subprocess's PATH: were a refusal dropped, no check could start
 	code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", "PATH=" + t.TempDir()}, "check")
@@ -124,6 +144,37 @@ func TestSummarizeBrowserStreamsAndListsEveryFailedPackage(t *testing.T) {
 	}
 }
 
+func TestSummarizeBrowserNamesTheOneFailedPackage(t *testing.T) {
+	stdout, stderr, code := summarizeBrowser(
+		strings.NewReader("ok  \texample.com/a\t0.1s\nFAIL\texample.com/b\t0.2s\n"),
+		func(string) {},
+		func() error { return errors.New("exit status 1") },
+		func() time.Duration { return 12 * time.Second },
+	)
+	wantStderr := "gate: 1 browser packages passed, failed: example.com/b, in 12s (exit status 1)\n"
+	if code != 1 || stdout != "" || stderr != wantStderr {
+		t.Errorf("summarizeBrowser(one failed package) = code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q",
+			code, stdout, stderr, "", wantStderr)
+	}
+}
+
+// a failed case prints a diff of two sheets on one line, past the 64 KiB a scanner takes unasked
+func TestSummarizeBrowserStreamsALineOfAHundredThousandBytes(t *testing.T) {
+	long := strings.Repeat("x", 100_000)
+	var streamed strings.Builder
+	stdout, stderr, code := summarizeBrowser(
+		strings.NewReader(long+"\n"),
+		func(line string) { streamed.WriteString(line + "\n") },
+		func() error { return nil },
+		func() time.Duration { return 12 * time.Second },
+	)
+	wantStdout := "gate: 0 browser packages passed in 12s\n"
+	if code != 0 || streamed.String() != long+"\n" || stdout != wantStdout || stderr != "" {
+		t.Errorf("summarizeBrowser(a line of 100000 bytes) = code=%d streamed %d bytes stdout=%q stderr=%q, want code=0 streamed %d bytes stdout=%q stderr=%q",
+			code, streamed.Len(), stdout, stderr, len(long)+1, wantStdout, "")
+	}
+}
+
 func TestSummarizeBrowserReportsWaitErrorWithoutNamedFailure(t *testing.T) {
 	var streamed strings.Builder
 	stdout, stderr, code := summarizeBrowser(
@@ -180,6 +231,7 @@ func TestIsButtonClassExemptNamesBtnGoTestFilesAndNonGoFiles(t *testing.T) {
 		{file: "pkg/notes.txt", want: true},
 		{file: "pkg/card.go", want: false},
 		{file: "pkg/panel.go", want: false},
+		{file: "pkg/iconbtn.go", want: false},
 	} {
 		if got := isButtonClassExempt(row.file); got != row.want {
 			t.Errorf("isButtonClassExempt(%q) = %t, want %t", row.file, got, row.want)
