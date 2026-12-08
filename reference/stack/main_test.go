@@ -1,21 +1,27 @@
 package main
 
 import (
+	"errors"
 	"math"
 	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
+	"github.com/at-least/ciderui/internal/probe"
 )
 
-func TestChecksOfSF(t *testing.T) {
+func TestChecksOfSFHoldsTheStackToTheSystemFontWithNoInterFaceLoaded(t *testing.T) {
 	passing := checksOf("sf", 512.8125, 512.8125, 540.0, []string{"page.css"}, []string{"unloaded", "unloaded"})
 	if got, want := len(passing), 4; got != want {
 		t.Fatalf("len(checksOf(sf, ...)) = %d, want %d", got, want)
 	}
+	wantNames := []string{"the stack draws the system font", "the system font is not Inter", "no Inter face fetched", "every Inter face unloaded"}
 	for i, item := range passing {
 		if !item.ok {
 			t.Errorf("check[%d] (%s) = false, want true", i, item.name)
+		}
+		if item.name != wantNames[i] {
+			t.Errorf("checksOf(sf, ...)[%d].name = %q, want %q", i, item.name, wantNames[i])
 		}
 	}
 
@@ -98,14 +104,18 @@ func TestChecksOfSF(t *testing.T) {
 	}
 }
 
-func TestChecksOfInter(t *testing.T) {
+func TestChecksOfInterHoldsTheStackToInterWithItsLatinFaceFetched(t *testing.T) {
 	passing := checksOf("inter", 540.0, 512.8, 540.004, []string{"page.css", "inter-roman-latin.woff2"}, []string{"loaded"})
 	if got, want := len(passing), 3; got != want {
 		t.Fatalf("len(checksOf(inter, ...)) = %d, want %d", got, want)
 	}
+	wantNames := []string{"the stack draws Inter", "Inter is not the system font here", "Inter's Latin face fetched"}
 	for i, item := range passing {
 		if !item.ok {
 			t.Errorf("check[%d] (%s) = false, want true", i, item.name)
+		}
+		if item.name != wantNames[i] {
+			t.Errorf("checksOf(inter, ...)[%d].name = %q, want %q", i, item.name, wantNames[i])
 		}
 	}
 
@@ -157,7 +167,7 @@ func TestChecksOfInter(t *testing.T) {
 	}
 }
 
-func TestToFixed(t *testing.T) {
+func TestToFixedRoundsATieAwayFromZeroAsJavaScriptDoes(t *testing.T) {
 	cases := []struct {
 		name   string
 		value  float64
@@ -182,7 +192,7 @@ func TestToFixed(t *testing.T) {
 	}
 }
 
-func TestNumber(t *testing.T) {
+func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
 	if got, want := number(ojson.Number("512.8125")), 512.8125; got != want {
 		t.Errorf("number(512.8125) = %v, want %v", got, want)
 	}
@@ -197,7 +207,7 @@ func TestNumber(t *testing.T) {
 	}
 }
 
-func TestStringsOf(t *testing.T) {
+func TestStringsOfGivesAnEmptyStringForAnItemThatIsNoString(t *testing.T) {
 	got := stringsOf(ojson.Array{ojson.String("inter-roman-latin.woff2"), ojson.Number("1"), ojson.String("page.css")})
 	want := []string{"inter-roman-latin.woff2", "", "page.css"}
 	if !slices.Equal(got, want) {
@@ -211,7 +221,7 @@ func TestStringsOf(t *testing.T) {
 	}
 }
 
-func TestPlain(t *testing.T) {
+func TestPlainWritesAStringBareAndAnythingElseAsJSON(t *testing.T) {
 	if got, want := plain(ojson.String("Mozilla/5.0")), "Mozilla/5.0"; got != want {
 		t.Errorf("plain(string) = %q, want %q", got, want)
 	}
@@ -220,5 +230,33 @@ func TestPlain(t *testing.T) {
 	}
 	if got, want := plain(nil), "null"; got != want {
 		t.Errorf("plain(nil) = %q, want %q", got, want)
+	}
+}
+
+func TestRunRefusesAnEXPECTThatIsNeitherSfNorInter(t *testing.T) {
+	t.Setenv("EXPECT", "arial")
+	t.Setenv("BROWSER", "")
+	passed, err := run()
+	if err == nil || err.Error() != "EXPECT must be sf or inter, not arial" {
+		t.Errorf("run() with EXPECT=arial: error %v, want EXPECT must be sf or inter, not arial", err)
+	}
+	if passed {
+		t.Errorf("run() with EXPECT=arial = true, want false")
+	}
+}
+
+func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
+	for _, expect := range []string{"sf", "inter"} {
+		t.Run(expect, func(t *testing.T) {
+			t.Setenv("EXPECT", expect)
+			t.Setenv("BROWSER", "")
+			passed, err := run()
+			if !errors.Is(err, probe.ErrNoBrowser) {
+				t.Errorf("run() with EXPECT=%s and BROWSER empty: error %v, want probe.ErrNoBrowser", expect, err)
+			}
+			if passed {
+				t.Errorf("run() with EXPECT=%s and BROWSER empty = true, want false", expect)
+			}
+		})
 	}
 }
