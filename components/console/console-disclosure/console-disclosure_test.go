@@ -56,7 +56,7 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("disclosure"),
 			Widths: []int{1200},
 			Checks: []h.Check{
-				{Target: closed + " > summary", Props: h.Outline, State: []string{"focus-visible"}, Golden: "the summary focused from the keyboard, the toolkit's halo, as every console control's (rule 9, decision 68) round its line: a control, as a button"},
+				{Target: closed + " > summary", Props: h.Outline, State: []string{"focus-visible"}, Golden: "the summary focused from the keyboard, base.css's ring, as every control's (rule 9), round its line: a control, as a button"},
 			},
 		},
 	})

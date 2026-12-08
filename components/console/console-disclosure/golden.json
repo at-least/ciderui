@@ -20,7 +20,7 @@
  "disclosure touch | .cui-console-disclosure:not([open]) > summary | 390 | min-width": "44px",
  "disclosure dark | .cui-console-disclosure:not([open]) > summary | 1200 | color": "oklch(0.879 0.015 286.1 / 0.63)",
  "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-style": "solid",
- "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-color": "oklch(0 0 0 / 0.15)",
- "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-width": "3px",
- "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-offset": "0px"
+ "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-color": "rgb(0, 113, 227)",
+ "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-width": "2px",
+ "disclosure focus | .cui-console-disclosure:not([open]) > summary:focus-visible | 1200 | outline-offset": "3px"
 }

@@ -12,10 +12,7 @@ import (
 
 const (
 	tabsToken = "component-Tabs"
-	// the toolkit's tab draws a 3px solid outline on focus, the brand's at 0.15, a
-	// neutral tab's too: the one halo takes the neutral's
-	tabFocus = tabsToken + "-variant-colorRole-neutral-anatomy-Tab-variant-focus-on-outline"
-	rest     = `.cui-console-tab[href="#issues"]`
+	rest      = `.cui-console-tab[href="#issues"]`
 )
 
 var sizeProps = []string{"box-height", "min-width", "column-gap", "font-size", "line-height", "font-weight"}
@@ -45,8 +42,7 @@ func TestCases(t *testing.T) {
 				{Target: rest, Props: []string{"color", "padding-left", "padding-right"}, TB: []string{underlinedColor("default"), tabsToken + "-underlinedPaddingInline", tabsToken + "-underlinedPaddingInline"}},
 				{Target: rest, Props: []string{"border-bottom-width", "border-bottom-style", "border-bottom-color"}, ASC: h.ASCProbe(asc.Version, "tab.button")},
 				{Target: rest, Props: []string{"color"}, State: []string{"active"}, TB: []string{underlinedColor("press")}},
-				{Target: rest, Props: []string{"outline-style", "outline-width"}, State: []string{"focus-visible"}, TB: []string{tabFocus + "-style", tabFocus + "-width"}},
-				{Target: rest, Props: []string{"outline-color", "outline-offset"}, State: []string{"focus-visible"}, Golden: "the tab focused from the keyboard, the toolkit's halo, as every console control's (rule 9, decision 68) from its edge, where the toolkit's neutral tab takes the brand's"},
+				{Target: rest, Props: h.Outline, State: []string{"focus-visible"}, Golden: "the tab focused from the keyboard, base.css's ring, as every control's (rule 9), where the toolkit draws 3px of the blue at 0.15; under 640px inside the tab, its row a scroller"},
 				{Target: rest, Props: []string{"color"}, State: []string{"hover"}, Golden: "hovered, the gray button's hovered label (tokens.css's neutral label hovered), where the toolkit's tab hovers to oklch(23.8% 0 0 / 0.85): one hovered gray for a label"},
 				{Target: ".cui-console-tabs", Props: []string{"column-gap", "border-bottom-width", "border-bottom-style", "border-bottom-color"}, TB: []string{tabsToken + "-variant-controlSize-md-variant-underlined-gap", tabsToken + "-underlinedFullWidthKeyline-width", tabsToken + "-underlinedFullWidthKeyline-style", tabsToken + "-underlinedFullWidthKeyline-color"}},
 				{Target: `[aria-current="page"]`, Props: []string{"color", "border-bottom-width"}, TB: []string{underlinedActiveColor("default"), tabsToken + "-underlinedActiveBorderBottomWidth"}},
@@ -63,7 +59,7 @@ func TestCases(t *testing.T) {
 			Checks: []h.Check{
 				{Target: ".cui-console-tabs", Props: []string{"flex-wrap", "overflow-x", "box-height"}, Golden: "a phone: one row (no second hairline), scrolling sideways"},
 				{Target: ".cui-console-tabs", Props: []string{"scrollbar-width"}, Golden: "no scrollbar: the tab clipped at the row's edge says more is there"},
-				{Target: `.cui-console-tab[href="#settings"]`, Props: []string{"outline-offset"}, State: []string{"focus-visible"}, Golden: "its halo inside the tab, a halo's width in and flush with its edge, where the scroll box would clip one outside"},
+				{Target: `.cui-console-tab[href="#settings"]`, Props: []string{"outline-offset"}, State: []string{"focus-visible"}, Golden: "its ring inside the tab, its own 2px in and flush with the edge, where the scroll box would clip one outside (reference/console/, claim 3)"},
 				{Target: ".cui-console-tabs", Props: []string{"scroll-padding-left", "scroll-padding-right"}, Golden: "a focused tab is brought in whole: a browser's focus scrolls only a tab it judges out of view, and left one 3px in view where it was (reference/console/)"},
 			},
 		},

@@ -51,6 +51,7 @@ func TestCases(t *testing.T) {
 				{Target: ".cui-console-sidebar .cui-console-menu-rule", Props: []string{"margin-top", "margin-left", "background-color", "box-height"}, TB: []string{displayListVariant + "-variant-sidebar-anatomy-HR-marginBlock", desktopSidebar + "-anatomy-HR-marginInline", "color-role-neutral-border-secondary", "border-width-fine"}},
 				{Target: ".cui-console-sidebar .cui-console-menu-icon", Props: []string{"box-width", "box-height"}, Golden: "its icon Lucide's, 20px in 24px (the toolkit's art's least width): the toolkit draws SF Symbols at its text's size"},
 				{Target: ".cui-console-sidebar-footer", Props: []string{"padding-top", "padding-bottom"}, TB: []string{sidebarToken + "-anatomy-UniversalIDFooter-paddingBlockStart", sidebarToken + "-anatomy-UniversalIDFooter-paddingBlockEnd"}},
+				{Target: ".cui-console-sidebar-footer .cui-console-btn", Props: h.Outline, State: []string{"focus-visible"}, Golden: "its button focused from the keyboard, base.css's ring (rule 9) inside the button, its own 2px in: the button starts at the sidebar's edge, where the sheet and the window clip a ring outside it"},
 			},
 		},
 		{

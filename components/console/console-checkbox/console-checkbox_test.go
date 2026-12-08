@@ -45,8 +45,7 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Press:  []string{"Tab"},
 			Checks: []h.Check{
-				{Target: off + " .cui-console-checkbox-box", Props: []string{"outline-style", "outline-width"}, TB: []string{"component-Checkbox-variant-colorRole-brand-focus-on-outline-style", "component-Checkbox-variant-colorRole-brand-focus-on-outline-width"}},
-				{Target: off + " .cui-console-checkbox-box", Props: []string{"outline-color", "outline-offset"}, Golden: "focused from the keyboard, the toolkit's halo, as every console control's (rule 9, decision 68): App Store Connect's Checkbox draws it in the brand's 0.15, the one halo in the neutral's, from the box's edge"},
+				{Target: off + " .cui-console-checkbox-box", Props: h.Outline, Golden: "focused from the keyboard, base.css's ring on the box, not round the input no one sees (rule 9), where the toolkit draws 3px of the blue at 0.15"},
 			},
 		},
 		{

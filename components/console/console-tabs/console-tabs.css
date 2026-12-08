@@ -17,7 +17,7 @@
       }
 
       & > .cui-console-tab:focus-visible {
-        outline-offset: -3px;
+        outline-offset: -2px;
       }
     }
   }

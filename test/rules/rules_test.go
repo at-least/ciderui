@@ -6,9 +6,7 @@ package rules
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
-	"regexp"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -49,82 +47,12 @@ func hoverOutsideItsQuery(text string) []string {
 	return found
 }
 
-// rule 9's exceptions, each read in its part's test: a text field draws its
-// edge or halo in the ring's place
-var noRing = []string{"cui-console-field-input", "cui-field-input"}
+// rule 9's exception, read in its part's test: a site's text field draws its
+// edge in the ring's place
+var noRing = []string{"cui-field-input"}
 
-// read out of base.css, not spelled here, so the list has one copy
-var haloRule = regexp.MustCompile(`(?s):is\(([^)]*)\):focus-visible\s*\{[^}]*outline: var\(--cui-focus-halo\)`)
-
-// one control base.css's halo rule selects: its class, and the element it must
-// be where the rule names one
-type haloControl struct {
-	Tag   string
-	Class string
-}
-
-// the console set's controls, base.css's own list, so a control the list and this
-// test disagree on fails one of them
-func haloControls(t *testing.T) []haloControl {
-	t.Helper()
-	text, err := os.ReadFile(filepath.Join(kit.Root, "base.css"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	match := haloRule.FindStringSubmatch(string(text))
-	if len(match) == 0 {
-		t.Fatal("base.css: no :is(...):focus-visible rule draws --cui-focus-halo")
-	}
-	var controls []haloControl
-	for _, entry := range strings.Split(match[1], ",") {
-		tag, class, _ := strings.Cut(strings.TrimSpace(entry), ".")
-		controls = append(controls, haloControl{Tag: tag, Class: class})
-	}
-	return controls
-}
-
-type stop struct {
-	Tag    string   `json:"tag"`
-	Own    []string `json:"own"`
-	Scheme string   `json:"scheme"`
-}
-
-// a console example's stop draws the toolkit's halo when it carries one of
-// base.css's controls as the element the rule names, or is a button or a summary; every
-// other stop, a link's or a scroller's, keeps apple.com's ring. A halo drawn on another
-// element, a checkbox's box or a tab's pill, is read in its part's test.
-func consoleHalo(s stop, controls []haloControl) bool {
-	if slices.ContainsFunc(controls, func(c haloControl) bool { return (c.Tag == "" || c.Tag == s.Tag) && slices.Contains(s.Own, c.Class) }) {
-		return true
-	}
-	return s.Tag == "button" || s.Tag == "summary"
-}
-
-// the halo is read as the page ships it, not as this test spells it: an
-// element beside a stop, the token as its outline, resolved in the stop's own color scheme
-// and read once a scheme.
-func haloAsShipped(page *browser.Page, selector, scheme string, halos map[string]map[string]string) (map[string]string, error) {
-	if halo, ok := halos[scheme]; ok {
-		return halo, nil
-	}
-	if _, err := page.Page.Evaluate(`(selector) => {
-  const probe = document.createElement("i");
-  probe.id = "cui-halo-probe";
-  probe.style.outline = "var(--cui-focus-halo)";
-  document.querySelector(selector).before(probe);
-}`, selector); err != nil {
-		return nil, err
-	}
-	halo, err := page.Read("#cui-halo-probe", harness.Outline, browser.ReadOptions{})
-	if _, removeErr := page.Page.Evaluate(`() => document.querySelector("#cui-halo-probe").remove()`, nil); err == nil {
-		err = removeErr
-	}
-	if err != nil {
-		return nil, err
-	}
-	halos[scheme] = halo
-	return halo, nil
-}
+// rule 9's moved rings: a control at an edge that clips draws the ring inside itself, its own width in
+var ringInside = []string{".cui-console-sidebar-footer .cui-console-btn"}
 
 const keyboardReachable = `a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])`
 
@@ -189,7 +117,6 @@ func TestRules(t *testing.T) {
 	var (
 		mu                 sync.Mutex
 		noRingUsed         = map[string]bool{}
-		haloUsed           = map[string]bool{}
 		examples, controls int
 		texts              int
 	)
@@ -198,20 +125,12 @@ func TestRules(t *testing.T) {
 	t.Cleanup(func() {
 		// an exception nothing needs is a part let off for nothing
 		var idle []string
-		var haloClasses []string
-		for _, c := range haloControls(t) {
-			haloClasses = append(haloClasses, c.Class)
-		}
-		for _, c := range slices.Concat(noRing, haloClasses) {
-			used := noRingUsed
-			if !slices.Contains(noRing, c) {
-				used = haloUsed
-			}
-			if !used[c] {
+		for _, c := range slices.Concat(noRing, ringInside) {
+			if !noRingUsed[c] {
 				idle = append(idle, c)
 			}
 		}
-		check.Equal(t, "every part that sets the ring aside, and every control base.css's halo lists, is still read in an example", strings.Join(idle, " "), "")
+		check.Equal(t, "every part that sets the ring aside or draws it inside is still read in an example", strings.Join(idle, " "), "")
 		// a rule read off nothing would pass having held nothing
 		check.Equal(t, fmt.Sprintf("the rules read every example (%d), its controls (%d) and its text (%d)", examples, controls, texts), strconv.FormatBool(examples > 0 && controls > 0 && texts > 0), "true")
 	})
@@ -298,24 +217,25 @@ func TestRules(t *testing.T) {
 						}
 						check.Equal(t, fmt.Sprintf("%s at %dpx: %s", name, width, what), strings.Join(f.Spacing, " | "), "")
 					}
-					v, err := page.Page.Evaluate(`(selector) => [...document.body.querySelectorAll(selector)].map((e, i) => {
+					v, err := page.Page.Evaluate(`([selector, inside]) => [...document.body.querySelectorAll(selector)].map((e, i) => {
   e.setAttribute('data-cui-control', i);
-  return { tag: e.tagName.toLowerCase(), own: [...e.classList], scheme: getComputedStyle(e).colorScheme };
-})`, keyboardReachable)
+  return { own: [...e.classList], inside: inside.find((s) => e.matches(s)) || '' };
+})`, []any{keyboardReachable, ringInside})
 					if err != nil {
 						t.Fatal(err)
 					}
-					var stops []stop
+					var stops []struct {
+						Own    []string `json:"own"`
+						Inside string   `json:"inside"`
+					}
 					if err := browser.Decode(v, &stops); err != nil {
 						t.Fatal(err)
 					}
-					haloed := haloControls(t)
-					halos := map[string]map[string]string{}
 					for i, tabStop := range stops {
+						own := tabStop.Own
 						mu.Lock()
 						controls++
 						mu.Unlock()
-						own := tabStop.Own
 						var exempt []string
 						for _, c := range noRing {
 							if slices.Contains(own, c) {
@@ -328,21 +248,13 @@ func TestRules(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						want, what := ring, "base.css's one ring, apple.com's (rule 9)"
-						if part.Set == "console" {
-							halo := consoleHalo(tabStop, haloed)
+						want := ring
+						if tabStop.Inside != "" {
+							want = maps.Clone(ring)
+							want["outline-offset"] = "-" + ring["outline-width"]
 							mu.Lock()
-							for _, c := range own {
-								haloUsed[c] = haloUsed[c] || halo
-							}
+							noRingUsed[tabStop.Inside] = true
 							mu.Unlock()
-							if halo {
-								want, err = haloAsShipped(page, selector, tabStop.Scheme, halos)
-								if err != nil {
-									t.Fatal(err)
-								}
-								what = "the toolkit's halo, one token's value (rule 9, decision 68)"
-							}
 						}
 						var off []string
 						for _, prop := range harness.Outline {
@@ -364,7 +276,7 @@ func TestRules(t *testing.T) {
 						if len(own) > 0 {
 							control = "." + strings.Join(own, ".")
 						}
-						check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is %s", name, i, control, what), strings.Join(off, " "), "")
+						check.Equal(t, fmt.Sprintf("%s: control %d (%s)'s focus is base.css's one ring, apple.com's (rule 9)", name, i, control), strings.Join(off, " "), "")
 					}
 					return nil
 				}); err != nil {

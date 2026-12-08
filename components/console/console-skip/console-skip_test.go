@@ -22,7 +22,7 @@ func TestCases(t *testing.T) {
 				{Target: skip, Props: []string{"box-top", "box-left"}, State: []string{"focus"}, TB: []string{"space-pageMarginSm", "space-pageMarginSm"}},
 				{Target: skip, Props: []string{"box-height", "clip-path", "position", "z-index"}, State: []string{"focus"}, Golden: "focused, the filled button whole, fixed over the page and the sidebar's sheet"},
 				{Target: skip, Props: []string{"background-color", "color"}, State: []string{"focus"}, Golden: "the filled button's brand fill and white label"},
-				{Target: skip, Props: h.Outline, State: []string{"focus", "focus-visible"}, Golden: "focused, the filled button's halo at its edge, as every console control's (rule 9, decision 68)"},
+				{Target: skip, Props: h.Outline, State: []string{"focus", "focus-visible"}, Golden: "focused, base.css's ring round the filled button, as every control's (rule 9), inside the page's 16px margin"},
 			},
 		},
 	})
