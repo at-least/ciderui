@@ -7,27 +7,21 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The property lists the page specs read. A list built from others is
-// slices.Concat's fresh slice, never an append onto a shared one.
+// A list built from others is slices.Concat's fresh slice: an append onto a shared one can write into it.
 var (
-	typeProps   = []string{"font-family", "font-size", "line-height", "font-weight", "letter-spacing", "color"}
-	boxProps    = []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-bottom", "border-top-width", "border-top-style", "border-top-color", "border-bottom-width", "border-bottom-style", "border-bottom-color", "border-top-left-radius", "background-color", "box-shadow", "min-width", "min-height", "max-width"}
-	motionProps = []string{"transition-property", "transition-duration", "transition-timing-function"}
-	blurProps   = []string{"backdrop-filter", "-webkit-backdrop-filter"}
-	linkProps   = []string{"text-decoration-line", "text-decoration-color", "text-underline-offset"}
-	focusProps  = []string{"outline-style", "outline-color", "outline-width", "outline-offset"}
-	// the page's own: its text, its ground, how its text is drawn
-	pageProps = slices.Concat(typeProps, []string{"background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"})
-	// a control's text: how it sits, wraps and shows a link
-	textProps = []string{"display", "text-align", "white-space", "text-decoration-line", "cursor", "vertical-align", "opacity"}
-	// a flex or grid box's own layout
+	typeProps      = []string{"font-family", "font-size", "line-height", "font-weight", "letter-spacing", "color"}
+	boxProps       = []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-bottom", "border-top-width", "border-top-style", "border-top-color", "border-bottom-width", "border-bottom-style", "border-bottom-color", "border-top-left-radius", "background-color", "box-shadow", "min-width", "min-height", "max-width"}
+	motionProps    = []string{"transition-property", "transition-duration", "transition-timing-function"}
+	blurProps      = []string{"backdrop-filter", "-webkit-backdrop-filter"}
+	linkProps      = []string{"text-decoration-line", "text-decoration-color", "text-underline-offset"}
+	focusProps     = []string{"outline-style", "outline-color", "outline-width", "outline-offset"}
+	pageProps      = slices.Concat(typeProps, []string{"background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"})
+	textProps      = []string{"display", "text-align", "white-space", "text-decoration-line", "cursor", "vertical-align", "opacity"}
 	flexProps      = []string{"display", "flex-direction", "flex-wrap", "align-items", "justify-content", "row-gap", "column-gap"}
 	animationProps = []string{"animation-name", "animation-duration", "animation-delay", "animation-timing-function", "animation-fill-mode", "animation-iteration-count"}
 )
 
-// a spec read again on a touch screen (`touch`): its probes of these names,
-// in its order (a probe that clicks is named with the ones after it), each
-// with states forcing these alone.
+// A probe that clicks is named with the ones after it: they read what the click opened.
 func touched(spec pagespec.Page, names []string, states []string) pagespec.Page {
 	if len(states) == 0 {
 		panic(fmt.Sprintf("touched(%s): empty states", spec.URL))
@@ -62,8 +56,7 @@ func touched(spec pagespec.Page, names []string, states []string) pagespec.Page 
 	return spec
 }
 
-// the probes of these names, in the probes' order, not the names'
-// (probes.filter(p => names.includes(p.name)))
+// in the probes' order, not the names'
 func pick(probes []pagespec.Probe, names ...string) []pagespec.Probe {
 	var out []pagespec.Probe
 	for _, probe := range probes {

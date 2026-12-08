@@ -2,8 +2,6 @@ package pictures
 
 import "testing"
 
-// a picture whose hash is not its record's is changed, a new one (no record) too: it is kept for a
-// reader to see. Whether it fails the run is the run's: a verifying one fails, a recording one shows it
 func changed(recorded, hash string) bool {
 	return hash != recorded
 }

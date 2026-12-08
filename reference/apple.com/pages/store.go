@@ -7,11 +7,6 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The store's home: the store's own type scale (its t- classes, added to the
-// page), the buttons of its shared button styles (common-css), the header, the
-// quick links, the product nav, a shelf's header, its cards (a light one with
-// a tag, a dark one, one with a plain eyebrow; their parts and hover), the
-// shelf's paddles.
 func store() pagespec.Page {
 	ladder := []string{
 		"headline-super", "headline-elevated", "headline", "headline-reduced", "headline-standalone", "eyebrow-super",
@@ -23,7 +18,6 @@ func store() pagespec.Page {
 		"button-reduced", "button-block", "button-light", "button-dark",
 	}
 	STATES := []string{"hover", "active", "focus-visible"}
-	// a button's probe name: button, or button.<its class without button->
 	buttonName := func(c string) string {
 		if c == "" {
 			return "button"
@@ -40,26 +34,21 @@ func store() pagespec.Page {
 	for _, c := range []string{"", "button-secondary", "button-neutral"} {
 		disabled = append(disabled, pagespec.Probe{Name: buttonName(c) + ".disabled", Inject: `<button class="button ` + c + `" disabled>Buy</button>`, Into: ".rs-page-content, main, body", Props: slices.Concat(typeProps, boxProps, textProps), Box: true, States: []string{"hover"}})
 	}
-	// a card by its classes: light with a tag and its picture, dark with a tag,
-	// light with a plain eyebrow
 	LIGHT := ".rf-ccard-40.rf-card-msgtag-orange:not(.rf-ccard-darkbg):not(.rf-ccard-withvideo)"
 	DARK := ".rf-ccard-40.rf-ccard-darkbg.rf-card-msgtag-orange:not(.rf-ccard-withvideo)"
 	PLAIN := ".rf-ccard:not([class*=\"msgtag\"]):not(.rf-ccard-darkbg):not(.rf-ccard-withvideo)"
-	// the shelf of those cards
 	SHELF := ".rs-cardsshelf:has(.rf-ccard-40)"
 	return pagespec.Page{
 		URL: "https://www.apple.com/store",
 		Probes: slices.Concat([]pagespec.Probe{
 			{Name: "type.none", Inject: "<p>Sample text</p>", Into: ".rs-page-content, main, body", Props: typeProps},
 		}, types, buttons,
-			// disabled: a <button> with the attribute, the shared styles' own
 			disabled, []pagespec.Probe{
 				{Name: "page.body", Select: "body", Props: pageProps},
 				{Name: "page.strong", Select: "main strong, main b, .rs-page-content strong, body strong", Props: typeProps},
 				{Name: "header", Select: "h1.rs-shop-header", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"})},
 				{Name: "header.tagline", Select: ".rs-shop-header + *, .rs-shop-subheader", Props: typeProps},
 				{Name: "quicklink", Select: ".rs-quicklinks-button", Props: slices.Concat(typeProps, boxProps), Box: true, States: []string{"hover"}},
-				// the quick links: their place (the shelf's inset), title, list and items
 				{Name: "quicklinks", Select: ".rs-quicklinks", Props: []string{"margin-left", "margin-right", "padding-top", "padding-bottom"}, Box: true, Position: true},
 				{Name: "quicklinks.title", Select: ".rs-quicklinks-title", Props: slices.Concat(typeProps, []string{"margin-left", "margin-right", "padding-bottom", "margin-top", "margin-bottom"}), Box: true},
 				{Name: "quicklinks.list", Select: ".rs-quicklinks-list", Props: []string{"display", "flex-wrap", "padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top"}, Box: true},
@@ -67,17 +56,12 @@ func store() pagespec.Page {
 				{Name: "quicklinks.item-second", Select: ".rs-quicklinks-item:nth-child(2)", Props: []string{"display"}, Box: true, Position: true},
 				{Name: "productnav.title", Select: ".rf-productnav-card-title", Props: slices.Concat(typeProps, []string{"display", "text-align"})},
 				{Name: "productnav.image", Select: ".rf-productnav-card-image img", Props: []string{"width", "height"}, Box: true},
-				// the product nav: a shelf of small cards (the store's own shelf: its
-				// inset, its snapping), each its image above its name
 				{Name: "productnav", Select: ".rs-productnav-cardsshelf", Props: []string{"padding-top", "padding-bottom"}, Box: true},
 				{Name: "productnav.crop", Select: ".rs-productnav-cardsshelf .rf-cards-scroller-crop", Props: []string{"height", "padding-bottom"}, Box: true},
 				{Name: "productnav.card", Select: ".rs-productnav-cardsshelf .rf-cards-scroller-itemview", Props: []string{"margin-right", "transform"}, Box: true, Position: true},
 				{Name: "productnav.card-second", Select: ".rs-productnav-cardsshelf [data-core-scroller-item]:nth-child(2) .rf-cards-scroller-itemview", Props: []string{"transform"}, Box: true, Position: true},
 				{Name: "productnav.content", Select: ".rs-productnav-cardsshelf .rf-productnav-card-content", Props: []string{"padding-top", "padding-right", "padding-bottom", "padding-left"}, Box: true},
 				{Name: "productnav.image-box", Select: ".rs-productnav-cardsshelf .rf-productnav-card-image", Props: []string{"padding-bottom", "text-align"}, Box: true},
-				// a shelf of cards, the one holding the 400px cards: its header (its
-				// headline and the secondary text after it), its scroller (in a crop that
-				// hides its scrollbar), its items, the room around them
 				{Name: "shelf", Select: SHELF, Props: []string{"padding-top", "padding-bottom", "position", "background-color"}, Box: true},
 				{Name: "shelf.header", Select: SHELF + " .rs-cards-shelf-header", Props: []string{"margin-left", "margin-right", "padding-top", "padding-bottom"}, Box: true, Position: true},
 				{Name: "shelf.mainheader", Select: SHELF + " .rs-cards-shelf-mainheader", Props: slices.Concat(typeProps, []string{"display", "margin-top", "margin-bottom"})},
@@ -89,12 +73,8 @@ func store() pagespec.Page {
 				{Name: "shelf.card", Select: SHELF + " .rf-cards-scroller-itemview", Props: []string{"margin-right", "transform"}, Box: true, Position: true},
 				{Name: "shelf.card-second", Select: SHELF + " [data-core-scroller-item]:nth-child(2) .rf-cards-scroller-itemview", Props: []string{"transform"}, Box: true, Position: true},
 				{Name: "shelf.card-last", Select: SHELF + " [data-core-scroller-item]:last-child .rf-cards-scroller-itemview", Props: []string{"margin-right", "padding-right", "transform"}, Box: true},
-				// the cards: a light one with a tag (rf-card-msgtag-orange: "NEW"), its
-				// picture filling it, its info over the picture; a dark one
-				// (rf-ccard-darkbg); a light one with a plain eyebrow ("APPLE
-				// SPECIALIST"); a header first in its info (no eyebrow above it); a dark
-				// card's plain eyebrow on a copy the probe adds, apple.com's classes (no
-				// dark card on the page has one)
+				// a dark card's plain eyebrow is read on a copy the probe adds with apple.com's classes: no
+				// dark card on the page has one
 				{Name: "card", Select: LIGHT + " .rf-ccard-content", Props: slices.Concat(boxProps, []string{"transform", "overflow", "display", "flex-direction", "position", "color", "cursor"}, motionProps), Box: true, States: []string{"hover", "focus-within"}},
 				{Name: "card.dark", Select: DARK + " .rf-ccard-content", Props: slices.Concat(boxProps, []string{"transform", "overflow"}), Box: true, States: []string{"hover"}},
 				{Name: "card.media", Select: LIGHT + " .rf-ccard-img-full", Props: []string{"display", "object-fit", "position"}, Box: true, Widths: []int{1600, 1200, 900}},
@@ -113,9 +93,6 @@ func store() pagespec.Page {
 				{Name: "card.dark-link", Select: DARK + " .rf-ccard-content-headerlink", Props: []string{"color"}},
 				{Name: "card.dark-desc", Select: DARK + " .rf-ccard-content-desc", Props: []string{"color"}},
 				{Name: "card.dark-price", Select: DARK + " .rf-ccard-content-descprice", Props: []string{"color"}},
-				// the shelf's paddles, at its sides over its scroller: the next one (the
-				// previous disabled at the start), its place and motion; the previous
-				// hidden
 				{Name: "shelf.paddle", Select: SHELF + " .paddlenav-arrow-next", Props: slices.Concat(boxProps, []string{"width", "height", "color", "opacity", "transform", "position", "top", "right"}, motionProps), Box: true, Position: true, States: []string{"hover", "active"}},
 				{Name: "shelf.paddle-previous", Select: SHELF + " .paddlenav-arrow-previous", Props: slices.Concat([]string{"opacity", "transform", "position", "left", "top", "margin-top"}, motionProps), Box: true, Position: true},
 				{Name: "shelf.paddles", Select: SHELF + " .rf-cards-scroller", Props: []string{"position"}, Box: true, Position: true},

@@ -1,5 +1,5 @@
-// Package xcuitest drives Safari on a freshly created iPhone 17 simulator via XCUITest HID taps
-// (where WebDriver taps do not click, reference/popover/), deleting the simulator after the run.
+// Package xcuitest taps Safari on the iPhone simulator by XCUITest's HID taps: WebDriver's taps do not click there
+// (reference/popover/).
 package xcuitest
 
 import (
@@ -46,8 +46,6 @@ func run(env []string, name string, args ...string) (string, error) {
 	return out.String(), nil
 }
 
-// selectRuntime is the identifier of the iOS runtime of the version named that
-// is available and has the device type, as simctl lists them.
 func selectRuntime(simctlJSON []byte, deviceType, version string) (string, error) {
 	var decoded struct {
 		Runtimes []struct {
@@ -93,15 +91,11 @@ func isDeviceBooted(simctlJSON []byte, udid string) (bool, error) {
 	return false, nil
 }
 
-// what TapTests.swift prints for Safari's tip, one line whichever way it went
 const (
 	tipClosed   = "ciderui-tap: Safari's tip closed"
 	tipNotShown = "ciderui-tap: Safari's tip was not shown"
 )
 
-// tip is what the tap test's log says became of Safari's tip: closed, or none
-// shown. Neither line, or both, is an error: the log then says nothing the
-// result can rest on.
 func tip(log string) (string, error) {
 	closed, notShown := strings.Contains(log, tipClosed), strings.Contains(log, tipNotShown)
 	switch {
@@ -113,9 +107,6 @@ func tip(log string) (string, error) {
 	return "", fmt.Errorf("the tap test's log holds not one of %q and %q", tipClosed, tipNotShown)
 }
 
-// Taps opens url in Safari on a new iPhone 17 simulator and takes steps there,
-// then removes the simulator. env is the environment xcrun, xcodegen and
-// xcodebuild run with.
 func Taps(env []string, url string, steps []string) (result Result, err error) {
 	simctl := func(args ...string) (string, error) { return run(env, "xcrun", append([]string{"simctl"}, args...)...) }
 	out, err := simctl("list", "runtimes", "iOS", "-j")
@@ -159,8 +150,6 @@ func Taps(env []string, url string, steps []string) (result Result, err error) {
 	return Result{Label: fmt.Sprintf("iOS %s simulator (%s), XCUITest's taps", probe.IOSVersion, simulatorName), Tip: safariTip}, nil
 }
 
-// cleanUp removes what Taps made, each step though an earlier one fails:
-// a failed run leaves no simulator behind, and their errors are joined.
 func cleanUp(simctl func(args ...string) (string, error), simulator, dir string) error {
 	if simulator == "" {
 		return os.RemoveAll(dir)

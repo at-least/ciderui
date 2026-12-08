@@ -7,7 +7,6 @@ import (
 	"github.com/at-least/ciderui/internal/signedinspec"
 )
 
-// Specs are Apple Account's specs, each its results/<name>.go.
 var Specs = map[string]signedinspec.Spec{"manage": manage}
 
 var manage = func() signedinspec.Spec {

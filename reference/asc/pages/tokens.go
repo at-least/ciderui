@@ -2,17 +2,9 @@ package pages
 
 import "github.com/at-least/ciderui/internal/signedinspec"
 
-// The newer look's toolkit's tokens, on an app's analytics overview (the
-// only pages that load it): what the console components (cui-console-*)
-// are built from and held to. The type, sizes, spaces, radii, borders,
-// shadows and timing; every color role and both palettes (the dark side of
-// a console color is its light role's step of the dark palette, so the
-// light palette names the step and the dark one gives the value); its
-// v2 colors (a metric's card's ground is v2-bgPlaceholder); and the
-// components ciderui builds a console part from (Radio and Alert for the
-// choice and the toast, which decision 36 removed), without the variants it
-// builds none of (a display list's grouped and plain lists; a tab bar's
-// elevated, filled, tinted and gray-plain ones).
+// The toolkit loads on an app's analytics pages alone. The dark side of a console color is its light role's
+// step of the dark palette, so the light palette names the step and the dark one gives the value. Radio and
+// Alert are read for the choice and the toast, which decision 36 removed.
 var tokens = func() signedinspec.Spec {
 	prefixes := []string{
 		"--tb-meta-",

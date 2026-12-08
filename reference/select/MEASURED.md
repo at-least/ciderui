@@ -51,5 +51,3 @@ BROWSER=ios go run ./reference/select         # on the Mac: Xcode, XcodeGen (Hom
 BROWSER=chromium go run ./reference/select
 BROWSER=firefox go run ./reference/select     # Playwright's Firefox: go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox
 ```
-
-`main.go` serves `page.html` on 127.0.0.1 and fails if a claim does not hold, printing what each step left. For `ios` it creates an iPhone 17 simulator on the iOS 27.2 runtime (`internal/probe`'s `IOSVersion`), once for `?plain` and once for the page, runs the UI test (`../xcuitest/`) with the steps `Search`, `type:mac`, `More`, `press:Explore`, and shuts each down and deletes it after: the simulators already booted are left alone.

@@ -190,8 +190,7 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 	}
 }
 
-// readFocusOutlines fails t for each keyboard stop of the page whose focus outline is not drawn, is under
-// 3:1 against its ground or is its own fill's color, and returns the stops shortOnADarkCardsBanner let off
+// short is the stops shortOnADarkCardsBanner let off
 func readFocusOutlines(t *testing.T, page *browser.Page, example string, width int) (short []string, err error) {
 	t.Helper()
 	where := fmt.Sprintf("%s at %dpx", example, width)

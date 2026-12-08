@@ -140,7 +140,6 @@ func run() (bool, error) {
 }
 
 func measure(page probe.Page) (measurements, error) {
-	// every frame loaded, its fonts and images too
 	if _, err := page.Run(`(async () => {
     for (const f of document.querySelectorAll('iframe')) {
       if (f.contentDocument?.readyState !== 'complete') await new Promise((r) => f.addEventListener('load', r, { once: true }));
@@ -182,7 +181,6 @@ func measure(page probe.Page) (measurements, error) {
 		return measurements{}, err
 	}
 
-	// each read kept by its frame's width, never by where its frame stands
 	content := map[int]ojson.Value{}
 	for _, f := range frames {
 		if f.page != "content" {

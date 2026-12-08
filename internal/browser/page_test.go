@@ -9,11 +9,8 @@ import (
 
 const unservedFont = "browser: font missing.woff2: "
 
-// missingFont is a stylesheet whose one face names a file fonts/ does not hold
 const missingFont = `@font-face{font-family:Missing;src:url(fonts/missing.woff2) format("woff2")}`
 
-// a page drawn in a fallback face is no page to read: the open that asked for the font fails, with the
-// file that was not served and the face that did not load
 func TestOpenFailsWhenAFontFileIsMissing(t *testing.T) {
 	page, err := Launch(t).Open(missingFont, `<p style="font-family: Missing">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err == nil {
@@ -31,8 +28,6 @@ func TestOpenFailsWhenAFontFileIsMissing(t *testing.T) {
 	}
 }
 
-// a request that goes unanswered after the open is returned by the next call on that page, whichever it
-// is and its close included, in the goroutine of the page's user, and by that call alone
 func TestTheNextCallOnAPageReturnsARequestItCouldNotServeOnce(t *testing.T) {
 	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
@@ -78,7 +73,6 @@ func TestTheNextCallOnAPageReturnsARequestItCouldNotServeOnce(t *testing.T) {
 	}
 }
 
-// a site's page owns the requests its directory cannot answer, heard when the page is closed
 func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 	const origin = "https://check.test/"
 	page, err := Launch(t).OpenSite(origin, t.TempDir(), DefaultWidth, DefaultHeight)
@@ -94,17 +88,13 @@ func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 	}
 }
 
-// Open serves the fonts of the directory Launch gives and no other: a browser launched for the test and
-// one a pool lends load a face of a font there, and one launched with a directory that lacks the file
-// fails the open naming it (TestOpenFailsWhenAFontFileIsMissing)
 func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 	const face = `@font-face{font-family:Inter;src:url(fonts/inter-roman-latin.woff2) format("woff2")}`
 	launched := Launch(t)
 	pool := NewPool(t, 1)
 	for _, tc := range []struct {
-		name string
-		open func() (*Page, error)
-		// wantErr is set where the directory Launch gave lacks the file
+		name    string
+		open    func() (*Page, error)
 		wantErr string
 	}{
 		{name: "a browser launched for the test", open: func() (*Page, error) {
@@ -150,8 +140,6 @@ func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 	}
 }
 
-// a name that is no property, box, focused or hit fails the read: a misspelt one read "" before,
-// and a recording held it
 func TestReadFailsForANameItDoesNotKnow(t *testing.T) {
 	page, err := Launch(t).Open("", `<p style="color: rgb(1, 2, 3)">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
@@ -172,8 +160,6 @@ func TestReadFailsForANameItDoesNotKnow(t *testing.T) {
 	}
 }
 
-// a read that fails after it forced a state leaves the element as it found it: the state dropped and
-// the still tag gone, where one left forced kept its hover style for every read after
 func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
 	page, err := Launch(t).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
@@ -195,8 +181,6 @@ func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
 	}
 }
 
-// a page opened for touch has no hover: the DevTools protocol's touch emulation is what makes (hover: none)
-// match, and Chromium ignores an emulated hover media feature
 func TestAPageOpenedWithTouchMatchesNoHover(t *testing.T) {
 	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, Touch: true})
 	if err != nil {
@@ -211,7 +195,6 @@ func TestAPageOpenedWithTouchMatchesNoHover(t *testing.T) {
 	}
 }
 
-// a page opened for forced colors has them active
 func TestAPageOpenedForcedColorsMatchesForcedColorsActive(t *testing.T) {
 	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, ForcedColors: true})
 	if err != nil {
@@ -226,7 +209,6 @@ func TestAPageOpenedForcedColorsMatchesForcedColorsActive(t *testing.T) {
 	}
 }
 
-// Resize sets the width and keeps the height the page was opened with
 func TestResizeKeepsTheHeightThePageWasOpenedWith(t *testing.T) {
 	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: 640})
 	if err != nil {
@@ -247,8 +229,6 @@ func TestResizeKeepsTheHeightThePageWasOpenedWith(t *testing.T) {
 	}
 }
 
-// a read forces the state it is asked for on the element it names and drops it once read: the hover color
-// is read with hover forced, the element's own after, and no still tag is left in the page
 func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
 	page, err := Launch(t).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {

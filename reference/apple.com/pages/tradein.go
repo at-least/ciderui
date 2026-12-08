@@ -6,13 +6,8 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The store's dropdown (its form-dropdown), on iPhone 18 Pro's buy page,
-// where its trade-in asks for the model to trade: the buy page's choices
-// picked once, at the first width (its size, color and capacity by their
-// labels, which are over their inputs; Add a trade-in by its input, which is
-// over its label), and the dropdown it shows, empty (its label the placeholder),
-// hovered and focused; as a copy beside it with a model chosen (its label
-// small at its top: the classes apple.com's script sets). Read only: nothing
+// The buy page's choices are picked once, at the first width: its size, color and capacity by their labels,
+// which are over their inputs; Add a trade-in by its input, which is over its label. Read only: nothing
 // chosen in the page's own dropdown, nothing sent.
 func tradein() pagespec.Page {
 	SECTION := ".rf-tradeupinline-form-section"

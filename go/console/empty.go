@@ -18,11 +18,8 @@ var (
 	ConsoleEmptySizeLarge = ConsoleEmptySize{"lg"}
 )
 
-// ConsoleEmpty is the empty state where a list or a table has nothing to
-// show; an empty chart is its [ConsoleChart.Empty].
+// ConsoleEmpty is a list's or a table's; an empty chart is its [ConsoleChart.Empty].
 type ConsoleEmpty struct {
-	// Size: a large one, a whole page's, draws the kit's inbox above its
-	// title; a small one, a card's, no glyph.
 	Size  ConsoleEmptySize
 	Title string
 	// Body says what to do next.

@@ -237,8 +237,6 @@ func TestStyleOrGivesTheFirstStyleNamedOrTheAbsentValue(t *testing.T) {
 	}
 }
 
-// a state's value is one the report reads where it differs from rest at any width: an image always does, two
-// absent values never do, two texts by theirs
 func TestDiffersIsJavaScriptsStrictInequalityOfTwoStylesValues(t *testing.T) {
 	text := func(name, value string) []reference.Style { return []reference.Style{{Name: name, Text: value}} }
 	image := []reference.Style{{Name: "mask", Image: &reference.Image{ViewBox: "0 0 1 1"}}}
@@ -322,8 +320,6 @@ func TestLinesRefusesAPrefixNoProbesNameBeginsWith(t *testing.T) {
 	}
 }
 
-// the same image at two widths is one value, read alike; a probe that read nothing at a width is null there,
-// as is one the width does not read
 func TestLinesReadsAlikeImagesAndWhatAWidthDidNotRead(t *testing.T) {
 	image := func() *reference.Image {
 		return &reference.Image{ViewBox: "0 0 1 1", Shapes: []reference.Shape{{Shape: "path", Fill: "", Stroke: "#000"}}}
@@ -364,9 +360,6 @@ func TestLinesReadsAlikeImagesAndWhatAWidthDidNotRead(t *testing.T) {
 	}
 }
 
-// an image under a state is reported by its own JSON, as the image at rest is: a state's image never equals
-// another's, so its line is one where the state's image differs from rest, per width, `-` where a width's
-// state holds none, and `all` where each width's state holds the same image
 func TestLinesReportsAnImageUnderAStateByItsJSON(t *testing.T) {
 	atRest := func() *reference.Image {
 		return &reference.Image{ViewBox: "0 0 1 1", Shapes: []reference.Shape{{Shape: "path", Fill: "", Stroke: "#000"}}}
@@ -421,7 +414,6 @@ func TestLinesReportsAnImageUnderAStateByItsJSON(t *testing.T) {
 	}
 }
 
-// a probe is reported whose name begins with the prefix, not one that holds it further in
 func TestLinesReportsTheProbesWhoseNamesBeginWithThePrefix(t *testing.T) {
 	page := reference.Page{Name: "home", Widths: []reference.Width{{Width: 390, Probes: []reference.Probe{
 		{Name: "nav.link", HTML: "<a>"},
@@ -442,8 +434,6 @@ func TestLinesReportsTheProbesWhoseNamesBeginWithThePrefix(t *testing.T) {
 	}
 }
 
-// a typography class is one the page does not define only where it reads as type.none at every width: one that
-// differs at a width is reported by its values
 func TestLinesReportsATypographyClassThatDiffersFromTypeNoneAtOneWidth(t *testing.T) {
 	typeNone := reference.Probe{Name: "type.none", HTML: "<p>", Styles: []reference.Style{{Name: "font-size", Text: "17px"}}}
 	page := reference.Page{Name: "home", Widths: []reference.Width{
@@ -468,8 +458,6 @@ func TestLinesReportsATypographyClassThatDiffersFromTypeNoneAtOneWidth(t *testin
 	}
 }
 
-// a typography class of no values, read as type.none at one width, is not held to it at a width that reads
-// neither: their lack of values is no likeness, whether the width reads the class or type.none
 func TestLinesReportsATypographyClassAWidthDoesNotReadByItsValues(t *testing.T) {
 	typeNone := reference.Probe{Name: "type.none", HTML: "<p>"}
 	alike := reference.Probe{Name: "type.alike", HTML: "<p>"}
@@ -504,8 +492,6 @@ func TestLinesReportsATypographyClassAWidthDoesNotReadByItsValues(t *testing.T) 
 	}
 }
 
-// the head is the first width's markup, each run of white space one space, cut at 150 UTF-16 code units; null
-// where the first width read nothing
 func TestLinesHeadsAProbeWithItsFirstWidthsMarkupInOneLineOf150Units(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -549,7 +535,6 @@ func TestLinesHeadsAProbeWithItsFirstWidthsMarkupInOneLineOf150Units(t *testing.
 	}
 }
 
-// a width that read nothing does not end the values: those the next width names are read, null at the first
 func TestLinesReadsTheValuesOfAWidthAfterOneThatReadNothing(t *testing.T) {
 	page := reference.Page{Name: "home", Widths: []reference.Width{
 		{Width: 1600, Probes: []reference.Probe{{Name: "a", Missing: true}}},
@@ -579,8 +564,6 @@ func TestLinesFailsNamingTheWidthWhoseProbeHasNoBoxWhereAnotherHas(t *testing.T)
 	}
 }
 
-// a value three widths read is `all` only where each read the same, and a width whose probe has no such style
-// reads undefined
 func TestLinesWritesAValuePerWidthUnlessEveryWidthReadTheSame(t *testing.T) {
 	probe := func(styles ...reference.Style) []reference.Probe {
 		return []reference.Probe{{Name: "a", HTML: "<a>", Styles: styles}}
@@ -606,8 +589,6 @@ func TestLinesWritesAValuePerWidthUnlessEveryWidthReadTheSame(t *testing.T) {
 	}
 }
 
-// a state's value is read at every width once it differs from rest at one: here 390's hover names no color
-// while its rest does, and 1600's hover names the color it has at rest
 func TestLinesReadsAStatesValueThatDiffersFromRestAtAnotherWidthAlone(t *testing.T) {
 	page := reference.Page{Name: "home", Widths: []reference.Width{
 		{Width: 1600, Probes: []reference.Probe{{
@@ -644,8 +625,6 @@ func TestLinesReadsAStatesValueThatDiffersFromRestAtAnotherWidthAlone(t *testing
 	}
 }
 
-// a class is not defined here only under type.: another probe that reads as type.none is reported by its
-// values, and so is one whose styles have type.none's values under other names
 func TestLinesHoldsOnlyATypographyClassOfTheSameStylesAsNotDefined(t *testing.T) {
 	typeNone := reference.Probe{Name: "type.none", HTML: "<p>", Styles: []reference.Style{{Name: "font-size", Text: "17px"}}}
 	page := reference.Page{Name: "home", Widths: []reference.Width{{Width: 390, Probes: []reference.Probe{

@@ -47,7 +47,6 @@ func TestCases(t *testing.T) {
 	scrolled := nav + `<div style="height: 2000px"></div><p id="target">Target</p><div style="height: 2000px"></div><a class="to" href="#target">To</a>`
 	stays := h.Check{Target: ".cui-globalnav", Props: []string{"position", "top", "z-index", "box-top"}, Golden: "the bar stays at the top as the page scrolls, over it (DESIGN.md rule 6's exception)"}
 	postNav := h.Example("post")
-	// what a <button> brings of its own, a link not
 	buttonsOwn := []string{"font-family", "font-style", "text-align", "vertical-align", "border-top-width", "border-left-width", "background-color", "cursor", "margin-top", "margin-left", "box-sizing", "box-top", "opacity"}
 	menuOwn := slices.Concat(slices.DeleteFunc(slices.Clone(buttonsOwn), func(prop string) bool { return prop == "box-top" }), []string{"box-left", "box-width"})
 

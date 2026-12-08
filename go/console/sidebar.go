@@ -42,7 +42,6 @@ type ConsoleMenuSection struct {
 	Items []ConsoleMenuItem
 }
 
-// ConsoleMenuItem is a page in a [ConsoleSidebar].
 type ConsoleMenuItem struct {
 	Href  string
 	Label string

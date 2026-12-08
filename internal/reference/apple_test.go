@@ -2,8 +2,6 @@ package reference
 
 import "testing"
 
-// a page's record as a test reads it: a style at two widths, a style under a state, a picture, and
-// a probe with a box, with a box at no position and with no box
 var home = Page{
 	Name: "home",
 	Widths: []Width{
@@ -32,7 +30,6 @@ var home = Page{
 	},
 }
 
-// Value gives the property the probe measured at that width, at rest
 func TestPageValueReadsTheMeasuredStyleAtTheWidth(t *testing.T) {
 	cases := []struct {
 		width int
@@ -53,7 +50,6 @@ func TestPageValueReadsTheMeasuredStyleAtTheWidth(t *testing.T) {
 	}
 }
 
-// a width, a probe or a property the record lacks is an error naming the page, the probe and it
 func TestPageValueRefusesWhatTheRecordLacksNamingIt(t *testing.T) {
 	cases := []struct {
 		width       int
@@ -72,8 +68,6 @@ func TestPageValueRefusesWhatTheRecordLacksNamingIt(t *testing.T) {
 	}
 }
 
-// StateValue gives the property the probe measured with the state forced, and a state the record
-// lacks is an error naming it
 func TestPageStateValueReadsTheStyleOfTheStateItNames(t *testing.T) {
 	got, err := home.StateValue("cta", 1200, "hover", "color")
 	if err != nil || got != "rgb(0, 119, 237)" {
@@ -84,7 +78,6 @@ func TestPageStateValueReadsTheStyleOfTheStateItNames(t *testing.T) {
 	}
 }
 
-// a property recorded as a picture is an error saying so, not its empty text
 func TestPageValueRefusesAPictureAsText(t *testing.T) {
 	got, err := home.Value("icon", 1200, "background-image")
 	if err == nil || err.Error() != "reference home:icon's background-image at 1200px is a picture, not text" {
@@ -92,7 +85,6 @@ func TestPageValueRefusesAPictureAsText(t *testing.T) {
 	}
 }
 
-// Value gives the box's sides at rest in px, the right edge as left plus width
 func TestPageValueReadsTheBoxAtRest(t *testing.T) {
 	cases := []struct {
 		prop string
@@ -116,8 +108,6 @@ func TestPageValueReadsTheBoxAtRest(t *testing.T) {
 	}
 }
 
-// a box property is an error where the probe has no box, no position, or is read with a state
-// forced: the box was recorded at rest only
 func TestPageValueRefusesABoxPropertyThatWasNotRecorded(t *testing.T) {
 	got, err := home.Value("no-box", 1200, "box-width")
 	if err == nil || err.Error() != "reference home:no-box has no box-width at 1200px" {

@@ -9,7 +9,6 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// ConsoleList is a grouped list: its rows on one card, a hairline between.
 type ConsoleList struct {
 	Rows []ConsoleListRow
 }

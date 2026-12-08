@@ -13,18 +13,11 @@ type (
 	suggestionRow struct{ href, term, rest string }
 )
 
-// The global nav's search showing its suggestions, opened as search.go opens
-// it, with nothing typed and no suggestion asked for: the field given a value
-// and its buttons as search-text.go gives them, the search marked as
-// apple.com's script marks it with suggestions (globalnav-search-with-results,
-// added with no event: `set`'s classList), the quick links hidden, and in
-// their place a copy the probe adds of what its script writes then (its
-// _createAMLSearchTemplate in globalheader.umd.js): two
-// sections, Suggested Links and Suggested Searches, each a heading over rows,
-// each row a link with its icon (empty SVGs of apple.com's images' sizes,
-// 9 by 16 and 13 by 25) and its text, the part the service marks in a
-// span (-text-highlight). The copy is outside the results' current box, so
-// none of its script's motion runs on it. Read only.
+// Nothing is typed and no suggestion asked for: the search is marked as apple.com's script marks it with
+// suggestions (globalnav-search-with-results, `set`'s classList: no event), and in the quick links' place is
+// a copy of what its script writes then (its _createAMLSearchTemplate in globalheader.umd.js), its icons
+// empty SVGs of apple.com's images' sizes (9 by 16 and 13 by 25). The copy is outside the results' current
+// box, so none of the script's motion runs on it. Read only.
 func searchSuggestions() pagespec.Page {
 	SPACE := []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-right", "margin-bottom", "margin-left"}
 	FLY := "#globalnav-submenu-search"

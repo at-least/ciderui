@@ -13,8 +13,7 @@ const (
 	disclosure = ".cui-console-disclosure"
 	closed     = disclosure + ":not([open])"
 	open       = disclosure + "[open]"
-	// a disclosure renders closed; a case reads an open one after a click opens the last
-	openLast = disclosure + ":last-child > summary"
+	openLast   = disclosure + ":last-child > summary"
 )
 
 func TestCases(t *testing.T) {

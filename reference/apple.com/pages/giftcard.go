@@ -6,17 +6,10 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The gift card's buy page, for the store's form parts a bag is not needed
-// to reach (its checkout's are not: a headless browser's Add to Bag is refused):
-// its Select button disabled before its choices, its delivery fields
-// disabled before the design and the amount; its sections; the choices that enable the
-// fields (picked once, at the first width: Email, the first design, Other Amount, then
-// $50); the amount's field with its currency before it, while Other Amount is chosen; a
-// plain field enabled; an empty required field the focus has left (clicked, then the
-// focus taken off: nothing typed), its error and its message. Read only: nothing typed,
-// nothing sent. Email is clicked on its label: the
-// delivery's label covers its radio, which takes no click (the design's and the
-// amount's radios still lie over their labels).
+// The store's form parts a bag is not needed to reach: its checkout's are not (a headless browser's Add to
+// Bag is refused). Read only: nothing typed, nothing sent. Email is clicked on its label: the delivery's
+// label covers its radio, which takes no click (the design's and the amount's radios still lie over their
+// labels).
 func giftcard() pagespec.Page {
 	FIELDS := ".rf-giftcard-delivery-section-fields"
 	NAME := FIELDS + " .form-textbox:first-child"
@@ -30,37 +23,29 @@ func giftcard() pagespec.Page {
 		URL:  "https://www.apple.com/shop/buy-giftcard/giftcard",
 		Wait: 2500,
 		Probes: []pagespec.Probe{
-			// before a choice: its button disabled (the first width alone, as the
-			// fields below: the choices after them enable them)
+			// the first width alone, as the fields below: the choices after them enable them
 			{Name: "button.disabled", Select: "button.button-block[disabled]", Props: []string{"background-color", "color", "opacity", "cursor", "border-top-color"}, Widths: []int{1600}},
 			{Name: "section", Select: ".rf-giftcard-selection-group", Props: slices.Concat(boxProps, []string{"border-top-width", "border-top-style", "border-top-color"}), Box: true},
 			{Name: "section.title", Select: ".rf-choose-amount-section-title", Props: slices.Concat(typeProps, []string{"margin-top", "margin-bottom"})},
-			// the choices that enable the fields, each clicked once
 			{Name: "choose.type", Click: "input[name=dimensionGiftCardType][value=electronic] + label", Select: "input[name=dimensionGiftCardType][value=electronic]", Props: []string{"opacity"}},
-			// its delivery fields shown, disabled until a design and an amount are
-			// chosen
 			{Name: "field.disabled", Select: NAME + " .form-textbox-input", Props: slices.Concat(typeProps, []string{"background-color", "border-top-color", "border-top-width", "opacity", "cursor", "height"}), Widths: []int{1600}},
 			{Name: "label.disabled", Select: NAME + " .form-textbox-label", Props: slices.Concat(typeProps, []string{"opacity"}), Widths: []int{1600}},
 			{Name: "choose.design", Click: "input[name=dimensionGiftCardTheme]", Select: "input[name=dimensionGiftCardTheme]", Props: []string{"opacity"}},
 			{Name: "choose.other", Click: OTHER, Select: OTHER, Props: []string{"opacity"}},
-			// the amount's field, its currency before it (enabled while Other
-			// Amount is chosen: at the first width alone, $50 chosen after it)
+			// enabled while Other Amount is chosen: at the first width alone, $50 chosen after it
 			{Name: "prefix", Select: PREFIX, Props: []string{"position", "display", "height"}, Box: true, Position: true, Widths: []int{1600}},
 			{Name: "prefix.currency", Select: PREFIX + " .form-textbox-countrycode", Props: slices.Concat(typeProps, boxProps, EDGE, []string{"position", "top", "left", "width", "height", "display", "align-items", "justify-content", "background-color", "z-index"}), Box: true, Position: true, Widths: []int{1600}},
 			{Name: "prefix.input", Select: PREFIX + " .form-textbox-input", Props: slices.Concat(typeProps, boxProps, EDGE, []string{"height", "background-color"}), Box: true, Position: true, States: []string{"focus"}, Widths: []int{1600}},
 			{Name: "prefix.label", Select: PREFIX + " .form-textbox-label", Props: slices.Concat(typeProps, []string{"position", "top", "left", "padding-left"}), Box: true, Position: true, Widths: []int{1600}},
-			// an amount, which enables the delivery fields
 			{Name: "choose.amount", Click: AMOUNT, Select: AMOUNT, Props: []string{"opacity"}},
-			// a plain field, enabled (the first width alone: after it, the error
-			// below has the page's script mark the delivery fields invalid, and it
-			// read so at 1200, 900 and 390px)
+			// the first width alone: after it, the error below has the page's script mark the delivery fields
+			// invalid (read so at 1200, 900 and 390px)
 			{Name: "field", Select: NAME + " .form-textbox-input", Props: slices.Concat(typeProps, boxProps, []string{"height", "background-color", "border-top-color", "border-top-width"}), Box: true, Widths: []int{1600}},
 			{Name: "error.focus", Click: EMAIL + " .form-textbox-input", Select: EMAIL + " .form-textbox-input", Props: []string{"opacity"}},
 			{Name: "error", Blur: true, Select: EMAIL + " .form-textbox-input", Props: slices.Concat(typeProps, boxProps, []string{"height", "background-color", "border-top-color", "border-top-width"}, focusProps, motionProps), Box: true, Position: true, States: []string{"focus"}},
 			{Name: "error.label", Select: EMAIL + " .form-textbox-label", Props: slices.Concat(typeProps, []string{"top", "left"}), Box: true, Position: true},
 			{Name: "error.wrapper", Select: EMAIL + " .form-message-wrapper", Props: slices.Concat(boxProps, []string{"display", "align-items"}), Box: true, Position: true},
 			{Name: "error.message", Select: EMAIL + " .form-message", Props: slices.Concat(typeProps, boxProps, []string{"display", "align-items"}), Box: true, Position: true},
-			// its icon, the wrapper's ::before: an SF Pro Icons glyph (U+F312)
 			{Name: "error.icon", Select: EMAIL + " .form-message-wrapper", Pseudo: "::before", Props: []string{"content", "font-family", "font-size", "line-height", "width", "height", "padding-right", "margin-top", "color", "display", "position", "top"}},
 		},
 	}

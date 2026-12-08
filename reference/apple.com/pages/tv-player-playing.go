@@ -6,11 +6,8 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// tv.apple.com's video player playing (tv-player's page and opening): its
-// controls shown by a click on the video, the centre pause in the play's
-// place; then, the pointer still, the controls hidden by its script
-// (`video-player-scrim--hidden`, 4s on), and what that leaves. At 1600px
-// alone: a resize, and the time it takes, would move both.
+// The pointer still, its script hides the controls 4s on (`video-player-scrim--hidden`). At 1600px alone: a
+// resize, and the time it takes, would move both.
 func tvPlayerPlaying() pagespec.Page {
 	SHOWN := slices.Concat([]string{"opacity", "visibility", "pointer-events"}, motionProps)
 	return pagespec.Page{

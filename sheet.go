@@ -20,8 +20,6 @@ const (
 
 type slotKey struct{ prefix, slot string }
 
-// when anyValue is true, values is empty and orQuoted is "";
-// otherwise values holds at least one distinct sorted value and orQuoted formats them with "or".
 type dataSpec struct {
 	attr      string
 	anyValue  bool
@@ -30,9 +28,6 @@ type dataSpec struct {
 	noDefault bool
 }
 
-// sortedClasses is strictly ascending and holds the exact keys of classSet;
-// every key in classData belongs to classSet with its slice sorted by attr,
-// and controlledDataAttrs is the union of spec.attr across classData.
 type vocab struct {
 	sheetLabel          string
 	crossSetRefusal     string

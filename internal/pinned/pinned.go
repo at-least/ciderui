@@ -1,5 +1,3 @@
-// Package pinned fetches and verifies external tools and npm packages at
-// pinned versions and SHA-256 digests in the user's cache, and runs them.
 package pinned
 
 import (
@@ -20,7 +18,6 @@ import (
 	"strings"
 )
 
-// LucideVersion is the lucide-static version whose icons go/lucide/lucide.go holds.
 const LucideVersion = "1.61.0"
 
 const (
@@ -66,8 +63,7 @@ var (
 	axePkg    = npmPkg{name: "axe-core", version: "4.14.0", sha256: "2277b0a3ef47af9b52497faa3e71598e86e0a0e5e6eb295207a5657ede4709af"}
 )
 
-// jsdom's full dependency tree at jsdomVersion, resolved so every package's
-// version range holds in a flat node_modules; a package changed here is another tree
+// jsdom's full dependency tree at jsdomVersion, resolved so every package's version range holds in a flat node_modules
 var jsdomPkgs = []npmPkg{
 	{name: "jsdom", version: jsdomVersion, sha256: "53b0b47dbcebe37833e4cbcf162d9fc628a038eeddcb1e68255a4957381da109"},
 	{name: "@exodus/bytes", version: "1.16.0", sha256: "bc5282c79f68d01e1516385aee4ffbe6ba955f023e685f3cf2fd3ffcb00c8841"},
@@ -99,8 +95,6 @@ var jsdomPkgs = []npmPkg{
 	{name: "xml-name-validator", version: "5.0.0", sha256: "3d40b1428dae32a6328ea20543abaafb72101a2652a95f43ec8757fef213f0be"},
 }
 
-// Cache is the pinned tools in one directory for one platform, fetched and verified at
-// their sums, and the environment a tool runs in.
 type Cache struct {
 	dir      string
 	platform string
@@ -108,12 +102,8 @@ type Cache struct {
 	env      []string
 }
 
-// Tools is nil until a command's main builds it from what it alone reads:
-//
-//	Tools = New(cacheDir, os.Environ(), http.DefaultClient)
 var Tools *Cache
 
-// New builds the cache under dir, a user's cache directory, for this binary's platform.
 func New(dir string, env []string, client *http.Client) *Cache {
 	return &Cache{
 		dir:      filepath.Join(dir, "ciderui"),
@@ -153,8 +143,6 @@ func (c Cache) FetchJSDom() (string, error) {
 	return tree, nil
 }
 
-// jsdomTree names a jsdom tree by a digest of its packages: one sum changed is another tree,
-// never a tree holding a package of two resolutions
 func jsdomTree(dir string, pkgs []npmPkg) string {
 	sum := sha256.New()
 	for _, pkg := range pkgs {
@@ -163,9 +151,8 @@ func jsdomTree(dir string, pkgs []npmPkg) string {
 	return filepath.Join(dir, "jsdom-"+hex.EncodeToString(sum.Sum(nil)))
 }
 
-// two lists, one fetch. The test image (Linux) runs the browser half alone, which reads Tailwind,
-// Zola and axe: Node, Lucide and jsdom it could not run. The host (a Mac) runs the gate's own checks too,
-// which read all six. A tool is named beside its fetch so a test can read a list
+// the test image (Linux) runs the browser half alone, which reads Tailwind, Zola and axe: Node, Lucide and jsdom it
+// could not run. The host (a Mac) runs the gate's own checks too, which read all six
 type tool struct {
 	name  string
 	fetch func(Cache) (string, error)
@@ -213,8 +200,7 @@ func toolsFor(goos string) toolList {
 	return imageTools
 }
 
-// Fetch fetches every tool this machine's checks read, the host's (a Mac) or the
-// image's, so that no check downloads one in the middle of its run.
+// every tool this machine's checks read, so that no check downloads one in the middle of its run
 func (c Cache) Fetch() error { return c.fetchEach(toolsFor(runtime.GOOS)) }
 
 func (c Cache) RunTailwind(entryPath, outPath string) error {
@@ -241,8 +227,6 @@ func (c Cache) RunTailwind(entryPath, outPath string) error {
 	return nil
 }
 
-// RunNode runs the pinned Node with args and returns what it wrote to its output and its error stream as
-// one, which a failed run returns with its error. RunZola runs the pinned Zola the same way.
 func (c Cache) RunNode(args ...string) ([]byte, error) {
 	bin, err := c.fetchNode()
 	if err != nil {

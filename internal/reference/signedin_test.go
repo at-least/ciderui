@@ -2,7 +2,6 @@ package reference
 
 import "testing"
 
-// a signed-in page's hover menu as its record holds it: one probe with a style and a box, one with neither
 var hoverMenu = SignedInPage{
 	Name: "hover-menu",
 	Probes: []SignedInProbe{
@@ -17,7 +16,6 @@ var hoverMenu = SignedInPage{
 	},
 }
 
-// a signed-in page's value is the probe's measured text, or its box's side in px
 func TestSignedInPageValueReadsAStyleOrABoxSide(t *testing.T) {
 	cases := []struct {
 		probe, prop, want string
@@ -38,7 +36,6 @@ func TestSignedInPageValueReadsAStyleOrABoxSide(t *testing.T) {
 	}
 }
 
-// what the record lacks is an error naming the page, the probe and it: a box, a property, a probe
 func TestSignedInPageValueRefusesWhatTheRecordLacks(t *testing.T) {
 	cases := []struct {
 		probe, prop, wantErr string
@@ -54,7 +51,6 @@ func TestSignedInPageValueRefusesWhatTheRecordLacks(t *testing.T) {
 	}
 }
 
-// a token is read by its name without the --tb- prefix
 func TestSignedInPageTokenReadsTheTokenByItsBareName(t *testing.T) {
 	page := SignedInPage{Name: "tokens", Tokens: []Token{{Name: "--tb-accent", Value: "rgb(0, 113, 227)"}}}
 	if got, err := page.Token("accent"); err != nil || got != "rgb(0, 113, 227)" {
@@ -62,7 +58,6 @@ func TestSignedInPageTokenReadsTheTokenByItsBareName(t *testing.T) {
 	}
 }
 
-// a token the record lacks is an error naming the page and the prefixed name
 func TestSignedInPageTokenRefusesATokenTheRecordLacks(t *testing.T) {
 	page := SignedInPage{Name: "tokens"}
 	if got, err := page.Token("missing"); err == nil || err.Error() != "reference tokens has no --tb-missing" {
@@ -70,7 +65,6 @@ func TestSignedInPageTokenRefusesATokenTheRecordLacks(t *testing.T) {
 	}
 }
 
-// a measured length is written as JavaScript prints it, every digit: a check compares text with text
 func TestPxWritesALengthWithEveryDigit(t *testing.T) {
 	cases := []struct {
 		value float64

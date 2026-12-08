@@ -4,7 +4,6 @@ import (
 	"fmt"
 )
 
-// Page holds measured apple.com probe results from reference/apple.com/results/<Name>.go.
 type Page struct {
 	Name, URL, FinalURL, Browser, Date string
 	Widths                             []Width
@@ -102,13 +101,10 @@ func (p Page) probe(name string, width int) (Probe, error) {
 	return Probe{}, fmt.Errorf("reference %s has no width %d", p.Name, width)
 }
 
-// Value is apple.com's measured value of prop on the page's probe at width, at rest.
 func (p Page) Value(name string, width int, prop string) (string, error) {
 	return p.value(name, width, prop, "")
 }
 
-// StateValue is apple.com's measured value of prop on the page's probe at width with state
-// forced. A box is recorded at rest only, so a box property is an error here.
 func (p Page) StateValue(name string, width int, state, prop string) (string, error) {
 	return p.value(name, width, prop, state)
 }

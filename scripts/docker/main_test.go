@@ -56,8 +56,6 @@ func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// CIDERUI_CHROME=true read as off builds the image without Chrome, and the probe then fails for a browser
-// it was told it had
 func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
@@ -68,8 +66,6 @@ func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// each switch is on at "1" alone and off unset or empty, one apart from the other: an empty
-// UPDATE_GOLDEN forwards no recording into the container
 func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
 	for _, tc := range []struct {
 		updateGolden, chrome      string
@@ -87,8 +83,6 @@ func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
 	}
 }
 
-// a run says how many pictures it left to look at: those in test/pictures-changed, none where no
-// picture changed and the directory was never made
 func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
 	root := t.TempDir()
 	if got, err := changedPictures(root); err != nil || got != 0 {
@@ -108,9 +102,6 @@ func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
 	}
 }
 
-// a docker that writes each call's arguments as a line of FAKE_DOCKER_LOG, and what a build read from
-// its standard input after them. It lists FAKE_DOCKER_IMAGES, answers a build with FAKE_DOCKER_BUILT, a
-// cp with the file FAKE_WRITTEN_TAR names, and exits as FAKE_DOCKER_EXIT says
 const fakeDockerScript = `#!/bin/sh
 PATH=/usr/bin:/bin
 echo "$*" >> "$FAKE_DOCKER_LOG"
@@ -125,7 +116,6 @@ esac
 exit "${FAKE_DOCKER_EXIT:-0}"
 `
 
-// the fake docker alone on PATH, answering as answers says; the path is of the log of its calls
 func fakeDocker(t *testing.T, answers map[string]string) string {
 	t.Helper()
 	bin := t.TempDir()
@@ -289,8 +279,7 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 	}
 }
 
-// the packages whose tests read dist/ as the tree holds them: every file under test/ and zola/ that names
-// kit.Shipped or "dist/, in process (git grep would be an outside program run for its answer alone)
+// read in process: git grep would be an outside program run for its answer alone
 func distReadersInTree(t *testing.T) []string {
 	t.Helper()
 	reads := regexp.MustCompile(`kit\.Shipped|"dist/`)
@@ -343,7 +332,6 @@ func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
 	}
 }
 
-// an entry of no permission bits is written readable by its owner, as a record is
 func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
 	dstRoot := t.TempDir()
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "./components/site/btn/golden.json", typeflag: tar.TypeReg, mode: 0, body: "{\"a\": 1}\n", linkname: ""}})
@@ -390,8 +378,6 @@ func TestExtractWrittenTarRefusesAWrittenTarThatIsNoFile(t *testing.T) {
 	}
 }
 
-// a file nobody tracks yet is taken, one tracked and gone from disk is left out, as is test/pictures-changed:
-// git's own listing, in a repository of the test's own
 func TestRepositoryFilesTakesWhatGitListsAndIsOnDisk(t *testing.T) {
 	root := t.TempDir()
 	tracked := []string{"go.mod", "components/site/btn/btn.css", "deleted.go", "test/pictures-changed/btn-390.png"}
@@ -423,7 +409,6 @@ func TestRepositoryFilesTakesWhatGitListsAndIsOnDisk(t *testing.T) {
 	}
 }
 
-// node_modules beside the repository's files would be 101MB of the copy
 func TestRepositoryFilesLeavesOutWhatGitIgnores(t *testing.T) {
 	root := t.TempDir()
 	for file, content := range map[string]string{".gitignore": "node_modules/\n", "node_modules/tailwindcss/index.js": "x", "kept.go": "x"} {
@@ -486,7 +471,6 @@ func TestEnsureTestImageRefusesAnIgnoreFileItCannotReadNamingTheFile(t *testing.
 	}
 }
 
-// a root holding what the two images are built from, each file of bytes the tests' labels are the hash of
 func imageRoot(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
@@ -542,7 +526,6 @@ func TestEnsureTestImageBuildsTheImageUnderItsLabelWhenNoneCarriesIt(t *testing.
 	}
 }
 
-// a container is made from what docker answered: an answer that is not one whole ID is no image
 func TestEnsureTestImageRefusesAnAnswerThatIsNotOneWholeImageID(t *testing.T) {
 	for _, answer := range []string{"sha256:bbbbbbbbbbbb", "Step 1/9 : FROM scratch\n" + builtID, "ciderui-test:latest"} {
 		root := imageRoot(t)
@@ -564,8 +547,6 @@ func TestEnsureTestImageFailsNamingTheDockerCommandThatDid(t *testing.T) {
 	}
 }
 
-// Chrome's image is built from its Dockerfile on standard input, on the test image under a tag of
-// its own, and carries a label the test image's lookup does not list
 func TestBuildChromeImageTagsTheTestImageAndBuildsOnItUnderALabelOfItsOwn(t *testing.T) {
 	root := imageRoot(t)
 	log := fakeDocker(t, map[string]string{"FAKE_DOCKER_BUILT": builtID})
@@ -589,7 +570,6 @@ func TestBuildChromeImageRefusesAnAnswerThatIsNoImageID(t *testing.T) {
 	}
 }
 
-// a line dropped in silence would build the image from the whole tree or leave a path out of the hash
 func TestAdmittedByDockerignoreAdmitsThePathsAfterTheStarAndRefusesAnyOtherLine(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -636,7 +616,6 @@ func TestLabelledImageRefusesMoreThanOneCarryingTheLabel(t *testing.T) {
 	}
 }
 
-// the same bytes under another path, or other bytes under the same, name another image
 func TestInputsLabelIsTheSHA256OfEachPathThenItsBytesInOrder(t *testing.T) {
 	root := t.TempDir()
 	for file, content := range map[string]string{"go.mod": "one", "go.sum": "two"} {
@@ -922,8 +901,7 @@ func TestExtractWrittenTarRefusesAnUnsafePath(t *testing.T) {
 	}
 }
 
-// an entry lands under the root and never in .git, whose hooks git runs; a name that only starts
-// like .git is a file of the repository
+// never in .git, whose hooks git runs; a name that only starts like .git is a file of the repository
 func TestCleanArchivePathGivesThePathUnderTheRootAndRefusesTheRootGitsAndWhatLeavesIt(t *testing.T) {
 	cases := []struct {
 		entry   string
@@ -959,7 +937,6 @@ func TestExtractWrittenTarRefusesASymlinkEntry(t *testing.T) {
 	}
 }
 
-// a file is not written through a symlinked directory: it would land outside the root
 func TestExtractWrittenTarRefusesAPathThroughASymlinkedDirectory(t *testing.T) {
 	dstRoot := t.TempDir()
 	outside := t.TempDir()

@@ -1,5 +1,3 @@
-// Command build-lucide writes go/lucide/lucide.go, every Lucide icon of the pinned
-// lucide-static; with --check it fails where the file is stale.
 package main
 
 import (

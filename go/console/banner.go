@@ -19,17 +19,12 @@ var bannerIcons = map[ConsoleColor]lucide.Icon{
 	ConsoleColorError:   lucide.CircleAlert,
 }
 
-// ConsoleBanner is a message across the page, its icon its Color's.
 type ConsoleBanner struct {
-	// Color picks the banner's icon and color, and ConsoleColorError makes
-	// the banner an alert, role="alert", announced when it appears; the
-	// others are role="status".
-	Color ConsoleColor
-	Title string
-	// Body: the banner's words, or blocks of them, written in its
-	// <div class="cui-console-banner-body">.
-	Body g.Node
-	// Actions: the buttons or links under the body.
+	// Color: ConsoleColorError makes the banner role="alert", announced when it appears; the others are
+	// role="status".
+	Color   ConsoleColor
+	Title   string
+	Body    g.Node
 	Actions g.Node
 }
 

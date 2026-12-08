@@ -282,8 +282,6 @@ func TestOpenPointsSummaryJoinsThePointsThatAreStrings(t *testing.T) {
 	}
 }
 
-// a pass's line says the mark each pair is judged by: the one the judge holds, for each pair and
-// for the alert alone
 func TestPassedSaysTheMark(t *testing.T) {
 	for _, tc := range []struct {
 		what string
@@ -298,7 +296,6 @@ func TestPassedSaysTheMark(t *testing.T) {
 	}
 }
 
-// closingPage is a page of which only Close is called; it counts the calls.
 type closingPage struct {
 	probe.Page
 

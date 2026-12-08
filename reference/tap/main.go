@@ -171,8 +171,6 @@ func run() (bool, error) {
 		}
 		fmt.Printf("%s %s\n", mark, item.name)
 	}
-	// what is recorded beside the claims: where the hover goes with the next tap,
-	// and the focus a tap gives
 	fmt.Printf("seen: the plain button tapped, focused %s; the gated one tapped, the plain one still hovered %s, the gated one focused %s; somewhere else tapped, the gated one still hovered %s\n",
 		text(at(decoded, 0, "plain", "focus")), text(at(decoded, 1, "plain", "hover")), text(at(decoded, 1, "gated", "focus")), text(at(decoded, 2, "gated", "hover")))
 	if !pass {
@@ -251,8 +249,7 @@ func viaTouchscreen(browser, url string, reports *probe.Reports) (recorded ojson
 		if stepErr != nil {
 			return nil, "", stepErr
 		}
-		// playwright-go's Touchscreen.Tap takes whole pixels where Node's took the
-		// box's exact middle: rounded to the nearest
+		// playwright-go's Touchscreen.Tap takes whole pixels
 		if stepErr = pw.Touchscreen().Tap(int(math.Round(x)), int(math.Round(y))); stepErr != nil {
 			return nil, "", stepErr
 		}

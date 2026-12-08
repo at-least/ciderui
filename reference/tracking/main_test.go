@@ -376,8 +376,7 @@ func TestAnalyzeVerifyHoldsTheStackWithinItsToleranceAndFailsANameNotRead(t *tes
 	}
 }
 
-// MODE names one of the three modes, and an unset or other value is refused: never a default,
-// which would have run measure over its record
+// never a default, which would have run measure over its record
 func TestModeOfTakesTheThreeModesAndRefusesAnyOther(t *testing.T) {
 	for _, tc := range []struct {
 		named string
@@ -396,7 +395,6 @@ func TestModeOfTakesTheThreeModesAndRefusesAnyOther(t *testing.T) {
 	}
 }
 
-// a measurement of no rows passes nothing: in no mode was anything held to a mark
 func TestAnalysisRefusesAResultWithNoRows(t *testing.T) {
 	for _, m := range []mode{modeMeasure, modeVerify, modeInter} {
 		pass, report, err := analysis(m, "Safari", result{Browser: "Safari", UA: "", Rows: nil}, "", nil)
@@ -409,8 +407,6 @@ func TestAnalysisRefusesAResultWithNoRows(t *testing.T) {
 	}
 }
 
-// analysis gives each mode its own verdict and report: system-ui against apple.com's cut, the
-// kit's stack within its tolerance, Inter drawn
 func TestAnalysisGivesEachModeItsVerdictAndReport(t *testing.T) {
 	stack := `-apple-system, BlinkMacSystemFont, "Inter", sans-serif`
 	families := []string{"system-ui", stack}
@@ -523,7 +519,6 @@ func TestPadStartAndPadEndPadToAWidthInCharacters(t *testing.T) {
 	}
 }
 
-// measuredRow is a row of the measure mode: the sample's width in each cut and in system-ui.
 func measuredRow(size, weight, text, display, system float64) row {
 	return row{Size: size, Weight: weight, Text: text, Display: display, System: system, Families: nil, Web: 0, Inter: 0, Inter0: 0, Web0: 0}
 }

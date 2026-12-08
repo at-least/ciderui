@@ -468,7 +468,6 @@ func TestSaidNamesTheDriveThatIsNotThePointers(t *testing.T) {
 	}
 }
 
-// stepPage records each call steps makes, in order, and fails the call numbered failAt.
 type stepPage struct {
 	probe.Page
 

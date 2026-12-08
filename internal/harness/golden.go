@@ -21,8 +21,6 @@ func parseGolden(path string, raw []byte) (map[string]string, error) {
 	return values, nil
 }
 
-// a golden check's reads are kept under their keys, recording or not: a key read again keeps its place
-// and takes the later value. A verification alone holds each to the record
 func (r *run) holdToRecord(tb testing.TB, label, caseName string, chk Check, width int, got map[string]string) {
 	tb.Helper()
 	for _, prop := range chk.Props {
@@ -40,8 +38,7 @@ func (r *run) holdToRecord(tb testing.TB, label, caseName string, chk Check, wid
 	}
 }
 
-// staleLines names each recorded value no check read, with the command that records the file anew: a
-// stale record's failure is the one place its reader learns that a check was removed or renamed
+// a stale record's failure is the one place its reader learns that a check was removed or renamed
 func staleLines(part, file, hint string, recorded map[string]string, read ojson.Object) []string {
 	var lines []string
 	for key := range maps.Keys(recorded) {

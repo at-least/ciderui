@@ -12,11 +12,10 @@ import (
 )
 
 const (
-	item     = ".cui-accordion-item"
-	open     = ".cui-accordion-item[open]"
-	closed   = ".cui-accordion-item:not([open])"
-	question = ".cui-accordion-question"
-	// an item renders closed; a case reads an open one after a click opens the first
+	item      = ".cui-accordion-item"
+	open      = ".cui-accordion-item[open]"
+	closed    = ".cui-accordion-item:not([open])"
+	question  = ".cui-accordion-question"
 	openFirst = item + ":nth-child(1) > " + question
 )
 

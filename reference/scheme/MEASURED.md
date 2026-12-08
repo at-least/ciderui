@@ -21,5 +21,3 @@ Each element's color and ground are exactly the pair's side (`rgb(29, 29, 31)` o
 BROWSER=safari go run ./reference/scheme      # and ios, chrome, firefox (Playwright's: go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox)
 BROWSER=chromium go run ./reference/scheme
 ```
-
-`main.go` serves `page.html` on 127.0.0.1, reads each element's color and ground (`scheme.js`) and fails if one is not its side of the pair. The browsers are `internal/probe`'s.

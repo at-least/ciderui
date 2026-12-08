@@ -1,5 +1,3 @@
-// Package browser opens the tests' pages in Playwright's Chromium: a stylesheet
-// and markup on a page of their own, read through the DevTools protocol.
 package browser
 
 import (
@@ -28,8 +26,6 @@ type Browser struct {
 	fonts   string
 }
 
-// Launch starts Chromium for tb's test, serving it the repository's fonts; only test/Dockerfile's image
-// guarantees matching Chromium and fallback fonts.
 func Launch(tb testing.TB) *Browser {
 	tb.Helper()
 	launched, err := launch(tb, fontsDir())
@@ -39,11 +35,9 @@ func Launch(tb testing.TB) *Browser {
 	return launched
 }
 
-// fontsDir is the repository's fonts, which Launch and NewPool give the browsers they start
 func fontsDir() string { return filepath.Join(kit.Root, "fonts") }
 
-// a browser is stopped by tb's test, where an error to start one
-// is the caller's to report, from its own goroutine. It serves fonts, a directory
+// an error is returned for the caller to report from its own goroutine: tb.Fatal is the test goroutine's alone
 func launch(tb testing.TB, fonts string) (*Browser, error) {
 	tb.Helper()
 	if os.Getenv("CIDERUI_CONTAINER") != "1" {
@@ -73,8 +67,8 @@ func launch(tb testing.TB, fonts string) (*Browser, error) {
 	return &Browser{browser: launched, fonts: fonts}, nil
 }
 
-// Pool lends up to limit browsers, each with a playwright-go pipe of its own.
-// playwright-go's pipe Send holds no lock, so concurrent messages over 4 KiB on one pipe interleave.
+// each browser has a playwright-go pipe of its own: the pipe's Send holds no lock, so concurrent messages over
+// 4 KiB on one pipe interleave
 type Pool struct {
 	idle     chan *Browser
 	launches chan struct{}
@@ -89,8 +83,6 @@ func NewPool(tb testing.TB, limit int) *Pool {
 	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir()) })
 }
 
-// launches holds one right for each browser not yet launched, and nothing counts the live ones: a
-// launch that fails puts its right back, so a caller waiting behind it launches in its turn and hears why
 func newPool(limit int, launch func() (*Browser, error)) *Pool {
 	pool := &Pool{idle: make(chan *Browser, limit), launches: make(chan struct{}, limit), launch: launch}
 	for range limit {
@@ -99,8 +91,6 @@ func newPool(limit int, launch func() (*Browser, error)) *Pool {
 	return pool
 }
 
-// Use lends use a browser no other caller holds, an idle one before a new one, waiting while limit are lent; it
-// returns use's error, or the launch's.
 func (p *Pool) Use(use func(*Browser) error) error {
 	lent, err := p.take()
 	if err != nil {
@@ -129,7 +119,6 @@ func (p *Pool) take() (*Browser, error) {
 	return launched, nil
 }
 
-// Options configures a page's viewport and media; Open refuses a Width or Height that is not positive.
 type Options struct {
 	Width, Height int
 	Touch         bool
@@ -139,13 +128,10 @@ type Options struct {
 }
 
 type Page struct {
-	Page    playwright.Page
-	cdp     playwright.CDPSession
-	context playwright.BrowserContext
-	height  int
-	// unserved is why each request of the page that got no answer got none. Playwright's goroutine
-	// writes it, and the next call on the page takes it off and returns it, once, to the page's user: a page that
-	// drew without a file it asked for is not one to read
+	Page     playwright.Page
+	cdp      playwright.CDPSession
+	context  playwright.BrowserContext
+	height   int
 	fonts    string
 	mu       sync.Mutex
 	unserved []error
@@ -196,20 +182,17 @@ func buildContextOptions(options Options) (playwright.BrowserNewContextOptions, 
 
 func rewriteFontURLs(css string) (string, error) {
 	served := strings.ReplaceAll(css, "url(fonts/", "url("+fontsOrigin)
-	// a form not rewritten would load from about:blank, which fails silently: its
-	// text in a fallback face, every check read off that
+	// a form not rewritten would load from about:blank and fail silently, its text drawn in a fallback face
 	if unrewrittenFont.MatchString(served) {
 		return "", errors.New("browser: the stylesheet names its fonts in a form not rewritten here")
 	}
 	return served, nil
 }
 
-// Document is the page of a stylesheet and a body's markup, as Open sets it and Safari's round serves it.
 func Document(css, body string) string {
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + css + `</style></head><body>` + body + `</body></html>`
 }
 
-// Open opens a page of css and html in a new BrowserContext; call Page.Close to close it.
 func (b *Browser) Open(css, html string, options Options) (*Page, error) {
 	opened, err := b.newPage(options)
 	if err != nil {
@@ -261,10 +244,6 @@ func (p *Page) serve(route playwright.Route, what, path string, answer playwrigh
 	}
 }
 
-// OpenSite opens a blank page at width by height whose context serves the built
-// site in dir at origin (its base_url, ending in /), a directory's path its
-// index.html, for the caller to Goto with Playwright's page, whose calls return
-// none of the page's unserved requests: call Page.Close to close it and to hear them.
 func (b *Browser) OpenSite(origin, dir string, width, height int) (*Page, error) {
 	opened, err := b.newPage(Options{Width: width, Height: height})
 	if err != nil {
@@ -387,19 +366,15 @@ func (p *Page) Matches(query string) (bool, error) {
 
 func (p *Page) Close() error { return p.withUnserved(p.context.Close()) }
 
-// Evaluate runs script with arg, as Playwright's page does, for the harness's case page
 func (p *Page) Evaluate(script string, arg any) (any, error) {
 	value, err := p.Page.Evaluate(script, arg)
 	return value, p.withUnserved(err)
 }
 
-// Click clicks the first element selector names.
 func (p *Page) Click(selector string) error { return p.withUnserved(p.Page.Click(selector)) }
 
-// Press presses a key, or keys held together as Playwright writes them (Alt+Tab).
 func (p *Page) Press(key string) error { return p.withUnserved(p.Page.Keyboard().Press(key)) }
 
-// Move jumps the pointer to (x, y).
 func (p *Page) Move(x, y float64) error { return p.withUnserved(p.Page.Mouse().Move(x, y)) }
 
 type ReadOptions struct {
@@ -408,9 +383,8 @@ type ReadOptions struct {
 	Pseudo string
 }
 
-// ReadValues is the page script Read runs: props of the element selector names, as strings, failing for a
-// name that is none of them. CSS.supports(name, 'initial') holds every property and every custom property
-// and refuses a misspelt one in the image's Chromium and in Safari 27.2 (measured 2026-12-07).
+// CSS.supports(name, 'initial') holds every property and every custom property and refuses a misspelt one,
+// measured in the image's Chromium and in Safari 27.2
 const ReadValues = `([selector, props, pseudo]) => {
   const el = document.querySelector(selector);
   if (!el) throw new Error('no element for ' + selector);
@@ -433,10 +407,6 @@ const ReadValues = `([selector, props, pseudo]) => {
   return Object.fromEntries(props.map(p => [p, read(p)]));
 }`
 
-// Read reads props of the element selector names: a computed property; the box,
-// box-height, box-width, box-top, box-left, box-right, box-x, box-y (from its
-// parent's); `focused`; or `hit`, what the pointer finds at five points of it. A name
-// that is none of them fails the read, as does an On with no State to force there.
 func (p *Page) Read(selector string, props []string, options ReadOptions) (map[string]string, error) {
 	values, err := p.read(selector, props, options)
 	if err = p.withUnserved(err); err != nil {
@@ -445,11 +415,8 @@ func (p *Page) Read(selector string, props []string, options ReadOptions) (map[s
 	return values, nil
 }
 
-// ErrOnNeedsState refuses an On with no State to force on it.
 var ErrOnNeedsState = errors.New("on needs a state (on is where the state is forced)")
 
-// forcedOn is the element a read forces its state on: On's, else the one read. On names
-// nothing where no state is forced on it.
 func forcedOn(selector string, options ReadOptions) (string, error) {
 	if options.On == "" {
 		return selector, nil
@@ -520,7 +487,6 @@ func (p *Page) forceState(selector string, state []string) (any, error) {
 	return node, nil
 }
 
-// dropStill takes the still tag out of a page whose read will not reach releaseState
 func dropStill(still playwright.ElementHandle) error {
 	if _, err := still.Evaluate(`e => e.remove()`); err != nil {
 		return fmt.Errorf("browser: still: %w", err)
@@ -528,7 +494,6 @@ func dropStill(still playwright.ElementHandle) error {
 	return nil
 }
 
-// releaseState drops the forced state, then the still tag once styles are flushed
 func (p *Page) releaseState(node any, state []string) error {
 	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": []string{}}); err != nil {
 		return fmt.Errorf("browser: unforce %v: %w", state, err)
@@ -539,7 +504,6 @@ func (p *Page) releaseState(node any, state []string) error {
 	return nil
 }
 
-// DecodeReadValues reads what ReadValues gave, through Playwright's Evaluate or another browser's.
 func DecodeReadValues(selector string, raw any) (map[string]string, error) {
 	fields, ok := raw.(map[string]any)
 	if !ok {
@@ -556,8 +520,6 @@ func DecodeReadValues(selector string, raw any) (map[string]string, error) {
 	return values, nil
 }
 
-// SettleScript waits two frames, then every animation that ends, then two frames: a page's
-// transitions are done when it resolves. Safari's round runs it too (internal/harness)
 const SettleScript = `async () => {
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   await frames();

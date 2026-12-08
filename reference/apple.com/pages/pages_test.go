@@ -10,10 +10,6 @@ import (
 	"github.com/at-least/ciderui/reference/apple.com/results"
 )
 
-// The registry is held to the records: every spec builds (touched and pick panic on
-// a name their base lacks), names a url and probes, reads each of its probes at a width of
-// its own (a probe read at none is counted in the run's line and never read), and has its
-// record in results/, and every record its spec.
 func TestEverySpecBuildsReadsEachProbeAtAWidthAndHasItsRecord(t *testing.T) {
 	for name, build := range Specs {
 		func() {
@@ -42,8 +38,7 @@ func TestEverySpecBuildsReadsEachProbeAtAWidthAndHasItsRecord(t *testing.T) {
 	}
 }
 
-// probesReadAtNoWidth is each probe that names widths of its own and not one of them is one of the page's: the
-// run counts it and never reads it
+// the run counts such a probe and never reads it
 func probesReadAtNoWidth(spec pagespec.Page) []pagespec.Probe {
 	var unread []pagespec.Probe
 	for _, probe := range spec.Probes {
@@ -54,8 +49,7 @@ func probesReadAtNoWidth(spec pagespec.Page) []pagespec.Probe {
 	return unread
 }
 
-// A record is its spec's reading: the url the spec names, at its widths (the record keeps them ascending).
-// A spec whose url or widths changed since stands against its record until the page is read again.
+// A spec whose url or widths changed stands against its record until the page is read again.
 func TestEveryRecordIsOfItsSpecsURLAndWidths(t *testing.T) {
 	for name, build := range Specs {
 		record, recorded := results.Pages[name]

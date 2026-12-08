@@ -44,8 +44,6 @@ func fitted(value, why string) source {
 	return source{page: reference.Page{}, probe: "", width: 0, prop: "", state: "", fitted: why, value: value}
 }
 
-// each color's light and dark side: apple.com's where it shows it, or the value it is fitted to and
-// why, held by the contrast checks
 var contract = []struct {
 	name        string
 	light, dark source
@@ -61,47 +59,31 @@ var contract = []struct {
 	{"--cui-c-accent-active", appleAt(apple.Home, "button", desktopWidth, "background-color").in("active"), appleAt(apple.Home, "tile.dark-button", desktopWidth, "background-color").in("active")},
 	{"--cui-c-on-accent", appleAt(apple.Home, "button", desktopWidth, "color"), appleAt(apple.Home, "tile.dark-button", desktopWidth, "color")},
 	{"--cui-c-link", appleAt(apple.Home, "button.secondary", desktopWidth, "color"), appleAt(apple.Home, "tile.dark-button-secondary", desktopWidth, "color")},
-	// the neutral in a dark block: a gallery item's (li.media-gallery-item.theme-dark)
 	{"--cui-c-neutral", appleAt(apple.Store, "button.neutral", desktopWidth, "background-color"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "background-color")},
 	{"--cui-c-neutral-hover", appleAt(apple.Store, "button.neutral", desktopWidth, "background-color").in("hover"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "background-color").in("hover")},
 	{"--cui-c-neutral-active", appleAt(apple.Store, "button.neutral", desktopWidth, "background-color").in("active"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "background-color").in("active")},
 	{"--cui-c-on-neutral", appleAt(apple.Store, "button.neutral", desktopWidth, "color"), appleAt(apple.Home, "gallery.button-neutral", desktopWidth, "color")},
-	// the global nav's: the home page's, light, and the Newsroom's, a dark nav;
-	// its menu opened on a phone
 	{"--cui-c-bar", appleAt(apple.Home, "nav", desktopWidth, "background-color"), appleAt(apple.Newsroom, "nav", desktopWidth, "background-color")},
 	{"--cui-c-on-bar", appleAt(apple.Home, "nav.link", desktopWidth, "color"), appleAt(apple.Newsroom, "nav.link", desktopWidth, "color")},
 	{"--cui-c-on-bar-hover", appleAt(apple.Home, "nav.link", desktopWidth, "color").in("hover"), appleAt(apple.Newsroom, "nav.link", desktopWidth, "color").in("hover")},
 	{"--cui-c-menu", appleAt(apple.Home, "menu.content", 390, "background-color"), appleAt(apple.Newsroom, "menu.content", 390, "background-color")},
 	{"--cui-c-on-menu", appleAt(apple.Home, "menu.link", 390, "color"), appleAt(apple.Newsroom, "menu.link", 390, "color")},
-	// apple.com's own field (the retail page's form-textbox), and in a dark
-	// color scheme
 	{"--cui-c-field", appleAt(apple.Retail, "field.input", desktopWidth, "background-color"), appleAt(apple.RetailDark, "field.input", desktopWidth, "background-color")},
-	// a field's states: the gift card's page's (an empty required field the
-	// focus left, one disabled, the currency field's), and copies on the retail
-	// page in a dark color scheme; the currency's ground read on the gift
-	// card's page alone (a field is light on any page)
 	{"--cui-c-field-error", appleAt(apple.Giftcard, "error", desktopWidth, "background-color"), appleAt(apple.RetailDark, "field.error", desktopWidth, "background-color")},
 	{"--cui-c-field-disabled", appleAt(apple.Giftcard, "field.disabled", 1600, "background-color"), appleAt(apple.RetailDark, "field.disabled", desktopWidth, "background-color")},
+	// one source for both sides: a field is light on any page
 	{"--cui-c-field-prefix", appleAt(apple.Giftcard, "prefix.currency", 1600, "background-color"), appleAt(apple.Giftcard, "prefix.currency", 1600, "background-color")},
 	{"--cui-c-border-disabled", appleAt(apple.Giftcard, "field.disabled", 1600, "border-top-color"), appleAt(apple.RetailDark, "field.disabled", desktopWidth, "border-top-color")},
 	{"--cui-c-error", appleAt(apple.Giftcard, "error.message", desktopWidth, "color"), fitted("#ff453a", "apple.com's #e30000 is below 4.5:1 on black")},
-	// the bag's accordion's rule, and a rule between copy blocks on iPhone 18
-	// Pro's dark page
 	{"--cui-c-divider", appleAt(apple.Bag, "accordion.item", desktopWidth, "border-top-color"), appleAt(apple.Product, "divider", desktopWidth, "border-top-color")},
-	// the footer: the home page's, and the dark product page's, light as well
 	{"--cui-c-on-footer", appleAt(apple.Home, "footer", desktopWidth, "color"), appleAt(apple.Product, "footer", desktopWidth, "color")},
 	{"--cui-c-on-footer-link", appleAt(apple.Home, "footer.link", desktopWidth, "color"), appleAt(apple.Product, "footer.link", desktopWidth, "color")},
 	{"--cui-c-on-footer-title", appleAt(apple.Home, "footer.title", desktopWidth, "color"), appleAt(apple.Product, "footer.title", desktopWidth, "color")},
 	{"--cui-c-footer-separator", appleAt(apple.Home, "footer.section-rule", 390, "background-color"), appleAt(apple.Home, "footer.section-rule", 390, "background-color")},
-	// the store's overlay (iPhone 18 Pro's buy page, its Show more opened): one
-	// value each, read at a wide window and a phone's
+	// one value on both sides, read at a wide window and a phone's
 	{"--cui-c-scrim", appleAt(apple.Overlay, "overlay", desktopWidth, "background-color"), appleAt(apple.Overlay, "overlay", 390, "background-color")},
 }
 
-// the console's colors: light the toolkit's, dark derived (decision 18:
-// not measured). A side its job's contrast finds short is fitted (decision 21):
-// fittedConsole's value, a step of the same ramp (or the same step at another alpha),
-// held by the contrast checks.
 var sources = map[string]string{
 	"--cui-c-console-brand-fill-hover":    "component-Button-variant-colorRole-brand-effect-hover-variant-filled-backgroundColor",
 	"--cui-c-console-brand-fill-press":    "component-Button-variant-colorRole-brand-effect-press-variant-filled-backgroundColor",
@@ -200,8 +182,7 @@ type sheetFile struct {
 	text string
 }
 
-// kitCSS is tokens.css, the declarations of its first block in their order, and every other stylesheet of
-// the kit. The first block is :root's: the table a language's block overrides is not this one.
+// the first block is :root's: the table a language's block overrides is not this one
 type kitCSS struct {
 	tokens string
 	names  []string
@@ -269,7 +250,6 @@ const (
 
 var sideNames = [2]string{"light", "dark"}
 
-// sides is a color's light and dark value: the two of its light-dark(), or its one value twice
 func (css kitCSS) sides(t *testing.T, name string) [2]string {
 	t.Helper()
 	val := css.value(t, name)
@@ -380,7 +360,6 @@ func TestEachSideOfASiteColorIsAppleComsOrItsFittedValue(t *testing.T) {
 	}
 }
 
-// toolkit is App Store Connect's tokens, in the order it declares them
 type toolkit struct {
 	keys   []string
 	values map[string]string
@@ -456,8 +435,6 @@ func turn(hueA, hueB float64) float64 {
 	return math.Min(math.Abs(hueA-hueB), 360-math.Abs(hueA-hueB))
 }
 
-// stepOf is the step of side's palette that value is: the one of its color, or the nearest in lightness of
-// the ramp nearest in hue, a gray among the grays
 func (tb toolkit) stepOf(t *testing.T, side, value string) step {
 	t.Helper()
 	target := lch(t, value)
@@ -609,7 +586,6 @@ func ratio(t *testing.T, colorA, colorB string) float64 {
 	return (lumA + 0.05) / (lumB + 0.05)
 }
 
-// contrastLine is a contrast check's message: what was measured, the least it stands and what it reads
 func contrastLine(name string, got, least float64) string {
 	return fmt.Sprintf("%s, at least %s:1: %.2f:1", name, check.Number(least), got)
 }
@@ -625,7 +601,6 @@ func TestTheSiteSetsTextAndEdgesStandTheirContrastOnTheirGrounds(t *testing.T) {
 		{"--cui-c-text-2", 4.5},
 		{"--cui-c-link", 4.5},
 		{"--cui-c-text-3", 3},
-		// a field's message on the page
 		{"--cui-c-error", 4.5},
 		{"--cui-c-border", 3},
 	} {
@@ -703,8 +678,6 @@ type consoleMinimum struct {
 	least float64
 }
 
-// each label on the fills it is drawn on, each over both bases: pairs on a card were missed here and
-// found by a site's axe-core run
 func consoleMinimums() []consoleMinimum {
 	onFills := fills("--cui-c-console-brand-accent-primary", "--cui-c-console-brand-fill-hover", "--cui-c-console-error-accent-primary", "--cui-c-console-error-fill-hover")
 	pressFills := fills("--cui-c-console-brand-fill-press", "--cui-c-console-error-fill-press")

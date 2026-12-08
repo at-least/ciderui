@@ -83,4 +83,4 @@ BROWSER=safari MODE=inter go run ./reference/tracking run     # and chrome, chro
 BROWSER=chromium MODE=measure go run ./reference/tracking run # the Linux control
 ```
 
-The browsers are `internal/probe`'s. On the Mac Playwright's driver comes with the command, and Chrome is the installed one. `safari:deviceType: iPhone` takes whichever iPhone simulator safaridriver finds. The `chromium` runs pass `--font-render-hinting=none`.
+`safari:deviceType: iPhone` takes whichever iPhone simulator safaridriver finds.

@@ -21,8 +21,7 @@ const (
 	underMinimum verdict = "SHORT"
 )
 
-// verdictOf judges a control by the shorter side of its target. A link inside a sentence is WCAG
-// 2.5.8's inline exception: listed, not judged
+// a link inside a sentence is WCAG 2.5.8's inline exception: listed, not judged
 func verdictOf(target [2]float64, linkInText bool) verdict {
 	least := math.Min(target[0], target[1])
 	switch {

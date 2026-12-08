@@ -1,4 +1,3 @@
-// Package check is how a test compares a value it read with the one it wants.
 package check
 
 import (
@@ -29,7 +28,6 @@ func same(got, want string, maxDiff float64) bool {
 	return diff <= maxDiff && diff >= -maxDiff
 }
 
-// Equal fails tb where got is neither want nor a pixel length within 1/32 px of want, naming the check.
 func Equal(tb testing.TB, name, got, want string) bool {
 	tb.Helper()
 	return Within(tb, name, got, want, tolerance)
@@ -48,6 +46,4 @@ func Hold(tb testing.TB, ok bool, failure string) bool {
 	return ok
 }
 
-// Number formats value in fixed-point decimal with the fewest digits that parse
-// back as value, matching CSS pixel values a page reports.
 func Number(value float64) string { return strconv.FormatFloat(value, 'f', -1, 64) }

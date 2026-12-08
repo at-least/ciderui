@@ -352,10 +352,6 @@ const (
 	link        = "#linked .cui-accordion-answer a"
 )
 
-// ringPage answers as a page with the accordion would, and records each call in order. The window
-// is behind for the first `behind` looks, a ring's target takes the focus at the Tab numbered
-// tabsToFocus after the page is opened (0: never), and the first ringBehind ring reads say the
-// window was behind. The call numbered failAt fails.
 type ringPage struct {
 	probe.Page
 

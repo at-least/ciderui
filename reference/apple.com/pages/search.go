@@ -6,19 +6,11 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The global nav's search, opened (its button clicked once, at the first
-// width of each of the nav's layouts: it stays open as the window narrows
-// within one, and closes where the nav changes, at 833px), so its probes are
-// a spec of their own: the home page's flyout, its field (the input, its
-// placeholder, the search and clear buttons), its quick links (a heading, a
-// list of links each after an arrow), the curtain over the page, and the
-// bar while it is open. From 834px the flyout drops under the bar; to 833px it
-// is a sheet over the bar and the rest of the window. Once it has opened the
-// pointer moves into it, below its links (200, 430; 200, 850 on the sheet),
-// where it hovers none: leaving it for the curtain closes it.
-// The page is read with its locale banner above the nav (#ac-localeswitcher,
-// for a reader outside the U.S.: 70px tall from 834px, 135px to 833px), so a
-// box's top is the nav's top plus its own.
+// Opened by a click at the first width of each of the nav's layouts: it stays open as the window narrows
+// within one, and closes where the nav changes, at 833px. The pointer leaving it for the curtain closes it,
+// so once open the pointer moves into it below its links (200, 430; 200, 850 on the sheet), where it hovers
+// none. The page is read with its locale banner above the nav (#ac-localeswitcher, for a reader outside the
+// U.S.: 70px from 834px, 135px to 833px), so a box's top is the nav's top plus its own.
 func search() pagespec.Page {
 	SPACE := []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-right", "margin-bottom", "margin-left"}
 	FLY := "#globalnav-submenu-search"
@@ -34,7 +26,6 @@ func search() pagespec.Page {
 		Probes: []pagespec.Probe{
 			{Name: "nav", Click: "#globalnav-menubutton-link-search", Pointer: pagespec.At(200, 430), Animations: "#globalnav", Select: "#globalnav", Props: NAV, Vars: navVars, Box: true, Position: true, Widths: WIDE},
 			{Name: "nav.phone", Click: "#globalnav-menubutton-link-search", Pointer: pagespec.At(200, 850), Animations: "#globalnav", Select: "#globalnav", Props: NAV, Vars: navVars, Box: true, Position: true, Widths: PHONE},
-			// the bar's content box, the sheet's ground to 833px; the page held
 			{Name: "content", Select: "#globalnav .globalnav-content", Props: slices.Concat([]string{"position", "top", "height", "background-color"}, blurProps, []string{"z-index"}, motionProps), Box: true, Position: true},
 			{Name: "root", Select: "html", Props: []string{"overflow-y"}},
 			{Name: "body", Select: "body", Props: []string{"overflow-y"}},

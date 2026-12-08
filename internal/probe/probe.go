@@ -1,10 +1,5 @@
-// Package probe runs reference probes across browsers:
-//
-//	safari    safaridriver over HTTP (requires "Allow remote automation"), on the Mac the command runs on: one probe at a time (safariLock), a running Safari quit first because Safari 27 rejects sessions in externally launched instances
-//	ios       the iPhone simulator on its 27.2 runtime (the mini's, decision 67), via safaridriver
-//	chrome    installed Google Chrome via Playwright
-//	chromium  Playwright Chromium with --font-render-hinting=none (avoids whole-pixel glyph rounding on Linux)
-//	firefox   Playwright Firefox headless (its screenshots omit backdrop-filter)
+// Package probe runs reference probes across browsers. safaridriver requires Safari's "Allow remote automation";
+// Firefox's screenshots omit backdrop-filter.
 package probe
 
 import (
@@ -32,16 +27,13 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// Page is a page open in one of the browsers.
 type Page interface {
-	// Label is the browser, its version and its platform.
 	Label() string
 	// Run is the value of a JavaScript expression that gives a promise, as the
 	// page's JSON.stringify writes it; nil where it is undefined.
 	Run(expr string) (ojson.Value, error)
 	Click(selector string) error
 	Dblclick(selector string) error
-	// Press presses a key, or keys held together as Playwright writes them (Alt+Tab).
 	Press(key string) error
 	Type(text string) error
 	Move(x, y float64, duration time.Duration) error
@@ -49,15 +41,12 @@ type Page interface {
 	// Size sizes the viewport on Playwright's browsers and the whole window in Safari, whose
 	// toolbar then leaves the page shorter than height.
 	Size(width, height int) error
-	// Shot is a picture of the page, base64 PNG.
 	Shot() (string, error)
 	Close() error
-	// Playwright is Playwright's page, for a probe that resizes the viewport or forces
-	// states; nil in Safari.
+	// Playwright is nil in Safari.
 	Playwright() playwright.Page
 }
 
-// Script calls call() on the element selector names.
 func Script(page Page, selector, call string) error {
 	sel, err := json.Marshal(selector)
 	if err != nil {
@@ -67,7 +56,6 @@ func Script(page Page, selector, call string) error {
 	return err
 }
 
-// Wait is an expression that waits ms milliseconds.
 func Wait(ms int) string {
 	return fmt.Sprintf("new Promise(r => setTimeout(() => r(true), %d))", ms)
 }
@@ -76,8 +64,6 @@ func Wait(ms int) string {
 // throw is a rejection
 const asEvaluated = `Promise.resolve().then(() => (%s)(...%s))`
 
-// Evaluate calls the function expression script with arg and gives its result as any, as
-// Chromium's page gives a script's; undefined is nil.
 func Evaluate(page Page, script string, arg any) (any, error) {
 	encoded, err := json.Marshal([]any{arg})
 	if err != nil {
@@ -101,22 +87,16 @@ func evaluated(value ojson.Value) (any, error) {
 	return out, nil
 }
 
-// the simulator's runtime is named, never left to safaridriver's selection: unpinned selection can pick
-// unreachable runtimes. 27.2 is the mini's, the one machine the probes run on (decision 67)
+// the simulator's runtime is named: left to safaridriver's selection it can pick an unreachable one. 27.2 is the
+// mini's, the one machine the probes run on (decision 67)
 const IOSVersion = "27.2"
 
-// Options configures Open.
 type Options struct {
-	// Page is Playwright's page options (a touch screen: HasTouch), for its browsers only.
-	Page *playwright.BrowserNewPageOptions
-	// ForcedColors enables forced-colors emulation in Chromium and Chrome and sets
-	// browser.display.document_color_use=2 in Firefox.
+	Page         *playwright.BrowserNewPageOptions
 	ForcedColors bool
-	// Dark sets prefers-color-scheme: dark on Playwright pages.
-	Dark bool
-	// SafariStays quits no Safari: not a running one before the session (which then needs one automation
-	// launched), nor the session's after it. A round of one session after another keeps its launches down
-	// (measured 2026-12-03: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s).
+	Dark         bool
+	// SafariStays quits no Safari, before the session (which then needs one automation launched) or after it: a
+	// session in a running Safari takes 0.3 s, in one launched again 7 to 10 s (measured).
 	SafariStays bool
 }
 
@@ -124,7 +104,6 @@ func hasPlaywrightOptions(options *Options) bool {
 	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark)
 }
 
-// Open opens url in the browser named; call Page.Close to stop the browser.
 func Open(name, url string, options *Options) (Page, error) {
 	if err := refused(name, options); err != nil {
 		return nil, err
@@ -169,9 +148,6 @@ var serveContentTypes = map[string]string{
 	".json":  "application/json",
 }
 
-// Serve serves the built site in dir on a port of 127.0.0.1's own choosing, a directory's
-// index.html for the directory; it returns once it listens along with its origin URL
-// ("http://127.0.0.1:<port>"). Call Server.Close to stop serving.
 func Serve(dir string) (*http.Server, string, error) {
 	return ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := filepath.Join(dir, filepath.FromSlash(r.URL.Path))
@@ -192,8 +168,6 @@ func Serve(dir string) (*http.Server, string, error) {
 	}))
 }
 
-// ServeHandler serves handler, a page built in memory, as Serve serves a directory: on a port of
-// 127.0.0.1's own choosing, giving its origin URL once it listens. Call Server.Close to stop serving.
 func ServeHandler(handler http.Handler) (*http.Server, string, error) {
 	server := &http.Server{Handler: handler}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
@@ -208,20 +182,14 @@ func ServeHandler(handler http.Handler) (*http.Server, string, error) {
 	return server, "http://" + listener.Addr().String(), nil
 }
 
-// the expression's value crosses as the page's own JSON.stringify text,
-// so an object keeps its keys' order; undefined crosses as itself
-// Reports is what a page posts to a probe's server, kept without a bound and
-// in the order each came: a page goes on once its post is answered, so the
-// handler adding one never waits on the reader, whatever a run's steps send.
-// The zero value holds none.
+// kept without a bound: a page goes on once its post is answered, so the handler adding a report never waits on
+// the reader
 type Reports struct {
 	mu     sync.Mutex
 	values ojson.Array
-	// a report's coming puts one token in it, which wakes a Take that waits
-	wake chan struct{}
+	wake   chan struct{}
 }
 
-// Add takes a report the page posted.
 func (r *Reports) Add(value ojson.Value) {
 	r.mu.Lock()
 	r.values = append(r.values, value)
@@ -233,7 +201,6 @@ func (r *Reports) Add(value ojson.Value) {
 	}
 }
 
-// Arrived takes each report that has come, in its order, and waits for none.
 func (r *Reports) Arrived() ojson.Array {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -242,8 +209,6 @@ func (r *Reports) Arrived() ojson.Array {
 	return taken
 }
 
-// Take gives the first report not yet taken, waiting as long as wait for one
-// to come; false where none did.
 func (r *Reports) Take(wait time.Duration) (ojson.Value, bool) {
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
@@ -262,7 +227,6 @@ func (r *Reports) Take(wait time.Duration) (ojson.Value, bool) {
 	}
 }
 
-// first takes the first report that has come; false where none has
 func (r *Reports) first() (ojson.Value, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -328,6 +292,7 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 	case target.channel != "":
 		launch.Channel = playwright.String(target.channel)
 	default:
+		// without it Chromium on Linux rounds each glyph's advance to a whole pixel
 		launch.Args = []string{"--font-render-hinting=none"}
 	}
 	var page playwright.BrowserNewPageOptions
@@ -445,7 +410,6 @@ func kill(cmd *exec.Cmd) error {
 // Meta: safaridriver is the Mac's); a character is its own
 var keys = map[string]string{"Tab": "", "Enter": "", "Escape": "", "Alt": "", "Shift": "", "Meta": "", "ControlOrMeta": ""}
 
-// one target of safaridriver: Safari on the Mac, or the iPhone simulator on its runtime
 type safariTarget struct {
 	simulator bool
 }
@@ -471,9 +435,8 @@ type safariPage struct {
 
 func safariRunning() bool { return exec.Command("pgrep", "-x", "Safari").Run() == nil }
 
-// one Safari probe at a time on a host agents share: safaridriver listens on one port, and a
-// run quits Safari first, which would end another run's session. A lock left by a run cut off names
-// the run that made it; remove it with rm -r /tmp/ciderui-safari.lock
+// one Safari probe at a time on a host agents share: safaridriver listens on one port, and a run quits Safari
+// first, which would end another run's session
 const safariLock = "/tmp/ciderui-safari.lock"
 
 func lockSafari(dir, owner string) (func() error, error) {
@@ -583,9 +546,9 @@ func viaSafariDriver(target safariTarget, lockDir, url string, options *Options)
 	if !retriesOpen(target.simulator, stays) {
 		return nil, errors.Join(err, opened.Close())
 	}
-	// a Safari left by an earlier session can refuse a new one (measured 2026-12-04 on the mini: one that
-	// lived through its screen going unseen answered "The session timed out while connecting to a Safari
-	// instance"): it is quit, and the session asked once more
+	// a Safari left by an earlier session can refuse a new one (measured on the mini: one that lived through its
+	// screen going unseen answered "The session timed out while connecting to a Safari instance"): it is quit, and the
+	// session asked once more
 	first := errors.Join(err, opened.stop())
 	if quitErr := quitSafari(); quitErr != nil {
 		return nil, errors.Join(first, quitErr, opened.Close())
@@ -610,10 +573,8 @@ func startSafariDriver() (*exec.Cmd, error) {
 	})
 }
 
-// startDriver starts driver, then awake beside it: with the Mac's display asleep a Safari picture
-// came back all black (on the air, 2026-11-07), and caffeinate keeps it awake as long as the
-// driver runs. awake is built with the driver's pid and not waited for: caffeinate -w ends when
-// the driver does. When awake fails to start, the driver started beside it is ended
+// with the Mac's display asleep a Safari picture came back all black: caffeinate keeps it awake as long as the
+// driver runs, and is not waited for (caffeinate -w ends when the driver does)
 func startDriver(driver *exec.Cmd, awake func(pid int) *exec.Cmd) (*exec.Cmd, error) {
 	if err := driver.Start(); err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
@@ -718,7 +679,7 @@ func (s *safariPage) pointerActions(actions []map[string]any) error {
 	return err
 }
 
-// two clicks at the element's middle, at once: the pointer jumps there
+// Safari 27 takes two clicks at the element's middle, at once: the pointer jumps there
 func (s *safariPage) Dblclick(selector string) error {
 	raw, err := s.wd("POST", s.at("/execute/sync"), map[string]any{"script": "const r = document.querySelector(arguments[0]).getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];", "args": []any{selector}})
 	if err != nil {
@@ -854,7 +815,6 @@ func (s *safariPage) Close() error {
 	return errors.Join(append(errs, s.unlock())...)
 }
 
-// stop ends the driver the page holds, and forgets it: nothing is held after a start that failed
 func (s *safariPage) stop() error {
 	if s.driver == nil {
 		return nil
@@ -866,13 +826,10 @@ func (s *safariPage) stop() error {
 
 func (s *safariPage) Playwright() playwright.Page { return nil }
 
-// Date is now as JavaScript's toISOString writes it, the records' date.
 func Date() ojson.String {
 	return ojson.String(time.Now().UTC().Format("2006-01-02T15:04:05.000Z"))
 }
 
-// Record writes dir/<file> as JSON.stringify(value, null, 1) wrote it, making dir where it is not
-// there.
 func Record(dir, file string, value ojson.Value) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -880,8 +837,6 @@ func Record(dir, file string, value ojson.Value) error {
 	return os.WriteFile(filepath.Join(dir, file), ojson.Marshal(value), 0o644)
 }
 
-// TouchScreen turns on the DevTools protocol's touch screen for the page session's target: a
-// page loads as a touch device from its next load.
 func TouchScreen(session playwright.CDPSession) error {
 	// the params a map[string]any: playwright-go's argument serializer panics on another map
 	if _, err := session.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
@@ -890,8 +845,7 @@ func TouchScreen(session playwright.CDPSession) error {
 	return nil
 }
 
-// TouchTap touches x, y by the DevTools protocol: a touch screen's touch, which Playwright's
-// mouse cannot send. It needs TouchScreen.
+// a touch screen's touch, which Playwright's mouse cannot send; it needs TouchScreen first
 func TouchTap(session playwright.CDPSession, x, y float64) error {
 	// plain maps and []any down to the leaves: playwright-go's argument serializer panics on any
 	// other map
@@ -904,8 +858,6 @@ func TouchTap(session playwright.CDPSession, x, y float64) error {
 	return nil
 }
 
-// Drive is the kind of page a command's browser opens, which decides how the command drives its
-// controls: Playwright's (chrome, chromium, firefox), Safari's on the Mac or the simulator's (ios).
 type Drive uint8
 
 const (
@@ -914,7 +866,6 @@ const (
 	Simulator
 )
 
-// DriveOf gives the drive of the browser Browser names.
 func DriveOf(browser string) Drive {
 	switch browser {
 	case "ios":
@@ -925,10 +876,8 @@ func DriveOf(browser string) Drive {
 	return Playwright
 }
 
-// Click makes the element selector names click as the drive reaches it: Playwright's pointer; the Mac's
-// keyboard in Safari, which focuses the element, then presses Return; the page's own script on the
-// simulator, where WebDriver's taps never click (XCUITest's, reference/tap and reference/select, are
-// no Click).
+// on the simulator WebDriver's taps never click, so the page's own script does (XCUITest's taps, reference/tap
+// and reference/select, are no Click)
 func (d Drive) Click(page Page, selector string) error {
 	switch d {
 	case Simulator:
@@ -943,10 +892,8 @@ func (d Drive) Click(page Page, selector string) error {
 	return page.Click(selector)
 }
 
-// ErrNoBrowser is returned by Browser when it is given no browser's name.
 var ErrNoBrowser = errors.New("BROWSER=safari|ios|chrome|chromium|firefox names the browser")
 
-// Browser is the browser the BROWSER variable names, which every probe requires.
 func Browser(named string) (string, error) {
 	if named == "" {
 		return "", ErrNoBrowser

@@ -51,10 +51,6 @@ What the probe found:
 - Safari on the Mac draws a 17px scrollbar: the flyout is the page's width (`clientWidth`), not the window's.
 - The simulator's picture has the phone's status bar above the page (62px): the page's place in it is found from the bar's color with the flyout closed.
 
-In Firefox (2026-10-22) the pictures are the virtual display's pixels (`internal/probe`): Playwright's picture of a Firefox page leaves the curtain's blur out (the stripes' spread 76.5 under it, its ground drawn, the stripes sharp), so claim 9 failed in the first run, 2026-10-21; read from the display the spread is 0, from 127.5 closed.
+In Firefox (2026-10-22) the pictures are the virtual display's pixels (`internal/probe`): Playwright's picture of a Firefox page leaves the curtain's blur out (the stripes' spread 76.5 under it, its ground drawn, the stripes sharp); read from the display the spread is 0, from 127.5 closed.
 
 Not measured: Firefox on macOS, a real iPhone or iPad; a tap outside the flyout on a phone (no tap clicks on the simulator); the flyout's motion (the component's tests read it in Chromium).
-
-## The probe
-
-Gone by decision 55 with its page and search.js; git holds them at 9d7a763's parent. It served page.html on 127.0.0.1 (`?sheet` the same page as a sheet), clicked and pressed through `internal/probe`, took its pictures and failed if a claim did not hold.

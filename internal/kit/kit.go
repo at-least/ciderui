@@ -1,5 +1,3 @@
-// Package kit is the repository's layout and its Tailwind builds: the parts, the
-// stylesheets the tests and dist/ compile, and a site's own utilities' sheet.
 package kit
 
 import (
@@ -39,9 +37,6 @@ type Surface struct {
 	Name, Open, Close string
 }
 
-// A Set is one of the kit's sets, the parts under components/<name>. Surfaces are its
-// scheme and card grounds, every one: axe audits each example on each. Frame is what an
-// example is set in when no surface is asked for.
 type Set struct {
 	Name     string
 	Frame    Surface
@@ -97,8 +92,7 @@ func partsIn(root string) ([]Part, error) {
 	return parts, nil
 }
 
-// entry, a file of its own: `@import` resolves from where it sits. Minified,
-// as a site ships it.
+// entry is a file of its own: `@import` resolves from where it sits
 func tailwind(entry string) (string, error) {
 	tools := pinned.Tools
 	if tools == nil {
@@ -264,8 +258,6 @@ func writeAll(root string, sets []Set, buildDist func(string) (string, error), b
 			return fmt.Errorf("kit: %w", mkdirErr)
 		}
 	}
-	// each sheet is written beside its file and takes the file's name once every one is written: a
-	// write that fails midway leaves each file as it was. A name not yet placed goes with the return
 	written := make([]string, len(built))
 	defer func() {
 		for _, name := range written {
@@ -286,15 +278,11 @@ func writeAll(root string, sets []Set, buildDist func(string) (string, error), b
 	return nil
 }
 
-// A builtSheet is a compiled stylesheet on its way to the file path names.
 type builtSheet struct {
 	path string
 	css  string
 }
 
-// write writes the sheet to a name of its own beside its file and returns the name. The file, where there is
-// one, gives the permissions the new one takes; a directory in its place is refused here, before any sheet
-// is placed
 func (s builtSheet) write() (string, error) {
 	mode := fs.FileMode(0o644)
 	if info, err := os.Stat(s.path); err == nil {
@@ -327,10 +315,8 @@ func (s builtSheet) write() (string, error) {
 	return name, nil
 }
 
-// ReferenceDir is the directory of a reference site's pages and results: reference/<site>.
 func ReferenceDir(site string) string { return filepath.Join(Root, "reference", site) }
 
-// ResultsDir is where a reference site's records are written: reference/<site>/results.
 func ResultsDir(site string) string { return filepath.Join(ReferenceDir(site), "results") }
 
 func ExampleFiles(part Part) ([]string, error) { return exampleFilesIn(Root, part) }

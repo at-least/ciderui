@@ -10,10 +10,6 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 )
 
-// writes the pages run serves into out: ciderui compiled as
-// internal/harness compiles it (every component's sheet), its fonts beside it, and
-// a page per console part from its example, each loaded in a frame of a set width
-// by index.html (run reads the frames).
 func writeSite(out string) error {
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return err
@@ -68,8 +64,7 @@ func writeSite(out string) error {
 	return os.WriteFile(filepath.Join(out, "index.html"), []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body { margin: 0; background: white; } iframe { display: block; border: 0; }</style></head><body>`+iframes.String()+"</body></html>\n"), 0o644)
 }
 
-// a frame of index.html: the page named, at a width. The tabs' row first, then
-// the page column's, the order index.html sets them in
+// the tabs' row first, then the page column's: the order index.html sets them in
 type frame struct {
 	page          string
 	width, height int
@@ -77,7 +72,6 @@ type frame struct {
 
 func (f frame) id() string { return fmt.Sprintf("%s-%d", f.page, f.width) }
 
-// frameOf is the frame the table holds for the page at the width; false where it holds none.
 func frameOf(table []frame, page string, width int) (frame, bool) {
 	for _, f := range table {
 		if f.page == page && f.width == width {
@@ -94,8 +88,6 @@ var frames = []frame{
 	{page: "content", width: 1920, height: 200},
 }
 
-// src's tree into dst, a file there already overwritten, as Node's cpSync
-// copies it
 func copyDir(src, dst string) error {
 	return filepath.WalkDir(src, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {

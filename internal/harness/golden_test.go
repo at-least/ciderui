@@ -16,7 +16,6 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// btnHint is the hint btn's failures carry: the command that re-records it, at its package
 var btnHint = records.ChromiumRecord + " ./components/console/btn"
 
 func TestRecordHintNamesTheCommandAtThePartsPackage(t *testing.T) {
@@ -45,7 +44,6 @@ func TestParseGoldenNamesTheFileInItsError(t *testing.T) {
 	}
 }
 
-// a record that cannot be read is the read's error: an empty record would fail every check as unrecorded
 func TestLoadGoldenGivesTheReadSErrorForARecordItCannotRead(t *testing.T) {
 	t.Parallel()
 	got, err := loadGolden(t.TempDir())
@@ -63,8 +61,6 @@ func TestLoadGoldenTreatsAMissingFileAsAnEmptyRecord(t *testing.T) {
 	}
 }
 
-// a verification holds each prop read to the record's value, and a prop with none recorded to the
-// command that records it: the two lines a person reads
 func TestCheckVerifyingFailsAReadUnlikeItsRecordAndAReadWithNone(t *testing.T) {
 	t.Parallel()
 	chk := Check{Target: ".cui-btn", Props: []string{"display", "gap", "color"}, Golden: "kit layout"}
@@ -83,8 +79,6 @@ func TestCheckVerifyingFailsAReadUnlikeItsRecordAndAReadWithNone(t *testing.T) {
 	}
 }
 
-// staleLines names each recorded value no check read, with the command that records the file anew: a
-// stale record's failure is the one place its reader learns that a check was removed or renamed
 func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 	t.Parallel()
 	recorded := map[string]string{
@@ -108,8 +102,6 @@ func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 	}
 }
 
-// a recording's run writes what its cases read to the record's path, in JSON.stringify(values, null, 1)'s
-// shape with a newline: a key read again keeps its place and takes the later value
 func TestEndRecordingWritesWhatTheCasesReadAKeyReadAgainInItsPlace(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(t.TempDir(), "golden.json")
@@ -130,9 +122,6 @@ func TestEndRecordingWritesWhatTheCasesReadAKeyReadAgainInItsPlace(t *testing.T)
 	}
 }
 
-// what a run's end tells its test and leaves on disk: a whole verification fails each stale value, one
-// under -run fails none, a recording that lost a case writes nothing and says how many, and -run matching no case
-// stops the test
 func TestEndTellsTheTestWhatBecameOfTheRecord(t *testing.T) {
 	t.Parallel()
 	stale := `btn golden.json holds "removed | .cui-btn | 1200 | color", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint

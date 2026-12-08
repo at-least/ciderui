@@ -24,7 +24,7 @@ var (
 	BtnSizeLarge  = BtnSize{"lg"}
 )
 
-// Btn is apple.com's pill: a link with an Href, otherwise a <button>.
+// Btn is apple.com's pill.
 type Btn struct {
 	Href  string
 	Label string
@@ -32,12 +32,10 @@ type Btn struct {
 	// button sets it half an em before the Label, centred on it, 1em square.
 	// Not [lucide.Icon]: a site's button is the store's, whose marks are its
 	// page's own.
-	Icon g.Node
-	// Submit: a <button> that sends its form; otherwise type="button".
-	Submit  bool
-	Variant BtnVariant
-	Size    BtnSize
-	// FullWidth fills the row and squares the corners to 8px.
+	Icon      g.Node
+	Submit    bool
+	Variant   BtnVariant
+	Size      BtnSize
 	FullWidth bool
 	// Attrs: disabled, aria-*, an htmx attribute.
 	Attrs g.Node

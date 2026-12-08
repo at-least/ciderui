@@ -9,10 +9,6 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 )
 
-// page.html, the accordion's example on the kit's CSS, compiled as a site
-// compiles it (kit.Compile), and ring.html, for the focus ring in an answer: 24px
-// in from the window's edge, the example as an answer of itself, and the example
-// with a link beginning its first answer.
 func buildPages(css, example string) ([]byte, []byte, error) {
 	wrap := func(body string) []byte {
 		return []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>` + css + `</style></head><body>` + body + "</body></html>\n")

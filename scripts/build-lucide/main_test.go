@@ -68,7 +68,6 @@ func sameSVG(a, b svg) bool {
 	return a.root == b.root && a.inner == b.inner && slices.Equal(a.attributes, b.attributes)
 }
 
-// what one package directory holds: its version, the icons in icon-nodes.json's order and each icon's file
 func writeLucidePackage(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()

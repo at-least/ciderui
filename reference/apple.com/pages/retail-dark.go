@@ -2,9 +2,6 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// The retail page's field in a dark color scheme (prefers-color-scheme:
-// dark): apple.com's forms keep their light ground and text; a field in
-// error and a disabled one, as copies the probe adds.
 func retailDark() pagespec.Page {
 	return pagespec.Page{
 		URL:         "https://www.apple.com/retail/",

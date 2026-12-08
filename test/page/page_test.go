@@ -140,7 +140,6 @@ var compileKitSheet = sync.OnceValues(func() (string, error) {
 	return kit.Compile(kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
 })
 
-// kitSheet is the site set's sources with the utilities html and the tests name
 func kitSheet(t *testing.T) string {
 	t.Helper()
 	css, err := compileKitSheet()
@@ -287,8 +286,7 @@ func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testin
 	check.Equal(t, "reduced motion scrolls a fixed background with its page", opened.elem("#fixed").prop("background-attachment"), "scroll")
 }
 
-// openSetPage is a site's setup as README.md tells it: the set's dist stylesheet, then the site's own
-// utilities' stylesheet, built once and linked after it
+// a site's setup as README.md tells it
 func openSetPage(t *testing.T, b *browser.Browser, set, own, html string) page {
 	t.Helper()
 	shipped, err := kit.Shipped(set)

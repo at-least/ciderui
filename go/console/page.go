@@ -25,7 +25,6 @@ var (
 // ("Jobs - Acme", as apple.com writes "iPhone - Apple"), so a tab names the
 // page its header names and the site it belongs to (decision 57).
 type ConsolePage struct {
-	// Lang: the document's language, "zh-Hant".
 	Lang string
 	// Head: what the page's head adds after the kit's stylesheet (a site's own
 	// utilities' stylesheet, a script).

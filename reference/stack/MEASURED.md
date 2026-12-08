@@ -19,9 +19,9 @@ Measured 2026-10-19 (`results/`), Firefox on 2026-10-22 (Playwright's build, Gec
 
 iOS Safari's text autosizing drew the stack's line 1.31 times as wide (645.435px) until the page had `-webkit-text-size-adjust: 100%`, which Tailwind's preflight (4.3.3) sets on every ciderui page; `page.html` sets it as the preflight does.
 
-## The method
+## Running it
 
-`main.go` serves the repository on 127.0.0.1 and opens `page.html`, one line of text in the stack (17px) under the kit's `fonts.css`. `stack.js` waits two frames and a second, reads which `.woff2` files the page has fetched (resource timing) and the states of Inter's faces, then the line's width against the same text in `system-ui` and, loading it on purpose only then, in Inter.
+The line is 17px text in the stack; what the page fetched is read two frames and a second after it drew, and Inter is loaded on purpose only after the stack's and `system-ui`'s widths are read.
 
 ```sh
 BROWSER=safari EXPECT=sf go run ./reference/stack      # and ios, chrome
@@ -29,4 +29,4 @@ BROWSER=chromium EXPECT=inter go run ./reference/stack
 BROWSER=firefox EXPECT=inter go run ./reference/stack   # Playwright's Firefox: go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox
 ```
 
-`main.go` holds what each `EXPECT` checks. The browsers are `internal/probe`'s; on the Mac Playwright's driver comes with the command (`go run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chrome` once for Chrome).
+On the Mac Playwright's driver comes with the command (`go run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chrome` once for Chrome).

@@ -12,8 +12,6 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// strip holds strip to the Node probe's: each want is what its strip gave. The head as a result
-// records it without the page's words
 func TestStripLeavesAHeadWithoutThePagesWords(t *testing.T) {
 	cases := []struct{ name, head, want string }{
 		{name: "a labelled element", head: `<nav id="g" aria-label="Global">x</nav>`, want: `<nav id="g" aria-label="…"></nav>`},
@@ -29,7 +27,6 @@ func TestStripLeavesAHeadWithoutThePagesWords(t *testing.T) {
 	}
 }
 
-// saying is the action as the tables below compare it: its kind, target, point at 390px, keys and first
 func saying(act probeAction) string {
 	point := "-"
 	if act.at != nil {
@@ -40,8 +37,6 @@ func saying(act probeAction) string {
 
 var kinds = []string{"none", "hover", "tap", "typing", "click"}
 
-// action holds action to what it decides from a probe's fields and a spec's touch: every kind, both refusals, and
-// the first kind a probe names alone; which width an action is first at is TestAnActionIsFirstAtItsFirstWidthAndOnlyAHoverIsTakenAtALaterOne's
 func TestActionIsTheFirstKindAProbeNamesAndRefusesAHoverOnTouchAndATapOffIt(t *testing.T) {
 	at := pagespec.At(120, 44)
 	cases := []struct {
@@ -85,9 +80,6 @@ func TestActionIsTheFirstKindAProbeNamesAndRefusesAHoverOnTouchAndATapOffIt(t *t
 	}
 }
 
-// an action at the first width the probe is read at is the action, its animations watched there; at a later
-// width, what a tap, typing or a click opens stays so as the window narrows, so it is none, and a hover is at
-// every width, its animations watched at the first alone
 func TestAnActionIsFirstAtItsFirstWidthAndOnlyAHoverIsTakenAtALaterOne(t *testing.T) {
 	hovered := probeAction{kind: hover, target: ".a", at: nil, keys: nil, first: false}
 	tapped := probeAction{kind: tap, target: ".b", at: nil, keys: nil, first: false}
@@ -124,8 +116,6 @@ func TestAnActionIsFirstAtItsFirstWidthAndOnlyAHoverIsTakenAtALaterOne(t *testin
 	}
 }
 
-// keyframeNulls names each rule the entry's keyframes hold as null, in their order, and nothing where the keyframes
-// are all found, or the entry holds none, or holds another kind of value
 func TestKeyframeNullsNamesEachRuleHeldAsNull(t *testing.T) {
 	frames := ojson.Array{ojson.Object{{Key: "at", Value: ojson.String("0")}}}
 	cases := []struct {
@@ -148,8 +138,6 @@ func TestKeyframeNullsNamesEachRuleHeldAsNull(t *testing.T) {
 	}
 }
 
-// lines holds lines to what a run said: where the page was asked for each probe that read nothing, nothing for a
-// keyframes rule it lacks, then the summary, which counts both
 func TestLinesSaysWhereEachProbeThatReadNothingWasAskedForThenTheSummary(t *testing.T) {
 	cases := []struct {
 		name string
@@ -207,7 +195,6 @@ func TestLinesSaysWhereEachProbeThatReadNothingWasAskedForThenTheSummary(t *test
 	}
 }
 
-// reportLines gives the record's report, and names the record the results hold none for
 func TestReportLinesGivesARecordsReportAndNamesTheRecordResultsLack(t *testing.T) {
 	pages := map[string]reference.Page{
 		"home": {Name: "home", FinalURL: "https://www.apple.com/", Browser: "chromium 130", Date: "2026-11-01", Widths: []reference.Width{
@@ -240,7 +227,6 @@ func TestReportLinesGivesARecordsReportAndNamesTheRecordResultsLack(t *testing.T
 	}
 }
 
-// node is a DevTools node as DOM.getDocument gives it: its attributes' names and values in one list
 func node(id float64, attributes ...any) map[string]any {
 	return map[string]any{"nodeId": id, "attributes": attributes}
 }
@@ -262,8 +248,6 @@ func TestHasAttributeFindsANameInTheNodesList(t *testing.T) {
 	}
 }
 
-// the nodes under each key, in the keys' order: a list's (`children`, `shadowRoots`) and a single node
-// (`contentDocument`); what is no node is left out
 func TestChildrenAreTheNodesUnderEachKeyNamed(t *testing.T) {
 	parent := map[string]any{
 		"children":        []any{node(2), "text", node(3)},
@@ -315,7 +299,6 @@ func TestMeasureRefusesAPageNoSpecIsNamedFor(t *testing.T) {
 	}
 }
 
-// driverPage is a page of a browser Playwright does not drive
 type driverPage struct {
 	probe.Page
 }

@@ -5,8 +5,6 @@ import (
 	"testing"
 )
 
-// a switch is off unset or empty and on at "1"; any other value is refused with its name, the value
-// and what the switch is for, never read as off
 func TestSwitchRefusesAValueThatIsNeitherEmptyNorOne(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -27,7 +25,6 @@ func TestSwitchRefusesAValueThatIsNeitherEmptyNorOne(t *testing.T) {
 	}
 }
 
-// UPDATE_GOLDEN=true verifies nothing in silence: the refusal names the command that re-records
 func TestRecordingRefusesAValueButOneWithTheCommandThatRecords(t *testing.T) {
 	t.Parallel()
 	command := ChromiumRecord + " ./components/site/btn"
@@ -54,7 +51,6 @@ func errText(err error) string {
 	return err.Error()
 }
 
-// a command line and the docs spell these: scripts/safari and scripts/gate read the switches by them
 func TestTheSwitchesTheSafariCommandAndTheDirectoryKeepTheirSpelling(t *testing.T) {
 	t.Parallel()
 	got := []string{ChromeEnv, SafariEnv, SafariRecord, ChangedPicturesDir}

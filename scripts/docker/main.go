@@ -1,14 +1,3 @@
-// Command docker runs a command in the test image (test/Dockerfile) on a copy of the
-// repository, and copies back what the command wrote:
-//
-//	go run ./scripts/docker go test -count=1 -tags browser ./components/site/field
-//
-// With no command it runs the browser half of the gate. A command that names a package
-// reading dist/ rebuilds it on the host first (kit.WriteAll), so its test reads no stale
-// one; a part's cases compile their sheet from the sources.
-//
-// Nothing is bind-mounted: the container works on a copy, and what it wrote
-// comes back as the files newer than its start.
 package main
 
 import (
@@ -33,18 +22,14 @@ import (
 )
 
 const (
-	image      = "ciderui-test"
-	dockerfile = "test/Dockerfile"
-	// Chrome's is built on the test image for a probe (CIDERUI_CHROME=1); the tests never run in it
+	image            = "ciderui-test"
+	dockerfile       = "test/Dockerfile"
 	chromeDockerfile = "reference/chrome.Dockerfile"
 )
 
-// the browser half of the gate. -count=1: go test would serve a passed
-// package's result from its cache, which knows nothing of the browser.
-// the test directories are named, `./test/...` apart: test/probes
-// re-measures apple.com's pages, not this tree, and runs apart
-// (`go run ./scripts/docker go test -count=1 -tags browser ./test/probes`) —
-// an upstream change or a slow machine must not fail a commit's gate.
+// -count=1: go test's cache knows nothing of the browser. The test directories are named one by one: test/probes
+// re-measures apple.com's pages, not this tree, and an upstream change or a slow machine must not fail a commit's
+// gate (decision 64)
 var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 
 // the files the image's build reads: test/Dockerfile.dockerignore admits these
@@ -58,8 +43,6 @@ func chromeBaseTag(id string) string {
 	return image + ":" + id[len("sha256:"):len("sha256:")+12]
 }
 
-// the two switches scripts/docker reads, each refused at any value but "1" before an image is built
-// or a container made: the recording it forwards into the container, and the image with Chrome
 func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
 	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" <package>"); err != nil {
 		return false, false, err
@@ -227,7 +210,6 @@ func ensureTestImage(root string) (string, error) {
 	return id, nil
 }
 
-// the label that names an image by what it was built from: each path under root and its bytes
 func inputsLabel(root string, paths []string) (string, error) {
 	inputs := sha256.New()
 	for _, path := range paths {
@@ -241,7 +223,7 @@ func inputsLabel(root string, paths []string) (string, error) {
 	return "ciderui.inputs=" + hex.EncodeToString(inputs.Sum(nil)), nil
 }
 
-// none listed is an image to build; more than one is refused: which of them a run would get is not known
+// more than one image listed is refused: which of them a run would get is not known
 func labelledImage(listed, label string) (string, error) {
 	ids := strings.Fields(listed)
 	switch len(ids) {

@@ -26,22 +26,10 @@ var requiredDataAttr = map[string]string{
 	"cui-console-empty":  "data-size",
 }
 
-// CheckMarkup returns a line for each problem in html, nil when there is none.
-// A cui-* class the stylesheet the page links does not hold, either set's for a
-// fragment (a misspelt one, or the other set's, styles nothing). A class with no
-// default written without its data-* attribute (cui-console-banner with no
-// data-color). A color written by its slot (text-(--cui-c-…)) that the set
-// names by a utility. On an element with a cui-* class:
-// a value of a data-* attribute some rule selects that no
-// rule selects for that element's classes (it renders the default, silently),
-// and a value of a stateful aria-* attribute ARIA holds none of (wrong for
-// assistive technology, drawn by nothing). On any element, an attribute written
-// twice (the browser keeps the first, silently). On a whole page, an id written
-// on two elements (a reference reaches only the first) and a reference to an id
-// the page lacks (a skip link to no #main moves nothing); a fragment's may name
-// the page around it. A data-* or an aria-* no rule selects and every
-// other aria-* are the page's own. For a site's tests, on each page it renders;
-// site.Page and console.ConsolePage check themselves under go test.
+// CheckMarkup returns a line for each problem in html, nil when there is none: for a site's tests, on each
+// page it renders (site.Page and console.ConsolePage check themselves under go test). A fragment's reference
+// may name an id of the page around it; a data-* no rule selects and an aria-* that holds no state are the
+// page's own.
 func CheckMarkup(html string) []string {
 	sheets := embeddedKit()
 	tags := scanHTML(html)

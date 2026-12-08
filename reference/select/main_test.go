@@ -465,7 +465,6 @@ func TestJSOfNothingIsNothing(t *testing.T) {
 	}
 }
 
-// stepPage records each call made on it, in order, and fails the call numbered failAt.
 type stepPage struct {
 	probe.Page
 

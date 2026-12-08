@@ -18,10 +18,7 @@ var (
 	feedbackSPACE = []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-bottom"}
 )
 
-// The iPhone feedback form, for apple.com's multi-line field (its
-// form-textarea: a bordered box, its textarea inside under its label), at
-// rest; its text field's label beside it, for the page's colors. Read only:
-// nothing typed, nothing sent. Its states are feedback-states.go.
+// Read only: nothing typed, nothing sent.
 func feedback() pagespec.Page {
 	return pagespec.Page{
 		URL:  "https://www.apple.com/feedback/iphone/",

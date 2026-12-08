@@ -33,7 +33,7 @@ func main() {
 	}
 }
 
-// the taps the simulator's test makes on each page, in order: each ends with the page sending a report
+// each ends with the page sending a report
 var simulatorSteps = []string{"Search", "type:mac", "More", "press:Explore"}
 
 type claim struct {
@@ -84,7 +84,6 @@ func run() (bool, error) {
 	got := ojson.Object{}
 	var label, tip string
 	if d == probe.Simulator {
-		// the same steps on each page, each on a simulator of its own
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
 			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, simulatorSteps)
 			if tapErr != nil {
@@ -261,7 +260,6 @@ func inBrowser(page probe.Page, d probe.Drive, origin string, got *ojson.Object)
 	if _, err := page.Run(probe.Wait(500)); err != nil {
 		return err
 	}
-	// the bar selectable
 	if err := recordStep(page, got, step{key: "plainAll", act: pressKey("ControlOrMeta+a"), ms: 300}); err != nil {
 		return err
 	}
@@ -280,7 +278,6 @@ func inBrowser(page probe.Page, d probe.Drive, origin string, got *ojson.Object)
 	if err := recordStep(page, got, step{key: "plainHeading", act: dblclick("#heading"), ms: 300}); err != nil {
 		return err
 	}
-	// the bar not selectable
 	if err := page.Go(origin + "/"); err != nil {
 		return err
 	}

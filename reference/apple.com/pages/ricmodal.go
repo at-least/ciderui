@@ -6,14 +6,8 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The marketing pages' modal (ric-modal), the iPhone page's "Read more about
-// Apple Trade In", opened (its button clicked once, at the first width; it
-// stays open as the window narrows): the layer over the window and its
-// scrim (its ::after: a dimming and a blur), the page held, the overlay
-// centered in it, its corners (its content clipped round), its content's
-// room, its close button (a circle in a 44px target) at rest, hovered,
-// pressed and focused; every animation the click starts. It steps
-// at the marketing pages' widths, 1069 and 735px. Read only.
+// Opened by a click at the first width; it stays open as the window narrows. It steps at the marketing pages'
+// widths, 1069 and 735px. Read only.
 func ricmodal() pagespec.Page {
 	modal := "#trade-in-modal"
 	SPACE := []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-right", "margin-bottom", "margin-left"}
@@ -32,7 +26,6 @@ func ricmodal() pagespec.Page {
 			{Name: "viewport", Select: modal + " .ric-modal-viewport-content", Props: SPACE, Box: true, Position: true},
 			{Name: "close.wrapper", Select: modal + " .ric-modal-close-button-wrapper", Props: []string{"position", "top", "right", "left", "width", "height", "margin-left", "margin-right", "z-index", "display", "justify-content", "align-items", "order"}, Box: true, Position: true},
 			{Name: "close", Select: modal + " .ric-modal-close-button", Props: slices.Concat([]string{"width", "height"}, SPACE, []string{"display", "align-items", "justify-content", "background-color", "color", "cursor", "border-top-width"}, motionProps), Box: true, Position: true},
-			// its circle (an element between the button and its svg) and the svg
 			{Name: "close.icon", Select: modal + " .ric-modal-close-icon", Props: slices.Concat([]string{"width", "height", "display", "align-items", "position", "background-color", "color", "border-top-left-radius"}, motionProps), Box: true, Position: true},
 			{Name: "close.svg", Select: modal + " .ric-modal-close-icon svg", Props: []string{"width", "height", "fill", "position"}, Box: true, Position: true},
 			// hovered, pressed and focused last: the still style that holds a state

@@ -1,14 +1,8 @@
-/* after dist/site.css on every page (base.html links them in that
-   order), and only what the kit leaves to a page: the column and what follows
-   the markdown. The type is the kit's classes by @apply, so no size, line
-   height or tracking is copied here. */
-
 @import "../../type.css";
 
 @layer components {
-  /* the footer's column (cui-footer-content: 980px, 16px and from 834px 22px
-     gutters), so the page's left edge and the footer's line up; its 52px and 80px are
-     guessed, not measured */
+  /* the footer's column (cui-footer-content), so the two edges line up; its 52px and 80px are guessed,
+     not measured */
   .cz-main {
     width: 100%;
     max-width: 980px;

@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What of the nav can be selected</title>
 <style>
-  /* the global nav's selection at its smallest: a bar that cannot be
-     selected (user-select: none, as globalnav.css compiles it, apple.com's
-     #globalnav's), its list a closed popover shown as its row, a link, a
-     button opening a link's flyout (another popover, a heading in it) and
-     one opening the search (a heading and a text field, autofocus); the
-     page's own text under them. On html.plain (the server's, for ?plain)
-     the bar can be selected. Each word is its box's width, so that its
-     middle is on it */
+  /* each word is its box's width, so that its middle is on it */
   html, body { margin: 0; }
   body { font: 17px/25px system-ui; -webkit-text-size-adjust: 100%; }
   #bar { position: sticky; top: 0; z-index: 1; height: 44px; background: rgb(200 220 240); -webkit-user-select: none; user-select: none; }
@@ -46,13 +39,8 @@
   <p id="status">ready</p>
 </main>
 <script>
-  // the link followed nowhere
   document.getElementById('link').addEventListener('click', (e) => e.preventDefault());
-  // what the page is now: the flyouts open or not, the focus, the field's
-  // text and what of it is selected, the text selected on the page, what
-  // each element computes for user-select and -webkit-user-select (a
-  // property the browser does not have computes ''), and which of the two
-  // the browser has
+  // a property the browser does not have computes ''
   const field = document.getElementById('input');
   window.cuiState = () => {
     const userSelect = {};
@@ -69,10 +57,8 @@
       supports: [CSS.supports('user-select', 'none'), CSS.supports('-webkit-user-select', 'none')],
     };
   };
-  // for XCUITest (internal/xcuitest): 1s after the last of a step's touches
-  // or keys (a tap's pointerup, a long press's pointerup or pointercancel,
-  // the input a key makes), what it left, sent to the server (/report), then
-  // "reported N" shown, which the one tapping waits for
+  // for XCUITest (internal/xcuitest): "reported N" shows once the server has the report, which the one tapping
+  // waits for
   let n = 0;
   let timer;
   const report = async () => {

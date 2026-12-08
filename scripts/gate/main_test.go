@@ -62,7 +62,6 @@ func TestRunErrorIncludesStdoutAndStderr(t *testing.T) {
 	}
 }
 
-// a failed check is read from its error alone: which command, with which arguments, and how it ended
 func TestRunErrorNamesTheCommandWithItsArgumentsAndCarriesItsExit(t *testing.T) {
 	_, err := run("sh", "-c", "exit 3")
 	if err == nil {
@@ -219,7 +218,6 @@ func TestSummarizeBrowserReportsScannerDrainAndWaitErrors(t *testing.T) {
 	}
 }
 
-// btn.go alone writes its button's class, a test file may, and a file that is not Go has no class
 func TestIsButtonClassExemptNamesBtnGoTestFilesAndNonGoFiles(t *testing.T) {
 	for _, row := range []struct {
 		file string

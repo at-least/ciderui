@@ -4,9 +4,7 @@ import (
 	"fmt"
 )
 
-// SignedInPage holds one signed-in site's reference page (reference/<site>/results/), its
-// probes or tokens and integrity digests.
-// every signed-in site's pages were read at 1920px.
+// every signed-in site's pages were read at 1920px
 type SignedInPage struct {
 	Name, Path, Browser, Date          string
 	Window                             Window
@@ -53,7 +51,6 @@ func (p SignedInPage) Value(name, prop string) (string, error) {
 	return "", fmt.Errorf("reference %s has no probe %s", p.Name, name)
 }
 
-// Token is the token --tb-<name> as the page computed it.
 func (p SignedInPage) Token(name string) (string, error) {
 	for _, t := range p.Tokens {
 		if t.Name == "--tb-"+name {

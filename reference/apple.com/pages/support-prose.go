@@ -6,10 +6,8 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// an Apple Support article's text: its paragraphs, headings, lists and their items, a picture in a
-// step, bold. The article with each of them: support's own (`support`) has no heading,
-// numbered list or picture. Its rules are by the element before (`p + p`, `h2`), as
-// markdown writes them: no class of the page's own reaches a consumer's text.
+// support's own article (`support`) has no heading, numbered list or picture. Its rules are by the element
+// before (`p + p`, `h2`): no class of the page's own reaches a consumer's text.
 func supportProse() pagespec.Page {
 	FLOW := []string{"margin-top", "margin-bottom"}
 	return pagespec.Page{

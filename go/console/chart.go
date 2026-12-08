@@ -8,13 +8,11 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// ConsoleChartScale labels a plot's top and middle gridlines.
 type ConsoleChartScale struct {
 	Peak string
 	Half string
 }
 
-// ConsoleChartAxis labels a plot's first and last buckets.
 type ConsoleChartAxis struct {
 	Start string
 	End   string
@@ -25,10 +23,8 @@ type ConsoleChart struct {
 	// AriaLabel: what the chart shows, in words ("Events: 96, peak 24 in one
 	// day"): the scale and the axis are hidden from assistive technology.
 	AriaLabel string
-	// Scale: with one, the part draws the gridlines it labels.
-	Scale *ConsoleChartScale
-	// Empty is the note centered on a plot with no data ("No data in this
-	// window"); "" for a plot with data.
+	Scale     *ConsoleChartScale
+	// Empty: the note centered on a plot with no data; "" for a plot with data.
 	Empty string
 	Axis  ConsoleChartAxis
 	// Children: <svg class="cui-console-chart-svg"> holding the marks.

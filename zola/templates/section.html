@@ -1,6 +1,4 @@
 {% extends "base.html" %}
-{#- paginate_by throws: ciderui has no pager, and without one the pages
-    after the first would be unreachable. -#}
 {% block title %}{% if section.path == "/" %}{{ config.title }}{% else %}{% if not section.title %}{{ throw(message="ciderui-zola: " ~ section.relative_path ~ " needs a title in its front matter") }}{% endif %}{{ section.title }} - {{ config.title }}{% endif %}{% endblock title %}
 {% block content -%}
 {%- if paginator is defined %}{{ throw(message="ciderui-zola: no pager; remove paginate_by from " ~ section.relative_path) }}{% endif -%}

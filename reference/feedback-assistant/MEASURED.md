@@ -1,10 +1,10 @@
 # Feedback Assistant, measured
 
-Apple's tracker for the reports developers send it: a list of items, each opened beside it, for a site that is one (crashcart, the owner's error tracker: its issues and an issue). Its pages hold the account's reports and only a signed-in browser reaches them (signed out, it sends the browser to Apple's sign-in), so they are read as App Store Connect's are (`../asc/`): in the owner's own Chrome, signed in by the owner, through Claude in Chrome's javascript tool. `go run ./reference/feedback-assistant` runs App Store Connect's reader and check (`internal/signedin`) over this folder's pages and results, each record Go, `results/<spec>.go`.
+Apple's tracker for the reports developers send it: a list of items, each opened beside it, for a site that is one (crashcart, the owner's error tracker: its issues and an issue). Its pages hold the account's reports and only a signed-in browser reaches them (signed out, it sends the browser to Apple's sign-in), so they are read as App Store Connect's are (`../asc/`): in the owner's own Chrome, signed in by the owner, through Claude in Chrome's javascript tool.
 
 An element is recorded by its tag, classes and role, never its text, link or label; the reader writes a run of six digits or more as `<app>` (App Store Connect's word for it), here the feedback's number. Read only: the pages were reached by the address bar; nothing was typed, clicked, saved or sent. The list's other items are Apple's announcements, unread, and opening one marks it read, so none was opened; the feedback opened is the owner's own, already read.
 
-Chrome 154 on Linux at 2 device pixels; read 2026-10-23: `item` at 00:21 UTC in a 1920 by 954 window, `list` at 00:51 UTC in a 1920 by 898 one, after the owner signed in again (the session had ended between the two).
+Chrome 154 on Linux at 2 device pixels; read 2026-10-23: `item` at 00:21 UTC in a 1920 by 954 window, `list` at 00:51 UTC in a 1920 by 898 one.
 
 | spec | page | what |
 | --- | --- | --- |

@@ -1,7 +1,5 @@
-// Command fetch fetches what the checks run beside the module's own code: the
-// pinned tools (internal/pinned) and Playwright's driver, the Node.js it runs
-// on with it. The test image's build runs it, so a run in the image reaches no
-// network for them.
+// Command fetch is run by the test image's build, so a run in the image reaches no network for the pinned tools
+// and Playwright's driver.
 package main
 
 import (

@@ -1,10 +1,6 @@
-// ring(selector, png): the element's box and its accent's pixels beside it
-// in the window's picture (a PNG in base64, at the screen's pixels): in the
-// 8px left of its box and the 8px right of it, down the window's whole
-// height, where its ring's sides are drawn (2px of the accent 3px out:
-// tokens.css) and nothing else of the page is the accent. visible is
-// :focus-visible, hasFocus document.hasFocus(): false in a window that is not
-// in front, where Safari matches no :focus.
+// Read in the 8px left and right of the element's box, down the window's whole height, where its ring's
+// sides are drawn (2px of the accent 3px out: tokens.css) and nothing else of the page is the accent.
+// hasFocus is false in a window that is not in front, where Safari matches no :focus.
 async function ring(selector, png) {
   const el = document.querySelector(selector);
   const box = el.getBoundingClientRect();

@@ -206,7 +206,6 @@ func TestClaimLineShowsWhatASectionHasAndWhatAFailedOneWanted(t *testing.T) {
 	}
 }
 
-// closingPage is a page of which only Close is called; it counts the calls.
 type closingPage struct {
 	probe.Page
 

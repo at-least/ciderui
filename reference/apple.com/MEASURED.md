@@ -26,7 +26,7 @@ Measured 2026-10-19 in Playwright's Chromium 151 on Linux, with `--font-render-h
 | `home-footer` | https://www.apple.com/ | the footer on a phone, a directory section opened (clicked once, so a spec of its own) |
 | `bag-accordion` | https://www.apple.com/shop/bag | the bag's accordion opened (clicked once, so a spec of its own): its outer item and chevron, its compact items, the first opened |
 | `airpods` | https://www.apple.com/airpods-pro/ | a light page: a large stat (its captions and value), a footnote's mark |
-| `ribbon` | https://www.apple.com/airpods/ | the ribbon (the iPhone page's until 2026-11-13, when its own became a campaign's part with no link), the message above the content: its ground, type, padding and width, its link, its motion (the animations and their keyframes), read once it has run at each width; its ground is the page's, held to `bag:ribbon` |
+| `ribbon` | https://www.apple.com/airpods/ | the ribbon, the message above the content (the iPhone page's own is a campaign's part with no link): its ground, type, padding and width, its link, its motion (the animations and their keyframes), read once it has run at each width; its ground is the page's, held to `bag:ribbon` |
 | `newsroom-article` | https://www.apple.com/newsroom/2026/10/apple-unveils-the-new-apple-tv-4k/ | a Newsroom press release: the article's column and rhythm, its header (eyebrow, headline, subhead), its copy and what markdown writes in it (a paragraph, a link, a footnote's mark, a subhead, a list), a figure and its caption, its footnotes, the related stories' rows, Newsroom's own local nav |
 | `newsroom-index` | https://www.apple.com/newsroom/ | the latest stories: the feed's ground, its heading, the grid, its tiles one, two and three across (picked by their place: the page's script reclasses them by the window) |
 | `newsroom-archive` | https://www.apple.com/newsroom/archive/ | the archive: a month's heading over ruled rows, each a link with its picture, category, headline and date |
@@ -73,19 +73,17 @@ Each is read at 1600, 1200, 900 and 390px wide (one width inside each of apple.c
 
 ## Read again 2026-11-13
 
-Every spec was read again in the same browsers. The results stay those of the dates above, except `tv-player*`, `ribbon` and `giftcard`, written again: every value a check reads matched today but tv.apple.com's player's (decision 28, followed then; withdrawn by decision 69) and the ribbon's ground (a page's own, now held to `bag:ribbon`). These no longer read whole, apple.com's pages having moved; no check reads what they miss, so their results stand as the record of their date:
+Every spec was read again in the same browsers. The results stay those of the dates above, except `tv-player*`, `ribbon` and `giftcard`, written again. These no longer read whole, apple.com's pages having moved; no check reads what they miss, so their results stand as the record of their date:
 
 | spec | what is gone |
 | --- | --- |
-| `home`, `home-tw` | `hero.callout`; the global nav is dark today (a campaign's hero), so a read would overwrite the light nav the checks read |
+| `home`, `home-tw` | `hero.callout`; the global nav was dark that day (a campaign's hero), where a read overwrites the light nav the checks read |
 | `iphone` | `section.image-accordion` |
 | `appstore-ratings-dark` | the ratings' graph at 390px |
 | `newsroom-index` | the fourth tile at 390px |
 | `ricmodal` | the trade-in modal's container to 735px |
 | `ricmodal-dark`, `localnav-dark` | the page's trigger (a timeout): the M5 modal's link, the local nav's menu button |
 | `store`, `touch-store` | the dark card with an orange tag at 390px, and the light one to 900px |
-
-The search's, the flyouts' and the bag's flyout's values moved most (300 to 450 each); decision 36 removed those parts.
 
 ## What it showed
 
@@ -98,7 +96,7 @@ The search's, the flyouts' and the bag's flyout's values moved most (300 to 450 
 | color | value | where |
 | --- | --- | --- |
 | text | `#1d1d1f` | every page's body |
-| secondary text | `#6e6e73` | `product:stat.caption`, `store:shelf.subheader`, `home:hero.callout` (gone from the home page 2026-11-13) |
+| secondary text | `#6e6e73` | `product:stat.caption`, `store:shelf.subheader`, `home:hero.callout` |
 | tertiary, a control's edge | `#86868b` | `buy:option` border, `signin:field.input` border, `signin:checkbox` |
 | page | `#ffffff` | the home page's and the bag's body (the store's home page is on `#f5f5f7`) |
 | alternate ground | `#f5f5f7` | `home:hero.tile`, `home:footer`, `bag:ribbon` |

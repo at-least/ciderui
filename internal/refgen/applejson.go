@@ -22,7 +22,6 @@ func (r *reader) fail(format string, args ...any) {
 	}
 }
 
-// o's members, each key one of keys, the keys every listed with a ! present
 func (r *reader) object(v ojson.Value, keys ...string) map[string]ojson.Value {
 	o, ok := v.(ojson.Object)
 	if !ok {
@@ -330,7 +329,6 @@ func probeJSON(probe reference.Probe) ojson.Value {
 	return out
 }
 
-// PageJSON is the page as the probe's record: the members in the order it writes them.
 func PageJSON(page reference.Page) ojson.Object {
 	widths := ojson.Object{}
 	for _, w := range page.Widths {

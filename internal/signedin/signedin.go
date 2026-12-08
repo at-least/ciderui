@@ -1,11 +1,5 @@
-// Package signedin implements the CLI for reading Apple's signed-in reference sites
-// using a shared Chrome profile and ids.json stored outside the repository so no account IDs are committed.
-//
-//	go run ./reference/<site> --login          sign in via Chrome
-//	go run ./reference/<site> --run <spec>     read and save via Playwright
-//	go run ./reference/<site> <spec>           print in-page script
-//	go run ./reference/<site> --save <spec> <file>
-//	go run ./reference/<site> --check <spec>
+// Package signedin reads Apple's signed-in reference sites with a Chrome profile and an ids.json kept outside the
+// repository, so no account id is committed.
 package signedin
 
 import (
@@ -31,8 +25,6 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// the reader's argument and what its digest is of, as the spec's JSON tags write
-// it: the probes, or the token spec. A list none was named for is an empty array
 func specGiven(spec signedinspec.Spec) ojson.Value {
 	if spec.Tokens != nil {
 		tokens := *spec.Tokens
@@ -54,8 +46,7 @@ func listed(names []string) []string {
 	return names
 }
 
-// jsonValue is v as encoding/json writes it. It panics where that fails, which
-// only a field of a kind it cannot write can make
+// it panics where encoding/json fails, which only a field of a kind it cannot write can make
 func jsonValue(v any) ojson.Value {
 	raw, err := json.Marshal(v)
 	if err != nil {
@@ -68,17 +59,13 @@ func jsonValue(v any) ojson.Value {
 	return value
 }
 
-// JSON.stringify(val) with no indent; panics if val holds a
-// non-UTF-8 string or an ojson.Number that is not a number
 func stringify(val ojson.Value) string {
 	var buf bytes.Buffer
 	writeJSON(&buf, val, false)
 	return buf.String()
 }
 
-// JSON.stringify(val) with no indent and each object's keys sorted
-// in UTF-16 order, matching the in-page reader's canon() so digests match byte
-// for byte
+// keys sorted in UTF-16 order as the in-page reader's canon() sorts them, so digests match byte for byte
 func canonical(val ojson.Value) string {
 	var buf bytes.Buffer
 	writeJSON(&buf, val, true)
@@ -170,10 +157,6 @@ type siteCLI struct {
 func (c siteCLI) idsFile() string     { return filepath.Join(c.profileDir, "ids.json") }
 func (c siteCLI) cookiesFile() string { return filepath.Join(c.profileDir, "cookies.json") }
 
-// CLI is the command line over reference/<site>'s specs and its records (results/
-// pages.go's Pages), so every signed-in site is read and checked by the one reader.
-// --run and --save write a record under reference/<site>/results. origin is the
-// site's. It returns the process exit code.
 func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[string]reference.SignedInPage) int {
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
@@ -308,8 +291,6 @@ func script(name string, spec signedinspec.Spec) string {
 	return "await " + pageCall(name, spec)
 }
 
-// pageCall is the call the page runs for a spec: its reader with the argument
-// specGiven writes, the tokens reader with the download's name too
 func pageCall(name string, spec signedinspec.Spec) string {
 	if spec.Tokens != nil {
 		return fmt.Sprintf("(%s)(%s, %s)", tokens, stringify(specGiven(spec)), ojson.Marshal(ojson.String(name+".json")))
@@ -358,8 +339,6 @@ func text(val ojson.Value) string {
 	}
 }
 
-// file is the record as the page handed it back, its result's members and
-// sha256
 func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (string, []string) {
 	var result ojson.Object
 	for _, member := range file {
@@ -416,8 +395,6 @@ func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (strin
 	return summary, nil
 }
 
-// printVerdict checks the record against the spec and prints what it finds: a
-// FAIL line for each fail, or the ok line. It returns 1 where any failed, else 0.
 func printVerdict(name string, spec signedinspec.Spec, file ojson.Object) int {
 	summary, fails := verifyRecord(name, spec, file)
 	if len(fails) > 0 {
@@ -478,7 +455,6 @@ func unwrapReaderOutput(name string, raw []byte) ([]byte, error) {
 }
 
 // Apple's session cookies have no expiry and Chrome drops them on quit, so --login saves them to cookies.json and each launch restores them.
-// cookies is what the file held; none before the first --login.
 func (c siteCLI) chrome(cookies []playwright.OptionalCookie) (*playwright.Playwright, playwright.BrowserContext, error) {
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {
@@ -556,8 +532,6 @@ func (c siteCLI) login(cookies []playwright.OptionalCookie) (err error) {
 
 // called every 5s while --login's window is open, because closing a macOS Chrome
 // window leaves the process alive without triggering close.
-// each failure is returned for login to print: a silent one leaves the next run
-// signed out with no cause shown
 func keepCookies(read func(urls ...string) ([]playwright.Cookie, error), cookiesPath string) error {
 	cookies, err := read()
 	if err != nil {
@@ -570,8 +544,6 @@ func keepCookies(read func(urls ...string) ([]playwright.Cookie, error), cookies
 	return os.WriteFile(cookiesPath, raw, 0o600)
 }
 
-// ids is what ids.json holds for the site, each placeholder's value; none before
-// any is saved.
 func (c siteCLI) ids() (map[string]string, error) {
 	idsPath := c.idsFile()
 	raw, err := os.ReadFile(idsPath)

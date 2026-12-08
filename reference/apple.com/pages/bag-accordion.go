@@ -6,11 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The bag's accordion, opened (clicked once, at the first width: what it
-// opens stays so, so these probes are a spec of their own): the outer item
-// (the bag's questions, a large title) and its chevron, then, opened, its
-// compact items (a question, its chevron), the first of those opened (its
-// answer, the chevron's color).
+// Opened by a click at the first width, which leaves it open at the later ones: a spec of its own.
 func bagAccordion() pagespec.Page {
 	return pagespec.Page{
 		URL:  "https://www.apple.com/shop/bag",
@@ -26,7 +22,7 @@ func bagAccordion() pagespec.Page {
 			{Name: "compact.button", Select: ".rc-accordion-compact > .rc-accordion-item .rc-accordion-button", Props: []string{"padding-top", "padding-bottom", "display", "text-align", "cursor"}, Box: true},
 			{Name: "compact.title", Select: ".rc-accordion-compact .rc-accordion-title", Props: typeProps},
 			{Name: "compact.icon", Select: ".rc-accordion-compact .rc-accordion-chevrondown", Props: slices.Concat([]string{"color"}, motionProps), Box: true, States: []string{"hover"}},
-			// its button hovered: the chevron's color (the button's hover, not the icon's)
+			// the chevron's color follows its button's hover, not its own
 			{Name: "compact.icon-hover", Select: ".rc-accordion-compact .rc-accordion-chevrondown", StateOn: ".rc-accordion-compact > .rc-accordion-item .rc-accordion-button", Props: []string{"color"}, States: []string{"hover"}},
 			{Name: "compact.svg", Select: ".rc-accordion-compact .accordion-icon-svg", Props: []string{"width", "height"}, Box: true},
 			{Name: "compact.line", Select: ".rc-accordion-compact .accordion-icon-svg polyline", Props: []string{"stroke-width", "stroke-linecap", "stroke-linejoin"}},

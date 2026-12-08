@@ -1,10 +1,3 @@
-// Command safari runs the parts' cases in Safari, on this Mac's host, apart from the gate:
-//
-//	go run ./scripts/safari [<package>...]
-//
-// With no package, every part (./components/...). One package at a time: safaridriver drives
-// one Safari on the host (internal/probe's lock). Under UPDATE_GOLDEN=1 the packages are recorded,
-// then verified against what was just recorded.
 package main
 
 import (
@@ -18,9 +11,8 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// the round's command: -count=1 (no passed result from a cache that knows nothing of the browser),
-// the browser tag (the cases are tagged) and -v (a passed package's printed counts are dropped without it);
-// -p 1 (the command's doc: one Safari on the host)
+// -count=1: go test's cache knows nothing of the browser; -v: a passed package's printed counts are dropped
+// without it; -p 1: safaridriver drives one Safari on the host (internal/probe's lock)
 var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-v"}
 
 var everyPart = []string{"./components/..."}
@@ -37,9 +29,8 @@ type pass struct {
 	env  []string
 }
 
-// a recording is one command: its packages recorded, then verified with the variable gone, so a
-// record that Safari does not read the same twice fails the run that wrote it. Each pass's environment is the
-// caller's less UPDATE_GOLDEN, which the recording pass alone gets back
+// a recording is verified with the variable gone, so a record that Safari does not read the same twice fails the
+// run that wrote it
 func passes(recording bool, environ []string) []pass {
 	env := []string{}
 	for _, entry := range environ {

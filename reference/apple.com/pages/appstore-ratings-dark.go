@@ -2,8 +2,7 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// appstore-ratings' bars with the system's appearance dark: the App Store's
-// web page follows it.
+// The App Store's web page follows the system's appearance.
 func appstoreRatingsDark() pagespec.Page {
 	s := appstoreRatings()
 	s.ColorScheme = "dark"

@@ -27,7 +27,6 @@ type GlobalNavLink struct {
 	Post bool
 }
 
-// GlobalNav stays at the top of the page, over it (globalnav.css).
 type GlobalNav struct {
 	// Wordmark: the site's name, drawn in the kit's type; the home link's
 	// text and so its accessible name.

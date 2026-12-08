@@ -6,10 +6,8 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// Apple Developer Forums' post list (`/forums/latest`), signed out: a row's
-// title, excerpt, tags and stats, and the list's rule.
-// The site draws one list for a wide window (`.desktop-view`) and another to its
-// phone width (`.mobile-view`), each hidden at the other's widths.
+// Signed out. The site draws one list for a wide window (`.desktop-view`) and another to its phone width
+// (`.mobile-view`), each hidden at the other's widths.
 func forumsList() pagespec.Page {
 	desktop := ".content-list-wrapper.desktop-view article.article-entry"
 	mobile := ".content-list-wrapper.mobile-view article.article-entry"

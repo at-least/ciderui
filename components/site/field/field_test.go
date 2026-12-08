@@ -27,9 +27,8 @@ var (
 
 func dark(html string) string { return `<div class="cui-dark">` + html + `</div>` }
 
-// the stylesheet's :-webkit-autofill rules copied onto a class: no script can make
-// a browser autofill. Its reason is the copy's, so a rule dropped fails here. Safari names the
-// selector :autofill in a rule's text (measured 2026-12-03), Chromium :-webkit-autofill: both are found
+// the stylesheet's autofill rules copied onto a class, since no script can make a browser autofill:
+// Safari names the selector :autofill in a rule's text, Chromium :-webkit-autofill
 const autofilled = `<script>
   const copy = (rules) => { for (const rule of [...rules]) {
     if (rule.cssRules) copy(rule.cssRules);

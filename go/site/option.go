@@ -13,7 +13,6 @@ import (
 // OptionGroup is apple.com's buy-page choice, one form field's radios drawn as
 // tiles. It writes no element of its own: its options are the page's to place.
 type OptionGroup struct {
-	// Name: the radios' form field.
 	Name string
 	// Value: the checked option's Value, one of the Options'; "" checks none,
 	// the choice a required group leaves to the reader.

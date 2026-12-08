@@ -6,10 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// apple.com's Newsroom, its archive: each month a heading over ruled rows,
-// each row a link with its picture, its category, its headline and its
-// date. The filter bar above (a script's) and the button that loads more
-// are not read.
+// The filter bar above (a script's) and the button that loads more are not read.
 func newsroomArchive() pagespec.Page {
 	return pagespec.Page{
 		URL:    "https://www.apple.com/newsroom/archive/",

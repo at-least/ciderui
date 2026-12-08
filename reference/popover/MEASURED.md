@@ -36,5 +36,3 @@ BROWSER=safari go run ./reference/popover      # Safari quit first (internal/pro
 BROWSER=chromium go run ./reference/popover
 BROWSER=firefox go run ./reference/popover     # Playwright's Firefox: go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox
 ```
-
-`main.go` serves `page.html` on 127.0.0.1, clicks and presses through `internal/probe` (`click`, `press`: the browser's own input) and fails if a claim does not hold.

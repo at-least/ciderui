@@ -10,8 +10,6 @@ import (
 	"testing"
 )
 
-// every record the Node probes wrote reads back and writes byte for byte:
-// the writer is JSON.stringify(v, null, 1)'s
 func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 	signedIn := regexp.MustCompile(`/reference/(asc|apple-account|developer-account|feedback-assistant)/`)
 	files, err := filepath.Glob("../../reference/*/results/*.json")
@@ -83,7 +81,6 @@ func TestFloatWritesTheShortestTextJavaScriptWrites(t *testing.T) {
 	}
 }
 
-// a number JSON has no form for stops the writer, naming it
 func TestFloatPanicsOnNaNAndInfinity(t *testing.T) {
 	t.Parallel()
 	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
@@ -95,7 +92,6 @@ func TestFloatPanicsOnNaNAndInfinity(t *testing.T) {
 	}
 }
 
-// panicOf returns what fn panicked with, nil when it did not.
 func panicOf(fn func()) (recovered any) {
 	defer func() { recovered = recover() }()
 	fn()
@@ -119,7 +115,6 @@ func TestObjectGetGivesNilForAKeyItLacks(t *testing.T) {
 	}
 }
 
-// as {...o, ...members}: a key o has keeps its place and takes the new value, a new key goes last
 func TestObjectWithReplacesInPlaceAndAppendsNew(t *testing.T) {
 	t.Parallel()
 	orig := Object{{Key: "a", Value: Number("1")}, {Key: "b", Value: Number("2")}}
@@ -170,8 +165,6 @@ func TestParseRejectsInvalidInput(t *testing.T) {
 	}
 }
 
-// Marshal writes what JSON.stringify(v, null, 1) writes, leaving out an object's undefined member and
-// writing null for an array's
 func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 	cases := []struct {
 		name string
@@ -219,7 +212,6 @@ func TestMarshalIndentsOneSpaceAsJSONStringifyDoes(t *testing.T) {
 	}
 }
 
-// Parse keeps each key in its place, a repeated key and a number's literal text
 func TestParseKeepsKeyOrderRepeatedKeysAndNumberText(t *testing.T) {
 	const text = `{"b":[1,"s",true,null,{"a":-2.5e3}],"a":"again"}`
 	val, err := Parse([]byte(text))
@@ -231,7 +223,6 @@ func TestParseKeepsKeyOrderRepeatedKeysAndNumberText(t *testing.T) {
 	}
 }
 
-// MarshalCompact writes what JSON.stringify(v) writes
 func TestMarshalCompactWritesAsJSONStringifyDoes(t *testing.T) {
 	cases := []struct {
 		name string
@@ -275,7 +266,6 @@ func TestMarshalCompactWritesAsJSONStringifyDoes(t *testing.T) {
 	}
 }
 
-// a String or a key that is not UTF-8 stops the writer
 func TestMarshalPanicsOnAStringOrKeyThatIsNotUTF8(t *testing.T) {
 	cases := []struct {
 		name string

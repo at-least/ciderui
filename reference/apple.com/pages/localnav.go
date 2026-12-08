@@ -25,7 +25,7 @@ func localnavProbes() []pagespec.Probe {
 		{Name: "localnav.chevron-image", Select: "#ac-localnav .ac-ln-menucta-chevron", Scroll: scroll, Props: slices.Concat([]string{"color", "opacity"}, motionProps, flexProps), Box: true, States: []string{"hover"}, Widths: []int{833, 390}},
 		{Name: "localnav.chevron-svg", Select: "#ac-localnav .ac-ln-menucta-chevron svg", Scroll: scroll, Props: []string{"width", "height", "transform"}, Box: true, Position: true, Widths: []int{833, 390}},
 		{Name: "localnav.tray", Select: "#ac-localnav .ac-ln-menu-tray", Scroll: scroll, Props: slices.Concat([]string{"visibility", "max-height", "overflow-y"}, motionProps), Box: true, Widths: []int{833, 390}},
-		// its menu opened by the chevron: last, as the page stays so
+		// last: the page stays so after the click
 		{Name: "tray.open", Click: "#ac-localnav .ac-ln-menucta", Animations: "#ac-localnav", Select: "#ac-localnav .ac-ln-menu-tray", Scroll: scroll, Props: slices.Concat([]string{"visibility", "max-height"}, motionProps), Box: true, Position: true, Widths: []int{390}},
 		{Name: "tray.background", Select: "#ac-localnav .ac-ln-background", Scroll: scroll, Props: slices.Concat([]string{"background-color"}, blurProps, motionProps), Box: true, Widths: []int{390}},
 		{Name: "tray.rule", Select: "#ac-localnav .ac-ln-background", Pseudo: "::after", Scroll: scroll, Props: []string{"background-color", "height", "top"}, Widths: []int{390}},
@@ -37,12 +37,8 @@ func localnavProbes() []pagespec.Probe {
 	}
 }
 
-// apple.com's local nav, the one most product pages carry under the global
-// nav (MacBook Air's, light): the bar, sticky, its material and its rule,
-// the product's name, its links (the current page's marked), its Buy
-// button, and to 833px its menu, opened by its chevron. Everything is read
-// with the page scrolled (the bar stuck to the top), but `*.top`, at the top;
-// the menu is the bar to 833px, from 834px (the global nav's step).
+// Everything is read with the page scrolled (the bar stuck to the top) but `*.top`, at the top. The bar steps
+// at 833/834px, the global nav's step.
 func localnav() pagespec.Page {
 	return pagespec.Page{URL: "https://www.apple.com/macbook-air/", Widths: []int{1600, 1200, 900, 834, 833, 390}, Probes: localnavProbes()}
 }

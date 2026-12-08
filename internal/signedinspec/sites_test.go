@@ -10,8 +10,6 @@ import (
 	feedback "github.com/at-least/ciderui/reference/feedback-assistant/pages"
 )
 
-// every spec each signed-in site's pages hold reads probes or tokens: a spec reading both is
-// refused where the runner reads it, and here before a run does
 func TestEverySpecASiteHoldsReadsProbesOrTokens(t *testing.T) {
 	sites := map[string]map[string]signedinspec.Spec{
 		"apple-account":      account.Specs,

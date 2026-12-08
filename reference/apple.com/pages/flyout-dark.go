@@ -2,9 +2,8 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// The global nav's flyouts on a dark page, iPhone 18 Pro's (its bar clear,
-// product:nav): flyout.go's probes, at 1600px. The Newsroom's dark nav
-// opens none (`globalnav-submenus-disabled` on its nav).
+// The Newsroom's dark nav opens no flyout (`globalnav-submenus-disabled` on its nav), so the dark page read
+// is iPhone 18 Pro's.
 func flyoutDark() pagespec.Page {
 	s := flyout()
 	s.URL = "https://www.apple.com/iphone-18-pro/"

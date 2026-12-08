@@ -37,7 +37,6 @@ func TestTailwindIsPinnedForLabAndNothingElseIs(t *testing.T) {
 	}
 }
 
-// a platform nothing is pinned for is refused by name before anything is fetched or made
 func TestToolsRefuseAPlatformNothingIsPinnedFor(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -69,7 +68,6 @@ func TestToolsRefuseAPlatformNothingIsPinnedFor(t *testing.T) {
 	}
 }
 
-// the npm registry serves scoped tarballs at /@scope%2fpkg/-/pkg-version.tgz
 func TestNPMURL(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -86,8 +84,6 @@ func TestNPMURL(t *testing.T) {
 	}
 }
 
-// sums are the upstream release SHA-256 digests: each is 64 lowercase hex characters, and Lucide's
-// package is at the version go/lucide holds
 func TestEveryPinnedSumIsASha256(t *testing.T) {
 	t.Parallel()
 	isSum := func(sum string) bool {
@@ -142,7 +138,6 @@ func TestUtilitiesEntry(t *testing.T) {
 	}
 }
 
-// the child's TMPDIR is the one given, in place of the caller's; the caller's list is not touched
 func TestWithTMPDIRReplacesTheCallersTMPDIR(t *testing.T) {
 	t.Parallel()
 	env := []string{"PATH=/usr/bin", "TMPDIR=/old/one", "TMPDIR_EXTRA=keep", "TMPDIR=/old/two"}
@@ -152,7 +147,6 @@ func TestWithTMPDIRReplacesTheCallersTMPDIR(t *testing.T) {
 	}
 }
 
-// withTMPDIR makes a list of its own: the caller's environment is as it was
 func TestWithTMPDIRLeavesTheCallersListAsItWas(t *testing.T) {
 	t.Parallel()
 	before := []string{"PATH=/usr/bin", "TMPDIR=/old/one"}
@@ -183,8 +177,6 @@ func TestNewBuildsTheCacheUnderCideruiForThisPlatform(t *testing.T) {
 	}
 }
 
-// a tree is named by a digest of every package's name, version and sum, under the cache's directory:
-// a package changed is another tree, as is another directory
 func TestJSDomTreeIsKeyedByItsPackages(t *testing.T) {
 	t.Parallel()
 	pkgs := []npmPkg{
@@ -214,7 +206,6 @@ func TestJSDomTreeIsKeyedByItsPackages(t *testing.T) {
 	}
 }
 
-// an answer that is not 200 fails naming the URL and the status, and no cache directory is made
 func TestFetchFailsAnAnswerThatIsNotOK(t *testing.T) {
 	t.Parallel()
 	twAsset := tailwindAssets["linux/arm64"]
@@ -229,8 +220,6 @@ func TestFetchFailsAnAnswerThatIsNotOK(t *testing.T) {
 	}
 }
 
-// a file whose sum is not the pinned one is refused naming both sums, leaving neither the file nor
-// a staging one
 func TestFetchRefusesAFileWhoseSumDiffers(t *testing.T) {
 	t.Parallel()
 	twAsset := tailwindAssets["linux/arm64"]
@@ -251,7 +240,6 @@ func TestFetchRefusesAFileWhoseSumDiffers(t *testing.T) {
 	}
 }
 
-// a fetched file is published at <cache>/<sum>/<name> with the mode asked
 func TestFetchGivesTheFileItsModeAndOneRequest(t *testing.T) {
 	t.Parallel()
 	payload := []byte("#!/bin/sh\necho ok\n")
@@ -281,7 +269,6 @@ func TestFetchGivesTheFileItsModeAndOneRequest(t *testing.T) {
 	}
 }
 
-// a warm cache makes no request and writes nothing: a read-only cache serves the file
 func TestWarmCacheFetchesNothing(t *testing.T) {
 	t.Parallel()
 	payload := []byte("#!/bin/sh\necho ok\n")
@@ -308,8 +295,6 @@ func TestWarmCacheFetchesNothing(t *testing.T) {
 	}
 }
 
-// a file already published is left as it is: link(2) never replaces it, so a racing reader's
-// fork() inherits no write descriptor (the comment above publishFile)
 func TestPublishFileLeavesAFileAlreadyThere(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -325,8 +310,6 @@ func TestPublishFileLeavesAFileAlreadyThere(t *testing.T) {
 	}
 }
 
-// Zola is the member the pin names, taken out of its archive executable at <sum>/zola; no other
-// member is extracted
 func TestZolaUnpacksTheMemberThePinNames(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -353,7 +336,6 @@ func TestZolaUnpacksTheMemberThePinNames(t *testing.T) {
 	}
 }
 
-// an unpacked binary is warm without its archive
 func TestUnpackedBinaryIsWarmWithoutItsArchive(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -366,7 +348,6 @@ func TestUnpackedBinaryIsWarmWithoutItsArchive(t *testing.T) {
 	}
 }
 
-// a member already unpacked is warm without its archive, as archivedBin serves it
 func TestUnpackFileIsWarmWithoutItsArchive(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -377,7 +358,6 @@ func TestUnpackFileIsWarmWithoutItsArchive(t *testing.T) {
 	}
 }
 
-// a package already unpacked is warm without its archive, as ensurePkg serves it
 func TestUnpackDirIsWarmWithoutItsArchive(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -388,7 +368,6 @@ func TestUnpackDirIsWarmWithoutItsArchive(t *testing.T) {
 	}
 }
 
-// Node is pinned for the host alone; its member is deep in the archive and lands at <sum>/node
 func TestNodeUnpacksFromItsMemberPath(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -410,7 +389,6 @@ func TestNodeUnpacksFromItsMemberPath(t *testing.T) {
 	}
 }
 
-// an archive without the member is refused naming it, and nothing is written where it would land
 func TestUnpackFileRefusesAnArchiveWithoutTheMember(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -425,8 +403,6 @@ func TestUnpackFileRefusesAnArchiveWithoutTheMember(t *testing.T) {
 	}
 }
 
-// each list names its tools in order, the host's every one the gate's checks read (a tool left off
-// downloads in the middle of a test) and the image's none it cannot run
 func TestFetchLists(t *testing.T) {
 	t.Parallel()
 	if got, want := toolsFor("darwin").names(), []string{"tailwind", "zola", "lucide", "axe", "node", "jsdom"}; !slices.Equal(got, want) {
@@ -437,7 +413,6 @@ func TestFetchLists(t *testing.T) {
 	}
 }
 
-// a cache with the image's three tools seeded, as scripts/fetch leaves it: nothing is left to request
 func imageCache(t *testing.T) Cache {
 	t.Helper()
 	dir := t.TempDir()
@@ -450,8 +425,6 @@ func imageCache(t *testing.T) Cache {
 	return testCache
 }
 
-// the image's list fetches the browser half's tools with none of the host's present (no request is
-// made for Node, Lucide or jsdom): axe's package is unpacked under its sum
 func TestImageListFetchesWithNoneOfTheHostsTools(t *testing.T) {
 	t.Parallel()
 	testCache := imageCache(t)
@@ -470,7 +443,6 @@ func TestImageListFetchesWithNoneOfTheHostsTools(t *testing.T) {
 	}
 }
 
-// a host's cache with every tool warm but Lucide, whose requests then fail with offlineErr
 func hostCacheShortOfLucide(t *testing.T) (Cache, *httpDouble, error) {
 	t.Helper()
 	dir := t.TempDir()
@@ -488,7 +460,6 @@ func hostCacheShortOfLucide(t *testing.T) (Cache, *httpDouble, error) {
 	return cache, server, offlineErr
 }
 
-// fetchEach stops at the first tool whose fetch fails, with that request's error naming its URL
 func TestFetchEachFailsNamingTheToolItLacks(t *testing.T) {
 	t.Parallel()
 	cache, server, offlineErr := hostCacheShortOfLucide(t)
@@ -501,7 +472,6 @@ func TestFetchEachFailsNamingTheToolItLacks(t *testing.T) {
 	}
 }
 
-// Fetch reads the host's list on the host, a Mac: the image's three tools warm, it goes on to Lucide
 func TestFetchReadsTheHostsListOfTools(t *testing.T) {
 	t.Parallel()
 	if runtime.GOOS != "darwin" {
@@ -517,8 +487,6 @@ func TestFetchReadsTheHostsListOfTools(t *testing.T) {
 	}
 }
 
-// the host's list, with every tool seeded, fetches with nothing to request; Lucide's package is
-// unpacked under its sum
 func TestHostListFetchesAndLucideUnpacks(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -545,8 +513,6 @@ func TestHostListFetchesAndLucideUnpacks(t *testing.T) {
 	}
 }
 
-// jsdom's 28 tarballs under their sums, the first package already unpacked warm, the rest under
-// alternating top-level directories (package, custom-root)
 func seedJSDom(t *testing.T, dir string) string {
 	t.Helper()
 	tree := jsdomTree(dir, jsdomPkgs)
@@ -564,9 +530,6 @@ func seedJSDom(t *testing.T, dir string) string {
 	return tree
 }
 
-// jsdom is the tree jsdomTree names: a package already there stays, each other is unpacked into
-// node_modules/<name> whatever its archive's top-level directory, and once: with every archive gone
-// the tree is warm and nothing is asked for
 func TestJSDomUnpacksEachPackageOnce(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -596,8 +559,6 @@ func TestJSDomUnpacksEachPackageOnce(t *testing.T) {
 	}
 }
 
-// a jsdom package that cannot be fetched fails FetchJSDom with that request's error, naming the
-// package: the tree is not handed over half unpacked
 func TestJSDomFailsNamingAPackageItCannotFetch(t *testing.T) {
 	t.Parallel()
 	offlineErr := errors.New("offline")
@@ -609,8 +570,6 @@ func TestJSDomFailsNamingAPackageItCannotFetch(t *testing.T) {
 	}
 }
 
-// an archive that could escape its directory, or is no package, is refused and leaves nothing: no
-// destination, no staging directory
 func TestUnpackDirRefusesUnsafeAndMalformedArchives(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -647,7 +606,6 @@ func TestUnpackDirRefusesUnsafeAndMalformedArchives(t *testing.T) {
 	}
 }
 
-// a file where the package goes is no package already there: the archive is refused and the file stays
 func TestUnpackDirRefusesAFileWhereThePackageGoes(t *testing.T) {
 	t.Parallel()
 	workDir := t.TempDir()
@@ -665,10 +623,6 @@ func TestUnpackDirRefusesAFileWhereThePackageGoes(t *testing.T) {
 
 // not t.Parallel() because this test writes and execs a temp script; a concurrent
 // test's fork() can inherit the open write FD and trigger Linux ETXTBSY (golang/go#22315)
-//
-// concurrent fetchers close write FDs and chmod 0o755 before the publish, leaving one executable
-// file with zero .fetch-* leftovers; exec runs after every fetch returned, so no sibling's open temp-file FD
-// triggers Linux ETXTBSY
 func TestConcurrentFetchesPublishOneExecutableThatRuns(t *testing.T) {
 	const workers = 16
 	script := []byte("#!/bin/sh\nprintf ok\n")
@@ -718,8 +672,6 @@ func TestConcurrentFetchesPublishOneExecutableThatRuns(t *testing.T) {
 	}
 }
 
-// concurrent unpackDir callers racing on os.Rename both succeed and leave zero .unpack-*
-// directories behind
 func TestConcurrentUnpackDirsLeaveOneDirectory(t *testing.T) {
 	const workers = 16
 	unpackRoot := t.TempDir()
@@ -762,8 +714,7 @@ func TestConcurrentUnpackDirsLeaveOneDirectory(t *testing.T) {
 // not t.Parallel() because this test writes and execs a temp script; a concurrent
 // test's fork() can inherit the open write FD and trigger Linux ETXTBSY (golang/go#22315)
 //
-// a Tailwind standing in for the pinned binary, /bin/sh builtins only so the test needs no PATH on
-// NixOS: it writes the output with its TMPDIR and KEEP_VAR, and fails when the output is a directory
+// a Tailwind standing in for the pinned binary: /bin/sh builtins only, so the test needs no PATH on NixOS
 const fakeTailwind = `#!/bin/sh
 if [ "$1" != "-i" ] || [ "$3" != "-o" ] || [ "$5" != "--minify" ]; then
 	printf 'unexpected args: %s\n' "$*" >&2
@@ -782,7 +733,6 @@ fi
 printf '/* tmpdir=%s keep=%s */.px-8{padding-inline:2rem}' "$TMPDIR" "$KEEP_VAR" > "$4"
 `
 
-// a cache with the fake Tailwind seeded at its pin, with a caller's TMPDIR and KEEP_VAR in its environment
 func tailwindCache(t *testing.T) Cache {
 	t.Helper()
 	cacheDir := t.TempDir()
@@ -793,8 +743,6 @@ func tailwindCache(t *testing.T) Cache {
 	return testCache
 }
 
-// RunTailwind runs the pinned binary (-i entry -o out --minify) with a TMPDIR of its own in place of
-// the caller's, the rest of the environment kept, and removes that TMPDIR after
 func TestRunTailwindRunsThePinnedBinaryWithItsOwnTMPDIR(t *testing.T) {
 	testCache := tailwindCache(t)
 	callerTmp := strings.TrimPrefix(testCache.env[0], "TMPDIR=")
@@ -823,7 +771,6 @@ func TestRunTailwindRunsThePinnedBinaryWithItsOwnTMPDIR(t *testing.T) {
 	}
 }
 
-// a Tailwind that fails fails the run with Tailwind's own output after the error, trimmed
 func TestRunTailwindFailsWithTailwindsOutput(t *testing.T) {
 	testCache := tailwindCache(t)
 	workDir := t.TempDir()
@@ -844,7 +791,6 @@ func TestRunTailwindFailsWithTailwindsOutput(t *testing.T) {
 	}
 }
 
-// a Tailwind that fails saying nothing fails the run with the cause alone: no output is added
 func TestRunTailwindFailsWithTheCauseAloneWhenTailwindSaysNothing(t *testing.T) {
 	cacheDir := t.TempDir()
 	pin := tailwindAssets["linux/arm64"]
@@ -860,7 +806,6 @@ func TestRunTailwindFailsWithTheCauseAloneWhenTailwindSaysNothing(t *testing.T) 
 	}
 }
 
-// RunNode and RunZola run a pinned binary alone: a platform its tool is not pinned for is refused
 func TestRunNodeAndRunZolaRefuseAPlatformTheirToolIsNotPinnedFor(t *testing.T) {
 	t.Parallel()
 	const platform = "windows/amd64"
@@ -879,8 +824,6 @@ func TestRunNodeAndRunZolaRefuseAPlatformTheirToolIsNotPinnedFor(t *testing.T) {
 	}
 }
 
-// RunNode and RunZola run the pinned binary with the arguments given and return what it wrote to
-// both streams; a run that fails returns that output with its error
 func TestRunNodeAndRunZolaReturnTheToolsOutput(t *testing.T) {
 	echo := "#!/bin/sh\nprintf 'out %s' \"$1\"; printf 'err' >&2; exit 3\n"
 	for _, tc := range []struct {
@@ -907,8 +850,6 @@ func TestRunNodeAndRunZolaReturnTheToolsOutput(t *testing.T) {
 	}
 }
 
-// an origin standing in for GitHub's or the registry's: the one answer it gives every request, and
-// a count of the requests that came
 type httpDouble struct {
 	code   int
 	body   string
@@ -921,7 +862,6 @@ func answering(code int, body string) *httpDouble { return &httpDouble{code: cod
 
 func failing(err error) *httpDouble { return &httpDouble{err: err} }
 
-// a cache that must fetch nothing: a request that comes fails the test
 func offline(t *testing.T) *httpDouble {
 	t.Helper()
 	return &httpDouble{forbid: t}
@@ -944,7 +884,6 @@ func (d *httpDouble) RoundTrip(req *http.Request) (*http.Response, error) {
 	}, d.err
 }
 
-// a member of a tar archive the tests write
 type tarEntry struct {
 	name string
 	body string
@@ -973,7 +912,6 @@ func makeTarGz(t *testing.T, entries ...tarEntry) []byte {
 	return buf.Bytes()
 }
 
-// an archive written where the cache would have fetched it
 func seedTar(t *testing.T, tgz string, entries ...tarEntry) {
 	t.Helper()
 	writeSeedFile(t, tgz, makeTarGz(t, entries...), 0o644)

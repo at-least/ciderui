@@ -1,4 +1,4 @@
-// Package pagespec defines live-page probe specs; living under internal/ exempts probe literals from ciderui check's exhaustive-field rule.
+// Package pagespec lives under internal/, which exempts probe literals from ciderui check's exhaustive-field rule.
 package pagespec
 
 import (
@@ -22,7 +22,6 @@ type Page struct {
 // one width inside each of apple.com's bands
 var defaultWidths = []int{1600, 1200, 900, 390}
 
-// Resolved returns p with each empty field holding its default. It writes none of p's slices.
 func (p Page) Resolved() Page {
 	if len(p.Widths) == 0 {
 		p.Widths = slices.Clone(defaultWidths)
@@ -89,27 +88,21 @@ type Probe struct {
 	Widths     []int     `json:"-"`
 }
 
-// ClickWait is how a probe waits after its click.
 type ClickWait struct {
 	ms      int
 	settled bool
 }
 
-// For waits ms.
 func For(ms int) ClickWait { return ClickWait{ms: ms} }
 
-// Settled waits two frames, then 900 ms.
 func Settled() ClickWait { return ClickWait{settled: true} }
 
-// Settles says the wait is Settled's; otherwise Ms is its length.
 func (w ClickWait) Settles() bool { return w.settled }
 
-// Ms is the wait's length in milliseconds: 0 when it settles.
 func (w ClickWait) Ms() int { return w.ms }
 
 type Point func(width int) [2]float64
 
-// At is the point x, y at every width.
 func At(x, y float64) Point { return func(int) [2]float64 { return [2]float64{x, y} } }
 
 type setKind string

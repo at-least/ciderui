@@ -80,8 +80,8 @@ func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) (
 	return violations, nil
 }
 
-// auditTurn audits the cases at a worker's turn, every workerCount-th from its own index, on a page per
-// set: which case a page drew before another is the same in every run
+// every workerCount-th case from the worker's own index: a page draws the same cases in the same order in
+// every run
 func auditTurn(instance *browser.Browser, worker int, cases []surfaceCase, axeScript string, found [][]string) (err error) {
 	pages := map[string]*browser.Page{}
 	defer func() {

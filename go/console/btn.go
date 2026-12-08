@@ -25,11 +25,9 @@ var (
 	ConsoleBtnSizeMedium = ConsoleBtnSize{value: ""}
 )
 
-// ConsoleBtn is the console's button: a link with an Href, otherwise a <button>.
 type ConsoleBtn struct {
-	Href  string
-	Label string
-	// Submit: a <button> that sends its form; otherwise type="button".
+	Href        string
+	Label       string
 	Submit      bool
 	Variant     ConsoleBtnVariant
 	Size        ConsoleBtnSize

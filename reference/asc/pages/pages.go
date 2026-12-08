@@ -3,7 +3,6 @@ package pages
 
 import "github.com/at-least/ciderui/internal/signedinspec"
 
-// Specs are App Store Connect's specs, each its results/<name>.go.
 var Specs = map[string]signedinspec.Spec{
 	"analytics":      analytics,
 	"analytics-page": analyticsPage,

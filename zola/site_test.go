@@ -1,6 +1,4 @@
-// Package zola holds the Zola theme beside it to the kit: its components write the
-// parts' examples, every page of its test site passes ciderui.CheckMarkup, and, in
-// the test image, no page scrolls sideways.
+// Package zola holds the Zola theme beside it to the kit.
 package zola
 
 import (

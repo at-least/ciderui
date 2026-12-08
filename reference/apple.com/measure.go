@@ -18,8 +18,6 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
-// in the frame: tag the probe's element and the one its states are forced on;
-// its outerHTML's head, or null
 const place = `async (probe) => {
   const y = probe.scroll ?? 0;
   if (window.scrollY !== y) {
@@ -78,15 +76,11 @@ var (
 	wordsMoved = ` ${1}="…${2}`
 )
 
-// the head as a result records it, without the page's words: its text, and
-// the values of the attributes that hold words (one the head cuts too), so a
-// result says where a value was read, not what the page says
+// without the page's words, so a result says where a value was read, not what the page says
 func strip(head string) string {
 	return pageWords.ReplaceAllString(pageText.ReplaceAllString(head, ">"), wordsMoved)
 }
 
-// in the frame: from now on, every 4ms, describe every animation not seen
-// yet whose element is inside `within`
 const watchAnimations = `(within) => {
   const seen = new Set();
   const t0 = performance.now();
@@ -154,10 +148,8 @@ const read = `(probe) => {
   return out;
 }`
 
-// in the frame: the animations watched since watchAnimations, and the watch ended
 const animationsWatched = `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`
 
-// in the frame: what probes injected, removed
 const removeInjected = `() => document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove())`
 
 const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))`
@@ -257,8 +249,7 @@ func find(n map[string]any, attribute string, keys []string) (map[string]any, bo
 	return nil, false
 }
 
-// the DevTools node of the element tagged data-cui-state in this frame: a
-// frame's document is reached through its iframe in the page's whole tree
+// a frame's document is reached through its iframe in the page's whole tree
 func (s session) stateNode(frame playwright.Frame) (any, error) {
 	if frame == s.page.MainFrame() {
 		doc, err := s.send("DOM.getDocument", map[string]any{"depth": 0})
@@ -342,22 +333,15 @@ const (
 	click
 )
 
-// what a probe does to the page before it is read: target is the
-// element's selector, at the point hovered or clicked in its place (nil: the
-// target's own box), keys what is typed
 type probeAction struct {
 	kind   actionKind
 	target string
 	at     pagespec.Point
 	keys   []string
-	// the first width the action is taken, where its animations are
-	// watched and read
+	// taken at its first width, where its animations are watched
 	first bool
 }
 
-// action is what a probe does to the page before it is read: the first kind
-// a probe names alone, a hover on a spec that is not touch and a tap on one
-// that is
 func action(probeSpec pagespec.Probe, touch bool) (probeAction, error) {
 	if probeSpec.Hover != "" || probeSpec.HoverAt != nil {
 		if touch {
@@ -379,17 +363,13 @@ func action(probeSpec pagespec.Probe, touch bool) (probeAction, error) {
 	return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}, nil
 }
 
-// atFirstWidth is the action at the first width of the run the probe is read
-// at: its animations are watched and read there
 func (a probeAction) atFirstWidth() probeAction {
 	a.first = a.kind != none
 	return a
 }
 
-// atLaterWidth is the action at a width after one that took it: what a tap,
-// typing or a click opens stays so as the window narrows, so it is none; a
-// hover is at every width, for what the pointer opens a window's resize may
-// close
+// what a tap, typing or a click opens stays so as the window narrows; what the pointer opens a resize may
+// close, so a hover is taken at every width
 func (a probeAction) atLaterWidth() probeAction {
 	if a.kind != hover {
 		return probeAction{kind: none, target: "", at: nil, keys: nil, first: false}
@@ -407,11 +387,9 @@ type null struct {
 	keyframes string
 }
 
-// measurement is one page read at its widths
 type measurement struct {
-	name string
-	spec pagespec.Page
-	// what results/<name>.go is written from
+	name   string
+	spec   pagespec.Page
 	record ojson.Object
 	nulls  []null
 }
@@ -436,8 +414,6 @@ func measure(name string) (measurement, error) {
 	return measurement{name: name, spec: spec, record: record, nulls: nulls}, nil
 }
 
-// lines is what a run says: where the page was asked for each probe that read
-// nothing, then the run's summary
 func lines(m measurement) []string {
 	var lines []string
 	for _, n := range m.nulls {
@@ -504,14 +480,11 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []null, err
 	}, nulls, nil
 }
 
-// prepare is the page's DevTools session, DOM and CSS on, on a page loaded
-// as its spec has it read: in its color scheme, on a touch screen
 func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
 	reload := func() error {
 		_, err := pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad})
 		return err
 	}
-	// `colorScheme`: the page read in that scheme (prefers-color-scheme), from its load
 	if spec.ColorScheme != "" {
 		schemes := map[string]*playwright.ColorScheme{"dark": playwright.ColorSchemeDark, "light": playwright.ColorSchemeLight}
 		scheme, ok := schemes[spec.ColorScheme]
@@ -530,7 +503,6 @@ func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
 		return session{}, err
 	}
 	devTools := session{page: pwPage, cdp: cdp}
-	// `touch`: the page read on a touch screen, from its load
 	if spec.Touch {
 		if err = probe.TouchScreen(cdp); err != nil {
 			return session{}, err
@@ -556,22 +528,16 @@ func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
 	return devTools, nil
 }
 
-// reading is a page being read at its widths: its DevTools session, and what
-// the probes before have left
 type reading struct {
 	spec      pagespec.Page
 	page      playwright.Page
 	mainFrame playwright.Frame
 	devTools  session
-	// the probes whose action is taken: one that opens what stays open is
-	// taken at the first width alone
-	taken map[string]bool
-	// the frames read so far, which may hold markup a probe injected
+	taken     map[string]bool
+	// may hold markup a probe injected
 	frames []playwright.Frame
 }
 
-// atWidth reads, the viewport width wide, each probe that width is one of
-// those it is read at; what a probe injected is removed after
 func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
 	if err := r.page.SetViewportSize(width, 900); err != nil {
 		return nil, nil, err
@@ -604,8 +570,6 @@ func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
 	return got, nulls, nil
 }
 
-// probe reads one probe at the width: its action is taken, it is placed and
-// read, and read under each of its states forced
 func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width int) (ojson.Value, []null, error) {
 	act, err := action(probeSpec, r.spec.Touch)
 	if err != nil {
@@ -629,8 +593,6 @@ func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width 
 	return r.read(frame, probeSpec, width, watched)
 }
 
-// perform takes the probe's action; what it opens at the first width is
-// watched for its animations from then on, where the probe names some
 func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act probeAction, width int) error {
 	if act.first && probeSpec.Animations != "" {
 		if _, err := call(frame, watchAnimations, probeSpec.Animations); err != nil {
@@ -747,8 +709,6 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 	return nil
 }
 
-// read places the probe and reads it: what the record holds for it at the
-// width, with what read nothing
 func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, width int, watched bool) (ojson.Value, []null, error) {
 	// what the page is handed of the probe: its data, not its points
 	html, err := call(frame, place, probeSpec)
@@ -790,8 +750,6 @@ func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, width i
 	return entry, nulls, nil
 }
 
-// keyframeNulls names each @keyframes rule the entry's keyframes hold as
-// null: the page's stylesheets lack it
 func keyframeNulls(entry ojson.Object) []string {
 	rules, ok := entry.Get("keyframes").(ojson.Object)
 	if !ok {
@@ -806,8 +764,6 @@ func keyframeNulls(entry ojson.Object) []string {
 	return names
 }
 
-// forceStates reads the probe under each of its states forced in turn,
-// transitions off, and gives the entry with them as its `states`
 func (r *reading) forceStates(frame playwright.Frame, probeSpec pagespec.Probe, entry ojson.Object) (ojson.Object, error) {
 	nodeID, err := r.devTools.stateNode(frame)
 	if err != nil {

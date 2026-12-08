@@ -6,23 +6,11 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The global nav's bag, opened (its button clicked once, at the first width
-// of each of the nav's layouts, as search.go opens the search): the bag's
-// flyout, a link's flyout's own (flyout.go's: globalnav-flyout), its
-// markup its script's, fetched (/shop/bag/flyout) and an empty bag's here:
-// its message, a line with a sign-in link, the profile's heading and its
-// links, each after its icon; the bar while it is open, its button, the
-// curtain, each with what the click starts; the profile's links hovered and
-// focused (the forced states last, as search.go's). From 834px the pointer
-// moves into the flyout's room left of its content, 200px down, where it
-// hovers nothing and which the flyout holds before its markup has come
-// (0.9s after the click: 174px tall at 0.3s) and at every width (one left
-// out of the window as it narrows has left the flyout: leaving it closes
-// it); at 834px, last, it leaves for the curtain (left: leaving closes it,
-// as the search). To 833px it is a sheet over the window, the menu's
-// button its X; the pointer moves into the sheet below its links. The page
-// is read with its locale banner above the nav (70px from 834px, 135px to
-// 833px), so a box's top is the nav's top plus its own.
+// The flyout's markup is its script's, fetched (/shop/bag/flyout), an empty bag's. The pointer leaving the
+// flyout closes it, so from 834px it moves into the flyout's room left of its content, 200px down, which
+// hovers nothing and which the flyout holds before its markup has come (0.9s after the click: 174px tall at
+// 0.3s); to 833px into the sheet below its links. The page is read with its locale banner above the nav (70px
+// from 834px, 135px to 833px), so a box's top is the nav's top plus its own.
 func bagFlyout() pagespec.Page {
 	FLY := "#globalnav-submenu-bag"
 	LINKED := FLY + " .ac-gn-bagview-nav-link-orders"
@@ -31,7 +19,6 @@ func bagFlyout() pagespec.Page {
 	WIDE := []int{1600, 1200, 900, 834}
 	PHONE := []int{833, 390}
 	MOTIONS := "#globalnav, #globalnav-curtain"
-	// the flyout's room left of its content
 	ROOM := pagespec.At(100, 200)
 
 	return pagespec.Page{
@@ -44,11 +31,9 @@ func bagFlyout() pagespec.Page {
 			{Name: "nav.content", Select: "#globalnav .globalnav-content", Props: slices.Concat([]string{"position", "z-index", "height", "background-color"}, blurProps), Box: true, Position: true},
 			{Name: "root", Select: "html", Props: []string{"overflow-y"}},
 			{Name: "body", Select: "body", Props: []string{"overflow-y"}},
-			// the bag's button while it is open, another link, the search beside them
 			{Name: "link.bag", Select: "#globalnav-menubutton-link-bag", Props: slices.Concat([]string{"color", "opacity", "visibility"}, motionProps), Box: true, Position: true},
 			{Name: "link.other", Select: "#globalnav .globalnav-link-mac", Props: []string{"color", "opacity", "visibility"}},
 			{Name: "link.search", Select: "#globalnav .globalnav-link-search", Props: []string{"color", "opacity", "visibility"}},
-			// to 833px the menu's button is the sheet's X
 			{Name: "menutrigger", Select: "#globalnav-menutrigger-button", Props: slices.Concat([]string{"color", "opacity", "visibility"}, motionProps), Box: true, Position: true, Widths: PHONE},
 			{Name: "flyout", Select: FLY, Props: slices.Concat([]string{"position", "top", "left", "right", "height", "max-height"}, SPACE, []string{"background-color"}, blurProps, []string{"color", "overflow-y", "z-index", "visibility"}, motionProps), Vars: []string{"--r-globalnav-flyout-height", "--r-globalnav-flyout-rate"}, Box: true, Position: true},
 			{Name: "flyout.scroll", Select: FLY + " .globalnav-flyout-scroll-container", Props: slices.Concat([]string{"height", "max-height", "overflow-y"}, SPACE), Box: true, Position: true},
@@ -68,17 +53,15 @@ func bagFlyout() pagespec.Page {
 			{Name: "bag.nav-image-compact", Select: LINKED + " .ac-gn-bagview-nav-image-compact svg", Props: []string{"width", "height", "fill", "color"}, Box: true, Position: true, Widths: PHONE},
 			{Name: "bag.nav-path-compact", Select: LINKED + " .ac-gn-bagview-nav-image-compact path", Props: []string{"fill"}, Widths: PHONE},
 			{Name: "curtain", Select: "#globalnav-curtain", Props: slices.Concat([]string{"position", "top", "z-index", "background-color"}, blurProps, []string{"opacity", "visibility"}, motionProps), Box: true, Position: true},
-			// the forced states last (search.go's): the sign-in link, a profile link,
-			// its text and its icon
+			// the forced states last, as search.go's
 			{Name: "bag.subheader-link", Select: FLY + " .ac-gn-bagview-subheader a", Props: slices.Concat(typeProps, linkProps, focusProps), Box: true, Position: true, States: []string{"hover", "focus-visible"}},
 			{Name: "bag.nav-link", Select: LINKED, Props: slices.Concat(typeProps, SPACE, []string{"display", "align-items", "position", "text-decoration-line", "background-color", "border-top-left-radius"}, focusProps, motionProps), Box: true, Position: true, States: []string{"hover", "focus-visible"}},
-			// the text hovered itself: apple.com's rule is the link's :hover and the
-			// text's (globalheader.css), so the pointer on the text, as a hand's
-			// is, turns it #000 where the link's forced alone leaves it
+			// hovered itself: apple.com's rule is the link's :hover and the text's, so the link's hover
+			// forced alone leaves the text #333336
 			{Name: "bag.nav-text", Select: LINKED + " .ac-gn-bagview-nav-text", Props: slices.Concat(typeProps, SPACE, []string{"display"}, motionProps), Box: true, Position: true, States: []string{"hover"}},
 			{Name: "bag.nav-icon", Select: LINKED + " .ac-gn-bagview-nav-image-regular svg", StateOn: LINKED, Props: slices.Concat([]string{"color", "fill"}, motionProps), States: []string{"hover"}, Widths: WIDE},
 			{Name: "bag.nav-icon-compact", Select: LINKED + " .ac-gn-bagview-nav-image-compact svg", StateOn: LINKED, Props: slices.Concat([]string{"color", "fill"}, motionProps), States: []string{"hover"}, Widths: PHONE},
-			// at 834px, last: the pointer off the flyout, onto the curtain
+			// last: the pointer leaving for the curtain closes the flyout
 			{Name: "left", HoverAt: pagespec.At(400, 800), Hovered: 1500, Animations: MOTIONS, Select: FLY, Props: []string{"height", "visibility"}, Box: true, Widths: []int{834}},
 			{Name: "left.button", Select: "#globalnav-menubutton-link-bag", Props: []string{"color"}, Widths: []int{834}},
 		},

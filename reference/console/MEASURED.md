@@ -1,6 +1,6 @@
 # The console parts in each browser
 
-Do the console parts crashcart draws (the tabs' phone row, the page column) do in each browser what their tests (`internal/harness`) hold them to in Chromium? `main.go` writes the pages: ciderui compiled as a site compiles it, each part's example in a frame of a set width (the index.html it writes), so its media queries read the frame's width in every browser, a phone's too in Safari, whose window is wider. `main.go` reads its claims (its header) through `internal/probe`.
+Do the console parts crashcart draws (the tabs' phone row, the page column) do in each browser what their tests (`internal/harness`) hold them to in Chromium? Each part's example is read in a frame of a set width, so its media queries read the frame's width in every browser, a phone's too in Safari, whose window is wider. The claims are `main.go`'s header's.
 
 | browser | 1 one row, scrolling | 2 fade: start, end, between | 3 focused tab brought in whole, its ring inside | 4 page column (900, 1200, 1920) |
 | --- | --- | --- | --- | --- |
@@ -15,13 +15,13 @@ Claim 3 failed first in Chromium: the last tab, 3.4px of it in the row, focused 
 
 Measured 2026-10-28 (`results/`; the thumbnails, pager and toast they hold went by decision 36).
 
-Claim 2, the tabs' edge fade, went by decision 40, and `main.go` does not read it; its column is the record of the runs above. It was read off the window's pixels, not off the computed `mask-image`: the bar on a flat blue ground, once on a `cui-light` page (white behind it, the red channel) and once on a `cui-dark` one (black behind it, the blue channel), the pixel 1px under its top edge saying where the mask let the page through. Each page set its scheme: on air (Dark) a page that followed the system's was black behind the bar, and the fade read as no fade (red 0 at every point).
+Claim 2, the tabs' edge fade, went by decision 40; its column is the record of the runs above, read off the window's pixels, not off the computed `mask-image`: the bar on a flat blue ground, once on a `cui-light` page (white behind it, the red channel) and once on a `cui-dark` one (black behind it, the blue channel), the pixel 1px under its top edge saying where the mask let the page through. Each page set its scheme: on air (Dark) a page that followed the system's was black behind the bar, and the fade read as no fade (red 0 at every point).
 
 ## Running it
 
 ```sh
 BROWSER=chromium SITE=/tmp/ciderui-console go run ./reference/console
-BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, headless; the row above was read in its window on Xvfb, a way the probe no longer has
+BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, headless (the row above: in its window on Xvfb)
 BROWSER=safari SITE=/tmp/ciderui-console go run ./reference/console   # on the mini's host
 BROWSER=ios SITE=/tmp/ciderui-console go run ./reference/console     # on the mini: its host, Xcode; and chrome
 ```

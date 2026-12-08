@@ -2,11 +2,8 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// System Status's other kinds, which its stylesheet draws and the page shows
-// only while a service has one: the legend's mark with its class set to
-// light-issue, light-outage and light-maintenance in turn (its available
-// one is system-status's), and, at 390px, the toggle's glyph opened
-// (`active`).
+// The kinds its stylesheet draws and the page shows only while a service has one: read by setting the
+// legend's mark's class to each in turn.
 func systemStatusKinds() pagespec.Page {
 	var kinds []pagespec.Probe
 	for _, k := range []string{"issue", "outage", "maintenance"} {

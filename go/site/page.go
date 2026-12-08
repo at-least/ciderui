@@ -11,7 +11,6 @@ import (
 // Page is a whole document, linking the set's stylesheet: mount
 // [ciderui.Assets] for it.
 type Page struct {
-	// Lang: the document's language, "zh-Hant".
 	Lang  string
 	Title string
 	// Head: what the page's head adds after the kit's stylesheet (a site's own

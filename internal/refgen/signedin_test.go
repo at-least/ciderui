@@ -87,7 +87,6 @@ func TestSignedInJSONRoundTrip(t *testing.T) {
 	}
 }
 
-// signedInPage is the record a signed-in site's page handed back, read
 func signedInPage(t *testing.T, name, record string) reference.SignedInPage {
 	t.Helper()
 	page, err := SignedInFromJSON(name, parseRecord(t, record))
@@ -97,8 +96,6 @@ func signedInPage(t *testing.T, name, record string) reference.SignedInPage {
 	return page
 }
 
-// a record is refused, naming the page, the probe, the key and the value's type, where a key is
-// unknown, a value of another type or length, or probes and tokens are not one of them
 func TestSignedInFromJSONRefusesAMalformedRecordNamingWhereItIs(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -191,7 +188,6 @@ const (
 	sha256Go       = "[32]byte{0, 1, 8, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 255}"
 )
 
-// the Go of sampleSignedInProbesRecord
 const hoverMenuGo = ascHeader + "var HoverMenu = reference.SignedInPage{\n" + `	Name:    "hover-menu",
 	Path:    "/apps/<app>/analytics/overview",
 	Browser: "Chrome/154.0.0.0",
@@ -219,7 +215,6 @@ const hoverMenuGo = ascHeader + "var HoverMenu = reference.SignedInPage{\n" + `	
 }
 `
 
-// the Go of sampleSignedInTokensRecord
 const tokensGo = ascHeader + "var Tokens = reference.SignedInPage{\n" + `	Name:    "tokens",
 	Path:    "/apps/<app>/analytics/overview",
 	Browser: "Chrome/154.0.0.0",
@@ -237,8 +232,6 @@ const tokensGo = ascHeader + "var Tokens = reference.SignedInPage{\n" + `	Name: 
 
 const ascRegistry = ascHeader + "// Pages is every record by its name.\nvar Pages = map[string]reference.SignedInPage{\n\t\"hover-menu\": HoverMenu,\n\t\"tokens\":     Tokens,\n}\n"
 
-// WriteSignedIn writes each page's Go, formatted, under its Go name with the header of its site,
-// and pages.go holding every record the directory holds
 func TestWriteSignedInWritesThePagesGoAndTheRegistry(t *testing.T) {
 	dir := t.TempDir()
 	for name, record := range map[string]string{"hover-menu": sampleSignedInProbesRecord, "tokens": sampleSignedInTokensRecord} {

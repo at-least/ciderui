@@ -44,7 +44,6 @@ func TestBuildContextOptionsRefusesASizeThatIsNotPositive(t *testing.T) {
 	}
 }
 
-// the context's media as Playwright takes it: unset unless the page asks
 func TestBuildContextOptionsMapsEachFlagToItsMedia(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -74,7 +73,6 @@ func errString(err error) string {
 	return err.Error()
 }
 
-// a form not rewritten would load from about:blank, which fails silently: its text in a fallback face
 func TestRewriteFontURLsServesTheUnquotedFontsPath(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -161,8 +159,6 @@ func TestDecodeReadValuesTakesAnObjectOfStrings(t *testing.T) {
 	}
 }
 
-// On names where a state is forced: with none to force it names nothing, and the read says so before it
-// touches the page
 func TestReadRefusesAnOnWithNoState(t *testing.T) {
 	t.Parallel()
 	const refused = "on needs a state (on is where the state is forced)"
@@ -218,13 +214,11 @@ func panicOf(fn func()) (recovered any) {
 	return nil
 }
 
-// failRecorder is a testing.TB that keeps what it is told, a Fatal stopping its caller as it would a test
 type failRecorder struct {
 	testing.TB
 	failures []string
 }
 
-// halted is what a Fatal panics with in the recorder, ending its caller as a Fatal ends a test.
 var halted = new(int)
 
 func (r *failRecorder) Helper() {}
@@ -245,8 +239,6 @@ func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
 	}
 }
 
-// Document is one page: the doctype, the document's language and charset, the stylesheet in its head and
-// the markup in its body
 func TestDocumentSetsAStylesheetAndAMarkupInOnePage(t *testing.T) {
 	t.Parallel()
 	want := `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>p{color:red}</style></head><body><p>text</p></body></html>`
@@ -255,7 +247,6 @@ func TestDocumentSetsAStylesheetAndAMarkupInOnePage(t *testing.T) {
 	}
 }
 
-// holdUntil is a pool use that holds its browser until hold is closed, then says it is done
 func holdUntil(pool *Pool, hold chan struct{}, done chan<- error) {
 	done <- pool.Use(func(*Browser) error {
 		<-hold
@@ -263,7 +254,6 @@ func holdUntil(pool *Pool, hold chan struct{}, done chan<- error) {
 	})
 }
 
-// the pool lends as many browsers as its limit, no more: a taker beyond them waits for one given back
 func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -303,8 +293,6 @@ func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
 	})
 }
 
-// every browser given back is kept for the next taker: two given back with nobody waiting leave two
-// to lend, and a later use launches none
 func TestPoolUseKeepsEveryBrowserGivenBackForTheNextTaker(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -339,8 +327,6 @@ func TestPoolUseKeepsEveryBrowserGivenBackForTheNextTaker(t *testing.T) {
 	})
 }
 
-// a browser given back goes to the taker waiting for it, which launches none: a select between an idle
-// browser and a right to launch takes either
 func TestPoolUseGivesABrowserReturnedToTheTakerWaitingForIt(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -387,8 +373,6 @@ func TestPoolUseGivesABrowserReturnedToTheTakerWaitingForIt(t *testing.T) {
 	})
 }
 
-// a taker waiting behind a launch that fails is not left waiting for a browser nobody gives back: the
-// right to launch comes back to it, and it returns its own launch's error
 func TestPoolUseReturnsTheLaunchErrorToATakerWaitingBehindIt(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -417,8 +401,8 @@ func TestPoolUseReturnsTheLaunchErrorToATakerWaitingBehindIt(t *testing.T) {
 	})
 }
 
-// a browser given back is lent again while the pool could still launch another: a select between an
-// idle browser and a right to launch takes either, so twenty-one uses of the one browser are not luck
+// a select between an idle browser and a right to launch takes either, so twenty-one uses of the one
+// browser are not luck
 func TestPoolUseLendsABrowserGivenBackBeforeItLaunchesAnother(t *testing.T) {
 	t.Parallel()
 	launched := 0
@@ -436,7 +420,6 @@ func TestPoolUseLendsABrowserGivenBackBeforeItLaunchesAnother(t *testing.T) {
 	}
 }
 
-// a user that fails still gives its browser back: the next use of a pool of 1 gets it
 func TestPoolUseReturnsItsUsersErrorAndTakesTheBrowserBack(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -451,8 +434,6 @@ func TestPoolUseReturnsItsUsersErrorAndTakesTheBrowserBack(t *testing.T) {
 	})
 }
 
-// why a request went unanswered comes back once, from the next call on its page and before that call's
-// own error: the call after it returns its own alone, so one failure is one line of a test's output
 func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) {
 	t.Parallel()
 	page := &Page{}
@@ -473,8 +454,6 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 	}
 }
 
-// outside the image no browser starts, and the refusal is the command to paste: with -count=1, as
-// scripts/gate's and internal/harness's messages spell it, so no cached pass stands in for the run
 func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
 	t.Setenv("CIDERUI_CONTAINER", "")
 	_, err := launch(t, "fonts")

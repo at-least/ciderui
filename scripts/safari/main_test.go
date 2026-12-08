@@ -21,8 +21,6 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// the round's command names the packages given, or every part with none, each run once with the
-// browser tag, one package at a time
 func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamedOrEveryPart(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -42,7 +40,6 @@ func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamed
 	}
 }
 
-// without UPDATE_GOLDEN the round is one verifying pass, in Safari
 func TestPassesVerifiesOnceWhenNotRecording(t *testing.T) {
 	got := passes(false, []string{"HOME=/Users/a"})
 	if len(got) != 1 || got[0].name != "verify" || !slices.Equal(got[0].env, []string{"HOME=/Users/a", "CIDERUI_SAFARI=1"}) {
@@ -50,8 +47,6 @@ func TestPassesVerifiesOnceWhenNotRecording(t *testing.T) {
 	}
 }
 
-// a recording records, then verifies what it recorded: the second pass runs with no UPDATE_GOLDEN,
-// the caller's included, or it would record again and verify nothing
 func TestPassesRecordsThenVerifiesWithoutTheVariable(t *testing.T) {
 	got := passes(true, []string{"UPDATE_GOLDEN=1", "HOME=/Users/a"})
 	if len(got) != 2 {
@@ -65,7 +60,6 @@ func TestPassesRecordsThenVerifiesWithoutTheVariable(t *testing.T) {
 	}
 }
 
-// a variable is the caller's UPDATE_GOLDEN by its whole name: one that only starts with it stays
 func TestPassesKeepsAVariableWhoseNameOnlyStartsWithUpdateGolden(t *testing.T) {
 	got := passes(false, []string{"UPDATE_GOLDEN_NOTE=x", "UPDATE_GOLDEN=1"})
 	if want := []string{"UPDATE_GOLDEN_NOTE=x", "CIDERUI_SAFARI=1"}; len(got) != 1 || !slices.Equal(got[0].env, want) {
@@ -73,8 +67,6 @@ func TestPassesKeepsAVariableWhoseNameOnlyStartsWithUpdateGolden(t *testing.T) {
 	}
 }
 
-// a go that says what it was started with: its arguments, where, and the two variables a pass sets. It
-// writes a line to stderr and exits as FAKE_GO_EXIT says
 const fakeGo = `#!/bin/sh
 echo "go $*"
 echo "in $(pwd -P)"
@@ -83,8 +75,6 @@ echo "go's stderr" >&2
 exit "${FAKE_GO_EXIT:-0}"
 `
 
-// main in a subprocess whose PATH holds the fake go alone, with the caller's environment less
-// UPDATE_GOLDEN and then extraEnv
 func runMainWithFakeGo(t *testing.T, extraEnv []string, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
 	bin := t.TempDir()
@@ -137,7 +127,6 @@ func TestMainRecordsThenVerifiesNamingEachPassBeforeItRuns(t *testing.T) {
 	}
 }
 
-// go test said why it failed: main adds only which pass it was, and the verifying pass does not run
 func TestMainStopsAtARecordingPassThatFailedNamingItAndExitsOne(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1", "FAKE_GO_EXIT=3"}, "./components/site/btn")
 	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -v ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
@@ -146,7 +135,6 @@ func TestMainStopsAtARecordingPassThatFailedNamingItAndExitsOne(t *testing.T) {
 	}
 }
 
-// a verifying round whose go test failed adds nothing to what go test printed
 func TestMainExitsOneWithGosOutputAloneWhenAVerifyingRoundFails(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, []string{"FAKE_GO_EXIT=3"}, "./components/site/btn")
 	wantStdout := "go test -count=1 -tags browser -p 1 -v ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"

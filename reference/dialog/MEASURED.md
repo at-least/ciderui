@@ -31,14 +31,12 @@ And a button in a form:
 | Chromium 151, Linux | ok | ok | ok | ok |
 | Firefox 153.0 (Playwright's), Linux, in its window on a virtual X display | ok | ok | ok | ok |
 
-Measured 2026-10-19, and again in every row 2026-10-22 with claims 13 and 14 (`results/`; Safari not running before its run and in front of the Mac throughout, `results/front-safari.log`, the Mac idle; the simulator safaridriver booted, the owner's "agent-logout", shut down after), at 1440 by 900 (the simulator's phone at its own 402 by 714); the Safari each run launched quit after it. Clicked as `../popover/` clicks: by the page's script on the iOS simulator (safaridriver's taps never click there), so its opener is never focused and there is no focus to give back, and no key is pressed; by the keyboard in Safari on the Mac (the button focused, Return); by Playwright elsewhere. Claim 7's point is above the panel's middle, not at the window's left edge: below 816px the panel is the window's width, and a point at its edge hits the panel. Not measured: Firefox on macOS, a real iPhone; a click on the layer, which closes apple.com's overlay by its script and nothing here.
+Measured 2026-10-19, and again in every row 2026-10-22 with claims 13 and 14 (`results/`; Safari in front of the Mac throughout, `results/front-safari.log`), at 1440 by 900 (the simulator's phone at its own 402 by 714). Clicked as `../popover/` clicks: by the page's script on the iOS simulator (safaridriver's taps never click there), so its opener is never focused and there is no focus to give back, and no key is pressed; by the keyboard in Safari on the Mac (the button focused, Return); by Playwright elsewhere. Claim 7's point is above the panel's middle, not at the window's left edge: below 816px the panel is the window's width, and a point at its edge hits the panel. Not measured: Firefox on macOS, a real iPhone; a click on the layer, which closes apple.com's overlay by its script and nothing here.
 
 ## Running it
 
 ```sh
 BROWSER=safari go run ./reference/dialog      # Safari quit first (internal/probe); and ios, chrome
 BROWSER=chromium go run ./reference/dialog
-BROWSER=firefox go run ./reference/dialog     # Playwright's Firefox (go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox), headless; the row above was read in its window on Xvfb, a way the probe no longer has
+BROWSER=firefox go run ./reference/dialog     # Playwright's Firefox (go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox)
 ```
-
-`main.go` serves `page.html` on 127.0.0.1, clicks and presses through `internal/probe` and fails if a claim does not hold.

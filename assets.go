@@ -57,7 +57,6 @@ var (
 // content, so a browser never holds an old one after a site upgrades the module.
 func SiteStylesheet() string { return site().url }
 
-// ConsoleStylesheet is [SiteStylesheet] for the console set.
 func ConsoleStylesheet() string { return console().url }
 
 func (s stylesheet) serve(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +72,6 @@ func (s stylesheet) serve(w http.ResponseWriter, r *http.Request) {
 	w.Write(body)
 }
 
-// Assets serves the sets' stylesheets and the fonts under [AssetsPath].
 func Assets() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

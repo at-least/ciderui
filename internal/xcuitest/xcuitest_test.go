@@ -11,8 +11,6 @@ import (
 	"testing"
 )
 
-// the runtime is the one of the version named, wherever simctl lists it among the others; a
-// version not listed, not available or without the device type is refused
 func TestSelectRuntimeGivesTheRuntimeOfTheVersionNamed(t *testing.T) {
 	t.Parallel()
 	runtime := func(identifier, version string, available bool, deviceType string) string {
@@ -50,7 +48,6 @@ func TestSelectRuntimeGivesTheRuntimeOfTheVersionNamed(t *testing.T) {
 	}
 }
 
-// the log says which way Safari's tip went: closed, or none shown
 func TestTipReadsTheResultLine(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -67,8 +64,6 @@ func TestTipReadsTheResultLine(t *testing.T) {
 	}
 }
 
-// a log with no result line, a reworded one, or both fails: no result can rest on it, where the
-// old reading took any log without the line as no tip
 func TestTipFailsOnALogWithNoResultLineOrTwo(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -86,8 +81,6 @@ func TestTipFailsOnALogWithNoResultLineOrTwo(t *testing.T) {
 	}
 }
 
-// TapTests.swift prints the result lines Taps reads, and no other: a line reworded on one side
-// would fail every run
 func TestTapTestsPrintsTheResultLinesTapsReads(t *testing.T) {
 	t.Parallel()
 	source, err := os.ReadFile(filepath.Join("..", "..", "reference", "xcuitest", "UITests", "TapTests.swift"))
@@ -104,7 +97,6 @@ func TestTapTestsPrintsTheResultLinesTapsReads(t *testing.T) {
 	}
 }
 
-// simctl as a test answers it: each call is kept, and the subcommand named in fail fails
 type simctlDouble struct {
 	calls   []string
 	fail    map[string]error
@@ -122,7 +114,6 @@ func (d *simctlDouble) call(args ...string) (string, error) {
 	return "", nil
 }
 
-// a booted simulator is shut down, then deleted, and the directory removed
 func TestCleanUpShutsDownDeletesAndRemoves(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -138,7 +129,6 @@ func TestCleanUpShutsDownDeletesAndRemoves(t *testing.T) {
 	}
 }
 
-// one not booted is deleted without a shutdown
 func TestCleanUpDeletesASimulatorThatIsNotBooted(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -151,8 +141,6 @@ func TestCleanUpDeletesASimulatorThatIsNotBooted(t *testing.T) {
 	}
 }
 
-// a step that fails is joined with the others' errors, and the steps after it run: the simulator
-// is still deleted and the directory removed
 func TestCleanUpRunsEachStepThoughAnEarlierOneFails(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -182,7 +170,6 @@ func TestCleanUpRunsEachStepThoughAnEarlierOneFails(t *testing.T) {
 	}
 }
 
-// no simulator made: nothing is asked of simctl, and the directory alone is removed
 func TestCleanUpRemovesTheDirectoryAloneWhenNoSimulatorWasMade(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -198,8 +185,6 @@ func TestCleanUpRemovesTheDirectoryAloneWhenNoSimulatorWasMade(t *testing.T) {
 	}
 }
 
-// a device is booted where simctl lists it under that udid in the state Booted: shut down, or another
-// udid, is not
 func TestIsDeviceBootedIsTrueForADeviceBootedAlone(t *testing.T) {
 	t.Parallel()
 
@@ -234,7 +219,6 @@ func TestIsDeviceBootedIsTrueForADeviceBootedAlone(t *testing.T) {
 	}
 }
 
-// a list simctl wrote that is no JSON is the error, naming simctl's command
 func TestIsDeviceBootedNamesSimctlsCommandForAListItCannotRead(t *testing.T) {
 	t.Parallel()
 	if _, err := isDeviceBooted([]byte(`{not json`), "UDID-BOOTED"); err == nil || !strings.HasPrefix(err.Error(), "simctl list devices: ") {
@@ -242,8 +226,6 @@ func TestIsDeviceBootedNamesSimctlsCommandForAListItCannotRead(t *testing.T) {
 	}
 }
 
-// run gives what a command wrote to its output and its error as one, the command running in the
-// environment it was given
 func TestRunGivesACommandsOutputAndErrorAsOneInTheEnvironmentGiven(t *testing.T) {
 	got, err := run([]string{"TAP_ONLY=kept"}, "/bin/sh", "-c", `printf 'first\n%s\n' "[$TAP_ONLY]"; printf 'second\n' >&2`)
 	if want := "first\n[kept]\nsecond\n"; err != nil || got != want {
@@ -251,7 +233,6 @@ func TestRunGivesACommandsOutputAndErrorAsOneInTheEnvironmentGiven(t *testing.T)
 	}
 }
 
-// a command that fails fails run naming it, its arguments, its exit code and the last of what it wrote
 func TestRunFailsNamingTheCommandItsExitCodeAndItsOutput(t *testing.T) {
 	_, err := run(nil, "/bin/sh", "-c", `i=0; while [ $i -lt 7000 ]; do printf x; i=$((i+1)); done; printf 'the tail\n'; exit 3`)
 	want := "/bin/sh -c " + `i=0; while [ $i -lt 7000 ]; do printf x; i=$((i+1)); done; printf 'the tail\n'; exit 3` + " exited 3:\n"

@@ -1,16 +1,6 @@
-// Command anchor: go run ./reference/anchor: where apple.com lands a footnote's note
-// under its sticky local nav, and what puts it there. Three pages in Playwright's
-// Chromium (internal/probe), at 1440 by 900 and at 390 by 900: iPhone 18 Pro's,
-// whose local nav is a newer one (nav#localnav, 72px), and MacBook Air's and AirPods
-// Pro's, whose local nav is the older one (#ac-localnav, 52px, 48px to 833px). Each
-// scrolled 2000px down, its first footnote mark with a box (a link to #footnote-…)
-// clicked, and read 2s on: the note's top against the nav's foot, the page at its
-// end or not, the root's scroll-padding-top, the note's scroll-margin-top before the
-// click and after (its inline style too: what a script sets), and the rules in the
-// page's stylesheets that set it on the note (their selector, value and sheet; a
-// sheet the page cannot read, another origin's, counted). The result is
-// results/apple.json; it records what each page does, and fails only where a page
-// has no mark, note or nav to read.
+// Command anchor: go run ./reference/anchor: where apple.com lands a footnote's note under its sticky local
+// nav, and what puts it there (MEASURED.md). The result is results/apple.json; it records what each page
+// does, and fails only where a page has no mark, note or nav to read.
 package main
 
 import (
@@ -25,8 +15,6 @@ import (
 	"github.com/at-least/ciderui/internal/probe"
 )
 
-// the rules that set the note's scroll-margin-top, through grouping rules
-// (@media, @supports, @layer)
 const rules = `(note) => {
   const found = [];
   let unreadable = 0;

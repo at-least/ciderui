@@ -1,5 +1,3 @@
-// Package example normalizes a component's example markup
-// (components/<set>/<name>/examples/<id>.html) the way its checks compare it.
 package example
 
 import "strings"

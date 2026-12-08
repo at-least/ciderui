@@ -93,7 +93,6 @@ func TestDistInputsListsASetsPartsSheetsImportsAndSources(t *testing.T) {
 	}
 }
 
-// Parts takes a directory under components/<set>/ as a part, never a file beside the directories
 func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 	root := t.TempDir()
 	// one site part named between the console set's two: the sets' order, an order by name and an order by
@@ -206,7 +205,6 @@ func TestWriteAllWritesEachSetsSheetThenTheZolaSheet(t *testing.T) {
 	}
 }
 
-// a build that fails ends the run with its error, the builds after it not run
 func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	sentinel := errors.New("compile boom")
 	for _, tc := range []struct {
@@ -234,7 +232,6 @@ func TestWriteAllStopsAtAFailingBuild(t *testing.T) {
 	}
 }
 
-// every sheet is built before one is written: a build that fails leaves dist/ as it was
 func TestWriteAllWritesNoSheetWhenALaterBuildFails(t *testing.T) {
 	sentinel := errors.New("compile boom")
 	dist := func(set string) (string, error) {
@@ -255,7 +252,6 @@ func TestWriteAllWritesNoSheetWhenALaterBuildFails(t *testing.T) {
 	}
 }
 
-// a sheet the build cannot write fails the run, named by its path
 func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 	dist := func(string) (string, error) { return "ok", nil }
 	zola := func() (string, error) { return "ok", nil }
@@ -274,8 +270,6 @@ func TestWriteAllFailsWhenASheetCannotBeWritten(t *testing.T) {
 	}
 }
 
-// a sheet that cannot be placed fails the run with every sheet as it was: written one after another, the
-// first was new while the last stayed old
 func TestWriteAllLeavesEachSheetAsItWasWhenTheLastCannotBeWritten(t *testing.T) {
 	root := t.TempDir()
 	old := map[string]string{"dist/site.css": "/* old site */\n", "zola/static/ciderui-zola.css": "/* old zola */\n"}
@@ -302,7 +296,6 @@ func TestWriteAllLeavesEachSheetAsItWasWhenTheLastCannotBeWritten(t *testing.T) 
 	if got, err := os.ReadFile(filepath.Join(root, "dist/site.css")); err != nil || string(got) != old["dist/site.css"] {
 		t.Errorf("dist/site.css after the zola sheet could not be written = (%q, %v), want (%q, nil)", got, err, old["dist/site.css"])
 	}
-	// no file of the run's own is left beside the sheets
 	entries, err := os.ReadDir(filepath.Join(root, "dist"))
 	if err != nil {
 		t.Fatalf("ReadDir(dist): %v", err)
@@ -316,7 +309,6 @@ func TestWriteAllLeavesEachSheetAsItWasWhenTheLastCannotBeWritten(t *testing.T) 
 	}
 }
 
-// a sheet that is written again keeps the permissions its file had, as one written in place did
 func TestWriteAllKeepsThePermissionsOfASheetItReplaces(t *testing.T) {
 	root := t.TempDir()
 	sheet := filepath.Join(root, "dist", "site.css")
@@ -340,8 +332,6 @@ func TestWriteAllKeepsThePermissionsOfASheetItReplaces(t *testing.T) {
 	}
 }
 
-// a sheet written where there was none is one every user can read, 0644: not the 0600 of the
-// temporary file it is staged as
 func TestWriteAllWritesANewSheetWithMode0644(t *testing.T) {
 	root := t.TempDir()
 	dist := func(string) (string, error) { return "/* new */\n", nil }
@@ -358,7 +348,6 @@ func TestWriteAllWritesANewSheetWithMode0644(t *testing.T) {
 	}
 }
 
-// a part with no examples directory is refused in the kit's words, naming it
 func TestExampleFilesInRefusesAPartWithNoExamples(t *testing.T) {
 	root := t.TempDir()
 	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
@@ -368,7 +357,6 @@ func TestExampleFilesInRefusesAPartWithNoExamples(t *testing.T) {
 	}
 }
 
-// aConsolePart is the first part of the console set under the repository's root, with one of its pages
 func aConsolePart(t *testing.T) (Part, string) {
 	t.Helper()
 	parts, err := Parts()
@@ -392,8 +380,6 @@ func aConsolePart(t *testing.T) (Part, string) {
 	return Part{}, ""
 }
 
-// a part's pages are the .html files of its examples directory under the repository's root, each read
-// as it is there
 func TestExampleFilesAndExampleHTMLReadAPartsPagesUnderTheRoot(t *testing.T) {
 	part, file := aConsolePart(t)
 	entries, err := os.ReadDir(filepath.Join(Root, part.Dir, "examples"))
@@ -419,7 +405,6 @@ func TestExampleFilesAndExampleHTMLReadAPartsPagesUnderTheRoot(t *testing.T) {
 	}
 }
 
-// a console part's page is set in the console page when it is framed
 func TestFramedExampleHTMLFramesAConsolePartInTheConsolePage(t *testing.T) {
 	part, file := aConsolePart(t)
 	markup, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
@@ -435,7 +420,6 @@ func TestFramedExampleHTMLFramesAConsolePartInTheConsolePage(t *testing.T) {
 	}
 }
 
-// a console example with no surface asked for is set in the console page, a site one in nothing
 func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
@@ -457,8 +441,6 @@ func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
 	}
 }
 
-// a reference site's directory is reference/<site> under the root and its records' directory under
-// it, for every site the repository holds records for
 func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
 	results, err := filepath.Glob(filepath.Join(Root, "reference", "*", "results"))
 	if err != nil {
@@ -478,8 +460,6 @@ func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
 	}
 }
 
-// a set's shipped sheet is dist/<set>.css under the repository's root, as it is there; a set that ships
-// none is refused in the kit's words
 func TestShippedReadsASetsSheetFromDist(t *testing.T) {
 	for _, set := range Sets {
 		want, err := os.ReadFile(filepath.Join(Root, "dist", set.Name+".css"))
@@ -495,8 +475,6 @@ func TestShippedReadsASetsSheetFromDist(t *testing.T) {
 	}
 }
 
-// a test binary that builds a sheet with no TestMain building the tools hears why, each way in: the nil
-// read panicked with a temp directory left behind
 func TestTheBuildsFailNamingTheToolsNoTestMainBuilt(t *testing.T) {
 	if pinned.Tools != nil {
 		t.Fatal("pinned.Tools is built in this test binary, which has no TestMain: its not being built is what this test reads")

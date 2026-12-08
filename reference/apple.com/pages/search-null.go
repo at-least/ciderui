@@ -6,9 +6,6 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// apple.com's search page for a query nothing matches: its empty state (a
-// title and a line under it) and the product tiles it offers instead, a picture
-// over its name.
 func searchNull() pagespec.Page {
 	return pagespec.Page{
 		URL:  "https://www.apple.com/us/search/xqzvwqk?src=globalnav",

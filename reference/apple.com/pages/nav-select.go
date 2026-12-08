@@ -2,16 +2,10 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// What of the home page can be selected, for the global nav's: apple.com's
-// stylesheet sets user-select: none on #globalnav and on #globalnav
-// .globalnav-list (globalheader.css), nowhere else
-// in the nav, its search's field not excepted. Read here as each element
-// computes it: the nav, its list, the logo, a link and its text, the bag,
-// the menu's button, a closed flyout; the page's text and its footer beside
-// them; then the search opened (its button clicked once, at each of the
-// nav's layouts' widths read) and its field, last. Once it has opened the
-// pointer moves into it, where it hovers none (search's). At 1600px "ma" is
-// typed into the field (nothing sent), its placeholder gone if the field took the keys.
+// apple.com's stylesheet sets user-select: none on #globalnav and on #globalnav .globalnav-list
+// (globalheader.css), nowhere else in the nav, its search's field not excepted: read as each element computes
+// it. At 1600px "ma" is typed into the field (nothing sent): its placeholder is gone if the field took the
+// keys.
 func navSelect() pagespec.Page {
 	SELECT := []string{"user-select"}
 	FIELD := "#globalnav-submenu-search .globalnav-searchfield-input"

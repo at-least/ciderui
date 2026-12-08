@@ -6,8 +6,6 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// the App Store's web page for an app (Pages): its ratings' bars, each a
-// track with a filled part as wide as its share (an inline width).
 func appstoreRatings() pagespec.Page {
 	ROW := ".numbers__star-graph__row"
 	return pagespec.Page{

@@ -6,12 +6,8 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// A dark product page modal (ric-modal theme-dark), MacBook Pro's "Explore
-// the M5 family of chips", opened (its button clicked once, at the first
-// width): its scrim (on the layer itself here, its ::after empty), its
-// panel's ground and text, a heading's color, its close button's
-// circle at rest, hovered, pressed and focused. Its panel is the larger kind
-// (l2-modal, 1260px), so its colors alone are read. Read only.
+// Its panel is the larger kind (l2-modal, 1260px), so its colors alone are read. Its scrim is on the layer
+// itself here, its ::after empty. Read only.
 func ricmodalDark() pagespec.Page {
 	M := "#performance-modal"
 

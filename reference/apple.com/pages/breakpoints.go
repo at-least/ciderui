@@ -2,9 +2,8 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// Where apple.com's breakpoints fall: a headline (the content's type) and the
-// global nav (its own breakpoint) stepped across each boundary its stylesheets
-// name (734/735, 1068/1069, 1440/1441; the nav's 833/834).
+// Stepped across each boundary apple.com's stylesheets name: 734/735, 1068/1069, 1440/1441; the nav's
+// 833/834.
 func breakpoints() pagespec.Page {
 	headlineProps := []string{"font-size", "line-height", "letter-spacing", "font-weight", "font-family"}
 	return pagespec.Page{

@@ -1,5 +1,3 @@
-// Package refgen converts between probe JSON records (internal/ojson) and
-// internal/reference's Page and SignedInPage types, and writes results/*.go files.
 package refgen
 
 import (
@@ -187,8 +185,6 @@ func goRegistry(site, typ string, names []string) ([]byte, error) {
 	return format.Source(b.Bytes())
 }
 
-// WriteRecord writes the record v, the page named name, to dir/<name>.go, and dir/
-// pages.go from the records dir then holds.
 func WriteRecord(dir, name string, v ojson.Value) error {
 	page, err := fromJSON(name, v)
 	if err != nil {
@@ -224,8 +220,6 @@ func mergeRecordNames(files []string, name string) []string {
 	return names
 }
 
-// result.dir/<result.name>.go is result.src, and result.dir/pages.go the
-// registry of every record result.dir then holds; registry collisions fail before any write
 func writeResult(result resultFile) error {
 	entries, err := os.ReadDir(result.dir)
 	if err != nil {

@@ -9,7 +9,6 @@ import (
 )
 
 type Footer struct {
-	// Copyright: the legal line's words.
 	Copyright string
 	// Href: where the line links, to the company; "" writes the words alone.
 	Href string

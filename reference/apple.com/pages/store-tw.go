@@ -6,8 +6,6 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The Traditional Chinese store's type scale, `store`'s probes on its page, which
-// sets them apart for its language (tokens.css's [lang|="zh"], type.css's :lang(zh)).
 func storeTw() pagespec.Page {
 	var probes []pagespec.Probe
 	for _, p := range store().Probes {

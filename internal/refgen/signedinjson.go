@@ -47,8 +47,6 @@ func (r *reader) signedInProbe(name string, v ojson.Value) reference.SignedInPro
 	return probe
 }
 
-// SignedInFromJSON is the page named name from the record a signed-in site's page
-// handed back (its result and its sha256, one object).
 func SignedInFromJSON(name string, v ojson.Value) (reference.SignedInPage, error) {
 	dec := &reader{at: name, err: nil}
 	page := reference.SignedInPage{Name: name, Path: "", Browser: "", Date: "", Window: reference.Window{Width: 0, Height: 0, PixelRatio: 0}, Probes: nil, Tokens: nil, ProbesDigest: [32]byte{}, ReaderDigest: [32]byte{}, SHA256: [32]byte{}}
@@ -101,8 +99,6 @@ func digestJSON(d [32]byte) ojson.Array {
 	return a
 }
 
-// SignedInJSON is the page as the reader hands it back: its result's members in the
-// order the reader writes them, then sha256.
 func SignedInJSON(page reference.SignedInPage) ojson.Object {
 	out := ojson.Object{
 		{Key: "path", Value: ojson.String(page.Path)},

@@ -22,10 +22,8 @@ func (b ConsoleContentBack) link() g.Node {
 	return h.A(h.Class("cui-console-link cui-console-link-back"), h.Href(b.Href), lucide.ChevronLeft, g.Text(b.Label))
 }
 
-// ConsoleContent is a console page's column: its [ConsoleSidebar], if any,
-// beside the page's <main id="main" tabindex="-1">, which spaces what it
-// holds (rule 6): the sidebar's open button, the page's header, then
-// Children, its [ConsoleSection]s.
+// ConsoleContent's <main id="main" tabindex="-1"> spaces what it holds (rule 6): the sidebar's open
+// button, the page's header, then Children, its [ConsoleSection]s.
 type ConsoleContent struct {
 	Sidebar *ConsoleSidebar
 	Back    *ConsoleContentBack

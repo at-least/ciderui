@@ -1,9 +1,3 @@
-// Command gate is the repository's gate: the checks that open no browser, on this
-// machine, then the browser tests in the test image (scripts/docker).
-//
-//	go run ./scripts/gate
-//
-// run the browser half only after fast host checks pass.
 package main
 
 import (
@@ -198,9 +192,8 @@ func browser() int {
 	return code
 }
 
-// a passed package's line is dropped and a failed one's output printed whole:
-// the last line names every failed package, the one a reader of the tail sees, with go test's
-// exit error beside them
+// a passed package's line is dropped and a failed one's output printed whole; the last line names every failed
+// package, the one a reader of the tail sees
 func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, elapsed func() time.Duration) (stdout, stderr string, code int) {
 	passed, failed := 0, []string{}
 	lines := bufio.NewScanner(pipe)

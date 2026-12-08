@@ -16,9 +16,6 @@ import (
 	feedbackResults "github.com/at-least/ciderui/reference/feedback-assistant/results"
 )
 
-// every record a site holds carries the digest of its spec's argument as this package writes it and of
-// the reader its text is here: a change in how the argument is written or in a reader's text shows here,
-// where --check would fail on every record
 func TestEveryRecordsDigestsAreOfItsSpecAndReaderAsWritten(t *testing.T) {
 	sites := map[string]struct {
 		specs   map[string]signedinspec.Spec

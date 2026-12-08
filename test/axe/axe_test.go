@@ -1,9 +1,4 @@
-// Package axe audits every example on the host: jsdom (the pinned tree) parses
-// the page and axe-core (the pinned package) runs the rules a DOM answers —
-// the button's and link's names, the aria's values. The two rules layout
-// answers, color-contrast and link-in-text-block, run in the browser
-// (test/surfaces), jsdom having no layout. Decision 64: the gate reads this
-// tree alone.
+// Package axe audits every example on the host, in jsdom, by the rules a DOM answers (decision 64).
 package axe
 
 import (

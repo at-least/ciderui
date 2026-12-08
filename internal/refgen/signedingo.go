@@ -54,8 +54,6 @@ func signedInGoFile(site string, page reference.SignedInPage) ([]byte, error) {
 	return out, nil
 }
 
-// WriteSignedIn writes page to dir/<page.Name>.go, and dir/pages.go from the records dir
-// then holds; site is the command that writes them, reference/<site>.
 func WriteSignedIn(dir, site string, page reference.SignedInPage) error {
 	src, err := signedInGoFile(site, page)
 	if err != nil {

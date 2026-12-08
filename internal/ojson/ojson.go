@@ -1,6 +1,3 @@
-// Package ojson is JSON as a page's JavaScript builds it: objects keep their keys'
-// order, numbers their literal text, and Marshal writes what JSON.stringify(v, null, 1)
-// writes, so a record the Node probes wrote is rewritten byte for byte.
 package ojson
 
 import (
@@ -15,9 +12,6 @@ import (
 	"unicode/utf8"
 )
 
-// Value is one JSON value: Object, Array, String, Number, Bool or Null. A nil Value is
-// JavaScript's undefined: Marshal leaves an object's member of it out and writes it
-// as null in an array, as JSON.stringify does.
 type Value interface{ value() }
 
 type Member struct {
@@ -44,8 +38,6 @@ func (Number) value() {}
 func (Bool) value()   {}
 func (Null) value()   {}
 
-// Float is value as JavaScript writes a number: the shortest text that reads back
-// as value, with an exponent below 1e-6 and from 1e21; it panics on NaN or infinity.
 func Float(value float64) Number {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
 		panic(fmt.Sprintf("ojson: %v has no JSON form", value))
@@ -72,8 +64,6 @@ func (o Object) Get(key string) Value {
 	return nil
 }
 
-// With is o and members spread over it, as {...o, ...members}: a key o has keeps its
-// place and takes the new value, a new key goes last.
 func (o Object) With(members ...Member) Object {
 	out := append(Object(nil), o...)
 	for _, member := range members {
@@ -161,16 +151,12 @@ func parse(decoder *json.Decoder) (Value, error) {
 	return nil, fmt.Errorf("%v where a value belongs", token)
 }
 
-// Marshal is JSON.stringify(val, null, 1). It panics if a key or String is not
-// valid UTF-8.
 func Marshal(val Value) []byte {
 	var buf bytes.Buffer
 	encoder{buf: &buf, indented: true}.write(val, 0)
 	return buf.Bytes()
 }
 
-// MarshalCompact is JSON.stringify(val) with no indentation. It panics if a key
-// or String is not valid UTF-8.
 func MarshalCompact(val Value) []byte {
 	var buf bytes.Buffer
 	encoder{buf: &buf}.write(val, 0)
@@ -247,8 +233,6 @@ func (e encoder) write(val Value, depth int) {
 	}
 }
 
-// JSON.stringify's escapes: the quote, the backslash, and the control
-// characters (\b \f \n \r \t by name, the rest as \u00xx); nothing else
 func quote(buf *bytes.Buffer, text string) {
 	if !utf8.ValidString(text) {
 		panic(fmt.Sprintf("ojson: %q is not UTF-8", text))

@@ -15,8 +15,7 @@ type cssRule struct {
 
 type cssDecl struct{ name, value string }
 
-// reads the flat CSS Tailwind builds and theme.css, and returns an error for any other form:
-// a form taken for something it is not would drop a class or a value from CheckMarkup in silence
+// the flat CSS Tailwind builds and theme.css alone: any other form is unread's error
 func cssRules(css string) ([]cssRule, error) {
 	clean, err := withoutCSSComments(css)
 	if err != nil {

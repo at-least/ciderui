@@ -6,13 +6,9 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// The global nav's search with text in it, opened as search.go opens it: the
-// field given a value and its two buttons what apple.com's script gives them
-// while it holds text (its _updateSearchFieldButtons: tabindex 0, no
-// disabled, no aria-hidden), set by the probe (`set`), so nothing is typed
-// and no suggestion is asked for. The input's text; the clear button shown
-// (its place, size, fill and motion, its images), the search button's fill;
-// both hovered and focused, last. Read only.
+// The field is given a value and its two buttons what apple.com's script gives them while it holds text (its
+// _updateSearchFieldButtons: tabindex 0, no disabled, no aria-hidden) by `set`, so nothing is typed and no
+// suggestion is asked for. Read only.
 func searchText() pagespec.Page {
 	SPACE := []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top", "margin-right", "margin-bottom", "margin-left"}
 	FLY := "#globalnav-submenu-search"

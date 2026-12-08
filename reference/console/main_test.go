@@ -385,7 +385,6 @@ func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
 	}
 }
 
-// index.html names each frame as measure asks for it: the page, then its width
 func TestFrameIDIsItsPageThenItsWidth(t *testing.T) {
 	if got := frames[0].id(); got != "tabs-320" {
 		t.Errorf("the first frame's id = %q, want %q", got, "tabs-320")
@@ -395,8 +394,6 @@ func TestFrameIDIsItsPageThenItsWidth(t *testing.T) {
 	}
 }
 
-// a frame is found by its page and width, not by where it stands in frames: measure reads each
-// width's own frame when two are swapped, and finds none where a width has none
 func TestFrameOfFindsAFrameByItsPageAndWidthWhereverItStands(t *testing.T) {
 	swapped := []frame{frames[0], frames[2], frames[1], frames[3]}
 	for _, tc := range []struct {
@@ -425,8 +422,6 @@ func TestContentWindowNamesAFramesWindowByItsQuotedId(t *testing.T) {
 	}
 }
 
-// readPage answers each script with its number, counted from 1, and keeps the scripts; the
-// script numbered failAt fails.
 type readPage struct {
 	probe.Page
 

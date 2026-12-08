@@ -1,7 +1,3 @@
-// Package harness runs a component's cases: its test file
-// (components/<set>/<name>/<name>_test.go, build tag browser) lists them and calls
-// Run, which opens each case's markup with every part's stylesheet, reads its
-// checks at each width and holds each value to its source.
 package harness
 
 import (
@@ -23,8 +19,7 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 )
 
-// casePage is the page of one case, Chromium's or Safari's (safari.go): Resize returns with the page
-// settled at the width, and Inputs runs the case's clicks and keys and leaves it settled or at its first frame
+// Resize returns with the page settled at the width; Inputs leaves it settled, or at its first frame
 type casePage interface {
 	Resize(width int) error
 	Inputs(testCase Case) error
@@ -34,19 +29,17 @@ type casePage interface {
 }
 
 type Case struct {
-	Name string
-	HTML string
-	// Widths defaults to reference.Widths; Height defaults to 800.
+	Name          string
+	HTML          string
 	Widths        []int
 	Height        int
 	Touch         bool
 	ReducedMotion bool
 	ForcedColors  bool
-	// Click runs once at the first width, followed by Press, then settles unless FirstFrame is set.
-	Click      []string
-	Press      []string
-	FirstFrame bool
-	Checks     []Check
+	Click         []string
+	Press         []string
+	FirstFrame    bool
+	Checks        []Check
 }
 
 type Check struct {
@@ -56,14 +49,11 @@ type Check struct {
 	State  []string
 	On     string
 	Apple  *Apple
-	// ASC compares against 1920px App Store Connect measurements; a width is refused (SF vs Inter).
-	ASC *ASC
-	// TB names --tb-* tokens (without prefix) matching Props in order, computed beside the target.
+	ASC    *ASC
 	TB     []string
 	Golden string
 }
 
-// Apple compares against apple.com probes (At remaps widths, As remaps property names); a width is refused (SF vs Inter).
 type Apple struct {
 	Page         reference.Page
 	Probe, State string
@@ -107,8 +97,7 @@ func Example(id string) string {
 	return strings.TrimSpace(string(raw))
 }
 
-// Replace is markup with its first old replaced, for a case that draws an example in another state. It
-// panics where markup holds no old: the case would be read off the example as it is and pass.
+// Replace panics where markup holds no old: the case would be read off the example as it is and pass
 func Replace(markup, old, replacement string) string {
 	if !strings.Contains(markup, old) {
 		panic(fmt.Sprintf("harness: nothing to replace: the markup holds no %q", old))
@@ -118,9 +107,8 @@ func Replace(markup, old, replacement string) string {
 
 const chromiumGolden = "golden.json"
 
-// recordHint is the whole command that re-records a part, with its package as the script takes it,
-// relative to the repository's root where the command runs: a missing record's failure is read inside that
-// package's own test output, where the reader may know neither the script nor the package
+// the whole command, its package relative to the repository's root: a missing record's failure is read in that
+// package's test output, where the reader may know neither the script nor the package
 func recordHint(command, dir string) string {
 	rel, err := filepath.Rel(kit.Root, dir)
 	if err != nil {
@@ -140,12 +128,6 @@ func loadGolden(path string) (map[string]string, error) {
 	return parseGolden(path, raw)
 }
 
-// Main is the TestMain of a test binary whose tests read the pinned tools, as a part's do when
-// Run compiles the kit:
-//
-//	func TestMain(m *testing.M) { os.Exit(h.Main(m)) }
-//
-// It builds them from the environment the binary runs in, which a test may read and a library may not.
 func Main(m *testing.M) int {
 	dir, err := os.UserCacheDir()
 	if err != nil {
@@ -196,8 +178,6 @@ func Run(t *testing.T, cases []Case) {
 	}
 }
 
-// runCases runs each case as a subtest of t, as -run lets them, and counts those that ran and those that
-// failed: a case that skipped is one that ran and did not
 func runCases(t *testing.T, cases []Case, run func(t *testing.T, testCase Case)) (ran, failed int) {
 	t.Helper()
 	for _, testCase := range cases {
@@ -222,8 +202,8 @@ const (
 	leaveRecord
 )
 
-// planRecord decides from its cases' counts what becomes of a record: one written from fewer cases
-// than it has drops the others' values, so a recording that lost a case is held, its file left as it was
+// a record written from fewer cases than it has drops the others' values, so a recording that lost a case
+// leaves its file as it was
 func planRecord(ran, failed int, runFilter string, recording bool) recordPlan {
 	switch {
 	case runFilter != "" && ran == 0:
@@ -239,22 +219,15 @@ func planRecord(ran, failed int, runFilter string, recording bool) recordPlan {
 	return writeRecord
 }
 
-// run is one part's cases run once, in the image's Chromium or, with safari set, in Safari on the
-// host. safari alone decides what the round leaves to Chromium and how a color is compared; open gives each
-// case a page of its browser
 type run struct {
-	part      string
-	safari    bool
-	recording bool
-	open      func(testCase Case) (casePage, error)
-	// file names the record and hint is the command that records it, as a failure gives them
+	part       string
+	safari     bool
+	recording  bool
+	open       func(testCase Case) (casePage, error)
 	file, hint string
-	// recorded is the record as the run found it and read is what the golden checks read, in the
-	// order first read: a recording writes read, a verification holds each read to recorded, and a key of
-	// recorded that read lacks is stale
-	recorded map[string]string
-	read     ojson.Object
-	left     map[string]int
+	recorded   map[string]string
+	read       ojson.Object
+	left       map[string]int
 }
 
 type chromiumPage struct {
@@ -308,8 +281,6 @@ func (p chromiumPage) Inputs(testCase Case) error {
 	return p.Settle()
 }
 
-// the one order of a case in either browser: a page of its own, then each width in turn, the inputs
-// once after the first resize, and every check read at every width
 func (r *run) runCase(t *testing.T, testCase Case) {
 	t.Helper()
 	if reason := leftToChromium(testCase); r.safari && reason != "" {

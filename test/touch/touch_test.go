@@ -1,9 +1,7 @@
 //go:build browser
 
-// Every part's example at 390px on an emulated touch screen
-// (browser.Options.Touch): each control a finger can press, its box and its target
-// (hit-tested from its center, below), held to the HIG's control sizes (verdict_test.go). A control
-// under the default fails; -v prints every control.
+// Every part's example at 390px on an emulated touch screen, each control's target held to the HIG's
+// control sizes (verdict_test.go); -v prints every control.
 package touch
 
 import (

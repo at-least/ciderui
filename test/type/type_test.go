@@ -118,8 +118,6 @@ func TestType(t *testing.T) {
 		check.Equal(t, fmt.Sprintf("lg:cui-headline-elevated over cui-headline at %dpx", v.width), read("#variant", "font-size")["font-size"], v.variant)
 		check.Equal(t, fmt.Sprintf("text-[20px] over cui-headline at %dpx", v.width), read("#plain", "font-size")["font-size"], "20px")
 	}
-	// Traditional Chinese: apple.com/tw's store, line height and letter-spacing
-	// as it reads them
 	if _, err := opened.Page.Evaluate(`() => { document.documentElement.lang = 'zh-Hant'; }`); err != nil {
 		t.Fatal(err)
 	}

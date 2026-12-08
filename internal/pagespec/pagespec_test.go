@@ -15,8 +15,6 @@ import (
 	"testing"
 )
 
-// Resolved writes each empty field's default: the widths, the browser, the settle, and each probe's
-// hovered and typed waits
 func TestResolvedWritesEachDefault(t *testing.T) {
 	page := Page{Probes: []Probe{
 		{Name: "hovered", Hover: ".a", Hovered: 900},
@@ -51,7 +49,6 @@ func TestResolvedWritesEachDefault(t *testing.T) {
 	}
 }
 
-// what the page sets stays as it set it
 func TestResolvedKeepsWhatThePageSets(t *testing.T) {
 	page := Page{Widths: []int{834, 390}, Browser: "safari", Settle: 3500, Probes: []Probe{{Name: "p", Hovered: 100, Typed: 200}}}
 	got := page.Resolved()
@@ -63,7 +60,6 @@ func TestResolvedKeepsWhatThePageSets(t *testing.T) {
 	}
 }
 
-// Resolved writes none of the page's slices: the page's probes are as they were
 func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
 	probes := []Probe{{Name: "read"}, {Name: "typed", Hovered: 10}}
 	Page{Probes: probes}.Resolved()
@@ -72,8 +68,6 @@ func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
 	}
 }
 
-// a probe's wait after its click is the page's own when it names one, and two frames and 900 ms when it
-// names none
 func TestResolvedDecidesEachProbesWaitAfterItsClick(t *testing.T) {
 	page := Page{Probes: []Probe{
 		{Name: "no wait named", Click: ".a"},
@@ -88,7 +82,6 @@ func TestResolvedDecidesEachProbesWaitAfterItsClick(t *testing.T) {
 	}
 }
 
-// the default widths are the page's own: writing into one page's does not reach the next
 func TestResolvedGivesEachPageItsOwnDefaultWidths(t *testing.T) {
 	first := (Page{}).Resolved()
 	first.Widths[0] = 1
@@ -98,15 +91,12 @@ func TestResolvedGivesEachPageItsOwnDefaultWidths(t *testing.T) {
 	}
 }
 
-// a Set of no kind is refused: the page would not know what to set
 func TestSetWithNoKindIsRefused(t *testing.T) {
 	if _, err := json.Marshal(Set{}); err == nil || !strings.Contains(err.Error(), `pagespec: unknown Set kind ""`) {
 		t.Errorf("json.Marshal(Set{}) error = %v, want one naming the kind \"\"", err)
 	}
 }
 
-// the JSON the page reads names each field by its Go name in lower case, and leaves an empty one
-// out but the page's URL and its probes; a Point stays in Go
 func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
 	for _, typ := range []reflect.Type{reflect.TypeOf(Page{}), reflect.TypeOf(Probe{})} {
 		for i := range typ.NumField() {
@@ -133,8 +123,6 @@ func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
 	}
 }
 
-// pageScriptProbeKeys is each key read off the probe the page script is handed (reference/apple.com/measure.go's,
-// its string literals)
 func pageScriptProbeKeys(t *testing.T) []string {
 	t.Helper()
 	source, err := os.ReadFile(filepath.Join("..", "..", "reference", "apple.com", "measure.go"))
@@ -145,7 +133,6 @@ func pageScriptProbeKeys(t *testing.T) []string {
 	if err != nil {
 		t.Fatalf("parse measure.go: %v", err)
 	}
-	// a key read off the probe the script is handed
 	read := regexp.MustCompile(`\bprobe\.([A-Za-z]+)\b`)
 	var keys []string
 	ast.Inspect(file, func(n ast.Node) bool {
@@ -168,7 +155,6 @@ func pageScriptProbeKeys(t *testing.T) []string {
 	return keys
 }
 
-// probeJSONTags is each JSON name a Probe's fields carry, by the name
 func probeJSONTags() map[string]bool {
 	tags := map[string]bool{}
 	typ := reflect.TypeOf(Probe{})
@@ -181,8 +167,6 @@ func probeJSONTags() map[string]bool {
 	return tags
 }
 
-// the page script reads a probe by the struct's JSON tags: a tag renamed from under a read gives the page
-// undefined, and no browser run here says so
 func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
 	tagged := probeJSONTags()
 	for _, key := range pageScriptProbeKeys(t) {
@@ -192,7 +176,6 @@ func TestThePageScriptReadsNoProbeKeyTheProbeLacks(t *testing.T) {
 	}
 }
 
-// a Probe JSON tag no page script reads crosses to the page for nothing: the key is the struct's field read in Go
 func TestEveryProbeJSONTagNamesAKeyThePageScriptReads(t *testing.T) {
 	read := map[string]bool{}
 	for _, key := range pageScriptProbeKeys(t) {
@@ -205,7 +188,6 @@ func TestEveryProbeJSONTagNamesAKeyThePageScriptReads(t *testing.T) {
 	}
 }
 
-// At is the same point at every width
 func TestAtIsTheSamePointAtEveryWidth(t *testing.T) {
 	point := At(120.5, 44)
 	want := [2]float64{120.5, 44}
@@ -217,7 +199,6 @@ func TestAtIsTheSamePointAtEveryWidth(t *testing.T) {
 	}
 }
 
-// a Set is written with its kind, selector, and the name and value its kind sets
 func TestSetWritesTheKindSelectorNameAndValueItsKindSets(t *testing.T) {
 	cases := []struct {
 		name string

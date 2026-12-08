@@ -86,8 +86,8 @@ func captureExample(page *browser.Page, item example) ([]shot, error) {
 	return taken, nil
 }
 
-// captureTurn takes the pictures of the examples at a worker's turn, every workerCount-th from its own
-// index, on a page per set: which example a page drew before another is the same in every run
+// every workerCount-th example from the worker's own index: a page draws the same examples in the same order
+// in every run
 func captureTurn(instance *browser.Browser, worker int, examples []example, shots [][]shot) (err error) {
 	pages := map[string]*browser.Page{}
 	defer func() {
@@ -167,7 +167,6 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 			if !changed(golden[name], taken.hash) {
 				continue
 			}
-			// a changed picture is kept for the reader
 			saved := fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
 			if err := os.MkdirAll(filepath.Join(kit.Root, records.ChangedPicturesDir), 0o755); err != nil {
 				t.Fatal(err)

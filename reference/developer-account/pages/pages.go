@@ -4,5 +4,4 @@ package pages
 
 import "github.com/at-least/ciderui/internal/signedinspec"
 
-// Specs are the developer account's specs, each its results/<name>.go.
 var Specs = map[string]signedinspec.Spec{"keys": keys, "overview": overview}

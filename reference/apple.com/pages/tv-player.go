@@ -8,7 +8,6 @@ import (
 
 const tvPlayerURL = "https://tv.apple.com/us/collection/trailers/uts.col.Trailers.umc.cmc.vtoh0mn0xn7t3c643xqonfzy"
 
-// opening the player, showing its controls and pausing it: each once, in turn
 func tvPlayerOpen() []pagespec.Probe {
 	return []pagespec.Probe{
 		{Name: "dialog", Click: "a.lockup", AfterClick: pagespec.For(6000), Select: "dialog.playback-view", Props: []string{"background-color", "color", "padding-top", "padding-left"}, Box: true},
@@ -16,22 +15,13 @@ func tvPlayerOpen() []pagespec.Probe {
 	}
 }
 
-// tv.apple.com's video player, a trailer paused with its controls shown:
-// the first trailer opened from Ted Lasso's
-// trailers, the video clicked (its controls shown), the centre pause clicked; paused,
-// the controls stay. The video is clicked at a point: over it lies the trailers'
-// carousel, which takes a click on an element. The overlay's gradient, its rows (the
-// header's volume, the centre play, the footer's scrubber, times and buttons), each
-// control at rest, hovered, pressed and focused. Read in Google Chrome (`browser`):
-// Playwright's Chromium opens the player and never plays (its <video> never made).
-// tv-player-playing reads the playing state, tv-player-menu the subtitles menu,
-// tv-player-playlist the trailers' row.
+// The video is clicked at a point: over it lies the trailers' carousel, which takes a click on an element.
+// Read in Google Chrome (`browser`): Playwright's Chromium opens the player and never plays (its <video>
+// never made).
 func tvPlayer() pagespec.Page {
 	STATES := []string{"hover", "active", "focus-visible"}
 	CONTROL := slices.Concat(boxProps, []string{"color", "opacity", "cursor", "width", "height", "transform"}, focusProps, motionProps)
-	// the custom properties its range inputs are drawn by (a track, the part
-	// played, the thumb), read on the input: a thumb's computed style is not
-	// read (getComputedStyle with ::-webkit-slider-thumb gave the input's own)
+	// read on the input: getComputedStyle with ::-webkit-slider-thumb gave the input's own
 	RANGE := []string{
 		"--progress-track-height", "--progress-track-max-height", "--progress-track-color", "--progress-track-color-elapsed", "--progress-track-color-elapsed-active",
 		"--progress-thumb-height", "--progress-thumb-width", "--progress-thumb-color", "--progress-thumb-color-active", "--progress-thumb-multiplier", "--progress-thumb-multiplier-active", "--progress-thumb-border-radius", "--progress-thumb-box-shadow", "--progress-thumb-outline-active", "--volume-thumb-box-shadow",

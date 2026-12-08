@@ -2,10 +2,8 @@ package pages
 
 import "github.com/at-least/ciderui/internal/pagespec"
 
-// The home page on a touch screen 1024px wide (a tablet's: the bar's links in
-// a row), Mac's link in the bar tapped (`tap`, the DevTools protocol's touch
-// events): apple.com's script, having seen a touch on the bar, opens its
-// flyout in place of following the link. Read only.
+// apple.com's script, having seen a touch on the bar, opens a tapped link's flyout in place of following the
+// link. Read only.
 func tapFlyout() pagespec.Page {
 	return pagespec.Page{
 		URL:    "https://www.apple.com/",

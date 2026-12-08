@@ -1,4 +1,4 @@
-// Package signedinspec defines signed-in reference page probe and token specs; living under internal/ exempts probe literals from ciderui check's exhaustive-field rule.
+// Package signedinspec lives under internal/, which exempts probe literals from ciderui check's exhaustive-field rule.
 package signedinspec
 
 import (
@@ -8,9 +8,8 @@ import (
 	"slices"
 )
 
-// Probe is one element a spec reads. Its JSON is the page's probe reader's
-// argument and what a probes record's probesDigest is of: a changed tag, or a
-// field moved, fails every stored record's check.
+// Probe's JSON is the page's probe reader's argument and what a probes record's probesDigest is of: a changed tag,
+// or a field moved, fails every stored record's check.
 type Probe struct {
 	Name   string   `json:"name"`
 	Shadow string   `json:"shadow,omitempty"`
@@ -24,18 +23,13 @@ type Probe struct {
 	Box    bool     `json:"box,omitempty"`
 }
 
-// Tokens names the tokens a spec reads: those beginning with one of Prefixes and
-// matching none of Exclude (regular expressions, the page's). Its JSON is the
-// tokens reader's argument.
+// Exclude holds regular expressions, the page's.
 type Tokens struct {
 	Prefixes []string `json:"prefixes"`
 	Exclude  []string `json:"exclude"`
 }
 
-// Spec is one page's read: Path (its <app> and <team> filled from ids.json), and
-// either Probes (read by the probe reader) or Tokens (read by the tokens reader).
-// Wait is the milliseconds after the page's text appears, where the spec waits
-// other than WaitMs's default.
+// Path's <app> and <team> are filled from ids.json; Wait is ms after the page's text appears.
 type Spec struct {
 	Path   string
 	Wait   int
@@ -45,8 +39,6 @@ type Spec struct {
 	Tokens *Tokens
 }
 
-// WaitMs is the milliseconds waited after the page's text appears: Wait, or 3000
-// where the spec names none.
 func (s Spec) WaitMs() int {
 	if s.Wait == 0 {
 		return 3000
@@ -54,9 +46,7 @@ func (s Spec) WaitMs() int {
 	return s.Wait
 }
 
-// Refused names, by name and in order, each spec that reads both probes and tokens:
-// the readers would read its tokens alone, and nothing would say its probes were
-// never read.
+// the readers would read such a spec's tokens alone, and nothing would say its probes were never read
 func Refused(specs map[string]Spec) error {
 	var errs []error
 	for _, name := range slices.Sorted(maps.Keys(specs)) {
@@ -76,10 +66,7 @@ var (
 		"border-top-left-radius", "background-color", "box-shadow", "min-width", "min-height", "max-width",
 	}
 	Link = []string{"text-decoration-line", "text-decoration-color", "text-underline-offset"}
-	// Page is the page's own: its text, its ground, how its text is drawn.
 	Page = slices.Concat(Type, []string{"background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"})
-	// Text is a control's text: how it sits, wraps and shows a link.
 	Text = []string{"display", "text-align", "white-space", "text-decoration-line", "cursor", "vertical-align", "opacity"}
-	// Flex is a flex or grid box's own layout.
 	Flex = []string{"display", "flex-direction", "flex-wrap", "align-items", "justify-content", "row-gap", "column-gap"}
 )

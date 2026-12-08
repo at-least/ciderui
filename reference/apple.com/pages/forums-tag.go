@@ -6,8 +6,7 @@ import (
 	"github.com/at-least/ciderui/internal/pagespec"
 )
 
-// Apple Developer Forums' page for one tag (`/forums/tags/swiftui`), signed
-// out: its header (the tag's name, its line, its links) and the count over its list.
+// Signed out.
 func forumsTag() pagespec.Page {
 	return pagespec.Page{
 		URL:    "https://developer.apple.com/forums/tags/swiftui",

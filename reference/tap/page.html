@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A tap's hover</title>
 <style>
-  /* what a tap leaves, at its smallest: a button whose hover is a rule of its
-     own (apple.com's), one whose hover is behind (hover: hover) (ciderui's,
-     rule 5), somewhere else to tap, and the nav's menu, a popover its
-     button opens from beside it with a close button inside */
   html, body { margin: 0; }
   body { padding: 24px; font: 17px/25px system-ui; -webkit-text-size-adjust: 100%; }
   button { display: block; width: 240px; height: 56px; margin: 0 0 24px; padding: 0; border: 0; border-radius: 12px; font: inherit; color: #fff; background: #0071e3; }
@@ -29,9 +25,7 @@
 <div id="menu" popover><button id="menu-close" popovertarget="menu" popovertargetaction="hide">Close</button></div>
 <p id="status">ready</p>
 <script>
-  // every input event (its time in ms from the page's start), and 800ms after each pointerup (a tap's end) what the
-  // tap left, sent to the server (/report), then "reported N" shown, which
-  // the one tapping waits for
+  // "reported N" shows once the server has the report, which the one tapping waits for
   const events = [];
   for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mouseover', 'mousemove', 'mousedown', 'mouseup', 'click']) {
     addEventListener(type, (e) => events.push({ type, pointer: e.pointerType ?? null, trusted: e.isTrusted, on: e.target.id || e.target.tagName?.toLowerCase(), t: Math.round(performance.now()) }), true);

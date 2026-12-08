@@ -78,7 +78,6 @@ func main() {
 	}
 }
 
-// reportLines is the report of the record name among a site's records, by name
 func reportLines(pages map[string]reference.Page, name, prefix string) ([]string, error) {
 	page, ok := pages[name]
 	if !ok {
