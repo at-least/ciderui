@@ -7,7 +7,7 @@ import (
 	"github.com/at-least/ciderui/internal/ojson"
 )
 
-func TestLandingVerdict(t *testing.T) {
+func TestLandingVerdictPlacesTheNoteAgainstTheNavsFoot(t *testing.T) {
 	cases := []struct {
 		name      string
 		noteTop   float64
@@ -83,7 +83,7 @@ func TestLandingVerdict(t *testing.T) {
 	}
 }
 
-func TestFormatSummary(t *testing.T) {
+func TestFormatSummaryWritesAPagesLandingInOneLine(t *testing.T) {
 	withRules := ojson.Object{
 		{Key: "nav", Value: ojson.Object{
 			{Key: "id", Value: ojson.String("localnav")},
@@ -122,7 +122,7 @@ func TestFormatSummary(t *testing.T) {
 			{Key: "id", Value: ojson.String("ac-localnav")},
 			{Key: "position", Value: ojson.String("fixed")},
 			{Key: "height", Value: ojson.Number("52")},
-			{Key: "bottom", Value: ojson.Number("52")},
+			{Key: "bottom", Value: ojson.Number("96")},
 		}},
 		{Key: "lands", Value: ojson.String("under the nav")},
 		{Key: "note", Value: ojson.Number("0")},
@@ -136,13 +136,13 @@ func TestFormatSummary(t *testing.T) {
 		{Key: "rootScrollPaddingTop", Value: ojson.String("0px")},
 	}
 	gotWithoutRules := formatSummary("macbook-air", 390, withoutRules)
-	wantWithoutRules := "macbook-air at 390px (ac-localnav, fixed, 52px): the note under the nav, its top 0px, the nav's foot 52px; scroll-margin-top 0px before the click, 0px after (inline: none; set by no readable rule; 0 sheets unreadable); the root's scroll-padding-top 0px"
+	wantWithoutRules := "macbook-air at 390px (ac-localnav, fixed, 52px): the note under the nav, its top 0px, the nav's foot 96px; scroll-margin-top 0px before the click, 0px after (inline: none; set by no readable rule; 0 sheets unreadable); the root's scroll-padding-top 0px"
 	if gotWithoutRules != wantWithoutRules {
 		t.Errorf("formatSummary(withoutRules) =\n%q\nwant:\n%q", gotWithoutRules, wantWithoutRules)
 	}
 }
 
-func TestNumber(t *testing.T) {
+func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
 	if got := number(ojson.Number("52.25")); got != 52.25 {
 		t.Errorf("number(52.25) = %v, want 52.25", got)
 	}
@@ -153,7 +153,7 @@ func TestNumber(t *testing.T) {
 	}
 }
 
-func TestText(t *testing.T) {
+func TestTextWritesAValueAsThePageWouldPrintIt(t *testing.T) {
 	cases := []struct {
 		value ojson.Value
 		want  string
@@ -169,6 +169,21 @@ func TestText(t *testing.T) {
 	for _, tc := range cases {
 		if got := text(tc.value); got != tc.want {
 			t.Errorf("text(%#v) = %q, want %q", tc.value, got, tc.want)
+		}
+	}
+}
+
+func TestQuoteWritesTextAsAJavaScriptStringLiteral(t *testing.T) {
+	cases := []struct {
+		raw  string
+		want string
+	}{
+		{raw: "footnote-1", want: `"footnote-1"`},
+		{raw: `a"b\c`, want: `"a\"b\\c"`},
+	}
+	for _, tc := range cases {
+		if got := quote(tc.raw); got != tc.want {
+			t.Errorf("quote(%q) = %s, want %s", tc.raw, got, tc.want)
 		}
 	}
 }
