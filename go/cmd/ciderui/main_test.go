@@ -198,6 +198,17 @@ func TestRunHandsCheckItsPatternsAndStderrAndExitsWithItsCode(t *testing.T) {
 	}
 }
 
+func TestRunHandsCheckTheOnePatternTheUsageNames(t *testing.T) {
+	var gotPatterns []string
+	code := run([]string{"check", "./..."}, io.Discard, func(_ io.Writer, patterns []string) int {
+		gotPatterns = patterns
+		return 0
+	}, nil)
+	if want := []string{"./..."}; code != 0 || !slices.Equal(gotPatterns, want) {
+		t.Errorf("run(check ./...) = (code %d, patterns %q), want (0, %q)", code, gotPatterns, want)
+	}
+}
+
 func TestExitCodeIsThreeForADiagnosticAndOneForAFailure(t *testing.T) {
 	failed := errors.New("analysis skipped due to errors in package")
 	missing := []analysis.Diagnostic{{Message: "site.Btn is missing field FullWidth"}}
