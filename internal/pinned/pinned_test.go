@@ -183,34 +183,34 @@ func TestNewBuildsTheCacheUnderCideruiForThisPlatform(t *testing.T) {
 	}
 }
 
-// a tree two lists share while every package is the same, and part on as soon as one sum,
-// version or name differs
+// a tree is named by a digest of every package's name, version and sum, under the cache's directory:
+// a package changed is another tree, as is another directory
 func TestJSDomTreeIsKeyedByItsPackages(t *testing.T) {
 	t.Parallel()
 	pkgs := []npmPkg{
 		{name: "jsdom", version: "31.0.1", sha256: "53b0b47dbcebe37833e4cbcf162d9fc628a038eeddcb1e68255a4957381da109"},
 		{name: "tough-cookie", version: "6.1.0", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"},
 	}
-	same := slices.Clone(pkgs)
-	if got, want := jsdomTree("/cache", same), jsdomTree("/cache", pkgs); got != want || !strings.HasPrefix(got, "/cache/jsdom-") {
-		t.Errorf("jsdomTree(/cache, a list twice) = %q and %q, want one path under /cache/jsdom-", got, want)
+	const wantTree = "/cache/jsdom-3592bb41407c804fea72e44eb4a4bdb3e2f217ee699913e50d10d651b73077d2"
+	if got := jsdomTree("/cache", pkgs); got != wantTree {
+		t.Errorf("jsdomTree(/cache, jsdom 31.0.1 and tough-cookie 6.1.0) = %q, want %q", got, wantTree)
 	}
 	for _, tc := range []struct {
-		name string
-		pkg  npmPkg
+		name    string
+		changed npmPkg
 	}{
-		{name: "a sum", pkg: npmPkg{name: "tough-cookie", version: "6.1.0", sha256: "0000000000000000000000000000000000000000000000000000000000000001"}},
-		{name: "a version", pkg: npmPkg{name: "tough-cookie", version: "6.1.1", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"}},
-		{name: "a name", pkg: npmPkg{name: "other-cookie", version: "6.1.0", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"}},
+		{name: "a sum", changed: npmPkg{name: "tough-cookie", version: "6.1.0", sha256: "0000000000000000000000000000000000000000000000000000000000000001"}},
+		{name: "a version", changed: npmPkg{name: "tough-cookie", version: "6.1.1", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"}},
+		{name: "a name", changed: npmPkg{name: "other-cookie", version: "6.1.0", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"}},
 	} {
 		changed := slices.Clone(pkgs)
-		changed[1] = tc.pkg
-		if got, want := jsdomTree("/cache", changed), jsdomTree("/cache", pkgs); got == want {
-			t.Errorf("jsdomTree(/cache, the list with %s changed) = %q, want a path other than %q", tc.name, got, want)
+		changed[1] = tc.changed
+		if got := jsdomTree("/cache", changed); got == wantTree {
+			t.Errorf("jsdomTree(/cache, the list with tough-cookie's %s changed) = %q, want a path other than the unchanged list's %q", tc.name, got, wantTree)
 		}
 	}
-	if got, want := jsdomTree("/cache", pkgs), jsdomTree("/elsewhere", pkgs); got == want {
-		t.Errorf("jsdomTree under two cache directories = %q and %q, want two paths", got, want)
+	if got := jsdomTree("/elsewhere", pkgs); got == wantTree {
+		t.Errorf("jsdomTree(/elsewhere, the list) = %q, want a path other than the one under /cache", got)
 	}
 }
 
@@ -258,12 +258,13 @@ func TestFetchGivesTheFileItsModeAndOneRequest(t *testing.T) {
 	sumHex := sumOf(payload)
 	server := answering(http.StatusOK, string(payload))
 	const assetURL = "https://example.invalid/bin/tool-linux-x64"
-	dest, err := server.cache(t.TempDir(), "linux/arm64").fetch(assetURL, sumHex, 0o755)
+	dir := t.TempDir()
+	dest, err := server.cache(dir, "linux/arm64").fetch(assetURL, sumHex, 0o755)
 	if err != nil {
 		t.Fatalf("fetch(%s) error = %v, want nil", assetURL, err)
 	}
-	if want := filepath.Join(filepath.Dir(dest), "tool-linux-x64"); dest != want {
-		t.Errorf("fetch(%s) = %q, want %q", assetURL, dest, want)
+	if want := filepath.Join(dir, sumHex, "tool-linux-x64"); dest != want {
+		t.Errorf("fetch(%s) = %q, want %q: under its sum, named as the URL's last part", assetURL, dest, want)
 	}
 	if hits := server.hits.Load(); hits != 1 {
 		t.Errorf("fetch made %d requests, want 1", hits)
@@ -324,21 +325,6 @@ func TestPublishFileLeavesAFileAlreadyThere(t *testing.T) {
 	}
 }
 
-// a file not there yet is published under its name
-func TestPublishFilePublishesANewFile(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	tmp := filepath.Join(dir, ".fetch-new")
-	dest := filepath.Join(dir, "tool")
-	writeSeedFile(t, tmp, []byte("new"), 0o755)
-	if err := publishFile(tmp, dest); err != nil {
-		t.Fatalf("publishFile(%s, %s) error = %v, want nil", tmp, dest, err)
-	}
-	if got := string(readFile(t, dest)); got != "new" {
-		t.Errorf("after publishFile the file holds %q, want the new one", got)
-	}
-}
-
 // Zola is the member the pin names, taken out of its archive executable at <sum>/zola; no other
 // member is extracted
 func TestZolaUnpacksTheMemberThePinNames(t *testing.T) {
@@ -377,6 +363,28 @@ func TestUnpackedBinaryIsWarmWithoutItsArchive(t *testing.T) {
 	writeSeedFile(t, want, []byte("fake-zola-bin"), 0o755)
 	if got, err := testCache.fetchZola(); err != nil || got != want {
 		t.Errorf("fetchZola() with the binary there and no archive = (%q, %v), want (%q, nil)", got, err, want)
+	}
+}
+
+// a member already unpacked is warm without its archive, as archivedBin serves it
+func TestUnpackFileIsWarmWithoutItsArchive(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "zola")
+	writeSeedFile(t, dest, []byte("fake-zola-bin"), 0o755)
+	if got, err := unpackFile(filepath.Join(dir, "no-archive.tar.gz"), "zola", dest, 0o755); err != nil || got != dest {
+		t.Errorf("unpackFile(with the member there and no archive) = (%q, %v), want (%q, nil)", got, err, dest)
+	}
+}
+
+// a package already unpacked is warm without its archive, as ensurePkg serves it
+func TestUnpackDirIsWarmWithoutItsArchive(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	destDir := filepath.Join(dir, "package")
+	writeSeedFile(t, filepath.Join(destDir, "index.js"), []byte("mod"), 0o644)
+	if got, err := unpackDir(filepath.Join(dir, "no-archive.tgz"), destDir); err != nil || got != destDir {
+		t.Errorf("unpackDir(with the package there and no archive) = (%q, %v), want (%q, nil)", got, err, destDir)
 	}
 }
 
@@ -462,13 +470,13 @@ func TestImageListFetchesWithNoneOfTheHostsTools(t *testing.T) {
 	}
 }
 
-// the host reads every tool: one its list lacks fails naming the URL, after the one request for it
-func TestHostListFailsNamingTheToolItLacks(t *testing.T) {
-	t.Parallel()
+// a host's cache with every tool warm but Lucide, whose requests then fail with offlineErr
+func hostCacheShortOfLucide(t *testing.T) (Cache, *httpDouble, error) {
+	t.Helper()
 	dir := t.TempDir()
-	lucideURL := npmURL(lucidePkg.name, lucidePkg.version)
-	server := failing(errors.New("offline"))
-	shortCache := server.cache(dir, "darwin/arm64")
+	offlineErr := errors.New("offline")
+	server := failing(offlineErr)
+	cache := server.cache(dir, "darwin/arm64")
 	for file, body := range map[string][]byte{
 		filepath.Join(dir, tailwindAssets["darwin/arm64"].sha256, path.Base(tailwindAssets["darwin/arm64"].url)): []byte("tw"),
 		filepath.Join(dir, zolaAssets["darwin/arm64"].sha256, "zola"):                                            []byte("zola"),
@@ -477,12 +485,35 @@ func TestHostListFailsNamingTheToolItLacks(t *testing.T) {
 		writeSeedFile(t, file, body, 0o755)
 	}
 	writeSeedFile(t, filepath.Join(dir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, tarEntry{name: "./package/axe.min.js", body: "window.axe={}"}), 0o644)
-	want := `pinned: Get "` + lucideURL + `": offline`
-	if err := shortCache.fetchEach(toolsFor("darwin")); err == nil || err.Error() != want {
-		t.Errorf("fetchEach(the host's list) without Lucide = %v, want %q", err, want)
+	return cache, server, offlineErr
+}
+
+// fetchEach stops at the first tool whose fetch fails, with that request's error naming its URL
+func TestFetchEachFailsNamingTheToolItLacks(t *testing.T) {
+	t.Parallel()
+	cache, server, offlineErr := hostCacheShortOfLucide(t)
+	err := cache.fetchEach(toolsFor("darwin"))
+	if !errors.Is(err, offlineErr) || !strings.HasPrefix(err.Error(), "pinned: ") || !strings.Contains(err.Error(), npmURL(lucidePkg.name, lucidePkg.version)) {
+		t.Errorf("fetchEach(the host's list) without Lucide = %v, want the request's error %v, wrapped by pinned and naming %s", err, offlineErr, npmURL(lucidePkg.name, lucidePkg.version))
 	}
 	if hits := server.hits.Load(); hits != 1 {
 		t.Errorf("fetchEach(the host's list) without Lucide made %d requests, want 1", hits)
+	}
+}
+
+// Fetch reads the host's list on the host, a Mac: the image's three tools warm, it goes on to Lucide
+func TestFetchReadsTheHostsListOfTools(t *testing.T) {
+	t.Parallel()
+	if runtime.GOOS != "darwin" {
+		t.Skip("the host's list is read by a Mac alone")
+	}
+	cache, server, offlineErr := hostCacheShortOfLucide(t)
+	err := cache.Fetch()
+	if !errors.Is(err, offlineErr) || !strings.Contains(err.Error(), npmURL(lucidePkg.name, lucidePkg.version)) {
+		t.Errorf("Fetch() with the image's tools warm and Lucide missing = %v, want the request's error %v naming Lucide", err, offlineErr)
+	}
+	if hits := server.hits.Load(); hits != 1 {
+		t.Errorf("Fetch() with the image's tools warm and Lucide missing made %d requests, want 1", hits)
 	}
 }
 
@@ -533,13 +564,15 @@ func seedJSDom(t *testing.T, dir string) string {
 	return tree
 }
 
-// jsdom is the tree jsdomTree names: a package already there stays (nothing is requested),
-// and each other is unpacked into node_modules/<name> whatever its archive's top-level directory
+// jsdom is the tree jsdomTree names: a package already there stays, each other is unpacked into
+// node_modules/<name> whatever its archive's top-level directory, and once: with every archive gone
+// the tree is warm and nothing is asked for
 func TestJSDomUnpacksEachPackageOnce(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	tree := seedJSDom(t, dir)
-	gotTree, err := offline(t).cache(dir, "darwin/arm64").FetchJSDom()
+	testCache := offline(t).cache(dir, "darwin/arm64")
+	gotTree, err := testCache.FetchJSDom()
 	if err != nil || gotTree != tree {
 		t.Fatalf("FetchJSDom() = (%q, %v), want (%q, nil)", gotTree, err, tree)
 	}
@@ -553,6 +586,27 @@ func TestJSDomUnpacksEachPackageOnce(t *testing.T) {
 			t.Errorf("jsdom's %s/index.js holds %q, want %q", pkg.name, data, want)
 		}
 	}
+	for _, pkg := range jsdomPkgs[1:] {
+		if err := os.Remove(filepath.Join(dir, pkg.sha256, path.Base(npmURL(pkg.name, pkg.version)))); err != nil {
+			t.Fatalf("remove %s's archive: %v", pkg.name, err)
+		}
+	}
+	if got, err := testCache.FetchJSDom(); err != nil || got != tree {
+		t.Errorf("a second FetchJSDom() with every archive gone = (%q, %v), want (%q, nil): unpacked once, the tree is warm", got, err, tree)
+	}
+}
+
+// a jsdom package that cannot be fetched fails FetchJSDom with that request's error, naming the
+// package: the tree is not handed over half unpacked
+func TestJSDomFailsNamingAPackageItCannotFetch(t *testing.T) {
+	t.Parallel()
+	offlineErr := errors.New("offline")
+	cache := failing(offlineErr).cache(t.TempDir(), "darwin/arm64")
+	tree, err := cache.FetchJSDom()
+	wantURL := npmURL(jsdomPkgs[0].name, jsdomPkgs[0].version)
+	if !errors.Is(err, offlineErr) || !strings.Contains(err.Error(), wantURL) {
+		t.Errorf("FetchJSDom() with nothing to serve it = (%q, %v), want (\"\", the request's error %v naming %s)", tree, err, offlineErr, wantURL)
+	}
 }
 
 // an archive that could escape its directory, or is no package, is refused and leaves nothing: no
@@ -562,21 +616,23 @@ func TestUnpackDirRefusesUnsafeAndMalformedArchives(t *testing.T) {
 	for _, tc := range []struct {
 		label   string
 		entries []tarEntry
+		wantErr string
 	}{
-		{label: "parent-traversal", entries: []tarEntry{{name: "package/../../evil.js", body: "bad"}}},
-		{label: "leading-dotdot", entries: []tarEntry{{name: "../evil.js", body: "bad"}}},
-		{label: "rooted-path", entries: []tarEntry{{name: "/etc/passwd", body: "bad"}}},
-		{label: "root-file", entries: []tarEntry{{name: "index.js", body: "bad"}}},
-		{label: "two-top-dirs", entries: []tarEntry{{name: "pkgA/a.js", body: "a"}, {name: "pkgB/b.js", body: "b"}}},
-		{label: "empty-archive", entries: nil},
+		{label: "parent-traversal", entries: []tarEntry{{name: "package/../../evil.js", body: "bad"}}, wantErr: `invalid archive path "package/../../evil.js"`},
+		{label: "leading-dotdot", entries: []tarEntry{{name: "../evil.js", body: "bad"}}, wantErr: `invalid archive path "../evil.js"`},
+		{label: "rooted-path", entries: []tarEntry{{name: "/etc/passwd", body: "bad"}}, wantErr: `invalid archive path "/etc/passwd"`},
+		{label: "root-file", entries: []tarEntry{{name: "index.js", body: "bad"}}, wantErr: `invalid archive path "index.js"`},
+		{label: "two-top-dirs", entries: []tarEntry{{name: "pkgA/a.js", body: "a"}, {name: "pkgB/b.js", body: "b"}}, wantErr: `multiple top-level directories ("pkgA" and "pkgB")`},
+		{label: "empty-archive", entries: nil, wantErr: "archive contains no files"},
 	} {
 		t.Run(tc.label, func(t *testing.T) {
 			workDir := t.TempDir()
 			tgz := filepath.Join(workDir, "bad.tgz")
 			seedTar(t, tgz, tc.entries...)
 			destDir := filepath.Join(workDir, "sub", "package")
-			if got, err := unpackDir(tgz, destDir); err == nil || got != "" {
-				t.Errorf("unpackDir(%s) = (%q, %v), want (\"\", an error)", tc.label, got, err)
+			want := "pinned: unpack " + tgz + ": " + tc.wantErr
+			if got, err := unpackDir(tgz, destDir); err == nil || err.Error() != want || got != "" {
+				t.Errorf("unpackDir(%s) = (%q, %v), want (\"\", %q)", tc.label, got, err, want)
 			}
 			if _, err := os.Stat(destDir); !errors.Is(err, os.ErrNotExist) {
 				t.Errorf("unpackDir(%s) left %s (Stat error = %v), want ErrNotExist", tc.label, destDir, err)
@@ -588,6 +644,22 @@ func TestUnpackDirRefusesUnsafeAndMalformedArchives(t *testing.T) {
 				t.Errorf("unpackDir(%s) left staging entries %v, want none", tc.label, subEntries)
 			}
 		})
+	}
+}
+
+// a file where the package goes is no package already there: the archive is refused and the file stays
+func TestUnpackDirRefusesAFileWhereThePackageGoes(t *testing.T) {
+	t.Parallel()
+	workDir := t.TempDir()
+	tgz := filepath.Join(workDir, "pkg.tgz")
+	seedTar(t, tgz, tarEntry{name: "package/index.js", body: "mod"})
+	destDir := filepath.Join(workDir, "package")
+	writeSeedFile(t, destDir, []byte("a file, not a package"), 0o644)
+	if got, err := unpackDir(tgz, destDir); err == nil || got != "" {
+		t.Errorf("unpackDir(onto a file) = (%q, %v), want (\"\", an error)", got, err)
+	}
+	if got := string(readFile(t, destDir)); got != "a file, not a package" {
+		t.Errorf("the file where the package would go holds %q after unpackDir, want what it held", got)
 	}
 }
 
@@ -761,9 +833,49 @@ func TestRunTailwindFailsWithTailwindsOutput(t *testing.T) {
 	if err := os.Mkdir(dirTarget, 0o755); err != nil {
 		t.Fatalf("Mkdir(%s): %v", dirTarget, err)
 	}
-	want := "tailwindcss: exit status 1\ntailwindcss v4.3.3 progress\n   Error: EISDIR: illegal operation on a directory, open " + dirTarget
-	if err := testCache.RunTailwind(entryPath, dirTarget); err == nil || err.Error() != want {
-		t.Errorf("RunTailwind(onto a directory) error = %v, want %q", err, want)
+	err := testCache.RunTailwind(entryPath, dirTarget)
+	var exitErr *exec.ExitError
+	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
+		t.Fatalf("RunTailwind(onto a directory) error = %v, want the exit status 1 Tailwind's error caused", err)
+	}
+	want := "tailwindcss: " + exitErr.Error() + "\ntailwindcss v4.3.3 progress\n   Error: EISDIR: illegal operation on a directory, open " + dirTarget
+	if got := err.Error(); got != want {
+		t.Errorf("RunTailwind(onto a directory) error = %q, want %q: the cause, then what Tailwind wrote, trimmed", got, want)
+	}
+}
+
+// a Tailwind that fails saying nothing fails the run with the cause alone: no output is added
+func TestRunTailwindFailsWithTheCauseAloneWhenTailwindSaysNothing(t *testing.T) {
+	cacheDir := t.TempDir()
+	pin := tailwindAssets["linux/arm64"]
+	writeSeedFile(t, filepath.Join(cacheDir, pin.sha256, path.Base(pin.url)), []byte("#!/bin/sh\nexit 1\n"), 0o755)
+	testCache := offline(t).cache(cacheDir, "linux/arm64")
+	err := testCache.RunTailwind("entry.css", filepath.Join(t.TempDir(), "out.css"))
+	var exitErr *exec.ExitError
+	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
+		t.Fatalf("RunTailwind(a Tailwind that exits 1 saying nothing) error = %v, want the exit status 1 it caused", err)
+	}
+	if got, want := err.Error(), "tailwindcss: "+exitErr.Error(); got != want {
+		t.Errorf("RunTailwind(a Tailwind that exits 1 saying nothing) error = %q, want %q alone", got, want)
+	}
+}
+
+// RunNode and RunZola run a pinned binary alone: a platform its tool is not pinned for is refused
+func TestRunNodeAndRunZolaRefuseAPlatformTheirToolIsNotPinnedFor(t *testing.T) {
+	t.Parallel()
+	const platform = "windows/amd64"
+	cache := offline(t).cache(t.TempDir(), platform)
+	for _, tc := range []struct {
+		tool string
+		run  func(Cache, ...string) ([]byte, error)
+	}{
+		{tool: "Node", run: Cache.RunNode},
+		{tool: "Zola", run: Cache.RunZola},
+	} {
+		want := "pinned: no " + tc.tool + " binary pinned for " + platform
+		if got, err := tc.run(cache, "build"); err == nil || err.Error() != want || got != nil {
+			t.Errorf("%s(build) with no %s pinned for %s = (%q, %v), want (nil, %q)", tc.tool, tc.tool, platform, got, err, want)
+		}
 	}
 }
 
@@ -787,8 +899,9 @@ func TestRunNodeAndRunZolaReturnTheToolsOutput(t *testing.T) {
 			if want := "out builderr"; string(out) != want {
 				t.Errorf("%s(build, --root, /a site) wrote %q, want %q", tc.name, out, want)
 			}
-			if err == nil || err.Error() != "exit status 3" {
-				t.Errorf("%s(a run that exits 3) error = %v, want exit status 3", tc.name, err)
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) || exitErr.ExitCode() != 3 {
+				t.Errorf("%s(a run that exits 3) error = %v, want the exit status 3 it caused", tc.name, err)
 			}
 		})
 	}
