@@ -129,7 +129,7 @@ const throughGround = `([tint, mark, field, fieldOn]) => [...document.body.query
   ];
 }))`
 
-// Increase Contrast: secondary text and edges at the text's color...
+// Increase Contrast: secondary text and edges at the text's color
 type slot struct {
 	strong string
 	names  []string
@@ -149,7 +149,7 @@ var contrast = []struct {
 	}},
 }
 
-func TestSettings(t *testing.T) {
+func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 	b := browser.Launch(t)
 	parts, err := kit.Parts()
 	if err != nil {
@@ -183,30 +183,41 @@ func TestSettings(t *testing.T) {
 				}
 			}
 		}
-		check.Equal(t, fmt.Sprintf("%s: the examples read (%d)", set, read), strconv.FormatBool(read > 0), "true")
+		if read == 0 {
+			t.Errorf("%s: %d examples read, want every one of the set's", set.Name, read)
+		}
 		opened.close()
 	}
+}
 
+func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.T) {
+	b := browser.Launch(t)
 	for _, c := range contrast {
-		var pairs [][2]string
+		p := open(t, b, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		for _, s := range c.slots {
 			for _, name := range s.names {
-				pairs = append(pairs, [2]string{name, s.strong})
+				atRest := p.colorOf("var(" + name + ")")
+				check.Hold(t, atRest != p.colorOf("var("+s.strong+")"), fmt.Sprintf("%s is %s at rest already, both %s: the control holds nothing", name, s.strong, atRest))
 			}
 		}
-		p := open(t, b, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
-		for _, pair := range pairs {
-			check.Equal(t, fmt.Sprintf("%s is not %s at rest (the control)", pair[0], pair[1]), strconv.FormatBool(p.colorOf("var("+pair[0]+")") != p.colorOf("var("+pair[1]+")")), "true")
-		}
 		p.emulate(mediaFeature{name: "prefers-contrast", value: "more"})
-		for _, pair := range pairs {
-			check.Equal(t, fmt.Sprintf("%s is %s under Increase Contrast", pair[0], pair[1]), p.colorOf("var("+pair[0]+")"), p.colorOf("var("+pair[1]+")"))
+		for _, s := range c.slots {
+			for _, name := range s.names {
+				check.Equal(t, fmt.Sprintf("%s is %s under Increase Contrast", name, s.strong), p.colorOf("var("+name+")"), p.colorOf("var("+s.strong+")"))
+			}
 		}
 		p.close()
 	}
+}
 
-	// ...and so no neutral text is under AAA's 7:1 in any example; a hue, on the
-	// text or under it, is an accent's, a link's or a status's, held to 4.5:1 (tokens.css)
+// no neutral text is under AAA's 7:1 in any example; a hue, on the text or under it, is an accent's, a
+// link's or a status's, held to 4.5:1 (tokens.css)
+func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testing.T) {
+	b := browser.Launch(t)
+	parts, err := kit.Parts()
+	if err != nil {
+		t.Fatal(err)
+	}
 	axeDir, err := pinned.Tools.FetchAxe()
 	if err != nil {
 		t.Fatal(err)
@@ -261,30 +272,32 @@ func TestSettings(t *testing.T) {
 			check.Equal(t, fmt.Sprintf("%s/%s: its neutral text 7:1 under Increase Contrast", part.Name, file), strings.Join(neutral, " | "), "")
 		}
 	}
+}
 
-	// Appearance: the console follows the system, the site set stays light; a
-	// class holds it
-	type groundSpec struct {
-		set, rootClass string
-		dark           bool
-	}
-	ground := func(spec groundSpec) string {
-		p := open(t, b, openSpec{set: spec.set, html: "<i></i>"}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: spec.dark})
-		defer p.close()
-		p.eval(`(c) => { if (c) document.documentElement.classList.add(c); }`, spec.rootClass)
+func TestTheConsoleFollowsTheSystemsAppearanceTheSiteSetStaysLightAndAClassSetsEither(t *testing.T) {
+	const lightGround, darkGround = "rgb(255, 255, 255)", "rgb(0, 0, 0)"
+	b := browser.Launch(t)
+	for _, tc := range []struct {
+		what, set, rootClass string
+		systemDark           bool
+		want                 string
+	}{
+		{what: "the console, the system dark: dark", set: "console", rootClass: "", systemDark: true, want: darkGround},
+		{what: "the console, the system light: light", set: "console", rootClass: "", systemDark: false, want: lightGround},
+		{what: "the console with cui-light, the system dark: light", set: "console", rootClass: "cui-light", systemDark: true, want: lightGround},
+		{what: "the console with cui-dark, the system light: dark", set: "console", rootClass: "cui-dark", systemDark: false, want: darkGround},
+		{what: "the site set, the system dark: light", set: "site", rootClass: "", systemDark: true, want: lightGround},
+		{what: "the site set with cui-dark, the system light: dark", set: "site", rootClass: "cui-dark", systemDark: false, want: darkGround},
+	} {
+		p := open(t, b, openSpec{set: tc.set, html: "<i></i>"}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: tc.systemDark})
+		p.eval(`(c) => { if (c) document.documentElement.classList.add(c); }`, tc.rootClass)
 		got, err := p.Read("body", []string{"background-color"}, browser.ReadOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return got["background-color"]
+		p.close()
+		check.Equal(t, tc.what, got["background-color"], tc.want)
 	}
-	const lightGround, darkGround = "rgb(255, 255, 255)", "rgb(0, 0, 0)"
-	check.Equal(t, "the console, the system dark: dark", ground(groundSpec{set: "console", rootClass: "", dark: true}), darkGround)
-	check.Equal(t, "the console, the system light: light", ground(groundSpec{set: "console", rootClass: "", dark: false}), lightGround)
-	check.Equal(t, "the console with cui-light, the system dark: light", ground(groundSpec{set: "console", rootClass: "cui-light", dark: true}), lightGround)
-	check.Equal(t, "the console with cui-dark, the system light: dark", ground(groundSpec{set: "console", rootClass: "cui-dark", dark: false}), darkGround)
-	check.Equal(t, "the site set, the system dark: light", ground(groundSpec{set: "site", rootClass: "", dark: true}), lightGround)
-	check.Equal(t, "the site set with cui-dark, the system light: dark", ground(groundSpec{set: "site", rootClass: "cui-dark", dark: false}), darkGround)
 }
 
 func hue(t *testing.T, hex string) bool {
