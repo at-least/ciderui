@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -19,13 +20,13 @@ import (
 
 type recorder struct {
 	testing.TB
-	failures int
+	messages []string
 }
 
 func (r *recorder) Helper() {}
 
 func (r *recorder) Errorf(format string, args ...any) {
-	r.failures++
+	r.messages = append(r.messages, fmt.Sprintf(format, args...))
 }
 
 func TestCheckFailsWhereThePartDoesNotRenderAsTheExampleAtPath(t *testing.T) {
@@ -34,19 +35,26 @@ func TestCheckFailsWhereThePartDoesNotRenderAsTheExampleAtPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	example := markup.Trimmed(string(raw))
 	for _, row := range []struct {
 		name     string
 		got      string
 		failures int
 	}{
-		{"the example's lines trimmed and joined", markup.Trimmed(string(raw)), 0},
-		{"markup the example does not have", markup.Trimmed(string(raw)) + "x", 1},
-		{"markup as long as the example's, not it", strings.TrimSuffix(markup.Trimmed(string(raw)), ">") + "?", 1},
+		{"the example's lines trimmed and joined", example, 0},
+		{"markup the example does not have", example + "x", 1},
+		{"markup as long as the example's, not it", strings.TrimSuffix(example, ">") + "?", 1},
+		{"the example's markup with blank lines around it", example + "\n\n", 1},
 	} {
 		var rec recorder
 		Check(&rec, g.Raw(row.got), path)
-		if rec.failures != row.failures {
-			t.Errorf("%s: Check of %s failed %d times, want %d", row.name, row.got, rec.failures, row.failures)
+		if len(rec.messages) != row.failures {
+			t.Errorf("Check of %s failed %d times, want %d", row.name, len(rec.messages), row.failures)
+		}
+		for _, message := range rec.messages {
+			if !strings.HasPrefix(message, path+"\n got: ") || !strings.Contains(message, "\nfirst differs at byte ") {
+				t.Errorf("Check of %s failed with %q, want the example's path, both markups and the byte where they first differ", row.name, message)
+			}
 		}
 	}
 }
@@ -126,35 +134,44 @@ func (c Classed) Render(w io.Writer) error {
 	return h.P(g.Attr("class", "root large "+c.Class)).Render(w)
 }
 
+type Also struct{ Class string }
+
+func (a Also) Render(w io.Writer) error {
+	return h.P(g.Attr("class", "root large "+a.Class)).Render(w)
+}
+
 func TestPagesClassFailsOnAPartWithoutThePagesClassAfterItsRootOrARow(t *testing.T) {
 	dir := t.TempDir()
-	for name, source := range map[string]string{
-		"p.go":      "package p\n\ntype Classed struct{ Class string }\n\ntype hidden struct{ Class string }\n\ntype Plain struct{ Name string }\n",
-		"p_test.go": "package p\n\ntype TestOnly struct{ Class string }\n",
+	for name, content := range map[string]string{
+		"p.go":       "package p\n\ntype Classed struct{ Class string }\n\ntype Also struct{ Class string }\n\ntype hidden struct{ Class string }\n\ntype Plain struct{ Name string }\n",
+		"p_test.go":  "package p\n\ntype TestOnly struct{ Class string }\n",
+		"readme.txt": "A package's folder holds files that are not Go.\n",
 	} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(source), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	writes := ClassRow{Root: "root large", Node: Classed{Class: PageClass}}
+	alsoWrites := ClassRow{Root: "root large", Node: Also{Class: PageClass}}
 	row := func(class string) []ClassRow {
-		return []ClassRow{{Root: writes.Root, Node: Classed{Class: class}}}
+		return []ClassRow{{Root: writes.Root, Node: Classed{Class: class}}, alsoWrites}
 	}
 	for _, testCase := range []struct {
 		name     string
 		rows     []ClassRow
-		failures int
+		messages []string
 	}{
-		{"each exported struct of the package a row's part", []ClassRow{writes}, 0},
-		{"a part that writes a class of its own where the page's goes", row("small"), 1},
-		{"a part that writes a class of its own after the page's", row(PageClass + " small"), 1},
-		{"a part that writes the page's class after more classes than its Root", []ClassRow{{Root: "large", Node: writes.Node}}, 1},
-		{"a struct with a Class and no row", nil, 1},
+		{"each exported struct of the package a row's part", []ClassRow{writes, alsoWrites}, nil},
+		{"a part that writes a class of its own where the page's goes", row("small"), []string{`Classed: got <p class="root large small"></p>, want class="root large page-class"`}},
+		{"a part that writes a class of its own after the page's", row(PageClass + " small"), []string{`Classed: got <p class="root large page-class small"></p>, want class="root large page-class"`}},
+		{"a part that writes the page's class after more classes than its Root", []ClassRow{{Root: "large", Node: writes.Node}, alsoWrites}, []string{`Classed: got <p class="root large page-class"></p>, want class="large page-class"`}},
+		{"each struct with a Class and no row", nil, []string{"Classed has a Class and no ClassRow", "Also has a Class and no ClassRow"}},
+		{"the second struct with a Class and no row", []ClassRow{writes}, []string{"Also has a Class and no ClassRow"}},
 	} {
 		var rec recorder
 		PagesClass(&rec, dir, testCase.rows)
-		if rec.failures != testCase.failures {
-			t.Errorf("%s: PagesClass failed %d times, want %d", testCase.name, rec.failures, testCase.failures)
+		if !slices.Equal(rec.messages, testCase.messages) {
+			t.Errorf("PagesClass of %s failed with\n%s\nwant\n%s", testCase.name, strings.Join(rec.messages, "\n"), strings.Join(testCase.messages, "\n"))
 		}
 	}
 }
