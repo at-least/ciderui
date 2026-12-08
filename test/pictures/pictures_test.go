@@ -59,7 +59,7 @@ func openExamplePage(instance *browser.Browser, set string) (*browser.Page, erro
 	return page, nil
 }
 
-func captureExample(page *browser.Page, item example, golden map[string]string) ([]shot, error) {
+func captureExample(page *browser.Page, item example) ([]shot, error) {
 	html, err := kit.FramedExampleHTML(item.part, item.file)
 	if err != nil {
 		return nil, err
@@ -72,8 +72,6 @@ func captureExample(page *browser.Page, item example, golden map[string]string) 
 		if err := page.Resize(width); err != nil {
 			return nil, err
 		}
-		// a changed picture is kept for the reader (under records.ChangedPicturesDir): the
-		// check reads it after every worker is done, in the list's order
 		picture, err := page.Page.Screenshot(playwright.PageScreenshotOptions{
 			FullPage:   playwright.Bool(true),
 			Animations: playwright.ScreenshotAnimationsDisabled,
@@ -83,17 +81,37 @@ func captureExample(page *browser.Page, item example, golden map[string]string) 
 			return nil, err
 		}
 		sum := sha256.Sum256(picture)
-		hash := hex.EncodeToString(sum[:])
-		taken[widthIndex].hash = hash
-		if changed(golden[pictureKey(item, width)], hash) {
-			taken[widthIndex].picture = picture
-		}
+		taken[widthIndex] = shot{hash: hex.EncodeToString(sum[:]), picture: picture}
 	}
 	return taken, nil
 }
 
-// a worker writes an example's pictures at its index: pictures.json keeps the examples' order
-func TestPictures(t *testing.T) {
+// captureTurn takes the pictures of the examples at a worker's turn, every workerCount-th from its own
+// index, on a page per set: which example a page drew before another is the same in every run
+func captureTurn(instance *browser.Browser, worker int, examples []example, shots [][]shot) (err error) {
+	pages := map[string]*browser.Page{}
+	defer func() {
+		for _, page := range pages {
+			err = errors.Join(err, page.Close())
+		}
+	}()
+	for i := worker; i < len(examples); i += workerCount {
+		item := examples[i]
+		page := pages[item.part.Set]
+		if page == nil {
+			if page, err = openExamplePage(instance, item.part.Set); err != nil {
+				return fmt.Errorf("%s/%s: %w", item.part.Name, item.file, err)
+			}
+			pages[item.part.Set] = page
+		}
+		if shots[i], err = captureExample(page, item); err != nil {
+			return fmt.Errorf("%s/%s: %w", item.part.Name, item.file, err)
+		}
+	}
+	return nil
+}
+
+func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 	recording, err := records.Recording(os.Getenv(records.UpdateEnv), recordCommand)
 	if err != nil {
 		t.Fatal(err)
@@ -124,76 +142,37 @@ func TestPictures(t *testing.T) {
 			examples = append(examples, example{part: part, file: file})
 		}
 	}
-	var (
-		workerErrs = make([]error, workerCount)
-		shots      = make([][]shot, len(examples))
-		errs       = make([]error, len(examples))
-	)
-	jobs := make(chan int, len(examples))
-	for i := range examples {
-		jobs <- i
-	}
-	close(jobs)
+	// a worker writes an example's pictures at its index: pictures.json keeps the examples' order
+	shots := make([][]shot, len(examples))
+	workerErrs := make([]error, workerCount)
 	pool := browser.NewPool(t, workerCount)
 	var workers sync.WaitGroup
-	for workerIndex := range workerCount {
-		workers.Add(1)
-		go func() {
-			defer workers.Done()
-			workerErrs[workerIndex] = pool.Use(func(instance *browser.Browser) (closeErr error) {
-				pages := map[string]*browser.Page{}
-				defer func() {
-					for _, page := range pages {
-						closeErr = errors.Join(closeErr, page.Close())
-					}
-				}()
-				for i := range jobs {
-					item := examples[i]
-					page := pages[item.part.Set]
-					if page == nil {
-						opened, err := openExamplePage(instance, item.part.Set)
-						if err != nil {
-							errs[i] = err
-							return nil
-						}
-						pages[item.part.Set] = opened
-						page = opened
-					}
-					taken, err := captureExample(page, item, golden)
-					if err != nil {
-						errs[i] = err
-						return nil
-					}
-					shots[i] = taken
-				}
-				return nil
+	for worker := range workerCount {
+		workers.Go(func() {
+			workerErrs[worker] = pool.Use(func(instance *browser.Browser) error {
+				return captureTurn(instance, worker, examples, shots)
 			})
-		}()
+		})
 	}
 	workers.Wait()
-	for _, err := range workerErrs {
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	for _, err := range errs {
-		if err != nil {
-			t.Fatal(err)
-		}
+	if err := errors.Join(workerErrs...); err != nil {
+		t.Fatal(err)
 	}
 	seen := make(ojson.Object, 0, len(examples)*len(reference.Widths))
 	for i, item := range examples {
 		for widthIndex, width := range reference.Widths {
 			name := pictureKey(item, width)
-			seen = append(seen, ojson.Member{Key: name, Value: ojson.String(shots[i][widthIndex].hash)})
-			saved := fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
-			if !changed(golden[name], shots[i][widthIndex].hash) {
+			taken := shots[i][widthIndex]
+			seen = append(seen, ojson.Member{Key: name, Value: ojson.String(taken.hash)})
+			if !changed(golden[name], taken.hash) {
 				continue
 			}
+			// a changed picture is kept for the reader
+			saved := fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
 			if err := os.MkdirAll(filepath.Join(kit.Root, records.ChangedPicturesDir), 0o755); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(filepath.Join(kit.Root, saved), shots[i][widthIndex].picture, 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(kit.Root, saved), taken.picture, 0o644); err != nil {
 				t.Fatal(err)
 			}
 			if !recording {

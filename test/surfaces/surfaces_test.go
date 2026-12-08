@@ -80,8 +80,33 @@ func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) (
 	return violations, nil
 }
 
-// a worker writes a case's findings at its index: the report keeps the cases' order
-func TestSurfaces(t *testing.T) {
+// auditTurn audits the cases at a worker's turn, every workerCount-th from its own index, on a page per
+// set: which case a page drew before another is the same in every run
+func auditTurn(instance *browser.Browser, worker int, cases []surfaceCase, axeScript string, found [][]string) (err error) {
+	pages := map[string]*browser.Page{}
+	defer func() {
+		for _, page := range pages {
+			err = errors.Join(err, page.Close())
+		}
+	}()
+	for i := worker; i < len(cases); i += workerCount {
+		item := cases[i]
+		where := fmt.Sprintf("%s/%s on the %s", item.part.Name, item.file, item.surface.Name)
+		page := pages[item.part.Set]
+		if page == nil {
+			if page, err = openSurfacePage(instance, item.part.Set, axeScript); err != nil {
+				return fmt.Errorf("%s: %w", where, err)
+			}
+			pages[item.part.Set] = page
+		}
+		if found[i], err = auditSurfaceCase(page, item, rules); err != nil {
+			return fmt.Errorf("%s: %w", where, err)
+		}
+	}
+	return nil
+}
+
+func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfItsSet(t *testing.T) {
 	axeDir, err := pinned.Tools.FetchAxe()
 	if err != nil {
 		t.Fatal(err)
@@ -90,7 +115,6 @@ func TestSurfaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	axeScript := string(axe)
 	parts, err := kit.Parts()
 	if err != nil {
 		t.Fatal(err)
@@ -107,60 +131,24 @@ func TestSurfaces(t *testing.T) {
 			}
 		}
 	}
-	jobs := make(chan int, len(cases))
-	for i := range cases {
-		jobs <- i
-	}
-	close(jobs)
+	// a worker writes a case's findings at its index: the report keeps the cases' order
 	found := make([][]string, len(cases))
-	errs := make([]error, len(cases))
 	workerErrs := make([]error, workerCount)
 	pool := browser.NewPool(t, workerCount)
 	var workers sync.WaitGroup
-	for workerIndex := range workerCount {
-		workers.Add(1)
-		go func() {
-			defer workers.Done()
-			workerErrs[workerIndex] = pool.Use(func(instance *browser.Browser) (closeErr error) {
-				pages := map[string]*browser.Page{}
-				defer func() {
-					for _, page := range pages {
-						closeErr = errors.Join(closeErr, page.Close())
-					}
-				}()
-				for i := range jobs {
-					item := cases[i]
-					page := pages[item.part.Set]
-					if page == nil {
-						opened, openErr := openSurfacePage(instance, item.part.Set, axeScript)
-						if openErr != nil {
-							errs[i] = openErr
-							return nil
-						}
-						pages[item.part.Set] = opened
-						page = opened
-					}
-					violations, auditErr := auditSurfaceCase(page, item, rules)
-					if auditErr != nil {
-						errs[i] = auditErr
-						return nil
-					}
-					found[i] = violations
-				}
-				return nil
+	for worker := range workerCount {
+		workers.Go(func() {
+			workerErrs[worker] = pool.Use(func(instance *browser.Browser) error {
+				return auditTurn(instance, worker, cases, string(axe), found)
 			})
-		}()
+		})
 	}
 	workers.Wait()
-	for _, err := range workerErrs {
-		if err != nil {
-			t.Fatal(err)
-		}
+	if err := errors.Join(workerErrs...); err != nil {
+		t.Fatal(err)
 	}
-	for _, err := range errs {
-		if err != nil {
-			t.Fatal(err)
-		}
+	if len(cases) == 0 {
+		t.Fatal("no example on any surface was audited")
 	}
 	for i, item := range cases {
 		check.Equal(t, fmt.Sprintf("%s/%s on the %s", item.part.Name, item.file, item.surface.Name), strings.Join(found[i], " | "), "")
