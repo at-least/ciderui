@@ -64,7 +64,7 @@ func (s ConsoleSidebar) HTML() []thtml.Flow {
 				thtml.A{Class: class("cui-console-sidebar-wordmark"), Href: s.Home, Children: text(s.Wordmark)},
 				iconButton(lucide.X, s.CloseAriaLabel, thtml.Button{Popovertarget: consoleSidebarID, Popovertargetaction: thtml.PopovertargetactionHide, Autofocus: true}, "cui-console-sidebar-close"),
 			}},
-			thtml.Div{Class: []thtml.Class{"cui-console-sidebar-body", "cui-console-menu"}, Dataset: thtml.Dataset{"variant": "sidebar"}, Children: menu("console.ConsoleSidebar", s.Sections, s.Current)},
+			thtml.Div{Class: []thtml.Class{"cui-console-sidebar-body", "cui-console-menu"}, Dataset: thtml.Dataset{"variant": "sidebar"}, Children: menu(s.Sections, s.Current)},
 			thtml.Div{Class: class("cui-console-sidebar-footer"), Children: s.Footer},
 		}},
 	}
@@ -72,8 +72,9 @@ func (s ConsoleSidebar) HTML() []thtml.Flow {
 
 func (s ConsoleSidebar) Render(w io.Writer) error { return thtml.RenderAll(w, s.HTML()) }
 
-// menu is a menu's sections, owner the part that writes them.
-func menu(owner string, sections []ConsoleMenuSection, current thtml.URL) []thtml.Flow {
+// menu is the sidebar's sections, the items of each under its Title.
+func menu(sections []ConsoleMenuSection, current thtml.URL) []thtml.Flow {
+	const owner = "console.ConsoleSidebar"
 	var items []thtml.Flow
 	hrefs := distinct{owner: owner, items: "items", eachNeeds: "an Href", values: nil}
 	for i, section := range sections {

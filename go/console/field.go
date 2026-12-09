@@ -10,31 +10,10 @@ import (
 	"github.com/newlix/thtml"
 )
 
-// ConsoleSelect boxes the page's own <select>, Select, which keeps its name, options and the page's classes, the
-// field's class first: a [ConsoleField]'s Control writes one, or a page outside a field. A text field is a
-// ConsoleField of an <input> or a <textarea>.
-type ConsoleSelect struct {
-	thtml.PhrasingPart `exhaustruct:"optional"`
-
-	Select thtml.Select
-}
-
-func (s ConsoleSelect) HTML() []thtml.Phrasing {
-	selection := s.Select
-	selection.Class = attr.Classes(selection.Class, "cui-console-field-input")
-	return []thtml.Phrasing{thtml.Span{Class: class("cui-console-select"), Children: []thtml.Phrasing{
-		selection,
-		glyph.Class(lucide.ChevronsUpDown, "cui-console-select-chevron"),
-	}}}
-}
-
-func (s ConsoleSelect) Render(w io.Writer) error { return thtml.RenderAll(w, s.HTML()) }
-
 // ConsoleField is a control under its label, and an error under it, on the page's own <input>, <textarea> or
 // <select>, Control: its id (required: the label's for), name, value, placeholder, disabled, ARIA, htmx and the page's
 // classes are the page's; its aria-describedby and aria-invalid, which wire the error, are the field's, and its class
-// goes first. A <select> is
-// boxed as [ConsoleSelect] boxes it.
+// goes first. A <select> is boxed, its chevron drawn after it.
 type ConsoleField[C thtml.Input | thtml.Textarea | thtml.Select] struct {
 	thtml.FlowPart `exhaustruct:"optional"`
 
@@ -65,7 +44,7 @@ func (f ConsoleField[C]) HTML() []thtml.Flow {
 		id, owned = c.ID, c.ARIA
 		control = func(aria thtml.ARIA) thtml.Flow {
 			c.ARIA = aria
-			return ConsoleSelect{Select: c}
+			return boxedSelect(c)
 		}
 	}
 	need.Field("console.ConsoleField.Control", "an ID", id)
@@ -87,3 +66,13 @@ func (f ConsoleField[C]) HTML() []thtml.Flow {
 }
 
 func (f ConsoleField[C]) Render(w io.Writer) error { return thtml.RenderAll(w, f.HTML()) }
+
+// boxedSelect is the page's own <select>, its name, options and classes kept, the field's class first, in the box
+// that draws its chevron
+func boxedSelect(s thtml.Select) thtml.Span {
+	s.Class = attr.Classes(s.Class, "cui-console-field-input")
+	return thtml.Span{Class: class("cui-console-select"), Children: []thtml.Phrasing{
+		s,
+		glyph.Class(lucide.ChevronsUpDown, "cui-console-select-chevron"),
+	}}
+}

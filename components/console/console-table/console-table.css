@@ -47,15 +47,14 @@
       padding-inline-end: 0;
     }
 
-    /* on the first cell, flush at the table's start: a row draws no border of
-       its own, and forced colors drop a shadow. Before the checkbox cell's touch padding,
-       which keeps its room */
-    :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
-      padding-inline-start: 5px;
-      border-inline-start: 3px solid var(--cui-c-console-brand-label-primary);
-
-      @media (forced-colors: active) {
-        border-inline-start-color: Highlight;
+    /* forced colors drop the selected row's fill: a bar on its first cell, flush
+       at the table's start, as a row draws no border of its own and forced
+       colors drop a shadow. Before the checkbox cell's touch padding, which
+       keeps its room */
+    @media (forced-colors: active) {
+      :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
+        padding-inline-start: 5px;
+        border-inline-start: 3px solid Highlight;
       }
     }
 

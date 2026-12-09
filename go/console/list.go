@@ -26,7 +26,7 @@ func (l ConsoleList) HTML() []thtml.Flow {
 func (l ConsoleList) Render(w io.Writer) error { return thtml.RenderAll(w, l.HTML()) }
 
 type ConsoleListRow struct {
-	Label  string
+	Title  string
 	Detail string
 	// Children: the row's controls or lines, after its label.
 	Children []thtml.Flow
@@ -34,7 +34,7 @@ type ConsoleListRow struct {
 
 func (l ConsoleListRow) div() thtml.Div {
 	var content []thtml.Flow
-	for _, span := range append(optionalSpan("cui-console-list-label", l.Label), optionalSpan("cui-console-list-detail", l.Detail)...) {
+	for _, span := range append(optionalSpan("cui-console-list-label", l.Title), optionalSpan("cui-console-list-detail", l.Detail)...) {
 		content = append(content, span)
 	}
 	return thtml.Div{Class: class("cui-console-list-row"), Children: append(content, l.Children...)}

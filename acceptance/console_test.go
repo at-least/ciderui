@@ -183,10 +183,9 @@ func TestConsoleCheckboxKeepsThePagesInput(t *testing.T) {
 
 func TestConsoleTableRowWritesOneRowAsItsTableDoes(t *testing.T) {
 	table := console.ConsoleTable{
-		Columns:  []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
-		Rows:     nil,
-		Body:     thtml.Tbody{},
-		Headless: false,
+		Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+		Rows:    nil,
+		Body:    thtml.Tbody{},
 	}
 	got, err := renderHTML(table.Row(console.ConsoleTableRow{Cells: []thtml.Flow{console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil}}))
 	if err != nil {
@@ -232,8 +231,8 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a field whose control has no ID", console.ConsoleField[thtml.Input]{Label: "Role", Error: "", Control: thtml.Input{}}, "console.ConsoleField.Control needs an ID"},
 		{"a field whose control writes its own aria-invalid", console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: builtApart(thtml.Textarea{ID: "note", ARIA: thtml.ARIA{Invalid: thtml.True}})}, "console.ConsoleField writes its Control's ARIA.Invalid itself: leave ARIA.Invalid out, and set what the part's own fields offer"},
 		{"a checkbox whose input has a type", console.ConsoleCheckbox{Label: "Notify team", Input: builtApart(thtml.Input{Type: thtml.InputTypeRadio})}, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
-		{"a disclosure with no Summary", console.ConsoleDisclosure{Summary: "", Children: nil}, "console.ConsoleDisclosure needs a Summary"},
-		{"an empty state with no Size", console.ConsoleEmpty{Size: noSize, Title: "No builds", Body: ""}, "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)"},
+		{"a disclosure with no Title", console.ConsoleDisclosure{Title: "", Children: nil}, "console.ConsoleDisclosure needs a Title"},
+		{"an empty state with no Size", console.ConsoleEmpty{Size: noSize, Title: "No builds", Detail: ""}, "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)"},
 		{"a chart with no AriaLabel", console.ConsoleChart{AriaLabel: "", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart needs an AriaLabel"},
 		{"a banner of no color", console.ConsoleBanner{Color: console.ConsoleColorNeutral, Title: "Queued", Body: nil, Actions: nil}, "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
 		{"a button with no Label", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn needs a Label, or an Element ID by which the page's script writes it"},
@@ -245,11 +244,11 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a chart whose axis has no End", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: ""}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Axis needs an End"},
 		{"a content whose back link has no Href", console.ConsoleContent{Sidebar: nil, Back: &console.ConsoleContentBack{Href: "", Label: "Projects"}, Title: "Builds", Detail: "", Children: nil}, "console.ConsoleContent.Back needs an Href"},
 		{"a content whose back link has no Label", console.ConsoleContent{Sidebar: nil, Back: &console.ConsoleContentBack{Href: "/projects", Label: ""}, Title: "Builds", Detail: "", Children: nil}, "console.ConsoleContent.Back needs a Label"},
-		{"an empty state with no Title", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "", Body: ""}, "console.ConsoleEmpty needs a Title"},
+		{"an empty state with no Title", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "", Detail: ""}, "console.ConsoleEmpty needs a Title"},
 		{"a field with no Label", console.ConsoleField[thtml.Input]{Label: "", Error: "", Control: thtml.Input{ID: "role"}}, "console.ConsoleField needs a Label"},
-		{"a table with no Columns", console.ConsoleTable{Columns: nil, Rows: nil, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable needs Columns"},
-		{"a table whose second column has no Label", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "", Figure: true}}, Rows: nil, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Columns[1] needs a Label"},
-		{"a table whose body has rows of its own", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: nil, Body: builtApart(thtml.Tbody{Children: []thtml.Tr{{}}}), Headless: false}, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a table with no Columns", console.ConsoleTable{Columns: nil, Rows: nil, Body: thtml.Tbody{}}, "console.ConsoleTable needs Columns"},
+		{"a table whose second column has no Label", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "", Figure: true}}, Rows: nil, Body: thtml.Tbody{}}, "console.ConsoleTable.Columns[1] needs a Label"},
+		{"a table whose body has rows of its own", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: nil, Body: builtApart(thtml.Tbody{Children: []thtml.Tr{{}}})}, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a sidebar with no AriaLabel", sidebar(func(shown *console.ConsoleSidebar) { shown.AriaLabel = "" }), "console.ConsoleSidebar needs an AriaLabel"},
 		{"a sidebar with no Home", sidebar(func(shown *console.ConsoleSidebar) { shown.Home = "" }), "console.ConsoleSidebar needs a Home"},
 		{"a sidebar with no Wordmark", sidebar(func(shown *console.ConsoleSidebar) { shown.Wordmark = "" }), "console.ConsoleSidebar needs a Wordmark"},
@@ -279,10 +278,10 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 
 func TestConsoleTableRefusesARowWithAnotherCountOfCellsThanColumns(t *testing.T) {
 	cases := []refused{
-		{"a table row with a cell too few", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"))}}, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Rows[0] needs a cell for each column: 2 columns, 1 cells"},
-		{"a table row with a cell too many", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"), thtml.Text("2 s"))}}, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Rows[0] needs a cell for each column: 1 columns, 2 cells"},
+		{"a table row with a cell too few", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"))}}, Body: thtml.Tbody{}}, "console.ConsoleTable.Rows[0] needs a cell for each column: 2 columns, 1 cells"},
+		{"a table row with a cell too many", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"), thtml.Text("2 s"))}}, Body: thtml.Tbody{}}, "console.ConsoleTable.Rows[0] needs a cell for each column: 1 columns, 2 cells"},
 		{"a row swapped alone with a cell too few", nodeFunc(func(w io.Writer) error {
-			table := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: nil, Body: thtml.Tbody{}, Headless: false}
+			table := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: nil, Body: thtml.Tbody{}}
 			return table.Row(console.ConsoleTableRow{Cells: flow(thtml.Text("Build"))}).Render(w)
 		}), "console.ConsoleTableRow needs a cell for each column: 2 columns, 1 cells"},
 	}
@@ -345,7 +344,7 @@ func TestConsoleSidebarAndTabsRefuseAnHrefTwice(t *testing.T) {
 }
 
 func TestConsoleListReturnsTheErrorOfARowsChildren(t *testing.T) {
-	list := console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "Region", Detail: "", Children: flow(thtml.Div{Class: []thtml.Class{thtml.Class(builtApart("two words"))}})}}}
+	list := console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "Region", Detail: "", Children: flow(thtml.Div{Class: []thtml.Class{thtml.Class(builtApart("two words"))}})}}}
 	if got, err := renderHTML(list); err == nil {
 		t.Errorf("console.ConsoleList of a row whose Children thtml refuses = (%q, nil), want the refusal", got)
 	}
@@ -354,7 +353,7 @@ func TestConsoleListReturnsTheErrorOfARowsChildren(t *testing.T) {
 // a page's part may cost, or render differently, a second time
 func TestConsoleListRendersARowsChildrenOnce(t *testing.T) {
 	renders := 0
-	got, err := renderHTML(console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: flow(counted{renders: &renders})}}})
+	got, err := renderHTML(console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "", Detail: "", Children: flow(counted{renders: &renders})}}})
 	if err != nil {
 		t.Fatalf("console.ConsoleList.Render: %v", err)
 	}
@@ -434,18 +433,17 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<label class="cui-console-checkbox"><input type="checkbox" class="cui-console-checkbox-input"><span class="cui-console-checkbox-box" aria-hidden="true">` + iconHTML(t, lucide.Check) + iconHTML(t, lucide.Minus) + `</span>Notify team</label>`,
 		}},
 		{"a table with a class on its body", console.ConsoleTable{
-			Columns:  []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
-			Rows:     []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "", Label: "Build", Detail: ""}, thtml.Time{Children: words("2 s")})}},
-			Body:     thtml.Tbody{Class: []thtml.Class{"rows"}},
-			Headless: false,
+			Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+			Rows:    []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "", Label: "Build", Detail: ""}, thtml.Time{Children: words("2 s")})}},
+			Body:    thtml.Tbody{Class: []thtml.Class{"rows"}},
 		}, []string{
 			`<table class="cui-console-table" data-stack=""><thead><tr><th scope="col">Job</th><th scope="col" class="cui-console-table-figure">Duration</th></tr></thead><tbody class="rows">`,
 			`<td class="cui-console-table-figure" data-label="Duration"><time>2 s</time></td>`,
 		}},
-		{"an empty state of a card", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No builds", Body: ""}, []string{
+		{"an empty state of a card", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No builds", Detail: ""}, []string{
 			`<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No builds</p></div>`,
 		}},
-		{"a list of a row's words and a row's children", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "Region", Detail: "ap-northeast-1", Children: nil}, {Label: "", Detail: "", Children: flow(thtml.Button{Type: thtml.ButtonTypeButton, Children: words("Go")})}}}, []string{
+		{"a list of a row's words and a row's children", console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "Region", Detail: "ap-northeast-1", Children: nil}, {Title: "", Detail: "", Children: flow(thtml.Button{Type: thtml.ButtonTypeButton, Children: words("Go")})}}}, []string{
 			`<div class="cui-console-list"><div class="cui-console-list-row"><span class="cui-console-list-label">Region</span><span class="cui-console-list-detail">ap-northeast-1</span></div><div class="cui-console-list-row"><button type="button">Go</button></div></div>`,
 		}},
 		{"a success badge", console.ConsoleBadge{Label: "Live", Color: console.ConsoleColorSuccess}, []string{`<span class="cui-console-badge" data-color="success">Live</span>`}},
@@ -471,10 +469,10 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`</nav><main class="cui-console-content-main" id="main" tabindex="-1"><button popovertarget="cui-console-sidebar" type="button" class="cui-console-btn cui-console-btn-icon cui-console-sidebar-open" aria-label="Open navigation" data-variant="plain">` + iconHTML(t, lucide.Menu) + `</button>` +
 				`<header class="cui-console-header"><a href="/projects" class="cui-console-link cui-console-link-back">` + iconHTML(t, lucide.ChevronLeft) + `Projects</a><h1 class="cui-console-h2">Builds</h1><p class="cui-console-header-detail">Every build.</p></header><p>Body</p></main></div>`,
 		}},
-		{"a disclosure", console.ConsoleDisclosure{Summary: "Advanced", Children: flow(para("Retries: 3"))}, []string{
+		{"a disclosure", console.ConsoleDisclosure{Title: "Advanced", Children: flow(para("Retries: 3"))}, []string{
 			`<details class="cui-console-disclosure"><summary class="cui-console-disclosure-summary">` + iconHTML(t, withClass(lucide.ChevronRight, "cui-console-disclosure-chevron")) + `Advanced</summary><p>Retries: 3</p></details>`,
 		}},
-		{"an empty state of a whole page with a body", console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No builds", Body: "Push a commit to start a build."}, []string{
+		{"an empty state of a whole page with a body", console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No builds", Detail: "Push a commit to start a build."}, []string{
 			`<div class="cui-console-empty" data-size="lg">` + iconHTML(t, withClass(lucide.Inbox, "cui-console-empty-icon")) + `<p class="cui-console-empty-title">No builds</p><p class="cui-console-empty-body">Push a commit to start a build.</p></div>`,
 		}},
 		{"a field with an error", console.ConsoleField[thtml.Input]{Label: "Role", Error: "Select a role.", Control: thtml.Input{ID: "role"}}, []string{
@@ -493,10 +491,9 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<nav class="cui-console-tabs" aria-label="Sections"><a href="/overview" class="cui-console-tab">Overview</a><a href="/logs" class="cui-console-tab">Logs</a></nav>`,
 		}},
 		{"a table's first cell with a detail", console.ConsoleTable{
-			Columns:  []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
-			Rows:     []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil)}},
-			Body:     thtml.Tbody{},
-			Headless: false,
+			Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+			Rows:    []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil)}},
+			Body:    thtml.Tbody{},
 		}, []string{
 			`<tbody><tr><td><a href="/jobs/1" class="cui-console-table-link">Build</a><span class="cui-console-table-detail">main</span></td><td class="cui-console-table-figure" data-empty="" data-label="Duration">—</td></tr></tbody></table>`,
 		}},

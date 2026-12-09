@@ -13,14 +13,14 @@ import (
 type ConsoleDisclosure struct {
 	thtml.FlowPart `exhaustruct:"optional"`
 
-	Summary  string
+	Title    string
 	Children []thtml.Flow
 }
 
 func (d ConsoleDisclosure) HTML() []thtml.Flow {
-	need.Field("console.ConsoleDisclosure", "a Summary", d.Summary)
+	need.Field("console.ConsoleDisclosure", "a Title", d.Title)
 	children := []thtml.DetailsChild{thtml.Summary{Class: class("cui-console-disclosure-summary"), Children: []thtml.SummaryChild{
-		glyph.Class(lucide.ChevronRight, "cui-console-disclosure-chevron"), thtml.Text(d.Summary),
+		glyph.Class(lucide.ChevronRight, "cui-console-disclosure-chevron"), thtml.Text(d.Title),
 	}}}
 	for _, child := range d.Children {
 		children = append(children, child)

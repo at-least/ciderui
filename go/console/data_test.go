@@ -23,7 +23,7 @@ func TestDataValuesRenderEmpty(t *testing.T) {
 	}{
 		{"a table cell of no Label", console.ConsoleTableCell{Href: "/keys/1", Label: "", Detail: "unnamed"}, `<span class="cui-console-table-detail">unnamed</span>`},
 		{"a list of no Rows", console.ConsoleList{Rows: nil}, ``},
-		{"a list row of no Label or Children", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: nil}}}, `<div class="cui-console-list"><div class="cui-console-list-row"></div></div>`},
+		{"a list row of no Title or Children", console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "", Detail: "", Children: nil}}}, `<div class="cui-console-list"><div class="cui-console-list-row"></div></div>`},
 		{"a dl of no Items", console.ConsoleDl{Items: nil}, ``},
 		{"a dl item of no Term", console.ConsoleDl{Items: []console.ConsoleDlItem{{Term: "", Details: []thtml.Flow{thtml.Text("v")}}}}, `<dl class="cui-console-dl"><dt></dt><dd>v</dd></dl>`},
 		{"a badge of no Label", console.ConsoleBadge{Label: "", Color: console.ConsoleColorSuccess}, ``},

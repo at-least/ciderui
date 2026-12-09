@@ -55,8 +55,7 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: "tbody tr:first-child", Props: []string{"background-color"}, Golden: "a row whose checkbox is checked is selected: the brand's fill at 0.08, the toolkit's selected row's (--tb-component-Table-anatomy-TR-…-selected-fill), square: its 12px corners set out 12px are no table row's"},
-				{Target: "tbody tr:first-child > :first-child", Props: []string{"border-left-width", "border-left-style", "border-left-color", "padding-left"}, Golden: "a selected row its leading bar in every mode, 3px of the brand label's blue, its text 8px in as a cell's: a fill at 0.08 alone is too faint to find by, and forced colors drop it (the HIG's Color: not by color alone)"},
-				{Target: "tbody tr:last-child > :first-child", Props: []string{"border-left-width", "padding-left"}, Golden: "another row no bar, its first cell flush"},
+				{Target: "tbody tr:first-child > :first-child", Props: []string{"border-left-width", "padding-left"}, Golden: "a selected row no bar, its first cell flush as another's: its checkbox's check, a shape, says it is selected beside the fill (the HIG's Color: not by color alone), the toolkit's selected row a fill alone"},
 				{Target: "tbody tr:first-child .cui-console-checkbox-input", Props: []string{"hit"}, Golden: "the pointer finds a linked row's checkbox, not the row's link: the link's ::after covers the row and comes later in it, and took the checkbox's click"},
 				{Target: "tbody tr:first-child td:nth-child(3)", Props: []string{"hit"}, Golden: "elsewhere in the row the pointer still finds its link"},
 			},
@@ -121,7 +120,7 @@ func TestCases(t *testing.T) {
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
-				{Target: "tbody tr:first-child > :first-child", Props: []string{"border-left-width", "border-left-style", "border-left-color"}, Golden: "a selected row its leading edge, 3px of the theme's Highlight on its first cell: forced colors drop the fill, and the row read as the others"},
+				{Target: "tbody tr:first-child > :first-child", Props: []string{"border-left-width", "border-left-style", "border-left-color", "padding-left"}, Golden: "a selected row its leading edge, 3px of the theme's Highlight on its first cell, its text 8px in as a cell's: forced colors drop the fill, and the row read as the others"},
 				{Target: "tbody tr:last-child > :first-child", Props: []string{"border-left-width"}, Golden: "another row no edge"},
 			},
 		},
@@ -131,7 +130,6 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: "tbody td:nth-child(2)", Props: []string{"border-bottom-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
-				{Target: "tbody tr:first-child > :first-child", Props: []string{"border-left-color"}, Golden: "the bar in the dark, the brand label's blue, a step lighter than the accent (decision 21)"},
 				{Target: "tbody tr:first-child", Props: []string{"background-color"}, Golden: "the dark side derived: the brand blue, no step of the palette, takes the blue ramp's step nearest its lightness (tokens.css, decision 18)"},
 			},
 		},

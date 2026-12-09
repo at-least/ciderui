@@ -24,8 +24,7 @@ func jobsTable() console.ConsoleTable {
 			{Cells: []thtml.Flow{link("#backup", "nightly-backup"), thtml.Text("every 5 minutes"), thtml.Text("142"), nil}},
 			{Cells: []thtml.Flow{link("#mailer", "report-mailer"), thtml.Text("17 3 * * *"), thtml.Text("9"), thtml.Text("Nov 2")}},
 		},
-		Body:     thtml.Tbody{},
-		Headless: false,
+		Body: thtml.Tbody{},
 	}
 }
 
@@ -51,10 +50,6 @@ func TestTablePanics(t *testing.T) {
 		{"no Columns", func(t *console.ConsoleTable) { t.Columns = nil }, "console.ConsoleTable needs Columns"},
 		{"Columns[1] with no Label", func(t *console.ConsoleTable) { t.Columns[1].Label = "" }, "console.ConsoleTable.Columns[1] needs a Label"},
 		{"Columns[0] with no Label", func(t *console.ConsoleTable) { t.Columns[0].Label = "" }, "console.ConsoleTable.Columns[0] needs a Label"},
-		{"a Headless table's Columns[1] with a Label", func(t *console.ConsoleTable) {
-			t.Headless = true
-			t.Columns[0].Label = ""
-		}, "console.ConsoleTable.Columns[1] has a Label, which a Headless table does not write: leave it out, or write the header row"},
 		{"Rows[1] with a cell too few", func(t *console.ConsoleTable) { t.Rows[1].Cells = t.Rows[1].Cells[:3] }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 3 cells"},
 		{"Rows[1] with a cell too many", func(t *console.ConsoleTable) { t.Rows[1].Cells = append(t.Rows[1].Cells, thtml.Text("x")) }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 5 cells"},
 		{"a Body of rows", func(t *console.ConsoleTable) { t.Body = builtApart(thtml.Tbody{Children: []thtml.Tr{{}}}) }, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},

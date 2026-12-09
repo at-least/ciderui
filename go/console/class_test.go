@@ -13,7 +13,7 @@ import (
 
 var pageClass = []thtml.Class{example.PageClass}
 
-// ConsoleChartBar and ConsoleMenuItem are drawn by their chart and their menu, not alone: PagesClass names a row by
+// ConsoleChartBar and ConsoleMenuItem are drawn by their chart and their sidebar, not alone: PagesClass names a row by
 // its node's type, so each is the part that draws it, under its own name
 type (
 	ConsoleChartBar struct{ bar console.ConsoleChartBar }
@@ -27,7 +27,7 @@ func (b ConsoleChartBar) Render(w io.Writer) error {
 }
 
 func (i ConsoleMenuItem) Render(w io.Writer) error {
-	return console.ConsoleMenu{AriaLabel: "x", Sections: []console.ConsoleMenuSection{{Title: "", Items: []console.ConsoleMenuItem{i.item}}}, Current: ""}.Render(w)
+	return console.ConsoleSidebar{AriaLabel: "x", Home: "/", Wordmark: "x", SkipLabel: "x", OpenAriaLabel: "x", CloseAriaLabel: "x", Footer: nil, Sections: []console.ConsoleMenuSection{{Title: "", Items: []console.ConsoleMenuItem{i.item}}}, Current: ""}.Render(w)
 }
 
 // a part on the page's own element keeps the page's classes after its own
@@ -51,7 +51,6 @@ func TestEachPartWritesThePagesClass(t *testing.T) {
 		{Root: "cui-console-link", Node: console.ConsoleLink{Element: thtml.A{Href: "/x", Class: pageClass}}},
 		{Root: "cui-console-menu-icon", Node: ConsoleMenuItem{item: console.ConsoleMenuItem{Href: "/x", Label: "x", Icon: thtml.SVG{Class: pageClass, Children: lucide.Bell.Children}}}},
 		{Root: "cui-console-message", Node: console.ConsoleMessage[thtml.P]{Element: thtml.P{Class: pageClass}, Error: false}},
-		{Root: "cui-console-field-input", Node: console.ConsoleSelect{Select: thtml.Select{Class: pageClass}}},
 		{Root: "", Node: tableOfBodyClass()},
 	})
 }
@@ -68,7 +67,7 @@ func tableOfBodyClass() console.ConsoleTable {
 func TestThePartsOnThePagesElementAreThese(t *testing.T) {
 	got := example.Decorators(".")
 	slices.Sort(got)
-	want := []string{"ConsoleBtn", "ConsoleChart", "ConsoleChartBar", "ConsoleCheckbox", "ConsoleCode", "ConsoleDialog", "ConsoleField", "ConsoleLink", "ConsoleMenuItem", "ConsoleMessage", "ConsoleSelect", "ConsoleTable"}
+	want := []string{"ConsoleBtn", "ConsoleChart", "ConsoleChartBar", "ConsoleCheckbox", "ConsoleCode", "ConsoleDialog", "ConsoleField", "ConsoleLink", "ConsoleMenuItem", "ConsoleMessage", "ConsoleTable"}
 	if !slices.Equal(got, want) {
 		t.Errorf("types holding the page's element: %v, want %v", got, want)
 	}

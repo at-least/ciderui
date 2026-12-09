@@ -13,10 +13,10 @@ func TestCardRendersTheExample(t *testing.T) {
 	versionRow := func(href thtml.URL, label, count string) console.ConsoleTableRow {
 		return console.ConsoleTableRow{Cells: []thtml.Flow{console.ConsoleTableCell{Href: href, Label: label, Detail: ""}, thtml.Text(count)}}
 	}
-	versions := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "", Figure: false}, {Label: "", Figure: true}}, Rows: []console.ConsoleTableRow{
+	versions := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Version", Figure: false}, {Label: "Crashes", Figure: true}}, Rows: []console.ConsoleTableRow{
 		versionRow("#v1", "2025.10.16 (iOS)", "86"),
 		versionRow("#v2", "2026.04.24 (iOS)", "18"),
-	}, Body: thtml.Tbody{}, Headless: true}
+	}, Body: thtml.Tbody{}}
 	card := console.ConsoleCard{Title: []thtml.Phrasing{thtml.Text("Crashes by App Version")}, Actions: []thtml.Phrasing{seeAll}, Children: []thtml.Flow{versions}}
 	example.Check(t, card, "../../components/console/console-card/examples/list.html")
 }

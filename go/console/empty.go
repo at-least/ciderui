@@ -24,8 +24,8 @@ type ConsoleEmpty struct {
 
 	Size  ConsoleEmptySize
 	Title string
-	// Body says what to do next.
-	Body string
+	// Detail says what to do next.
+	Detail string
 }
 
 func (e ConsoleEmpty) HTML() []thtml.Flow {
@@ -36,7 +36,7 @@ func (e ConsoleEmpty) HTML() []thtml.Flow {
 		content = append(content, glyph.Class(lucide.Inbox, "cui-console-empty-icon"))
 	}
 	content = append(content, thtml.P{Class: class("cui-console-empty-title"), Children: text(e.Title)})
-	content = append(content, optionalP("cui-console-empty-body", e.Body)...)
+	content = append(content, optionalP("cui-console-empty-body", e.Detail)...)
 	return []thtml.Flow{thtml.Div{Class: class("cui-console-empty"), Dataset: thtml.Dataset{"size": e.Size.value}, Children: content}}
 }
 
