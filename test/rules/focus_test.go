@@ -164,12 +164,12 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 								if err := page.Resize(width); err != nil {
 									return err
 								}
-								under, err := readFocusOutlines(t, page, file+" on "+surface.Name, width)
+								letOff, err := readFocusOutlines(t, page, file+" on "+surface.Name, width)
 								if err != nil {
 									return err
 								}
 								mu.Lock()
-								for _, stop := range under {
+								for _, stop := range letOff {
 									short[stop] = true
 								}
 								mu.Unlock()
@@ -202,8 +202,8 @@ func readFocusOutlines(t *testing.T, page *browser.Page, example string, width i
 	if err := browser.Decode(marked, &stops); err != nil {
 		return nil, err
 	}
-	for i, s := range stops {
-		if !s.TakesFocus {
+	for i, stop := range stops {
+		if !stop.TakesFocus {
 			continue
 		}
 		outlined := fmt.Sprintf(`[data-cui-outlined="%d"]`, i)
@@ -212,7 +212,7 @@ func readFocusOutlines(t *testing.T, page *browser.Page, example string, width i
 			return nil, err
 		}
 		if got["outline-style"] == "none" || got["outline-width"] == "0px" {
-			t.Errorf("%s: %s focused draws outline %s %s, want a line of some width", where, s.Name, got["outline-style"], got["outline-width"])
+			t.Errorf("%s: %s focused draws outline %s %s, want a line of some width", where, stop.Name, got["outline-style"], got["outline-width"])
 			continue
 		}
 		drawn, err := page.Page.Evaluate(paintFocusOutline, []any{outlined, got["outline-color"], got["background-color"], strings.HasPrefix(got["outline-offset"], "-")})
@@ -224,14 +224,14 @@ func readFocusOutlines(t *testing.T, page *browser.Page, example string, width i
 			return nil, err
 		}
 		ratio := contrast(p.Outline, p.Ground)
-		t.Logf("%s: %s: outline rgb%v on rgb%v, %.2f:1", where, s.Name, p.Outline, p.Ground, ratio)
-		if known := example + ": " + s.Name; ratio < focusContrast && slices.Contains(shortOnADarkCardsBanner, known) {
+		t.Logf("%s: %s: outline rgb%v on rgb%v, %.2f:1", where, stop.Name, p.Outline, p.Ground, ratio)
+		if known := example + ": " + stop.Name; ratio < focusContrast && slices.Contains(shortOnADarkCardsBanner, known) {
 			short = append(short, known)
 		} else if ratio < focusContrast {
-			t.Errorf("%s: %s focused draws its outline rgb%v on rgb%v, %.2f:1, want at least %d:1", where, s.Name, p.Outline, p.Ground, ratio, focusContrast)
+			t.Errorf("%s: %s focused draws its outline rgb%v on rgb%v, %.2f:1, want at least %d:1", where, stop.Name, p.Outline, p.Ground, ratio, focusContrast)
 		}
 		if p.Outline == p.Fill {
-			t.Errorf("%s: %s focused draws its outline in its own fill, rgb%v, want another color", where, s.Name, p.Fill)
+			t.Errorf("%s: %s focused draws its outline in its own fill, rgb%v, want another color", where, stop.Name, p.Fill)
 		}
 	}
 	return short, nil

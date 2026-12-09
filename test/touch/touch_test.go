@@ -67,7 +67,7 @@ const controls = `() => {
   });
 }`
 
-type row struct {
+type reading struct {
 	Name   string     `json:"name"`
 	InText bool       `json:"inText"`
 	Box    [2]float64 `json:"box"`
@@ -108,13 +108,13 @@ func TestEveryControlOfEveryExampleIsATargetOf44ptOnATouchScreen(t *testing.T) {
 			if err := page.Close(); err != nil {
 				t.Fatal(err)
 			}
-			var rows []row
-			if err := browser.Decode(v, &rows); err != nil {
+			var readings []reading
+			if err := browser.Decode(v, &readings); err != nil {
 				t.Fatal(err)
 			}
-			for _, ctrl := range rows {
-				judged := verdictOf(ctrl.Target, ctrl.InText)
-				line := fmt.Sprintf("%-5s %s/%s %s box %s target %s", judged, part.Name, file, ctrl.Name, pair(ctrl.Box), pair(ctrl.Target))
+			for _, control := range readings {
+				judged := verdictOf(control.Target, control.InText)
+				line := fmt.Sprintf("%-5s %s/%s %s box %s target %s", judged, part.Name, file, control.Name, pair(control.Box), pair(control.Target))
 				count++
 				if judged.fails() {
 					short++

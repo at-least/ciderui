@@ -48,9 +48,9 @@ func (p page) close() {
 	}
 }
 
-func (p page) eval(js string, arg ...any) any {
+func (p page) eval(js string, args ...any) any {
 	p.t.Helper()
-	v, err := p.Page.Page.Evaluate(js, arg...)
+	v, err := p.Page.Page.Evaluate(js, args...)
 	if err != nil {
 		p.t.Fatal(err)
 	}
@@ -212,7 +212,7 @@ func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.
 // no neutral text is under AAA's 7:1 in any example; a hue, on the text or under it, is an accent's, a
 // link's or a status's, held to 4.5:1 (tokens.css)
 func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testing.T) {
-	b := browser.Launch(t)
+	launched := browser.Launch(t)
 	parts, err := kit.Parts()
 	if err != nil {
 		t.Fatal(err)
@@ -240,7 +240,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 		for _, file := range files {
 			current, ok := pages[part.Set]
 			if !ok {
-				current = open(t, b, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+				current = open(t, launched, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 				current.emulate(mediaFeature{name: "prefers-contrast", value: "more"})
 				if _, err := current.Page.Page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(string(axe))}); err != nil {
 					t.Fatal(err)

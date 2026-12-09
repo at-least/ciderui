@@ -119,7 +119,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 
 	var (
 		mu                 sync.Mutex
-		noRingUsed         = map[string]bool{}
+		exceptionsUsed     = map[string]bool{}
 		examples, controls int
 		texts              int
 	)
@@ -232,7 +232,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 								want = maps.Clone(ring)
 								want["outline-offset"] = "-" + ring["outline-width"]
 								mu.Lock()
-								noRingUsed[tabStop.Inside] = true
+								exceptionsUsed[tabStop.Inside] = true
 								mu.Unlock()
 							}
 							var off []string
@@ -245,7 +245,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 								if len(off) > 0 {
 									mu.Lock()
 									for _, c := range exempt {
-										noRingUsed[c] = true
+										exceptionsUsed[c] = true
 									}
 									mu.Unlock()
 								}
@@ -275,7 +275,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 	// an exception nothing needs is a part let off for nothing
 	var idle []string
 	for _, c := range slices.Concat(noRing, ringInside) {
-		if !noRingUsed[c] {
+		if !exceptionsUsed[c] {
 			idle = append(idle, c)
 		}
 	}
