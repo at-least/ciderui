@@ -1,5 +1,6 @@
 // Package need panics when a part lacks a field it needs, naming the field
-// Go-path style: "<pkg>.<Type>.<Field>[i] needs a/an X".
+// Go-path style: "<pkg>.<Type>.<Field>[i] needs a/an X", or when the caller set a
+// field the part writes itself.
 package need
 
 import (
