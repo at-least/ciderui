@@ -42,7 +42,11 @@ func fontsDir(repo kit.Repo) string { return filepath.Join(repo.Root, "fonts") }
 // an error is returned for the caller to report from its own goroutine: tb.Fatal is the test goroutine's alone
 func launch(tb testing.TB, fonts string) (*Browser, error) {
 	tb.Helper()
-	if os.Getenv("CIDERUI_CONTAINER") != "1" {
+	inImage, err := records.Switch("CIDERUI_CONTAINER", os.Getenv("CIDERUI_CONTAINER"), "test/Dockerfile's image sets it to 1")
+	if err != nil {
+		return nil, err
+	}
+	if !inImage {
 		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
 	}
 	launched, err := probe.Launch("chromium", nil)

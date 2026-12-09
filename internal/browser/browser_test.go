@@ -463,3 +463,11 @@ func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
 		t.Errorf("launch outside the image = %q, want %q", got, want)
 	}
 }
+
+func TestLaunchRefusesAContainerSwitchOtherThanOne(t *testing.T) {
+	t.Setenv("CIDERUI_CONTAINER", "true")
+	_, err := launch(t, "fonts")
+	if want := "CIDERUI_CONTAINER=true is refused: test/Dockerfile's image sets it to 1"; errString(err) != want {
+		t.Errorf("launch with CIDERUI_CONTAINER=true = %q, want %q", errString(err), want)
+	}
+}
