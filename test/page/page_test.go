@@ -13,6 +13,7 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
 )
@@ -133,27 +134,30 @@ func (a appleProbe) value(name string) string {
 
 const kitClasses = "dark:underline outline-none md:underline lg:underline xl:underline bg-secondary bg-error text-alt bg-alt font-sans"
 
-// compiled once for the package: each compile is a Tailwind run
-var compileKitSheet = sync.OnceValues(func() (string, error) {
-	tools, err := harness.NewTools()
-	if err != nil {
-		return "", err
+// memo compiles a sheet once for the package, on its first call: each compile is a Tailwind run. The repository
+// and the tools are found before, so a test that fails finding them leaves the compile to the next
+func memo(compile func(repo kit.Repo, tools *pinned.Cache) (string, error)) func(t *testing.T) string {
+	var (
+		once sync.Once
+		css  string
+		err  error
+	)
+	return func(t *testing.T) string {
+		t.Helper()
+		repo, tools := harness.Repo(t), harness.Tools(t)
+		once.Do(func() { css, err = compile(repo, tools) })
+		if err != nil {
+			t.Fatal(err)
+		}
+		return css
 	}
-	repo, err := kit.FindRepo(".")
-	if err != nil {
-		return "", err
-	}
-	return repo.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
-})
-
-func kitSheet(t *testing.T) string {
-	t.Helper()
-	css, err := compileKitSheet()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return css
 }
+
+func compileKitSheet(repo kit.Repo, tools *pinned.Cache) (string, error) {
+	return repo.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
+}
+
+var kitSheet = memo(compileKitSheet)
 
 func openKitPage(t *testing.T, b *browser.Browser, o browser.Options) page {
 	t.Helper()
@@ -313,26 +317,11 @@ func openSetPage(t *testing.T, b *browser.Browser, repo kit.Repo, set, own, html
 	return opened
 }
 
-var compileOwnSheet = sync.OnceValues(func() (string, error) {
-	tools, err := harness.NewTools()
-	if err != nil {
-		return "", err
-	}
-	repo, err := kit.FindRepo(".")
-	if err != nil {
-		return "", err
-	}
+func compileOwnSheet(repo kit.Repo, tools *pinned.Cache) (string, error) {
 	return repo.CompileOwnSheet(tools, ownClasses)
-})
-
-func ownSheet(t *testing.T) string {
-	t.Helper()
-	own, err := compileOwnSheet()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return own
 }
+
+var ownSheet = memo(compileOwnSheet)
 
 func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
 	repo := harness.Repo(t)

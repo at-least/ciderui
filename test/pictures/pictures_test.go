@@ -10,20 +10,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
-	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/at-least/ciderui/internal/reference"
 )
-
-const recordCommand = records.ChromiumRecord + " ./test/pictures"
 
 const workerCount = 4
 
@@ -155,42 +150,35 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 		t.Fatal(err)
 	}
 	taken := make([]picture, 0, len(examples)*len(reference.Widths))
-	saved := map[string]string{}
 	pngs := map[string][]byte{}
 	for i, item := range examples {
 		for widthIndex, width := range reference.Widths {
 			name := pictureKey(item, width)
-			taken = append(taken, picture{name: name, hash: shots[i][widthIndex].hash})
-			saved[name] = fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
+			file := fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
+			taken = append(taken, picture{name: name, hash: shots[i][widthIndex].hash, file: file})
 			pngs[name] = shots[i][widthIndex].picture
 		}
 	}
-	changed, unseen := compare(golden, taken)
-	if len(changed) > 0 {
+	plan := planRecord(recording, golden, taken)
+	if len(plan.save) > 0 {
 		if err := os.MkdirAll(filepath.Join(repo.Root, records.ChangedPicturesDir), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, name := range changed {
-		if err := os.WriteFile(filepath.Join(repo.Root, saved[name]), pngs[name], 0o644); err != nil {
+	for _, p := range plan.save {
+		if err := os.WriteFile(filepath.Join(repo.Root, p.file), pngs[p.name], 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if !recording {
-			check.Hold(t, false, fmt.Sprintf("%spx: the picture changed, see %s (if meant: %s)", name, saved[name], recordCommand))
-		} else {
-			t.Logf("%spx: recorded anew, see %s", name, saved[name])
-		}
 	}
-	// a recording drops a name with no example from the record it writes: only a verifying run holds one
-	if recording {
-		seen := make(ojson.Object, 0, len(taken))
-		for _, p := range taken {
-			seen = append(seen, ojson.Member{Key: p.name, Value: ojson.String(p.hash)})
-		}
-		if err := os.WriteFile(goldenFile, append(ojson.Marshal(seen), '\n'), 0o644); err != nil {
+	if plan.record != nil {
+		if err := os.WriteFile(goldenFile, plan.record, 0o644); err != nil {
 			t.Fatal(err)
 		}
-		return
 	}
-	check.Equal(t, "every name in pictures.json has an example", strings.Join(unseen, " "), "")
+	for _, note := range plan.notes {
+		t.Log(note)
+	}
+	for _, failure := range plan.failures {
+		t.Error(failure)
+	}
 }
