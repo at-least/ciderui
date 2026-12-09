@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
@@ -107,7 +108,7 @@ func tip(log string) (string, error) {
 	return "", fmt.Errorf("the tap test's log holds not one of %q and %q", tipClosed, tipNotShown)
 }
 
-func Taps(env []string, url string, steps []string) (result Result, err error) {
+func Taps(env []string, url string, steps []string) (_ Result, err error) {
 	simctl := func(args ...string) (string, error) { return run(env, "xcrun", append([]string{"simctl"}, args...)...) }
 	out, err := simctl("list", "runtimes", "iOS", "-j")
 	if err != nil {
@@ -138,7 +139,7 @@ func Taps(env []string, url string, steps []string) (result Result, err error) {
 		return Result{}, err
 	}
 	// TEST_RUNNER_ names reach the test as the names without it
-	testEnv := append(env, "TEST_RUNNER_TAP_URL="+url, "TEST_RUNNER_TAP_STEPS="+strings.Join(steps, ","))
+	testEnv := slices.Concat(env, []string{"TEST_RUNNER_TAP_URL=" + url, "TEST_RUNNER_TAP_STEPS=" + strings.Join(steps, ",")})
 	log, err := run(testEnv, "xcodebuild", "test", "-project", filepath.Join(dir, "Tap.xcodeproj"), "-scheme", "TapUITests", "-destination", "id="+simulator, "-derivedDataPath", filepath.Join(dir, "dd"))
 	if err != nil {
 		return Result{}, err
