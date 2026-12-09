@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/check"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
 )
 
 // audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
