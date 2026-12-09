@@ -10,7 +10,7 @@ import (
 )
 
 func TestBannerRendersTheExamples(t *testing.T) {
-	upload := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#upload"}, Label: "Upload dSYM", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeSmall, Destructive: false}
+	upload := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#upload"}, Label: "Upload dSYM", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeSmall, Destructive: false}
 	warning := console.ConsoleBanner{
 		Color: console.ConsoleColorWarning, Title: "Symbols are missing",
 		Body:    []thtml.Flow{thtml.Text("Upload a dSYM in "), textLink("#settings", "Settings"), thtml.Text(" to see function names in this crash.")},
@@ -54,7 +54,6 @@ func TestBannerPanics(t *testing.T) {
 		want   string
 	}{
 		{"the neutral Color", func(p *console.ConsoleBanner) { p.Color = console.ConsoleColorNeutral }, "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
-		{"no Title, Body or Actions", func(p *console.ConsoleBanner) { p.Title = "" }, "console.ConsoleBanner needs a Title, a Body or Actions"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "x", Body: nil, Actions: nil}

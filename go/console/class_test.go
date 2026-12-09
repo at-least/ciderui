@@ -34,7 +34,7 @@ func (i ConsoleMenuItem) Render(w io.Writer) error {
 func TestEachPartWritesThePagesClass(t *testing.T) {
 	button := consoleBtn("x")
 	button.Element.Class = pageClass
-	link := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", Class: pageClass}, Label: "x", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
+	link := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", Class: pageClass}, Label: "x", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
 	plotted := chart()
 	plotted.Plot.Class = pageClass
 	example.PagesClass(t, ".", []example.ClassRow{
@@ -50,7 +50,7 @@ func TestEachPartWritesThePagesClass(t *testing.T) {
 		{Root: "cui-console-field-input", Node: console.ConsoleField[thtml.Select]{Label: "x", Error: "", Control: thtml.Select{ID: "x", Class: pageClass}}},
 		{Root: "cui-console-link", Node: console.ConsoleLink{Element: thtml.A{Href: "/x", Class: pageClass}}},
 		{Root: "cui-console-menu-icon", Node: ConsoleMenuItem{item: console.ConsoleMenuItem{Href: "/x", Label: "x", Icon: thtml.SVG{Class: pageClass, Children: lucide.Bell.Children}}}},
-		{Root: "cui-console-message", Node: console.ConsoleMessage{Element: thtml.P{Class: pageClass}, Error: false}},
+		{Root: "cui-console-message", Node: console.ConsoleMessage[thtml.P]{Element: thtml.P{Class: pageClass}, Error: false}},
 		{Root: "cui-console-field-input", Node: console.ConsoleSelect{Select: thtml.Select{Class: pageClass}}},
 		{Root: "", Node: tableOfBodyClass()},
 	})

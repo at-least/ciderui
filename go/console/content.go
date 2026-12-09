@@ -35,7 +35,6 @@ type ConsoleContent struct {
 }
 
 func (c ConsoleContent) HTML() []thtml.Flow {
-	need.Field("console.ConsoleContent", "a Title", c.Title)
 	var content, main []thtml.Flow
 	if c.Sidebar != nil {
 		content = c.Sidebar.HTML()

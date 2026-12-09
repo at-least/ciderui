@@ -28,7 +28,7 @@ func TestFieldRendersTheExamples(t *testing.T) {
 		field site.Field
 	}{
 		{"field", field(email, thtml.Input{Name: "email", Autocomplete: autocomplete(thtml.AutocompleteEmail)}, "Email")},
-		{"filled", field(text, thtml.Input{Name: "zip", Autocomplete: autocomplete(thtml.AutocompletePostalCode), Value: "10001"}, "ZIP Code")},
+		{"filled", field(text, thtml.Input{Name: "zip", Autocomplete: autocomplete(thtml.AutocompletePostalCode), Value: new("10001")}, "ZIP Code")},
 		{"error", withError},
 		{"disabled", field(text, thtml.Input{Name: "sender", Autocomplete: autocomplete(thtml.AutocompleteName), Disabled: true}, "Sender Name")},
 		{"prefix", prefix},
@@ -64,6 +64,15 @@ func TestFieldKeepsWhatThePageWroteOnItsInput(t *testing.T) {
 	}
 }
 
+func TestFieldKeepsThePagesOtherARIA(t *testing.T) {
+	shown := field(site.FieldTypeText, thtml.Input{Name: "invoice", ARIA: thtml.ARIA{Autocomplete: thtml.AriaAutocompleteNone}}, "Invoice")
+	shown.Error = "Too short."
+	want := `aria-autocomplete="none" aria-describedby="invoice-error" aria-invalid="true"`
+	if got := example.Render(shown); !strings.Contains(got, want) {
+		t.Errorf("a field whose input carries the page's aria-autocomplete wrote\n got: %s\nwant it holding: %s", got, want)
+	}
+}
+
 func TestFieldInvalidWithNoErrorMarksItsInputAlone(t *testing.T) {
 	shown := field(site.FieldTypeEmail, thtml.Input{Name: "email"}, "Email")
 	shown.Invalid = true
@@ -84,7 +93,12 @@ func TestFieldPanics(t *testing.T) {
 		{"the input's Type", func(f *site.Field) { f.Input = thtml.Input{Name: "x", Type: thtml.InputTypeEmail} }, "site.Field writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
 		{"the input's ID", func(f *site.Field) { f.Input = thtml.Input{Name: "x", ID: "y"} }, "site.Field writes its Input's ID itself: leave ID out, and set what the part's own fields offer"},
 		{"the input's Placeholder", func(f *site.Field) { f.Input = thtml.Input{Name: "x", Placeholder: "y"} }, "site.Field writes its Input's Placeholder itself: leave Placeholder out, and set what the part's own fields offer"},
-		{"the input's ARIA", func(f *site.Field) { f.Input = thtml.Input{Name: "x", ARIA: thtml.ARIA{Label: "y"}} }, "site.Field writes its Input's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
+		{"the input's aria-describedby", func(f *site.Field) {
+			f.Input = builtApart(thtml.Input{Name: "x", ARIA: thtml.ARIA{Describedby: []thtml.ID{"y"}}})
+		}, "site.Field writes its Input's ARIA.Describedby itself: leave ARIA.Describedby out, and set what the part's own fields offer"},
+		{"the input's aria-invalid", func(f *site.Field) {
+			f.Input = builtApart(thtml.Input{Name: "x", ARIA: thtml.ARIA{Invalid: thtml.True}})
+		}, "site.Field writes its Input's ARIA.Invalid itself: leave ARIA.Invalid out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := field(site.FieldTypeText, thtml.Input{Name: "x"}, "x")

@@ -21,6 +21,7 @@ type ConsoleBtnSize struct{ value string }
 var (
 	ConsoleBtnSizeSmall  = ConsoleBtnSize{"sm"}
 	ConsoleBtnSizeMedium = ConsoleBtnSize{value: ""}
+	ConsoleBtnSizeLarge  = ConsoleBtnSize{"lg"}
 )
 
 // ConsoleBtn is App Store Connect's button on the page's own link or button, Element: its href, its type (a submit;
@@ -29,8 +30,11 @@ var (
 type ConsoleBtn[E thtml.A | thtml.Button] struct {
 	thtml.PhrasingPart `exhaustruct:"optional"`
 
-	Element     E `thtml:"owns=Children"`
-	Label       string
+	Element E `thtml:"owns=Children"`
+	Label   string
+	// Icon: the page's node, a [lucide] icon or a sign-in's mark. The button
+	// sets it before the Label, 1em square; nil for none.
+	Icon        thtml.Phrasing
 	Variant     ConsoleBtnVariant
 	Size        ConsoleBtnSize
 	Destructive bool
@@ -43,9 +47,13 @@ func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
 		color = "error"
 	}
 	data := thtml.Dataset{"variant": b.Variant.value, "color": color, "size": b.Size.value}
+	content := text(b.Label)
+	if b.Icon != nil {
+		content = append([]thtml.Phrasing{b.Icon}, content...)
+	}
 	if link, ok := any(b.Element).(thtml.A); ok {
 		need.Unset("console.ConsoleBtn", "Element", "Children", link.Children)
-		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", link.Dataset, data), text(b.Label)
+		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", link.Dataset, data), content
 		return []thtml.Phrasing{link}
 	}
 	button, _ := any(b.Element).(thtml.Button)
@@ -53,7 +61,7 @@ func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
 	if button.Type == "" {
 		button.Type = thtml.ButtonTypeButton
 	}
-	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", button.Dataset, data), text(b.Label)
+	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", button.Dataset, data), content
 	return []thtml.Phrasing{button}
 }
 

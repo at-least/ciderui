@@ -27,10 +27,7 @@ func TestDlPanics(t *testing.T) {
 		name string
 		dl   console.ConsoleDl
 		want string
-	}{
-		{"no Items", console.ConsoleDl{Items: nil}, "console.ConsoleDl needs Items"},
-		{"Items[1] with no Term", console.ConsoleDl{Items: []console.ConsoleDlItem{dlItem("a", "b"), dlItem("", "c")}}, "console.ConsoleDl.Items[1] needs a Term"},
-	} {
+	}{} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := panicOf(tc.dl); got != tc.want {
 				t.Errorf("a Dl with %s: Render panicked with %q, want %q", tc.name, got, tc.want)

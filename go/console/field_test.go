@@ -27,10 +27,10 @@ func textField(id thtml.ID, label, err string, input thtml.Input) console.Consol
 
 func TestFieldRendersTheFieldsExample(t *testing.T) {
 	fields := div("grid max-w-80 gap-4",
-		textField("project", "Project Name", "", thtml.Input{Value: "Shop"}),
+		textField("project", "Project Name", "", thtml.Input{Value: new("Shop")}),
 		textField("search", "Search", "", thtml.Input{Placeholder: "is:unresolved level:error"}),
-		textField("url", "Webhook URL", "Enter a URL that starts with https://.", thtml.Input{Value: "htp:/example"}),
-		textField("dsn", "DSN", "", thtml.Input{Value: "https://key@crashcart.test/1", Disabled: true}),
+		textField("url", "Webhook URL", "Enter a URL that starts with https://.", thtml.Input{Value: new("htp:/example")}),
+		textField("dsn", "DSN", "", thtml.Input{Value: new("https://key@crashcart.test/1"), Disabled: true}),
 		console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: thtml.Textarea{ID: "note", Rows: new(3), Placeholder: "What did you decide?"}},
 	)
 	example.Check(t, fields, "../../components/console/console-field/examples/fields.html")
@@ -44,6 +44,14 @@ func TestFieldOfASelectWithAnErrorWiresItToTheSelect(t *testing.T) {
 	}
 }
 
+func TestFieldKeepsThePagesOtherARIA(t *testing.T) {
+	field := textField("invoice", "Invoice", "Too short.", thtml.Input{ARIA: thtml.ARIA{Autocomplete: thtml.AriaAutocompleteNone}})
+	want := `<input class="cui-console-field-input" id="invoice" aria-autocomplete="none" aria-describedby="invoice-error" aria-invalid="true">`
+	if got := example.Render(field); !strings.Contains(got, want) {
+		t.Errorf("a field whose input carries the page's aria-autocomplete wrote\n got: %s\nwant it holding: %s", got, want)
+	}
+}
+
 func TestFieldPanics(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -54,7 +62,8 @@ func TestFieldPanics(t *testing.T) {
 		{"an input of no ID", console.ConsoleField[thtml.Input]{Label: "x", Error: "", Control: thtml.Input{}}, "console.ConsoleField.Control needs an ID"},
 		{"a textarea of no ID", console.ConsoleField[thtml.Textarea]{Label: "x", Error: "", Control: thtml.Textarea{}}, "console.ConsoleField.Control needs an ID"},
 		{"a select of no ID", console.ConsoleField[thtml.Select]{Label: "x", Error: "", Control: thtml.Select{}}, "console.ConsoleField.Control needs an ID"},
-		{"a Control of ARIA", textField("x", "x", "", thtml.Input{ARIA: thtml.ARIA{Label: "x"}}), "console.ConsoleField writes its Control's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
+		{"a Control of aria-describedby", textField("x", "x", "", builtApart(thtml.Input{ARIA: thtml.ARIA{Describedby: []thtml.ID{"x"}}})), "console.ConsoleField writes its Control's ARIA.Describedby itself: leave ARIA.Describedby out, and set what the part's own fields offer"},
+		{"a Control of aria-invalid", textField("x", "x", "", builtApart(thtml.Input{ARIA: thtml.ARIA{Invalid: thtml.True}})), "console.ConsoleField writes its Control's ARIA.Invalid itself: leave ARIA.Invalid out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := panicOf(tc.node); got != tc.want {

@@ -21,9 +21,3 @@ func sectionNodes() thtml.Div {
 func TestSectionRendersTheExample(t *testing.T) {
 	example.Check(t, sectionNodes(), "../../components/console/console-section/examples/section.html")
 }
-
-func TestSectionPanicsWithoutATitle(t *testing.T) {
-	if got, want := panicOf(console.ConsoleSection{Title: "", Detail: "", Children: nil}), "console.ConsoleSection needs a Title"; got != want {
-		t.Errorf("a Section with no Title: Render panicked with %q, want %q", got, want)
-	}
-}

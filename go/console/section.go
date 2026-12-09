@@ -3,7 +3,6 @@ package console
 import (
 	"io"
 
-	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/newlix/thtml"
 )
 
@@ -19,7 +18,6 @@ type ConsoleSection struct {
 }
 
 func (s ConsoleSection) HTML() []thtml.Flow {
-	need.Field("console.ConsoleSection", "a Title", s.Title)
 	return []thtml.Flow{thtml.Section{Class: class("cui-console-section"), Children: append([]thtml.Flow{
 		header([]thtml.Flow{thtml.H2{Class: class(ConsoleTypeH4Emph), Children: text(s.Title)}}, s.Detail),
 	}, s.Children...)}}

@@ -4,7 +4,6 @@ import (
 	"io"
 
 	"github.com/at-least/ciderui/go/internal/glyph"
-	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/newlix/thtml"
 )
 
@@ -21,10 +20,11 @@ type AccordionItem struct {
 }
 
 func (a Accordion) HTML() []thtml.Flow {
-	need.Some("site.Accordion", "Items", a.Items)
+	if len(a.Items) == 0 {
+		return nil
+	}
 	items := make([]thtml.Flow, len(a.Items))
 	for i, item := range a.Items {
-		need.Field(need.At("site.Accordion.Items", i), "a Question", item.Question)
 		items[i] = thtml.Details{Class: []thtml.Class{"cui-accordion-item"}, Children: []thtml.DetailsChild{
 			thtml.Summary{Class: []thtml.Class{"cui-accordion-question"}, Children: []thtml.SummaryChild{thtml.Text(item.Question), glyph.Disclosure}},
 			thtml.Div{Class: []thtml.Class{"cui-accordion-answer"}, Children: item.Children},

@@ -23,12 +23,10 @@ type DlItem struct {
 }
 
 func (d Dl) HTML() []thtml.Flow {
-	need.Some("site.Dl", "Items", d.Items)
 	need.Unset("site.Dl", "Element", "Children", d.Element.Children)
 	dl := d.Element
 	dl.Class = attr.Classes(dl.Class, "cui-dl")
-	for i, item := range d.Items {
-		need.Field(need.At("site.Dl.Items", i), "a Term", item.Term)
+	for _, item := range d.Items {
 		dl.Children = append(dl.Children, thtml.DlDiv{Children: []thtml.DlDivChild{
 			thtml.Dt{Children: []thtml.Flow{thtml.Text(item.Term)}},
 			thtml.Dd{Children: item.Details},

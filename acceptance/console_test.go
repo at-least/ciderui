@@ -145,6 +145,7 @@ func TestConsoleBadgeBtnAndStatusRenderStates(t *testing.T) {
 	dangerBtn, err := renderHTML(console.ConsoleBtn[thtml.Button]{
 		Element:     thtml.Button{Type: thtml.ButtonTypeSubmit},
 		Label:       "Delete",
+		Icon:        nil,
 		Variant:     console.ConsoleBtnVariantFilled,
 		Size:        console.ConsoleBtnSizeSmall,
 		Destructive: true,
@@ -156,11 +157,11 @@ func TestConsoleBadgeBtnAndStatusRenderStates(t *testing.T) {
 		t.Errorf("ConsoleBtn = %q, want %q", dangerBtn, want)
 	}
 
-	status, err := renderHTML(console.ConsoleStatus{Label: "Stalled", Detail: "10 s"})
+	status, err := renderHTML(console.ConsoleStatus{Label: "Stalled", Detail: "10 s", Color: console.ConsoleColorWarning})
 	if err != nil {
 		t.Fatalf("ConsoleStatus.Render: %v", err)
 	}
-	for _, want := range []string{`<span class="cui-console-status"><span class="cui-console-status-mark"></span>Stalled</span>`, `<span class="cui-console-status-detail">10 s</span>`} {
+	for _, want := range []string{`<span class="cui-console-status" data-color="warning"><span class="cui-console-status-mark"></span>Stalled</span>`, `<span class="cui-console-status-detail">10 s</span>`} {
 		if !strings.Contains(status, want) {
 			t.Errorf("ConsoleStatus = %q, missing %q", status, want)
 		}
@@ -227,40 +228,28 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		return shown
 	}
 	cases := []refused{
-		{"a page whose content has no Title", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Children: nil}, Overlays: nil}, "console.ConsolePage.Content needs a Title"},
 		{"a sidebar with no Sections", console.ConsoleSidebar{AriaLabel: "Navigation", Home: "/", Wordmark: "Acme", SkipLabel: "Skip to content", OpenAriaLabel: "Open navigation", CloseAriaLabel: "Close navigation", Footer: nil, Sections: nil, Current: ""}, "console.ConsoleSidebar needs Sections"},
 		{"a field whose control has no ID", console.ConsoleField[thtml.Input]{Label: "Role", Error: "", Control: thtml.Input{}}, "console.ConsoleField.Control needs an ID"},
-		{"a field whose control writes its own ARIA", console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: builtApart(thtml.Textarea{ID: "note", ARIA: thtml.ARIA{Invalid: thtml.True}})}, "console.ConsoleField writes its Control's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
-		{"a checkbox with no Label", console.ConsoleCheckbox{Label: "", Input: thtml.Input{}}, "console.ConsoleCheckbox needs a Label"},
+		{"a field whose control writes its own aria-invalid", console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: builtApart(thtml.Textarea{ID: "note", ARIA: thtml.ARIA{Invalid: thtml.True}})}, "console.ConsoleField writes its Control's ARIA.Invalid itself: leave ARIA.Invalid out, and set what the part's own fields offer"},
 		{"a checkbox whose input has a type", console.ConsoleCheckbox{Label: "Notify team", Input: builtApart(thtml.Input{Type: thtml.InputTypeRadio})}, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
 		{"a disclosure with no Summary", console.ConsoleDisclosure{Summary: "", Children: nil}, "console.ConsoleDisclosure needs a Summary"},
 		{"an empty state with no Size", console.ConsoleEmpty{Size: noSize, Title: "No builds", Body: ""}, "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)"},
-		{"a table cell with no Label", console.ConsoleTableCell{Href: "", Label: "", Detail: ""}, "console.ConsoleTableCell needs a Label"},
 		{"a chart with no AriaLabel", console.ConsoleChart{AriaLabel: "", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart needs an AriaLabel"},
-		{"a list with no Rows", console.ConsoleList{Rows: nil}, "console.ConsoleList needs Rows: a page with none shows a ConsoleEmpty"},
-		{"a badge with no Label", console.ConsoleBadge{Label: "", Color: console.ConsoleColorNeutral}, "console.ConsoleBadge needs a Label"},
 		{"a banner of no color", console.ConsoleBanner{Color: console.ConsoleColorNeutral, Title: "Queued", Body: nil, Actions: nil}, "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
-		{"a banner with nothing to show", console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "", Body: nil, Actions: nil}, "console.ConsoleBanner needs a Title, a Body or Actions"},
-		{"a status with no Label", console.ConsoleStatus{Label: "", Detail: "10 s"}, "console.ConsoleStatus needs a Label"},
-		{"a section with no Title", console.ConsoleSection{Title: "", Detail: "", Children: nil}, "console.ConsoleSection needs a Title"},
-		{"a button with no Label", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn needs a Label"},
-		{"a link button whose element has children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: words("Go")}), Label: "Go", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a button with no Label", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn needs a Label"},
+		{"a link button whose element has children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: words("Go")}), Label: "Go", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a chart whose plot has children", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: builtApart(thtml.SVG{Children: []thtml.SVGChild{thtml.SVGRect{}}}), Bars: nil}, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a chart's bar with no Title", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: []console.ConsoleChartBar{{Title: "", Mark: thtml.SVGRect{}}}}, "console.ConsoleChart.Bars[0] needs a Title"},
 		{"a chart whose scale has no Peak", console.ConsoleChart{AriaLabel: "Requests", Scale: &console.ConsoleChartScale{Peak: "", Half: "10"}, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Scale needs a Peak"},
 		{"a chart whose scale has no Half", console.ConsoleChart{AriaLabel: "Requests", Scale: &console.ConsoleChartScale{Peak: "20", Half: ""}, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Scale needs a Half"},
 		{"a chart whose axis has no Start", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Axis needs a Start"},
 		{"a chart whose axis has no End", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: ""}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Axis needs an End"},
-		{"a content with no Title", console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Children: nil}, "console.ConsoleContent needs a Title"},
 		{"a content whose back link has no Href", console.ConsoleContent{Sidebar: nil, Back: &console.ConsoleContentBack{Href: "", Label: "Projects"}, Title: "Builds", Detail: "", Children: nil}, "console.ConsoleContent.Back needs an Href"},
 		{"a content whose back link has no Label", console.ConsoleContent{Sidebar: nil, Back: &console.ConsoleContentBack{Href: "/projects", Label: ""}, Title: "Builds", Detail: "", Children: nil}, "console.ConsoleContent.Back needs a Label"},
 		{"an empty state with no Title", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "", Body: ""}, "console.ConsoleEmpty needs a Title"},
 		{"a field with no Label", console.ConsoleField[thtml.Input]{Label: "", Error: "", Control: thtml.Input{ID: "role"}}, "console.ConsoleField needs a Label"},
-		{"a list row whose Children are an empty list", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: []thtml.Flow{}}}}, "console.ConsoleList.Rows[0] needs a Label or Children"},
 		{"a table with no Columns", console.ConsoleTable{Columns: nil, Rows: nil, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable needs Columns"},
 		{"a table whose second column has no Label", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "", Figure: true}}, Rows: nil, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Columns[1] needs a Label"},
 		{"a table whose body has rows of its own", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: nil, Body: builtApart(thtml.Tbody{Children: []thtml.Tr{{}}}), Headless: false}, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a list row with no Label and no Children", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: nil}}}, "console.ConsoleList.Rows[0] needs a Label or Children"},
 		{"a sidebar with no AriaLabel", sidebar(func(shown *console.ConsoleSidebar) { shown.AriaLabel = "" }), "console.ConsoleSidebar needs an AriaLabel"},
 		{"a sidebar with no Home", sidebar(func(shown *console.ConsoleSidebar) { shown.Home = "" }), "console.ConsoleSidebar needs a Home"},
 		{"a sidebar with no Wordmark", sidebar(func(shown *console.ConsoleSidebar) { shown.Wordmark = "" }), "console.ConsoleSidebar needs a Wordmark"},
@@ -310,7 +299,7 @@ func TestConsoleTableRefusesARowWithAnotherCountOfCellsThanColumns(t *testing.T)
 	}
 }
 
-func TestConsoleSidebarAndTabsRefuseAnHrefTwiceAndACurrentOfNone(t *testing.T) {
+func TestConsoleSidebarAndTabsRefuseAnHrefTwice(t *testing.T) {
 	sidebar := func(change func(*console.ConsoleSidebar)) console.ConsoleSidebar {
 		shown := console.ConsoleSidebar{
 			AriaLabel:      "Navigation",
@@ -340,9 +329,7 @@ func TestConsoleSidebarAndTabsRefuseAnHrefTwiceAndACurrentOfNone(t *testing.T) {
 	}
 	cases := []refused{
 		{"a sidebar with two items of one Href", sidebar(func(shown *console.ConsoleSidebar) { shown.Sections[1].Items[0].Href = "/jobs" }), `console.ConsoleSidebar has two items "/jobs": each needs an Href of its own`},
-		{"a sidebar whose Current is no item's", sidebar(func(shown *console.ConsoleSidebar) { shown.Current = "/missing" }), `console.ConsoleSidebar.Current "/missing" matches no item's Href`},
 		{"two tabs of one Href", tabs(func(shown *console.ConsoleTabs) { shown.Tabs[1].Href = "/overview" }), `console.ConsoleTabs has two tabs "/overview": each needs an Href of its own`},
-		{"tabs whose Current is no tab's", tabs(func(shown *console.ConsoleTabs) { shown.Current = "/missing" }), `console.ConsoleTabs.Current "/missing" matches no tab's Href`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -433,10 +420,10 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<div class="cui-console-sidebar-body cui-console-menu" data-variant="sidebar"><p class="cui-console-menu-title">Work</p><a href="/jobs" class="cui-console-menu-item" aria-current="page">` + iconHTML(t, withClass(lucide.Activity, "cui-console-menu-icon")) + `<span class="cui-console-menu-label">Jobs</span></a><hr class="cui-console-menu-rule"><a href="/settings" class="cui-console-menu-item"><span class="cui-console-menu-label">Settings</span></a></div>`,
 			`<div class="cui-console-sidebar-footer"><p>v1</p></div>`,
 		}},
-		{"a link button on the page's link", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "More", Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}, []string{
+		{"a link button on the page's link", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "More", Icon: nil, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}, []string{
 			`<a href="/x" class="cui-console-btn" aria-disabled="true" data-variant="plain">More</a>`,
 		}},
-		{"a button that sends no form, on the page's button", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Disabled: true}, Label: "Go", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeSmall, Destructive: false}, []string{
+		{"a button that sends no form, on the page's button", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Disabled: true}, Label: "Go", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeSmall, Destructive: false}, []string{
 			`<button disabled type="button" class="cui-console-btn" data-size="sm">Go</button>`,
 		}},
 		{"a field's label and its select's chevron", console.ConsoleField[thtml.Select]{Label: "Role", Error: "", Control: thtml.Select{ID: "role", Children: []thtml.SelectChild{thtml.Option{Children: words("Admin")}}}}, []string{

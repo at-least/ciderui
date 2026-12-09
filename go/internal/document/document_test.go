@@ -91,7 +91,6 @@ func TestPagePanicsOnAnEmptyField(t *testing.T) {
 		panics string
 	}{
 		{"Lang", func(page *document.Page) { page.Lang = "" }, "site.Page needs a Lang"},
-		{"Title", func(page *document.Page) { page.Title = "" }, "site.Page needs a Title"},
 		{"Stylesheet", func(page *document.Page) { page.Stylesheet = "" }, "site.Page needs a Stylesheet"},
 	} {
 		t.Run(row.name, func(t *testing.T) {

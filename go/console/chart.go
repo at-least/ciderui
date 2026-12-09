@@ -63,7 +63,6 @@ func (c ConsoleChart) HTML() []thtml.Flow {
 	svg.Class = attr.Classes(svg.Class, "cui-console-chart-svg")
 	for i, bar := range c.Bars {
 		path := need.At("console.ConsoleChart.Bars", i)
-		need.Field(path, "a Title", bar.Title)
 		need.Unset(path, "Mark", "Children", bar.Mark.Children)
 		need.Unset(path, "Mark", "Fill", bar.Mark.Fill)
 		need.Unset(path, "Mark", "FillOpacity", bar.Mark.FillOpacity)

@@ -10,7 +10,8 @@ import (
 type ConsoleCard struct {
 	thtml.FlowPart `exhaustruct:"optional"`
 
-	Title string
+	// Title: the header's words, or a link (an order's code that opens it); nil for none.
+	Title []thtml.Phrasing
 	// Actions: the header's controls at its end (a plain ConsoleBtn, "See All").
 	Actions  []thtml.Phrasing
 	Children []thtml.Flow
@@ -18,8 +19,11 @@ type ConsoleCard struct {
 
 func (c ConsoleCard) HTML() []thtml.Flow {
 	var content []thtml.Flow
-	if c.Title != "" || c.Actions != nil {
-		head := optionalP("cui-console-card-title", c.Title)
+	if c.Title != nil || c.Actions != nil {
+		var head []thtml.Flow
+		if c.Title != nil {
+			head = append(head, thtml.P{Class: class("cui-console-card-title"), Children: c.Title})
+		}
 		for _, action := range c.Actions {
 			head = append(head, action)
 		}

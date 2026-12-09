@@ -47,14 +47,3 @@ func (d *distinct) add(value string) {
 	}
 	d.values = append(d.values, value)
 }
-
-type oneOf struct {
-	matchField string
-	values     []string
-}
-
-func (o oneOf) needCurrent(field, value string) {
-	if value != "" && !slices.Contains(o.values, value) {
-		panic(field + " " + strconv.Quote(value) + " matches no " + o.matchField)
-	}
-}

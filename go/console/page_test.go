@@ -79,11 +79,6 @@ func TestConsolePagePanics(t *testing.T) {
 		want   string
 	}{
 		{"no Lang", func(p *console.ConsolePage) { p.Lang = "" }, "console.ConsolePage needs a Lang"},
-		{"a Content with no Title", func(p *console.ConsolePage) {
-			content := consoleContent()
-			content.Title = ""
-			p.Content = content
-		}, "console.ConsolePage.Content needs a Title"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := consolePage()

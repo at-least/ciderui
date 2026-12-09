@@ -307,11 +307,11 @@ func TestCideruiCheckExitsOneNamingEachPackageItCouldNotCheckInOrderThoughAnothe
 // compiler's lines for the same child
 func TestCideruiCheckPrintsThtmlsRefusalOfAChildBeforeTheCompilersError(t *testing.T) {
 	bin := buildCLI(t)
-	dir := makeConsumerModule(t, `site.Message{Element: thtml.P{Children: []thtml.Phrasing{thtml.Div{}}}, Error: false}.Render(os.Stdout)`)
+	dir := makeConsumerModule(t, `site.Message[thtml.P]{Element: thtml.P{Children: []thtml.Phrasing{thtml.Div{}}}, Error: false}.Render(os.Stdout)`)
 	cli := cliEnv{bin: bin, dir: dir, environ: consumerEnviron()}
 	code, stdout, stderr := runCLI(t, cli, "check", "./...")
-	refusal := strings.Index(stderr, "main.go:11:59: thtml.P takes Phrasing children; thtml.Div is Flow: put it beside the thtml.P, or use thtml.Span\n")
-	compiler := strings.Index(stderr, "main.go:11:59: cannot use thtml.Div{}")
+	refusal := strings.Index(stderr, "main.go:11:68: thtml.P takes Phrasing children; thtml.Div is Flow: put it beside the thtml.P, or use thtml.Span\n")
+	compiler := strings.Index(stderr, "main.go:11:68: cannot use thtml.Div{}")
 	if code != 1 || stdout != "" || refusal < 0 || compiler < refusal {
 		t.Errorf("ciderui check(a Div in a P) = (code %d, stdout %q, stderr %q), want 1 and thtml's refusal before the compiler's error", code, stdout, stderr)
 	}
@@ -320,10 +320,10 @@ func TestCideruiCheckPrintsThtmlsRefusalOfAChildBeforeTheCompilersError(t *testi
 // a refusal of thtml's on a package that compiles is a diagnostic, as exhaustruct's is
 func TestCideruiCheckExitsThreeWithThtmlsRefusalOfAFieldAPartOwns(t *testing.T) {
 	bin := buildCLI(t)
-	dir := makeConsumerModule(t, `site.Message{Element: thtml.P{Role: thtml.RoleAlert}, Error: false}.Render(os.Stdout)`)
+	dir := makeConsumerModule(t, `site.Message[thtml.P]{Element: thtml.P{Role: thtml.RoleAlert}, Error: false}.Render(os.Stdout)`)
 	cli := cliEnv{bin: bin, dir: dir, environ: consumerEnviron()}
 	code, stdout, stderr := runCLI(t, cli, "check", "./...")
-	if want := "main.go:11:32: site.Message writes its Element's Role itself: leave Role out, and set what the part's own fields offer\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
+	if want := "main.go:11:41: site.Message[thtml.P] writes its Element's Role itself: leave Role out, and set what the part's own fields offer\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
 		t.Errorf("ciderui check(a Message whose p has a Role) = (code %d, stdout %q, stderr %q), want (3, \"\", one line ending in %q)", code, stdout, stderr, want)
 	}
 }

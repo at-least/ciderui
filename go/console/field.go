@@ -31,15 +31,16 @@ func (s ConsoleSelect) HTML() []thtml.Phrasing {
 func (s ConsoleSelect) Render(w io.Writer) error { return thtml.RenderAll(w, s.HTML()) }
 
 // ConsoleField is a control under its label, and an error under it, on the page's own <input>, <textarea> or
-// <select>, Control: its id (required: the label's for), name, value, placeholder, disabled, htmx and the page's
-// classes are the page's; its ARIA is the field's, which wires the error, and its class goes first. A <select> is
+// <select>, Control: its id (required: the label's for), name, value, placeholder, disabled, ARIA, htmx and the page's
+// classes are the page's; its aria-describedby and aria-invalid, which wire the error, are the field's, and its class
+// goes first. A <select> is
 // boxed as [ConsoleSelect] boxes it.
 type ConsoleField[C thtml.Input | thtml.Textarea | thtml.Select] struct {
 	thtml.FlowPart `exhaustruct:"optional"`
 
 	Label   string
 	Error   string
-	Control C `thtml:"owns=ARIA"`
+	Control C `thtml:"owns=ARIA.Describedby,ARIA.Invalid"`
 }
 
 func (f ConsoleField[C]) HTML() []thtml.Flow {
@@ -68,11 +69,12 @@ func (f ConsoleField[C]) HTML() []thtml.Flow {
 		}
 	}
 	need.Field("console.ConsoleField.Control", "an ID", id)
-	need.Unset("console.ConsoleField", "Control", "ARIA", owned)
+	need.Unset("console.ConsoleField", "Control", "ARIA.Describedby", owned.Describedby)
+	need.Unset("console.ConsoleField", "Control", "ARIA.Invalid", owned.Invalid)
 	errorID := id + "-error"
-	var aria thtml.ARIA
+	aria := owned
 	if f.Error != "" {
-		aria = thtml.ARIA{Invalid: thtml.True, Describedby: []thtml.ID{errorID}}
+		aria.Invalid, aria.Describedby = thtml.True, []thtml.ID{errorID}
 	}
 	content := []thtml.Flow{
 		thtml.Label{Class: class("cui-console-field-label"), For: id, Children: text(f.Label)},

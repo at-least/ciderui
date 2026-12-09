@@ -53,7 +53,6 @@ func TestChartPanics(t *testing.T) {
 		{"a Plot with Children", func(c *console.ConsoleChart) {
 			c.Plot = builtApart(thtml.SVG{Children: []thtml.SVGChild{thtml.SVGRect{}}})
 		}, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"Bars[1] with no Title", func(c *console.ConsoleChart) { c.Bars[1].Title = "" }, "console.ConsoleChart.Bars[1] needs a Title"},
 		{"Bars[1] with a Mark of Children", func(c *console.ConsoleChart) {
 			c.Bars[1].Mark = builtApart(thtml.SVGRect{Children: []thtml.SVGTitle{{Text: "x"}}})
 		}, "console.ConsoleChart.Bars[1] writes its Mark's Children itself: leave Children out, and set what the part's own fields offer"},

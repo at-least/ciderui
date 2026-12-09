@@ -19,7 +19,6 @@ type ConsoleCheckbox struct {
 }
 
 func (c ConsoleCheckbox) HTML() []thtml.Phrasing {
-	need.Field("console.ConsoleCheckbox", "a Label", c.Label)
 	input := c.Input
 	need.Unset("console.ConsoleCheckbox", "Input", "Type", input.Type)
 	input.Class, input.Type = attr.Classes(input.Class, "cui-console-checkbox-input"), thtml.InputTypeCheckbox

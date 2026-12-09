@@ -35,7 +35,7 @@ func (b ConsoleBanner) HTML() []thtml.Flow {
 		panic("console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError")
 	}
 	if b.Title == "" && b.Body == nil && b.Actions == nil {
-		panic("console.ConsoleBanner needs a Title, a Body or Actions")
+		return nil // a message the data left empty: no banner, which would say nothing
 	}
 	role := thtml.RoleStatus
 	if b.Color == ConsoleColorError {

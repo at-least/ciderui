@@ -5,7 +5,6 @@ import (
 
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/document"
-	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/newlix/thtml"
 )
 
@@ -45,7 +44,6 @@ func (p ConsolePage) Render(w io.Writer) error {
 }
 
 func (c ConsoleContent) pageTitle() string {
-	need.Field("console.ConsolePage.Content", "a Title", c.Title)
 	if c.Sidebar != nil && c.Sidebar.Wordmark != c.Title {
 		return c.Title + " - " + c.Sidebar.Wordmark
 	}

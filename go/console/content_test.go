@@ -35,7 +35,6 @@ func TestContentPanics(t *testing.T) {
 		change func(*console.ConsoleContent)
 		want   string
 	}{
-		{"no Title", func(c *console.ConsoleContent) { c.Title = "" }, "console.ConsoleContent needs a Title"},
 		{"a Back with no Href", func(c *console.ConsoleContent) { c.Back = &console.ConsoleContentBack{Href: "", Label: "Home"} }, "console.ConsoleContent.Back needs an Href"},
 		{"a Back with no Label", func(c *console.ConsoleContent) { c.Back = &console.ConsoleContentBack{Href: "/", Label: ""} }, "console.ConsoleContent.Back needs a Label"},
 	} {

@@ -20,7 +20,7 @@ func TestEachPartWritesThePagesClass(t *testing.T) {
 		{Root: "cui-field-input", Node: shown},
 		{Root: "cui-option-input", Node: group},
 		{Root: "cui-link", Node: site.Link{Element: thtml.A{Href: "/x", Class: page, Children: text("x")}}},
-		{Root: "cui-message", Node: site.Message{Element: thtml.P{Class: page}, Error: false}},
+		{Root: "cui-message", Node: site.Message[thtml.P]{Element: thtml.P{Class: page}, Error: false}},
 		{Root: "cui-dl", Node: site.Dl{Element: thtml.Dl{Class: page}, Items: []site.DlItem{{Term: "x", Details: nil}}}},
 	})
 }

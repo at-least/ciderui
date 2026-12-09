@@ -67,14 +67,9 @@ func TestOptionGroupPanics(t *testing.T) {
 		want   string
 	}{
 		{"no Name", func(shown *site.OptionGroup) { shown.Input.Name = "" }, "site.OptionGroup.Input needs a Name"},
-		{"no Options", func(shown *site.OptionGroup) { shown.Options = nil }, "site.OptionGroup needs Options"},
-		{"Options[1] with no Value", func(shown *site.OptionGroup) { shown.Options[1].Value = "" }, "site.OptionGroup.Options[1] needs a Value"},
-		{"Options[1] with no Title", func(shown *site.OptionGroup) { shown.Options[1].Title = "" }, "site.OptionGroup.Options[1] needs a Title"},
-		{"two options of one Value", func(shown *site.OptionGroup) { shown.Options[1].Value = "pro" }, `site.OptionGroup has two options "pro": each needs a Value of its own`},
-		{"a Value no option has", func(shown *site.OptionGroup) { shown.Value = "mini" }, `site.OptionGroup.Value "mini" matches no option's Value`},
 		{"the input's Type", func(shown *site.OptionGroup) { shown.Input = thtml.Input{Name: "model", Type: thtml.InputTypeCheckbox} }, "site.OptionGroup writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
 		{"the input's ID", func(shown *site.OptionGroup) { shown.Input = thtml.Input{Name: "model", ID: "x"} }, "site.OptionGroup writes its Input's ID itself: leave ID out, and set what the part's own fields offer"},
-		{"the input's Value", func(shown *site.OptionGroup) { shown.Input = thtml.Input{Name: "model", Value: "x"} }, "site.OptionGroup writes its Input's Value itself: leave Value out, and set what the part's own fields offer"},
+		{"the input's Value", func(shown *site.OptionGroup) { shown.Input = thtml.Input{Name: "model", Value: new("x")} }, "site.OptionGroup writes its Input's Value itself: leave Value out, and set what the part's own fields offer"},
 		{"the input's Checked", func(shown *site.OptionGroup) { shown.Input = thtml.Input{Name: "model", Checked: true} }, "site.OptionGroup writes its Input's Checked itself: leave Checked out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

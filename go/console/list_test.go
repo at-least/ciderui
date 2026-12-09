@@ -1,7 +1,6 @@
 package console_test
 
 import (
-	"bytes"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -17,7 +16,7 @@ func TestListRendersTheExamples(t *testing.T) {
 	}})
 	example.Check(t, list, "../../components/console/console-list/examples/list.html")
 
-	pause := console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "Pause", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
+	pause := console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "Pause", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
 	content := div("max-w-md", console.ConsoleList{Rows: []console.ConsoleListRow{
 		{
 			Label: "nightly-backup", Detail: "Last run 4 hours ago",
@@ -39,11 +38,7 @@ func TestListPanics(t *testing.T) {
 		name   string
 		change func(*console.ConsoleList)
 		want   string
-	}{
-		{"no Rows", func(l *console.ConsoleList) { l.Rows = nil }, "console.ConsoleList needs Rows: a page with none shows a ConsoleEmpty"},
-		{"Rows[1] with no Label and no Children", func(l *console.ConsoleList) { l.Rows[1].Label = "" }, "console.ConsoleList.Rows[1] needs a Label or Children"},
-		{"Rows[1] with no Label and empty Children", func(l *console.ConsoleList) { l.Rows[1].Label, l.Rows[1].Children = "", []thtml.Flow{} }, "console.ConsoleList.Rows[1] needs a Label or Children"},
-	} {
+	}{} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "x", Detail: "", Children: nil}, {Label: "y", Detail: "", Children: nil}}}
 			tc.change(&shown)
@@ -51,26 +46,5 @@ func TestListPanics(t *testing.T) {
 				t.Errorf("a List with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
 			}
 		})
-	}
-}
-
-func TestListWritesNothingBeforeARowPanics(t *testing.T) {
-	list := console.ConsoleList{Rows: []console.ConsoleListRow{
-		{Label: "first", Detail: "", Children: nil},
-		{Label: "", Detail: "", Children: nil},
-	}}
-	var buf bytes.Buffer
-	var recovered any
-	func() {
-		defer func() { recovered = recover() }()
-		if err := list.Render(&buf); err != nil {
-			t.Errorf("Render of a list whose second row is empty returned %v, want a panic", err)
-		}
-	}()
-	if got, want := recovered, "console.ConsoleList.Rows[1] needs a Label or Children"; got != want {
-		t.Errorf("a list whose second row is empty panicked with %v, want %q", got, want)
-	}
-	if got := buf.String(); got != "" {
-		t.Errorf("a list whose second row is empty wrote %q before panicking, want nothing", got)
 	}
 }

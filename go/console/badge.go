@@ -4,7 +4,6 @@ import (
 	"io"
 
 	"github.com/at-least/ciderui/go/internal/attr"
-	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/newlix/thtml"
 )
 
@@ -28,7 +27,9 @@ type ConsoleBadge struct {
 }
 
 func (b ConsoleBadge) HTML() []thtml.Phrasing {
-	need.Field("console.ConsoleBadge", "a Label", b.Label)
+	if b.Label == "" {
+		return nil // a record's tag with no name: no badge, as an empty pill would say nothing
+	}
 	return []thtml.Phrasing{thtml.Span{Class: class("cui-console-badge"), Dataset: attr.Data("color", b.Color.value), Children: text(b.Label)}}
 }
 

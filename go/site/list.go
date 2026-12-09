@@ -24,13 +24,17 @@ type ListRow struct {
 }
 
 func (l List) HTML() []thtml.Flow {
-	need.Some("site.List", "Rows", l.Rows)
+	if len(l.Rows) == 0 {
+		return nil
+	}
 	rows := make([]thtml.Li, len(l.Rows))
 	for i, row := range l.Rows {
 		path := need.At("site.List.Rows", i)
-		need.Field(path, "a Title", row.Title)
 		need.Field(path, "an Href", row.Href)
-		text := []thtml.Flow{thtml.A{Class: []thtml.Class{"cui-list-title"}, Href: row.Href, Children: []thtml.Phrasing{thtml.Text(row.Title)}}}
+		var text []thtml.Flow
+		if row.Title != "" { // a record with no title: no words, so no link
+			text = append(text, thtml.A{Class: []thtml.Class{"cui-list-title"}, Href: row.Href, Children: []thtml.Phrasing{thtml.Text(row.Title)}})
+		}
 		if row.Detail != "" {
 			text = append(text, thtml.P{Class: []thtml.Class{"cui-list-detail"}, Children: []thtml.Phrasing{thtml.Text(row.Detail)}})
 		}

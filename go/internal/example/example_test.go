@@ -84,7 +84,7 @@ func TestCheckPanicsOnAnExampleThatIsNotThere(t *testing.T) {
 }
 
 func TestRenderWritesQuotesAsTheExamplesDo(t *testing.T) {
-	got := Render(thtml.P{Title: `it's "a"`, Children: []thtml.Phrasing{thtml.Text(`it's "a"`)}})
+	got := Render(thtml.P{Title: new(`it's "a"`), Children: []thtml.Phrasing{thtml.Text(`it's "a"`)}})
 	if want := `<p title="it's &quot;a&quot;">it's "a"</p>`; got != want {
 		t.Errorf("Render wrote %s, want %s", got, want)
 	}

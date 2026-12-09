@@ -12,7 +12,7 @@ import (
 
 func sidebarNodes() console.ConsoleSidebar {
 	signOut := []thtml.Flow{thtml.Form{Action: "#sign-out", Method: thtml.MethodPost, Children: []thtml.Flow{
-		console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Type: thtml.ButtonTypeSubmit}, Label: "Sign Out", Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false},
+		console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Type: thtml.ButtonTypeSubmit}, Label: "Sign Out", Icon: nil, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false},
 	}}}
 	return console.ConsoleSidebar{AriaLabel: "CrashCart", Home: "#home", Wordmark: "CrashCart", SkipLabel: "Skip to Content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Footer: signOut, Current: "#issues", Sections: []console.ConsoleMenuSection{
 		{Title: "", Items: []console.ConsoleMenuItem{
@@ -57,7 +57,6 @@ func TestSidebarPanics(t *testing.T) {
 		{"Sections[1].Items[1] with no Href", func(s *console.ConsoleSidebar) { s.Sections[1].Items[1].Href = "" }, "console.ConsoleSidebar.Sections[1].Items[1] needs an Href"},
 		{"Sections[1].Items[1] with no Label", func(s *console.ConsoleSidebar) { s.Sections[1].Items[1].Label = "" }, "console.ConsoleSidebar.Sections[1].Items[1] needs a Label"},
 		{"two items of one Href", func(s *console.ConsoleSidebar) { s.Current, s.Sections[1].Items[1].Href = "", "#x" }, `console.ConsoleSidebar has two items "#x": each needs an Href of its own`},
-		{"a Current naming no item", func(s *console.ConsoleSidebar) { s.Current = "#nowhere" }, `console.ConsoleSidebar.Current "#nowhere" matches no item's Href`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := sidebar()

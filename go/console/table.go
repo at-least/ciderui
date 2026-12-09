@@ -40,7 +40,8 @@ type ConsoleTableRow struct {
 
 // ConsoleTableCell is a cell's words: its Label, a link where Href is set
 // (the whole row its target, as a row has one link), and a quieter Detail
-// line under it ("" for none).
+// line under it ("" for none). A Label of "" (a record with no name) writes
+// no words and so no link.
 type ConsoleTableCell struct {
 	thtml.PhrasingPart `exhaustruct:"optional"`
 
@@ -50,12 +51,15 @@ type ConsoleTableCell struct {
 }
 
 func (c ConsoleTableCell) HTML() []thtml.Phrasing {
-	need.Field("console.ConsoleTableCell", "a Label", c.Label)
-	var label thtml.Phrasing = thtml.Text(c.Label)
-	if c.Href != "" {
-		label = thtml.A{Class: class("cui-console-table-link"), Href: c.Href, Children: []thtml.Phrasing{label}}
+	var label []thtml.Phrasing
+	switch {
+	case c.Label == "":
+	case c.Href != "":
+		label = []thtml.Phrasing{thtml.A{Class: class("cui-console-table-link"), Href: c.Href, Children: text(c.Label)}}
+	default:
+		label = text(c.Label)
 	}
-	return append([]thtml.Phrasing{label}, optionalSpan("cui-console-table-detail", c.Detail)...)
+	return append(label, optionalSpan("cui-console-table-detail", c.Detail)...)
 }
 
 func (c ConsoleTableCell) Render(w io.Writer) error { return thtml.RenderAll(w, c.HTML()) }

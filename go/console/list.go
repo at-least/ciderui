@@ -3,7 +3,6 @@ package console
 import (
 	"io"
 
-	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/newlix/thtml"
 )
 
@@ -14,10 +13,12 @@ type ConsoleList struct {
 }
 
 func (l ConsoleList) HTML() []thtml.Flow {
-	need.Some("console.ConsoleList", "Rows: a page with none shows a ConsoleEmpty", l.Rows)
+	if len(l.Rows) == 0 {
+		return nil // a list of no rows is no card: the page shows a ConsoleEmpty in its place
+	}
 	rows := make([]thtml.Flow, len(l.Rows))
 	for i, row := range l.Rows {
-		rows[i] = row.node(need.At("console.ConsoleList.Rows", i))
+		rows[i] = row.node()
 	}
 	return []thtml.Flow{thtml.Div{Class: class("cui-console-list"), Children: rows}}
 }
@@ -31,10 +32,7 @@ type ConsoleListRow struct {
 	Children []thtml.Flow
 }
 
-func (l ConsoleListRow) node(path string) thtml.Div {
-	if l.Label == "" && len(l.Children) == 0 {
-		panic(path + " needs a Label or Children")
-	}
+func (l ConsoleListRow) node() thtml.Div {
 	var content []thtml.Flow
 	for _, span := range append(optionalSpan("cui-console-list-label", l.Label), optionalSpan("cui-console-list-detail", l.Detail)...) {
 		content = append(content, span)

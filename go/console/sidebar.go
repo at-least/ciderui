@@ -32,7 +32,7 @@ type ConsoleSidebar struct {
 	// Sections: each one's Title above its items; a section after the first
 	// with no Title is set apart by a rule.
 	Sections []ConsoleMenuSection
-	// Current: the Href of the item for the page shown; "" for none.
+	// Current: the Href of the item for the page shown; "" or another URL for none.
 	Current thtml.URL
 }
 
@@ -90,7 +90,6 @@ func menu(owner string, sections []ConsoleMenuSection, current thtml.URL) []thtm
 			hrefs.add(string(item.Href))
 		}
 	}
-	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent(owner+".Current", string(current))
 	return items
 }
 

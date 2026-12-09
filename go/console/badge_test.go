@@ -18,9 +18,3 @@ func TestBadgeRendersTheExample(t *testing.T) {
 	}}
 	example.Check(t, badges, "../../components/console/console-badge/examples/badges.html")
 }
-
-func TestBadgePanicsWithoutALabel(t *testing.T) {
-	if got, want := panicOf(console.ConsoleBadge{Label: "", Color: console.ConsoleColorInfo}), "console.ConsoleBadge needs a Label"; got != want {
-		t.Errorf("a Badge with no Label: Render panicked with %q, want %q", got, want)
-	}
-}

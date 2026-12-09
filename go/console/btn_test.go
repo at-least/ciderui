@@ -10,7 +10,7 @@ import (
 )
 
 func consoleBtn(label string) console.ConsoleBtn[thtml.Button] {
-	return console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: label, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
+	return console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: label, Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
 }
 
 func row(children ...thtml.Flow) thtml.Div {
@@ -39,15 +39,14 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 		return btn
 	}
 	medium := console.ConsoleBtnSizeMedium
-	// a large button and an icon button are the page's own classes: no ConsoleBtn writes them (decisions 55, 69)
-	large := thtml.Button{Class: classes("cui-console-btn"), Dataset: thtml.Dataset{"size": "lg"}, Type: thtml.ButtonTypeButton, Children: []thtml.Phrasing{thtml.Text("Large")}}
+	// an icon button is the kit's own classes, written inside its parts (decision 55)
 	icon := thtml.Button{Class: classes("cui-console-btn cui-console-btn-icon"), Type: thtml.ButtonTypeButton, ARIA: thtml.ARIA{Label: "Copy"}, Children: []thtml.Phrasing{lucide.Copy}}
 	for _, item := range []struct {
 		path string
 		node thtml.Node
 	}{
 		{"variants", row(withVariant("Compare", gray), withVariant("Resolve", filled), withVariant("See All", plain), destructive("Delete", gray), destructive("Delete Project", filled), destructive("Remove", plain))},
-		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), large)},
+		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), sized("Large", console.ConsoleBtnSizeLarge))},
 		{"disabled", row(disabled(withVariant("Compare", gray)), disabled(withVariant("Resolve", filled)), disabled(withVariant("See All", plain)), disabled(destructive("Delete", gray)))},
 		{"icon", icon},
 	} {
@@ -56,10 +55,19 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 }
 
 func TestConsoleBtnOnALinkIsALinkOfTheButtonsLook(t *testing.T) {
-	btn := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#assets", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "Assets", Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}
+	btn := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#assets", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "Assets", Icon: nil, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}
 	want := `<a href="#assets" class="cui-console-btn" aria-disabled="true" data-variant="plain">Assets</a>`
 	if got := example.Render(btn); got != want {
 		t.Errorf("a ConsoleBtn on a link rendered\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestConsoleBtnSetsItsIconBeforeItsLabel(t *testing.T) {
+	btn := consoleBtn("Copy")
+	btn.Icon = lucide.Copy
+	want := `<button type="button" class="cui-console-btn">` + example.Render(lucide.Copy) + `Copy</button>`
+	if got := example.Render(btn); got != want {
+		t.Errorf("a ConsoleBtn with an Icon rendered\n got: %s\nwant: %s", got, want)
 	}
 }
 
@@ -93,7 +101,7 @@ func TestConsoleBtnPanics(t *testing.T) {
 			btn.Element = builtApart(thtml.Button{Children: []thtml.Phrasing{thtml.Text("x")}})
 			return btn
 		}(), "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a link's Children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: []thtml.Phrasing{thtml.Text("x")}}), Label: "Save", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a link's Children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: []thtml.Phrasing{thtml.Text("x")}}), Label: "Save", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a data-variant of the page's", func() thtml.Node {
 			btn := consoleBtn("Save")
 			btn.Element.Dataset = thtml.Dataset{"variant": "x"}

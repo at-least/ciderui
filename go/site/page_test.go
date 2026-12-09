@@ -29,7 +29,6 @@ func TestPagePanics(t *testing.T) {
 		want   string
 	}{
 		{"no Lang", func(doc *site.Page) { doc.Lang = "" }, "site.Page needs a Lang"},
-		{"no Title", func(doc *site.Page) { doc.Title = "" }, "site.Page needs a Title"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := page()

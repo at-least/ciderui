@@ -14,7 +14,7 @@ type ConsoleTabs struct {
 
 	AriaLabel string
 	Tabs      []ConsoleTab
-	// Current: the current tab's Href; "" for none.
+	// Current: the current tab's Href; "" or another URL (the request's own, with its query) for none.
 	Current thtml.URL
 }
 
@@ -34,7 +34,6 @@ func (t ConsoleTabs) HTML() []thtml.Flow {
 		hrefs.add(string(tab.Href))
 		tabs[i] = pageLink("cui-console-tab", tab.Href, tab.Href == t.Current, text(tab.Label))
 	}
-	oneOf{matchField: "tab's Href", values: hrefs.values}.needCurrent("console.ConsoleTabs.Current", string(t.Current))
 	return []thtml.Flow{thtml.Nav{Class: class("cui-console-tabs"), ARIA: thtml.ARIA{Label: t.AriaLabel}, Children: tabs}}
 }
 

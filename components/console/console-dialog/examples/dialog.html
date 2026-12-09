@@ -1,7 +1,9 @@
 <button type="button" class="cui-console-btn" commandfor="ignore" command="show-modal">Ignore…</button>
-<dialog class="cui-console-dialog" id="ignore" aria-labelledby="ignore-title">
+<dialog class="cui-console-dialog" id="ignore" aria-describedby="ignore-body" aria-labelledby="ignore-title">
   <h2 class="cui-console-dialog-title" id="ignore-title">Ignore 3 issues?</h2>
-  <p>Ignored issues come back when the condition you choose is met.</p>
+  <div id="ignore-body">
+    <p>Ignored issues come back when the condition you choose is met.</p>
+  </div>
   <form method="dialog" class="cui-console-dialog-actions">
     <button type="submit" class="cui-console-btn">Cancel</button>
     <button type="submit" class="cui-console-btn" data-variant="filled">Ignore</button>

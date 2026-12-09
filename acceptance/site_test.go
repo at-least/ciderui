@@ -163,7 +163,7 @@ func TestSiteBtnRefusesWhatItWritesItselfOnThePagesElement(t *testing.T) {
 	}
 }
 
-func TestSiteAccordionRendersItemsAndRefusesBlankQuestion(t *testing.T) {
+func TestSiteAccordionRendersItems(t *testing.T) {
 	got, err := renderHTML(site.Accordion{
 		Items: []site.AccordionItem{{Question: "When does it ship?", Children: flow(para("Within one business day."))}},
 	})
@@ -178,27 +178,12 @@ func TestSiteAccordionRendersItemsAndRefusesBlankQuestion(t *testing.T) {
 	if wantPrefix, wantSuffix := `<details class="cui-accordion-item">`, `</div></details>`; !strings.HasPrefix(got, wantPrefix) || !strings.HasSuffix(got, wantSuffix) {
 		t.Errorf("site.Accordion = %q, want its item alone, from %q to %q", got, wantPrefix, wantSuffix)
 	}
-	gotPanic, panicked, err := renderPanic(site.Accordion{Items: []site.AccordionItem{{Question: "", Children: nil}}})
-	if err != nil {
-		t.Fatalf("site.Accordion(blank Question).Render: %v", err)
-	}
-	if want := "site.Accordion.Items[0] needs a Question"; !panicked || gotPanic != want {
-		t.Errorf("site.Accordion(blank Question) = (%q, panicked=%v), want (%q, panicked=true)", gotPanic, panicked, want)
-	}
-
-	emptyPanic, emptyPanicked, err := renderPanic(site.Accordion{Items: nil})
-	if err != nil {
-		t.Fatalf("site.Accordion{Items: nil}.Render: %v", err)
-	}
-	if want := "site.Accordion needs Items"; !emptyPanicked || emptyPanic != want {
-		t.Errorf("site.Accordion{Items: nil} = (%q, panicked=%v), want (%q, panicked=true)", emptyPanic, emptyPanicked, want)
-	}
 }
 
 func TestSiteFieldWiresItsMessagesToItsInput(t *testing.T) {
 	field, err := renderHTML(site.Field{
 		Type:    site.FieldTypeEmail,
-		Input:   thtml.Input{Name: "email", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteEmail}, Value: "bad", Required: true},
+		Input:   thtml.Input{Name: "email", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteEmail}, Value: new("bad"), Required: true},
 		Label:   "Email",
 		Error:   "Enter an email address.",
 		Invalid: false,
@@ -268,17 +253,11 @@ func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a nav whose second link has no Href", nav(func(shown *site.GlobalNav) { shown.Links[1].Href = "" }), "site.GlobalNav.Links[1] needs an Href"},
 		{"a field with no Label", site.Field{Type: site.FieldTypeText, Input: thtml.Input{Name: "q"}, Label: "", Error: "", Invalid: false, Help: "", Prefix: ""}, "site.Field needs a Label"},
 		{"an option group with no Name", site.OptionGroup{Input: thtml.Input{}, Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}}, "site.OptionGroup.Input needs a Name"},
-		{"an option group with no Options", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: nil}, "site.OptionGroup needs Options"},
-		{"an option with no Title", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: []site.Option{{Value: "pro", Title: "", Detail: ""}}}, "site.OptionGroup.Options[0] needs a Title"},
 		{"a page with no Lang", site.Page{Lang: "", Title: "Home", Head: nil, Children: nil}, "site.Page needs a Lang"},
-		{"a page with no Title", site.Page{Lang: "en", Title: "", Head: nil, Children: nil}, "site.Page needs a Title"},
 		{"a nav with no Links", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: nil, AriaLabel: "Global", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs Links"},
 		{"a nav with no AriaLabel", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: []site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}}, AriaLabel: "", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs an AriaLabel"},
 		{"a button with no Label", site.Btn[thtml.Button]{Element: thtml.Button{}, Label: "", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn needs a Label"},
 		{"a field with no Name", site.Field{Type: site.FieldTypeText, Input: thtml.Input{}, Label: "Query", Error: "", Invalid: false, Help: "", Prefix: ""}, "site.Field.Input needs a Name"},
-		{"an option with no Value", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: []site.Option{{Value: "", Title: "Pro", Detail: ""}}}, "site.OptionGroup.Options[0] needs a Value"},
-		{"an option group whose Value names no option", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "team", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}}, `site.OptionGroup.Value "team" matches no option's Value`},
-		{"an option group with two options of one Value", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}, {Value: "pro", Title: "Pro again", Detail: ""}}}, `site.OptionGroup has two options "pro": each needs a Value of its own`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -328,12 +307,12 @@ func TestSiteBtnFieldAndOptionWriteWhatTheirFieldsSay(t *testing.T) {
 		{"a tel field", site.Field{Type: site.FieldTypeTel, Input: thtml.Input{Name: "phone"}, Label: "Phone", Error: "", Invalid: false, Help: "", Prefix: ""}, []string{
 			`<div class="cui-field"><input name="phone" placeholder=" " type="tel" class="cui-field-input" id="phone"><label for="phone" class="cui-field-label">Phone</label></div>`,
 		}},
-		{"a text field with no message", site.Field{Type: site.FieldTypeText, Input: thtml.Input{Name: "q", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteOff}, Value: "x", Required: true}, Label: "Query", Error: "", Invalid: true, Help: "", Prefix: ""}, []string{
+		{"a text field with no message", site.Field{Type: site.FieldTypeText, Input: thtml.Input{Name: "q", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteOff}, Value: new("x"), Required: true}, Label: "Query", Error: "", Invalid: true, Help: "", Prefix: ""}, []string{
 			`<div class="cui-field"><input autocomplete="off" name="q" placeholder=" " required type="text" value="x" class="cui-field-input" id="q" aria-invalid="true"><label for="q" class="cui-field-label">Query</label></div>`,
 		}},
 		{"each option keeps the page's input", site.OptionGroup{Input: thtml.Input{Name: "plan", Required: true}, Value: "", Options: []site.Option{{Value: "free", Title: "Free", Detail: ""}, {Value: "pro", Title: "Pro", Detail: ""}}}, []string{
-			`<input name="plan" required type="radio" value="free" class="cui-option-input" id="plan-free">`,
-			`<input name="plan" required type="radio" value="pro" class="cui-option-input" id="plan-pro">`,
+			`<input name="plan" required type="radio" value="free" class="cui-option-input" id="plan-0">`,
+			`<input name="plan" required type="radio" value="pro" class="cui-option-input" id="plan-1">`,
 		}},
 	}
 	for _, tc := range cases {
@@ -363,8 +342,8 @@ func TestSiteOptionGroupWritesItsTilesAndNoElementOfItsOwn(t *testing.T) {
 	if err != nil {
 		t.Fatalf("site.OptionGroup.Render: %v", err)
 	}
-	want := `<div class="cui-option"><input name="plan" type="radio" value="free" class="cui-option-input" id="plan-free"><label for="plan-free" class="cui-option-label"><span class="cui-option-title">Free</span></label></div>` +
-		`<div class="cui-option"><input checked name="plan" type="radio" value="pro" class="cui-option-input" id="plan-pro"><label for="plan-pro" class="cui-option-label"><span class="cui-option-title">Pro<span class="cui-option-detail">$20 / month</span></span></label></div>`
+	want := `<div class="cui-option"><input name="plan" type="radio" value="free" class="cui-option-input" id="plan-0"><label for="plan-0" class="cui-option-label"><span class="cui-option-title">Free</span></label></div>` +
+		`<div class="cui-option"><input checked name="plan" type="radio" value="pro" class="cui-option-input" id="plan-1"><label for="plan-1" class="cui-option-label"><span class="cui-option-title">Pro<span class="cui-option-detail">$20 / month</span></span></label></div>`
 	if got != want {
 		t.Errorf("site.OptionGroup = %q, want %q", got, want)
 	}

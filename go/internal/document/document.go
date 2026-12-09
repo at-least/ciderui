@@ -27,7 +27,6 @@ type Page struct {
 // test of a site that renders a page checks it, with no call of the site's own
 func (p Page) Render(w io.Writer) error {
 	need.Field(p.Owner, "a Lang", p.Lang)
-	need.Field(p.Owner, "a Title", p.Title)
 	need.Field(p.Owner, "a Stylesheet", p.Stylesheet)
 	head := append([]thtml.Metadata{
 		thtml.Meta{Charset: thtml.CharsetUTF8},

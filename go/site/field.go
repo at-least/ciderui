@@ -18,13 +18,13 @@ var (
 )
 
 // Field is apple.com's text field on the page's own <input>, Input: its name (required), value, autocomplete,
-// disabled, required, pattern, inputmode, htmx and the page's classes are the page's; its type, id (its Name),
-// placeholder and ARIA are the field's, its class first.
+// disabled, required, pattern, inputmode, ARIA, htmx and the page's classes are the page's; its type, id (its Name),
+// placeholder, aria-describedby and aria-invalid are the field's, its class first.
 type Field struct {
 	thtml.FlowPart `exhaustruct:"optional"`
 
 	Type  FieldType
-	Input thtml.Input `thtml:"owns=Type,ID,Placeholder,ARIA"`
+	Input thtml.Input `thtml:"owns=Type,ID,Placeholder,ARIA.Describedby,ARIA.Invalid"`
 	Label string
 	// Error: the message under the field, wired to its input; implies Invalid.
 	Error string
@@ -45,7 +45,8 @@ func (f Field) HTML() []thtml.Flow {
 	need.Unset("site.Field", "Input", "Type", input.Type)
 	need.Unset("site.Field", "Input", "ID", input.ID)
 	need.Unset("site.Field", "Input", "Placeholder", input.Placeholder)
-	need.Unset("site.Field", "Input", "ARIA", input.ARIA)
+	need.Unset("site.Field", "Input", "ARIA.Describedby", input.ARIA.Describedby)
+	need.Unset("site.Field", "Input", "ARIA.Invalid", input.ARIA.Invalid)
 	id := thtml.ID(input.Name)
 	errorID, helpID, prefixID := id+"-error", id+"-help", id+"-prefix"
 	if f.Prefix != "" {

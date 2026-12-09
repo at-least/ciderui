@@ -105,9 +105,3 @@ func TestTableCellRendersTheExamplesCells(t *testing.T) {
 		t.Errorf("a cell with no Detail wrote %s, not %s", got, want)
 	}
 }
-
-func TestTableCellPanicsWithoutALabel(t *testing.T) {
-	if got, want := panicOf(console.ConsoleTableCell{Href: "#v1", Label: "", Detail: ""}), "console.ConsoleTableCell needs a Label"; got != want {
-		t.Errorf("a TableCell with no Label: Render panicked with %q, want %q", got, want)
-	}
-}

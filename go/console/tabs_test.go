@@ -31,7 +31,6 @@ func TestTabsPanics(t *testing.T) {
 	}{
 		{"no AriaLabel", func(t *console.ConsoleTabs) { t.AriaLabel = "" }, "console.ConsoleTabs needs an AriaLabel"},
 		{"no Tabs", func(t *console.ConsoleTabs) { t.Tabs = nil }, "console.ConsoleTabs needs Tabs"},
-		{"a Current naming no tab", func(t *console.ConsoleTabs) { t.Current = "#c" }, `console.ConsoleTabs.Current "#c" matches no tab's Href`},
 		{"two tabs of one Href", func(t *console.ConsoleTabs) { t.Current, t.Tabs[1].Href = "", "#a" }, `console.ConsoleTabs has two tabs "#a": each needs an Href of its own`},
 		{"Tabs[1] with no Label", func(t *console.ConsoleTabs) { t.Tabs[1].Label = "" }, "console.ConsoleTabs.Tabs[1] needs a Label"},
 		{"Tabs[1] with no Href", func(t *console.ConsoleTabs) { t.Tabs[1].Href = "" }, "console.ConsoleTabs.Tabs[1] needs an Href"},

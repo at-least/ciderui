@@ -38,7 +38,6 @@ func TestMenuPanics(t *testing.T) {
 		{"no AriaLabel", func(m *console.ConsoleMenu) { m.AriaLabel = "" }, "console.ConsoleMenu needs an AriaLabel"},
 		{"no Sections", func(m *console.ConsoleMenu) { m.Sections = nil }, "console.ConsoleMenu needs Sections"},
 		{"Sections[1] with no Items", func(m *console.ConsoleMenu) { m.Sections[1].Items = nil }, "console.ConsoleMenu.Sections[1] needs Items"},
-		{"a Current naming no item", func(m *console.ConsoleMenu) { m.Current = "#nowhere" }, `console.ConsoleMenu.Current "#nowhere" matches no item's Href`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := analyticsMenu()
