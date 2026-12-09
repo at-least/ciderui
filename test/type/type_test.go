@@ -13,7 +13,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
@@ -33,6 +33,10 @@ func TestType(t *testing.T) {
 	var names []string
 	for _, m := range utility.FindAllStringSubmatch(string(typeCSS), -1) {
 		names = append(names, m[1])
+	}
+	// a check of no class would pass having held nothing
+	if len(names) == 0 {
+		t.Fatal("type.css declares no @utility cui-*, want the type's classes")
 	}
 	tracking := map[string]float64{}
 	for _, r := range table.CUITracking {
@@ -119,7 +123,7 @@ func TestType(t *testing.T) {
 		check.Equal(t, fmt.Sprintf("lg:cui-headline-elevated over cui-headline at %dpx", v.width), read("#variant", "font-size")["font-size"], v.variant)
 		check.Equal(t, fmt.Sprintf("text-[20px] over cui-headline at %dpx", v.width), read("#plain", "font-size")["font-size"], "20px")
 	}
-	if _, err := opened.Page.Evaluate(`() => { document.documentElement.lang = 'zh-Hant'; }`); err != nil {
+	if _, err := opened.Evaluate(`() => { document.documentElement.lang = 'zh-Hant'; }`, nil); err != nil {
 		t.Fatal(err)
 	}
 	zh := []string{"font-size", "line-height", "letter-spacing"}
