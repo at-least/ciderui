@@ -139,11 +139,11 @@ func TestParseCLIArgs(t *testing.T) {
 		args []string
 		want cliCommand
 	}{
-		{name: "login", args: []string{"--login"}, want: cliCommand{flag: "--login"}},
-		{name: "check", args: []string{"--check", "button"}, want: cliCommand{flag: "--check", name: "button"}},
-		{name: "run", args: []string{"--run", "head"}, want: cliCommand{flag: "--run", name: "head"}},
-		{name: "save", args: []string{"--save", "tokens", "tokens.json"}, want: cliCommand{flag: "--save", name: "tokens", file: "tokens.json"}},
-		{name: "print script", args: []string{"apps"}, want: cliCommand{name: "apps"}},
+		{name: "login", args: []string{"--login"}, want: cliCommand{verb: login}},
+		{name: "check", args: []string{"--check", "button"}, want: cliCommand{verb: checkRecord, name: "button"}},
+		{name: "run", args: []string{"--run", "head"}, want: cliCommand{verb: runSpec, name: "head"}},
+		{name: "save", args: []string{"--save", "tokens", "tokens.json"}, want: cliCommand{verb: saveFile, name: "tokens", file: "tokens.json"}},
+		{name: "print script", args: []string{"apps"}, want: cliCommand{verb: printScript, name: "apps"}},
 	}
 	for _, tc := range validCases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -463,13 +463,14 @@ func TestUnwrapReaderOutputGivesTheResultWithItsDigest(t *testing.T) {
 	}
 }
 
-func TestUnwrapReaderOutputRefusesOutputWithNoResult(t *testing.T) {
+func TestUnwrapReaderOutputRefusesOutputWithNoResultOrNoDigest(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name, raw, wantErr string
 	}{
 		{name: "an array", raw: `[]`, wantErr: "apps: reader output is not an object"},
 		{name: "no result", raw: `{"sha256":[1]}`, wantErr: "apps: reader output has no result object"},
+		{name: "no digest", raw: `{"result":{"path":"/apps"}}`, wantErr: "apps: reader output has no sha256"},
 	}
 	for _, tc := range cases {
 		if got, err := unwrapReaderOutput("apps", []byte(tc.raw)); err == nil || err.Error() != tc.wantErr {
@@ -518,6 +519,7 @@ func TestSaveRefusesWhatIsNoRecord(t *testing.T) {
 	}{
 		{name: "torn JSON", raw: `{"path":`, wantErr: "overview: "},
 		{name: "an array", raw: `[]`, wantErr: "overview holds no object"},
+		{name: "a number no float64 holds", raw: `{"window":[1e400,1]}`, wantErr: "overview: 1e400 is no float64"},
 	}
 	for _, tc := range cases {
 		if status, err := (siteCLI{resultsDir: t.TempDir()}).save("overview", probeSpec, []byte(tc.raw)); err == nil || !strings.HasPrefix(err.Error(), tc.wantErr) || status != 0 {

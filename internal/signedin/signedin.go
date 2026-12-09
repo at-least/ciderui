@@ -109,7 +109,8 @@ func writeJSON(buf *bytes.Buffer, val ojson.Value, sorted bool) {
 		buf.WriteByte(']')
 	case ojson.Number:
 		// a number as JavaScript writes the one it parsed, whatever the
-		// file's literal
+		// file's literal; save refuses a file holding one no float64 holds,
+		// and every other value is Go's
 		number, err := strconv.ParseFloat(string(typed), 64)
 		if err != nil {
 			panic(fmt.Sprintf("signedin: %q is no number", typed))
@@ -118,6 +119,29 @@ func writeJSON(buf *bytes.Buffer, val ojson.Value, sorted bool) {
 	default:
 		buf.Write(ojson.Marshal(typed))
 	}
+}
+
+// floats refuses a number no float64 holds (1e400), which writeJSON could not write as JavaScript does
+func floats(val ojson.Value) error {
+	switch typed := val.(type) {
+	case ojson.Object:
+		for _, member := range typed {
+			if err := floats(member.Value); err != nil {
+				return err
+			}
+		}
+	case ojson.Array:
+		for _, elem := range typed {
+			if err := floats(elem); err != nil {
+				return err
+			}
+		}
+	case ojson.Number:
+		if _, err := strconv.ParseFloat(string(typed), 64); err != nil {
+			return fmt.Errorf("%s is no float64", typed)
+		}
+	}
+	return nil
 }
 
 // Array.prototype.sort's default order: UTF-16 code units, which differs
@@ -190,8 +214,19 @@ func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[st
 	return status
 }
 
+// verb is what a command line asks for: a flag, or printScript for a bare <spec>
+type verb string
+
+const (
+	login       verb = "--login"
+	runSpec     verb = "--run"
+	saveFile    verb = "--save"
+	checkRecord verb = "--check"
+	printScript verb = "<spec>"
+)
+
 type cliCommand struct {
-	flag string
+	verb verb
 	name string
 	file string
 }
@@ -205,22 +240,22 @@ func parseCLIArgs(site string, args []string) (cliCommand, error) {
 		if len(args) != 1 {
 			return cliCommand{}, fmt.Errorf("usage: go run ./reference/%s --login", site)
 		}
-		return cliCommand{flag: "--login"}, nil
+		return cliCommand{verb: login}, nil
 	case "--check", "--run":
 		if len(args) != 2 {
 			return cliCommand{}, fmt.Errorf("usage: go run ./reference/%s %s <spec>", site, args[0])
 		}
-		return cliCommand{flag: args[0], name: args[1]}, nil
+		return cliCommand{verb: verb(args[0]), name: args[1]}, nil
 	case "--save":
 		if len(args) != 3 {
 			return cliCommand{}, fmt.Errorf("usage: go run ./reference/%s --save <spec> <file>", site)
 		}
-		return cliCommand{flag: "--save", name: args[1], file: args[2]}, nil
+		return cliCommand{verb: saveFile, name: args[1], file: args[2]}, nil
 	default:
 		if len(args) != 1 {
 			return cliCommand{}, fmt.Errorf("usage: go run ./reference/%s <spec>", site)
 		}
-		return cliCommand{name: args[0]}, nil
+		return cliCommand{verb: printScript, name: args[0]}, nil
 	}
 }
 
@@ -229,22 +264,18 @@ func (c siteCLI) cli(args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if cmd.flag == "--login" {
+	switch cmd.verb {
+	case login:
 		cookies, err := c.cookies()
 		if err != nil {
 			return 0, err
 		}
 		return 0, c.login(cookies)
-	}
-	if err := signedinspec.Refused(c.specs); err != nil {
-		return 0, err
-	}
-	spec, ok := c.specs[cmd.name]
-	if !ok {
-		return 0, fmt.Errorf("no spec %q in reference/%s/pages", cmd.name, c.site)
-	}
-	switch cmd.flag {
-	case "--run":
+	case runSpec:
+		spec, err := c.spec(cmd.name)
+		if err != nil {
+			return 0, err
+		}
 		cookies, err := c.cookies()
 		if err != nil {
 			return 0, err
@@ -258,23 +289,47 @@ func (c siteCLI) cli(args []string) (int, error) {
 			return 0, err
 		}
 		return c.save(cmd.name, spec, raw)
-	case "--save":
+	case saveFile:
+		spec, err := c.spec(cmd.name)
+		if err != nil {
+			return 0, err
+		}
 		raw, err := os.ReadFile(cmd.file)
 		if err != nil {
 			return 0, err
 		}
 		return c.save(cmd.name, spec, raw)
-	case "":
-		_, err := fmt.Fprintln(c.out, script(cmd.name, spec))
+	case printScript:
+		spec, err := c.spec(cmd.name)
+		if err != nil {
+			return 0, err
+		}
+		_, err = fmt.Fprintln(c.out, script(cmd.name, spec))
 		return 0, err
-	case "--check":
+	case checkRecord:
+		spec, err := c.spec(cmd.name)
+		if err != nil {
+			return 0, err
+		}
 		record, ok := c.records[cmd.name]
 		if !ok {
 			return 0, fmt.Errorf("no record %q in reference/%s/results", cmd.name, c.site)
 		}
 		return printVerdict(c.out, cmd.name, spec, refgen.SignedInJSON(record))
 	}
-	panic("cli: parseCLIArgs gave the flag " + strconv.Quote(cmd.flag) + ", which cli does not run")
+	panic("cli: parseCLIArgs gave the verb " + strconv.Quote(string(cmd.verb)) + ", which cli does not run")
+}
+
+// spec is the site's spec of that name, once no spec of the site reads both probes and tokens
+func (c siteCLI) spec(name string) (signedinspec.Spec, error) {
+	if err := signedinspec.Refused(c.specs); err != nil {
+		return signedinspec.Spec{}, err
+	}
+	spec, ok := c.specs[name]
+	if !ok {
+		return signedinspec.Spec{}, fmt.Errorf("no spec %q in reference/%s/pages", name, c.site)
+	}
+	return spec, nil
 }
 
 // a record is written only once it passes check: what fails it (a probe
@@ -287,6 +342,9 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	file, ok := parsed.(ojson.Object)
 	if !ok {
 		return 0, fmt.Errorf("%s holds no object", name)
+	}
+	if err = floats(file); err != nil {
+		return 0, fmt.Errorf("%s: %w", name, err)
 	}
 	if status, printErr := printVerdict(c.out, name, spec, file); status != 0 || printErr != nil {
 		return status, printErr
@@ -470,7 +528,11 @@ func unwrapReaderOutput(name string, raw []byte) ([]byte, error) {
 	if !ok {
 		return nil, fmt.Errorf("%s: reader output has no result object", name)
 	}
-	return append(ojson.Marshal(result.With(ojson.Member{Key: "sha256", Value: handed.Get("sha256")})), '\n'), nil
+	sum := handed.Get("sha256")
+	if sum == nil {
+		return nil, fmt.Errorf("%s: reader output has no sha256", name)
+	}
+	return append(ojson.Marshal(result.With(ojson.Member{Key: "sha256", Value: sum})), '\n'), nil
 }
 
 // Apple's session cookies have no expiry and Chrome drops them on quit, so --login saves them to cookies.json and each launch restores them.
