@@ -168,6 +168,8 @@ func Serve(dir string) (*http.Server, string, error) {
 	}))
 }
 
+// ServeHandler serves on a port of its own until the caller closes the returned server, which ends the goroutine
+// serving it.
 func ServeHandler(handler http.Handler) (*http.Server, string, error) {
 	server := &http.Server{Handler: handler}
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
@@ -787,7 +789,10 @@ func (s *safariPage) Shot() (string, error) {
 		return "", err
 	}
 	var png string
-	return png, json.Unmarshal(raw, &png)
+	if err := json.Unmarshal(raw, &png); err != nil {
+		return "", err
+	}
+	return png, nil
 }
 
 func (s *safariPage) Close() error {
@@ -866,8 +871,8 @@ const (
 	Simulator
 )
 
-func DriveOf(browser string) Drive {
-	switch browser {
+func DriveOf(name string) Drive {
+	switch name {
 	case "ios":
 		return Simulator
 	case "safari":
@@ -894,9 +899,9 @@ func (d Drive) Click(page Page, selector string) error {
 
 var ErrNoBrowser = errors.New("BROWSER=safari|ios|chrome|chromium|firefox names the browser")
 
-func Browser(named string) (string, error) {
-	if named == "" {
+func Browser(name string) (string, error) {
+	if name == "" {
 		return "", ErrNoBrowser
 	}
-	return named, nil
+	return name, nil
 }
