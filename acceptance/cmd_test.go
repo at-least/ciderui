@@ -224,6 +224,9 @@ func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
 	if want := "ciderui check: not checked: example.com/consumer\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
 		t.Errorf("ciderui check(a package that does not compile) = (code %d, stdout %q, stderr %q), want (1, \"\", ending in %q)", code, stdout, stderr, want)
 	}
+	if want := "undefined: undefinedName"; !strings.Contains(stderr, want) {
+		t.Errorf("ciderui check(a package that does not compile) stderr = %q, want the compiler's error %q", stderr, want)
+	}
 }
 
 func TestCideruiCommandRefusesAFlagWhereverItIsWritten(t *testing.T) {
