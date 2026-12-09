@@ -4,16 +4,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"testing"
 
 	"github.com/at-least/ciderui/go/internal/example"
 	g "maragu.dev/gomponents"
 )
 
 // not the reader example.Check compares with: it trims each line
-func readRaw(path string) string {
+func readRaw(t *testing.T, path string) string {
+	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("../../components", path))
 	if err != nil {
-		panic(err)
+		t.Fatal(err)
 	}
 	return string(raw)
 }

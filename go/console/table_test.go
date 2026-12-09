@@ -85,7 +85,7 @@ func TestTableRowPanicsNamingItselfWhenACellIsMissing(t *testing.T) {
 }
 
 func TestTableCellRendersTheExamplesCells(t *testing.T) {
-	table := readRaw("console/console-table/examples/table.html")
+	table := readRaw(t, "console/console-table/examples/table.html")
 	for _, cell := range []console.ConsoleTableCell{
 		{Href: "#v1", Label: "2025.10.16", Detail: "iOS"},
 		{Href: "", Label: "2.12", Detail: "iOS"},
