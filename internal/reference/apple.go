@@ -102,14 +102,14 @@ func (p Page) probe(name string, width int) (Probe, error) {
 }
 
 func (p Page) Value(name string, width int, prop string) (string, error) {
-	return p.value(name, width, prop, "")
+	return p.value(name, width, "", prop)
 }
 
 func (p Page) StateValue(name string, width int, state, prop string) (string, error) {
-	return p.value(name, width, prop, state)
+	return p.value(name, width, state, prop)
 }
 
-func (p Page) value(name string, width int, prop, state string) (string, error) {
+func (p Page) value(name string, width int, state, prop string) (string, error) {
 	found, err := p.probe(name, width)
 	if err != nil {
 		return "", err
