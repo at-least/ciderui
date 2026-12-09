@@ -181,34 +181,48 @@ type siteCLI struct {
 	specs      map[string]signedinspec.Spec
 	records    map[string]reference.SignedInPage
 	out        io.Writer
+	errOut     io.Writer
 }
 
 func (c siteCLI) idsFile() string     { return filepath.Join(c.profileDir, "ids.json") }
 func (c siteCLI) cookiesFile() string { return filepath.Join(c.profileDir, "cookies.json") }
 
-func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[string]reference.SignedInPage) int {
-	repo, err := kit.FindRepo(".")
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	homeDir, err := os.UserHomeDir()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
+// Site is a signed-in site as its command reads it: Name is its folder under reference/, Specs its pages' specs
+// and Records its results'.
+type Site struct {
+	Name    string
+	Origin  string
+	Specs   map[string]signedinspec.Spec
+	Records map[string]reference.SignedInPage
+}
+
+// Process is what a site's main hands the command of the process it runs in: Args the command line after the
+// program's name, Home the user's home folder, which holds the Chrome profile and ids.json.
+type Process struct {
+	Args           []string
+	Repo           kit.Repo
+	Home           string
+	Stdout, Stderr io.Writer
+}
+
+// CLI runs the site's command line and gives the status to exit with.
+func CLI(site Site, process Process) int {
 	runner := siteCLI{
-		site:       site,
-		origin:     origin,
-		profileDir: filepath.Join(homeDir, "Library", "Application Support", "ciderui-signed-in"),
-		resultsDir: repo.ResultsDir(site),
-		specs:      specs,
-		records:    records,
-		out:        os.Stdout,
+		site:       site.Name,
+		origin:     site.Origin,
+		profileDir: filepath.Join(process.Home, "Library", "Application Support", "ciderui-signed-in"),
+		resultsDir: process.Repo.ResultsDir(site.Name),
+		specs:      site.Specs,
+		records:    site.Records,
+		out:        process.Stdout,
+		errOut:     process.Stderr,
 	}
-	status, err := runner.cli(os.Args[1:])
+	status, err := runner.cli(process.Args)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		// the status says it failed whether or not stderr takes the message
+		if _, writeErr := fmt.Fprintln(process.Stderr, err); writeErr != nil {
+			return 1
+		}
 		return 1
 	}
 	return status
@@ -262,6 +276,9 @@ func parseCLIArgs(site string, args []string) (cliCommand, error) {
 func (c siteCLI) cli(args []string) (int, error) {
 	cmd, err := parseCLIArgs(c.site, args)
 	if err != nil {
+		return 0, err
+	}
+	if err := signedinspec.Refused(c.specs); err != nil {
 		return 0, err
 	}
 	switch cmd.verb {
@@ -320,11 +337,7 @@ func (c siteCLI) cli(args []string) (int, error) {
 	panic("cli: parseCLIArgs gave the verb " + strconv.Quote(string(cmd.verb)) + ", which cli does not run")
 }
 
-// spec is the site's spec of that name, once no spec of the site reads both probes and tokens
 func (c siteCLI) spec(name string) (signedinspec.Spec, error) {
-	if err := signedinspec.Refused(c.specs); err != nil {
-		return signedinspec.Spec{}, err
-	}
 	spec, ok := c.specs[name]
 	if !ok {
 		return signedinspec.Spec{}, fmt.Errorf("no spec %q in reference/%s/pages", name, c.site)
@@ -333,7 +346,8 @@ func (c siteCLI) spec(name string) (signedinspec.Spec, error) {
 }
 
 // a record is written only once it passes check: what fails it (a probe
-// that matched nothing, an id) never reaches the repository
+// that matched nothing, an id) never reaches the repository; its ok line is
+// printed once it also decodes as a record
 func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, error) {
 	parsed, err := ojson.Parse(raw)
 	if err != nil {
@@ -346,11 +360,15 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	if err = floats(file); err != nil {
 		return 0, fmt.Errorf("%s: %w", name, err)
 	}
-	if status, printErr := printVerdict(c.out, name, spec, file); status != 0 || printErr != nil {
-		return status, printErr
+	summary, fails := verifyRecord(name, spec, file)
+	if len(fails) > 0 {
+		return printFails(c.out, name, fails)
 	}
 	page, err := refgen.SignedInFromJSON(name, file)
 	if err != nil {
+		return 0, err
+	}
+	if _, err := fmt.Fprintln(c.out, summary); err != nil {
 		return 0, err
 	}
 	return 0, refgen.AddSignedInPage(c.resultsDir, c.site, page)
@@ -467,15 +485,19 @@ func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (strin
 func printVerdict(out io.Writer, name string, spec signedinspec.Spec, file ojson.Object) (int, error) {
 	summary, fails := verifyRecord(name, spec, file)
 	if len(fails) > 0 {
-		for _, fail := range fails {
-			if _, err := fmt.Fprintf(out, "FAIL %s: %s\n", name, fail); err != nil {
-				return 0, err
-			}
-		}
-		return 1, nil
+		return printFails(out, name, fails)
 	}
 	_, err := fmt.Fprintln(out, summary)
 	return 0, err
+}
+
+func printFails(out io.Writer, name string, fails []string) (int, error) {
+	for _, fail := range fails {
+		if _, err := fmt.Fprintf(out, "FAIL %s: %s\n", name, fail); err != nil {
+			return 0, err
+		}
+	}
+	return 1, nil
 }
 
 func (c siteCLI) substitutePath(specPath string, ids map[string]string) (string, error) {
@@ -605,7 +627,9 @@ func (c siteCLI) login(cookies []playwright.OptionalCookie) (err error) {
 		select {
 		case <-tick.C:
 			if keepErr := keepCookies(context.Cookies, cookiesPath); keepErr != nil {
-				fmt.Fprintln(os.Stderr, "keep cookies:", keepErr)
+				if _, err := fmt.Fprintln(c.errOut, "keep cookies:", keepErr); err != nil {
+					return err
+				}
 			}
 		case <-closed:
 			return nil

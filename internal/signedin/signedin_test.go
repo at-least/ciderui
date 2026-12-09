@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/reference"
 	"github.com/at-least/ciderui/internal/refgen"
@@ -512,6 +513,27 @@ func TestSaveWritesTheRecordThatPasses(t *testing.T) {
 	}
 }
 
+func TestSavePrintsNoOkLineForARecordThatPassesCheckButDoesNotDecode(t *testing.T) {
+	t.Parallel()
+	results := t.TempDir()
+	var result ojson.Object
+	for _, member := range buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader) {
+		if member.Key != "sha256" {
+			result = append(result, member)
+		}
+	}
+	result = result.With(ojson.Member{Key: "window", Value: ojson.Array{ojson.Float(1920), ojson.Float(907)}})
+	record := result.With(ojson.Member{Key: "sha256", Value: digest(canonical(result))})
+	if _, fails := verifyRecord("overview", probeSpec, record); len(fails) != 0 {
+		t.Fatalf("verifyRecord(a record of a two-value window) fails = %q, want none", fails)
+	}
+	var out strings.Builder
+	status, err := (siteCLI{site: "asc", resultsDir: results, out: &out}).save("overview", probeSpec, ojson.Marshal(record))
+	if want := "overview: a window of 2 values"; err == nil || err.Error() != want || status != 0 || out.Len() != 0 {
+		t.Errorf("save(a record that does not decode) = (%d, %v) printing %q, want (0, %s) printing nothing", status, err, out.String(), want)
+	}
+}
+
 func TestSaveRefusesWhatIsNoRecord(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -563,6 +585,31 @@ func TestCLIFailsASpecThatReadsProbesAndTokens(t *testing.T) {
 		if status, err := (siteCLI{site: "asc", specs: specs}).cli(args); err == nil || err.Error() != "tokens: a spec reads probes or tokens, not both" || status != 0 {
 			t.Errorf("cli(%q) with a spec reading both = (%d, %v), want (0, tokens: a spec reads probes or tokens, not both)", args, status, err)
 		}
+	}
+}
+
+func TestCLIFailsEveryCommandOfASiteWithASpecThatReadsNeither(t *testing.T) {
+	t.Parallel()
+	specs := map[string]signedinspec.Spec{"button": probeSpec, "empty": {Path: "/apps", Click: "", Hover: "", Probes: nil, Tokens: nil}}
+	for _, args := range [][]string{{"--login"}, {"button"}, {"--run", "button"}, {"--save", "button", "f.json"}, {"--check", "button"}} {
+		if status, err := (siteCLI{site: "asc", specs: specs}).cli(args); err == nil || err.Error() != "empty: a spec reads probes or tokens, not neither" || status != 0 {
+			t.Errorf("cli(%q) with a spec reading neither = (%d, %v), want (0, empty: a spec reads probes or tokens, not neither)", args, status, err)
+		}
+	}
+}
+
+func TestCLIWritesTheScriptToStdoutAndAnErrorToStderr(t *testing.T) {
+	t.Parallel()
+	site := Site{Name: "asc", Origin: "https://appstoreconnect.apple.com", Specs: map[string]signedinspec.Spec{"button": probeSpec}, Records: nil}
+	var stdout, stderr strings.Builder
+	process := Process{Args: []string{"button"}, Repo: kit.Repo{Root: t.TempDir()}, Home: t.TempDir(), Stdout: &stdout, Stderr: &stderr}
+	if status := CLI(site, process); status != 0 || stdout.String() != script("button", probeSpec)+"\n" || stderr.Len() != 0 {
+		t.Errorf("CLI(button) = %d printing %d bytes and %q to stderr, want 0 printing the script and nothing to stderr", status, stdout.Len(), stderr.String())
+	}
+	stdout.Reset()
+	process.Args = []string{"nowhere"}
+	if status := CLI(site, process); status != 1 || stdout.Len() != 0 || stderr.String() != "no spec \"nowhere\" in reference/asc/pages\n" {
+		t.Errorf("CLI(nowhere) = %d printing %q and %q to stderr, want 1 printing nothing and the error to stderr", status, stdout.String(), stderr.String())
 	}
 }
 

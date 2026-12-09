@@ -5,13 +5,26 @@
 package main
 
 import (
+	"fmt"
 	"os"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/signedin"
 	"github.com/at-least/ciderui/reference/apple-account/pages"
 	"github.com/at-least/ciderui/reference/apple-account/results"
 )
 
 func main() {
-	os.Exit(signedin.CLI("apple-account", "https://account.apple.com", pages.Specs, results.Pages))
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	site := signedin.Site{Name: "apple-account", Origin: "https://account.apple.com", Specs: pages.Specs, Records: results.Pages}
+	os.Exit(signedin.CLI(site, signedin.Process{Args: os.Args[1:], Repo: repo, Home: home, Stdout: os.Stdout, Stderr: os.Stderr}))
 }
