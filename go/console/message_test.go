@@ -8,19 +8,25 @@ import (
 	"github.com/newlix/thtml"
 )
 
-func message(words string, failed bool) console.ConsoleMessage[thtml.P] {
+func message(words string) console.ConsoleMessage[thtml.P] {
 	var children []thtml.Phrasing
 	if words != "" {
 		children = []thtml.Phrasing{thtml.Text(words)}
 	}
-	return console.ConsoleMessage[thtml.P]{Element: thtml.P{Children: children}, Error: failed}
+	return console.ConsoleMessage[thtml.P]{Element: thtml.P{Children: children}, Error: false}
+}
+
+func errorMessage(words string) console.ConsoleMessage[thtml.P] {
+	failed := message(words)
+	failed.Error = true
+	return failed
 }
 
 func TestMessageRendersTheExample(t *testing.T) {
 	messages := div("cui-console-page max-w-md",
-		message("Saved.", false),
-		message("The batch could not be saved. Try again.", true),
-		message("", false),
+		message("Saved."),
+		errorMessage("The batch could not be saved. Try again."),
+		message(""),
 	)
 	example.Check(t, messages, "../../components/console/console-message/examples/message.html")
 }
@@ -35,7 +41,7 @@ func TestMessagePanics(t *testing.T) {
 		{"a data-state of the page's", func(m *console.ConsoleMessage[thtml.P]) { m.Element.Dataset = thtml.Dataset{"state": "x"} }, "console.ConsoleMessage writes data-state itself: leave it out of Dataset"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			shown := message("x", false)
+			shown := message("x")
 			tc.change(&shown)
 			if got := panicOf(shown); got != tc.want {
 				t.Errorf("a Message with %s: Render panicked with %q, want %q", tc.name, got, tc.want)

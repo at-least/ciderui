@@ -19,8 +19,8 @@ type ConsoleChartAxis struct {
 }
 
 // ConsoleChartBar is one bar: its Title the tooltip naming its value, its Mark the page's own <rect>, whose geometry
-// (x, y, width, height, rx) is the page's and whose class and paint are the chart's: the fill, stroke and opacity
-// console-chart.css draws, which an attribute or an inline style would override.
+// (x, y, width, height, rx) and classes are the page's, the chart's class first, and whose paint is the chart's: the
+// fill, stroke and opacity console-chart.css draws, which an attribute or an inline style would override.
 type ConsoleChartBar struct {
 	Title string
 	Mark  thtml.SVGRect `thtml:"owns=Children,Fill,FillOpacity,Stroke,StrokeWidth,StrokeOpacity,Opacity,VectorEffect,Style"`
