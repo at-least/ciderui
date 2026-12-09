@@ -5,57 +5,13 @@ package rules
 import (
 	"errors"
 	"fmt"
-	"math"
-	"slices"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 )
-
-// WCAG 2's contrast ratio of two opaque sRGB colors, each channel 0 to 255
-func contrast(a, b [3]float64) float64 {
-	luminance := func(color [3]float64) float64 {
-		sum := 0.0
-		for i, weight := range [3]float64{0.2126, 0.7152, 0.0722} {
-			channel := color[i] / 255
-			if channel <= 0.04045 {
-				channel /= 12.92
-			} else {
-				channel = math.Pow((channel+0.055)/1.055, 2.4)
-			}
-			sum += channel * weight
-		}
-		return sum
-	}
-	lighter, darker := luminance(a), luminance(b)
-	if darker > lighter {
-		lighter, darker = darker, lighter
-	}
-	return (lighter + 0.05) / (darker + 0.05)
-}
-
-func TestContrastIsTheLighterColorsLuminanceOverTheDarkers(t *testing.T) {
-	white, black, gray := [3]float64{255, 255, 255}, [3]float64{0, 0, 0}, [3]float64{118, 118, 118}
-	for _, tc := range []struct {
-		a, b [3]float64
-		want float64
-	}{
-		{a: white, b: black, want: 21},
-		{a: black, b: white, want: 21},
-		{a: gray, b: gray, want: 1},
-		{a: gray, b: white, want: 4.54},
-		{a: [3]float64{255, 0, 0}, b: white, want: 4},
-		{a: [3]float64{0, 0, 255}, b: white, want: 8.59},
-	} {
-		if got := contrast(tc.a, tc.b); math.Abs(got-tc.want) > 0.005 {
-			t.Errorf("contrast(%v, %v) = %.3f, want %.2f", tc.a, tc.b, got, tc.want)
-		}
-	}
-}
 
 // a stop no one sees, a checkbox's input at opacity 0, shows its focus on the element after it
 const markFocusStops = `(selector) => [...document.body.querySelectorAll(selector)].map((e, i) => {
@@ -94,22 +50,30 @@ type focusStop struct {
 	TakesFocus bool   `json:"takesFocus"`
 }
 
-type painted struct {
-	Ground  [3]float64 `json:"ground"`
-	Outline [3]float64 `json:"outline"`
-	Fill    [3]float64 `json:"fill"`
-}
-
-// WCAG 2.2's 1.4.11 asks 3:1 of what shows a control's state against what is beside it
-const focusContrast = 3
-
-// the ring on a tinted banner on a dark card is under 3:1 (2.74:1 on the warning's tint, 2.94:1 on
-// the success's): the accent is one color in both schemes, and no fitting of it is decided. Each
-// entry fails once its ring stands 3:1, so the list holds only what is short.
-var shortOnADarkCardsBanner = []string{
-	"banner.html on card dark: a.cui-console-link",
-	"banner.html on card dark: a.cui-console-btn[data-size=sm]",
-	"colors.html on card dark: a.cui-console-link",
+// readOutlines reads one console example's focused outlines on each surface at each width, on a page of its own
+func readOutlines(b *browser.Browser, css, html, file string, surfaces []kit.Surface) (reads []outlineRead, err error) {
+	page, err := b.Open(css, "", browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, page.Close()) }()
+	for _, surface := range surfaces {
+		if _, err := page.Evaluate(`(html) => { document.body.innerHTML = html; }`, surface.Open+html+surface.Close); err != nil {
+			return nil, err
+		}
+		// a phone's width too: there a row of tabs scrolls and the sidebar's button shows
+		for _, width := range []int{390, browser.DefaultWidth} {
+			if err := page.Resize(width); err != nil {
+				return nil, err
+			}
+			read, err := readFocusOutlines(page, file+" on "+surface.Name, width)
+			if err != nil {
+				return nil, err
+			}
+			reads = append(reads, read...)
+		}
+	}
+	return reads, nil
 }
 
 func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing.T) {
@@ -128,62 +92,49 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 			surfaces = set.Surfaces
 		}
 	}
-	var (
-		mu    sync.Mutex
-		short = map[string]bool{}
-	)
-	pool := browser.NewPool(t, repo, 4)
-	// the examples run in parallel inside this group, which returns once each of them has ended
-	t.Run("examples", func(t *testing.T) {
-		for _, part := range parts {
-			if part.Set != "console" {
-				continue
-			}
-			files, err := repo.ExampleFiles(part)
+	var console []kit.Part
+	for _, part := range parts {
+		if part.Set == "console" {
+			console = append(console, part)
+		}
+	}
+	examples, err := examplesOf(repo, console)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// a worker writes an example's outlines at its index: the failures keep the examples' order
+	reads := make([][]outlineRead, len(examples))
+	pool := browser.NewPool(t, repo, workerCount)
+	if err := inTurns(pool, func(b *browser.Browser, worker int) error {
+		for i := worker; i < len(examples); i += workerCount {
+			item := examples[i]
+			html, err := repo.ExampleHTML(item.part, item.file)
 			if err != nil {
-				t.Fatal(err)
+				return err
 			}
-			for _, file := range files {
-				t.Run(part.Name+"/"+file, func(t *testing.T) {
-					t.Parallel()
-					html, err := repo.ExampleHTML(part, file)
-					if err != nil {
-						t.Fatal(err)
-					}
-					if err := pool.Use(func(b *browser.Browser) (err error) {
-						page, err := b.Open(css, "", browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
-						if err != nil {
-							return err
-						}
-						defer func() { err = errors.Join(err, page.Close()) }()
-						for _, surface := range surfaces {
-							if _, err := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, surface.Open+html+surface.Close); err != nil {
-								return err
-							}
-							// a phone's width too: there a row of tabs scrolls and the sidebar's button shows
-							for _, width := range []int{390, browser.DefaultWidth} {
-								if err := page.Resize(width); err != nil {
-									return err
-								}
-								letOff, err := readFocusOutlines(t, page, file+" on "+surface.Name, width)
-								if err != nil {
-									return err
-								}
-								mu.Lock()
-								for _, stop := range letOff {
-									short[stop] = true
-								}
-								mu.Unlock()
-							}
-						}
-						return nil
-					}); err != nil {
-						t.Fatal(err)
-					}
-				})
+			if reads[i], err = readOutlines(b, css, string(html), item.file, surfaces); err != nil {
+				return fmt.Errorf("%s/%s: %w", item.part.Name, item.file, err)
 			}
 		}
-	})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	short := map[string]bool{}
+	for _, example := range reads {
+		for _, r := range example {
+			if r.drawsALine() {
+				t.Logf("%s at %dpx: %s: outline rgb%v on rgb%v, %.2f:1", r.example, r.width, r.stop, r.painted.Outline, r.painted.Ground, contrast(r.painted.Outline, r.painted.Ground))
+			}
+			failures, letOffAs := outlineVerdict(r, shortOnADarkCardsBanner)
+			for _, failure := range failures {
+				t.Error(failure)
+			}
+			if letOffAs != "" {
+				short[letOffAs] = true
+			}
+		}
+	}
 	for _, known := range shortOnADarkCardsBanner {
 		if !short[known] {
 			t.Errorf("%s is listed as under %d:1 and no outline of it was read under it, want it off the list", known, focusContrast)
@@ -191,11 +142,10 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 	}
 }
 
-// short is the stops shortOnADarkCardsBanner let off
-func readFocusOutlines(t *testing.T, page *browser.Page, example string, width int) (short []string, err error) {
-	t.Helper()
-	where := fmt.Sprintf("%s at %dpx", example, width)
-	marked, err := page.Page.Evaluate(markFocusStops, keyboardReachable)
+// readFocusOutlines marks the page's stops, focuses each that takes focus and reads its outline, painting it
+// where it has a width
+func readFocusOutlines(page *browser.Page, example string, width int) ([]outlineRead, error) {
+	marked, err := page.Evaluate(markFocusStops, keyboardReachable)
 	if err != nil {
 		return nil, err
 	}
@@ -203,6 +153,7 @@ func readFocusOutlines(t *testing.T, page *browser.Page, example string, width i
 	if err := browser.Decode(marked, &stops); err != nil {
 		return nil, err
 	}
+	var reads []outlineRead
 	for i, stop := range stops {
 		if !stop.TakesFocus {
 			continue
@@ -212,28 +163,17 @@ func readFocusOutlines(t *testing.T, page *browser.Page, example string, width i
 		if err != nil {
 			return nil, err
 		}
-		if got["outline-style"] == "none" || got["outline-width"] == "0px" {
-			t.Errorf("%s: %s focused draws outline %s %s, want a line of some width", where, stop.Name, got["outline-style"], got["outline-width"])
-			continue
+		read := outlineRead{example: example, width: width, stop: stop.Name, style: got["outline-style"], lineW: got["outline-width"], painted: painted{}}
+		if read.drawsALine() {
+			drawn, err := page.Evaluate(paintFocusOutline, []any{outlined, got["outline-color"], got["background-color"], strings.HasPrefix(got["outline-offset"], "-")})
+			if err != nil {
+				return nil, err
+			}
+			if err := browser.Decode(drawn, &read.painted); err != nil {
+				return nil, err
+			}
 		}
-		drawn, err := page.Page.Evaluate(paintFocusOutline, []any{outlined, got["outline-color"], got["background-color"], strings.HasPrefix(got["outline-offset"], "-")})
-		if err != nil {
-			return nil, err
-		}
-		var p painted
-		if err := browser.Decode(drawn, &p); err != nil {
-			return nil, err
-		}
-		ratio := contrast(p.Outline, p.Ground)
-		t.Logf("%s: %s: outline rgb%v on rgb%v, %.2f:1", where, stop.Name, p.Outline, p.Ground, ratio)
-		if known := example + ": " + stop.Name; ratio < focusContrast && slices.Contains(shortOnADarkCardsBanner, known) {
-			short = append(short, known)
-		} else if ratio < focusContrast {
-			t.Errorf("%s: %s focused draws its outline rgb%v on rgb%v, %.2f:1, want at least %d:1", where, stop.Name, p.Outline, p.Ground, ratio, focusContrast)
-		}
-		if p.Outline == p.Fill {
-			t.Errorf("%s: %s focused draws its outline in its own fill, rgb%v, want another color", where, stop.Name, p.Fill)
-		}
+		reads = append(reads, read)
 	}
-	return short, nil
+	return reads, nil
 }
