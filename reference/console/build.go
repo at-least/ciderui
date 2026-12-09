@@ -62,7 +62,6 @@ func writeSite(tools *pinned.Cache, out string) error {
 	return os.WriteFile(filepath.Join(out, "index.html"), []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body { margin: 0; background: white; } iframe { display: block; border: 0; }</style></head><body>`+iframes.String()+"</body></html>\n"), 0o644)
 }
 
-// the tabs' row first, then the page column's: the order index.html sets them in
 type frame struct {
 	page          string
 	width, height int
@@ -79,6 +78,7 @@ func frameOf(table []frame, page string, width int) (frame, bool) {
 	return frame{page: "", width: 0, height: 0}, false
 }
 
+// the tabs' row first, then the page column's: the order index.html sets them in
 var frames = []frame{
 	{page: "tabs", width: 320, height: 60},
 	{page: "content", width: 900, height: 200},

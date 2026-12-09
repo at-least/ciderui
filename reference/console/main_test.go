@@ -15,14 +15,19 @@ import (
 
 func compact(value ojson.Value) string { return string(ojson.MarshalCompact(value)) }
 
-func rowRead(wrap, scrollHeight, clientHeight, offsetHeight, scrollWidth, clientWidth string) ojson.Object {
+// the tabs' row as measure's read gives it
+type rowRead struct {
+	wrap, scrollHeight, clientHeight, offsetHeight, scrollWidth, clientWidth string
+}
+
+func (read rowRead) object() ojson.Object {
 	return ojson.Object{
-		{Key: "wrap", Value: ojson.String(wrap)},
-		{Key: "scrollHeight", Value: ojson.Number(scrollHeight)},
-		{Key: "clientHeight", Value: ojson.Number(clientHeight)},
-		{Key: "offsetHeight", Value: ojson.Number(offsetHeight)},
-		{Key: "scrollWidth", Value: ojson.Number(scrollWidth)},
-		{Key: "clientWidth", Value: ojson.Number(clientWidth)},
+		{Key: "wrap", Value: ojson.String(read.wrap)},
+		{Key: "scrollHeight", Value: ojson.Number(read.scrollHeight)},
+		{Key: "clientHeight", Value: ojson.Number(read.clientHeight)},
+		{Key: "offsetHeight", Value: ojson.Number(read.offsetHeight)},
+		{Key: "scrollWidth", Value: ojson.Number(read.scrollWidth)},
+		{Key: "clientWidth", Value: ojson.Number(read.clientWidth)},
 	}
 }
 
@@ -34,11 +39,11 @@ func TestEvaluateTabsRowHoldsOneRowThatScrollsSidewaysWithNoScrollbar(t *testing
 		row  ojson.Object
 		want bool
 	}{
-		{name: "single overflowing row without scrollbar height", row: rowRead("nowrap", "30", "30", "31", "372", "320"), want: true},
-		{name: "wrapped row fails", row: rowRead("wrap", "30", "30", "30", "372", "320"), want: false},
-		{name: "scrollbar height exceeds 1px border", row: rowRead("nowrap", "30", "30", "45", "372", "320"), want: false},
-		{name: "vertical overflow fails", row: rowRead("nowrap", "60", "30", "30", "372", "320"), want: false},
-		{name: "no horizontal overflow fails", row: rowRead("nowrap", "30", "30", "30", "320", "320"), want: false},
+		{name: "single overflowing row without scrollbar height", row: rowRead{wrap: "nowrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "31", scrollWidth: "372", clientWidth: "320"}.object(), want: true},
+		{name: "wrapped row fails", row: rowRead{wrap: "wrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "30", scrollWidth: "372", clientWidth: "320"}.object(), want: false},
+		{name: "scrollbar height exceeds 1px border", row: rowRead{wrap: "nowrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "45", scrollWidth: "372", clientWidth: "320"}.object(), want: false},
+		{name: "vertical overflow fails", row: rowRead{wrap: "nowrap", scrollHeight: "60", clientHeight: "30", offsetHeight: "30", scrollWidth: "372", clientWidth: "320"}.object(), want: false},
+		{name: "no horizontal overflow fails", row: rowRead{wrap: "nowrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "30", scrollWidth: "320", clientWidth: "320"}.object(), want: false},
 	}
 
 	for _, testCase := range cases {
@@ -58,12 +63,18 @@ func TestEvaluateTabsRowHoldsOneRowThatScrollsSidewaysWithNoScrollbar(t *testing
 	}
 }
 
-func focusRead(focused, focusVisible bool, outlineOffset, tabStart, tabEnd string) ojson.Object {
+// the focused tab as measure's read gives it, in a row 320px wide
+type focusRead struct {
+	focused, focusVisible           bool
+	outlineOffset, tabStart, tabEnd string
+}
+
+func (read focusRead) object() ojson.Object {
 	return ojson.Object{
-		{Key: "focused", Value: ojson.Bool(focused)},
-		{Key: "focusVisible", Value: ojson.Bool(focusVisible)},
-		{Key: "outlineOffset", Value: ojson.String(outlineOffset)},
-		{Key: "tab", Value: ojson.Array{ojson.Number(tabStart), ojson.Number(tabEnd)}},
+		{Key: "focused", Value: ojson.Bool(read.focused)},
+		{Key: "focusVisible", Value: ojson.Bool(read.focusVisible)},
+		{Key: "outlineOffset", Value: ojson.String(read.outlineOffset)},
+		{Key: "tab", Value: ojson.Array{ojson.Number(read.tabStart), ojson.Number(read.tabEnd)}},
 		{Key: "row", Value: ojson.Number("320")},
 	}
 }
@@ -79,49 +90,49 @@ func TestEvaluateFocusHoldsATabBroughtInWholeWithItsRingInside(t *testing.T) {
 	}{
 		{
 			name:      "focused in full with focus-visible ring inside",
-			focus:     focusRead(true, true, "-2px", "265", "320"),
+			focus:     focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "265", tabEnd: "320"}.object(),
 			wantOK:    true,
 			wantShown: ojson.Number("55"),
 		},
 		{
 			name:      "focus-visible false allows any outline offset",
-			focus:     focusRead(true, false, "0px", "265", "320"),
+			focus:     focusRead{focused: true, focusVisible: false, outlineOffset: "0px", tabStart: "265", tabEnd: "320"}.object(),
 			wantOK:    true,
 			wantShown: ojson.Number("55"),
 		},
 		{
 			name:      "focus-visible true with wrong outline offset fails",
-			focus:     focusRead(true, true, "0px", "265", "320"),
+			focus:     focusRead{focused: true, focusVisible: true, outlineOffset: "0px", tabStart: "265", tabEnd: "320"}.object(),
 			wantOK:    false,
 			wantShown: ojson.Number("55"),
 		},
 		{
 			name:      "tab clipped by 1px at the row's end passes",
-			focus:     focusRead(true, true, "-2px", "266", "321"),
+			focus:     focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "266", tabEnd: "321"}.object(),
 			wantOK:    true,
 			wantShown: ojson.Number("54"),
 		},
 		{
 			name:      "tab clipped by 2px at the row's end fails",
-			focus:     focusRead(true, true, "-2px", "267", "322"),
+			focus:     focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "267", tabEnd: "322"}.object(),
 			wantOK:    false,
 			wantShown: ojson.Number("53"),
 		},
 		{
 			name:      "clipped tab beyond 1px tolerance fails",
-			focus:     focusRead(true, true, "-2px", "317", "372"),
+			focus:     focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "317", tabEnd: "372"}.object(),
 			wantOK:    false,
 			wantShown: ojson.Number("3"),
 		},
 		{
 			name:      "tab starting before the row fails",
-			focus:     focusRead(true, true, "-2px", "-5", "50"),
+			focus:     focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "-5", tabEnd: "50"}.object(),
 			wantOK:    false,
 			wantShown: ojson.Number("50"),
 		},
 		{
 			name:      "not focused fails",
-			focus:     focusRead(false, false, "-2px", "265", "320"),
+			focus:     focusRead{focused: false, focusVisible: false, outlineOffset: "-2px", tabStart: "265", tabEnd: "320"}.object(),
 			wantOK:    false,
 			wantShown: ojson.Number("55"),
 		},
@@ -273,8 +284,8 @@ func TestEvaluateContent1920HoldsTheColumnCentered(t *testing.T) {
 
 func heldMeasurements() measurements {
 	return measurements{
-		tabsRow:     rowRead("nowrap", "30", "30", "31", "372", "320"),
-		focus:       focusRead(true, true, "-2px", "265", "320"),
+		tabsRow:     rowRead{wrap: "nowrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "31", scrollWidth: "372", clientWidth: "320"}.object(),
+		focus:       focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "265", tabEnd: "320"}.object(),
 		content900:  ojson.Object{{Key: "display", Value: ojson.String("block")}},
 		content1200: column1200(),
 		content1920: column1920(),
