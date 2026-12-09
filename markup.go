@@ -30,8 +30,9 @@ var requiredDataAttr = map[string]string{
 
 // CheckMarkup returns a line for each problem in html, nil when there is none: for a site's tests, on each
 // page it renders (site.Page and console.ConsolePage check themselves under go test). The kit's rules (its
-// classes, the data-* and aria-* values they read) come first, then thtml.CheckPage's refusals, each line the
-// element's start tag and the problem. A data-* no rule selects and an aria-* that holds no state are the page's own.
+// classes, the data-* and aria-* values they read, and on a console page one h1, its content's title) come first,
+// then thtml.CheckPage's refusals, each line the element's start tag and the problem. A data-* no rule selects and
+// an aria-* that holds no state are the page's own.
 func CheckMarkup(html string) []string {
 	sheets := embeddedKit()
 	tags := scanHTML(html)
@@ -45,8 +46,14 @@ func CheckMarkup(html string) []string {
 func checkMarkup(sheets facts, set sheetSet, tags []startTag) []string {
 	active := &sheets.sets[set]
 	var problems []string
+	h1s := 0
 	for _, tag := range tags {
 		problems = append(problems, elementProblems(active, tag)...)
+		if set == setConsole && tag.name == "h1" {
+			if h1s++; h1s > 1 {
+				problems = append(problems, tag.element()+": a console page has one h1, its ConsoleContent's Title: write this title as a console.ConsoleSection's, whose heading is an h2")
+			}
+		}
 	}
 	return problems
 }

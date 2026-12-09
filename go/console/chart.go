@@ -19,10 +19,11 @@ type ConsoleChartAxis struct {
 }
 
 // ConsoleChartBar is one bar: its Title the tooltip naming its value, its Mark the page's own <rect>, whose geometry
-// (x, y, width, height, rx) is the page's and whose class is the chart's.
+// (x, y, width, height, rx) is the page's and whose class and paint are the chart's: the fill, stroke and opacity
+// console-chart.css draws, which an attribute or an inline style would override.
 type ConsoleChartBar struct {
 	Title string
-	Mark  thtml.SVGRect `thtml:"owns=Children"`
+	Mark  thtml.SVGRect `thtml:"owns=Children,Fill,FillOpacity,Stroke,StrokeWidth,StrokeOpacity,Opacity,VectorEffect,Style"`
 }
 
 // ConsoleChart is the frame around the page's plot: the page gives the plot's box and its bars, the chart draws them.
@@ -64,6 +65,14 @@ func (c ConsoleChart) HTML() []thtml.Flow {
 		path := need.At("console.ConsoleChart.Bars", i)
 		need.Field(path, "a Title", bar.Title)
 		need.Unset(path, "Mark", "Children", bar.Mark.Children)
+		need.Unset(path, "Mark", "Fill", bar.Mark.Fill)
+		need.Unset(path, "Mark", "FillOpacity", bar.Mark.FillOpacity)
+		need.Unset(path, "Mark", "Stroke", bar.Mark.Stroke)
+		need.Unset(path, "Mark", "StrokeWidth", bar.Mark.StrokeWidth)
+		need.Unset(path, "Mark", "StrokeOpacity", bar.Mark.StrokeOpacity)
+		need.Unset(path, "Mark", "Opacity", bar.Mark.Opacity)
+		need.Unset(path, "Mark", "VectorEffect", bar.Mark.VectorEffect)
+		need.Unset(path, "Mark", "Style", bar.Mark.Style)
 		mark := bar.Mark
 		mark.Class = attr.Classes(mark.Class, "cui-console-chart-mark")
 		svg.Children = append(svg.Children, thtml.SVGG{Class: class("cui-console-chart-bar"), Children: []thtml.SVGChild{thtml.SVGTitle{Text: bar.Title}, mark}})

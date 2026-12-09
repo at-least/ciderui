@@ -57,6 +57,30 @@ func TestChartPanics(t *testing.T) {
 		{"Bars[1] with a Mark of Children", func(c *console.ConsoleChart) {
 			c.Bars[1].Mark = builtApart(thtml.SVGRect{Children: []thtml.SVGTitle{{Text: "x"}}})
 		}, "console.ConsoleChart.Bars[1] writes its Mark's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of Fill", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", Fill: "red"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's Fill itself: leave Fill out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of FillOpacity", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", FillOpacity: "0.5"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's FillOpacity itself: leave FillOpacity out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of Stroke", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", Stroke: "red"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's Stroke itself: leave Stroke out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of StrokeWidth", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", StrokeWidth: "2"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's StrokeWidth itself: leave StrokeWidth out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of StrokeOpacity", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", StrokeOpacity: "0.5"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's StrokeOpacity itself: leave StrokeOpacity out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of Opacity", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", Opacity: "0.5"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's Opacity itself: leave Opacity out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of VectorEffect", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", VectorEffect: thtml.VectorEffectNone})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's VectorEffect itself: leave VectorEffect out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of Style", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Height: "1", Style: "fill: red"})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's Style itself: leave Style out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := chart()

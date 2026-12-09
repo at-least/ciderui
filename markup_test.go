@@ -545,6 +545,27 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 	}
 }
 
+// a console page's h1 is its ConsoleContent's title: a second one is a section's title written by hand
+func TestCheckMarkupRefusesASecondH1OnAConsolePage(t *testing.T) {
+	t.Parallel()
+
+	kit := syntheticKit(t)
+	const second = `<h1 class="x">: a console page has one h1, its ConsoleContent's Title: write this title as a console.ConsoleSection's, whose heading is an h2`
+	for _, row := range []markupRow{
+		{name: "one h1 on a console page", set: setConsole, html: `<h1>Jobs</h1><h2>Runs</h2>`, want: nil},
+		{name: "a second and a third h1 on a console page", set: setConsole, html: `<h1>Jobs</h1><H1 class="x">Runs</H1><h1 class="x">More</h1>`, want: []string{second, second}},
+		{name: "two h1s on a site page", set: setSite, html: `<h1>Store</h1><h1>Bag</h1>`, want: nil},
+		{name: "two h1s where no stylesheet is linked, a fragment", set: setBoth, html: `<h1>a</h1><h1>b</h1>`, want: nil},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			t.Parallel()
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
+				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
+			}
+		})
+	}
+}
+
 // HTML's rules are thtml.CheckPage's, its lines after the kit's
 func TestCheckMarkupAddsThtmlsRefusalsOfThePageAfterTheKitsOwn(t *testing.T) {
 	t.Parallel()

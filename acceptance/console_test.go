@@ -532,3 +532,18 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 // builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
 // part's render-time check is for
 func builtApart[T any](value T) T { return value }
+
+// crashcart's section title once was a second h1 inside the content, beside the h1 ConsoleContent writes
+func TestConsolePagePanicsOnASecondH1ItsContentHolds(t *testing.T) {
+	page := console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Overview", Detail: "", Children: flow(
+		thtml.H1{Class: []thtml.Class{console.ConsoleTypeH2}, Children: words("Needs You")},
+	)}, Overlays: nil}
+	got, panicked, err := renderPanic(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `console.ConsolePage, refused by ciderui.CheckMarkup under go test: <h1 class="cui-console-h2">: a console page has one h1, its ConsoleContent's Title: write this title as a console.ConsoleSection's, whose heading is an h2`
+	if !panicked || got != want {
+		t.Errorf("a console page with a second h1 = (%q, panicked=%v), want (%q, panicked=true)", got, panicked, want)
+	}
+}
