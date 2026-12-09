@@ -64,9 +64,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
 	hostStarted := time.Now()
-	if err := host(); err != nil {
+	if err := host(pinned.New(cacheDir, os.Environ(), http.DefaultClient)); err != nil {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
@@ -97,16 +96,16 @@ var (
 	statementsOf = []string{"go/site", "go/console"}
 )
 
-func host() error {
+func host(tools *pinned.Cache) error {
 	// every tool the host's checks read, before the first check: a cold cache is heard here, not in the middle of one
-	if err := pinned.Tools.Fetch(); err != nil {
+	if err := tools.Fetch(); err != nil {
 		return err
 	}
 	if _, err := run("go", "run", "./scripts/build-lucide", "--check"); err != nil {
 		return err
 	}
 	// dist/ is regenerated rather than checked so CSS edits need only one gate run.
-	if err := kit.WriteAll(); err != nil {
+	if err := kit.WriteAll(tools); err != nil {
 		return fmt.Errorf("dist: %w", err)
 	}
 	unformatted, err := run("go", "tool", "golangci-lint", "fmt", "--diff")
@@ -118,6 +117,15 @@ func host() error {
 	}
 	if _, lintErr := run("go", "tool", "golangci-lint", "run", "./..."); lintErr != nil {
 		return lintErr
+	}
+	// a write to a package-level variable; go vet's tool, as a golangci-lint module plugin would need a custom build of
+	// golangci-lint, and in tools.mod, as it needs Go 1.27 and go.mod's go line is what a site needs
+	globalwrites, err := run("go", "tool", "-modfile=tools.mod", "-n", "globalwrites")
+	if err != nil {
+		return err
+	}
+	if _, vetErr := run("go", "vet", "-tags", "browser", "-vettool="+strings.TrimSpace(globalwrites), "./..."); vetErr != nil {
+		return vetErr
 	}
 	// a known vulnerability in a function the module reaches, the standard library's or a
 	// dependency's; it asks vuln.go.dev, so the gate needs the network

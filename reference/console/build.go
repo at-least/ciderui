@@ -8,9 +8,10 @@ import (
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/pinned"
 )
 
-func writeSite(out string) error {
+func writeSite(tools *pinned.Cache, out string) error {
 	parts, err := kit.Parts()
 	if err != nil {
 		return err
@@ -19,7 +20,7 @@ func writeSite(out string) error {
 	for _, part := range parts {
 		sheets = append(sheets, fmt.Sprintf("@import \"%s/%s.css\";", part.Dir, part.Name))
 	}
-	css, err := kit.Compile(kit.Sheet{CSS: "@import \"fonts.css\";\n@import \"index.css\";\n" + strings.Join(sheets, "\n"), Sources: []string{"components"}})
+	css, err := kit.Compile(tools, kit.Sheet{CSS: "@import \"fonts.css\";\n@import \"index.css\";\n" + strings.Join(sheets, "\n"), Sources: []string{"components"}})
 	if err != nil {
 		return err
 	}

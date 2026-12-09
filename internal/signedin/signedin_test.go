@@ -414,43 +414,44 @@ func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 }
 
 func TestPrintVerdictPrintsEachFailAndReturnsOne(t *testing.T) {
+	t.Parallel()
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
 	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
-	var status int
-	out := stdoutOf(t, func() { status = printVerdict("overview", probeSpec, record) })
-	if want := "FAIL overview: the result is not what the page handed back (its digest differs)\n"; status != 1 || out != want {
-		t.Errorf("printVerdict(a tampered record) = %d printing %q, want 1 printing %q", status, out, want)
+	var out strings.Builder
+	status, err := printVerdict(&out, "overview", probeSpec, record)
+	if want := "FAIL overview: the result is not what the page handed back (its digest differs)\n"; status != 1 || err != nil || out.String() != want {
+		t.Errorf("printVerdict(a tampered record) = (%d, %v) printing %q, want (1, nil) printing %q", status, err, out.String(), want)
 	}
 }
+
+func TestPrintVerdictAndTheScriptReturnTheErrorOfAWriteThatFails(t *testing.T) {
+	t.Parallel()
+	failed := errors.New("the output is gone")
+	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
+	tampered := record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
+	for _, file := range []ojson.Object{record, tampered} {
+		if status, err := printVerdict(failingWriter{failed}, "overview", probeSpec, file); status != 0 || !errors.Is(err, failed) {
+			t.Errorf("printVerdict(a writer that fails) = (%d, %v), want (0, %v)", status, err, failed)
+		}
+	}
+	specs := map[string]signedinspec.Spec{"button": probeSpec}
+	if status, err := (siteCLI{site: "asc", specs: specs, out: failingWriter{failed}}).cli([]string{"button"}); status != 0 || !errors.Is(err, failed) {
+		t.Errorf("cli(button) to a writer that fails = (%d, %v), want (0, %v)", status, err, failed)
+	}
+}
+
+type failingWriter struct{ err error }
+
+func (w failingWriter) Write([]byte) (int, error) { return 0, w.err }
 
 func TestCLIPrintsASpecsScript(t *testing.T) {
+	t.Parallel()
 	specs := map[string]signedinspec.Spec{"button": probeSpec}
-	var status int
-	var err error
-	out := stdoutOf(t, func() { status, err = (siteCLI{site: "asc", specs: specs}).cli([]string{"button"}) })
-	if want := script("button", probeSpec) + "\n"; err != nil || status != 0 || out != want {
-		t.Errorf("cli(button) = (%d, %v) printing %d bytes, want (0, nil) printing the spec's script and a newline (%d bytes)", status, err, len(out), len(want))
+	var out strings.Builder
+	status, err := (siteCLI{site: "asc", specs: specs, out: &out}).cli([]string{"button"})
+	if want := script("button", probeSpec) + "\n"; err != nil || status != 0 || out.String() != want {
+		t.Errorf("cli(button) = (%d, %v) printing %d bytes, want (0, nil) printing the spec's script and a newline (%d bytes)", status, err, out.Len(), len(want))
 	}
-}
-
-func stdoutOf(t *testing.T, call func()) string {
-	t.Helper()
-	reader, writer, err := os.Pipe()
-	if err != nil {
-		t.Fatalf("os.Pipe: %v", err)
-	}
-	saved := os.Stdout
-	os.Stdout = writer
-	call()
-	os.Stdout = saved
-	if closeErr := writer.Close(); closeErr != nil {
-		t.Fatalf("close the output's pipe: %v", closeErr)
-	}
-	out, err := io.ReadAll(reader)
-	if err != nil {
-		t.Fatalf("read the output: %v", err)
-	}
-	return string(out)
 }
 
 func TestUnwrapReaderOutputGivesTheResultWithItsDigest(t *testing.T) {
@@ -482,7 +483,7 @@ func TestSaveWritesNothingForAFailingRecord(t *testing.T) {
 	results := t.TempDir()
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
 	record = record.With(ojson.Member{Key: "sha256", Value: digest("tampered")})
-	status, err := (siteCLI{resultsDir: results}).save("overview", probeSpec, ojson.Marshal(record))
+	status, err := (siteCLI{resultsDir: results, out: io.Discard}).save("overview", probeSpec, ojson.Marshal(record))
 	if err != nil || status != 1 {
 		t.Errorf("save(a failing record) = (%d, %v), want (1, nil)", status, err)
 	}
@@ -499,7 +500,7 @@ func TestSaveWritesTheRecordThatPasses(t *testing.T) {
 	t.Parallel()
 	results := t.TempDir()
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
-	status, err := (siteCLI{site: "asc", resultsDir: results}).save("overview", probeSpec, ojson.Marshal(record))
+	status, err := (siteCLI{site: "asc", resultsDir: results, out: io.Discard}).save("overview", probeSpec, ojson.Marshal(record))
 	if err != nil || status != 0 {
 		t.Fatalf("save(a passing record) = (%d, %v), want (0, nil)", status, err)
 	}
@@ -534,7 +535,7 @@ func TestCLISaveWritesTheRecordInTheFile(t *testing.T) {
 		t.Fatalf("WriteFile(%s): %v", file, writeErr)
 	}
 	specs := map[string]signedinspec.Spec{"button": probeSpec}
-	status, err := (siteCLI{site: "asc", specs: specs, resultsDir: results}).cli([]string{"--save", "button", file})
+	status, err := (siteCLI{site: "asc", specs: specs, resultsDir: results, out: io.Discard}).cli([]string{"--save", "button", file})
 	if err != nil || status != 0 {
 		t.Errorf("cli(--save button file) = (%d, %v), want (0, nil)", status, err)
 	}
@@ -573,21 +574,22 @@ func TestCLIFailsARecordTheSiteHasNoneFor(t *testing.T) {
 }
 
 func TestCLICheckPassesARecordThePageHandedBackPrintingItsOkLine(t *testing.T) {
+	t.Parallel()
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
 	page, err := refgen.SignedInFromJSON("button", record)
 	if err != nil {
 		t.Fatalf("SignedInFromJSON(a record that passes) error = %v, want nil", err)
 	}
-	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": probeSpec}, records: map[string]reference.SignedInPage{"button": page}}
-	var status int
-	var checkErr error
-	out := stdoutOf(t, func() { status, checkErr = cli.cli([]string{"--check", "button"}) })
-	if want := "ok button: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z\n"; checkErr != nil || status != 0 || out != want {
-		t.Errorf("--check button with the record passing = (%d, %v) printing %q, want (0, nil) printing %q", status, checkErr, out, want)
+	var out strings.Builder
+	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": probeSpec}, records: map[string]reference.SignedInPage{"button": page}, out: &out}
+	status, checkErr := cli.cli([]string{"--check", "button"})
+	if want := "ok button: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z\n"; checkErr != nil || status != 0 || out.String() != want {
+		t.Errorf("--check button with the record passing = (%d, %v) printing %q, want (0, nil) printing %q", status, checkErr, out.String(), want)
 	}
 }
 
 func TestCLICheckFailsARecordReadWithOtherProbes(t *testing.T) {
+	t.Parallel()
 	record := buildSignedRecord(probeSpec, probeSpec.Path, "probes", validProbes, reader)
 	page, err := refgen.SignedInFromJSON("button", record)
 	if err != nil {
@@ -595,12 +597,11 @@ func TestCLICheckFailsARecordReadWithOtherProbes(t *testing.T) {
 	}
 	other := probeSpec
 	other.Probes = []signedinspec.Probe{{Name: "title", Select: "h2"}}
-	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": other}, records: map[string]reference.SignedInPage{"button": page}}
-	var status int
-	var checkErr error
-	out := stdoutOf(t, func() { status, checkErr = cli.cli([]string{"--check", "button"}) })
-	if want := "FAIL button: the page was given other probes than pages/button's\n"; checkErr != nil || status != 1 || out != want {
-		t.Errorf("--check button, a record read with other probes = (%d, %v) printing %q, want (1, nil) printing %q", status, checkErr, out, want)
+	var out strings.Builder
+	cli := siteCLI{site: "asc", specs: map[string]signedinspec.Spec{"button": other}, records: map[string]reference.SignedInPage{"button": page}, out: &out}
+	status, checkErr := cli.cli([]string{"--check", "button"})
+	if want := "FAIL button: the page was given other probes than pages/button's\n"; checkErr != nil || status != 1 || out.String() != want {
+		t.Errorf("--check button, a record read with other probes = (%d, %v) printing %q, want (1, nil) printing %q", status, checkErr, out.String(), want)
 	}
 }
 

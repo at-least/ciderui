@@ -3,7 +3,6 @@
 package globalnav
 
 import (
-	"os"
 	"slices"
 	"testing"
 
@@ -330,5 +329,3 @@ func xLines(closePaths []string) []h.Check {
 	}
 	return checks
 }
-
-func TestMain(m *testing.M) { os.Exit(h.Main(m)) }

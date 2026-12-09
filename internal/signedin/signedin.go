@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -152,6 +153,7 @@ type siteCLI struct {
 	resultsDir string
 	specs      map[string]signedinspec.Spec
 	records    map[string]reference.SignedInPage
+	out        io.Writer
 }
 
 func (c siteCLI) idsFile() string     { return filepath.Join(c.profileDir, "ids.json") }
@@ -170,6 +172,7 @@ func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[st
 		resultsDir: kit.ResultsDir(site),
 		specs:      specs,
 		records:    records,
+		out:        os.Stdout,
 	}
 	status, err := runner.cli(os.Args[1:])
 	if err != nil {
@@ -254,14 +257,14 @@ func (c siteCLI) cli(args []string) (int, error) {
 		}
 		return c.save(cmd.name, spec, raw)
 	case "":
-		fmt.Println(script(cmd.name, spec))
-		return 0, nil
+		_, err := fmt.Fprintln(c.out, script(cmd.name, spec))
+		return 0, err
 	case "--check":
 		record, ok := c.records[cmd.name]
 		if !ok {
 			return 0, fmt.Errorf("no record %q in reference/%s/results", cmd.name, c.site)
 		}
-		return printVerdict(cmd.name, spec, refgen.SignedInJSON(record)), nil
+		return printVerdict(c.out, cmd.name, spec, refgen.SignedInJSON(record))
 	}
 	panic("cli: parseCLIArgs gave the flag " + strconv.Quote(cmd.flag) + ", which cli does not run")
 }
@@ -277,8 +280,8 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	if !ok {
 		return 0, fmt.Errorf("%s holds no object", name)
 	}
-	if status := printVerdict(name, spec, file); status != 0 {
-		return status, nil
+	if status, printErr := printVerdict(c.out, name, spec, file); status != 0 || printErr != nil {
+		return status, printErr
 	}
 	page, err := refgen.SignedInFromJSON(name, file)
 	if err != nil {
@@ -395,16 +398,18 @@ func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (strin
 	return summary, nil
 }
 
-func printVerdict(name string, spec signedinspec.Spec, file ojson.Object) int {
+func printVerdict(out io.Writer, name string, spec signedinspec.Spec, file ojson.Object) (int, error) {
 	summary, fails := verifyRecord(name, spec, file)
 	if len(fails) > 0 {
 		for _, fail := range fails {
-			fmt.Printf("FAIL %s: %s\n", name, fail)
+			if _, err := fmt.Fprintf(out, "FAIL %s: %s\n", name, fail); err != nil {
+				return 0, err
+			}
 		}
-		return 1
+		return 1, nil
 	}
-	fmt.Println(summary)
-	return 0
+	_, err := fmt.Fprintln(out, summary)
+	return 0, err
 }
 
 func substitutePath(specPath, site, idsPath string, ids map[string]string) (string, error) {
@@ -512,7 +517,9 @@ func (c siteCLI) login(cookies []playwright.OptionalCookie) (err error) {
 	if _, err := page.Goto(c.origin); err != nil {
 		return err
 	}
-	fmt.Printf("sign in to %s in the window, then quit Chrome\n", c.origin)
+	if _, err := fmt.Fprintf(c.out, "sign in to %s in the window, then quit Chrome\n", c.origin); err != nil {
+		return err
+	}
 	closed := make(chan struct{})
 	context.OnClose(func(playwright.BrowserContext) { close(closed) })
 	cookiesPath := c.cookiesFile()

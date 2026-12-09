@@ -12,7 +12,6 @@ import (
 	"github.com/at-least/ciderui"
 	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/pinned"
 )
 
 // the checkout reaches the site's copy as a site's submodule of ciderui
@@ -39,7 +38,7 @@ func tryBuildSite(t *testing.T, extra map[string]string) (publicDir, buildLog st
 		}
 	}
 	publicDir = filepath.Join(root, "public")
-	msg, err := pinned.Tools.RunZola("--root", root, "build", "--output-dir", publicDir)
+	msg, err := harness.Tools(t).RunZola("--root", root, "build", "--output-dir", publicDir)
 	return publicDir, string(msg), err
 }
 
@@ -479,5 +478,3 @@ func TestTheNavsWordmarkLinksTheHomePageAndTheFootersLineWhereTheSiteSays(t *tes
 		}
 	}
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

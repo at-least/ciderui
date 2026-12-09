@@ -93,11 +93,7 @@ func partsIn(root string) ([]Part, error) {
 }
 
 // entry is a file of its own: `@import` resolves from where it sits
-func tailwind(entry string) (string, error) {
-	tools := pinned.Tools
-	if tools == nil {
-		return "", errors.New("kit: the pinned tools are not built: a main, or a test binary's TestMain, builds pinned.Tools")
-	}
+func tailwind(tools *pinned.Cache, entry string) (string, error) {
 	dir, err := os.MkdirTemp("", "ciderui-out-")
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
@@ -142,7 +138,7 @@ func tailwindEntry(root string, sheet Sheet) (string, error) {
 	return entry.String(), nil
 }
 
-func tailwindSource(entry string) (string, error) {
+func tailwindSource(tools *pinned.Cache, entry string) (string, error) {
 	dir, err := os.MkdirTemp("", "ciderui-entry-")
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
@@ -152,19 +148,19 @@ func tailwindSource(entry string) (string, error) {
 	if err := os.WriteFile(path, []byte(entry), 0o644); err != nil {
 		return "", fmt.Errorf("kit: %w", err)
 	}
-	return tailwind(path)
+	return tailwind(tools, path)
 }
 
-func Compile(sheet Sheet) (string, error) {
+func Compile(tools *pinned.Cache, sheet Sheet) (string, error) {
 	entry, err := tailwindEntry(Root, sheet)
 	if err != nil {
 		return "", err
 	}
-	return tailwindSource(entry)
+	return tailwindSource(tools, entry)
 }
 
-func CompileOwnSheet(classes string) (string, error) {
-	return tailwindSource(pinned.UtilitiesEntry(filepath.Join(Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes)))
+func CompileOwnSheet(tools *pinned.Cache, classes string) (string, error) {
+	return tailwindSource(tools, pinned.UtilitiesEntry(filepath.Join(Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes)))
 }
 
 func Shipped(set string) (string, error) {
@@ -213,7 +209,7 @@ func distSheet(imports, classes, sources []string) Sheet {
 	}
 }
 
-func compileDist(set string) (string, error) {
+func compileDist(tools *pinned.Cache, set string) (string, error) {
 	all, err := Parts()
 	if err != nil {
 		return "", err
@@ -227,15 +223,17 @@ func compileDist(set string) (string, error) {
 		}
 		classes = append(classes, extractUtilities(raw)...)
 	}
-	return Compile(distSheet(imports, classes, sources))
+	return Compile(tools, distSheet(imports, classes, sources))
 }
 
-func compileZolaTheme() (string, error) {
-	return tailwind(filepath.Join(Root, "zola/css/ciderui-zola.css"))
+func compileZolaTheme(tools *pinned.Cache) (string, error) {
+	return tailwind(tools, filepath.Join(Root, "zola/css/ciderui-zola.css"))
 }
 
-func WriteAll() error {
-	return writeAll(Root, Sets, compileDist, compileZolaTheme)
+func WriteAll(tools *pinned.Cache) error {
+	return writeAll(Root, Sets,
+		func(set string) (string, error) { return compileDist(tools, set) },
+		func() (string, error) { return compileZolaTheme(tools) })
 }
 
 func writeAll(root string, sets []Set, buildDist func(string) (string, error), buildZola func() (string, error)) error {

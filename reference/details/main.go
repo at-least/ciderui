@@ -25,8 +25,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
-	pageHTML, ringHTML, err := writePages()
+	pageHTML, ringHTML, err := writePages(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

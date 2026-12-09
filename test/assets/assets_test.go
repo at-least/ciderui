@@ -5,7 +5,6 @@
 package assets
 
 import (
-	"os"
 	"strconv"
 	"testing"
 
@@ -44,7 +43,7 @@ func one(t *testing.T, p *browser.Page, selector, prop string) string {
 }
 
 func TestAssets(t *testing.T) {
-	own, err := kit.CompileOwnSheet("px-8 md:px-8")
+	own, err := kit.CompileOwnSheet(harness.Tools(t), "px-8 md:px-8")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,5 +66,3 @@ func TestAssets(t *testing.T) {
 	check.Equal(t, "a part's own type ships: cui-console-h2", one(t, console, "#h", "font-size"), "26px")
 	check.Equal(t, "a part ships: cui-console-btn", strconv.FormatBool(one(t, console, "#btn", "display") != "inline"), "true")
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

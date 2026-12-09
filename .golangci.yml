@@ -23,7 +23,7 @@ formatters:
       - ^reference/.+/results/.*\.go$
 linters:
   default: none
-  enable: [govet, staticcheck, unused, errcheck, exhaustive, errorlint, nilerr, forbidigo, depguard, revive, recvcheck, gocritic, nakedret, containedctx, forcetypeassert, ireturn, perfsprint, gosec, thelper]
+  enable: [govet, staticcheck, unused, errcheck, exhaustive, errorlint, nilerr, forbidigo, depguard, revive, recvcheck, gocritic, nakedret, containedctx, forcetypeassert, ireturn, perfsprint, gosec, thelper, gochecknoinits, sloglint]
   settings:
     govet:
       # go vet's analyzers plus shadow; golangci-lint's default govet adds inline
@@ -92,6 +92,12 @@ linters:
         - fmt.Fprintln(os.Stdout)
         # a reply's body after its status is sent: a failed write is the client gone, and nobody is left to tell
         - (net/http.ResponseWriter).Write
+    sloglint:
+      attr-only: true
+      context: all
+      static-msg: true
+      key-naming-case: snake
+      no-global: all
     exhaustive:
       ignore-types: ['^reflect\.Kind$']
     depguard:
@@ -109,6 +115,12 @@ linters:
           deny:
             - pkg: os/exec
               desc: run outside programs only in package main (scripts/{docker,gate,safari}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
+        log:
+          files:
+            - $all
+          deny:
+            - pkg: log$
+              desc: a log line is log/slog's JSONHandler's, made once in main and passed down
         dbmock:
           files:
             - $all
@@ -148,6 +160,9 @@ linters:
         - pkg: ^github\.com/mxschmitt/playwright-go$
           pattern: ^playwright\.Run$
           msg: launch Playwright only in internal/browser, internal/probe or internal/signedin
+        - pkg: ^log/slog$
+          pattern: ^slog\.(New|NewJSONHandler|NewTextHandler|NewLogLogger|Default|SetDefault|SetLogLoggerLevel)$
+          msg: the logger is made once in main and passed down; a test's is its own
   exclusions:
     generated: disable
     rules:
@@ -163,7 +178,7 @@ linters:
       - path: ^internal/(browser|probe|signedin)/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
-      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run; Main builds the pinned tools a test binary reads)
+      # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run; Tools builds the pinned tools a test reads)
       - path: ^internal/(browser|harness)/[^/]+\.go$
         linters: [forbidigo]
         text: package main alone

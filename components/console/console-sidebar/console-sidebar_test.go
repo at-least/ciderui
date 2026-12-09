@@ -3,7 +3,6 @@
 package consolesidebar
 
 import (
-	"os"
 	"strings"
 	"testing"
 
@@ -153,5 +152,3 @@ func TestCases(t *testing.T) {
 		},
 	})
 }
-
-func TestMain(m *testing.M) { os.Exit(h.Main(m)) }

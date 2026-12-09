@@ -17,7 +17,6 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/mxschmitt/playwright-go"
 )
 
@@ -218,7 +217,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	axeDir, err := pinned.Tools.FetchAxe()
+	axeDir, err := harness.Tools(t).FetchAxe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -312,5 +311,3 @@ func hue(t *testing.T, hex string) bool {
 	}
 	return slices.Max(channels)-slices.Min(channels) > 16
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

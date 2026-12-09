@@ -11,16 +11,16 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/pinned"
 )
 
 // audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
 func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testing.T) {
-	tree, err := pinned.Tools.FetchJSDom()
+	tools := harness.Tools(t)
+	tree, err := tools.FetchJSDom()
 	if err != nil {
 		t.Fatal(err)
 	}
-	axeDir, err := pinned.Tools.FetchAxe()
+	axeDir, err := tools.FetchAxe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testin
 	}
 	outPath := filepath.Join(dir, "out.json")
 
-	logged, err := pinned.Tools.RunNode(filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
+	logged, err := tools.RunNode(filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
 	if err != nil {
 		t.Fatalf("the host axe audit failed:\n%s", logged)
 	}
@@ -96,5 +96,3 @@ func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testin
 func document(body string) string {
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>audit</title></head><body>` + body + `</body></html>`
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

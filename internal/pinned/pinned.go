@@ -102,8 +102,6 @@ type Cache struct {
 	env      []string
 }
 
-var Tools *Cache
-
 func New(dir string, env []string, client *http.Client) *Cache {
 	return &Cache{
 		dir:      filepath.Join(dir, "ciderui"),

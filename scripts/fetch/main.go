@@ -21,8 +21,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
-	if err := pinned.Tools.Fetch(); err != nil {
+	if err := pinned.New(cacheDir, os.Environ(), http.DefaultClient).Fetch(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

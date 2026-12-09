@@ -66,8 +66,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
-	status, err := run(command, recording, chrome)
+	status, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient), command, recording, chrome)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
@@ -85,10 +84,10 @@ func docker(args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func run(command []string, recording, chrome bool) (int, error) {
+func run(tools *pinned.Cache, command []string, recording, chrome bool) (int, error) {
 	root := kit.Root
 	if readsDist(command) {
-		if err := kit.WriteAll(); err != nil {
+		if err := kit.WriteAll(tools); err != nil {
 			return 0, fmt.Errorf("dist: %w", err)
 		}
 	}

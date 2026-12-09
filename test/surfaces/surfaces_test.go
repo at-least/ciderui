@@ -17,7 +17,6 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	harness "github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/mxschmitt/playwright-go"
 )
 
@@ -107,7 +106,7 @@ func auditTurn(instance *browser.Browser, worker int, cases []surfaceCase, axeSc
 }
 
 func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfItsSet(t *testing.T) {
-	axeDir, err := pinned.Tools.FetchAxe()
+	axeDir, err := harness.Tools(t).FetchAxe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,5 +153,3 @@ func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfIts
 		check.Equal(t, fmt.Sprintf("%s/%s on the %s", item.part.Name, item.file, item.surface.Name), strings.Join(found[i], " | "), "")
 	}
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

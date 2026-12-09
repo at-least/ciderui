@@ -573,7 +573,8 @@ func TestCopyDirFailsOnATreeThatIsNotThere(t *testing.T) {
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
-	held, err := run()
+	// no tools: the browser is refused before a tool is reached
+	held, err := run(nil)
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

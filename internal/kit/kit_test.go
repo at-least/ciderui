@@ -7,8 +7,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/at-least/ciderui/internal/pinned"
 )
 
 func TestTailwindEntryWritesTailwindTheClassesTheSourcesAndTheSheet(t *testing.T) {
@@ -472,25 +470,5 @@ func TestShippedReadsASetsSheetFromDist(t *testing.T) {
 	}
 	if got, err := Shipped("no-such-set"); got != "" || !errors.Is(err, os.ErrNotExist) || !strings.HasPrefix(err.Error(), "kit: ") {
 		t.Errorf("Shipped(no-such-set) = (%q, %v), want (\"\", the kit's error that the sheet does not exist)", got, err)
-	}
-}
-
-func TestTheBuildsFailNamingTheToolsNoTestMainBuilt(t *testing.T) {
-	if pinned.Tools != nil {
-		t.Fatal("pinned.Tools is built in this test binary, which has no TestMain: its not being built is what this test reads")
-	}
-	want := "kit: the pinned tools are not built: a main, or a test binary's TestMain, builds pinned.Tools"
-	for _, build := range []struct {
-		name string
-		call func() error
-	}{
-		{"Compile", func() error { _, err := Compile(Sheet{}); return err }},
-		{"CompileOwnSheet", func() error { _, err := CompileOwnSheet("px-8"); return err }},
-		{"WriteAll", WriteAll},
-	} {
-		err := build.call()
-		if err == nil || err.Error() != want {
-			t.Errorf("%s with the tools not built = %v, want %q", build.name, err, want)
-		}
 	}
 }

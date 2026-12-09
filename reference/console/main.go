@@ -54,8 +54,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
-	allHeld, err := run()
+	allHeld, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		if errors.Is(err, probe.ErrNoBrowser) {
@@ -72,12 +71,12 @@ func contentWindow(id string) string {
 	return "document.getElementById(" + string(ojson.Marshal(ojson.String(id))) + ").contentWindow"
 }
 
-func run() (bool, error) {
+func run(tools *pinned.Cache) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	return inOwnDir(func(site string) (bool, error) { return probeSite(browser, site) })
+	return inOwnDir(func(site string) (bool, error) { return probeSite(tools, browser, site) })
 }
 
 // inOwnDir gives use a new empty directory no other run has, and removes it
@@ -95,8 +94,8 @@ func inOwnDir(use func(dir string) (bool, error)) (held bool, err error) {
 	return use(dir)
 }
 
-func probeSite(browser, site string) (bool, error) {
-	if err := writeSite(site); err != nil {
+func probeSite(tools *pinned.Cache, browser, site string) (bool, error) {
+	if err := writeSite(tools, site); err != nil {
 		return false, err
 	}
 	server, origin, err := probe.Serve(site)

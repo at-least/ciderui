@@ -44,7 +44,7 @@ func TestType(t *testing.T) {
 	}
 	classes.WriteString("lg:cui-headline-elevated text-[20px]")
 	html.WriteString(`<p id="variant" class="cui-headline lg:cui-headline-elevated">v</p><p id="plain" class="cui-headline text-[20px]">p</p>`)
-	css, err := kit.Compile(kit.Sheet{CSS: `@import "index.css";`, Classes: classes.String(), Sources: nil})
+	css, err := kit.Compile(harness.Tools(t), kit.Sheet{CSS: `@import "index.css";`, Classes: classes.String(), Sources: nil})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,5 +136,3 @@ func TestType(t *testing.T) {
 		}
 	}
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

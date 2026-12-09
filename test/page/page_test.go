@@ -4,7 +4,6 @@ package page
 
 import (
 	"fmt"
-	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -137,7 +136,11 @@ const kitClasses = "dark:underline outline-none md:underline lg:underline xl:und
 
 // compiled once for the package: each compile is a Tailwind run
 var compileKitSheet = sync.OnceValues(func() (string, error) {
-	return kit.Compile(kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
+	tools, err := harness.NewTools()
+	if err != nil {
+		return "", err
+	}
+	return kit.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
 })
 
 func kitSheet(t *testing.T) string {
@@ -248,7 +251,7 @@ func TestTheBreakpointsAreAppleComsThreeAndNoOther(t *testing.T) {
 		id        string
 		below, at int
 	}{{"md", 734, 735}, {"lg", 1068, 1069}, {"xl", 1440, 1441}}
-	breakpointSheet, err := kit.CompileOwnSheet("sm:underline md:underline lg:underline xl:underline 2xl:underline")
+	breakpointSheet, err := kit.CompileOwnSheet(harness.Tools(t), "sm:underline md:underline lg:underline xl:underline 2xl:underline")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -300,7 +303,13 @@ func openSetPage(t *testing.T, b *browser.Browser, set, own, html string) page {
 	return opened
 }
 
-var compileOwnSheet = sync.OnceValues(func() (string, error) { return kit.CompileOwnSheet(ownClasses) })
+var compileOwnSheet = sync.OnceValues(func() (string, error) {
+	tools, err := harness.NewTools()
+	if err != nil {
+		return "", err
+	}
+	return kit.CompileOwnSheet(tools, ownClasses)
+})
 
 func ownSheet(t *testing.T) string {
 	t.Helper()
@@ -367,5 +376,3 @@ func TestUnderReducedMotionASpinnerStillTurnsAndAnotherAnimationEndsAtOnce(t *te
 		check.Equal(t, set.Name+": under reduced motion a ::before's animation ends at once too", opened.read("#mark", turning, browser.ReadOptions{Pseudo: "::before"})["animation-duration"], "0.001s")
 	}
 }
-
-func TestMain(m *testing.M) { os.Exit(harness.Main(m)) }

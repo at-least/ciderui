@@ -27,11 +27,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	tools := pinned.New(cacheDir, os.Environ(), http.DefaultClient)
 	if len(args) == 1 {
-		err = check()
+		err = check(tools)
 	} else {
-		err = write()
+		err = write(tools)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -41,8 +41,8 @@ func main() {
 
 func lucidePath() string { return filepath.Join(kit.Root, "go/lucide/lucide.go") }
 
-func generate() ([]byte, error) {
-	pkgDir, err := pinned.Tools.FetchLucide()
+func generate(tools *pinned.Cache) ([]byte, error) {
+	pkgDir, err := tools.FetchLucide()
 	if err != nil {
 		return nil, err
 	}
@@ -57,16 +57,16 @@ func generate() ([]byte, error) {
 	return src, nil
 }
 
-func write() error {
-	src, err := generate()
+func write(tools *pinned.Cache) error {
+	src, err := generate(tools)
 	if err != nil {
 		return err
 	}
 	return os.WriteFile(lucidePath(), src, 0o644)
 }
 
-func check() error {
-	want, err := generate()
+func check(tools *pinned.Cache) error {
+	want, err := generate(tools)
 	if err != nil {
 		return err
 	}

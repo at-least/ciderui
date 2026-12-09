@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/pinned"
 )
 
 func buildPages(css, example string) ([]byte, []byte, error) {
@@ -27,8 +28,8 @@ func buildPages(css, example string) ([]byte, []byte, error) {
 	return pageHTML, ringHTML, nil
 }
 
-func writePages() ([]byte, []byte, error) {
-	css, err := kit.Compile(kit.Sheet{CSS: "@import \"index.css\";\n@import \"components/site/accordion/accordion.css\";", Sources: []string{"components"}})
+func writePages(tools *pinned.Cache) ([]byte, []byte, error) {
+	css, err := kit.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"components/site/accordion/accordion.css\";", Sources: []string{"components"}})
 	if err != nil {
 		return nil, nil, err
 	}

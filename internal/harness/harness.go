@@ -128,14 +128,21 @@ func loadGolden(path string) (map[string]string, error) {
 	return parseGolden(path, raw)
 }
 
-func Main(m *testing.M) int {
+// NewTools is the pinned tools under the user's cache directory, as a main builds them
+func NewTools() (*pinned.Cache, error) {
 	dir, err := os.UserCacheDir()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
+		return nil, fmt.Errorf("harness: %w", err)
 	}
-	pinned.Tools = pinned.New(dir, os.Environ(), http.DefaultClient)
-	return m.Run()
+	return pinned.New(dir, os.Environ(), http.DefaultClient), nil
+}
+
+// Tools is NewTools for a test, which it fails where there are none
+func Tools(tb testing.TB) *pinned.Cache {
+	tb.Helper()
+	tools, err := NewTools()
+	must(tb, err)
+	return tools
 }
 
 func Run(t *testing.T, cases []Case) {
@@ -157,7 +164,7 @@ func Run(t *testing.T, cases []Case) {
 	must(t, validateRun(part, cases, recording, runFilter))
 	parts, err := kit.Parts()
 	must(t, err)
-	css, err := kit.Compile(kitSheet(parts))
+	css, err := kit.Compile(Tools(t), kitSheet(parts))
 	must(t, err)
 	recorded, err := loadGolden(filepath.Join(dir, file))
 	must(t, err)
