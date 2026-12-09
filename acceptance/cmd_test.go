@@ -81,8 +81,8 @@ func makeConsumerModule(t *testing.T, body string) string {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	// a dependency's replace is not the consumer's: thtml's local checkout, beside ciderui's, is named again
-	goMod := "module example.com/consumer\n\ngo 1.26.0\n\nrequire (\n\tgithub.com/at-least/ciderui v0.0.0\n\tgithub.com/newlix/thtml v0.0.0\n)\n\nreplace github.com/at-least/ciderui => " + checkout + "\n\nreplace github.com/newlix/thtml => " + filepath.Join(checkout, "..", "thtml") + "\n"
+	// thtml is the version ciderui's own go.mod requires: the build list takes it from there
+	goMod := "module example.com/consumer\n\ngo 1.26.0\n\nrequire github.com/at-least/ciderui v0.0.0\n\nreplace github.com/at-least/ciderui => " + checkout + "\n"
 	mainGo := "package main\n\nimport (\n\t\"os\"\n\n\t\"github.com/at-least/ciderui/go/site\"\n\t\"github.com/newlix/thtml\"\n)\n\nfunc main() {\n\t" + body + "\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
