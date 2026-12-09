@@ -66,8 +66,8 @@ type ClassRow struct {
 	Node thtml.Node
 }
 
-// PagesClass verifies every exported struct in dir that decorates the caller's element (a field tagged
-// thtml:"owns=…") writes the element's own PageClass after its Root classes.
+// PagesClass verifies every exported struct in dir that decorates the caller's element (one Decorators names) writes
+// the element's own PageClass after its Root classes.
 func PagesClass(tb testing.TB, dir string, rows []ClassRow) {
 	tb.Helper()
 	var held []string
