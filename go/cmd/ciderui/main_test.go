@@ -16,7 +16,7 @@ import (
 	"testing"
 
 	"golang.org/x/tools/go/analysis"
-	analysischecker "golang.org/x/tools/go/analysis/checker"
+	"golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/go/analysis/passes/inspect"
 	"golang.org/x/tools/go/ast/inspector"
 	"golang.org/x/tools/go/packages"
@@ -24,8 +24,8 @@ import (
 
 type memoryImporter map[string]*types.Package
 
-func (imports memoryImporter) Import(importPath string) (*types.Package, error) {
-	pkg, ok := imports[importPath]
+func (m memoryImporter) Import(importPath string) (*types.Package, error) {
+	pkg, ok := m[importPath]
 	if !ok {
 		return nil, fmt.Errorf("unknown import %q", importPath)
 	}
@@ -37,10 +37,10 @@ type memoryChecker struct {
 	imports memoryImporter
 }
 
-func (checker memoryChecker) check(t *testing.T, importPath, src string) (*ast.File, *types.Package, *types.Info) {
+func (c memoryChecker) check(t *testing.T, importPath, src string) (*ast.File, *types.Package, *types.Info) {
 	t.Helper()
 	filename := path.Base(importPath) + ".go"
-	parsed, err := parser.ParseFile(checker.fileSet, filename, src, parser.ParseComments)
+	parsed, err := parser.ParseFile(c.fileSet, filename, src, parser.ParseComments)
 	if err != nil {
 		t.Fatalf("parse %s: %v", filename, err)
 	}
@@ -52,27 +52,27 @@ func (checker memoryChecker) check(t *testing.T, importPath, src string) (*ast.F
 		Selections: make(map[*ast.SelectorExpr]*types.Selection),
 		Scopes:     make(map[ast.Node]*types.Scope),
 	}
-	config := types.Config{Importer: checker.imports}
-	pkg, err := config.Check(importPath, checker.fileSet, []*ast.File{parsed}, info)
+	config := types.Config{Importer: c.imports}
+	pkg, err := config.Check(importPath, c.fileSet, []*ast.File{parsed}, info)
 	if err != nil {
 		t.Fatalf("typecheck %s: %v", importPath, err)
 	}
-	checker.imports[importPath] = pkg
+	c.imports[importPath] = pkg
 	return parsed, pkg, info
 }
 
 // analysistest.Run shells out to go list through go/packages; type-checking in memory runs no outside program.
 func analyzeConsumerBody(t *testing.T, body string) []string {
 	t.Helper()
-	checker := memoryChecker{
+	memory := memoryChecker{
 		fileSet: token.NewFileSet(),
 		imports: make(memoryImporter),
 	}
-	checker.check(t, "github.com/at-least/ciderui/go/site",
+	memory.check(t, "github.com/at-least/ciderui/go/site",
 		"package site\n\ntype Btn struct {\n\tLabel string\n\tFullWidth bool\n}\n")
-	checker.check(t, "github.com/at-least/ciderui/go/console",
+	memory.check(t, "github.com/at-least/ciderui/go/console",
 		"package console\n\ntype ConsoleBanner struct {\n\tTitle string\n\tActions []string\n}\n")
-	checker.check(t, "github.com/at-least/ciderui/internal/kit",
+	memory.check(t, "github.com/at-least/ciderui/internal/kit",
 		"package kit\n\ntype Example struct {\n\tName string\n\tHTML string\n}\n")
 
 	storeSrc := "package store\n\nimport (\n" +
@@ -83,7 +83,7 @@ func analyzeConsumerBody(t *testing.T, body string) []string {
 		"var _ = []any{site.Btn{Label: \"\", FullWidth: false}, console.ConsoleBanner{Title: \"\", Actions: nil}, kit.Example{Name: \"\", HTML: \"\"}}\n\n" +
 		"type order struct{ ID, Note string }\n\n" +
 		"func render() {\n\t" + body + "\n}\n"
-	parsed, pkg, info := checker.check(t, "example.com/store", storeSrc)
+	parsed, pkg, info := memory.check(t, "example.com/store", storeSrc)
 
 	exhaustruct, err := newExhaustructAnalyzer()
 	if err != nil {
@@ -92,7 +92,7 @@ func analyzeConsumerBody(t *testing.T, body string) []string {
 	var diagnostics []string
 	pass := &analysis.Pass{
 		Analyzer:  exhaustruct,
-		Fset:      checker.fileSet,
+		Fset:      memory.fileSet,
 		Files:     []*ast.File{parsed},
 		Pkg:       pkg,
 		TypesInfo: info,
@@ -100,7 +100,7 @@ func analyzeConsumerBody(t *testing.T, body string) []string {
 			inspect.Analyzer: inspector.New([]*ast.File{parsed}),
 		},
 		Report: func(diag analysis.Diagnostic) {
-			pos := checker.fileSet.Position(diag.Pos)
+			pos := memory.fileSet.Position(diag.Pos)
 			diagnostics = append(diagnostics, fmt.Sprintf("%s:%d:%d: %s", pos.Filename, pos.Line, pos.Column, diag.Message))
 		},
 	}
@@ -218,19 +218,19 @@ func TestExitCodeIsThreeForADiagnosticAndOneForAFailure(t *testing.T) {
 	for _, row := range []struct {
 		name       string
 		loadErrors int
-		roots      []*analysischecker.Action
+		roots      []*checker.Action
 		want       int
 	}{
-		{"a package with each field", 0, []*analysischecker.Action{{IsRoot: true}}, 0},
-		{"a diagnostic on a package named", 0, []*analysischecker.Action{{IsRoot: true, Diagnostics: missing}}, 3},
-		{"a diagnostic on a dependency alone", 0, []*analysischecker.Action{{IsRoot: true, Deps: []*analysischecker.Action{{Diagnostics: missing}}}}, 0},
+		{"a package with each field", 0, []*checker.Action{{IsRoot: true}}, 0},
+		{"a diagnostic on a package named", 0, []*checker.Action{{IsRoot: true, Diagnostics: missing}}, 3},
+		{"a diagnostic on a dependency alone", 0, []*checker.Action{{IsRoot: true, Deps: []*checker.Action{{Diagnostics: missing}}}}, 0},
 		{"a package that did not load", 1, nil, 1},
-		{"a package the analysis failed on", 0, []*analysischecker.Action{{IsRoot: true, Err: failed}}, 1},
-		{"a dependency the analysis failed on", 0, []*analysischecker.Action{{IsRoot: true, Deps: []*analysischecker.Action{{Err: failed}}}}, 1},
-		{"a diagnostic and a package the analysis failed on", 0, []*analysischecker.Action{{IsRoot: true, Diagnostics: missing}, {IsRoot: true, Err: failed}}, 1},
+		{"a package the analysis failed on", 0, []*checker.Action{{IsRoot: true, Err: failed}}, 1},
+		{"a dependency the analysis failed on", 0, []*checker.Action{{IsRoot: true, Deps: []*checker.Action{{Err: failed}}}}, 1},
+		{"a diagnostic and a package the analysis failed on", 0, []*checker.Action{{IsRoot: true, Diagnostics: missing}, {IsRoot: true, Err: failed}}, 1},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			graph := &analysischecker.Graph{Roots: row.roots}
+			graph := &checker.Graph{Roots: row.roots}
 			if got := exitCode(row.loadErrors, graph); got != row.want {
 				t.Errorf("exitCode(%d, a graph of %s) = %d, want %d", row.loadErrors, row.name, got, row.want)
 			}
@@ -242,16 +242,16 @@ func TestNotCheckedLineNamesEachPackageTheAnalysisFailedOnOnceInOrderAndIsEmptyW
 	failed := errors.New("analysis skipped due to errors in package")
 	pages := &packages.Package{PkgPath: "example.com/site/pages"}
 	admin := &packages.Package{PkgPath: "example.com/site/admin"}
-	clean := &analysischecker.Action{IsRoot: true, Package: &packages.Package{PkgPath: "example.com/site/clean"}}
-	graph := &analysischecker.Graph{Roots: []*analysischecker.Action{
-		{IsRoot: true, Package: pages, Err: failed, Deps: []*analysischecker.Action{{Package: admin, Err: failed}}},
+	clean := &checker.Action{IsRoot: true, Package: &packages.Package{PkgPath: "example.com/site/clean"}}
+	graph := &checker.Graph{Roots: []*checker.Action{
+		{IsRoot: true, Package: pages, Err: failed, Deps: []*checker.Action{{Package: admin, Err: failed}}},
 		clean,
 		{IsRoot: true, Package: admin, Err: failed},
 	}}
 	if got, want := notCheckedLine(graph), "ciderui check: not checked: example.com/site/admin example.com/site/pages\n"; got != want {
 		t.Errorf("notCheckedLine(pages and admin failed, admin twice, clean checked) = %q, want %q", got, want)
 	}
-	if got := notCheckedLine(&analysischecker.Graph{Roots: []*analysischecker.Action{clean}}); got != "" {
+	if got := notCheckedLine(&checker.Graph{Roots: []*checker.Action{clean}}); got != "" {
 		t.Errorf("notCheckedLine(each package checked) = %q, want no line", got)
 	}
 }
