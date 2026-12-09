@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	github.com/GaijinEntertainment/go-exhaustruct/v3 v3.3.1
 	github.com/mxschmitt/playwright-go v0.6201.0
+	github.com/newlix/thtml v0.1.2
 	go.yaml.in/yaml/v3 v3.0.5
 	golang.org/x/tools v0.53.0
 	honnef.co/go/tools v0.8.2
@@ -152,7 +153,6 @@ require (
 	github.com/moricho/tparallel v0.3.2 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/nakabonne/nestif v0.3.1 // indirect
-	github.com/newlix/thtml v0.1.2
 	github.com/nishanths/exhaustive v0.15.0 // indirect
 	github.com/nishanths/predeclared v0.3.0 // indirect
 	github.com/nunnatsa/ginkgolinter v0.24.0 // indirect

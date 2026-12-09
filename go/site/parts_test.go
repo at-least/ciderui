@@ -138,7 +138,7 @@ func TestProseRendersTheExamples(t *testing.T) {
 func TestSkipRendersTheExample(t *testing.T) {
 	skip := buyLink(site.BtnVariantPrimary, site.BtnSizeMedium)
 	skip.Element, skip.Label = thtml.A{Href: "#main", Class: []thtml.Class{"cui-skip"}}, "Skip to Content"
-	example.Check(t, group{skip, thtml.Main{ID: "main", Tabindex: new(-1), Children: []thtml.Flow{thtml.Text("The page")}}}, "../../components/site/skip/examples/skip.html")
+	example.Check(t, flows{skip, thtml.Main{ID: "main", Tabindex: new(-1), Children: []thtml.Flow{thtml.Text("The page")}}}, "../../components/site/skip/examples/skip.html")
 }
 
 func TestTypeIsTheLadderOfTypeCSS(t *testing.T) {

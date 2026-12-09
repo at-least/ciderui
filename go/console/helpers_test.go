@@ -51,10 +51,10 @@ func p(words string) thtml.P {
 	return thtml.P{Children: []thtml.Phrasing{thtml.Text(words)}}
 }
 
-// nodes are an example's markup when it is several nodes with no wrapper
-type nodes []thtml.Flow
+// flows are an example's markup when it is several elements with no wrapper
+type flows []thtml.Flow
 
-func (n nodes) Render(w io.Writer) error { return thtml.RenderAll(w, n) }
+func (f flows) Render(w io.Writer) error { return thtml.RenderAll(w, f) }
 
 // builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
 // part's render-time check is for

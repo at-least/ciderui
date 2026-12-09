@@ -25,7 +25,7 @@ func ignoreDialog() console.ConsoleDialog {
 
 func TestDialogRendersTheExample(t *testing.T) {
 	open := console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Command: thtml.CommandShowModal, Commandfor: "ignore"}, Label: "Ignore…", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
-	example.Check(t, nodes{open, ignoreDialog()}, "../../components/console/console-dialog/examples/dialog.html")
+	example.Check(t, flows{open, ignoreDialog()}, "../../components/console/console-dialog/examples/dialog.html")
 }
 
 func TestDialogPanics(t *testing.T) {

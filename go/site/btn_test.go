@@ -42,9 +42,9 @@ func TestBtnRendersTheExamples(t *testing.T) {
 		{"full-width", fullWidth},
 		{"full-width-button", fullWidthButton},
 		{"icon", icon},
-		{"sizes", group{buyLink(primary, medium), buyLink(primary, large)}},
-		{"variants", group{buyLink(primary, medium), buyLink(secondary, medium), buyLink(site.BtnVariantSecondaryNeutral, medium)}},
-		{"disabled", group{disabled(primary), disabled(secondary)}},
+		{"sizes", flows{buyLink(primary, medium), buyLink(primary, large)}},
+		{"variants", flows{buyLink(primary, medium), buyLink(secondary, medium), buyLink(site.BtnVariantSecondaryNeutral, medium)}},
+		{"disabled", flows{disabled(primary), disabled(secondary)}},
 		{"dark", thtml.Section{Class: []thtml.Class{"cui-dark"}, Children: []thtml.Flow{learn, buyLink(secondary, large)}}},
 	} {
 		example.Check(t, tc.node, "../../components/site/btn/examples/"+tc.path+".html")
