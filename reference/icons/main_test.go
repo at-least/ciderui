@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 )
 
@@ -135,7 +136,7 @@ func TestExampleContainsAlertFindsTheAlertInCurrentColor(t *testing.T) {
 func TestTheFieldsErrorExampleDrawsTheAlert(t *testing.T) {
 	t.Parallel()
 
-	example, err := readExample("components/site/field/examples/error.html")
+	example, err := readExample(thisRepo(t), "components/site/field/examples/error.html")
 	if err != nil {
 		t.Fatalf("readExample(the field's error example): %v", err)
 	}
@@ -147,7 +148,7 @@ func TestTheFieldsErrorExampleDrawsTheAlert(t *testing.T) {
 func TestReadExampleFailsOnAFileThatIsNotThere(t *testing.T) {
 	t.Parallel()
 
-	got, err := readExample(t.Name() + ".html")
+	got, err := readExample(thisRepo(t), t.Name()+".html")
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("readExample(a file that is not there): error %v, want os.ErrNotExist", err)
 	}
@@ -159,7 +160,7 @@ func TestReadExampleFailsOnAFileThatIsNotThere(t *testing.T) {
 func TestSvgJSDefinesTheFunctionsTheProbesCall(t *testing.T) {
 	t.Parallel()
 
-	src, err := svgJS()
+	src, err := svgJS(thisRepo(t))
 	if err != nil {
 		t.Fatalf("svgJS(): %v", err)
 	}
@@ -279,4 +280,13 @@ func TestPassedSaysTheMark(t *testing.T) {
 			t.Errorf("passed(%q) = %q, want %q", tc.what, got, tc.want)
 		}
 	}
+}
+
+func thisRepo(t *testing.T) kit.Repo {
+	t.Helper()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		t.Fatalf("kit.FindRepo(.): %v", err)
+	}
+	return repo
 }

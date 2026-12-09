@@ -26,17 +26,21 @@ import (
 const mark = 0.85
 
 func main() {
-	probes := map[string]func() (bool, error){"form": form, "lines": lines, "nav": nav, "pager": pager, "search": search}
+	probes := map[string]func(kit.Repo) (bool, error){"form": form, "lines": lines, "nav": nav, "pager": pager, "search": search}
 	if len(os.Args) < 2 || probes[os.Args[1]] == nil {
 		fmt.Fprintln(os.Stderr, "usage: go run ./reference/icons form|lines|nav|pager|search")
 		os.Exit(2)
 	}
-	held, err := probes[os.Args[1]]()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := probes[os.Args[1]](repo)
 	os.Exit(probecmd.Finish(held, err))
 }
 
-func svgJS() (string, error) {
-	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("icons"), "svg.js"))
+func svgJS(repo kit.Repo) (string, error) {
+	src, err := os.ReadFile(filepath.Join(repo.ReferenceDir("icons"), "svg.js"))
 	if err != nil {
 		return "", err
 	}
@@ -75,8 +79,8 @@ type iconRecord struct {
 	result ojson.Object
 }
 
-func record(rec iconRecord) error {
-	return probe.Record(kit.ResultsDir("icons"), rec.file, ojson.Object{
+func record(repo kit.Repo, rec iconRecord) error {
+	return probe.Record(repo.ResultsDir("icons"), rec.file, ojson.Object{
 		{Key: "browser", Value: ojson.String(rec.label)},
 		{Key: "date", Value: probe.Date()},
 		{Key: "ours", Value: rec.ours},
@@ -88,8 +92,8 @@ func printResult(label string, result ojson.Object) {
 	fmt.Println(string(ojson.Marshal(result)))
 }
 
-func readExample(path string) (string, error) {
-	raw, err := os.ReadFile(filepath.Join(kit.Root, path))
+func readExample(repo kit.Repo, path string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(repo.Root, path))
 	if err != nil {
 		return "", err
 	}
@@ -176,13 +180,13 @@ const alertPlace = `async ([png, textLeft]) => {
 
 // The error's mark is read on the gift card's page (giftcard:error.icon); the dropdown's chevron, on iPhone
 // 18 Pro's buy page (tradein:dropdown.chevron), is recorded alone: no part draws it (decision 36).
-func form() (bool, error) {
-	src, srcErr := svgJS()
+func form(repo kit.Repo) (bool, error) {
+	src, srcErr := svgJS(repo)
 	if srcErr != nil {
 		return false, srcErr
 	}
 	// before opening a browser or overwriting results/form.json
-	exampleHTML, exErr := readExample("components/site/field/examples/error.html")
+	exampleHTML, exErr := readExample(repo, "components/site/field/examples/error.html")
 	if exErr != nil {
 		return false, exErr
 	}
@@ -310,7 +314,7 @@ func form() (bool, error) {
 	result = result.With(ojson.Member{Key: "dropdown", Value: icon})
 
 	ours := ojson.Object{{Key: "alert", Value: ojson.String(alert)}, {Key: "dropdown", Value: ojson.String(dropdown)}}
-	if err := record(iconRecord{file: "form.json", label: label, ours: ours, result: result}); err != nil {
+	if err := record(repo, iconRecord{file: "form.json", label: label, ours: ours, result: result}); err != nil {
 		return false, err
 	}
 	printResult(label, result)
@@ -325,7 +329,7 @@ func form() (bool, error) {
 	return pass, nil
 }
 
-func lines() (bool, error) {
+func lines(repo kit.Repo) (bool, error) {
 	line := func(width string) string {
 		return `fill="none" stroke="#000" stroke-width="` + width + `" stroke-linecap="round" stroke-linejoin="round"`
 	}
@@ -343,14 +347,14 @@ func lines() (bool, error) {
   return svg.outerHTML;
 })()`
 	}
-	src, srcErr := svgJS()
+	src, srcErr := svgJS(repo)
 	if srcErr != nil {
 		return false, srcErr
 	}
 	// before opening a browser or overwriting results/lines.json
 	checks := make([]probecmd.Claim, 0, len(ours))
 	for _, member := range ours {
-		exampleHTML, exErr := readExample(examples[member.Key])
+		exampleHTML, exErr := readExample(repo, examples[member.Key])
 		if exErr != nil {
 			return false, exErr
 		}
@@ -401,7 +405,7 @@ return out;
 	if err != nil {
 		return false, err
 	}
-	if err := record(iconRecord{file: "lines.json", label: label, ours: ours, result: result}); err != nil {
+	if err := record(repo, iconRecord{file: "lines.json", label: label, ours: ours, result: result}); err != nil {
 		return false, err
 	}
 	printResult(label, result)
@@ -413,7 +417,7 @@ return out;
 }
 
 // The menu's two lines' points, open, are the end of the animation apple.com runs on them.
-func nav() (bool, error) {
+func nav(repo kit.Repo) (bool, error) {
 	// ciderui's, in apple.com's view boxes: the numbers are MEASURED.md's. The
 	// menu's open lines are its closed ones turned about their middles, as
 	// globalnav.css turns them (the same numbers)
@@ -422,13 +426,13 @@ func nav() (bool, error) {
 		{Key: "menu", Value: ojson.String(`<svg viewBox="0 0 18 18"><path d="M2 5H16" ` + bar + `/><path d="M2 12H16" ` + bar + `/></svg>`)},
 		{Key: "menu-open", Value: ojson.String(`<svg viewBox="0 0 18 18"><path d="M2 5H16" ` + bar + ` transform="translate(9.25 9.25) rotate(45) scale(1.16168 1) translate(-9 -5)"/><path d="M2 12H16" ` + bar + ` transform="translate(9.25 9.25) rotate(-45) scale(1.16168 1) translate(-9 -12)"/></svg>`)},
 	}
-	src, srcErr := svgJS()
+	src, srcErr := svgJS(repo)
 	if srcErr != nil {
 		return false, srcErr
 	}
 	// before opening a browser or overwriting results/nav.json; the open X is not in the example:
 	// globalnav.css turns the closed lines
-	exampleHTML, exErr := readExample("components/site/globalnav/examples/globalnav.html")
+	exampleHTML, exErr := readExample(repo, "components/site/globalnav/examples/globalnav.html")
 	if exErr != nil {
 		return false, exErr
 	}
@@ -493,7 +497,7 @@ return out;
 	if err != nil {
 		return false, err
 	}
-	if err := record(iconRecord{file: "nav.json", label: label, ours: ours, result: result}); err != nil {
+	if err := record(repo, iconRecord{file: "nav.json", label: label, ours: ours, result: result}); err != nil {
 		return false, err
 	}
 	printResult(label, result)
@@ -527,7 +531,7 @@ func underMark(result ojson.Object, whose string) bool {
 
 // SF Symbols' chevron.left and chevron.right at medium weight, each drawn past its 74.561 by 70.459 view box
 // (overflow visible), so each is rasterized over the ink's whole box (0 −10 74.561 90).
-func pager() (bool, error) {
+func pager(repo kit.Repo) (bool, error) {
 	// ciderui's, in SF Symbols' units: two strokes 11.5 thick, round, meeting at
 	// the point 11.78 from the advance's side, 35.2 down, their ends 49.9 in and 37.5
 	// above and below it; the right one the left mirrored in the 74.561 advance
@@ -535,7 +539,7 @@ func pager() (bool, error) {
 		left  = `<svg viewBox="0 -10 74.561 90"><path d="M49.9 -2.3 11.78 35.2 49.9 72.7" fill="none" stroke="#000" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 		right = `<svg viewBox="0 -10 74.561 90"><path d="M24.661 -2.3 62.781 35.2 24.661 72.7" fill="none" stroke="#000" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 	)
-	src, srcErr := svgJS()
+	src, srcErr := svgJS(repo)
 	if srcErr != nil {
 		return false, srcErr
 	}
@@ -573,14 +577,14 @@ func pager() (bool, error) {
 		return false, err
 	}
 	ours := ojson.Object{{Key: "left", Value: ojson.String(left)}, {Key: "right", Value: ojson.String(right)}}
-	if err := record(iconRecord{file: "pager.json", label: label, ours: ours, result: result}); err != nil {
+	if err := record(repo, iconRecord{file: "pager.json", label: label, ours: ours, result: result}); err != nil {
 		return false, err
 	}
 	printResult(label, result)
 	return !underMark(result, "Apple's"), nil
 }
 
-func search() (bool, error) {
+func search(repo kit.Repo) (bool, error) {
 	// ciderui's, in apple.com's 25 by 25: the magnifier a ring about (10.69, 10.87)
 	// of radius 6.28, 1.1 thick, its handle from the ring to (20.15, 20.05), 1.7 thick,
 	// round; the reset a disc of radius 9.5 about the middle, an X cut from it to 3.5 each
@@ -589,7 +593,7 @@ func search() (bool, error) {
 		magnifier = `<svg viewBox="0 0 25 25"><circle cx="10.69" cy="10.87" r="6.28" fill="none" stroke="#000" stroke-width="1.1"/><path d="M15.25 15.35 20.15 20.05" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg>`
 		reset     = `<svg viewBox="0 0 25 25"><path d="M12.5 3A9.5 9.5 0 1 0 12.5 22 9.5 9.5 0 1 0 12.5 3ZM13.2778 12.5 16.3889 15.6111A.55.55 0 0 1 15.6111 16.3889L12.5 13.2778 9.3889 16.3889A.55.55 0 0 1 8.6111 15.6111L11.7222 12.5 8.6111 9.3889A.55.55 0 0 1 9.3889 8.6111L12.5 11.7222 15.6111 8.6111A.55.55 0 0 1 16.3889 9.3889Z" fill="#000" fill-rule="evenodd"/></svg>`
 	)
-	src, srcErr := svgJS()
+	src, srcErr := svgJS(repo)
 	if srcErr != nil {
 		return false, srcErr
 	}
@@ -625,7 +629,7 @@ func search() (bool, error) {
 		return false, err
 	}
 	ours := ojson.Object{{Key: "magnifier", Value: ojson.String(magnifier)}, {Key: "reset", Value: ojson.String(reset)}}
-	if err := record(iconRecord{file: "search.json", label: label, ours: ours, result: result}); err != nil {
+	if err := record(repo, iconRecord{file: "search.json", label: label, ours: ours, result: result}); err != nil {
 		return false, err
 	}
 	printResult(label, result)

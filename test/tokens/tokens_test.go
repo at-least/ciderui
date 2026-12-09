@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/check"
-	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
 	asc "github.com/at-least/ciderui/reference/asc/results"
@@ -193,15 +193,16 @@ type kitCSS struct {
 
 func readKitCSS(t *testing.T) kitCSS {
 	t.Helper()
+	repo := harness.Repo(t)
 	file := func(rel string) string {
-		data, err := os.ReadFile(filepath.Join(kit.Root, rel))
+		data, err := os.ReadFile(filepath.Join(repo.Root, rel))
 		if err != nil {
 			t.Fatal(err)
 		}
 		return string(data)
 	}
 	paths := []string{"theme.css", "base.css", "type.css", "index.css", "site.css", "console.css", "zola/css/ciderui-zola.css"}
-	paths = append(paths, nodeRecursiveCSS(t, kit.Root, "components")...)
+	paths = append(paths, nodeRecursiveCSS(t, repo.Root, "components")...)
 	css := kitCSS{tokens: file("tokens.css"), names: nil, vars: map[string]string{}, sheets: make([]sheetFile, 0, len(paths)), read: ""}
 	texts := make([]string, 0, len(paths))
 	for _, path := range paths {

@@ -24,7 +24,11 @@ import (
 var steps = []struct{ id, label string }{{"plain", "Plain"}, {"gated", "Gated"}, {"elsewhere", "Elsewhere"}, {"menu-button", "Menu"}, {"menu-close", "Close"}}
 
 func main() {
-	held, err := run()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo)
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -87,12 +91,12 @@ func claimsOf(reports ojson.Value) []probecmd.Claim {
 	}
 }
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"), "chromium", "chrome", "firefox", "ios")
 	if err != nil {
 		return false, err
 	}
-	html, err := os.ReadFile(filepath.Join(kit.ReferenceDir("tap"), "page.html"))
+	html, err := os.ReadFile(filepath.Join(repo.ReferenceDir("tap"), "page.html"))
 	if err != nil {
 		return false, err
 	}
@@ -118,7 +122,7 @@ func run() (bool, error) {
 			labels = append(labels, step.label)
 		}
 		var result xcuitest.Result
-		result, err = xcuitest.Taps(os.Environ(), url, labels)
+		result, err = xcuitest.Taps(os.Environ(), repo, url, labels)
 		if err != nil {
 			return false, err
 		}
@@ -136,7 +140,7 @@ func run() (bool, error) {
 	if tip != "" {
 		record = record.With(ojson.Member{Key: "tip", Value: ojson.String(tip)})
 	}
-	if recErr := probe.Record(kit.ResultsDir("tap"), browser+".json", record.With(ojson.Member{Key: "reports", Value: recorded})); recErr != nil {
+	if recErr := probe.Record(repo.ResultsDir("tap"), browser+".json", record.With(ojson.Member{Key: "reports", Value: recorded})); recErr != nil {
 		return false, recErr
 	}
 

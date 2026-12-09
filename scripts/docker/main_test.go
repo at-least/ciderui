@@ -282,7 +282,7 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 // read in process: git grep would be an outside program run for its answer alone
 func distReadersInTree(t *testing.T) []string {
 	t.Helper()
-	reads := regexp.MustCompile(`kit\.Shipped|"dist/`)
+	reads := regexp.MustCompile(`\.Shipped\(|"dist/`)
 	var want []string
 	root := filepath.Join("..", "..")
 	for _, dir := range []string{"test", "zola"} {

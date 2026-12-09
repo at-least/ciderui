@@ -23,7 +23,7 @@ func TestSelectRendersTheExample(t *testing.T) {
 			h.Option(g.Text("Error")),
 		)}
 	}}
-	example.Check(t, field, "console/console-field/examples/select.html")
+	example.Check(t, field, "../../components/console/console-field/examples/select.html")
 }
 
 func TestFieldRendersTheFieldsExample(t *testing.T) {
@@ -36,7 +36,7 @@ func TestFieldRendersTheFieldsExample(t *testing.T) {
 			return h.Textarea(attrs, h.Rows("3"), h.Placeholder("What did you decide?"))
 		}},
 	)
-	example.Check(t, fields, "console/console-field/examples/fields.html")
+	example.Check(t, fields, "../../components/console/console-field/examples/fields.html")
 }
 
 func TestFieldPanics(t *testing.T) {

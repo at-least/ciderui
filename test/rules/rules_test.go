@@ -92,8 +92,9 @@ type found struct {
 }
 
 func TestEveryHoverRuleASetShipsSitsInsideAHoverQuery(t *testing.T) {
+	repo := harness.Repo(t)
 	for _, set := range kit.Sets {
-		css, err := kit.Shipped(set.Name)
+		css, err := repo.Shipped(set.Name)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -102,6 +103,7 @@ func TestEveryHoverRuleASetShipsSitsInsideAHoverQuery(t *testing.T) {
 }
 
 func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheOneFocusRing(t *testing.T) {
+	repo := harness.Repo(t)
 	// map[string]any: playwright-go's argument serializer panics on any other
 	// map type ("interface {} is map[string]float64, not map[string]interface {}")
 	tracking := map[string]any{}
@@ -123,7 +125,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 		examples, controls int
 		texts              int
 	)
-	pool := browser.NewPool(t, 4)
+	pool := browser.NewPool(t, repo, 4)
 	// reuse one page per set per browser by swapping body (no example has a script) because page opens dominate runtime.
 	pages := map[*browser.Browser]map[string]*browser.Page{}
 	pageFor := func(t *testing.T, b *browser.Browser, set string) *browser.Page {
@@ -133,7 +135,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 		if p := pages[b][set]; p != nil {
 			return p
 		}
-		css, err := kit.Shipped(set)
+		css, err := repo.Shipped(set)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -147,14 +149,14 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 		pages[b][set] = page
 		return page
 	}
-	parts, err := kit.Parts()
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
 	// the examples run in parallel inside this group, which returns once each of them has ended
 	t.Run("examples", func(t *testing.T) {
 		for _, part := range parts {
-			files, err := kit.ExampleFiles(part)
+			files, err := repo.ExampleFiles(part)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -164,7 +166,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 					if err := pool.Use(func(b *browser.Browser) error {
 						page := pageFor(t, b, part.Set)
 						name := part.Name + "/" + file
-						html, err := kit.FramedExampleHTML(part, file)
+						html, err := repo.FramedExampleHTML(part, file)
 						if err != nil {
 							t.Fatal(err)
 						}

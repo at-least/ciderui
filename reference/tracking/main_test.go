@@ -144,11 +144,11 @@ func TestDeriveTableFailsNamingTheRowABrowserLacks(t *testing.T) {
 }
 
 func TestTheTableFileIsDerivedFromTheRecordedSafariAndChromeMeasurements(t *testing.T) {
-	safari, err := load(kit.ResultsDir("tracking"), "safari-measure")
+	safari, err := load(thisRepo(t).ResultsDir("tracking"), "safari-measure")
 	if err != nil {
 		t.Fatalf("load(safari-measure): %v", err)
 	}
-	chrome, err := load(kit.ResultsDir("tracking"), "chrome-measure")
+	chrome, err := load(thisRepo(t).ResultsDir("tracking"), "chrome-measure")
 	if err != nil {
 		t.Fatalf("load(chrome-measure): %v", err)
 	}
@@ -156,7 +156,7 @@ func TestTheTableFileIsDerivedFromTheRecordedSafariAndChromeMeasurements(t *test
 	if err != nil {
 		t.Fatalf("deriveTable(the recorded Safari and Chrome measurements): %v", err)
 	}
-	file, err := os.ReadFile(dir("table/table.go"))
+	file, err := os.ReadFile(dir(thisRepo(t), "table/table.go"))
 	if err != nil {
 		t.Fatalf("read table/table.go: %v", err)
 	}
@@ -171,7 +171,7 @@ func TestTheTableFileIsDerivedFromTheRecordedSafariAndChromeMeasurements(t *test
 func TestMEASUREDHoldsTheTablesOfTheRecordedResults(t *testing.T) {
 	loaded := make([]result, 0, 4)
 	for _, name := range []string{"safari-measure", "chrome-measure", "ios-measure", "safari-inter"} {
-		one, err := load(kit.ResultsDir("tracking"), name)
+		one, err := load(thisRepo(t).ResultsDir("tracking"), name)
 		if err != nil {
 			t.Fatalf("load(%s): %v", name, err)
 		}
@@ -181,7 +181,7 @@ func TestMEASUREDHoldsTheTablesOfTheRecordedResults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("formatTables(the recorded results, table.CUITracking): %v", err)
 	}
-	document, err := os.ReadFile(dir("MEASURED.md"))
+	document, err := os.ReadFile(dir(thisRepo(t), "MEASURED.md"))
 	if err != nil {
 		t.Fatalf("read MEASURED.md: %v", err)
 	}
@@ -471,16 +471,16 @@ func TestScaleAtGivesASizesCutAndLetterSpacing(t *testing.T) {
 }
 
 func TestFontStackIsTheKitsFontAfterTheThreeSystemNames(t *testing.T) {
-	stack, families, err := fontStack()
+	stack, families, err := fontStack(thisRepo(t))
 	if err != nil {
-		t.Fatalf("fontStack(): %v", err)
+		t.Fatalf("fontStack(thisRepo(t)): %v", err)
 	}
 	// tokens.css's --cui-font opens with the two names a browser on a Mac has one of
 	if !strings.HasPrefix(stack, "-apple-system, BlinkMacSystemFont, ") {
-		t.Errorf("fontStack() stack = %q, want one opening with -apple-system, BlinkMacSystemFont", stack)
+		t.Errorf("fontStack(thisRepo(t)) stack = %q, want one opening with -apple-system, BlinkMacSystemFont", stack)
 	}
 	if want := []string{"system-ui", "-apple-system", "BlinkMacSystemFont", stack}; !slices.Equal(families, want) {
-		t.Errorf("fontStack() families = %q, want %q", families, want)
+		t.Errorf("fontStack(thisRepo(t)) families = %q, want %q", families, want)
 	}
 }
 
@@ -676,8 +676,8 @@ func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 		name string
 		step func() (bool, error)
 	}{
-		{name: "run", step: run},
-		{name: "reanalyze", step: func() (bool, error) { return reanalyze(t.TempDir()) }},
+		{name: "run", step: func() (bool, error) { return run(kit.Repo{}) }},
+		{name: "reanalyze", step: func() (bool, error) { return reanalyze(kit.Repo{}, t.TempDir()) }},
 	}
 	for _, tc := range steps {
 		t.Run(tc.name+" with no browser", func(t *testing.T) {
@@ -702,8 +702,17 @@ func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 func TestReanalyzeFailsOnABrowserWhoseResultWasNeverRecorded(t *testing.T) {
 	t.Setenv("BROWSER", "safari")
 	t.Setenv("MODE", "measure")
-	pass, err := reanalyze(t.TempDir())
+	pass, err := reanalyze(kit.Repo{}, t.TempDir())
 	if !errors.Is(err, os.ErrNotExist) || pass {
 		t.Errorf("reanalyze(an empty results directory) with BROWSER=safari MODE=measure = (%v, %v), want (false, os.ErrNotExist)", pass, err)
 	}
+}
+
+func thisRepo(t *testing.T) kit.Repo {
+	t.Helper()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		t.Fatalf("kit.FindRepo(.): %v", err)
+	}
+	return repo
 }

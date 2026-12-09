@@ -96,8 +96,8 @@ const chromiumGolden = "golden.json"
 
 // the whole command, its package relative to the repository's root: a missing record's failure is read in that
 // package's test output, where the reader may know neither the script nor the package
-func recordHint(command, dir string) string {
-	rel, err := filepath.Rel(kit.Root, dir)
+func recordHint(command, root, dir string) string {
+	rel, err := filepath.Rel(root, dir)
 	if err != nil {
 		panic(fmt.Sprintf("harness: %s is under no repository root: %v", dir, err))
 	}
@@ -124,6 +124,14 @@ func NewTools() (*pinned.Cache, error) {
 	return pinned.New(dir, os.Environ(), http.DefaultClient), nil
 }
 
+// Repo is the checkout holding the test's working directory, failing the test where there is none
+func Repo(tb testing.TB) kit.Repo {
+	tb.Helper()
+	repo, err := kit.FindRepo(".")
+	must(tb, err)
+	return repo
+}
+
 // Tools is NewTools for a test, which it fails where there are none
 func Tools(tb testing.TB) *pinned.Cache {
 	tb.Helper()
@@ -145,7 +153,7 @@ type partRound struct {
 }
 
 // rewriting a record from some cases would drop the others' values
-func readRound(getenv func(string) string, runFilter, dir string) (partRound, error) {
+func readRound(getenv func(string) string, runFilter string, repo kit.Repo, dir string) (partRound, error) {
 	safari, err := records.Switch(records.SafariEnv, getenv(records.SafariEnv), "the Safari round sets it, run by go run ./scripts/safari")
 	if err != nil {
 		return partRound{}, err
@@ -154,7 +162,7 @@ func readRound(getenv func(string) string, runFilter, dir string) (partRound, er
 	if safari {
 		file, command = safariGolden, records.SafariRecord
 	}
-	hint := recordHint(command, dir)
+	hint := recordHint(command, repo.Root, dir)
 	recording, err := records.Recording(getenv(records.UpdateEnv), hint)
 	if err != nil {
 		return partRound{}, err
@@ -169,21 +177,23 @@ func Run(t *testing.T, cases []Case) {
 	t.Helper()
 	dir, err := os.Getwd()
 	must(t, err)
-	round, err := readRound(os.Getenv, flag.Lookup("test.run").Value.String(), dir)
+	repo, err := kit.FindRepo(dir)
+	must(t, err)
+	round, err := readRound(os.Getenv, flag.Lookup("test.run").Value.String(), repo, dir)
 	must(t, err)
 	plans, err := planCases(round.part, cases, round.safari)
 	must(t, err)
 	round.recorded, err = loadGolden(round.path)
 	must(t, err)
-	parts, err := kit.Parts()
+	parts, err := repo.Parts()
 	must(t, err)
-	css, err := kit.Compile(Tools(t), kitSheet(parts))
+	css, err := repo.Compile(Tools(t), kitSheet(parts))
 	must(t, err)
 	var open opener
 	if round.safari {
-		open = safariOpener(t, css)
+		open = safariOpener(t, repo, css)
 	} else {
-		open = chromiumOpener(browser.Launch(t), css)
+		open = chromiumOpener(browser.Launch(t, repo), css)
 	}
 	ran, failed, readings := runCases(t, plans, func(t *testing.T, plan casePlan) []reading {
 		t.Helper()

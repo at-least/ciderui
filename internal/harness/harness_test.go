@@ -94,7 +94,8 @@ func TestKitSheetImportsTheFontsTheIndexThenEveryPart(t *testing.T) {
 
 func TestReadSetupNamesTheRecordAndItsCommandForEachRound(t *testing.T) {
 	t.Parallel()
-	dir := filepath.Join(kit.Root, "components", "console", "btn")
+	repo := kit.Repo{Root: filepath.FromSlash("/a/checkout")}
+	dir := filepath.Join(repo.Root, "components", "console", "btn")
 	for _, tc := range []struct {
 		name      string
 		env       map[string]string
@@ -116,7 +117,7 @@ func TestReadSetupNamesTheRecordAndItsCommandForEachRound(t *testing.T) {
 			want: partRound{part: "btn", safari: true, recording: true, file: "golden.safari.json", hint: records.SafariRecord + " ./components/console/btn", path: filepath.Join(dir, "golden.safari.json")},
 		},
 	} {
-		got, err := readRound(func(name string) string { return tc.env[name] }, tc.runFilter, dir)
+		got, err := readRound(func(name string) string { return tc.env[name] }, tc.runFilter, repo, dir)
 		// a round holds the record it reads, a map, so the two are compared as printed: readRound reads none
 		if err != nil || fmt.Sprintf("%+v", got) != fmt.Sprintf("%+v", tc.want) {
 			t.Errorf("readRound(%s) = (%+v, %v), want (%+v, nil)", tc.name, got, err, tc.want)
@@ -126,7 +127,8 @@ func TestReadSetupNamesTheRecordAndItsCommandForEachRound(t *testing.T) {
 
 func TestReadSetupRefusesWhatWouldSpoilTheRun(t *testing.T) {
 	t.Parallel()
-	dir := filepath.Join(kit.Root, "components", "console", "btn")
+	repo := kit.Repo{Root: filepath.FromSlash("/a/checkout")}
+	dir := filepath.Join(repo.Root, "components", "console", "btn")
 	for _, tc := range []struct {
 		name      string
 		env       map[string]string
@@ -150,7 +152,7 @@ func TestReadSetupRefusesWhatWouldSpoilTheRun(t *testing.T) {
 			want:      "UPDATE_GOLDEN=1 runs every case: drop -run",
 		},
 	} {
-		_, err := readRound(func(name string) string { return tc.env[name] }, tc.runFilter, dir)
+		_, err := readRound(func(name string) string { return tc.env[name] }, tc.runFilter, repo, dir)
 		if err == nil || err.Error() != tc.want {
 			t.Errorf("readRound(%s) = %v, want %q", tc.name, err, tc.want)
 		}

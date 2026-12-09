@@ -92,8 +92,8 @@ const verifyTolerance = 0.0015
 
 var cuiFont = regexp.MustCompile(`--cui-font:\s*([^;]+);`)
 
-func fontStack() (stack string, families []string, err error) {
-	css, err := os.ReadFile(filepath.Join(kit.Root, "tokens.css"))
+func fontStack(repo kit.Repo) (stack string, families []string, err error) {
+	css, err := os.ReadFile(filepath.Join(repo.Root, "tokens.css"))
 	if err != nil {
 		return "", nil, err
 	}
@@ -335,12 +335,16 @@ func analysis(m mode, label string, measured result, stack string, families []st
 }
 
 func main() {
-	steps := map[string]func() (bool, error){"run": run, "analyze": func() (bool, error) { return reanalyze(kit.ResultsDir("tracking")) }, "derive": derive, "tables": tables}
+	steps := map[string]func(kit.Repo) (bool, error){"run": run, "analyze": func(repo kit.Repo) (bool, error) { return reanalyze(repo, repo.ResultsDir("tracking")) }, "derive": derive, "tables": tables}
 	if len(os.Args) < 2 || steps[os.Args[1]] == nil {
 		fmt.Fprintln(os.Stderr, "usage: go run ./reference/tracking run|analyze|derive|tables")
 		os.Exit(2)
 	}
-	pass, err := steps[os.Args[1]]()
+	repo, err := kit.FindRepo(".")
+	var pass bool
+	if err == nil {
+		pass, err = steps[os.Args[1]](repo)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		if errors.Is(err, probe.ErrNoBrowser) {
@@ -353,7 +357,9 @@ func main() {
 	}
 }
 
-func dir(name string) string { return filepath.Join(kit.ReferenceDir("tracking"), name) }
+func dir(repo kit.Repo, name string) string {
+	return filepath.Join(repo.ReferenceDir("tracking"), name)
+}
 
 // load reads <name>.json in the results directory given
 func load(results, name string) (result, error) {
@@ -400,7 +406,7 @@ func scaleJSON() ojson.Object {
 	return obj
 }
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
@@ -409,7 +415,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	src, err := os.ReadFile(dir(string(runMode) + ".js"))
+	src, err := os.ReadFile(dir(repo, string(runMode)+".js"))
 	if err != nil {
 		return false, err
 	}
@@ -426,13 +432,13 @@ func run() (bool, error) {
 		}
 		args = ojson.Array{intArray(sizes), intArray(weights), ojson.String(sample)}
 	case modeVerify:
-		stack, families, err = fontStack()
+		stack, families, err = fontStack(repo)
 		if err != nil {
 			return false, err
 		}
 		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intArray(weights), ojson.String(sample), stringArray(families)}
 	case modeInter:
-		fontBytes, fontErr := os.ReadFile(filepath.Join(kit.Root, interFont))
+		fontBytes, fontErr := os.ReadFile(filepath.Join(repo.Root, interFont))
 		if fontErr != nil {
 			return false, fontErr
 		}
@@ -455,7 +461,7 @@ func run() (bool, error) {
 		return false, fmt.Errorf("%s() gave %T", runMode, raw)
 	}
 	record := ojson.Object{{Key: "browser", Value: ojson.String(page.Label())}, {Key: "date", Value: probe.Date()}}.With(got...)
-	if recErr := probe.Record(kit.ResultsDir("tracking"), browser+"-"+string(runMode)+".json", record); recErr != nil {
+	if recErr := probe.Record(repo.ResultsDir("tracking"), browser+"-"+string(runMode)+".json", record); recErr != nil {
 		return false, recErr
 	}
 	var measured result
@@ -470,7 +476,7 @@ func run() (bool, error) {
 	return pass, nil
 }
 
-func reanalyze(results string) (bool, error) {
+func reanalyze(repo kit.Repo, results string) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
@@ -488,7 +494,7 @@ func reanalyze(results string) (bool, error) {
 		families []string
 	)
 	if runMode == modeVerify {
-		stack, families, err = fontStack()
+		stack, families, err = fontStack(repo)
 		if err != nil {
 			return false, err
 		}
@@ -546,12 +552,12 @@ func deriveTable(safari, chrome result) (derivedTable, error) {
 	return derivedTable{rows: rows, maxGap: maxGap, source: source}, nil
 }
 
-func derive() (bool, error) {
-	safari, err := load(kit.ResultsDir("tracking"), "safari-measure")
+func derive(repo kit.Repo) (bool, error) {
+	safari, err := load(repo.ResultsDir("tracking"), "safari-measure")
 	if err != nil {
 		return false, err
 	}
-	chrome, err := load(kit.ResultsDir("tracking"), "chrome-measure")
+	chrome, err := load(repo.ResultsDir("tracking"), "chrome-measure")
 	if err != nil {
 		return false, err
 	}
@@ -562,7 +568,7 @@ func derive() (bool, error) {
 	fmt.Println(safari.Browser + " | " + chrome.Browser)
 	fmt.Println("max |Δ safari − Δ chrome| over all sizes and weights:", toFixed(derived.maxGap, 5), "em")
 	fmt.Println("letter-spacing for system-ui (em):", string(ojson.MarshalCompact(tableJSON(derived.rows))))
-	return true, os.WriteFile(dir("table/table.go"), derived.source, 0o644)
+	return true, os.WriteFile(dir(repo, "table/table.go"), derived.source, 0o644)
 }
 
 func tableFile(rows []reference.Tracking) ([]byte, error) {
@@ -636,20 +642,20 @@ func formatTables(runs tableRuns, tracking []reference.Tracking) (string, error)
 	return out.String(), nil
 }
 
-func tables() (bool, error) {
-	safari, err := load(kit.ResultsDir("tracking"), "safari-measure")
+func tables(repo kit.Repo) (bool, error) {
+	safari, err := load(repo.ResultsDir("tracking"), "safari-measure")
 	if err != nil {
 		return false, err
 	}
-	chrome, err := load(kit.ResultsDir("tracking"), "chrome-measure")
+	chrome, err := load(repo.ResultsDir("tracking"), "chrome-measure")
 	if err != nil {
 		return false, err
 	}
-	ios, err := load(kit.ResultsDir("tracking"), "ios-measure")
+	ios, err := load(repo.ResultsDir("tracking"), "ios-measure")
 	if err != nil {
 		return false, err
 	}
-	inter, err := load(kit.ResultsDir("tracking"), "safari-inter")
+	inter, err := load(repo.ResultsDir("tracking"), "safari-inter")
 	if err != nil {
 		return false, err
 	}

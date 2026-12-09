@@ -13,7 +13,6 @@ import (
 
 	"github.com/at-least/ciderui"
 	markup "github.com/at-least/ciderui/internal/example"
-	"github.com/at-least/ciderui/internal/kit"
 	g "maragu.dev/gomponents"
 	h "maragu.dev/gomponents/html"
 )
@@ -30,8 +29,8 @@ func (r *recorder) Errorf(format string, args ...any) {
 }
 
 func TestCheckFailsWhereThePartDoesNotRenderAsTheExampleAtPath(t *testing.T) {
-	const path = "site/footer/examples/footer.html"
-	raw, err := os.ReadFile(filepath.Join(kit.Root, "components", path))
+	const path = "../../../components/site/footer/examples/footer.html"
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}

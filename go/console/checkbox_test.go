@@ -14,7 +14,7 @@ func TestCheckboxRendersTheExample(t *testing.T) {
 		console.ConsoleCheckbox{Label: "Notify me when it comes back", Control: input(h.Name("notify"), h.Checked())},
 		console.ConsoleCheckbox{Label: "Share with every project", Control: input(h.Name("share"), h.Disabled())},
 	)
-	example.Check(t, checkboxes, "console/console-checkbox/examples/checkbox.html")
+	example.Check(t, checkboxes, "../../components/console/console-checkbox/examples/checkbox.html")
 }
 
 func TestCheckboxPanics(t *testing.T) {

@@ -22,7 +22,11 @@ import (
 )
 
 func main() {
-	held, err := run()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo)
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -51,7 +55,7 @@ func checksOf(expect string, got reading) []probecmd.Claim {
 	}
 }
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	expect := os.Getenv("EXPECT")
 	if expect != "sf" && expect != "inter" {
 		return false, fmt.Errorf("EXPECT must be sf or inter, not %s", expect)
@@ -61,14 +65,14 @@ func run() (bool, error) {
 		return false, err
 	}
 
-	server, origin, err := probe.Serve(kit.Root)
+	server, origin, err := probe.Serve(repo.Root)
 	if err != nil {
 		return false, err
 	}
 	defer server.Close()
 	pageURL := origin + "/reference/stack/page.html"
 
-	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("stack"), "stack.js"))
+	src, err := os.ReadFile(filepath.Join(repo.ReferenceDir("stack"), "stack.js"))
 	if err != nil {
 		return false, err
 	}
@@ -86,7 +90,7 @@ func run() (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("stack() gave %T", value)
 	}
-	if err := probe.Record(kit.ResultsDir("stack"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}, {Key: "expect", Value: ojson.String(expect)}}.With(result...)); err != nil {
+	if err := probe.Record(repo.ResultsDir("stack"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}, {Key: "expect", Value: ojson.String(expect)}}.With(result...)); err != nil {
 		return false, err
 	}
 

@@ -27,16 +27,17 @@ type Browser struct {
 	fonts   string
 }
 
-func Launch(tb testing.TB) *Browser {
+// Launch starts the image's Chromium, serving repo's fonts to the pages it opens
+func Launch(tb testing.TB, repo kit.Repo) *Browser {
 	tb.Helper()
-	launched, err := launch(tb, fontsDir())
+	launched, err := launch(tb, fontsDir(repo))
 	if err != nil {
 		tb.Fatalf("browser: %v", err)
 	}
 	return launched
 }
 
-func fontsDir() string { return filepath.Join(kit.Root, "fonts") }
+func fontsDir(repo kit.Repo) string { return filepath.Join(repo.Root, "fonts") }
 
 // an error is returned for the caller to report from its own goroutine: tb.Fatal is the test goroutine's alone
 func launch(tb testing.TB, fonts string) (*Browser, error) {
@@ -67,12 +68,12 @@ type Pool struct {
 	launch   func() (*Browser, error)
 }
 
-func NewPool(tb testing.TB, limit int) *Pool {
+func NewPool(tb testing.TB, repo kit.Repo, limit int) *Pool {
 	tb.Helper()
 	if limit <= 0 {
 		tb.Fatalf("browser: pool limit %d must be positive", limit)
 	}
-	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir()) })
+	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir(repo)) })
 }
 
 func newPool(limit int, launch func() (*Browser, error)) *Pool {

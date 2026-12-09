@@ -27,19 +27,23 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	tools := pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	lucide := filepath.Join(repo.Root, "go/lucide/lucide.go")
 	if len(args) == 1 {
-		err = check(tools)
+		err = check(tools, lucide)
 	} else {
-		err = write(tools)
+		err = write(tools, lucide)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
-
-func lucidePath() string { return filepath.Join(kit.Root, "go/lucide/lucide.go") }
 
 func generate(tools *pinned.Cache) ([]byte, error) {
 	pkgDir, err := tools.FetchLucide()
@@ -57,20 +61,20 @@ func generate(tools *pinned.Cache) ([]byte, error) {
 	return src, nil
 }
 
-func write(tools *pinned.Cache) error {
+func write(tools *pinned.Cache, lucide string) error {
 	src, err := generate(tools)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(lucidePath(), src, 0o644)
+	return os.WriteFile(lucide, src, 0o644)
 }
 
-func check(tools *pinned.Cache) error {
+func check(tools *pinned.Cache, lucide string) error {
 	want, err := generate(tools)
 	if err != nil {
 		return err
 	}
-	have, err := os.ReadFile(lucidePath())
+	have, err := os.ReadFile(lucide)
 	if err != nil {
 		return err
 	}

@@ -32,9 +32,9 @@ const (
 
 func TestContentAndSectionWriteTheHeaderExamples(t *testing.T) {
 	page := headerOf(t, console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Issues", Detail: "New and regressed issues in this project.", Children: nil}, contentBefore, contentAfter)
-	example.Check(t, h.Div(h.Class("cui-console-page max-w-4xl"), page, h.P(g.Text("The page’s content."))), "console/console-header/examples/page.html")
+	example.Check(t, h.Div(h.Class("cui-console-page max-w-4xl"), page, h.P(g.Text("The page’s content."))), "../../components/console/console-header/examples/page.html")
 	section := headerOf(t, console.ConsoleSection{Title: "Alerts", Detail: "Who hears about a new issue, and how.", Children: nil}, `<section class="cui-console-section">`, `</section>`)
-	example.Check(t, h.Div(h.Class("cui-console-page max-w-4xl"), section, h.P(g.Text("The section’s content."))), "console/console-header/examples/section.html")
+	example.Check(t, h.Div(h.Class("cui-console-page max-w-4xl"), section, h.P(g.Text("The section’s content."))), "../../components/console/console-header/examples/section.html")
 	back := headerOf(t, console.ConsoleContent{Sidebar: nil, Back: &console.ConsoleContentBack{Href: "#needs-you", Label: "Needs You"}, Title: "Checkout times out", Detail: "", Children: nil}, contentBefore, contentAfter)
-	example.Check(t, h.Div(h.Class("cui-console-page max-w-4xl"), back), "console/console-header/examples/back.html")
+	example.Check(t, h.Div(h.Class("cui-console-page max-w-4xl"), back), "../../components/console/console-header/examples/back.html")
 }

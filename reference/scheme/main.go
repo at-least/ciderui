@@ -19,7 +19,11 @@ import (
 )
 
 func main() {
-	held, err := run()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo)
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -72,16 +76,16 @@ func claimsOf(result ojson.Object) []claim {
 	return claims
 }
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	html, err := os.ReadFile(filepath.Join(kit.ReferenceDir("scheme"), "page.html"))
+	html, err := os.ReadFile(filepath.Join(repo.ReferenceDir("scheme"), "page.html"))
 	if err != nil {
 		return false, err
 	}
-	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("scheme"), "scheme.js"))
+	src, err := os.ReadFile(filepath.Join(repo.ReferenceDir("scheme"), "scheme.js"))
 	if err != nil {
 		return false, err
 	}
@@ -107,7 +111,7 @@ func run() (bool, error) {
 	if !ok {
 		return false, fmt.Errorf("scheme() gave %T", value)
 	}
-	if err := probe.Record(kit.ResultsDir("scheme"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(result...)); err != nil {
+	if err := probe.Record(repo.ResultsDir("scheme"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(result...)); err != nil {
 		return false, err
 	}
 	fmt.Printf("%s\n%s\n", label, result.Get("ua"))

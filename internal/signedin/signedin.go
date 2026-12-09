@@ -160,6 +160,11 @@ func (c siteCLI) idsFile() string     { return filepath.Join(c.profileDir, "ids.
 func (c siteCLI) cookiesFile() string { return filepath.Join(c.profileDir, "cookies.json") }
 
 func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[string]reference.SignedInPage) int {
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -169,7 +174,7 @@ func CLI(site, origin string, specs map[string]signedinspec.Spec, records map[st
 		site:       site,
 		origin:     origin,
 		profileDir: filepath.Join(homeDir, "Library", "Application Support", "ciderui-signed-in"),
-		resultsDir: kit.ResultsDir(site),
+		resultsDir: repo.ResultsDir(site),
 		specs:      specs,
 		records:    records,
 		out:        os.Stdout,

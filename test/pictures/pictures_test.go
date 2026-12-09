@@ -17,6 +17,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/records"
@@ -42,8 +43,8 @@ func pictureKey(item example, width int) string {
 	return fmt.Sprintf("%s/%s at %d", item.part.Name, item.file, width)
 }
 
-func openExamplePage(instance *browser.Browser, set string) (*browser.Page, error) {
-	css, err := kit.Shipped(set)
+func openExamplePage(repo kit.Repo, instance *browser.Browser, set string) (*browser.Page, error) {
+	css, err := repo.Shipped(set)
 	if err != nil {
 		return nil, err
 	}
@@ -59,8 +60,8 @@ func openExamplePage(instance *browser.Browser, set string) (*browser.Page, erro
 	return page, nil
 }
 
-func captureExample(page *browser.Page, item example) ([]shot, error) {
-	html, err := kit.FramedExampleHTML(item.part, item.file)
+func captureExample(repo kit.Repo, page *browser.Page, item example) ([]shot, error) {
+	html, err := repo.FramedExampleHTML(item.part, item.file)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +89,7 @@ func captureExample(page *browser.Page, item example) ([]shot, error) {
 
 // every workerCount-th example from the worker's own index: a page draws the same examples in the same order
 // in every run
-func captureTurn(instance *browser.Browser, worker int, examples []example, shots [][]shot) (err error) {
+func captureTurn(repo kit.Repo, instance *browser.Browser, worker int, examples []example, shots [][]shot) (err error) {
 	pages := map[string]*browser.Page{}
 	defer func() {
 		for _, page := range pages {
@@ -99,12 +100,12 @@ func captureTurn(instance *browser.Browser, worker int, examples []example, shot
 		item := examples[i]
 		page := pages[item.part.Set]
 		if page == nil {
-			if page, err = openExamplePage(instance, item.part.Set); err != nil {
+			if page, err = openExamplePage(repo, instance, item.part.Set); err != nil {
 				return fmt.Errorf("%s/%s: %w", item.part.Name, item.file, err)
 			}
 			pages[item.part.Set] = page
 		}
-		if shots[i], err = captureExample(page, item); err != nil {
+		if shots[i], err = captureExample(repo, page, item); err != nil {
 			return fmt.Errorf("%s/%s: %w", item.part.Name, item.file, err)
 		}
 	}
@@ -112,11 +113,12 @@ func captureTurn(instance *browser.Browser, worker int, examples []example, shot
 }
 
 func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
+	repo := harness.Repo(t)
 	recording, err := records.Recording(os.Getenv(records.UpdateEnv), recordCommand)
 	if err != nil {
 		t.Fatal(err)
 	}
-	goldenFile := filepath.Join(kit.Root, "test/pictures.json")
+	goldenFile := filepath.Join(repo.Root, "test/pictures.json")
 	golden := map[string]string{}
 	// a recording reads the old record too, to show what it changes; with none yet every picture is new
 	raw, err := os.ReadFile(goldenFile)
@@ -128,13 +130,13 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	parts, err := kit.Parts()
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
 	var examples []example
 	for _, part := range parts {
-		files, err := kit.ExampleFiles(part)
+		files, err := repo.ExampleFiles(part)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -145,12 +147,12 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 	// a worker writes an example's pictures at its index: pictures.json keeps the examples' order
 	shots := make([][]shot, len(examples))
 	workerErrs := make([]error, workerCount)
-	pool := browser.NewPool(t, workerCount)
+	pool := browser.NewPool(t, repo, workerCount)
 	var workers sync.WaitGroup
 	for worker := range workerCount {
 		workers.Go(func() {
 			workerErrs[worker] = pool.Use(func(instance *browser.Browser) error {
-				return captureTurn(instance, worker, examples, shots)
+				return captureTurn(repo, instance, worker, examples, shots)
 			})
 		})
 	}
@@ -168,10 +170,10 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 				continue
 			}
 			saved := fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
-			if err := os.MkdirAll(filepath.Join(kit.Root, records.ChangedPicturesDir), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Join(repo.Root, records.ChangedPicturesDir), 0o755); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.WriteFile(filepath.Join(kit.Root, saved), taken.picture, 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(repo.Root, saved), taken.picture, 0o644); err != nil {
 				t.Fatal(err)
 			}
 			if !recording {

@@ -91,7 +91,7 @@ func TestDistInputsListsASetsPartsSheetsImportsAndSources(t *testing.T) {
 	}
 }
 
-func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
+func TestPartsListsEachDirectoryUnderASetByName(t *testing.T) {
 	root := t.TempDir()
 	// one site part named between the console set's two: the sets' order, an order by name and an order by
 	// set then name each give another list
@@ -103,9 +103,9 @@ func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "components/site/notes.txt"), []byte("not a part"), 0o644); err != nil {
 		t.Fatalf("write the file beside the parts: %v", err)
 	}
-	got, err := partsIn(root)
+	got, err := Repo{Root: root}.Parts()
 	if err != nil {
-		t.Fatalf("partsIn(%s): %v", root, err)
+		t.Fatalf("Repo{%s}.Parts(): %v", root, err)
 	}
 	sets := map[string]Set{}
 	for _, set := range Sets {
@@ -117,24 +117,24 @@ func TestPartsInListsEachDirectoryUnderASetByName(t *testing.T) {
 		{Set: "console", Name: "gamma", Dir: "components/console/gamma", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
 	}
 	if len(got) != len(want) {
-		t.Fatalf("partsIn(%s) = %+v, want %+v", root, got, want)
+		t.Fatalf("Repo{%s}.Parts() = %+v, want %+v", root, got, want)
 	}
 	for i := range want {
 		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || got[i].Frame != want[i].Frame || !slices.Equal(got[i].Surfaces, want[i].Surfaces) {
-			t.Errorf("partsIn(%s)[%d] = %+v, want %+v", root, i, got[i], want[i])
+			t.Errorf("Repo{%s}.Parts()[%d] = %+v, want %+v", root, i, got[i], want[i])
 		}
 	}
 }
 
-func TestPartsInNamesASetWithNoDirectory(t *testing.T) {
+func TestPartsNamesASetWithNoDirectory(t *testing.T) {
 	root := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(root, "components/site"), 0o755); err != nil {
 		t.Fatalf("mkdir components/site: %v", err)
 	}
-	_, err := partsIn(root)
+	_, err := Repo{Root: root}.Parts()
 	want := "kit: parts: open " + filepath.Join(root, "components/console") + ": "
 	if err == nil || !strings.HasPrefix(err.Error(), want) {
-		t.Errorf("partsIn(%s) = %v, want %q and the system's reason", root, err, want)
+		t.Errorf("Repo{%s}.Parts() = %v, want %q and the system's reason", root, err, want)
 	}
 }
 
@@ -346,18 +346,27 @@ func TestWriteAllWritesANewSheetWithMode0644(t *testing.T) {
 	}
 }
 
-func TestExampleFilesInRefusesAPartWithNoExamples(t *testing.T) {
+func TestExampleFilesRefusesAPartWithNoExamples(t *testing.T) {
 	root := t.TempDir()
 	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
-	_, err := exampleFilesIn(root, part)
+	_, err := Repo{Root: root}.ExampleFiles(part)
 	if want := "kit: open " + filepath.Join(root, "components/site/x/examples"); err == nil || !strings.HasPrefix(err.Error(), want) {
-		t.Errorf("exampleFilesIn(a part with no examples) = %v, want an error starting %q", err, want)
+		t.Errorf("ExampleFiles(a part with no examples) = %v, want an error starting %q", err, want)
 	}
 }
 
-func aConsolePart(t *testing.T) (Part, string) {
+func thisRepo(t *testing.T) Repo {
 	t.Helper()
-	parts, err := Parts()
+	repo, err := FindRepo(".")
+	if err != nil {
+		t.Fatalf("FindRepo(.): %v", err)
+	}
+	return repo
+}
+
+func aConsolePart(t *testing.T, repo Repo) (Part, string) {
+	t.Helper()
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatalf("Parts() under the repository's root: %v", err)
 	}
@@ -365,7 +374,7 @@ func aConsolePart(t *testing.T) (Part, string) {
 		if part.Set != "console" {
 			continue
 		}
-		files, err := ExampleFiles(part)
+		files, err := repo.ExampleFiles(part)
 		if err != nil {
 			t.Fatalf("ExampleFiles(%s): %v", part.Name, err)
 		}
@@ -379,8 +388,9 @@ func aConsolePart(t *testing.T) (Part, string) {
 }
 
 func TestExampleFilesAndExampleHTMLReadAPartsPagesUnderTheRoot(t *testing.T) {
-	part, file := aConsolePart(t)
-	entries, err := os.ReadDir(filepath.Join(Root, part.Dir, "examples"))
+	repo := thisRepo(t)
+	part, file := aConsolePart(t, repo)
+	entries, err := os.ReadDir(filepath.Join(repo.Root, part.Dir, "examples"))
 	if err != nil {
 		t.Fatalf("ReadDir(%s/examples): %v", part.Dir, err)
 	}
@@ -390,29 +400,30 @@ func TestExampleFilesAndExampleHTMLReadAPartsPagesUnderTheRoot(t *testing.T) {
 			want = append(want, entry.Name())
 		}
 	}
-	files, err := ExampleFiles(part)
+	files, err := repo.ExampleFiles(part)
 	if err != nil || !slices.Equal(files, want) {
 		t.Errorf("ExampleFiles(%s) = (%q, %v), want (%q, nil)", part.Name, files, err, want)
 	}
-	markup, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
+	markup, err := os.ReadFile(filepath.Join(repo.Root, part.Dir, "examples", file))
 	if err != nil {
 		t.Fatalf("ReadFile(%s/examples/%s): %v", part.Dir, file, err)
 	}
-	if got, err := ExampleHTML(part, file); err != nil || got != string(markup) {
+	if got, err := repo.ExampleHTML(part, file); err != nil || got != string(markup) {
 		t.Errorf("ExampleHTML(%s, %s) = (%d bytes, %v), want the file's %d bytes and no error", part.Name, file, len(got), err, len(markup))
 	}
 }
 
 func TestFramedExampleHTMLFramesAConsolePartInTheConsolePage(t *testing.T) {
-	part, file := aConsolePart(t)
-	markup, err := os.ReadFile(filepath.Join(Root, part.Dir, "examples", file))
+	repo := thisRepo(t)
+	part, file := aConsolePart(t, repo)
+	markup, err := os.ReadFile(filepath.Join(repo.Root, part.Dir, "examples", file))
 	if err != nil {
 		t.Fatalf("ReadFile(%s/examples/%s): %v", part.Dir, file, err)
 	}
 	if part.Frame.Open != `<div class="cui-console-page">` || part.Frame.Close != `</div>` {
 		t.Fatalf("the console set's frame is %q…%q, want the console page's", part.Frame.Open, part.Frame.Close)
 	}
-	got, err := FramedExampleHTML(part, file)
+	got, err := repo.FramedExampleHTML(part, file)
 	if want := part.Frame.Open + string(markup) + part.Frame.Close; err != nil || got != want {
 		t.Errorf("FramedExampleHTML(%s, %s) = (%q, %v), want (%q, nil)", part.Name, file, got, err, want)
 	}
@@ -440,7 +451,8 @@ func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
 }
 
 func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
-	results, err := filepath.Glob(filepath.Join(Root, "reference", "*", "results"))
+	repo := thisRepo(t)
+	results, err := filepath.Glob(filepath.Join(repo.Root, "reference", "*", "results"))
 	if err != nil {
 		t.Fatalf("glob reference/*/results: %v", err)
 	}
@@ -449,26 +461,54 @@ func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
 	}
 	for _, want := range results {
 		site := filepath.Base(filepath.Dir(want))
-		if got := ReferenceDir(site); got != filepath.Dir(want) {
+		if got := repo.ReferenceDir(site); got != filepath.Dir(want) {
 			t.Errorf("ReferenceDir(%q) = %q, want %q", site, got, filepath.Dir(want))
 		}
-		if got := ResultsDir(site); got != want {
+		if got := repo.ResultsDir(site); got != want {
 			t.Errorf("ResultsDir(%q) = %q, want %q", site, got, want)
 		}
 	}
 }
 
 func TestShippedReadsASetsSheetFromDist(t *testing.T) {
+	repo := thisRepo(t)
 	for _, set := range Sets {
-		want, err := os.ReadFile(filepath.Join(Root, "dist", set.Name+".css"))
+		want, err := os.ReadFile(filepath.Join(repo.Root, "dist", set.Name+".css"))
 		if err != nil {
 			t.Fatalf("ReadFile(dist/%s.css): %v", set.Name, err)
 		}
-		if got, err := Shipped(set.Name); err != nil || got != string(want) {
+		if got, err := repo.Shipped(set.Name); err != nil || got != string(want) {
 			t.Errorf("Shipped(%s) = (%d bytes, %v), want dist/%s.css's %d bytes and no error", set.Name, len(got), err, set.Name, len(want))
 		}
 	}
-	if got, err := Shipped("no-such-set"); got != "" || !errors.Is(err, os.ErrNotExist) || !strings.HasPrefix(err.Error(), "kit: ") {
+	if got, err := repo.Shipped("no-such-set"); got != "" || !errors.Is(err, os.ErrNotExist) || !strings.HasPrefix(err.Error(), "kit: ") {
 		t.Errorf("Shipped(no-such-set) = (%q, %v), want (\"\", the kit's error that the sheet does not exist)", got, err)
+	}
+}
+
+func TestFindRepoWalksUpToThisModulesGoMod(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	deep := filepath.Join(root, "components", "site", "btn")
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		t.Fatalf("mkdir %s: %v", deep, err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module github.com/at-least/ciderui\n\ngo 1.26\n"), 0o644); err != nil {
+		t.Fatalf("write go.mod: %v", err)
+	}
+	if got, err := FindRepo(deep); err != nil || got.Root != root {
+		t.Errorf("FindRepo(%s) = (%+v, %v), want (%s, nil)", deep, got, err, root)
+	}
+}
+
+func TestFindRepoRefusesADirectoryUnderAnotherModule(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module github.com/at-least/ciderui-site\n"), 0o644); err != nil {
+		t.Fatalf("write go.mod: %v", err)
+	}
+	want := "kit: no github.com/at-least/ciderui go.mod above "
+	if got, err := FindRepo(root); err == nil || !strings.HasPrefix(err.Error(), want) || got.Root != "" {
+		t.Errorf("FindRepo(%s) = (%+v, %v), want an error starting %q", root, got, err, want)
 	}
 }

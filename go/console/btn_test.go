@@ -49,7 +49,7 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 		{"disabled", row(disabled(withVariant("Compare", gray)), disabled(withVariant("Resolve", filled)), disabled(withVariant("See All", plain)), disabled(destructive("Delete", gray)))},
 		{"icon", h.Button(h.Class("cui-console-btn cui-console-btn-icon"), h.Type("button"), h.Aria("label", "Copy"), lucide.Copy)},
 	} {
-		example.Check(t, item.node, "console/console-btn/examples/"+item.path+".html")
+		example.Check(t, item.node, "../../components/console/console-btn/examples/"+item.path+".html")
 	}
 }
 

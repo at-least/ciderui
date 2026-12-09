@@ -8,7 +8,7 @@ import (
 )
 
 func TestFooterRendersTheExample(t *testing.T) {
-	example.Check(t, site.Footer{Copyright: "Example Inc.", Href: "/company/"}, "site/footer/examples/footer.html")
+	example.Check(t, site.Footer{Copyright: "Example Inc.", Href: "/company/"}, "../../components/site/footer/examples/footer.html")
 }
 
 func TestFooterWithNoHrefWritesItsWordsAlone(t *testing.T) {

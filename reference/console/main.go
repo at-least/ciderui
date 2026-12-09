@@ -51,7 +51,11 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -59,12 +63,12 @@ func contentWindow(id string) string {
 	return "document.getElementById(" + string(ojson.Marshal(ojson.String(id))) + ").contentWindow"
 }
 
-func run(tools *pinned.Cache) (bool, error) {
+func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	return inOwnDir(func(site string) (bool, error) { return probeSite(tools, browser, site) })
+	return inOwnDir(func(site string) (bool, error) { return probeSite(repo, tools, browser, site) })
 }
 
 // inOwnDir gives use a new empty directory no other run has, and removes it
@@ -82,8 +86,8 @@ func inOwnDir(use func(dir string) (bool, error)) (held bool, err error) {
 	return use(dir)
 }
 
-func probeSite(tools *pinned.Cache, browser, site string) (bool, error) {
-	if err := writeSite(tools, site); err != nil {
+func probeSite(repo kit.Repo, tools *pinned.Cache, browser, site string) (bool, error) {
+	if err := writeSite(repo, tools, site); err != nil {
 		return false, err
 	}
 	server, origin, err := probe.Serve(site)
@@ -115,7 +119,7 @@ func probeSite(tools *pinned.Cache, browser, site string) (bool, error) {
 	lines, _ := probecmd.Lines("", claims)
 	fmt.Print(lines)
 	got, fails := recordOf(browser, label, probe.Date(), results), failed(results)
-	if err := probe.Record(kit.ResultsDir("console"), browser+".json", got); err != nil {
+	if err := probe.Record(repo.ResultsDir("console"), browser+".json", got); err != nil {
 		return false, err
 	}
 	if len(fails) > 0 {

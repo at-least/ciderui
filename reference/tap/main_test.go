@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 )
@@ -334,7 +335,7 @@ func TestTakeGivesTheReportThatCameOrFailsNamingTheWaitAndTheTap(t *testing.T) {
 
 func TestRunRefusesSafariNamingTheBrowsersItTakes(t *testing.T) {
 	t.Setenv("BROWSER", "safari")
-	held, err := run()
+	held, err := run(kit.Repo{})
 	if want := "no browser safari: chromium, chrome, firefox or ios"; err == nil || err.Error() != want {
 		t.Errorf("run() with BROWSER=safari: error %v, want %s", err, want)
 	}
@@ -345,7 +346,7 @@ func TestRunRefusesSafariNamingTheBrowsersItTakes(t *testing.T) {
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
-	pass, err := run()
+	pass, err := run(kit.Repo{})
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

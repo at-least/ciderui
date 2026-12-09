@@ -66,7 +66,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
 	}
-	status, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient), command, recording, chrome)
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "docker:", err)
+		os.Exit(1)
+	}
+	status, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient), command, recording, chrome)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
@@ -84,10 +89,10 @@ func docker(args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func run(tools *pinned.Cache, command []string, recording, chrome bool) (int, error) {
-	root := kit.Root
+func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome bool) (int, error) {
+	root := repo.Root
 	if readsDist(command) {
-		if err := kit.WriteAll(tools); err != nil {
+		if err := repo.WriteAll(tools); err != nil {
 			return 0, fmt.Errorf("dist: %w", err)
 		}
 	}
@@ -480,7 +485,7 @@ func listedPaths(listing string) []string {
 	return paths
 }
 
-// the packages that read dist/ as written: the tests under test/ that serve it (kit.Shipped), the
+// the packages that read dist/ as written: the tests under test/ that serve it (kit.Repo.Shipped), the
 // theme's test site, and the acceptance tests embedding it (the root package is `.` or plain, and reaches the list
 // through a command that names no package of ./)
 var distReaders = []string{"./acceptance", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/touch", "./zola"}

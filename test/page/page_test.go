@@ -140,7 +140,11 @@ var compileKitSheet = sync.OnceValues(func() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return kit.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		return "", err
+	}
+	return repo.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"site.css\";", Classes: kitClasses, Sources: nil})
 })
 
 func kitSheet(t *testing.T) string {
@@ -160,8 +164,9 @@ func openKitPage(t *testing.T, b *browser.Browser, o browser.Options) page {
 var desktop = browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight}
 
 func TestTheBodyDrawsAppleComsTextInTheKitsStack(t *testing.T) {
+	repo := harness.Repo(t)
 	css := kitSheet(t)
-	opened := open(t, browser.Launch(t), pageDoc{css: css, html: html}, desktop)
+	opened := open(t, browser.Launch(t, repo), pageDoc{css: css, html: html}, desktop)
 	body := opened.read("body", []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering", "letter-spacing", "font-family"}, browser.ReadOptions{})
 	homeBody := appleProbe{t: t, page: apple.Home, probe: "page.body", state: ""}
 	for _, prop := range []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"} {
@@ -176,7 +181,8 @@ func TestTheBodyDrawsAppleComsTextInTheKitsStack(t *testing.T) {
 }
 
 func TestStrongAndBAreAppleComsBoldWeight(t *testing.T) {
-	opened := openKitPage(t, browser.Launch(t), desktop)
+	repo := harness.Repo(t)
+	opened := openKitPage(t, browser.Launch(t, repo), desktop)
 	storeStrong := appleProbe{t: t, page: apple.Store, probe: "page.strong", state: ""}.value("font-weight")
 	for _, id := range []string{"strong", "b"} {
 		check.Equal(t, fmt.Sprintf("%s is apple.com's store:page.strong weight", id), opened.element("#"+id).value("font-weight"), storeStrong)
@@ -184,7 +190,8 @@ func TestStrongAndBAreAppleComsBoldWeight(t *testing.T) {
 }
 
 func TestTheFocusRingIsAppleComsOnKeyboardFocusAloneAndAUtilityDropsIt(t *testing.T) {
-	opened := openKitPage(t, browser.Launch(t), desktop)
+	repo := harness.Repo(t)
+	opened := openKitPage(t, browser.Launch(t, repo), desktop)
 	ringProps := []string{"outline-style", "outline-color", "outline-width", "outline-offset"}
 	ring := opened.read("#button", ringProps, browser.ReadOptions{State: []string{"focus-visible"}})
 	homeFocus := appleProbe{t: t, page: apple.Home, probe: "button", state: "focus-visible"}
@@ -196,7 +203,8 @@ func TestTheFocusRingIsAppleComsOnKeyboardFocusAloneAndAUtilityDropsIt(t *testin
 }
 
 func TestACuiDarkOrCuiLightBlockDrawsItsOwnSchemesTextAndGround(t *testing.T) {
-	opened := openKitPage(t, browser.Launch(t), desktop)
+	repo := harness.Repo(t)
+	opened := openKitPage(t, browser.Launch(t, repo), desktop)
 	for _, block := range []struct {
 		id, what, scheme string
 		// a paragraph paints no ground of its own: only the blocks do
@@ -221,7 +229,8 @@ func TestACuiDarkOrCuiLightBlockDrawsItsOwnSchemesTextAndGround(t *testing.T) {
 }
 
 func TestTheDarkVariantAppliesInACuiDarkBlockWhateverTheSystemsAppearance(t *testing.T) {
-	b := browser.Launch(t)
+	repo := harness.Repo(t)
+	b := browser.Launch(t, repo)
 	opened := openKitPage(t, b, desktop)
 	for _, block := range []struct{ id, what, want string }{
 		{"dark", "applies to the dark block itself", "underline"},
@@ -247,11 +256,12 @@ func TestOfATextAndAGroundColorsNamesOnlyItsOwnKindIsAUtility(t *testing.T) {
 }
 
 func TestTheBreakpointsAreAppleComsThreeAndNoOther(t *testing.T) {
+	repo := harness.Repo(t)
 	breakpoints := []struct {
 		id        string
 		below, at int
 	}{{"md", 734, 735}, {"lg", 1068, 1069}, {"xl", 1440, 1441}}
-	breakpointSheet, err := kit.CompileOwnSheet(harness.Tools(t), "sm:underline md:underline lg:underline xl:underline 2xl:underline")
+	breakpointSheet, err := repo.CompileOwnSheet(harness.Tools(t), "sm:underline md:underline lg:underline xl:underline 2xl:underline")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +270,7 @@ func TestTheBreakpointsAreAppleComsThreeAndNoOther(t *testing.T) {
 		want = append(want, fmt.Sprintf("min-width:%dpx", bp.at))
 	}
 	check.Equal(t, "the kit's breakpoints alone: no sm: or 2xl:", strings.Join(minWidth.FindAllString(breakpointSheet, -1), " "), strings.Join(want, " "))
-	opened := openKitPage(t, browser.Launch(t), desktop)
+	opened := openKitPage(t, browser.Launch(t, repo), desktop)
 	for _, bp := range breakpoints {
 		opened.resize(bp.below)
 		check.Equal(t, fmt.Sprintf("%s: not at %dpx", bp.id, bp.below), opened.element("#"+bp.id).value("text-decoration-line"), "none")
@@ -270,7 +280,8 @@ func TestTheBreakpointsAreAppleComsThreeAndNoOther(t *testing.T) {
 }
 
 func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testing.T) {
-	b := browser.Launch(t)
+	repo := harness.Repo(t)
+	b := browser.Launch(t, repo)
 	check.Equal(t, "a transition moves without the preference", openKitPage(t, b, desktop).element("#moving").value("transition-duration"), "1s")
 	opened := openKitPage(t, b, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, ReducedMotion: true})
 	for _, drawn := range []struct{ moving, animated, pseudo, what string }{
@@ -292,7 +303,8 @@ func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testin
 // a site's setup as README.md tells it
 func openSetPage(t *testing.T, b *browser.Browser, set, own, html string) page {
 	t.Helper()
-	shipped, err := kit.Shipped(set)
+	repo := harness.Repo(t)
+	shipped, err := repo.Shipped(set)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -308,7 +320,11 @@ var compileOwnSheet = sync.OnceValues(func() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return kit.CompileOwnSheet(tools, ownClasses)
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		return "", err
+	}
+	return repo.CompileOwnSheet(tools, ownClasses)
 })
 
 func ownSheet(t *testing.T) string {
@@ -321,8 +337,9 @@ func ownSheet(t *testing.T) string {
 }
 
 func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
+	repo := harness.Repo(t)
 	own := ownSheet(t)
-	b := browser.Launch(t)
+	b := browser.Launch(t, repo)
 	drawn := map[string]map[string]string{}
 	for _, set := range kit.Sets {
 		var html strings.Builder
@@ -362,8 +379,9 @@ func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
 }
 
 func TestUnderReducedMotionASpinnerStillTurnsAndAnotherAnimationEndsAtOnce(t *testing.T) {
+	repo := harness.Repo(t)
 	own := ownSheet(t)
-	b := browser.Launch(t)
+	b := browser.Launch(t, repo)
 	const marks = `<span id="spinner" class="animate-spin">a</span><span id="still" style="animation: spin 1s infinite">a</span>
 <style>#mark::before { content: ""; animation: spin 1s infinite; }</style><span id="mark">a</span>`
 	turning := []string{"animation-duration", "animation-iteration-count"}

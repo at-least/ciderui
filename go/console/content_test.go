@@ -27,8 +27,8 @@ func rhythmNodes() g.Node {
 }
 
 func TestContentRendersTheExamples(t *testing.T) {
-	example.Check(t, contentNodes(), "console/console-content/examples/content.html")
-	example.Check(t, rhythmNodes(), "console/console-content/examples/rhythm.html")
+	example.Check(t, contentNodes(), "../../components/console/console-content/examples/content.html")
+	example.Check(t, rhythmNodes(), "../../components/console/console-content/examples/rhythm.html")
 }
 
 func TestContentPanics(t *testing.T) {

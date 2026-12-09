@@ -5,14 +5,25 @@ package browser
 import (
 	"strings"
 	"testing"
+
+	"github.com/at-least/ciderui/internal/kit"
 )
+
+func thisRepo(t *testing.T) kit.Repo {
+	t.Helper()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		t.Fatalf("kit.FindRepo(.): %v", err)
+	}
+	return repo
+}
 
 const unservedFont = "browser: font missing.woff2: "
 
 const missingFont = `@font-face{font-family:Missing;src:url(fonts/missing.woff2) format("woff2")}`
 
 func TestOpenFailsWhenAFontFileIsMissing(t *testing.T) {
-	page, err := Launch(t).Open(missingFont, `<p style="font-family: Missing">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	page, err := Launch(t, thisRepo(t)).Open(missingFont, `<p style="font-family: Missing">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err == nil {
 		t.Cleanup(func() {
 			if closeErr := page.Close(); closeErr != nil {
@@ -29,7 +40,7 @@ func TestOpenFailsWhenAFontFileIsMissing(t *testing.T) {
 }
 
 func TestTheNextCallOnAPageReturnsARequestItCouldNotServeOnce(t *testing.T) {
-	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	page, err := Launch(t, thisRepo(t)).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
 		t.Fatalf("Open(a page with no font): %v", err)
 	}
@@ -75,7 +86,7 @@ func TestTheNextCallOnAPageReturnsARequestItCouldNotServeOnce(t *testing.T) {
 
 func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 	const origin = "https://check.test/"
-	page, err := Launch(t).OpenSite(origin, t.TempDir(), DefaultWidth, DefaultHeight)
+	page, err := Launch(t, thisRepo(t)).OpenSite(origin, t.TempDir(), DefaultWidth, DefaultHeight)
 	if err != nil {
 		t.Fatalf("OpenSite(an empty directory): %v", err)
 	}
@@ -90,8 +101,8 @@ func TestOpenSitesPageReturnsAFileItsDirectoryLacks(t *testing.T) {
 
 func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 	const face = `@font-face{font-family:Inter;src:url(fonts/inter-roman-latin.woff2) format("woff2")}`
-	launched := Launch(t)
-	pool := NewPool(t, 1)
+	launched := Launch(t, thisRepo(t))
+	pool := NewPool(t, thisRepo(t), 1)
 	for _, tc := range []struct {
 		name    string
 		open    func() (*Page, error)
@@ -141,7 +152,7 @@ func TestOpenServesTheFontsOfTheDirectoryLaunchWasGiven(t *testing.T) {
 }
 
 func TestReadFailsForANameItDoesNotKnow(t *testing.T) {
-	page, err := Launch(t).Open("", `<p style="color: rgb(1, 2, 3)">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	page, err := Launch(t, thisRepo(t)).Open("", `<p style="color: rgb(1, 2, 3)">text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
 		t.Fatalf("Open(a page with a paragraph): %v", err)
 	}
@@ -161,7 +172,7 @@ func TestReadFailsForANameItDoesNotKnow(t *testing.T) {
 }
 
 func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
-	page, err := Launch(t).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	page, err := Launch(t, thisRepo(t)).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
 		t.Fatalf("Open(a page with a paragraph that changes color under the pointer): %v", err)
 	}
@@ -182,7 +193,7 @@ func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
 }
 
 func TestAPageOpenedWithTouchMatchesNoHover(t *testing.T) {
-	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, Touch: true})
+	page, err := Launch(t, thisRepo(t)).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, Touch: true})
 	if err != nil {
 		t.Fatalf("Open(a page for touch): %v", err)
 	}
@@ -196,7 +207,7 @@ func TestAPageOpenedWithTouchMatchesNoHover(t *testing.T) {
 }
 
 func TestAPageOpenedForcedColorsMatchesForcedColorsActive(t *testing.T) {
-	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, ForcedColors: true})
+	page, err := Launch(t, thisRepo(t)).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, ForcedColors: true})
 	if err != nil {
 		t.Fatalf("Open(a page for forced colors): %v", err)
 	}
@@ -210,7 +221,7 @@ func TestAPageOpenedForcedColorsMatchesForcedColorsActive(t *testing.T) {
 }
 
 func TestResizeKeepsTheHeightThePageWasOpenedWith(t *testing.T) {
-	page, err := Launch(t).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: 640})
+	page, err := Launch(t, thisRepo(t)).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: 640})
 	if err != nil {
 		t.Fatalf("Open(a page 640 high): %v", err)
 	}
@@ -230,7 +241,7 @@ func TestResizeKeepsTheHeightThePageWasOpenedWith(t *testing.T) {
 }
 
 func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
-	page, err := Launch(t).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
+	page, err := Launch(t, thisRepo(t)).Open(`p{color:rgb(1, 2, 3)}p:hover{color:rgb(9, 9, 9)}`, `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight})
 	if err != nil {
 		t.Fatalf("Open(a page with a paragraph that changes color under the pointer): %v", err)
 	}

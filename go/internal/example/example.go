@@ -16,7 +16,6 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/document"
 	markup "github.com/at-least/ciderui/internal/example"
-	"github.com/at-least/ciderui/internal/kit"
 	g "maragu.dev/gomponents"
 )
 
@@ -31,10 +30,10 @@ func Render(node g.Node) string {
 	return html
 }
 
-// Check fails when node does not render as the example at path, under components/.
+// Check fails when node does not render as the example at path, relative to the calling test's directory.
 func Check(tb testing.TB, node g.Node, path string) {
 	tb.Helper()
-	raw, err := os.ReadFile(filepath.Join(kit.Root, "components", path))
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		panic(err)
 	}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -42,7 +43,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 
 // go writes "go: downloading …" to stderr when the module cache is cold, which corrupts gofmt's file list if merged into stdout.
 func TestRunReturnsStdoutAlone(t *testing.T) {
-	got, err := run("sh", "-c", "printf 'noise\\n' >&2; printf 'data\\n'")
+	got, err := run(".", "sh", "-c", "printf 'noise\\n' >&2; printf 'data\\n'")
 	if err != nil {
 		t.Fatalf("run(stdout and stderr) = %v, want nil", err)
 	}
@@ -52,7 +53,7 @@ func TestRunReturnsStdoutAlone(t *testing.T) {
 }
 
 func TestRunErrorIncludesStdoutAndStderr(t *testing.T) {
-	_, err := run("sh", "-c", "printf 'out-%s\\n' body; printf 'err-%s\\n' detail >&2; exit 3")
+	_, err := run(".", "sh", "-c", "printf 'out-%s\\n' body; printf 'err-%s\\n' detail >&2; exit 3")
 	if err == nil {
 		t.Fatalf("run(failing command) = nil, want error")
 	}
@@ -63,7 +64,7 @@ func TestRunErrorIncludesStdoutAndStderr(t *testing.T) {
 }
 
 func TestRunErrorNamesTheCommandWithItsArgumentsAndCarriesItsExit(t *testing.T) {
-	_, err := run("sh", "-c", "exit 3")
+	_, err := run(".", "sh", "-c", "exit 3")
 	if err == nil {
 		t.Fatalf("run(sh -c 'exit 3') = nil, want an error")
 	}
@@ -74,10 +75,14 @@ func TestRunErrorNamesTheCommandWithItsArgumentsAndCarriesItsExit(t *testing.T) 
 }
 
 // the checks name their packages from the root (./...); the test's own directory holds no go.mod
-func TestRunRunsTheCommandInTheRepositorysRoot(t *testing.T) {
-	got, err := run("ls", "go.mod")
+func TestRunRunsTheCommandInTheDirectoryGiven(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), nil, 0o644); err != nil {
+		t.Fatalf("write go.mod: %v", err)
+	}
+	got, err := run(dir, "ls", "go.mod")
 	if want := "go.mod\n"; err != nil || got != want {
-		t.Errorf("run(ls go.mod) = (%q, %v), want (%q, nil)", got, err, want)
+		t.Errorf("run(%s, ls go.mod) = (%q, %v), want (%q, nil)", dir, got, err, want)
 	}
 }
 

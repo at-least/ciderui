@@ -34,7 +34,11 @@ const rules = `(note) => {
 }`
 
 func main() {
-	held, err := run()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo)
 	if err == nil && !held {
 		fmt.Println("FAIL a page had no footnote mark, note or local nav to read (results/apple.json)")
 	}
@@ -97,7 +101,7 @@ func formatSummary(name string, width int, entry ojson.Object) string {
 		text(entry.Get("noteScrollMarginTopBefore")), text(entry.Get("noteScrollMarginTop")), inline, setBy, text(matched.Get("unreadable")), text(entry.Get("rootScrollPaddingTop")))
 }
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	pages := []string{"iphone-18-pro", "macbook-air", "airpods-pro"}
 	got := ojson.Object{}
 	set := func(field string, value ojson.Value) { got = got.With(ojson.Member{Key: field, Value: value}) }
@@ -192,7 +196,7 @@ func run() (bool, error) {
 		return false, err
 	}
 	record := ojson.Object{{Key: "date", Value: probe.Date()}}.With(got...)
-	if err := probe.Record(kit.ResultsDir("anchor"), "apple.json", record); err != nil {
+	if err := probe.Record(repo.ResultsDir("anchor"), "apple.json", record); err != nil {
 		return false, err
 	}
 	return ok, nil

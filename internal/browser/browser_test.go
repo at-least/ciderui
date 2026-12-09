@@ -10,6 +10,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -230,7 +231,7 @@ func (r *failRecorder) Fatalf(format string, args ...any) {
 func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
 	t.Parallel()
 	recorder := &failRecorder{}
-	if got := panicOf(func() { NewPool(recorder, 0) }); got != any(halted) {
+	if got := panicOf(func() { NewPool(recorder, kit.Repo{Root: t.TempDir()}, 0) }); got != any(halted) {
 		t.Errorf("NewPool(limit 0) went on (panicked with %v), want it to stop the test", got)
 	}
 	want := []string{"browser: pool limit 0 must be positive"}

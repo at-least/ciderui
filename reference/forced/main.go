@@ -23,11 +23,15 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	page, err := writePage(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	repo, err := kit.FindRepo(".")
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(page)
+	page, err := writePage(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo, page)
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -134,7 +138,7 @@ func pageHandler(page []byte) http.Handler {
 	})
 }
 
-func run(pageHTML []byte) (pass bool, err error) {
+func run(repo kit.Repo, pageHTML []byte) (pass bool, err error) {
 	server, origin, err := probe.ServeHandler(pageHandler(pageHTML))
 	if err != nil {
 		return false, err
@@ -175,7 +179,7 @@ func run(pageHTML []byte) (pass bool, err error) {
 	date := probe.Date()
 	pass = true
 	for i, entry := range modes {
-		if recErr := probe.Record(kit.ResultsDir("forced"), entry.name+".json", measured[i].record(date)); recErr != nil {
+		if recErr := probe.Record(repo.ResultsDir("forced"), entry.name+".json", measured[i].record(date)); recErr != nil {
 			return false, recErr
 		}
 		report, modePass := formatReport(entry.name, measured[i].browser, evaluateClaims(entry.options.ForcedColors, measured[i]))

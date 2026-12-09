@@ -20,7 +20,7 @@ func sectionNodes() g.Node {
 }
 
 func TestSectionRendersTheExample(t *testing.T) {
-	example.Check(t, sectionNodes(), "console/console-section/examples/section.html")
+	example.Check(t, sectionNodes(), "../../components/console/console-section/examples/section.html")
 }
 
 func TestSectionPanicsWithoutATitle(t *testing.T) {

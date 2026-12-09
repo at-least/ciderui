@@ -113,11 +113,12 @@ var shortOnADarkCardsBanner = []string{
 }
 
 func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing.T) {
-	parts, err := kit.Parts()
+	repo := harness.Repo(t)
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
-	css, err := kit.Shipped("console")
+	css, err := repo.Shipped("console")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,21 +132,21 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 		mu    sync.Mutex
 		short = map[string]bool{}
 	)
-	pool := browser.NewPool(t, 4)
+	pool := browser.NewPool(t, repo, 4)
 	// the examples run in parallel inside this group, which returns once each of them has ended
 	t.Run("examples", func(t *testing.T) {
 		for _, part := range parts {
 			if part.Set != "console" {
 				continue
 			}
-			files, err := kit.ExampleFiles(part)
+			files, err := repo.ExampleFiles(part)
 			if err != nil {
 				t.Fatal(err)
 			}
 			for _, file := range files {
 				t.Run(part.Name+"/"+file, func(t *testing.T) {
 					t.Parallel()
-					html, err := kit.ExampleHTML(part, file)
+					html, err := repo.ExampleHTML(part, file)
 					if err != nil {
 						t.Fatal(err)
 					}

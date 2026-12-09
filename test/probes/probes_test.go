@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/harness"
 )
 
 type run struct {
@@ -46,7 +46,8 @@ var notRun = map[string]string{
 }
 
 func TestProbes(t *testing.T) {
-	entries, err := os.ReadDir(filepath.Join(kit.Root, "reference"))
+	repo := harness.Repo(t)
+	entries, err := os.ReadDir(filepath.Join(repo.Root, "reference"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +56,7 @@ func TestProbes(t *testing.T) {
 		if !e.IsDir() {
 			continue
 		}
-		gos, err := filepath.Glob(filepath.Join(kit.Root, "reference", e.Name(), "*.go"))
+		gos, err := filepath.Glob(filepath.Join(repo.Root, "reference", e.Name(), "*.go"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -78,8 +79,8 @@ func TestProbes(t *testing.T) {
 
 	tmpDir := t.TempDir()
 	tree := filepath.Join(tmpDir, "ciderui")
-	if err := copyRepoTree(kit.Root, tree); err != nil {
-		t.Fatalf("copyRepoTree(%s, %s): %v", kit.Root, tree, err)
+	if err := copyRepoTree(repo.Root, tree); err != nil {
+		t.Fatalf("copyRepoTree(%s, %s): %v", repo.Root, tree, err)
 	}
 	names := make([]string, 0, len(probes))
 	for name := range probes {

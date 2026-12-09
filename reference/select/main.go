@@ -17,21 +17,25 @@ import (
 )
 
 func main() {
-	held, err := run()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo)
 	os.Exit(probecmd.Finish(held, err))
 }
 
 // each ends with the page sending a report
 var simulatorSteps = []string{"Search", "type:mac", "More", "press:Explore"}
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
 	drive := probe.DriveOf(browser)
 	reports := &probe.Reports{}
-	raw, err := os.ReadFile(filepath.Join(kit.ReferenceDir("select"), "page.html"))
+	raw, err := os.ReadFile(filepath.Join(repo.ReferenceDir("select"), "page.html"))
 	if err != nil {
 		return false, err
 	}
@@ -56,7 +60,7 @@ func run() (bool, error) {
 	var label, tip string
 	if drive == probe.Simulator {
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
-			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, simulatorSteps)
+			result, tapErr := xcuitest.Taps(os.Environ(), repo, origin+path, simulatorSteps)
 			if tapErr != nil {
 				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(reports.Take()))
 				return xcuitest.Result{}, nil, tapErr
@@ -99,7 +103,7 @@ func run() (bool, error) {
 	if tip != "" {
 		record = record.With(ojson.Member{Key: "tip", Value: ojson.String(tip)})
 	}
-	if err = probe.Record(kit.ResultsDir("select"), browser+".json", record.With(got...)); err != nil {
+	if err = probe.Record(repo.ResultsDir("select"), browser+".json", record.With(got...)); err != nil {
 		return false, err
 	}
 	how := ""

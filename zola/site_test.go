@@ -11,7 +11,6 @@ import (
 
 	"github.com/at-least/ciderui"
 	harness "github.com/at-least/ciderui/internal/harness"
-	"github.com/at-least/ciderui/internal/kit"
 )
 
 // the checkout reaches the site's copy as a site's submodule of ciderui
@@ -19,14 +18,15 @@ import (
 // (dist/site.css, fonts/) resolve as they do on a site
 func tryBuildSite(t *testing.T, extra map[string]string) (publicDir, buildLog string, err error) {
 	t.Helper()
+	repo := harness.Repo(t)
 	root := t.TempDir()
-	if err = os.CopyFS(root, os.DirFS(filepath.Join(kit.Root, "zola/test/site"))); err != nil {
+	if err = os.CopyFS(root, os.DirFS(filepath.Join(repo.Root, "zola/test/site"))); err != nil {
 		t.Fatal(err)
 	}
 	if err = os.Mkdir(filepath.Join(root, "themes"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err = os.Symlink(kit.Root, filepath.Join(root, "themes/ciderui")); err != nil {
+	if err = os.Symlink(repo.Root, filepath.Join(root, "themes/ciderui")); err != nil {
 		t.Fatal(err)
 	}
 	for path, content := range extra {
@@ -159,11 +159,12 @@ func TestThe404LinksHomeInTheKitsLink(t *testing.T) {
 }
 
 func TestReadmesSetupIsTheTestSites(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join(kit.Root, "README.md"))
+	repo := harness.Repo(t)
+	readme, err := os.ReadFile(filepath.Join(repo.Root, "README.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	config, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/config.toml"))
+	config, err := os.ReadFile(filepath.Join(repo.Root, "zola/test/site/config.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,6 +179,7 @@ func TestReadmesSetupIsTheTestSites(t *testing.T) {
 }
 
 func TestTheStylesheetsServedAreTheKitsAndTheThemes(t *testing.T) {
+	repo := harness.Repo(t)
 	out := buildSite(t, nil)
 	for served, source := range map[string]string{
 		"ciderui.css":                   "dist/site.css",
@@ -188,7 +190,7 @@ func TestTheStylesheetsServedAreTheKitsAndTheThemes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, err := os.ReadFile(filepath.Join(kit.Root, source))
+		want, err := os.ReadFile(filepath.Join(repo.Root, source))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -199,7 +201,8 @@ func TestTheStylesheetsServedAreTheKitsAndTheThemes(t *testing.T) {
 }
 
 func TestHeadFeedsAndEmptyDescription(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/config.toml"))
+	repo := harness.Repo(t)
+	raw, err := os.ReadFile(filepath.Join(repo.Root, "zola/test/site/config.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -271,7 +274,8 @@ func TestHeadFeedsAndEmptyDescription(t *testing.T) {
 
 // the site's description, not its section's: a page's template is not given its section
 func TestAPageWithNoDescriptionTakesTheSites(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/content/writing.md"))
+	repo := harness.Repo(t)
+	raw, err := os.ReadFile(filepath.Join(repo.Root, "zola/test/site/content/writing.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -290,7 +294,8 @@ func TestAPageWithNoDescriptionTakesTheSites(t *testing.T) {
 }
 
 func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join(kit.Root, "zola/test/site/config.toml"))
+	repo := harness.Repo(t)
+	raw, err := os.ReadFile(filepath.Join(repo.Root, "zola/test/site/config.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}

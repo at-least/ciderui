@@ -65,21 +65,27 @@ func main() {
 		os.Exit(1)
 	}
 	hostStarted := time.Now()
-	if err := host(pinned.New(cacheDir, os.Environ(), http.DefaultClient)); err != nil {
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "gate:", err)
+		os.Exit(1)
+	}
+	if err := host(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient)); err != nil {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
 	fmt.Print(hostSummary(time.Since(hostStarted)))
-	os.Exit(browser())
+	os.Exit(browser(repo))
 }
 
 func hostSummary(elapsed time.Duration) string {
 	return fmt.Sprintf("gate: host checks passed in %ds\n", int(elapsed.Seconds()))
 }
 
-func run(name string, args ...string) (string, error) {
+// run runs the command in dir
+func run(dir, name string, args ...string) (string, error) {
 	cmd := exec.Command(name, args...)
-	cmd.Dir = kit.Root
+	cmd.Dir = dir
 	var stdout bytes.Buffer
 	var both lockedBuffer
 	cmd.Stdout, cmd.Stderr = io.MultiWriter(&stdout, &both), &both
@@ -96,48 +102,48 @@ var (
 	statementsOf = []string{"go/site", "go/console"}
 )
 
-func host(tools *pinned.Cache) error {
+func host(repo kit.Repo, tools *pinned.Cache) error {
 	// every tool the host's checks read, before the first check: a cold cache is heard here, not in the middle of one
 	if err := tools.Fetch(); err != nil {
 		return err
 	}
-	if _, err := run("go", "run", "./scripts/build-lucide", "--check"); err != nil {
+	if _, err := run(repo.Root, "go", "run", "./scripts/build-lucide", "--check"); err != nil {
 		return err
 	}
 	// dist/ is regenerated rather than checked so CSS edits need only one gate run.
-	if err := kit.WriteAll(tools); err != nil {
+	if err := repo.WriteAll(tools); err != nil {
 		return fmt.Errorf("dist: %w", err)
 	}
-	unformatted, err := run("go", "tool", "golangci-lint", "fmt", "--diff")
+	unformatted, err := run(repo.Root, "go", "tool", "golangci-lint", "fmt", "--diff")
 	if err != nil {
 		return err
 	}
 	if strings.TrimSpace(unformatted) != "" {
 		return fmt.Errorf("not formatted (go tool golangci-lint fmt):\n%s", unformatted)
 	}
-	if _, lintErr := run("go", "tool", "golangci-lint", "run", "./..."); lintErr != nil {
+	if _, lintErr := run(repo.Root, "go", "tool", "golangci-lint", "run", "./..."); lintErr != nil {
 		return lintErr
 	}
 	// a write to a package-level variable; go vet's tool, as a golangci-lint module plugin would need a custom build of
 	// golangci-lint, and in tools.mod, as it needs Go 1.27 and go.mod's go line is what a site needs
-	globalwrites, err := run("go", "tool", "-modfile=tools.mod", "-n", "globalwrites")
+	globalwrites, err := run(repo.Root, "go", "tool", "-modfile=tools.mod", "-n", "globalwrites")
 	if err != nil {
 		return err
 	}
-	if _, vetErr := run("go", "vet", "-tags", "browser", "-vettool="+strings.TrimSpace(globalwrites), "./..."); vetErr != nil {
+	if _, vetErr := run(repo.Root, "go", "vet", "-tags", "browser", "-vettool="+strings.TrimSpace(globalwrites), "./..."); vetErr != nil {
 		return vetErr
 	}
 	// a known vulnerability in a function the module reaches, the standard library's or a
 	// dependency's; it asks vuln.go.dev, so the gate needs the network
-	if _, vulnErr := run("go", "tool", "govulncheck", "./..."); vulnErr != nil {
+	if _, vulnErr := run(repo.Root, "go", "tool", "govulncheck", "./..."); vulnErr != nil {
 		return vulnErr
 	}
 	// a part's field left out of a struct literal is a default nobody chose
-	if _, checkErr := run("go", "run", "./go/cmd/ciderui", "check", "./..."); checkErr != nil {
+	if _, checkErr := run(repo.Root, "go", "run", "./go/cmd/ciderui", "check", "./..."); checkErr != nil {
 		return checkErr
 	}
 	for _, dir := range statementsOf {
-		entries, dirErr := os.ReadDir(filepath.Join(kit.Root, dir))
+		entries, dirErr := os.ReadDir(filepath.Join(repo.Root, dir))
 		if dirErr != nil {
 			return dirErr
 		}
@@ -149,7 +155,7 @@ func host(tools *pinned.Cache) error {
 			if isButtonClassExempt(file) {
 				continue
 			}
-			content, readErr := os.ReadFile(filepath.Join(kit.Root, file))
+			content, readErr := os.ReadFile(filepath.Join(repo.Root, file))
 			if readErr != nil {
 				return readErr
 			}
@@ -160,7 +166,7 @@ func host(tools *pinned.Cache) error {
 	}
 	// a part's every branch has a test: a new panic no test row names, or a new
 	// branch no example draws, stops here
-	tested, err := run("go", "test", "-count=1", "-cover", "./...")
+	tested, err := run(repo.Root, "go", "test", "-count=1", "-cover", "./...")
 	if err != nil {
 		return err
 	}
@@ -193,10 +199,10 @@ func checkStatementCoverage(testOutput string, packages []string) error {
 	return nil
 }
 
-func browser() int {
+func browser(repo kit.Repo) int {
 	started := time.Now()
 	cmd := exec.Command("go", "run", "./scripts/docker")
-	cmd.Dir = kit.Root
+	cmd.Dir = repo.Root
 	cmd.Stderr = os.Stderr
 	pipe, err := cmd.StdoutPipe()
 	if err != nil {

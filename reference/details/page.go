@@ -28,12 +28,12 @@ func buildPages(css, example string) ([]byte, []byte, error) {
 	return pageHTML, ringHTML, nil
 }
 
-func writePages(tools *pinned.Cache) ([]byte, []byte, error) {
-	css, err := kit.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"components/site/accordion/accordion.css\";", Sources: []string{"components"}})
+func writePages(repo kit.Repo, tools *pinned.Cache) ([]byte, []byte, error) {
+	css, err := repo.Compile(tools, kit.Sheet{CSS: "@import \"index.css\";\n@import \"components/site/accordion/accordion.css\";", Sources: []string{"components"}})
 	if err != nil {
 		return nil, nil, err
 	}
-	example, err := os.ReadFile(filepath.Join(kit.Root, "components/site/accordion/examples/accordion.html"))
+	example, err := os.ReadFile(filepath.Join(repo.Root, "components/site/accordion/examples/accordion.html"))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -41,7 +41,7 @@ func writePages(tools *pinned.Cache) ([]byte, []byte, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	dir := kit.ReferenceDir("details")
+	dir := repo.ReferenceDir("details")
 	if err := os.WriteFile(filepath.Join(dir, "page.html"), pageHTML, 0o644); err != nil {
 		return nil, nil, err
 	}

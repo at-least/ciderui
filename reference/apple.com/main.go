@@ -61,9 +61,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: PAGE=<name> go run ./reference/apple.com, or go run ./reference/apple.com report <name> [probe-prefix]")
 		os.Exit(2)
 	default:
+		var repo kit.Repo
 		var m measurement
-		if m, err = measure(os.Getenv("PAGE")); err == nil {
-			err = refgen.WriteRecord(kit.ResultsDir("apple.com"), m.name, m.record)
+		if repo, err = kit.FindRepo("."); err == nil {
+			m, err = measure(os.Getenv("PAGE"))
+		}
+		if err == nil {
+			err = refgen.WriteRecord(repo.ResultsDir("apple.com"), m.name, m.record)
 		}
 		if err == nil {
 			fmt.Fprintln(os.Stdout, strings.Join(lines(m), "\n"))

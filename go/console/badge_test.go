@@ -17,7 +17,7 @@ func TestBadgeRendersTheExample(t *testing.T) {
 		console.ConsoleBadge{Label: "Warning", Color: console.ConsoleColorWarning},
 		console.ConsoleBadge{Label: "Fatal", Color: console.ConsoleColorError},
 	}
-	example.Check(t, h.P(h.Class("flex flex-wrap gap-2"), badges), "console/console-badge/examples/badges.html")
+	example.Check(t, h.P(h.Class("flex flex-wrap gap-2"), badges), "../../components/console/console-badge/examples/badges.html")
 }
 
 func TestBadgePanicsWithoutALabel(t *testing.T) {

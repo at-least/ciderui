@@ -11,13 +11,13 @@ import (
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
 	harness "github.com/at-least/ciderui/internal/harness"
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/mxschmitt/playwright-go"
 )
 
 func open(t *testing.T, b *browser.Browser, set, html string) *browser.Page {
 	t.Helper()
-	css, err := kit.Shipped(set)
+	repo := harness.Repo(t)
+	css, err := repo.Shipped(set)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,11 +43,12 @@ func one(t *testing.T, p *browser.Page, selector, prop string) string {
 }
 
 func TestAssets(t *testing.T) {
-	own, err := kit.CompileOwnSheet(harness.Tools(t), "px-8 md:px-8")
+	repo := harness.Repo(t)
+	own, err := repo.CompileOwnSheet(harness.Tools(t), "px-8 md:px-8")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := browser.Launch(t)
+	b := browser.Launch(t, repo)
 
 	site := open(t, b, "site", `<h1 id="headline" class="cui-headline">a</h1><a id="plain" class="cui-btn">a</a><a id="own" class="cui-btn px-8">a</a><a id="fixed" class="cui-btn md:px-8">a</a>`)
 	if _, err := site.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(own)}); err != nil {

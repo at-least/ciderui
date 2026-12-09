@@ -25,7 +25,8 @@ const stack = `-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helve
 var utility = regexp.MustCompile(`@utility cui-([a-z-]+)`)
 
 func TestType(t *testing.T) {
-	typeCSS, err := os.ReadFile(filepath.Join(kit.Root, "type.css"))
+	repo := harness.Repo(t)
+	typeCSS, err := os.ReadFile(filepath.Join(repo.Root, "type.css"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,11 +45,11 @@ func TestType(t *testing.T) {
 	}
 	classes.WriteString("lg:cui-headline-elevated text-[20px]")
 	html.WriteString(`<p id="variant" class="cui-headline lg:cui-headline-elevated">v</p><p id="plain" class="cui-headline text-[20px]">p</p>`)
-	css, err := kit.Compile(harness.Tools(t), kit.Sheet{CSS: `@import "index.css";`, Classes: classes.String(), Sources: nil})
+	css, err := repo.Compile(harness.Tools(t), kit.Sheet{CSS: `@import "index.css";`, Classes: classes.String(), Sources: nil})
 	if err != nil {
 		t.Fatal(err)
 	}
-	opened, err := browser.Launch(t).Open(css, html.String(), browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+	opened, err := browser.Launch(t, repo).Open(css, html.String(), browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 	if err != nil {
 		t.Fatal(err)
 	}

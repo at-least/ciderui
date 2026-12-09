@@ -11,7 +11,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
-	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/harness"
 )
 
 const controls = `() => {
@@ -75,23 +75,24 @@ type reading struct {
 }
 
 func TestEveryControlOfEveryExampleIsATargetOf44ptOnATouchScreen(t *testing.T) {
-	parts, err := kit.Parts()
+	repo := harness.Repo(t)
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
-	launched := browser.Launch(t)
+	launched := browser.Launch(t, repo)
 	short, count := 0, 0
 	for _, part := range parts {
-		css, err := kit.Shipped(part.Set)
+		css, err := repo.Shipped(part.Set)
 		if err != nil {
 			t.Fatal(err)
 		}
-		files, err := kit.ExampleFiles(part)
+		files, err := repo.ExampleFiles(part)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, file := range files {
-			example, err := kit.ExampleHTML(part, file)
+			example, err := repo.ExampleHTML(part, file)
 			if err != nil {
 				t.Fatal(err)
 			}

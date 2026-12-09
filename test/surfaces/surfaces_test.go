@@ -31,8 +31,8 @@ type surfaceCase struct {
 	surface kit.Surface
 }
 
-func openSurfacePage(instance *browser.Browser, set, axeScript string) (*browser.Page, error) {
-	css, err := kit.Shipped(set)
+func openSurfacePage(repo kit.Repo, instance *browser.Browser, set, axeScript string) (*browser.Page, error) {
+	css, err := repo.Shipped(set)
 	if err != nil {
 		return nil, err
 	}
@@ -54,8 +54,8 @@ func openSurfacePage(instance *browser.Browser, set, axeScript string) (*browser
 	return page, nil
 }
 
-func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) ([]string, error) {
-	example, err := kit.ExampleHTML(item.part, item.file)
+func auditSurfaceCase(repo kit.Repo, page *browser.Page, item surfaceCase, axeRules []string) ([]string, error) {
+	example, err := repo.ExampleHTML(item.part, item.file)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func auditSurfaceCase(page *browser.Page, item surfaceCase, axeRules []string) (
 
 // every workerCount-th case from the worker's own index: a page draws the same cases in the same order in
 // every run
-func auditTurn(instance *browser.Browser, worker int, cases []surfaceCase, axeScript string, found [][]string) (err error) {
+func auditTurn(repo kit.Repo, instance *browser.Browser, worker int, cases []surfaceCase, axeScript string, found [][]string) (err error) {
 	pages := map[string]*browser.Page{}
 	defer func() {
 		for _, page := range pages {
@@ -93,12 +93,12 @@ func auditTurn(instance *browser.Browser, worker int, cases []surfaceCase, axeSc
 		where := fmt.Sprintf("%s/%s on the %s", item.part.Name, item.file, item.surface.Name)
 		page := pages[item.part.Set]
 		if page == nil {
-			if page, err = openSurfacePage(instance, item.part.Set, axeScript); err != nil {
+			if page, err = openSurfacePage(repo, instance, item.part.Set, axeScript); err != nil {
 				return fmt.Errorf("%s: %w", where, err)
 			}
 			pages[item.part.Set] = page
 		}
-		if found[i], err = auditSurfaceCase(page, item, rules); err != nil {
+		if found[i], err = auditSurfaceCase(repo, page, item, rules); err != nil {
 			return fmt.Errorf("%s: %w", where, err)
 		}
 	}
@@ -106,6 +106,7 @@ func auditTurn(instance *browser.Browser, worker int, cases []surfaceCase, axeSc
 }
 
 func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfItsSet(t *testing.T) {
+	repo := harness.Repo(t)
 	axeDir, err := harness.Tools(t).FetchAxe()
 	if err != nil {
 		t.Fatal(err)
@@ -114,13 +115,13 @@ func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfIts
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := kit.Parts()
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
 	var cases []surfaceCase
 	for _, part := range parts {
-		files, err := kit.ExampleFiles(part)
+		files, err := repo.ExampleFiles(part)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -133,12 +134,12 @@ func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfIts
 	// a worker writes a case's findings at its index: the report keeps the cases' order
 	found := make([][]string, len(cases))
 	workerErrs := make([]error, workerCount)
-	pool := browser.NewPool(t, workerCount)
+	pool := browser.NewPool(t, repo, workerCount)
 	var workers sync.WaitGroup
 	for worker := range workerCount {
 		workers.Go(func() {
 			workerErrs[worker] = pool.Use(func(instance *browser.Browser) error {
-				return auditTurn(instance, worker, cases, string(axe), found)
+				return auditTurn(repo, instance, worker, cases, string(axe), found)
 			})
 		})
 	}

@@ -11,8 +11,8 @@ import (
 	"github.com/at-least/ciderui/internal/pinned"
 )
 
-func writeSite(tools *pinned.Cache, out string) error {
-	parts, err := kit.Parts()
+func writeSite(repo kit.Repo, tools *pinned.Cache, out string) error {
+	parts, err := repo.Parts()
 	if err != nil {
 		return err
 	}
@@ -20,21 +20,21 @@ func writeSite(tools *pinned.Cache, out string) error {
 	for _, part := range parts {
 		sheets = append(sheets, fmt.Sprintf("@import \"%s/%s.css\";", part.Dir, part.Name))
 	}
-	css, err := kit.Compile(tools, kit.Sheet{CSS: "@import \"fonts.css\";\n@import \"index.css\";\n" + strings.Join(sheets, "\n"), Sources: []string{"components"}})
+	css, err := repo.Compile(tools, kit.Sheet{CSS: "@import \"fonts.css\";\n@import \"index.css\";\n" + strings.Join(sheets, "\n"), Sources: []string{"components"}})
 	if err != nil {
 		return err
 	}
 	if err := os.WriteFile(filepath.Join(out, "style.css"), []byte(css), 0o644); err != nil {
 		return err
 	}
-	if err := copyDir(filepath.Join(kit.Root, "fonts"), filepath.Join(out, "fonts")); err != nil {
+	if err := copyDir(filepath.Join(repo.Root, "fonts"), filepath.Join(out, "fonts")); err != nil {
 		return err
 	}
 	type pageExample struct{ file, component, example string }
 	readExample := func(spec pageExample) (string, error) {
 		for _, part := range parts {
 			if part.Name == spec.component {
-				raw, readErr := os.ReadFile(filepath.Join(kit.Root, part.Dir, "examples", spec.example+".html"))
+				raw, readErr := os.ReadFile(filepath.Join(repo.Root, part.Dir, "examples", spec.example+".html"))
 				return string(raw), readErr
 			}
 		}

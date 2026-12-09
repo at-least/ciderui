@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/probecmd"
@@ -584,7 +585,7 @@ func TestStepsStopsAtTheCallThatFails(t *testing.T) {
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
-	held, err := run()
+	held, err := run(kit.Repo{})
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

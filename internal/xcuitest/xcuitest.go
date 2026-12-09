@@ -108,7 +108,8 @@ func tip(log string) (string, error) {
 	return "", fmt.Errorf("the tap test's log holds not one of %q and %q", tipClosed, tipNotShown)
 }
 
-func Taps(env []string, url string, steps []string) (_ Result, err error) {
+// Taps runs repo's tap test (reference/xcuitest) on a simulator of its own, tapping steps on url
+func Taps(env []string, repo kit.Repo, url string, steps []string) (_ Result, err error) {
 	simctl := func(args ...string) (string, error) { return run(env, "xcrun", append([]string{"simctl"}, args...)...) }
 	out, err := simctl("list", "runtimes", "iOS", "-j")
 	if err != nil {
@@ -135,7 +136,7 @@ func Taps(env []string, url string, steps []string) (_ Result, err error) {
 	if _, err = simctl("bootstatus", simulator, "-b"); err != nil {
 		return Result{}, err
 	}
-	if _, err = run(env, "xcodegen", "generate", "--spec", filepath.Join(kit.Root, "reference", "xcuitest", "project.yml"), "--project", dir); err != nil {
+	if _, err = run(env, "xcodegen", "generate", "--spec", filepath.Join(repo.Root, "reference", "xcuitest", "project.yml"), "--project", dir); err != nil {
 		return Result{}, err
 	}
 	// TEST_RUNNER_ names reach the test as the names without it

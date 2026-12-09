@@ -22,7 +22,11 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -77,12 +81,12 @@ func claimsOf(got ojson.Object) []probecmd.Claim {
 	return claims
 }
 
-func run(tools *pinned.Cache) (bool, error) {
+func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	pageHTML, ringHTML, err := writePages(tools)
+	pageHTML, ringHTML, err := writePages(repo, tools)
 	if err != nil {
 		return false, err
 	}
@@ -98,7 +102,7 @@ func run(tools *pinned.Cache) (bool, error) {
 		return false, err
 	}
 	defer server.Close()
-	ringJS, err := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), "ring.js"))
+	ringJS, err := os.ReadFile(filepath.Join(repo.ReferenceDir("details"), "ring.js"))
 	if err != nil {
 		return false, err
 	}
@@ -113,7 +117,7 @@ func run(tools *pinned.Cache) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err := probe.Record(kit.ResultsDir("details"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
+	if err := probe.Record(repo.ResultsDir("details"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
 		return false, err
 	}
 	fmt.Println(label + said(drive))

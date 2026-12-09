@@ -57,6 +57,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, "safari:", err)
 		os.Exit(2)
 	}
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "safari:", err)
+		os.Exit(1)
+	}
 	args := round(os.Args[1:])
 	for _, each := range passes(recording, os.Environ()) {
 		if recording {
@@ -64,7 +69,7 @@ func main() {
 		}
 		started := time.Now()
 		cmd := exec.Command(args[0], args[1:]...)
-		cmd.Dir = kit.Root
+		cmd.Dir = repo.Root
 		cmd.Env = each.env
 		cmd.Stderr = os.Stderr
 		events, pipeErr := cmd.StdoutPipe()

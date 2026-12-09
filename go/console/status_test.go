@@ -9,9 +9,9 @@ import (
 )
 
 func TestStatusRendersTheExamples(t *testing.T) {
-	example.Check(t, h.Div(h.Class("cui-console-page"), console.ConsoleStatus{Label: "No response", Detail: ""}), "console/console-status/examples/status.html")
+	example.Check(t, h.Div(h.Class("cui-console-page"), console.ConsoleStatus{Label: "No response", Detail: ""}), "../../components/console/console-status/examples/status.html")
 
-	example.Check(t, h.Div(h.Class("cui-console-page"), console.ConsoleStatus{Label: "No response", Detail: "Timed out · 10 s"}), "console/console-status/examples/detail.html")
+	example.Check(t, h.Div(h.Class("cui-console-page"), console.ConsoleStatus{Label: "No response", Detail: "Timed out · 10 s"}), "../../components/console/console-status/examples/detail.html")
 }
 
 func TestStatusPanicsWithoutALabel(t *testing.T) {

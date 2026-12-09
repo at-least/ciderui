@@ -140,14 +140,14 @@ func leftToChromium(testCase Case) string {
 	return ""
 }
 
-func safariOpener(t *testing.T, css string) opener {
+func safariOpener(t *testing.T, repo kit.Repo, css string) opener {
 	t.Helper()
 	// the console page's sheet makes the root follow the system's appearance: Chromium's page is a light context, but
 	// Safari's window is the Mac's, dark on a dark Mac (measured on the host: btn's disabled secondary read its dark
 	// color). The root is held to light as Chromium's is; cui-dark and cui-light on <html> still win, their
 	// specificity higher
 	css += safariRootLight
-	pages, origin := safariServe(t)
+	pages, origin := safariServe(t, repo)
 	session, err := probe.Open("safari", "about:blank", &probe.Options{ReuseSafari: true})
 	must(t, err)
 	t.Cleanup(func() {
@@ -183,10 +183,10 @@ func safariDrawn(t *testing.T, frames ojson.Value) {
 	}
 }
 
-func safariServe(t *testing.T) (dir, origin string) {
+func safariServe(t *testing.T, repo kit.Repo) (dir, origin string) {
 	t.Helper()
 	dir = t.TempDir()
-	must(t, os.Symlink(filepath.Join(kit.Root, "fonts"), filepath.Join(dir, "fonts")))
+	must(t, os.Symlink(filepath.Join(repo.Root, "fonts"), filepath.Join(dir, "fonts")))
 	server, origin, err := probe.Serve(dir)
 	must(t, err)
 	t.Cleanup(func() {

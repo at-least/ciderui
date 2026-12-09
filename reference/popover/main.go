@@ -16,7 +16,11 @@ import (
 )
 
 func main() {
-	held, err := run()
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		os.Exit(probecmd.Finish(false, err))
+	}
+	held, err := run(repo)
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -103,12 +107,12 @@ func claimsOf(got ojson.Value, drive probe.Drive) []probecmd.Claim {
 	return claims
 }
 
-func run() (bool, error) {
+func run(repo kit.Repo) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
 	}
-	html, err := os.ReadFile(filepath.Join(kit.ReferenceDir("popover"), "page.html"))
+	html, err := os.ReadFile(filepath.Join(repo.ReferenceDir("popover"), "page.html"))
 	if err != nil {
 		return false, err
 	}
@@ -120,7 +124,7 @@ func run() (bool, error) {
 		return false, err
 	}
 	defer server.Close()
-	src, err := os.ReadFile(filepath.Join(kit.ReferenceDir("popover"), "popover.js"))
+	src, err := os.ReadFile(filepath.Join(repo.ReferenceDir("popover"), "popover.js"))
 	if err != nil {
 		return false, err
 	}
@@ -136,7 +140,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err = probe.Record(kit.ResultsDir("popover"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
+	if err = probe.Record(repo.ResultsDir("popover"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
 		return false, err
 	}
 	fmt.Println(label + said(drive))

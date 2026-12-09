@@ -10,11 +10,11 @@ import (
 
 	"github.com/at-least/ciderui/internal/check"
 	harness "github.com/at-least/ciderui/internal/harness"
-	"github.com/at-least/ciderui/internal/kit"
 )
 
 // audit every example once on the host because DOM rules (names, aria) do not depend on surface CSS.
 func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testing.T) {
+	repo := harness.Repo(t)
 	tools := harness.Tools(t)
 	tree, err := tools.FetchJSDom()
 	if err != nil {
@@ -24,7 +24,7 @@ func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := kit.Parts()
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,12 +38,12 @@ func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testin
 	const control = "the control: a button with no name"
 	job := []jobCase{{Name: control, HTML: document(`<button type="button"></button>`)}}
 	for _, part := range parts {
-		files, filesErr := kit.ExampleFiles(part)
+		files, filesErr := repo.ExampleFiles(part)
 		if filesErr != nil {
 			t.Fatal(filesErr)
 		}
 		for _, file := range files {
-			example, readErr := kit.ExampleHTML(part, file)
+			example, readErr := repo.ExampleHTML(part, file)
 			if readErr != nil {
 				t.Fatal(readErr)
 			}
@@ -65,7 +65,7 @@ func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	logged, err := node.Run(filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
+	logged, err := node.Run(filepath.Join(repo.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
 	if err != nil {
 		t.Fatalf("the host axe audit failed:\n%s", logged)
 	}

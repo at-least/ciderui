@@ -31,7 +31,8 @@ type openSpec struct {
 
 func open(t *testing.T, b *browser.Browser, spec openSpec, o browser.Options) page {
 	t.Helper()
-	css, err := kit.Shipped(spec.set)
+	repo := harness.Repo(t)
+	css, err := repo.Shipped(spec.set)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +80,7 @@ func (p page) emulate(f mediaFeature) {
 
 func (p page) show(part kit.Part, file string) {
 	p.t.Helper()
-	html, err := kit.FramedExampleHTML(part, file)
+	html, err := harness.Repo(p.t).FramedExampleHTML(part, file)
 	if err != nil {
 		p.t.Fatal(err)
 	}
@@ -149,8 +150,9 @@ var contrast = []struct {
 }
 
 func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
-	b := browser.Launch(t)
-	parts, err := kit.Parts()
+	repo := harness.Repo(t)
+	b := browser.Launch(t, repo)
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +169,7 @@ func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 				if part.Set != set.Name {
 					continue
 				}
-				files, filesErr := kit.ExampleFiles(part)
+				files, filesErr := repo.ExampleFiles(part)
 				if filesErr != nil {
 					t.Fatal(filesErr)
 				}
@@ -190,7 +192,8 @@ func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 }
 
 func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.T) {
-	b := browser.Launch(t)
+	repo := harness.Repo(t)
+	b := browser.Launch(t, repo)
 	for _, c := range contrast {
 		p := open(t, b, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		for _, s := range c.slots {
@@ -212,8 +215,9 @@ func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.
 // no neutral text is under AAA's 7:1 in any example; a hue, on the text or under it, is an accent's, a
 // link's or a status's, held to 4.5:1 (tokens.css)
 func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testing.T) {
-	launched := browser.Launch(t)
-	parts, err := kit.Parts()
+	repo := harness.Repo(t)
+	launched := browser.Launch(t, repo)
+	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +237,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 		}
 	}()
 	for _, part := range parts {
-		files, err := kit.ExampleFiles(part)
+		files, err := repo.ExampleFiles(part)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -274,8 +278,9 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 }
 
 func TestTheConsoleFollowsTheSystemsAppearanceTheSiteSetStaysLightAndAClassSetsEither(t *testing.T) {
+	repo := harness.Repo(t)
 	const lightGround, darkGround = "rgb(255, 255, 255)", "rgb(0, 0, 0)"
-	b := browser.Launch(t)
+	b := browser.Launch(t, repo)
 	for _, tc := range []struct {
 		what, set, rootClass string
 		systemDark           bool

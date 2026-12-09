@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 )
@@ -489,7 +490,7 @@ func TestCopyDirFailsOnATreeThatIsNotThere(t *testing.T) {
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
 	// no tools: the browser is refused before a tool is reached
-	held, err := run(nil)
+	held, err := run(kit.Repo{}, nil)
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

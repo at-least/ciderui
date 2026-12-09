@@ -15,7 +15,11 @@ import (
 // a record is written before the registry that names it, so a registry that failed to write leaves a file on
 // disk that no map holds
 func TestEveryRecordIsRegistered(t *testing.T) {
-	dir := kit.ResultsDir("apple.com")
+	repo, err := kit.FindRepo(".")
+	if err != nil {
+		t.Fatalf("kit.FindRepo(.): %v", err)
+	}
+	dir := repo.ResultsDir("apple.com")
 	got, err := unregistered(dir, results.Pages)
 	if err != nil {
 		t.Fatalf("unregistered(%s, results.Pages): %v", dir, err)

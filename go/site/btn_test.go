@@ -49,7 +49,7 @@ func TestBtnRendersTheExamples(t *testing.T) {
 		{"variants", g.Group{buyLink(primary, medium), buyLink(secondary, medium), buyLink(site.BtnVariantSecondaryNeutral, medium)}},
 		{"disabled", g.Group{disabled(primary), disabled(secondary)}},
 	} {
-		example.Check(t, tc.node, "site/btn/examples/"+tc.path+".html")
+		example.Check(t, tc.node, "../../components/site/btn/examples/"+tc.path+".html")
 	}
 }
 

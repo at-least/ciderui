@@ -30,7 +30,7 @@ func sidebarNodes() console.ConsoleSidebar {
 }
 
 func TestSidebarRendersTheExample(t *testing.T) {
-	example.Check(t, sidebarNodes(), "console/console-sidebar/examples/sidebar.html")
+	example.Check(t, sidebarNodes(), "../../components/console/console-sidebar/examples/sidebar.html")
 }
 
 func sidebar() console.ConsoleSidebar {

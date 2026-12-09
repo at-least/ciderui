@@ -615,18 +615,22 @@ func TestSaidNamesWhatTheSimulatorLeavesOut(t *testing.T) {
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
+	repo, repoErr := kit.FindRepo(".")
+	if repoErr != nil {
+		t.Fatalf("kit.FindRepo(.): %v", repoErr)
+	}
 	var pages [][]byte
 	for _, name := range []string{"page.html", "ring.html"} {
-		page, err := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), name))
+		page, err := os.ReadFile(filepath.Join(repo.ReferenceDir("details"), name))
 		if err != nil {
 			t.Fatal(err)
 		}
 		pages = append(pages, page)
 	}
 	// no tools: the browser is refused before a page is built or written
-	held, err := run(nil)
+	held, err := run(repo, nil)
 	for i, name := range []string{"page.html", "ring.html"} {
-		if page, readErr := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), name)); readErr != nil || !bytes.Equal(page, pages[i]) {
+		if page, readErr := os.ReadFile(filepath.Join(repo.ReferenceDir("details"), name)); readErr != nil || !bytes.Equal(page, pages[i]) {
 			t.Errorf("run() with BROWSER empty changed %s (read error %v)", name, readErr)
 		}
 	}

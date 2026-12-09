@@ -11,7 +11,6 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/records"
 )
@@ -20,8 +19,9 @@ var btnHint = records.ChromiumRecord + " ./components/console/btn"
 
 func TestRecordHintNamesTheCommandAtThePartsPackage(t *testing.T) {
 	t.Parallel()
-	dir := filepath.Join(kit.Root, "components", "console", "btn")
-	if got := recordHint(records.ChromiumRecord, dir); got != btnHint {
+	root := filepath.FromSlash("/a/checkout")
+	dir := filepath.Join(root, "components", "console", "btn")
+	if got := recordHint(records.ChromiumRecord, root, dir); got != btnHint {
 		t.Errorf("recordHint(%s) = %q, want %q", dir, got, btnHint)
 	}
 }

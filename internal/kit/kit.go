@@ -14,24 +14,29 @@ import (
 	"github.com/at-least/ciderui/internal/pinned"
 )
 
-// Root walks up from the working directory rather than compile path so binaries run in copies or other machines.
-var Root = func() string {
-	dir, err := os.Getwd()
+// Repo is a checkout of this repository, by the directory that holds its go.mod.
+type Repo struct {
+	Root string
+}
+
+// FindRepo walks up from dir, not from the compile path, so a binary runs in a copy or on another machine.
+func FindRepo(dir string) (Repo, error) {
+	dir, err := filepath.Abs(dir)
 	if err != nil {
-		panic(err)
+		return Repo{}, fmt.Errorf("kit: %w", err)
 	}
 	for {
 		mod, err := os.ReadFile(filepath.Join(dir, "go.mod"))
 		if err == nil && strings.HasPrefix(string(mod), "module github.com/at-least/ciderui\n") {
-			return dir
+			return Repo{Root: dir}, nil
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			panic("kit: no github.com/at-least/ciderui go.mod above " + dir)
+			return Repo{}, fmt.Errorf("kit: no github.com/at-least/ciderui go.mod above %s", dir)
 		}
 		dir = parent
 	}
-}()
+}
 
 type Surface struct {
 	Name, Open, Close string
@@ -72,12 +77,10 @@ type Part struct {
 }
 
 // Parts returns components sorted by name, pinning CSS import order for equal-specificity rules.
-func Parts() ([]Part, error) { return partsIn(Root) }
-
-func partsIn(root string) ([]Part, error) {
+func (r Repo) Parts() ([]Part, error) {
 	var parts []Part
 	for _, set := range Sets {
-		entries, err := os.ReadDir(filepath.Join(root, "components", set.Name))
+		entries, err := os.ReadDir(filepath.Join(r.Root, "components", set.Name))
 		if err != nil {
 			return nil, fmt.Errorf("kit: parts: %w", err)
 		}
@@ -155,20 +158,20 @@ func tailwindSource(tools *pinned.Cache, entry string) (string, error) {
 	return tailwind(tools, path)
 }
 
-func Compile(tools *pinned.Cache, sheet Sheet) (string, error) {
-	entry, err := tailwindEntry(Root, sheet)
+func (r Repo) Compile(tools *pinned.Cache, sheet Sheet) (string, error) {
+	entry, err := tailwindEntry(r.Root, sheet)
 	if err != nil {
 		return "", err
 	}
 	return tailwindSource(tools, entry)
 }
 
-func CompileOwnSheet(tools *pinned.Cache, classes string) (string, error) {
-	return tailwindSource(tools, pinned.UtilitiesEntry(filepath.Join(Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes)))
+func (r Repo) CompileOwnSheet(tools *pinned.Cache, classes string) (string, error) {
+	return tailwindSource(tools, pinned.UtilitiesEntry(filepath.Join(r.Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes)))
 }
 
-func Shipped(set string) (string, error) {
-	raw, err := os.ReadFile(filepath.Join(Root, "dist", set+".css"))
+func (r Repo) Shipped(set string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(r.Root, "dist", set+".css"))
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
 	}
@@ -213,31 +216,28 @@ func distSheet(imports, classes, sources []string) Sheet {
 	}
 }
 
-func compileDist(tools *pinned.Cache, set string) (string, error) {
-	all, err := Parts()
+func (r Repo) compileDist(tools *pinned.Cache, set string) (string, error) {
+	all, err := r.Parts()
 	if err != nil {
 		return "", err
 	}
 	utilitySheets, imports, sources := distInputs(set, all)
 	var classes []string
 	for _, sheet := range utilitySheets {
-		raw, err := os.ReadFile(filepath.Join(Root, sheet))
+		raw, err := os.ReadFile(filepath.Join(r.Root, sheet))
 		if err != nil {
 			return "", fmt.Errorf("kit: %w", err)
 		}
 		classes = append(classes, extractUtilities(raw)...)
 	}
-	return Compile(tools, distSheet(imports, classes, sources))
+	return r.Compile(tools, distSheet(imports, classes, sources))
 }
 
-func compileZolaTheme(tools *pinned.Cache) (string, error) {
-	return tailwind(tools, filepath.Join(Root, "zola/css/ciderui-zola.css"))
-}
-
-func WriteAll(tools *pinned.Cache) error {
-	return writeAll(Root, Sets,
-		func(set string) (string, error) { return compileDist(tools, set) },
-		func() (string, error) { return compileZolaTheme(tools) })
+// WriteAll compiles dist/'s sheets and the Zola theme's, then writes them
+func (r Repo) WriteAll(tools *pinned.Cache) error {
+	return writeAll(r.Root, Sets,
+		func(set string) (string, error) { return r.compileDist(tools, set) },
+		func() (string, error) { return tailwind(tools, filepath.Join(r.Root, "zola/css/ciderui-zola.css")) })
 }
 
 func writeAll(root string, sets []Set, buildDist func(string) (string, error), buildZola func() (string, error)) error {
@@ -317,14 +317,12 @@ func (s builtSheet) write() (string, error) {
 	return name, nil
 }
 
-func ReferenceDir(site string) string { return filepath.Join(Root, "reference", site) }
+func (r Repo) ReferenceDir(site string) string { return filepath.Join(r.Root, "reference", site) }
 
-func ResultsDir(site string) string { return filepath.Join(ReferenceDir(site), "results") }
+func (r Repo) ResultsDir(site string) string { return filepath.Join(r.ReferenceDir(site), "results") }
 
-func ExampleFiles(part Part) ([]string, error) { return exampleFilesIn(Root, part) }
-
-func exampleFilesIn(root string, part Part) ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join(root, part.Dir, "examples"))
+func (r Repo) ExampleFiles(part Part) ([]string, error) {
+	entries, err := os.ReadDir(filepath.Join(r.Root, part.Dir, "examples"))
 	if err != nil {
 		return nil, fmt.Errorf("kit: %w", err)
 	}
@@ -337,18 +335,16 @@ func exampleFilesIn(root string, part Part) ([]string, error) {
 	return files, nil
 }
 
-func ExampleHTML(part Part, file string) (string, error) { return exampleHTMLIn(Root, part, file) }
-
-func exampleHTMLIn(root string, part Part, file string) (string, error) {
-	raw, err := os.ReadFile(filepath.Join(root, part.Dir, "examples", file))
+func (r Repo) ExampleHTML(part Part, file string) (string, error) {
+	raw, err := os.ReadFile(filepath.Join(r.Root, part.Dir, "examples", file))
 	if err != nil {
 		return "", fmt.Errorf("kit: %w", err)
 	}
 	return string(raw), nil
 }
 
-func FramedExampleHTML(part Part, file string) (string, error) {
-	html, err := ExampleHTML(part, file)
+func (r Repo) FramedExampleHTML(part Part, file string) (string, error) {
+	html, err := r.ExampleHTML(part, file)
 	if err != nil {
 		return "", err
 	}

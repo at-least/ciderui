@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/example"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 )
 
@@ -30,6 +31,7 @@ var markupCases = []struct{ example, tera string }{
 // every case on one page, each between its own begin and end comment:
 // one build for all, and a case's markup cut out exactly
 func TestComponentsWriteTheExamples(t *testing.T) {
+	repo := harness.Repo(t)
 	var page strings.Builder
 	for _, tc := range markupCases {
 		fmt.Fprintf(&page, "<!--begin %s-->\n%s\n<!--end %s-->\n", tc.example, tc.tera, tc.example)
@@ -52,7 +54,7 @@ func TestComponentsWriteTheExamples(t *testing.T) {
 			t.Fatalf("%s: no end comment in the built page", tc.example)
 		}
 		part, file, _ := strings.Cut(tc.example, "/")
-		src, err := kit.ExampleHTML(kit.Part{Set: "site", Name: part, Dir: "components/site/" + part}, file+".html")
+		src, err := repo.ExampleHTML(kit.Part{Set: "site", Name: part, Dir: "components/site/" + part}, file+".html")
 		if err != nil {
 			t.Fatal(err)
 		}
