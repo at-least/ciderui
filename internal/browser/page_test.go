@@ -165,6 +165,7 @@ func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open(a page with a paragraph that changes color under the pointer): %v", err)
 	}
+	before := styleCount(t, page)
 	if _, err = page.Read("p", []string{"colr"}, ReadOptions{State: []string{"hover"}}); err == nil {
 		t.Fatalf("Read(p, colr, hover forced) = nil, want the unknown name to fail it")
 	}
@@ -172,9 +173,8 @@ func TestReadDropsTheStateItForcedWhenTheReadFails(t *testing.T) {
 	if readErr != nil || values["color"] != "rgb(1, 2, 3)" {
 		t.Errorf("Read(p, color) after a failed read that forced hover = (%v, %v), want the color rgb(1, 2, 3) of an element under no pointer", values, readErr)
 	}
-	still, evalErr := page.Evaluate(`() => document.querySelector('[data-cui-still]') !== null`, nil)
-	if evalErr != nil || still != false {
-		t.Errorf("the still tag after a failed read that forced a state: there is one = %v (%v), want false", still, evalErr)
+	if after := styleCount(t, page); after != before {
+		t.Errorf("style elements after a failed read that forced a state = %s, want the %s before it", after, before)
 	}
 	if closeErr := page.Close(); closeErr != nil {
 		t.Errorf("Close of the page = %v, want nil", closeErr)
@@ -234,6 +234,7 @@ func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open(a page with a paragraph that changes color under the pointer): %v", err)
 	}
+	before := styleCount(t, page)
 	hovered, err := page.Read("p", []string{"color"}, ReadOptions{State: []string{"hover"}})
 	if err != nil || hovered["color"] != "rgb(9, 9, 9)" {
 		t.Errorf("Read(p, color, hover forced) = (%v, %v), want the hover color rgb(9, 9, 9)", hovered, err)
@@ -242,9 +243,8 @@ func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
 	if err != nil || own["color"] != "rgb(1, 2, 3)" {
 		t.Errorf("Read(p, color) after a read that forced hover = (%v, %v), want the color rgb(1, 2, 3) of an element under no pointer", own, err)
 	}
-	still, err := page.Evaluate(`() => document.querySelector('[data-cui-still]') !== null`, nil)
-	if err != nil || still != false {
-		t.Errorf("a still tag is left after a read that forced a state: %v (%v), want false", still, err)
+	if after := styleCount(t, page); after != before {
+		t.Errorf("style elements after a read that forced a state = %s, want the %s before it", after, before)
 	}
 	if _, err := page.Read("#nowhere", []string{"color"}, ReadOptions{State: []string{"hover"}}); err == nil || !strings.Contains(err.Error(), "browser: no element for #nowhere") {
 		t.Errorf("Read(#nowhere, color, hover forced) = %v, want an error holding %q", err, "browser: no element for #nowhere")
@@ -252,4 +252,18 @@ func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
 	if closeErr := page.Close(); closeErr != nil {
 		t.Errorf("Close of the page = %v, want nil", closeErr)
 	}
+}
+
+// styleCount is how many style elements the page holds, as text
+func styleCount(t *testing.T, page *Page) string {
+	t.Helper()
+	count, err := page.Evaluate(`() => String(document.querySelectorAll('style').length)`, nil)
+	if err != nil {
+		t.Fatalf("the page's style elements: %v", err)
+	}
+	text, ok := count.(string)
+	if !ok {
+		t.Fatalf("the page's style elements gave %v", count)
+	}
+	return text
 }

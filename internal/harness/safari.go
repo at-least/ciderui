@@ -134,7 +134,7 @@ func safariOpener(t *testing.T, css string) func(Case) (casePage, error) {
 	// specificity higher
 	css += safariRootLight
 	pages, origin := safariServe(t)
-	session, err := probe.Open("safari", "about:blank", &probe.Options{SafariStays: true})
+	session, err := probe.Open("safari", "about:blank", &probe.Options{ReuseSafari: true})
 	must(t, err)
 	t.Cleanup(func() {
 		if closeErr := session.Close(); closeErr != nil {

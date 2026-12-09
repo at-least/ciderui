@@ -49,7 +49,7 @@ linters:
     nakedret:
       max-func-lines: 5
     ireturn:
-      # gomponents.Node is the kit's HTML node interface in published APIs; ojson.Value is internal/ojson's sealed JSON AST interface; probe.Page abstracts Safari WebDriver and Playwright; playwright-go exposes Page, BrowserContext and Frame only as interfaces
+      # gomponents.Node is the kit's HTML node interface in published APIs; ojson.Value is internal/ojson's sealed JSON AST interface; probe.Page abstracts Safari WebDriver and Playwright; playwright-go exposes Page, BrowserContext, Frame and ElementHandle only as interfaces
       allow:
         - anon
         - error
@@ -59,7 +59,7 @@ linters:
         - 'maragu\.dev/gomponents\.Node'
         - 'github\.com/at-least/ciderui/internal/ojson\.Value'
         - 'github\.com/at-least/ciderui/internal/probe\.Page'
-        - 'github\.com/mxschmitt/playwright-go\.(Page|BrowserContext|Frame)'
+        - 'github\.com/mxschmitt/playwright-go\.(Page|BrowserContext|Frame|ElementHandle)'
     perfsprint:
       int-conversion: false
       integer-format: false
@@ -159,7 +159,7 @@ linters:
           msg: compare with == or slices.Equal, maps.Equal
         - pkg: ^github\.com/mxschmitt/playwright-go$
           pattern: ^playwright\.Run$
-          msg: launch Playwright only in internal/browser, internal/probe or internal/signedin
+          msg: launch Playwright only in internal/probe or internal/signedin
         - pkg: ^log/slog$
           pattern: ^slog\.(New|NewJSONHandler|NewTextHandler|NewLogLogger|Default|SetDefault|SetLogLoggerLevel)$
           msg: the logger is made once in main and passed down; a test's is its own
@@ -174,8 +174,8 @@ linters:
       - path: ^(go/cmd/[^/]+|scripts/[^/]+|reference/[^/]+|internal/signedin)/[^/]+\.go$
         linters: [forbidigo]
         text: (package main alone|context\.Background starts in main)
-      # internal/browser, internal/probe and internal/signedin are the three Playwright runners
-      - path: ^internal/(browser|probe|signedin)/[^/]+\.go$
+      # internal/probe and internal/signedin are the two Playwright runners (internal/browser launches through probe.Launch)
+      - path: ^internal/(probe|signedin)/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
       # internal/browser and internal/harness are the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run; Tools builds the pinned tools a test reads)

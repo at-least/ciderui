@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"net/http"
 	"os"
@@ -53,29 +52,17 @@ func run() (bool, error) {
 		return false, err
 	}
 	html := string(raw)
-	server, origin, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		if req.Method == http.MethodPost && req.RequestURI == "/report" {
-			body, reqErr := io.ReadAll(req.Body)
-			if reqErr != nil {
-				http.Error(w, reqErr.Error(), http.StatusBadRequest)
-				return
-			}
-			val, reqErr := ojson.Parse(body)
-			if reqErr != nil {
-				http.Error(w, reqErr.Error(), http.StatusBadRequest)
-				return
-			}
-			reports.Add(val)
-			w.WriteHeader(http.StatusNoContent)
-			return
-		}
+	mux := http.NewServeMux()
+	mux.Handle("POST /report", reports)
+	mux.HandleFunc("/", func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		if strings.Contains(req.RequestURI, "plain") {
 			w.Write([]byte(strings.Replace(html, `<html lang="en">`, `<html lang="en" class="plain">`, 1)))
 			return
 		}
 		w.Write(raw)
-	}))
+	})
+	server, origin, err := probe.ServeHandler(mux)
 	if err != nil {
 		return false, err
 	}
@@ -87,12 +74,12 @@ func run() (bool, error) {
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
 			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, simulatorSteps)
 			if tapErr != nil {
-				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(reports.Arrived()))
+				fmt.Printf("reported before the failure: %s\n", ojson.Marshal(reports.Take()))
 				return xcuitest.Result{}, nil, tapErr
 			}
 			// the page shows `reported N` once the server answered its Nth POST, and the test
 			// waits for that before its next tap: every report has landed by the time Taps returns
-			return result, reports.Arrived(), nil
+			return result, reports.Take(), nil
 		}
 		_, plain, plainErr := onIOS("/?plain")
 		if plainErr != nil {

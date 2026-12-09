@@ -200,6 +200,8 @@ func call(frame playwright.Frame, fn string, arg any) (ojson.Value, error) {
 type session struct {
 	page playwright.Page
 	cdp  playwright.CDPSession
+	// the touch screen of a touch spec, nil in another
+	touch *probe.Touch
 }
 
 func (s session) send(method string, params map[string]any) (map[string]any, error) {
@@ -502,9 +504,9 @@ func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
 	if err != nil {
 		return session{}, err
 	}
-	devTools := session{page: pwPage, cdp: cdp}
+	devTools := session{page: pwPage, cdp: cdp, touch: nil}
 	if spec.Touch {
-		if err = probe.TouchScreen(cdp); err != nil {
+		if devTools.touch, err = probe.TouchScreen(cdp); err != nil {
 			return session{}, err
 		}
 		if err = reload(); err != nil {
@@ -656,7 +658,7 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 		if box == nil || box.Width == 0 || box.Height == 0 {
 			return fmt.Errorf("%s: %s has no box to tap", probeSpec.Name, act.target)
 		}
-		if err := probe.TouchTap(r.devTools.cdp, box.X+box.Width/2, box.Y+box.Height/2); err != nil {
+		if err := r.devTools.touch.Tap(box.X+box.Width/2, box.Y+box.Height/2); err != nil {
 			return err
 		}
 		if err := settle(); err != nil {

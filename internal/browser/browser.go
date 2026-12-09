@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/kit"
+	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -43,28 +44,19 @@ func launch(tb testing.TB, fonts string) (*Browser, error) {
 	if os.Getenv("CIDERUI_CONTAINER") != "1" {
 		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
 	}
-	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
+	launched, err := probe.Launch("chromium", nil)
 	if err != nil {
-		return nil, fmt.Errorf("playwright: %w", err)
-	}
-	// on Linux Chromium hints every glyph to a whole-pixel advance without
-	// --font-render-hinting=none (reference/tracking/)
-	launched, err := driver.Chromium.Launch(playwright.BrowserTypeLaunchOptions{Args: []string{"--font-render-hinting=none"}})
-	if err != nil {
-		if stopErr := driver.Stop(); stopErr != nil {
-			return nil, fmt.Errorf("launch: %w (stop driver: %w)", err, stopErr)
-		}
-		return nil, fmt.Errorf("launch: %w", err)
+		return nil, err
 	}
 	tb.Cleanup(func() {
-		if err := launched.Close(); err != nil {
+		if err := launched.Browser.Close(); err != nil {
 			tb.Errorf("browser: close: %v", err)
 		}
-		if err := driver.Stop(); err != nil {
+		if err := launched.Driver.Stop(); err != nil {
 			tb.Errorf("browser: stop: %v", err)
 		}
 	})
-	return &Browser{browser: launched, fonts: fonts}, nil
+	return &Browser{browser: launched.Browser, fonts: fonts}, nil
 }
 
 // each browser has a playwright-go pipe of its own: the pipe's Send holds no lock, so concurrent messages over
@@ -295,10 +287,8 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 const failedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
 
 func (p *Page) load(css, html string, options Options) error {
-	// the DevTools protocol's touch emulation is what makes (hover: none)
-	// match: Chromium ignores an emulated hover media feature
 	if options.Touch {
-		if _, err := p.cdp.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
+		if _, err := probe.TouchScreen(p.cdp); err != nil {
 			return fmt.Errorf("browser: touch: %w", err)
 		}
 	}
@@ -433,11 +423,11 @@ func (p *Page) read(selector string, props []string, options ReadOptions) (value
 		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
 	}
 	if len(options.State) > 0 {
-		node, forceErr := p.forceState(target, options.State)
+		node, still, forceErr := p.forceState(target, options.State)
 		if forceErr != nil {
 			return nil, forceErr
 		}
-		defer func() { err = errors.Join(err, p.releaseState(node, options.State)) }()
+		defer func() { err = errors.Join(err, p.releaseState(node, still, options.State)) }()
 	}
 	raw, err := p.Page.Evaluate(ReadValues, []any{selector, props, options.Pseudo})
 	if err != nil {
@@ -446,62 +436,58 @@ func (p *Page) read(selector string, props []string, options ReadOptions) (value
 	return DecodeReadValues(selector, raw)
 }
 
-func (p *Page) forceState(selector string, state []string) (any, error) {
+// forceState gives the node forced and the style that holds transitions off, which releaseState removes
+func (p *Page) forceState(selector string, state []string) (any, playwright.ElementHandle, error) {
 	doc, err := p.cdp.Send("DOM.getDocument", map[string]any{"depth": 0})
 	if err != nil {
-		return nil, fmt.Errorf("browser: DOM.getDocument: %w", err)
+		return nil, nil, fmt.Errorf("browser: DOM.getDocument: %w", err)
 	}
 	docFields, ok := doc.(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("browser: DOM.getDocument gave %v", doc)
+		return nil, nil, fmt.Errorf("browser: DOM.getDocument gave %v", doc)
 	}
 	rootFields, ok := docFields["root"].(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("browser: DOM.getDocument root gave %v", docFields["root"])
+		return nil, nil, fmt.Errorf("browser: DOM.getDocument root gave %v", docFields["root"])
 	}
 	root := rootFields["nodeId"]
 	found, err := p.cdp.Send("DOM.querySelector", map[string]any{"nodeId": root, "selector": selector})
 	if err != nil {
-		return nil, fmt.Errorf("browser: DOM.querySelector %s: %w", selector, err)
+		return nil, nil, fmt.Errorf("browser: DOM.querySelector %s: %w", selector, err)
 	}
 	foundFields, ok := found.(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("browser: DOM.querySelector %s gave %v", selector, found)
+		return nil, nil, fmt.Errorf("browser: DOM.querySelector %s gave %v", selector, found)
 	}
 	node := foundFields["nodeId"]
 	if node == float64(0) {
-		return nil, fmt.Errorf("browser: no element for %s", selector)
+		return nil, nil, fmt.Errorf("browser: no element for %s", selector)
 	}
 	// transitions off until styles are flushed after the forced state is
 	// dropped: a state's last change must land while they are off (reference/apple.com/)
 	still, err := p.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
 	if err != nil {
-		return nil, fmt.Errorf("browser: still: %w", err)
-	}
-	if _, err := still.Evaluate(`e => e.setAttribute('data-cui-still', '')`); err != nil {
-		return nil, errors.Join(fmt.Errorf("browser: still: %w", err), dropStill(still))
+		return nil, nil, fmt.Errorf("browser: still: %w", err)
 	}
 	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": state}); err != nil {
-		return nil, errors.Join(fmt.Errorf("browser: force %v: %w", state, err), dropStill(still))
+		return nil, nil, errors.Join(fmt.Errorf("browser: force %v: %w", state, err), dropStill(still))
 	}
-	return node, nil
+	return node, still, nil
 }
 
+// dropStill flushes styles, then removes the style that held transitions off
 func dropStill(still playwright.ElementHandle) error {
-	if _, err := still.Evaluate(`e => e.remove()`); err != nil {
+	if _, err := still.Evaluate(`e => { void document.body.offsetHeight; e.remove(); }`); err != nil {
 		return fmt.Errorf("browser: still: %w", err)
 	}
 	return nil
 }
 
-func (p *Page) releaseState(node any, state []string) error {
+func (p *Page) releaseState(node any, still playwright.ElementHandle, state []string) error {
 	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": []string{}}); err != nil {
 		return fmt.Errorf("browser: unforce %v: %w", state, err)
 	}
-	if _, err := p.Page.Evaluate(`() => { void document.body.offsetHeight; document.querySelector('[data-cui-still]').remove(); }`); err != nil {
-		return fmt.Errorf("browser: still: %w", err)
-	}
-	return nil
+	return dropStill(still)
 }
 
 func DecodeReadValues(selector string, raw any) (map[string]string, error) {

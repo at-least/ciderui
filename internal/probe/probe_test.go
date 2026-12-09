@@ -238,6 +238,21 @@ func TestBrowserGivesTheBrowserNamed(t *testing.T) {
 	}
 }
 
+func TestBrowserRefusesANameOpenHasNoBrowserFor(t *testing.T) {
+	got, err := Browser("netscape")
+	if want := "no browser netscape: safari, ios, chrome, chromium or firefox"; err == nil || err.Error() != want || errors.Is(err, ErrNoBrowser) || got != "" {
+		t.Errorf("Browser(netscape) = (%q, %v), want (\"\", %q), no ErrNoBrowser", got, err, want)
+	}
+}
+
+func TestLaunchRefusesABrowserPlaywrightHasNot(t *testing.T) {
+	for _, name := range []string{"safari", "ios", "netscape"} {
+		if _, err := Launch(name, nil); err == nil || err.Error() != "probe: launch "+name+": no Playwright browser" {
+			t.Errorf("Launch(%s) error = %v, want no Playwright browser", name, err)
+		}
+	}
+}
+
 func TestDriveOf(t *testing.T) {
 	for _, tc := range []struct {
 		browser string
@@ -299,55 +314,55 @@ func TestDriveClick(t *testing.T) {
 
 func TestReportsKeepEveryReportInItsOrder(t *testing.T) {
 	reports := &Reports{}
-	if got := reports.Arrived(); string(ojson.MarshalCompact(got)) != "[]" {
-		t.Errorf("Arrived() on reports holding none = %s, want []", ojson.MarshalCompact(got))
+	if got := reports.Take(); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("Take() on reports holding none = %s, want []", ojson.MarshalCompact(got))
 	}
 	const steps = 5
 	for i := range steps + 1 {
 		reports.Add(ojson.Float(float64(i)))
 	}
 	want := ojson.Array{ojson.Float(0), ojson.Float(1), ojson.Float(2), ojson.Float(3), ojson.Float(4), ojson.Float(5)}
-	if got := reports.Arrived(); !slices.Equal(got, want) {
-		t.Errorf("Arrived() on reports holding one more than %d = %s, want %s", steps, ojson.MarshalCompact(got), ojson.MarshalCompact(want))
+	if got := reports.Take(); !slices.Equal(got, want) {
+		t.Errorf("Take() on reports holding one more than %d = %s, want %s", steps, ojson.MarshalCompact(got), ojson.MarshalCompact(want))
 	}
-	if got := reports.Arrived(); string(ojson.MarshalCompact(got)) != "[]" {
-		t.Errorf("Arrived() on reports already taken from = %s, want []", ojson.MarshalCompact(got))
+	if got := reports.Take(); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("Take() on reports already taken from = %s, want []", ojson.MarshalCompact(got))
 	}
 }
 
-func TestReportsTake(t *testing.T) {
+func TestReportsNext(t *testing.T) {
 	reports := &Reports{}
 	began := time.Now()
-	if got, ok := reports.Take(30 * time.Millisecond); ok || got != nil {
-		t.Errorf("Take(30ms) on reports holding none = (%v, %v), want (nil, false)", got, ok)
+	if got, ok := reports.Next(30 * time.Millisecond); ok || got != nil {
+		t.Errorf("Next(30ms) on reports holding none = (%v, %v), want (nil, false)", got, ok)
 	}
 	if waited := time.Since(began); waited < 30*time.Millisecond {
-		t.Errorf("Take(30ms) on reports holding none gave up after %s, want no sooner than 30ms", waited)
+		t.Errorf("Next(30ms) on reports holding none gave up after %s, want no sooner than 30ms", waited)
 	}
 	reports.Add(ojson.String("first"))
 	reports.Add(ojson.String("second"))
-	if got, ok := reports.Take(0); !ok || got != ojson.String("first") {
-		t.Errorf("Take(0) on reports holding two = (%v, %v), want (%q, true)", got, ok, "first")
+	if got, ok := reports.Next(0); !ok || got != ojson.String("first") {
+		t.Errorf("Next(0) on reports holding two = (%v, %v), want (%q, true)", got, ok, "first")
 	}
-	if got, ok := reports.Take(0); !ok || got != ojson.String("second") {
-		t.Errorf("Take(0) again = (%v, %v), want (%q, true)", got, ok, "second")
+	if got, ok := reports.Next(0); !ok || got != ojson.String("second") {
+		t.Errorf("Next(0) again = (%v, %v), want (%q, true)", got, ok, "second")
 	}
 	go reports.Add(ojson.String("while it waits"))
-	if got, ok := reports.Take(5 * time.Second); !ok || got != ojson.String("while it waits") {
-		t.Errorf("Take(5s) on reports given one while waiting = (%v, %v), want (%q, true)", got, ok, "while it waits")
+	if got, ok := reports.Next(5 * time.Second); !ok || got != ojson.String("while it waits") {
+		t.Errorf("Next(5s) on reports given one while waiting = (%v, %v), want (%q, true)", got, ok, "while it waits")
 	}
-	if got := reports.Arrived(); string(ojson.MarshalCompact(got)) != "[]" {
-		t.Errorf("Arrived() after each report was taken = %s, want []", ojson.MarshalCompact(got))
+	if got := reports.Take(); string(ojson.MarshalCompact(got)) != "[]" {
+		t.Errorf("Take() after each report was taken = %s, want []", ojson.MarshalCompact(got))
 	}
 }
 
-func TestReportsTakeIsWokenByTheReportItWaitsFor(t *testing.T) {
+func TestReportsNextIsWokenByTheReportItWaitsFor(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		reports := &Reports{}
 		taken := make(chan ojson.Value, 1)
 		go func() {
-			value, _ := reports.Take(time.Hour)
+			value, _ := reports.Next(time.Hour)
 			taken <- value
 		}()
 		synctest.Wait()
@@ -356,12 +371,29 @@ func TestReportsTakeIsWokenByTheReportItWaitsFor(t *testing.T) {
 		select {
 		case value := <-taken:
 			if value != ojson.String("posted") {
-				t.Errorf("Take(an hour) given a report = %v, want %v", value, ojson.String("posted"))
+				t.Errorf("Next(an hour) given a report = %v, want %v", value, ojson.String("posted"))
 			}
 		default:
-			t.Fatal("Take(an hour) is still waiting the moment after a report came, want it woken at once")
+			t.Fatal("Next(an hour) is still waiting the moment after a report came, want it woken at once")
 		}
 	})
+}
+
+func TestReportsKeepTheJSONAPagePostsAndRefuseWhatIsNot(t *testing.T) {
+	reports := &Reports{}
+	for _, tc := range []struct {
+		body string
+		want int
+	}{{`{"b":1,"a":2}`, http.StatusNoContent}, {`{"b":`, http.StatusBadRequest}} {
+		answer := httptest.NewRecorder()
+		reports.ServeHTTP(answer, httptest.NewRequest(http.MethodPost, "/report", strings.NewReader(tc.body)))
+		if answer.Code != tc.want {
+			t.Errorf("POST %s answered %d, want %d", tc.body, answer.Code, tc.want)
+		}
+	}
+	if got := string(ojson.MarshalCompact(reports.Take())); got != `[{"b":1,"a":2}]` {
+		t.Errorf("Take() after a report and a body that is no JSON = %s, want the report alone in its keys' order", got)
+	}
 }
 
 func TestLockSafariRefusedWhileHeldNamingTheHolder(t *testing.T) {
@@ -442,41 +474,20 @@ func TestOpenRefusesABrowserItHasNoneFor(t *testing.T) {
 	}
 }
 
-func TestSafariQuits(t *testing.T) {
+func TestPlanSafari(t *testing.T) {
 	cases := []struct {
 		name             string
-		simulator, stays bool
-		want             bool
+		simulator, reuse bool
+		want             safariPlan
 	}{
-		{name: "default", want: true},
-		{name: "stays", stays: true},
-		{name: "simulator", simulator: true},
-		{name: "simulator, stays", simulator: true, stays: true},
+		{name: "default", want: safariPlan{quitFirst: true, retry: false}},
+		{name: "reuse", reuse: true, want: safariPlan{quitFirst: false, retry: true}},
+		{name: "simulator", simulator: true, want: safariPlan{quitFirst: false, retry: false}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := safariQuits(tc.simulator, tc.stays); got != tc.want {
-				t.Errorf("safariQuits(simulator=%v, stays=%v) = %v, want %v", tc.simulator, tc.stays, got, tc.want)
-			}
-		})
-	}
-}
-
-func TestRetriesOpen(t *testing.T) {
-	cases := []struct {
-		name             string
-		simulator, stays bool
-		want             bool
-	}{
-		{name: "stays", stays: true, want: true},
-		{name: "default"},
-		{name: "simulator", simulator: true},
-		{name: "simulator, stays", simulator: true, stays: true},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := retriesOpen(tc.simulator, tc.stays); got != tc.want {
-				t.Errorf("retriesOpen(simulator=%v, stays=%v) = %v, want %v", tc.simulator, tc.stays, got, tc.want)
+			if got := planSafari(tc.simulator, tc.reuse); got != tc.want {
+				t.Errorf("planSafari(simulator=%v, reuse=%v) = %+v, want %+v", tc.simulator, tc.reuse, got, tc.want)
 			}
 		})
 	}
@@ -488,8 +499,8 @@ func TestSafariCapabilities(t *testing.T) {
 		target safariTarget
 		want   map[string]any
 	}{
-		{name: "safari", target: safariTarget{}, want: map[string]any{"browserName": "safari"}},
-		{name: "ios", target: safariTarget{simulator: true}, want: map[string]any{
+		{name: "safari", target: safariTargetOf(Safari), want: map[string]any{"browserName": "safari"}},
+		{name: "ios", target: safariTargetOf(Simulator), want: map[string]any{
 			"browserName": "safari", "platformName": "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone", "safari:platformVersion": "27.2",
 		}},
 	}
@@ -539,9 +550,9 @@ func TestRefused(t *testing.T) {
 		{name: "safari with ForcedColors", browser: "safari", options: &Options{ForcedColors: true}, want: "no Playwright options in safari"},
 		{name: "ios with ForcedColors", browser: "ios", options: &Options{ForcedColors: true}, want: "no Playwright options in ios"},
 		{name: "safari with Dark", browser: "safari", options: &Options{Dark: true}, want: "no Playwright options in safari"},
-		{name: "safari with SafariStays", browser: "safari", options: &Options{SafariStays: true}, want: ""},
-		{name: "ios with SafariStays", browser: "ios", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not ios"},
-		{name: "firefox with SafariStays", browser: "firefox", options: &Options{SafariStays: true}, want: "SafariStays applies only to safari, not firefox"},
+		{name: "safari with ReuseSafari", browser: "safari", options: &Options{ReuseSafari: true}, want: ""},
+		{name: "ios with ReuseSafari", browser: "ios", options: &Options{ReuseSafari: true}, want: "ReuseSafari applies only to safari, not ios"},
+		{name: "firefox with ReuseSafari", browser: "firefox", options: &Options{ReuseSafari: true}, want: "ReuseSafari applies only to safari, not firefox"},
 		{name: "chromium with everything Playwright's", browser: "chromium", options: &Options{Page: &playwright.BrowserNewPageOptions{}, ForcedColors: true, Dark: true}, want: ""},
 		{name: "ios with no options", browser: "ios", options: nil, want: ""},
 	}
@@ -562,9 +573,41 @@ func errText(err error) string {
 	return err.Error()
 }
 
+func mustPlan(t *testing.T, name string, options *Options) playwrightPlan {
+	t.Helper()
+	plan, err := planPlaywright(name, options)
+	if err != nil {
+		t.Fatalf("planPlaywright(%s): %v", name, err)
+	}
+	return plan
+}
+
+// each name's drive, and the engine and channel Launch and Open start for it
+func TestBrowsersTable(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		drive           Drive
+		engine, channel string
+	}{
+		{"chrome", Playwright, "chromium", "chrome"},
+		{"chromium", Playwright, "chromium", ""},
+		{"firefox", Playwright, "firefox", ""},
+		{"safari", Safari, "", ""},
+		{"ios", Simulator, "", ""},
+	} {
+		known, ok := browsers[tc.name]
+		if want := (playwrightTarget{engine: tc.engine, channel: tc.channel}); !ok || known.drive != tc.drive || known.target != want {
+			t.Errorf("browsers[%s] = (%+v, %v), want drive %d and %+v", tc.name, known, ok, tc.drive, want)
+		}
+	}
+	if len(browsers) != 5 {
+		t.Errorf("browsers holds %d names, want the five above", len(browsers))
+	}
+}
+
 func TestPlanPlaywright(t *testing.T) {
 	t.Run("chromium default", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "chromium", channel: ""}, nil)
+		plan := mustPlan(t, "chromium", nil)
 		if wantArgs := []string{"--font-render-hinting=none"}; !slices.Equal(plan.launch.Args, wantArgs) {
 			t.Errorf("planPlaywright(chromium, nil).launch.Args = %v, want %v", plan.launch.Args, wantArgs)
 		}
@@ -580,7 +623,7 @@ func TestPlanPlaywright(t *testing.T) {
 	})
 
 	t.Run("chromium forced dark", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "chromium", channel: ""}, &Options{ForcedColors: true, Dark: true})
+		plan := mustPlan(t, "chromium", &Options{ForcedColors: true, Dark: true})
 		if plan.page.ForcedColors == nil || *plan.page.ForcedColors != *playwright.ForcedColorsActive {
 			t.Errorf("planPlaywright(chromium, forced dark).page.ForcedColors = %v, want %q", plan.page.ForcedColors, *playwright.ForcedColorsActive)
 		}
@@ -590,7 +633,7 @@ func TestPlanPlaywright(t *testing.T) {
 	})
 
 	t.Run("chrome channel with forced colors", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "chromium", channel: "chrome"}, &Options{ForcedColors: true})
+		plan := mustPlan(t, "chrome", &Options{ForcedColors: true})
 		if plan.launch.Channel == nil || *plan.launch.Channel != "chrome" {
 			t.Errorf("planPlaywright(chrome).launch.Channel = %v, want %q", plan.launch.Channel, "chrome")
 		}
@@ -600,7 +643,7 @@ func TestPlanPlaywright(t *testing.T) {
 	})
 
 	t.Run("firefox default is headless", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, nil)
+		plan := mustPlan(t, "firefox", nil)
 		if plan.launch.Headless != nil {
 			t.Errorf("planPlaywright(firefox, nil).launch.Headless = %v, want nil, Playwright's default", plan.launch.Headless)
 		}
@@ -610,7 +653,7 @@ func TestPlanPlaywright(t *testing.T) {
 	})
 
 	t.Run("firefox forced colors", func(t *testing.T) {
-		plan := planPlaywright(playwrightTarget{engine: "firefox", channel: ""}, &Options{ForcedColors: true})
+		plan := mustPlan(t, "firefox", &Options{ForcedColors: true})
 		wantPrefs := map[string]any{"browser.display.document_color_use": 2}
 		if !maps.Equal(plan.launch.FirefoxUserPrefs, wantPrefs) {
 			t.Errorf("planPlaywright(firefox, forced).launch.FirefoxUserPrefs = %v, want %v", plan.launch.FirefoxUserPrefs, wantPrefs)
@@ -625,7 +668,7 @@ func TestPlanPlaywright(t *testing.T) {
 			Viewport: &playwright.Size{Width: 390, Height: 844},
 			HasTouch: playwright.Bool(true),
 		}
-		plan := planPlaywright(playwrightTarget{engine: "chromium", channel: ""}, &Options{Page: callerPage, ForcedColors: true})
+		plan := mustPlan(t, "chromium", &Options{Page: callerPage, ForcedColors: true})
 		if *plan.page.Viewport != (playwright.Size{Width: 390, Height: 844}) {
 			t.Errorf("planPlaywright(custom viewport).page.Viewport = %v, want 390x844", plan.page.Viewport)
 		}
@@ -1285,7 +1328,7 @@ func TestSafariErrorKeepsAMessageTheStackLacks(t *testing.T) {
 
 func TestTouchScreenTurnsOnATouchScreen(t *testing.T) {
 	session := &cdpDouble{}
-	if err := TouchScreen(session); err != nil {
+	if _, err := TouchScreen(session); err != nil {
 		t.Fatalf("TouchScreen error = %v, want nil", err)
 	}
 	want := []cdpRequest{{"Emulation.setTouchEmulationEnabled", `{"enabled":true,"maxTouchPoints":5}`}}
@@ -1294,31 +1337,36 @@ func TestTouchScreenTurnsOnATouchScreen(t *testing.T) {
 	}
 }
 
-func TestTouchTapTouchesThePoint(t *testing.T) {
+func TestTapTouchesThePoint(t *testing.T) {
 	session := &cdpDouble{}
-	if err := TouchTap(session, 195.5, 422); err != nil {
-		t.Fatalf("TouchTap(195.5, 422) error = %v, want nil", err)
+	touch, err := TouchScreen(session)
+	if err != nil {
+		t.Fatalf("TouchScreen error = %v, want nil", err)
+	}
+	session.requests = nil
+	if err := touch.Tap(195.5, 422); err != nil {
+		t.Fatalf("Tap(195.5, 422) error = %v, want nil", err)
 	}
 	want := []cdpRequest{
 		{"Input.dispatchTouchEvent", `{"touchPoints":[{"x":195.5,"y":422}],"type":"touchStart"}`},
 		{"Input.dispatchTouchEvent", `{"touchPoints":[],"type":"touchEnd"}`},
 	}
 	if !sameCDPRequests(session.requests, want) {
-		t.Errorf("TouchTap sent %+v, want %+v", session.requests, want)
+		t.Errorf("Tap sent %+v, want %+v", session.requests, want)
 	}
 }
 
 func TestTouchFunctionsFailNamingTheMethod(t *testing.T) {
 	session := &cdpDouble{err: errors.New("target closed")}
-	if err := TouchScreen(session); err == nil || err.Error() != "Emulation.setTouchEmulationEnabled: target closed" {
-		t.Errorf("TouchScreen on a closed target error = %v, want the method named", err)
+	if touch, err := TouchScreen(session); err == nil || err.Error() != "Emulation.setTouchEmulationEnabled: target closed" || touch != nil {
+		t.Errorf("TouchScreen on a closed target = (%v, %v), want no touch screen and the method named", touch, err)
 	}
 	session = &cdpDouble{err: errors.New("target closed")}
-	if err := TouchTap(session, 1, 2); err == nil || err.Error() != "Input.dispatchTouchEvent: target closed" {
-		t.Errorf("TouchTap on a closed target error = %v, want the method named", err)
+	if err := (&Touch{session: session}).Tap(1, 2); err == nil || err.Error() != "Input.dispatchTouchEvent: target closed" {
+		t.Errorf("Tap on a closed target error = %v, want the method named", err)
 	}
 	if len(session.requests) != 1 {
-		t.Errorf("TouchTap on a closed target sent %+v, want the touch's start alone", session.requests)
+		t.Errorf("Tap on a closed target sent %+v, want the touch's start alone", session.requests)
 	}
 }
 

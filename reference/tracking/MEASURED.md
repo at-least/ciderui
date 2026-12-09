@@ -32,7 +32,7 @@ What else it showed:
 - **The name.** `-apple-system` is Safari's alone (in Chrome it falls to another font, 0.065em off) and `BlinkMacSystemFont` is Chrome's alone (0.064em off in Safari); `system-ui` is the one name both take.
 - **The control.** On Linux, Chromium 151's `system-ui` is Noto Sans, 0.0075em to 0.0439em off apple.com's cut at every size: the probe fails where the font is not SF (`results/chromium-measure.json`).
 - **Safari's font loading.** On apple.com, `document.fonts.ready` never settles in Safari 27 (some of its icon faces stay loading), so the probe loads each face it measures explicitly and fails if one is not `loaded`.
-- **Linux's hinting.** Playwright's Chromium on Linux hints every glyph to a whole-pixel advance (100 of Inter's 17px "a" are 1000px; 942.141px with `--font-render-hinting=none`), so no width measured there means anything without that flag, which `main.go` passes. With it, Linux's widths are the Mac's: the Inter runs below agree with Chrome's and Safari's on macOS within 0.00006em a character.
+- **Linux's hinting.** Playwright's Chromium on Linux hints every glyph to a whole-pixel advance (100 of Inter's 17px "a" are 1000px; 942.141px with `--font-render-hinting=none`), so no width measured there means anything without that flag, which `internal/probe` passes. With it, Linux's widths are the Mac's: the Inter runs below agree with Chrome's and Safari's on macOS within 0.00006em a character.
 
 Not measured: a real iPhone (two simulators', iOS 26.5 and 27.2, not a device's), weights other than 400 and 600, Firefox on macOS (SF in Firefox: Playwright's Firefox does not run on the Mac over SSH; on Linux only Inter is measured in it), and the platforms where `system-ui` is not SF.
 

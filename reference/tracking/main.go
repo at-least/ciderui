@@ -335,7 +335,7 @@ func analysis(m mode, label string, measured result, stack string, families []st
 }
 
 func main() {
-	steps := map[string]func() (bool, error){"run": run, "analyze": reanalyze, "derive": derive, "tables": tables}
+	steps := map[string]func() (bool, error){"run": run, "analyze": func() (bool, error) { return reanalyze(kit.ResultsDir("tracking")) }, "derive": derive, "tables": tables}
 	if len(os.Args) < 2 || steps[os.Args[1]] == nil {
 		fmt.Fprintln(os.Stderr, "usage: go run ./reference/tracking run|analyze|derive|tables")
 		os.Exit(2)
@@ -355,9 +355,10 @@ func main() {
 
 func dir(name string) string { return filepath.Join(kit.ReferenceDir("tracking"), name) }
 
-func load(name string) (result, error) {
+// load reads <name>.json in the results directory given
+func load(results, name string) (result, error) {
 	var loaded result
-	raw, err := os.ReadFile(dir("results/" + name + ".json"))
+	raw, err := os.ReadFile(filepath.Join(results, name+".json"))
 	if err != nil {
 		return loaded, err
 	}
@@ -469,7 +470,7 @@ func run() (bool, error) {
 	return pass, nil
 }
 
-func reanalyze() (bool, error) {
+func reanalyze(results string) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
 	if err != nil {
 		return false, err
@@ -478,7 +479,7 @@ func reanalyze() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	measured, err := load(browser + "-" + string(runMode))
+	measured, err := load(results, browser+"-"+string(runMode))
 	if err != nil {
 		return false, err
 	}
@@ -546,11 +547,11 @@ func deriveTable(safari, chrome result) (derivedTable, error) {
 }
 
 func derive() (bool, error) {
-	safari, err := load("safari-measure")
+	safari, err := load(kit.ResultsDir("tracking"), "safari-measure")
 	if err != nil {
 		return false, err
 	}
-	chrome, err := load("chrome-measure")
+	chrome, err := load(kit.ResultsDir("tracking"), "chrome-measure")
 	if err != nil {
 		return false, err
 	}
@@ -636,19 +637,19 @@ func formatTables(runs tableRuns, tracking []reference.Tracking) (string, error)
 }
 
 func tables() (bool, error) {
-	safari, err := load("safari-measure")
+	safari, err := load(kit.ResultsDir("tracking"), "safari-measure")
 	if err != nil {
 		return false, err
 	}
-	chrome, err := load("chrome-measure")
+	chrome, err := load(kit.ResultsDir("tracking"), "chrome-measure")
 	if err != nil {
 		return false, err
 	}
-	ios, err := load("ios-measure")
+	ios, err := load(kit.ResultsDir("tracking"), "ios-measure")
 	if err != nil {
 		return false, err
 	}
-	inter, err := load("safari-inter")
+	inter, err := load(kit.ResultsDir("tracking"), "safari-inter")
 	if err != nil {
 		return false, err
 	}

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/reference"
@@ -143,11 +144,11 @@ func TestDeriveTableFailsNamingTheRowABrowserLacks(t *testing.T) {
 }
 
 func TestTheTableFileIsDerivedFromTheRecordedSafariAndChromeMeasurements(t *testing.T) {
-	safari, err := load("safari-measure")
+	safari, err := load(kit.ResultsDir("tracking"), "safari-measure")
 	if err != nil {
 		t.Fatalf("load(safari-measure): %v", err)
 	}
-	chrome, err := load("chrome-measure")
+	chrome, err := load(kit.ResultsDir("tracking"), "chrome-measure")
 	if err != nil {
 		t.Fatalf("load(chrome-measure): %v", err)
 	}
@@ -170,7 +171,7 @@ func TestTheTableFileIsDerivedFromTheRecordedSafariAndChromeMeasurements(t *test
 func TestMEASUREDHoldsTheTablesOfTheRecordedResults(t *testing.T) {
 	loaded := make([]result, 0, 4)
 	for _, name := range []string{"safari-measure", "chrome-measure", "ios-measure", "safari-inter"} {
-		one, err := load(name)
+		one, err := load(kit.ResultsDir("tracking"), name)
 		if err != nil {
 			t.Fatalf("load(%s): %v", name, err)
 		}
@@ -192,12 +193,12 @@ func TestMEASUREDHoldsTheTablesOfTheRecordedResults(t *testing.T) {
 }
 
 func TestLoadFailsOnAResultThatWasNeverRecorded(t *testing.T) {
-	got, err := load("netscape-measure")
+	got, err := load(t.TempDir(), "safari-measure")
 	if !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("load(netscape-measure): error %v, want os.ErrNotExist", err)
+		t.Errorf("load(an empty directory, safari-measure): error %v, want os.ErrNotExist", err)
 	}
 	if got.Browser != "" || got.Rows != nil {
-		t.Errorf("load(netscape-measure) = %+v, want an empty result", got)
+		t.Errorf("load(an empty directory, safari-measure) = %+v, want an empty result", got)
 	}
 }
 
@@ -676,7 +677,7 @@ func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 		step func() (bool, error)
 	}{
 		{name: "run", step: run},
-		{name: "reanalyze", step: reanalyze},
+		{name: "reanalyze", step: func() (bool, error) { return reanalyze(t.TempDir()) }},
 	}
 	for _, tc := range steps {
 		t.Run(tc.name+" with no browser", func(t *testing.T) {
@@ -688,7 +689,7 @@ func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 			}
 		})
 		t.Run(tc.name+" with no mode", func(t *testing.T) {
-			t.Setenv("BROWSER", "netscape")
+			t.Setenv("BROWSER", "chromium")
 			t.Setenv("MODE", "")
 			pass, err := tc.step()
 			if want := "MODE=: no such mode (measure, verify, inter)"; err == nil || err.Error() != want || pass {
@@ -699,10 +700,10 @@ func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 }
 
 func TestReanalyzeFailsOnABrowserWhoseResultWasNeverRecorded(t *testing.T) {
-	t.Setenv("BROWSER", "netscape")
+	t.Setenv("BROWSER", "safari")
 	t.Setenv("MODE", "measure")
-	pass, err := reanalyze()
+	pass, err := reanalyze(t.TempDir())
 	if !errors.Is(err, os.ErrNotExist) || pass {
-		t.Errorf("reanalyze() with BROWSER=netscape = (%v, %v), want (false, os.ErrNotExist)", pass, err)
+		t.Errorf("reanalyze(an empty results directory) with BROWSER=safari MODE=measure = (%v, %v), want (false, os.ErrNotExist)", pass, err)
 	}
 }

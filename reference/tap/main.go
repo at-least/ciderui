@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"net/http"
 	"os"
@@ -42,7 +41,7 @@ func main() {
 const reportWait = 10 * time.Second
 
 func take(reports *probe.Reports, wait time.Duration, id string) (ojson.Value, error) {
-	report, ok := reports.Take(wait)
+	report, ok := reports.Next(wait)
 	if !ok {
 		return nil, fmt.Errorf("no report %s after tapping %s", wait, id)
 	}
@@ -100,25 +99,13 @@ func run() (bool, error) {
 		return false, err
 	}
 	reports := &probe.Reports{}
-	server, url, err := probe.ServeHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost && r.RequestURI == "/report" {
-			body, reqErr := io.ReadAll(r.Body)
-			if reqErr != nil {
-				http.Error(w, reqErr.Error(), http.StatusBadRequest)
-				return
-			}
-			val, reqErr := ojson.Parse(body)
-			if reqErr != nil {
-				http.Error(w, reqErr.Error(), http.StatusBadRequest)
-				return
-			}
-			reports.Add(val)
-			w.WriteHeader(http.StatusNoContent)
-			return
-		}
+	mux := http.NewServeMux()
+	mux.Handle("POST /report", reports)
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("content-type", "text/html; charset=utf-8")
 		w.Write(html)
-	}))
+	})
+	server, url, err := probe.ServeHandler(mux)
 	if err != nil {
 		return false, err
 	}
@@ -138,7 +125,7 @@ func run() (bool, error) {
 			return false, err
 		}
 		label, tip = result.Label, result.Tip
-		recorded = reports.Arrived()
+		recorded = reports.Take()
 	case "firefox":
 		recorded, label, err = viaTouchscreen(browser, url, reports)
 	default:
@@ -208,7 +195,8 @@ func viaDevTools(browser, url string, reports *probe.Reports) (recorded ojson.Ar
 	if err != nil {
 		return nil, "", err
 	}
-	if err = probe.TouchScreen(cdp); err != nil {
+	touch, err := probe.TouchScreen(cdp)
+	if err != nil {
 		return nil, "", err
 	}
 	if _, err = pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad}); err != nil {
@@ -219,7 +207,7 @@ func viaDevTools(browser, url string, reports *probe.Reports) (recorded ojson.Ar
 		if stepErr != nil {
 			return nil, "", stepErr
 		}
-		if stepErr = probe.TouchTap(cdp, x, y); stepErr != nil {
+		if stepErr = touch.Tap(x, y); stepErr != nil {
 			return nil, "", stepErr
 		}
 		report, stepErr := take(reports, reportWait, step.id)

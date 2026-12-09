@@ -92,35 +92,48 @@ func evaluated(value ojson.Value) (any, error) {
 const IOSVersion = "27.2"
 
 type Options struct {
+	// Page is Playwright's own page settings; with no Viewport the page is defaultViewport's
 	Page         *playwright.BrowserNewPageOptions
 	ForcedColors bool
 	Dark         bool
-	// SafariStays quits no Safari, before the session (which then needs one automation launched) or after it: a
-	// session in a running Safari takes 0.3 s, in one launched again 7 to 10 s (measured).
-	SafariStays bool
+	// ReuseSafari uses a Safari already running, or the one safaridriver launches where none runs, and leaves it
+	// running after Close: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s (measured).
+	// A running Safari that refuses the session is quit, and the session asked once more of one launched for it.
+	ReuseSafari bool
 }
 
 func hasPlaywrightOptions(options *Options) bool {
 	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark)
 }
 
+// the browsers by the name a command's BROWSER gives: how a probe drives each, and Playwright's engine and channel
+var browsers = map[string]struct {
+	drive  Drive
+	target playwrightTarget
+}{
+	"chrome":   {drive: Playwright, target: playwrightTarget{engine: "chromium", channel: "chrome"}},
+	"chromium": {drive: Playwright, target: playwrightTarget{engine: "chromium", channel: ""}},
+	"firefox":  {drive: Playwright, target: playwrightTarget{engine: "firefox", channel: ""}},
+	"safari":   {drive: Safari, target: playwrightTarget{}},
+	"ios":      {drive: Simulator, target: playwrightTarget{}},
+}
+
+// Open opens url in the browser named. A Safari or simulator session prints the capabilities safaridriver gave it
+// on stdout, one line: "capabilities: <json>".
 func Open(name, url string, options *Options) (Page, error) {
+	if _, err := Browser(name); err != nil {
+		return nil, err
+	}
 	if err := refused(name, options); err != nil {
 		return nil, err
 	}
-	switch name {
-	case "chrome":
-		return viaPlaywright(playwrightTarget{engine: "chromium", channel: "chrome"}, url, options)
-	case "chromium":
-		return viaPlaywright(playwrightTarget{engine: "chromium", channel: ""}, url, options)
-	case "firefox":
-		return viaPlaywright(playwrightTarget{engine: "firefox", channel: ""}, url, options)
-	case "safari":
-		return viaSafariDriver(safariTarget{}, safariLock, url, options)
-	case "ios":
-		return viaSafariDriver(safariTarget{simulator: true}, safariLock, url, nil)
+	switch drive := DriveOf(name); drive {
+	case Safari, Simulator:
+		return viaSafariDriver(safariTargetOf(drive), safariLock, url, options)
+	case Playwright:
+		return viaPlaywright(name, url, options)
 	}
-	return nil, fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
+	panic("unreachable: Browser refused a name with no drive")
 }
 
 func refused(name string, options *Options) error {
@@ -130,8 +143,8 @@ func refused(name string, options *Options) error {
 	if hasPlaywrightOptions(options) && (name == "safari" || name == "ios") {
 		return fmt.Errorf("no Playwright options in %s", name)
 	}
-	if options.SafariStays && name != "safari" {
-		return fmt.Errorf("SafariStays applies only to safari, not %s", name)
+	if options.ReuseSafari && name != "safari" {
+		return fmt.Errorf("ReuseSafari applies only to safari, not %s", name)
 	}
 	return nil
 }
@@ -203,7 +216,24 @@ func (r *Reports) Add(value ojson.Value) {
 	}
 }
 
-func (r *Reports) Arrived() ojson.Array {
+// ServeHTTP keeps the JSON a page POSTs: 204 once kept, 400 for a body that is no JSON
+func (r *Reports) ServeHTTP(w http.ResponseWriter, req *http.Request) {
+	body, err := io.ReadAll(req.Body)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	value, err := ojson.Parse(body)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	r.Add(value)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// Take gives every report not yet taken, in the order they came
+func (r *Reports) Take() ojson.Array {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	taken := r.values
@@ -211,7 +241,8 @@ func (r *Reports) Arrived() ojson.Array {
 	return taken
 }
 
-func (r *Reports) Take(wait time.Duration) (ojson.Value, bool) {
+// Next gives the first report not yet taken, waiting up to wait for one; false where none came
+func (r *Reports) Next(wait time.Duration) (ojson.Value, bool) {
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
 	for {
@@ -274,11 +305,18 @@ type playwrightTarget struct {
 }
 
 type playwrightPlan struct {
+	target playwrightTarget
 	launch playwright.BrowserTypeLaunchOptions
 	page   playwright.BrowserNewPageOptions
 }
 
-func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
+// planPlaywright is how Launch and Open start the browser named and open its page
+func planPlaywright(name string, options *Options) (playwrightPlan, error) {
+	known, ok := browsers[name]
+	if !ok || known.drive != Playwright {
+		return playwrightPlan{}, fmt.Errorf("probe: launch %s: no Playwright browser", name)
+	}
+	target := known.target
 	var opts Options
 	if options != nil {
 		opts = *options
@@ -302,7 +340,7 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 		page = *opts.Page
 	}
 	if page.Viewport == nil {
-		page.Viewport = &playwright.Size{Width: 1440, Height: 900}
+		page.Viewport = defaultViewport()
 	}
 	if opts.ForcedColors && target.engine != "firefox" {
 		page.ForcedColors = playwright.ForcedColorsActive
@@ -310,33 +348,60 @@ func planPlaywright(target playwrightTarget, options *Options) playwrightPlan {
 	if opts.Dark {
 		page.ColorScheme = playwright.ColorSchemeDark
 	}
-	return playwrightPlan{launch: launch, page: page}
+	return playwrightPlan{target: target, launch: launch, page: page}, nil
 }
 
-func viaPlaywright(target playwrightTarget, url string, options *Options) (Page, error) {
+// the viewport of a Playwright page whose Options.Page names none
+func defaultViewport() *playwright.Size { return &playwright.Size{Width: 1440, Height: 900} }
+
+// Launched is a Playwright browser and the driver it runs in: the caller closes Browser, then stops Driver.
+type Launched struct {
+	Driver  *playwright.Playwright
+	Browser playwright.Browser
+}
+
+// Launch starts Playwright's driver and the browser named, chrome, chromium or firefox, as Open does: of options
+// only ForcedColors changes a launch, Firefox's.
+func Launch(name string, options *Options) (Launched, error) {
+	plan, err := planPlaywright(name, options)
+	if err != nil {
+		return Launched{}, err
+	}
+	return launch(plan)
+}
+
+func launch(plan playwrightPlan) (Launched, error) {
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {
-		return nil, fmt.Errorf("probe: playwright: %w", err)
+		return Launched{}, fmt.Errorf("probe: playwright: %w", err)
 	}
-	plan := planPlaywright(target, options)
 	browserType := driver.Chromium
-	if target.engine == "firefox" {
+	if plan.target.engine == "firefox" {
 		browserType = driver.Firefox
 	}
 	browser, err := browserType.Launch(plan.launch)
 	if err != nil {
-		return nil, errors.Join(fmt.Errorf("probe: launch %s: %w", target.engine, err), driver.Stop())
+		return Launched{}, errors.Join(fmt.Errorf("probe: launch %s: %w", plan.target.engine, err), driver.Stop())
 	}
-	opened := &playwrightPage{pw: driver, browser: browser}
+	return Launched{Driver: driver, Browser: browser}, nil
+}
+
+func viaPlaywright(name, url string, options *Options) (Page, error) {
+	plan, err := planPlaywright(name, options)
+	if err != nil {
+		return nil, err
+	}
+	launched, err := launch(plan)
+	if err != nil {
+		return nil, err
+	}
+	browser := launched.Browser
+	opened := &playwrightPage{pw: launched.Driver, browser: browser}
 	if opened.page, err = browser.NewPage(plan.page); err != nil {
 		return nil, errors.Join(fmt.Errorf("probe: page: %w", err), opened.Close())
 	}
 	if err := opened.Go(url); err != nil {
 		return nil, errors.Join(err, opened.Close())
-	}
-	name := target.engine
-	if target.channel != "" {
-		name = target.channel
 	}
 	opened.label = fmt.Sprintf("%s %s on %s", name, browser.Version(), platform())
 	return opened, nil
@@ -416,6 +481,8 @@ type safariTarget struct {
 	simulator bool
 }
 
+func safariTargetOf(drive Drive) safariTarget { return safariTarget{simulator: drive == Simulator} }
+
 func (t safariTarget) capabilities() map[string]any {
 	if !t.simulator {
 		return map[string]any{"browserName": "safari"}
@@ -467,6 +534,11 @@ func quitSafari() error {
 	if err := exec.Command("pkill", "-x", "Safari").Run(); err != nil {
 		return err
 	}
+	return waitSafariGone()
+}
+
+// waitSafariGone waits up to 10 s for Safari, told to quit, to be gone
+func waitSafariGone() error {
 	for i := 0; safariRunning(); i++ {
 		if i > 100 {
 			return errors.New("Safari did not quit")
@@ -507,12 +579,14 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 	return out.Value, nil
 }
 
-func safariQuits(simulator, stays bool) bool {
-	return !simulator && !stays
+// safariPlan is what a session does with Safari: quitFirst quits a running one before the session, so a probe
+// measures in a fresh Safari; retry quits one that refused the session and asks once more, for a reused Safari
+type safariPlan struct {
+	quitFirst, retry bool
 }
 
-func retriesOpen(simulator, stays bool) bool {
-	return stays && !simulator
+func planSafari(simulator, reuse bool) safariPlan {
+	return safariPlan{quitFirst: !simulator && !reuse, retry: reuse}
 }
 
 func viaSafariDriver(target safariTarget, lockDir, url string, options *Options) (Page, error) {
@@ -524,12 +598,12 @@ func viaSafariDriver(target safariTarget, lockDir, url string, options *Options)
 	if err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
 	}
-	var stays bool
+	var reuse bool
 	if options != nil {
-		stays = options.SafariStays
+		reuse = options.ReuseSafari
 	}
-	quit := safariQuits(target.simulator, stays)
-	if quit {
+	plan := planSafari(target.simulator, reuse)
+	if plan.quitFirst {
 		if quitErr := quitSafari(); quitErr != nil {
 			return nil, errors.Join(quitErr, unlock())
 		}
@@ -539,13 +613,13 @@ func viaSafariDriver(target safariTarget, lockDir, url string, options *Options)
 		return nil, errors.Join(err, unlock())
 	}
 	// quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quit, unlock: unlock, driver: driver}
+	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: plan.quitFirst, unlock: unlock, driver: driver}
 	capabilities := target.capabilities()
 	err = opened.open(capabilities, url)
 	if err == nil {
 		return opened, nil
 	}
-	if !retriesOpen(target.simulator, stays) {
+	if !plan.retry {
 		return nil, errors.Join(err, opened.Close())
 	}
 	// a Safari left by an earlier session can refuse a new one (measured on the mini: one that lived through its
@@ -809,12 +883,8 @@ func (s *safariPage) Close() error {
 		if err := exec.Command("osascript", "-e", `quit app "Safari"`).Run(); err != nil {
 			errs = append(errs, err)
 		}
-		for i := 0; safariRunning(); i++ {
-			if i > 100 {
-				errs = append(errs, errors.New("Safari did not quit"))
-				break
-			}
-			time.Sleep(100 * time.Millisecond)
+		if err := waitSafariGone(); err != nil {
+			errs = append(errs, err)
 		}
 	}
 	return errors.Join(append(errs, s.unlock())...)
@@ -842,22 +912,29 @@ func Record(dir, file string, value ojson.Value) error {
 	return os.WriteFile(filepath.Join(dir, file), ojson.Marshal(value), 0o644)
 }
 
-func TouchScreen(session playwright.CDPSession) error {
-	// the params a map[string]any: playwright-go's argument serializer panics on another map
-	if _, err := session.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
-		return fmt.Errorf("Emulation.setTouchEmulationEnabled: %w", err)
-	}
-	return nil
+// Touch is the touch screen TouchScreen made of a page
+type Touch struct {
+	session playwright.CDPSession
 }
 
-// a touch screen's touch, which Playwright's mouse cannot send; it needs TouchScreen first
-func TouchTap(session playwright.CDPSession, x, y float64) error {
+// TouchScreen makes the page of the DevTools session a touch screen: (hover: none) matches, which an emulated hover
+// media feature does not make in Chromium
+func TouchScreen(session playwright.CDPSession) (*Touch, error) {
+	// the params a map[string]any: playwright-go's argument serializer panics on another map
+	if _, err := session.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
+		return nil, fmt.Errorf("Emulation.setTouchEmulationEnabled: %w", err)
+	}
+	return &Touch{session: session}, nil
+}
+
+// Tap is a touch screen's touch, which Playwright's mouse cannot send
+func (t *Touch) Tap(x, y float64) error {
 	// plain maps and []any down to the leaves: playwright-go's argument serializer panics on any
 	// other map
-	if _, err := session.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": x, "y": y}}}); err != nil {
+	if _, err := t.session.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchStart", "touchPoints": []any{map[string]any{"x": x, "y": y}}}); err != nil {
 		return fmt.Errorf("Input.dispatchTouchEvent: %w", err)
 	}
-	if _, err := session.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchEnd", "touchPoints": []any{}}); err != nil {
+	if _, err := t.session.Send("Input.dispatchTouchEvent", map[string]any{"type": "touchEnd", "touchPoints": []any{}}); err != nil {
 		return fmt.Errorf("Input.dispatchTouchEvent: %w", err)
 	}
 	return nil
@@ -871,15 +948,8 @@ const (
 	Simulator
 )
 
-func DriveOf(name string) Drive {
-	switch name {
-	case "ios":
-		return Simulator
-	case "safari":
-		return Safari
-	}
-	return Playwright
-}
+// DriveOf is how a probe drives the browser named, a name Browser gave
+func DriveOf(name string) Drive { return browsers[name].drive }
 
 // on the simulator WebDriver's taps never click, so the page's own script does (XCUITest's taps, reference/tap
 // and reference/select, are no Click)
@@ -899,9 +969,13 @@ func (d Drive) Click(page Page, selector string) error {
 
 var ErrNoBrowser = errors.New("BROWSER=safari|ios|chrome|chromium|firefox names the browser")
 
+// Browser gives the name back where it is a browser Open has: none named is ErrNoBrowser
 func Browser(name string) (string, error) {
 	if name == "" {
 		return "", ErrNoBrowser
+	}
+	if _, ok := browsers[name]; !ok {
+		return "", fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
 	}
 	return name, nil
 }
