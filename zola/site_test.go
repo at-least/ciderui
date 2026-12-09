@@ -2,6 +2,7 @@
 package zola
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -115,7 +116,9 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 			{stylesheets.MatchString(html), "dist/site.css, then the theme's stylesheet"},
 			{htmlTag.MatchString(html) && !strings.Contains(htmlTag.FindString(html), "class"), "a light page: an <html> with nothing set on it"},
 			{strings.Contains(html, `<html lang="en">`), "the site's language on <html>"},
+			{strings.Contains(html, `<meta charset="utf-8">`), "its charset said, UTF-8"},
 			{strings.Contains(html, `<meta name="viewport" content="width=device-width, initial-scale=1">`), "a viewport of the device's width"},
+			{strings.Contains(html, `<main id="main" tabindex="-1" class="cz-main">`), "a main the skip link lands on, in the theme's column"},
 			{!tera.MatchString(text), "no Tera showing"},
 			{!markdown.MatchString(text), "no markdown showing"},
 		} {
@@ -305,6 +308,19 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 			"templates/broken.html":    tera + "\n",
 		}
 	}
+	with := func(files ...map[string]string) map[string]string {
+		all := map[string]string{}
+		for _, some := range files {
+			maps.Copy(all, some)
+		}
+		return all
+	}
+	// the test site's dated pages with no date, so one page alone has a date and one template alone writes it:
+	// a page's own (page.html) and its section's list (section.html) throw the same words
+	undated := map[string]string{"content/writing.md": "+++\ntitle = \"Writing\"\n+++\n"}
+	for _, story := range []string{"1", "2", "3", "4", "5"} {
+		undated["content/news/story-"+story+".md"] = "+++\ntitle = \"Story " + story + "\"\n+++\n"
+	}
 	for _, row := range []struct {
 		extra map[string]string
 		want  string
@@ -324,7 +340,20 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		{templateCase(`{% <cui_list> %}{{ <cui_list_row title="" href="/x/" /> }}{% </cui_list> %}`), "ciderui-zola: cui_list_row needs a title"},
 		{templateCase(`{% <cui_list> %}{{ <cui_list_row title="Row" href="" /> }}{% </cui_list> %}`), "ciderui-zola: cui_list_row needs an href"},
 		{templateCase(`{{ <cui_globalnav wordmark="" home="/" links={` + nav + `} ` + words + ` /> }}`), "ciderui-zola: the global nav needs the site's title (title in config.toml)"},
+		{templateCase(`{{ <cui_globalnav wordmark="Cider" home="" links={` + nav + `} ` + words + ` /> }}`), "ciderui-zola: the global nav needs the site's base URL (base_url in config.toml)"},
+		{templateCase(`{{ <cui_globalnav wordmark="Cider" home="/" links={[]} ` + words + ` /> }}`), "ciderui-zola: the global nav needs a link in [extra] nav"},
+		{templateCase(`{{ <cui_footer copyright="" /> }}`), "ciderui-zola: the footer needs label in [extra] copyright"},
+		{templateCase(`{% <cui_list> %} {% </cui_list> %}`), "ciderui-zola: cui_list needs rows"},
 		{appendWords(`date = ""`), "ciderui-zola: a page's date needs [extra.words] date"},
+		{with(appendWords(`date = ""`), undated, map[string]string{
+			"content/quiet/_index.md": "+++\ntitle = \"Quiet\"\ntemplate = \"quiet.html\"\n+++\n",
+			"content/quiet/dated.md":  "+++\ntitle = \"Dated\"\ndate = 2026-10-11\n+++\n",
+			"templates/quiet.html":    "{% extends \"base.html\" %}\n",
+		}), "ciderui-zola: a page's date needs [extra.words] date"},
+		{with(appendWords(`date = ""`), undated, map[string]string{
+			"content/news/dated.md": "+++\ntitle = \"Dated\"\ndate = 2026-10-11\ntemplate = \"quiet.html\"\n+++\n",
+			"templates/quiet.html":  "{% extends \"base.html\" %}\n",
+		}), "ciderui-zola: a page's date needs [extra.words] date"},
 		{appendWords(`not_found = ""`), "ciderui-zola: the 404 needs [extra.words] not_found"},
 		{appendWords(`not_found_link = ""`), "ciderui-zola: the 404 needs [extra.words] not_found_link"},
 		{replaceConfig(`copyright = { label = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`, `copyright = { label = "", href = "" }`), "ciderui-zola: the footer's directory needs label in [extra] copyright"},
@@ -361,6 +390,92 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		// the whole message: one that only starts with the words names another setting
 		if !strings.Contains(msg, "ERROR Reason: error: "+row.want+"\n") {
 			t.Errorf("zola build failed with:\n%s\nwant the reason %q", msg, row.want)
+		}
+	}
+}
+
+const (
+	storyTitle       = "Story 1: a release with one change worth reading about"
+	storyDescription = "What story 1 changed, and why it matters to the people who use it every day, in two lines at most before the rest is cut."
+)
+
+func TestAPageWithADescriptionSaysItsOwnInItsHead(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	for path, want := range map[string]string{
+		"news/story-1/index.html": `<meta name="description" content="` + storyDescription + `">`,
+		"news/index.html":         `<meta name="description" content="What changed, newest first.">`,
+	} {
+		if got := description.FindString(found[path]); got != want {
+			t.Errorf("%s: its description is %s, want its own, %s", path, got, want)
+		}
+	}
+}
+
+func TestAPagesHeaderIsItsTitleItsDescriptionAndItsDateInTheSitesWords(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	const want = `<header class="cz-header">` + "\n" + `<h1 class="cz-title">` + storyTitle + `</h1><p class="cz-description">` + storyDescription + `</p><time class="cz-date" datetime="2026-10-11">October 11, 2026</time>` + "\n" + `</header>`
+	if got := found["news/story-1/index.html"]; !strings.Contains(got, want) {
+		t.Errorf("news/story-1/index.html has no %s:\n%s", want, got)
+	}
+}
+
+func TestASectionsHeaderIsItsTitleAndItsDescription(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	const want = `<header class="cz-header">` + "\n" + `<h1 class="cz-title">News</h1><p class="cz-description">What changed, newest first.</p>` + "\n" + `</header>`
+	if got := found["news/index.html"]; !strings.Contains(got, want) {
+		t.Errorf("news/index.html has no %s:\n%s", want, got)
+	}
+}
+
+func TestASectionListsItsPagesUnderItsHeadingEachWithItsLinkDescriptionAndDate(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	got := found["news/index.html"]
+	for _, want := range []string{
+		`<h2 class="cz-pages-heading">Latest News</h2>` + "\n" + `<ul class="cui-list cz-pages">`,
+		`<li class="cui-list-row"><div><a class="cui-list-title" href="https://check.test/news/story-1/">` + storyTitle + `</a><p class="cui-list-detail">` + storyDescription + `</p></div><div class="cui-list-aside">October 11, 2026</div></li>`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("news/index.html has no %s:\n%s", want, got)
+		}
+	}
+	if rows := strings.Count(got, `<li class="cui-list-row">`); rows != 5 {
+		t.Errorf("news/index.html lists %d pages, want its section's 5", rows)
+	}
+}
+
+func TestAPagesAndASectionsMarkdownIsWrittenAsHTMLInTheKitsProse(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	for path, want := range map[string]string{
+		"news/story-1/index.html": `<div class="cui-prose cz-prose"><p>The change in story 1, in one paragraph.</p>`,
+		"index.html":              `<div class="cui-prose cz-prose"><p>Cider makes small tools that stay out of the way. Read the <a href="/news/">news</a>`,
+	} {
+		if !strings.Contains(found[path], want) {
+			t.Errorf("%s has no %s:\n%s", path, want, found[path])
+		}
+	}
+}
+
+func TestThe404IsTheSitesWordsAsItsTitleOverALinkHomeInItsWords(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	const want = `<header class="cz-header">` + "\n" + `<h1 class="cz-title">The page you’re looking for can’t be found.</h1>` + "\n" + `</header>` + "\n" + `<p><a class="cui-link" href="https://check.test">Go to the home page</a></p>`
+	if got := found["404.html"]; !strings.Contains(got, want) {
+		t.Errorf("404.html has no %s:\n%s", want, got)
+	}
+}
+
+func TestTheNavsWordmarkLinksTheHomePageAndTheFootersLineWhereTheSiteSays(t *testing.T) {
+	found := pages(t, buildSite(t, nil))
+	if len(found) == 0 {
+		t.Fatal("no page built")
+	}
+	for path, html := range found {
+		for _, want := range []string{
+			`<li><a class="cui-globalnav-wordmark" href="https://check.test/">Cider</a></li>`,
+			`<p class="cui-footer-copyright"><a href="/writing/">Copyright © 2026 Example Inc. All rights reserved.</a></p>`,
+		} {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s has no %s", path, want)
+			}
 		}
 	}
 }

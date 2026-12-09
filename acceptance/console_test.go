@@ -340,6 +340,36 @@ func TestConsoleListReturnsTheErrorOfARowsChildren(t *testing.T) {
 	}
 }
 
+// a page's node may cost, or render differently, a second time
+func TestConsoleListRendersARowsChildrenOnce(t *testing.T) {
+	renders := 0
+	children := g.NodeFunc(func(w io.Writer) error {
+		renders++
+		_, err := io.WriteString(w, "<b>Go</b>")
+		return err
+	})
+	got, err := renderHTML(console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: children}}})
+	if err != nil {
+		t.Fatalf("console.ConsoleList.Render: %v", err)
+	}
+	if want := `<div class="cui-console-list"><div class="cui-console-list-row"><b>Go</b></div></div>`; got != want {
+		t.Errorf("console.ConsoleList of a row of Children alone = %q, want %q", got, want)
+	}
+	if renders != 1 {
+		t.Errorf("console.ConsoleList rendered its row's Children %d times, want 1", renders)
+	}
+}
+
+func TestConsoleFieldWithNoErrorWritesNoErrorLineAndNoInvalidState(t *testing.T) {
+	got, err := renderHTML(console.ConsoleField{ID: "role", Label: "Role", Error: "", Control: func(attrs g.Node) g.Node { return h.Input(attrs) }})
+	if err != nil {
+		t.Fatalf("console.ConsoleField.Render: %v", err)
+	}
+	if want := `<div class="cui-console-field"><label class="cui-console-field-label" for="role">Role</label><input class="cui-console-field-input" id="role"></div>`; got != want {
+		t.Errorf("console.ConsoleField with no Error = %q, want %q", got, want)
+	}
+}
+
 func iconHTML(t *testing.T, icon g.Node) string {
 	t.Helper()
 	got, err := renderHTML(icon)

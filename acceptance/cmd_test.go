@@ -187,3 +187,72 @@ func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
 		t.Errorf("ciderui check(a package that does not compile) = (code %d, stdout %q, stderr %q), want (1, \"\", ending in %q)", code, stdout, stderr, want)
 	}
 }
+
+func TestCideruiCommandRefusesAFlagWhereverItIsWritten(t *testing.T) {
+	bin := buildCLI(t)
+	dir := t.TempDir()
+	for _, row := range []struct {
+		args       []string
+		wantReason string
+	}{
+		{[]string{"check", "./...", "-v"}, "ciderui: -v: ciderui takes no flags\n"},
+		{[]string{"css", "out.css", ".", "-h"}, "ciderui: -h: ciderui takes no flags\n"},
+	} {
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, row.args...); code != 2 || stdout != "" || stderr != row.wantReason+cideruiUsage {
+			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", %q then the usage)", row.args, code, stdout, stderr, row.wantReason)
+		}
+	}
+}
+
+// main.go's body is its line 10, a tab in
+const missingFullWidth = `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, Attrs: nil, Class: ""}.Render(os.Stdout)`
+
+// 3 is the code go vet's drivers exit with for a diagnostic, which a site's build tells from 1, a package not checked
+func TestCideruiCheckExitsThreeWithTheFileAndLineOfALiteralThatLeavesAFieldOut(t *testing.T) {
+	bin := buildCLI(t)
+	dir := makeConsumerModule(t, missingFullWidth)
+	code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "check", "./...")
+	if want := "main.go:10:2: site.Btn is missing field FullWidth\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
+		t.Errorf("ciderui check(a literal with no FullWidth) = (code %d, stdout %q, stderr %q), want (3, \"\", one line ending in %q)", code, stdout, stderr, want)
+	}
+}
+
+func TestCideruiCheckReadsAPackagesTestFiles(t *testing.T) {
+	bin := buildCLI(t)
+	complete := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
+	dir := makeConsumerModule(t, complete)
+	testGo := "package main\n\nimport (\n\t\"testing\"\n\n\t\"github.com/at-least/ciderui/go/console\"\n)\n\nfunc TestBadge(t *testing.T) {\n\t_ = console.ConsoleBadge{Label: \"Live\"}\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "main_test.go"), []byte(testGo), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "check", "./...")
+	if want := "main_test.go:10:6: console.ConsoleBadge is missing field Color\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
+		t.Errorf("ciderui check(a test file's literal with no Color) = (code %d, stdout %q, stderr %q), want (3, \"\", one line ending in %q)", code, stdout, stderr, want)
+	}
+}
+
+// a package not checked outranks a diagnostic: the build must not read 3 as every literal having been read
+func TestCideruiCheckExitsOneNamingEachPackageItCouldNotCheckInOrderThoughAnotherIsDiagnosed(t *testing.T) {
+	bin := buildCLI(t)
+	dir := makeConsumerModule(t, missingFullWidth)
+	for file, content := range map[string]string{
+		"zeta/zeta.go": "package zeta\n\nfunc Zeta() { undefinedName() }\n",
+		// not checked for the package it imports: the analysis meets zeta under alpha before alpha itself
+		"alpha/alpha.go": "package alpha\n\nimport \"example.com/consumer/zeta\"\n\nfunc Alpha() { zeta.Zeta() }\n",
+	} {
+		full := filepath.Join(dir, file)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "check", "./...")
+	if want := "ciderui check: not checked: example.com/consumer/alpha example.com/consumer/zeta\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
+		t.Errorf("ciderui check(a package that does not compile, one that imports it and one diagnosed) = (code %d, stdout %q, stderr %q), want (1, \"\", ending in %q)", code, stdout, stderr, want)
+	}
+	if want := "main.go:10:2: site.Btn is missing field FullWidth\n"; !strings.Contains(stderr, want) {
+		t.Errorf("ciderui check(a package that does not compile, one that imports it and one diagnosed) printed %q, want the checked package's line %q too", stderr, want)
+	}
+}
