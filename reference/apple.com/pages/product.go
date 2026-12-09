@@ -7,14 +7,14 @@ import (
 )
 
 func product() pagespec.Page {
-	TYPOGRAPHY := []string{
+	classes := []string{
 		"headline-super", "headline-elevated", "headline", "headline-reduced", "eyebrow-super",
 		"intro-elevated", "intro", "body", "body-reduced", "body-reduced-tight", "callout-super", "callout-elevated",
 		"callout-base", "callout-cta", "caption-elevated", "caption", "caption-cta", "caption-sosumi",
 		"caption-elevated-sosumi", "label", "section-header-eyebrow", "section-header-headline", "section-header-link",
 	}
 	var typography []pagespec.Probe
-	for _, c := range TYPOGRAPHY {
+	for _, c := range classes {
 		typography = append(typography, pagespec.Probe{Name: "type." + c, Inject: `<p class="typography-` + c + `">Sample text</p>`, Into: "main", Props: typeProps})
 	}
 	return pagespec.Page{

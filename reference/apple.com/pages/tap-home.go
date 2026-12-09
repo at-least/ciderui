@@ -6,7 +6,7 @@ import "github.com/at-least/ciderui/internal/pagespec"
 // (forced: 0.8 at rest, 1 hovered) and home:menu.trigger (the menu opened by a click, the pointer gone: 0.8).
 // Read only.
 func tapHome() pagespec.Page {
-	TRIGGER := "#globalnav .globalnav-menutrigger-button"
+	trigger := "#globalnav .globalnav-menutrigger-button"
 
 	return pagespec.Page{
 		URL:    home().URL,
@@ -14,7 +14,7 @@ func tapHome() pagespec.Page {
 		Touch:  true,
 		Widths: []int{390},
 		Probes: []pagespec.Probe{
-			{Name: "menutrigger", Tap: TRIGGER, Select: TRIGGER, Props: []string{"color", "opacity"}, Matches: []string{":hover", ":active", ":focus", ":focus-visible"}},
+			{Name: "menutrigger", Tap: trigger, Select: trigger, Props: []string{"color", "opacity"}, Matches: []string{":hover", ":active", ":focus", ":focus-visible"}},
 			{Name: "root", Select: "html", Props: []string{"overflow-y"}},
 		},
 	}

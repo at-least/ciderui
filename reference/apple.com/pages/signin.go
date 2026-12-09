@@ -9,7 +9,7 @@ import (
 // The page focuses the field on load, so it is blurred before its rest is read.
 func signin() pagespec.Page {
 	frame := "idmsa.apple.com"
-	CHECKED := "<div class=\"form-checkbox\"><input type=\"checkbox\" id=\"cui-checked\" class=\"form-checkbox-input\" checked><label for=\"cui-checked\" class=\"form-label\"><span class=\"form-checkbox-indicator\" aria-hidden=\"true\"></span>Remember me</label></div>"
+	checked := "<div class=\"form-checkbox\"><input type=\"checkbox\" id=\"cui-checked\" class=\"form-checkbox-input\" checked><label for=\"cui-checked\" class=\"form-label\"><span class=\"form-checkbox-indicator\" aria-hidden=\"true\"></span>Remember me</label></div>"
 	return pagespec.Page{
 		URL:  "https://secure.store.apple.com/shop/account/home",
 		Wait: 5000,
@@ -23,8 +23,8 @@ func signin() pagespec.Page {
 			{Name: "checkbox.box", Frame: frame, Select: ".form-checkbox", Props: []string{"position", "margin-bottom"}, Box: true},
 			{Name: "checkbox.input", Frame: frame, Select: "#remember-me", Props: []string{"position", "top", "left", "width", "height", "opacity", "margin-top", "margin-left"}},
 			// on a copy the probe adds beside the widget's own, which is not checked until clicked
-			{Name: "checkbox.checked", Frame: frame, Inject: CHECKED, Into: ":has(> .form-checkbox)", Select: ".form-checkbox-indicator", StateOn: "#cui-checked", Props: slices.Concat(boxProps, []string{"color"}, focusProps), States: []string{"focus-visible", "hover"}},
-			{Name: "checkbox.check", Frame: frame, Inject: CHECKED, Into: ":has(> .form-checkbox)", Select: ".form-checkbox-indicator", Pseudo: "::after", Props: []string{"content", "font-family", "font-size", "line-height", "position", "top", "left", "width", "height", "color"}},
+			{Name: "checkbox.checked", Frame: frame, Inject: checked, Into: ":has(> .form-checkbox)", Select: ".form-checkbox-indicator", StateOn: "#cui-checked", Props: slices.Concat(boxProps, []string{"color"}, focusProps), States: []string{"focus-visible", "hover"}},
+			{Name: "checkbox.check", Frame: frame, Inject: checked, Into: ":has(> .form-checkbox)", Select: ".form-checkbox-indicator", Pseudo: "::after", Props: []string{"content", "font-family", "font-size", "line-height", "position", "top", "left", "width", "height", "color"}},
 			{Name: "checkbox.unchecked-focus", Frame: frame, Select: ".form-checkbox-indicator", StateOn: "#remember-me", Props: focusProps, States: []string{"focus-visible"}},
 			{Name: "continue", Frame: frame, Blur: true, Select: "#sign-in", Props: slices.Concat(typeProps, boxProps, []string{"width", "height", "opacity"}, focusProps), Box: true, States: []string{"hover", "focus-visible"}},
 			{Name: "link", Frame: frame, Select: "#iforgot-link", Props: slices.Concat(typeProps, linkProps), States: []string{"hover"}},

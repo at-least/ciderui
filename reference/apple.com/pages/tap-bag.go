@@ -6,8 +6,8 @@ import "github.com/at-least/ciderui/internal/pagespec"
 // held against bag-accordion:compact.open (opened by a click, the pointer gone: #86868b) and
 // compact.icon-hover (its button's hover forced: #6e6e73). Read only.
 func tapBag() pagespec.Page {
-	OUTER := ".rc-accordion-item > h2 .rc-accordion-button"
-	FIRST := ".rc-accordion-compact > .rc-accordion-item:first-child"
+	outer := ".rc-accordion-item > h2 .rc-accordion-button"
+	first := ".rc-accordion-compact > .rc-accordion-item:first-child"
 
 	return pagespec.Page{
 		URL:    bagAccordion().URL,
@@ -15,10 +15,10 @@ func tapBag() pagespec.Page {
 		Touch:  true,
 		Widths: []int{390},
 		Probes: []pagespec.Probe{
-			{Name: "accordion", Tap: OUTER, Select: OUTER, Props: []string{"cursor"}, Matches: []string{":hover", ":focus-visible"}},
-			{Name: "compact", Tap: FIRST + " .rc-accordion-button", Select: FIRST + " .rc-accordion-button", Props: []string{"cursor"}, Matches: []string{":hover", ":active", ":focus", ":focus-visible"}},
-			{Name: "compact.icon", Select: FIRST + " .rc-accordion-chevrondown", Props: []string{"color"}},
-			{Name: "compact.panel", Select: FIRST + " > div", Props: []string{"height"}, Box: true},
+			{Name: "accordion", Tap: outer, Select: outer, Props: []string{"cursor"}, Matches: []string{":hover", ":focus-visible"}},
+			{Name: "compact", Tap: first + " .rc-accordion-button", Select: first + " .rc-accordion-button", Props: []string{"cursor"}, Matches: []string{":hover", ":active", ":focus", ":focus-visible"}},
+			{Name: "compact.icon", Select: first + " .rc-accordion-chevrondown", Props: []string{"color"}},
+			{Name: "compact.panel", Select: first + " > div", Props: []string{"height"}, Box: true},
 		},
 	}
 }

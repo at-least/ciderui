@@ -7,16 +7,16 @@ import (
 )
 
 func home() pagespec.Page {
-	TYPOGRAPHY := []string{
+	classes := []string{
 		"headline-super", "headline-elevated", "headline", "headline-reduced", "intro-elevated", "intro",
 		"body", "body-reduced", "callout", "caption", "cta-medium", "tile-headline", "tile-subhead", "tile-callout",
 		"promo-headline", "promo-subhead", "promo-callout",
 	}
 	var typography []pagespec.Probe
-	for _, c := range TYPOGRAPHY {
+	for _, c := range classes {
 		typography = append(typography, pagespec.Probe{Name: "type." + c, Inject: `<p class="typography-` + c + `">Sample text</p>`, Into: "main", Props: typeProps})
 	}
-	STATES := []string{"hover", "active", "focus-visible"}
+	states := []string{"hover", "active", "focus-visible"}
 	return pagespec.Page{
 		URL: "https://www.apple.com/",
 		Probes: slices.Concat([]pagespec.Probe{
@@ -50,8 +50,8 @@ func home() pagespec.Page {
 			{Name: "hero.subhead", Select: ".section-hero .tile-subhead", Props: slices.Concat(typeProps, []string{"margin-top"})},
 			{Name: "hero.callout", Select: ".section-hero .tile-callout", Props: slices.Concat(typeProps, []string{"margin-top"})},
 			{Name: "hero.ctas", Select: ".section-hero .tile-ctas", Props: []string{"display", "gap", "column-gap", "justify-content", "margin-top"}},
-			{Name: "button", Select: ".section-hero .tile-ctas .button:not(.button-secondary)", Props: slices.Concat(typeProps, boxProps, []string{"display", "cursor"}, focusProps, motionProps), Box: true, States: STATES},
-			{Name: "button.secondary", Select: ".section-hero .tile-ctas .button-secondary", Props: slices.Concat(typeProps, boxProps, []string{"display"}, focusProps, motionProps), Box: true, States: STATES},
+			{Name: "button", Select: ".section-hero .tile-ctas .button:not(.button-secondary)", Props: slices.Concat(typeProps, boxProps, []string{"display", "cursor"}, focusProps, motionProps), Box: true, States: states},
+			{Name: "button.secondary", Select: ".section-hero .tile-ctas .button-secondary", Props: slices.Concat(typeProps, boxProps, []string{"display"}, focusProps, motionProps), Box: true, States: states},
 			{Name: "promo.section", Select: ".section-promo", Props: slices.Concat(boxProps, []string{"display", "gap", "grid-template-columns"}), Box: true},
 			{Name: "tile.light", Select: ".section-promo .tile-wrapper:not(.theme-dark)", Props: slices.Concat(boxProps, flexProps, []string{"overflow", "text-align", "position"}), Box: true},
 			{Name: "tile.light-headline", Select: ".section-promo .tile-wrapper:not(.theme-dark) .tile-headline", Props: typeProps},

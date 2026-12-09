@@ -7,7 +7,7 @@ import (
 )
 
 func doccProbes() []pagespec.Probe {
-	ASIDE := slices.Concat(boxProps, typeProps, []string{"border-left-width", "border-left-style", "border-left-color", "border-right-color"})
+	aside := slices.Concat(boxProps, typeProps, []string{"border-left-width", "border-left-style", "border-left-color", "border-right-color"})
 	return []pagespec.Probe{
 		{Name: "page", Select: "body", Props: pageProps},
 		{Name: "eyebrow", Select: ".eyebrow", Props: typeProps},
@@ -33,7 +33,7 @@ func doccProbes() []pagespec.Probe {
 		{Name: "navigator.link", Select: ".navigator-card-item:not(.active) a.leaf-link", Props: slices.Concat(typeProps, linkProps), States: []string{"hover"}},
 		{Name: "navigator.current", Select: ".navigator-card-item.active", Props: slices.Concat(typeProps, []string{"height", "padding-left", "background-color", "border-top-left-radius"}), Box: true},
 		{Name: "navigator.current.link", Select: ".navigator-card-item.active a.leaf-link", Props: slices.Concat(typeProps, linkProps)},
-		{Name: "note", Select: "aside.note", Props: ASIDE, Box: true},
+		{Name: "note", Select: "aside.note", Props: aside, Box: true},
 		{Name: "note.label", Select: "aside.note p.label", Props: slices.Concat(typeProps, []string{"margin-bottom"})},
 		{Name: "note.text", Select: "aside.note p:not(.label)", Props: typeProps},
 	}

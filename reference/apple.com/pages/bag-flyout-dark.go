@@ -7,8 +7,8 @@ import (
 )
 
 func bagFlyoutDark() pagespec.Page {
-	FLY := "#globalnav-submenu-bag"
-	LINKED := FLY + " .ac-gn-bagview-nav-link-orders"
+	fly := "#globalnav-submenu-bag"
+	linked := fly + " .ac-gn-bagview-nav-link-orders"
 
 	return pagespec.Page{
 		URL:    "https://www.apple.com/iphone-18-pro/",
@@ -20,16 +20,16 @@ func bagFlyoutDark() pagespec.Page {
 			{Name: "nav.content", Select: "#globalnav .globalnav-content", Props: slices.Concat([]string{"background-color"}, blurProps)},
 			{Name: "link.bag", Select: "#globalnav-menubutton-link-bag", Props: []string{"color", "opacity"}},
 			{Name: "menutrigger", Select: "#globalnav-menutrigger-button", Props: []string{"color", "opacity"}, Widths: []int{390}},
-			{Name: "flyout", Select: FLY, Props: slices.Concat([]string{"background-color"}, blurProps, []string{"color"})},
-			{Name: "bag.header", Select: FLY + " .ac-gn-bagview-header", Props: typeProps},
-			{Name: "bag.subheader", Select: FLY + " .ac-gn-bagview-subheader", Props: typeProps},
-			{Name: "bag.nav-header", Select: FLY + " .ac-gn-bagview-nav-item-header", Props: typeProps},
+			{Name: "flyout", Select: fly, Props: slices.Concat([]string{"background-color"}, blurProps, []string{"color"})},
+			{Name: "bag.header", Select: fly + " .ac-gn-bagview-header", Props: typeProps},
+			{Name: "bag.subheader", Select: fly + " .ac-gn-bagview-subheader", Props: typeProps},
+			{Name: "bag.nav-header", Select: fly + " .ac-gn-bagview-nav-item-header", Props: typeProps},
 			{Name: "curtain", Select: "#globalnav-curtain", Props: slices.Concat([]string{"background-color"}, blurProps, []string{"opacity", "visibility"})},
-			{Name: "bag.subheader-link", Select: FLY + " .ac-gn-bagview-subheader a", Props: slices.Concat(typeProps, linkProps, focusProps), States: []string{"hover", "focus-visible"}},
-			{Name: "bag.nav-link", Select: LINKED, Props: slices.Concat(typeProps, []string{"background-color"}, focusProps), States: []string{"hover", "focus-visible"}},
-			{Name: "bag.nav-text", Select: LINKED + " .ac-gn-bagview-nav-text", Props: []string{"color"}, States: []string{"hover"}},
-			{Name: "bag.nav-icon", Select: LINKED + " .ac-gn-bagview-nav-image-regular svg", StateOn: LINKED, Props: []string{"color", "fill"}, States: []string{"hover"}, Widths: []int{1600}},
-			{Name: "bag.nav-icon-compact", Select: LINKED + " .ac-gn-bagview-nav-image-compact svg", StateOn: LINKED, Props: []string{"color", "fill"}, States: []string{"hover"}, Widths: []int{390}},
+			{Name: "bag.subheader-link", Select: fly + " .ac-gn-bagview-subheader a", Props: slices.Concat(typeProps, linkProps, focusProps), States: []string{"hover", "focus-visible"}},
+			{Name: "bag.nav-link", Select: linked, Props: slices.Concat(typeProps, []string{"background-color"}, focusProps), States: []string{"hover", "focus-visible"}},
+			{Name: "bag.nav-text", Select: linked + " .ac-gn-bagview-nav-text", Props: []string{"color"}, States: []string{"hover"}},
+			{Name: "bag.nav-icon", Select: linked + " .ac-gn-bagview-nav-image-regular svg", StateOn: linked, Props: []string{"color", "fill"}, States: []string{"hover"}, Widths: []int{1600}},
+			{Name: "bag.nav-icon-compact", Select: linked + " .ac-gn-bagview-nav-image-compact svg", StateOn: linked, Props: []string{"color", "fill"}, States: []string{"hover"}, Widths: []int{390}},
 		},
 	}
 }

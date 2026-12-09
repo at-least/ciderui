@@ -19,10 +19,10 @@ func tvPlayerOpen() []pagespec.Probe {
 // Read in Google Chrome (`browser`): Playwright's Chromium opens the player and never plays (its <video>
 // never made).
 func tvPlayer() pagespec.Page {
-	STATES := []string{"hover", "active", "focus-visible"}
-	CONTROL := slices.Concat(boxProps, []string{"color", "opacity", "cursor", "width", "height", "transform"}, focusProps, motionProps)
+	states := []string{"hover", "active", "focus-visible"}
+	control := slices.Concat(boxProps, []string{"color", "opacity", "cursor", "width", "height", "transform"}, focusProps, motionProps)
 	// read on the input: getComputedStyle with ::-webkit-slider-thumb gave the input's own
-	RANGE := []string{
+	progressProps := []string{
 		"--progress-track-height", "--progress-track-max-height", "--progress-track-color", "--progress-track-color-elapsed", "--progress-track-color-elapsed-active",
 		"--progress-thumb-height", "--progress-thumb-width", "--progress-thumb-color", "--progress-thumb-color-active", "--progress-thumb-multiplier", "--progress-thumb-multiplier-active", "--progress-thumb-border-radius", "--progress-thumb-box-shadow", "--progress-thumb-outline-active", "--volume-thumb-box-shadow",
 	}
@@ -33,7 +33,7 @@ func tvPlayer() pagespec.Page {
 		Wait:    2000,
 		Widths:  []int{1600, 1200},
 		Probes: append(tvPlayerOpen(), []pagespec.Probe{
-			{Name: "play", Click: "button.playback-play__pause", AfterClick: pagespec.For(1500), Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: CONTROL, Box: true, States: STATES},
+			{Name: "play", Click: "button.playback-play__pause", AfterClick: pagespec.For(1500), Pointer: pagespec.At(800, 200), Select: "button.playback-play__play", Props: control, Box: true, States: states},
 			{Name: "play.icon", Select: "button.playback-play__play amp-icon[slot=\"play\"]", Props: []string{"color", "width", "height"}, Box: true},
 			{Name: "pause.hidden", Select: "button.playback-play__pause", Props: slices.Concat([]string{"opacity", "visibility", "pointer-events"}, motionProps)},
 			{Name: "scrim.gradient", Select: ".scrim__gradient", Props: slices.Concat([]string{"background-image", "background-color", "opacity"}, motionProps), Box: true, Position: true},
@@ -46,17 +46,17 @@ func tvPlayer() pagespec.Page {
 			{Name: "progress.bar", Select: "amp-playback-controls-progress", Props: slices.Concat(flexProps, []string{"grid-template-columns", "grid-template-rows", "grid-template-areas"}), Box: true, Position: true},
 			{Name: "elapsed", Select: "amp-playback-controls-progress >>> time.elapsed", Props: slices.Concat(typeProps, []string{"font-variant-numeric", "font-feature-settings", "text-align", "grid-area"}), Box: true, Position: true},
 			{Name: "remaining", Select: "amp-playback-controls-progress >>> time.remaining", Props: slices.Concat(typeProps, []string{"font-variant-numeric", "font-feature-settings", "text-align", "grid-area"}), Box: true, Position: true},
-			{Name: "scrubber", Select: "amp-playback-controls-progress >>> input[type=\"range\"]", Props: slices.Concat([]string{"height", "cursor", "background-color", "color"}, focusProps), Vars: RANGE, Box: true, Position: true, States: STATES},
+			{Name: "scrubber", Select: "amp-playback-controls-progress >>> input[type=\"range\"]", Props: slices.Concat([]string{"height", "cursor", "background-color", "color"}, focusProps), Vars: progressProps, Box: true, Position: true, States: states},
 			{Name: "volume", Select: ".video-player__volume", Props: slices.Concat(flexProps, []string{"grid-template-columns"}), Box: true, Position: true},
-			{Name: "volume.range", Select: "amp-volume-control >>> input[type=\"range\"]", Props: slices.Concat([]string{"height", "width", "cursor", "color"}, focusProps), Vars: RANGE, Box: true, Position: true, States: STATES},
-			{Name: "volume.button", Select: "button.volume-unified__indicator", Props: CONTROL, Box: true, Position: true, States: STATES},
+			{Name: "volume.range", Select: "amp-volume-control >>> input[type=\"range\"]", Props: slices.Concat([]string{"height", "width", "cursor", "color"}, focusProps), Vars: progressProps, Box: true, Position: true, States: states},
+			{Name: "volume.button", Select: "button.volume-unified__indicator", Props: control, Box: true, Position: true, States: states},
 			{Name: "volume.icon", Select: "button.volume-unified__indicator svg", Props: []string{"color", "fill", "width", "height"}, Box: true},
 			{Name: "controls", Select: ".video-player__controls", Props: slices.Concat(flexProps, []string{"grid-area"}), Box: true, Position: true},
-			{Name: "subtitles", Select: "amp-captions-control >>> button.contextual-menu__trigger", Props: slices.Concat(CONTROL, []string{"backdrop-filter"}), Box: true, Position: true, States: STATES},
+			{Name: "subtitles", Select: "amp-captions-control >>> button.contextual-menu__trigger", Props: slices.Concat(control, []string{"backdrop-filter"}), Box: true, Position: true, States: states},
 			{Name: "subtitles.icon", Select: "amp-captions-control >>> amp-icon", Props: []string{"color", "width", "height"}, Box: true},
-			{Name: "audio", Select: "amp-audio-tracks-control >>> label", Props: CONTROL, Box: true, Position: true, States: []string{"hover"}},
+			{Name: "audio", Select: "amp-audio-tracks-control >>> label", Props: control, Box: true, Position: true, States: []string{"hover"}},
 			{Name: "audio.select", Select: "amp-audio-tracks-control >>> select", Props: slices.Concat([]string{"opacity", "color", "appearance", "cursor", "position", "width", "height"}, focusProps), Box: true, States: []string{"hover", "focus-visible"}},
-			{Name: "fullscreen", Select: "amp-playback-controls-full-screen >>> button", Props: CONTROL, Box: true, Position: true, States: STATES},
+			{Name: "fullscreen", Select: "amp-playback-controls-full-screen >>> button", Props: control, Box: true, Position: true, States: states},
 			{Name: "fullscreen.icon", Select: "amp-playback-controls-full-screen >>> amp-icon", Props: []string{"color", "width", "height"}, Box: true},
 		}...),
 	}
