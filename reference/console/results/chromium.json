@@ -1,5 +1,6 @@
 {
  "browser": "chromium",
+ "date": "2026-12-09T20:54:31.694Z",
  "claims": {
   "1 tabs one row, scrolling sideways": {
    "ok": true,
@@ -10,71 +11,6 @@
     "offsetHeight": 31,
     "scrollWidth": 372,
     "clientWidth": 320
-   }
-  },
-  "2 tabs fade at the start: the right edge": {
-   "ok": true,
-   "value": {
-    "left": 0,
-    "right": 320,
-    "top": 0,
-    "ratio": 1,
-    "scrollLeft": 0,
-    "attrs": [
-     "data-overflow",
-     "data-overflow-start"
-    ],
-    "mask": "linear-gradient(90deg, rgb(29, 29, 31) calc(100% - 24px), rgba(0, 0, 0, 0))",
-    "red": {
-     "left2": 0,
-     "left12": 0,
-     "right12": 133,
-     "right2": 239,
-     "middle": 0
-    }
-   }
-  },
-  "2 tabs fade at the end: the left edge": {
-   "ok": true,
-   "value": {
-    "left": 0,
-    "right": 320,
-    "top": 0,
-    "ratio": 1,
-    "scrollLeft": 52,
-    "attrs": [
-     "data-overflow",
-     "data-overflow-end"
-    ],
-    "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(29, 29, 31) 24px)",
-    "red": {
-     "left2": 228,
-     "left12": 122,
-     "right12": 0,
-     "right2": 0,
-     "middle": 0
-    }
-   }
-  },
-  "2 tabs fade between: both edges": {
-   "ok": true,
-   "value": {
-    "left": 0,
-    "right": 320,
-    "top": 0,
-    "ratio": 1,
-    "scrollLeft": 26,
-    "attrs": [
-     "data-overflow"
-    ],
-    "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(29, 29, 31) 24px, rgb(29, 29, 31) calc(100% - 24px), rgba(0, 0, 0, 0))",
-    "red": {
-     "left2": 228,
-     "left12": 122,
-     "right12": 133,
-     "right2": 239,
-     "middle": 0
-    }
    }
   },
   "3 a tab focused by script: brought in whole, its ring inside where :focus-visible matches": {
@@ -92,113 +28,7 @@
     "shown": 54.921875
    }
   },
-  "4 thumbnails at 375: 240px tall, their aspect, no wider than the column": {
-   "ok": true,
-   "value": {
-    "column": 375,
-    "imgs": [
-     {
-      "natural": [
-       111,
-       240
-      ],
-      "box": [
-       111,
-       240
-      ]
-     },
-     {
-      "natural": [
-       111,
-       240
-      ],
-      "box": [
-       111,
-       240
-      ]
-     },
-     {
-      "natural": [
-       600,
-       240
-      ],
-      "box": [
-       375,
-       240
-      ]
-     }
-    ]
-   }
-  },
-  "4 thumbnails at 1200: 240px tall, their aspect, no wider than the column": {
-   "ok": true,
-   "value": {
-    "column": 1200,
-    "imgs": [
-     {
-      "natural": [
-       111,
-       240
-      ],
-      "box": [
-       111,
-       240
-      ]
-     },
-     {
-      "natural": [
-       111,
-       240
-      ],
-      "box": [
-       111,
-       240
-      ]
-     },
-     {
-      "natural": [
-       600,
-       240
-      ],
-      "box": [
-       600,
-       240
-      ]
-     }
-    ]
-   }
-  },
-  "5 pager at 375: one centered row, 10px between its parts": {
-   "ok": true,
-   "value": {
-    "gaps": [
-     10,
-     10
-    ],
-    "tops": [
-     15,
-     15,
-     15
-    ],
-    "offCenter": 0
-   }
-  },
-  "5 pager at 1200: one centered row, 10px between its parts": {
-   "ok": true,
-   "value": {
-    "gaps": [
-     10,
-     10
-    ],
-    "tops": [
-     15,
-     15,
-     15
-    ],
-    "offCenter": 0
-   }
-  },
-  "6 page column at 900: one column": {
+  "4 page column at 900: one column": {
    "ok": true,
    "value": {
     "display": "block",
@@ -212,7 +42,7 @@
     "body": "11px"
    }
   },
-  "6 page column at 1200: the sidebar 225px, 40px in, the page 30px past it, no room at its sides": {
+  "4 page column at 1200: the sidebar 225px, 40px in, the page 30px past it, no room at its sides": {
    "ok": true,
    "value": {
     "display": "grid",
@@ -226,7 +56,7 @@
     "body": "0px"
    }
   },
-  "6 page column at 1920: 1440px, centered, the sidebar 240px in": {
+  "4 page column at 1920: 1440px, centered, the sidebar 240px in": {
    "ok": true,
    "value": {
     "display": "grid",
@@ -238,122 +68,6 @@
     "mainLeft": 535,
     "header": "0px",
     "body": "0px"
-   }
-  },
-  "7 toast: 16px from the right and bottom, never hit, fading in": {
-   "ok": true,
-   "value": {
-    "right": 16,
-    "bottom": 16,
-    "innerHeight": 900,
-    "visualHeight": 900,
-    "rest": {
-     "opacity": "0",
-     "found": false
-    },
-    "shownFound": false,
-    "frames": [
-     [
-      1,
-      0
-     ],
-     [
-      17,
-      0.0711296
-     ],
-     [
-      34,
-      0.220475
-     ],
-     [
-      51,
-      0.408676
-     ],
-     [
-      68,
-      0.576293
-     ],
-     [
-      84,
-      0.705488
-     ],
-     [
-      101,
-      0.802478
-     ],
-     [
-      118,
-      0.873352
-     ],
-     [
-      134,
-      0.924777
-     ],
-     [
-      151,
-      0.960485
-     ],
-     [
-      168,
-      0.983525
-     ],
-     [
-      184,
-      0.996087
-     ],
-     [
-      201,
-      1
-     ],
-     [
-      218,
-      1
-     ],
-     [
-      234,
-      1
-     ],
-     [
-      251,
-      1
-     ],
-     [
-      268,
-      1
-     ],
-     [
-      284,
-      1
-     ],
-     [
-      301,
-      1
-     ],
-     [
-      317,
-      1
-     ],
-     [
-      334,
-      1
-     ],
-     [
-      351,
-      1
-     ],
-     [
-      368,
-      1
-     ],
-     [
-      384,
-      1
-     ],
-     [
-      401,
-      1
-     ]
-    ]
    }
   }
  },

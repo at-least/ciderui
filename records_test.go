@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/records"
@@ -70,4 +71,40 @@ func recordKeys(path string) ([]string, error) {
 	}
 	slices.Sort(keys)
 	return keys, nil
+}
+
+// a probe's record says when it was read and in which browser at which version, so a later reader
+// tells two runs of one probe apart with no rerun: the console's three said only "safari", and
+// MEASURED.md lists two Safari runs
+func TestEveryProbesRecordNamesItsDateAndBrowserVersion(t *testing.T) {
+	paths, err := filepath.Glob("reference/*/results/*.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) == 0 {
+		t.Fatal("reference/*/results/*.json names no file")
+	}
+	for _, path := range paths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var record struct {
+			Browser string `json:"browser"`
+			Label   any    `json:"label"`
+			Date    string `json:"date"`
+			Read    string `json:"read"`
+		}
+		if err := json.Unmarshal(raw, &record); err != nil {
+			t.Errorf("%s: %v", path, err)
+			continue
+		}
+		if record.Date == "" && record.Read == "" {
+			t.Errorf("%s has no date: run its probe again", path)
+		}
+		label, _ := record.Label.(string) // forced's label is an object of its settings, its version in browser
+		if !strings.ContainsAny(record.Browser+label, "0123456789") {
+			t.Errorf("%s names its browser %q with no version: run its probe again", path, record.Browser)
+		}
+	}
 }

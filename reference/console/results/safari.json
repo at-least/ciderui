@@ -1,210 +1,75 @@
 {
  "browser": "safari",
+ "date": "2026-12-09T20:54:45.944Z",
  "claims": {
   "1 tabs one row, scrolling sideways": {
    "ok": true,
    "value": {
-    "scrollHeight": 30,
     "wrap": "nowrap",
-    "clientWidth": 320,
+    "scrollHeight": 30,
     "clientHeight": 30,
     "offsetHeight": 31,
-    "scrollWidth": 365
-   }
-  },
-  "2 tabs fade at the start (light): the right edge": {
-   "ok": true,
-   "value": {
-    "scheme": "light",
-    "scrollLeft": 0,
-    "mask": "linear-gradient(90deg, rgb(29, 29, 31) calc(100% - 24px), rgba(0, 0, 0, 0))",
-    "left": 0,
-    "right": 320,
-    "top": 0,
-    "ratio": 2,
-    "attrs": [
-     "data-overflow",
-     "data-overflow-start"
-    ],
-    "ground": {
-     "left2": 0,
-     "left12": 0,
-     "right2": 235,
-     "middle": 0,
-     "right12": 129
-    }
-   }
-  },
-  "2 tabs fade at the end (light): the left edge": {
-   "ok": true,
-   "value": {
-    "scheme": "light",
-    "scrollLeft": 45,
-    "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(29, 29, 31) 24px)",
-    "left": 0,
-    "right": 320,
-    "top": 0,
-    "ratio": 2,
-    "attrs": [
-     "data-overflow",
-     "data-overflow-end"
-    ],
-    "ground": {
-     "left2": 231,
-     "left12": 125,
-     "right2": 0,
-     "middle": 0,
-     "right12": 0
-    }
-   }
-  },
-  "2 tabs fade between (light): both edges": {
-   "ok": true,
-   "value": {
-    "scheme": "light",
-    "scrollLeft": 22,
-    "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(29, 29, 31) 24px, rgb(29, 29, 31) calc(100% - 24px), rgba(0, 0, 0, 0))",
-    "left": 0,
-    "right": 320,
-    "top": 0,
-    "ratio": 2,
-    "attrs": [
-     "data-overflow"
-    ],
-    "ground": {
-     "left2": 231,
-     "left12": 125,
-     "right2": 235,
-     "middle": 0,
-     "right12": 129
-    }
-   }
-  },
-  "2 tabs fade at the start (dark): the right edge": {
-   "ok": true,
-   "value": {
-    "scheme": "dark",
-    "scrollLeft": 0,
-    "mask": "linear-gradient(90deg, rgb(245, 245, 247) calc(100% - 24px), rgba(0, 0, 0, 0))",
-    "left": 0,
-    "right": 320,
-    "top": 60,
-    "ratio": 2,
-    "attrs": [
-     "data-overflow",
-     "data-overflow-start"
-    ],
-    "ground": {
-     "left2": 0,
-     "left12": 0,
-     "right2": 236,
-     "middle": 0,
-     "right12": 130
-    }
-   }
-  },
-  "2 tabs fade at the end (dark): the left edge": {
-   "ok": true,
-   "value": {
-    "scheme": "dark",
-    "scrollLeft": 45,
-    "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(245, 245, 247) 24px)",
-    "left": 0,
-    "right": 320,
-    "top": 60,
-    "ratio": 2,
-    "attrs": [
-     "data-overflow",
-     "data-overflow-end"
-    ],
-    "ground": {
-     "left2": 231,
-     "left12": 125,
-     "right2": 0,
-     "middle": 0,
-     "right12": 0
-    }
-   }
-  },
-  "2 tabs fade between (dark): both edges": {
-   "ok": true,
-   "value": {
-    "scheme": "dark",
-    "scrollLeft": 22,
-    "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(245, 245, 247) 24px, rgb(245, 245, 247) calc(100% - 24px), rgba(0, 0, 0, 0))",
-    "left": 0,
-    "right": 320,
-    "top": 60,
-    "ratio": 2,
-    "attrs": [
-     "data-overflow"
-    ],
-    "ground": {
-     "left2": 231,
-     "left12": 125,
-     "right2": 236,
-     "middle": 0,
-     "right12": 130
-    }
+    "scrollWidth": 365,
+    "clientWidth": 320
    }
   },
   "3 a tab focused by script: brought in whole, its ring inside where :focus-visible matches": {
    "ok": true,
    "value": {
-    "row": 320,
-    "scrollLeft": 45,
-    "outlineOffset": "-2px",
     "focused": true,
     "focusVisible": true,
+    "outlineOffset": "-2px",
+    "scrollLeft": 45,
     "tab": [
      265.453125,
      320.390625
     ],
+    "row": 320,
     "shown": 54.546875
    }
   },
   "4 page column at 900: one column": {
    "ok": true,
    "value": {
-    "header": "11px",
     "display": "block",
     "columns": "none",
     "contentLeft": 0,
     "contentWidth": 900,
-    "mainLeft": 24,
-    "body": "11px",
     "sidebarLeft": 0,
-    "sidebarWidth": 0
+    "sidebarWidth": 0,
+    "mainLeft": 24,
+    "header": "11px",
+    "body": "11px"
    }
   },
   "4 page column at 1200: the sidebar 225px, 40px in, the page 30px past it, no room at its sides": {
    "ok": true,
    "value": {
-    "header": "0px",
     "display": "grid",
     "columns": "225px 865px",
     "contentLeft": 0,
     "contentWidth": 1200,
-    "mainLeft": 295,
-    "body": "0px",
     "sidebarLeft": 40,
-    "sidebarWidth": 225
+    "sidebarWidth": 225,
+    "mainLeft": 295,
+    "header": "0px",
+    "body": "0px"
    }
   },
   "4 page column at 1920: 1440px, centered, the sidebar 240px in": {
    "ok": true,
    "value": {
-    "header": "0px",
     "display": "grid",
     "columns": "225px 1105px",
     "contentLeft": 240,
     "contentWidth": 1440,
-    "mainLeft": 535,
-    "body": "0px",
     "sidebarLeft": 280,
-    "sidebarWidth": 225
+    "sidebarWidth": 225,
+    "mainLeft": 535,
+    "header": "0px",
+    "body": "0px"
    }
   }
  },
- "label": "safari 27.0.1 on macOS 27.0.1"
+ "label": "safari 27.2 on macOS 27.2"
 }
