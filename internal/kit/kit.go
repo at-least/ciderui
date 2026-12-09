@@ -261,39 +261,40 @@ func writeAll(root string, sets []Set, buildDist func(string) (string, error), b
 		}
 	}
 	written := make([]string, len(built))
+	moved := 0
 	defer func() {
-		for _, name := range written {
+		for _, name := range written[moved:] {
 			os.Remove(name)
 		}
 	}()
 	for i, sheet := range built {
-		if written[i], err = sheet.write(); err != nil {
+		if written[i], err = sheet.writeTemp(); err != nil {
 			return err
 		}
 	}
-	return replaceSheets(root, built, written)
+	moved, err = replaceSheets(root, built, written)
+	return err
 }
 
-// replaceSheets renames each written file onto its sheet, clearing its name in written once it is moved. Several
-// renames cannot be one: a failure after the first names the sheets already replaced
-func replaceSheets(root string, built []builtSheet, written []string) error {
+// replaceSheets renames each written file onto its sheet, in order, and says how many it moved. Several renames
+// cannot be one: a failure after the first names the sheets already replaced
+func replaceSheets(root string, built []builtSheet, written []string) (int, error) {
 	var replaced []string
 	for i, sheet := range built {
 		rel, err := filepath.Rel(root, sheet.path)
 		if err != nil {
-			return fmt.Errorf("kit: %w", err)
+			return i, fmt.Errorf("kit: %w", err)
 		}
 		rel = filepath.ToSlash(rel)
 		if err := os.Rename(written[i], sheet.path); err != nil {
 			if len(replaced) == 0 {
-				return fmt.Errorf("kit: %s: %w", rel, err)
+				return i, fmt.Errorf("kit: %s: %w", rel, err)
 			}
-			return fmt.Errorf("kit: %s: %w; already replaced: %s", rel, err, strings.Join(replaced, ", "))
+			return i, fmt.Errorf("kit: %s: %w; already replaced: %s", rel, err, strings.Join(replaced, ", "))
 		}
-		written[i] = ""
 		replaced = append(replaced, rel)
 	}
-	return nil
+	return len(built), nil
 }
 
 type builtSheet struct {
@@ -301,7 +302,9 @@ type builtSheet struct {
 	css  string
 }
 
-func (s builtSheet) write() (string, error) {
+// writeTemp writes the sheet beside its path, under a hidden temporary name and with the mode of the sheet it will
+// replace, and returns that name.
+func (s builtSheet) writeTemp() (string, error) {
 	mode := fs.FileMode(0o644)
 	if info, err := os.Stat(s.path); err == nil {
 		if info.IsDir() {

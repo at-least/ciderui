@@ -536,7 +536,7 @@ func TestReplaceSheetsNamesTheSheetsAlreadyReplacedWhenALaterRenameFails(t *test
 	if err := os.MkdirAll(filepath.Join(dist, "console.css", "inside"), 0o755); err != nil {
 		t.Fatalf("make console.css a directory: %v", err)
 	}
-	err := replaceSheets(root, built, written)
+	moved, err := replaceSheets(root, built, written)
 	wantStart, wantEnd := "kit: dist/console.css: rename ", "; already replaced: dist/site.css"
 	if err == nil || !strings.HasPrefix(err.Error(), wantStart) || !strings.HasSuffix(err.Error(), wantEnd) {
 		t.Errorf("replaceSheets(console.css a directory) = %v, want %q...%q", err, wantStart, wantEnd)
@@ -547,8 +547,8 @@ func TestReplaceSheetsNamesTheSheetsAlreadyReplacedWhenALaterRenameFails(t *test
 	if _, statErr := os.Stat(built[2].path); !errors.Is(statErr, os.ErrNotExist) {
 		t.Errorf("dist/zola.css after the failure exists (Stat error = %v), want it left unwritten", statErr)
 	}
-	if want := []string{"", written[1], written[2]}; !slices.Equal(written, want) {
-		t.Errorf("written after the failure = %q, want %q: only the moved file's name cleared", written, want)
+	if moved != 1 {
+		t.Errorf("replaceSheets moved %d sheets before the failure, want 1", moved)
 	}
 }
 
@@ -563,7 +563,10 @@ func TestReplaceSheetsNamesNoSheetWhenTheFirstRenameFails(t *testing.T) {
 	if err := os.WriteFile(written[0], nil, 0o644); err != nil {
 		t.Fatalf("write %s: %v", written[0], err)
 	}
-	err := replaceSheets(root, []builtSheet{{path: sheet, css: ""}}, written)
+	moved, err := replaceSheets(root, []builtSheet{{path: sheet, css: ""}}, written)
+	if moved != 0 {
+		t.Errorf("replaceSheets moved %d sheets, want 0", moved)
+	}
 	if err == nil || !strings.HasPrefix(err.Error(), "kit: dist/site.css: rename ") || strings.Contains(err.Error(), "already replaced") {
 		t.Errorf("replaceSheets(site.css a directory) = %v, want the sheet and the rename's error alone", err)
 	}
