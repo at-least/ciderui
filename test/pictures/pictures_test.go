@@ -21,7 +21,6 @@ import (
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/at-least/ciderui/internal/reference"
-	"github.com/mxschmitt/playwright-go"
 )
 
 const recordCommand = records.ChromiumRecord + " ./test/pictures"
@@ -72,11 +71,7 @@ func captureExample(repo kit.Repo, page *browser.Page, item example) ([]shot, er
 		if err := page.Resize(width); err != nil {
 			return nil, err
 		}
-		picture, err := page.Page.Screenshot(playwright.PageScreenshotOptions{
-			FullPage:   playwright.Bool(true),
-			Animations: playwright.ScreenshotAnimationsDisabled,
-			Caret:      playwright.ScreenshotCaretHide,
-		})
+		picture, err := page.Screenshot()
 		if err != nil {
 			return nil, err
 		}
@@ -146,7 +141,7 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 	// a worker writes an example's pictures at its index: pictures.json keeps the examples' order
 	shots := make([][]shot, len(examples))
 	workerErrs := make([]error, workerCount)
-	pool := browser.NewPool(t, repo, workerCount)
+	pool := browser.NewPool(t, repo, workerCount, harness.InImage(t))
 	var workers sync.WaitGroup
 	for worker := range workerCount {
 		workers.Go(func() {

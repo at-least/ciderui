@@ -53,9 +53,26 @@ func errText(err error) string {
 
 func TestTheSwitchesTheSafariCommandAndTheDirectoryKeepTheirSpelling(t *testing.T) {
 	t.Parallel()
-	got := []string{ChromeEnv, SafariEnv, SafariRecord, ChangedPicturesDir}
-	want := []string{"CIDERUI_CHROME", "CIDERUI_SAFARI", "UPDATE_GOLDEN=1 go run ./scripts/safari", "test/pictures-changed"}
+	got := []string{ChromeEnv, SafariEnv, ContainerEnv, SafariRecord, ChangedPicturesDir}
+	want := []string{"CIDERUI_CHROME", "CIDERUI_SAFARI", "CIDERUI_CONTAINER", "UPDATE_GOLDEN=1 go run ./scripts/safari", "test/pictures-changed"}
 	if !slices.Equal(got, want) {
-		t.Errorf("ChromeEnv, SafariEnv, SafariRecord and ChangedPicturesDir are %q, want %q", got, want)
+		t.Errorf("ChromeEnv, SafariEnv, ContainerEnv, SafariRecord and ChangedPicturesDir are %q, want %q", got, want)
+	}
+}
+
+func TestInImageRefusesAValueButOneNamingTheImage(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		value, err string
+		want       bool
+	}{
+		{value: "", want: false},
+		{value: "1", want: true},
+		{value: "true", err: "CIDERUI_CONTAINER=true is refused: test/Dockerfile's image sets it to 1"},
+	} {
+		got, err := InImage(tc.value)
+		if got != tc.want || errText(err) != tc.err {
+			t.Errorf("InImage(%q) = (%v, %v), want (%v, %q)", tc.value, got, err, tc.want, tc.err)
+		}
 	}
 }

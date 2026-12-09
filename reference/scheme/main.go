@@ -97,7 +97,7 @@ func run(repo kit.Repo) (bool, error) {
 		return false, err
 	}
 	defer server.Close()
-	page, err := probe.Open(browser, origin+"/", nil)
+	page, err := probe.Open(browser, origin+"/", &probe.Options{Safari: probe.FreshSafari})
 	if err != nil {
 		return false, err
 	}

@@ -240,7 +240,7 @@ func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheO
 	}
 	// a worker writes an example's reading at its index: the failures keep the examples' order
 	reads := make([]exampleRead, len(examples))
-	pool := browser.NewPool(t, repo, workerCount)
+	pool := browser.NewPool(t, repo, workerCount, harness.InImage(t))
 	if err := inTurns(pool, func(b *browser.Browser, worker int) error {
 		return readTurn(repo, b, worker, examples, tracking, reads)
 	}); err != nil {

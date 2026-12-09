@@ -12,7 +12,6 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/mxschmitt/playwright-go"
 )
 
 func open(t *testing.T, b *browser.Browser, repo kit.Repo, set, html string) *browser.Page {
@@ -48,10 +47,10 @@ func TestAssets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := browser.Launch(t, repo)
+	b := browser.Launch(t, repo, harness.InImage(t))
 
 	site := open(t, b, repo, "site", `<h1 id="headline" class="cui-headline">a</h1><a id="plain" class="cui-btn">a</a><a id="own" class="cui-btn px-8">a</a><a id="fixed" class="cui-btn md:px-8">a</a>`)
-	if _, err := site.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(own)}); err != nil {
+	if err := site.AddStyle(own); err != nil {
 		t.Fatal(err)
 	}
 	check.Equal(t, "every class of the type ships: cui-headline", one(t, site, "#headline", "font-size"), "48px")

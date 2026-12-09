@@ -80,7 +80,7 @@ func TestEveryControlOfEveryExampleIsATargetOf44ptOnATouchScreen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	launched := browser.Launch(t, repo)
+	launched := browser.Launch(t, repo, harness.InImage(t))
 	short, count := 0, 0
 	for _, part := range parts {
 		css, err := repo.Shipped(part.Set)

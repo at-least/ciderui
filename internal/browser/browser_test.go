@@ -232,7 +232,7 @@ func (r *failRecorder) Fatalf(format string, args ...any) {
 func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
 	t.Parallel()
 	recorder := &failRecorder{}
-	if got := panicOf(func() { NewPool(recorder, kit.Repo{Root: t.TempDir()}, 0) }); got != any(halted) {
+	if got := panicOf(func() { NewPool(recorder, kit.Repo{Root: t.TempDir()}, 0, true) }); got != any(halted) {
 		t.Errorf("NewPool(limit 0) went on (panicked with %v), want it to stop the test", got)
 	}
 	want := []string{"browser: pool limit 0 must be positive"}
@@ -457,18 +457,9 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 }
 
 func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
-	t.Setenv("CIDERUI_CONTAINER", "")
-	_, err := launch(t, "fonts")
+	_, err := launch(t, "fonts", false)
 	want := "the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>"
 	if got := errString(err); got != want {
 		t.Errorf("launch outside the image = %q, want %q", got, want)
-	}
-}
-
-func TestLaunchRefusesAContainerSwitchOtherThanOne(t *testing.T) {
-	t.Setenv("CIDERUI_CONTAINER", "true")
-	_, err := launch(t, "fonts")
-	if want := "CIDERUI_CONTAINER=true is refused: test/Dockerfile's image sets it to 1"; errString(err) != want {
-		t.Errorf("launch with CIDERUI_CONTAINER=true = %q, want %q", errString(err), want)
 	}
 }

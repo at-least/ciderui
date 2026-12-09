@@ -96,11 +96,24 @@ type Options struct {
 	Page         *playwright.BrowserNewPageOptions
 	ForcedColors bool
 	Dark         bool
+	// Safari is what a safari session does with a Safari already running; Open refuses safari without it
+	Safari SafariSession
+}
+
+// SafariSession is what a session in Safari on the Mac does with a Safari already running. Its zero value is no
+// choice, and Open refuses it for safari: a session quits the user's Safari only where its caller says so.
+type SafariSession uint8
+
+const (
+	_ SafariSession = iota
+	// FreshSafari quits a running Safari before the session, so a probe measures in a fresh one, and quits the one
+	// it launched on Close. Stated for any browser, it applies where the browser is safari.
+	FreshSafari
 	// ReuseSafari uses a Safari already running, or the one safaridriver launches where none runs, and leaves it
 	// running after Close: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s (measured).
 	// A running Safari that refuses the session is quit, and the session asked once more of one launched for it.
-	ReuseSafari bool
-}
+	ReuseSafari
+)
 
 func hasPlaywrightOptions(options *Options) bool {
 	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark)
@@ -130,8 +143,8 @@ func browserNamed(name string) (browser, bool) {
 	return browsers[at], true
 }
 
-// Open opens url in the browser named. A Safari or simulator session prints the capabilities safaridriver gave it
-// on stdout, one line: "capabilities: <json>".
+// Open opens url in the browser named. A Safari or simulator session runs safaridriver, its output on this
+// process's stdout and stderr.
 func Open(name, url string, options *Options) (Page, error) {
 	if _, err := Browser(name); err != nil {
 		return nil, err
@@ -141,7 +154,11 @@ func Open(name, url string, options *Options) (Page, error) {
 	}
 	switch drive := DriveOf(name); drive {
 	case Safari, Simulator:
-		return viaSafariDriver(safariTargetOf(drive), safariLock, url, options)
+		var session SafariSession
+		if options != nil {
+			session = options.Safari
+		}
+		return viaSafariDriver(safariTargetOf(drive), safariLock, url, session)
 	case Playwright:
 		return viaPlaywright(name, url, options)
 	}
@@ -149,13 +166,17 @@ func Open(name, url string, options *Options) (Page, error) {
 }
 
 func refused(name string, options *Options) error {
-	if options == nil {
-		return nil
+	var opts Options
+	if options != nil {
+		opts = *options
 	}
-	if hasPlaywrightOptions(options) && (name == "safari" || name == "ios") {
+	if hasPlaywrightOptions(&opts) && (name == "safari" || name == "ios") {
 		return fmt.Errorf("no Playwright options in %s", name)
 	}
-	if options.ReuseSafari && name != "safari" {
+	if opts.Safari == 0 && name == "safari" {
+		return errors.New("safari takes Options.Safari: FreshSafari or ReuseSafari")
+	}
+	if opts.Safari == ReuseSafari && name != "safari" {
 		return fmt.Errorf("ReuseSafari applies only to safari, not %s", name)
 	}
 	return nil
@@ -372,10 +393,10 @@ type Launched struct {
 	Browser playwright.Browser
 }
 
-// Launch starts Playwright's driver and the browser named, chrome, chromium or firefox, as Open does: of options
-// only ForcedColors changes a launch, Firefox's.
-func Launch(name string, options *Options) (Launched, error) {
-	plan, err := planPlaywright(name, options)
+// Launch starts Playwright's driver and the browser named, chrome, chromium or firefox, as Open does. forcedColors
+// changes Firefox's launch alone: Chromium forces colors in a page's options, which the caller sets.
+func Launch(name string, forcedColors bool) (Launched, error) {
+	plan, err := planPlaywright(name, &Options{ForcedColors: forcedColors})
 	if err != nil {
 		return Launched{}, err
 	}
@@ -415,12 +436,10 @@ func viaPlaywright(name, url string, options *Options) (Page, error) {
 	if err := opened.Go(url); err != nil {
 		return nil, errors.Join(err, opened.Close())
 	}
-	opened.label = fmt.Sprintf("%s %s on %s", name, browser.Version(), platform())
+	// runtime.GOOS is Node's process.platform, which the records name: darwin, linux
+	opened.label = fmt.Sprintf("%s %s on %s", name, browser.Version(), runtime.GOOS)
 	return opened, nil
 }
-
-// Node's process.platform, which the records name: darwin, linux
-func platform() string { return runtime.GOOS }
 
 func (p *playwrightPage) Label() string { return p.label }
 
@@ -613,11 +632,12 @@ type safariPlan struct {
 	quitFirst, retry bool
 }
 
-func planSafari(simulator, reuse bool) safariPlan {
+func planSafari(simulator bool, session SafariSession) safariPlan {
+	reuse := session == ReuseSafari
 	return safariPlan{quitFirst: !simulator && !reuse, retry: reuse}
 }
 
-func viaSafariDriver(target safariTarget, lockDir, url string, options *Options) (Page, error) {
+func viaSafariDriver(target safariTarget, lockDir, url string, session SafariSession) (Page, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
@@ -626,11 +646,7 @@ func viaSafariDriver(target safariTarget, lockDir, url string, options *Options)
 	if err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
 	}
-	var reuse bool
-	if options != nil {
-		reuse = options.ReuseSafari
-	}
-	plan := planSafari(target.simulator, reuse)
+	plan := planSafari(target.simulator, session)
 	if plan.quitFirst {
 		if quitErr := quitSafari(); quitErr != nil {
 			return nil, errors.Join(quitErr, unlock())
@@ -713,7 +729,6 @@ func (s *safariPage) open(capabilities map[string]any, url string) error {
 		return err
 	}
 	s.id = session.SessionID
-	fmt.Println("capabilities:", string(session.Capabilities))
 	var caps struct {
 		BrowserVersion  string `json:"browserVersion"`
 		PlatformName    string `json:"platformName"`
@@ -744,6 +759,12 @@ func (s *safariPage) Run(expr string) (ojson.Value, error) {
 	if err != nil {
 		return nil, err
 	}
+	return safariReply(raw)
+}
+
+// safariReply is the value of the reply Run's script gives done: its JSON text, nil where it was undefined, and the
+// page's error where the promise was rejected
+func safariReply(raw json.RawMessage) (ojson.Value, error) {
 	var out struct {
 		OK    bool   `json:"ok"`
 		Undef bool   `json:"undef"`

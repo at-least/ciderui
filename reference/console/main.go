@@ -96,7 +96,7 @@ func probeSite(repo kit.Repo, tools *pinned.Cache, browser, site string) (bool, 
 	}
 	defer server.Close()
 
-	page, err := probe.Open(browser, origin+"/index.html", nil)
+	page, err := probe.Open(browser, origin+"/index.html", &probe.Options{Safari: probe.FreshSafari})
 	if err != nil {
 		return false, err
 	}

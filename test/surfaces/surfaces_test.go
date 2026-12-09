@@ -17,7 +17,6 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/mxschmitt/playwright-go"
 )
 
 const workerCount = 4
@@ -48,7 +47,7 @@ func openSurfacePage(repo kit.Repo, instance *browser.Browser, set, axeScript st
 	if err := page.Settle(); err != nil {
 		return nil, errors.Join(err, page.Close())
 	}
-	if _, err := page.Page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(axeScript)}); err != nil {
+	if err := page.AddScript(axeScript); err != nil {
 		return nil, errors.Join(err, page.Close())
 	}
 	return page, nil
@@ -134,7 +133,7 @@ func TestEveryExamplesTextStandsItsContrastAndItsLinksStandOutOnEachSurfaceOfIts
 	// a worker writes a case's findings at its index: the report keeps the cases' order
 	found := make([][]string, len(cases))
 	workerErrs := make([]error, workerCount)
-	pool := browser.NewPool(t, repo, workerCount)
+	pool := browser.NewPool(t, repo, workerCount, harness.InImage(t))
 	var workers sync.WaitGroup
 	for worker := range workerCount {
 		workers.Go(func() {

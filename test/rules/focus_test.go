@@ -104,7 +104,7 @@ func TestEveryConsoleControlsFocusOutlineStandsThreeToOneOffItsGround(t *testing
 	}
 	// a worker writes an example's outlines at its index: the failures keep the examples' order
 	reads := make([][]outlineRead, len(examples))
-	pool := browser.NewPool(t, repo, workerCount)
+	pool := browser.NewPool(t, repo, workerCount, harness.InImage(t))
 	if err := inTurns(pool, func(b *browser.Browser, worker int) error {
 		for i := worker; i < len(examples); i += workerCount {
 			item := examples[i]

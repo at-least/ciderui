@@ -53,7 +53,7 @@ func TestType(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	opened, err := browser.Launch(t, repo).Open(css, html.String(), browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+	opened, err := browser.Launch(t, repo, harness.InImage(t)).Open(css, html.String(), browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -148,7 +148,7 @@ func safariOpener(t *testing.T, repo kit.Repo, css string) opener {
 	// specificity higher
 	css += safariRootLight
 	pages, origin := safariServe(t, repo)
-	session, err := probe.Open("safari", "about:blank", &probe.Options{ReuseSafari: true})
+	session, err := probe.Open("safari", "about:blank", &probe.Options{Safari: probe.ReuseSafari})
 	must(t, err)
 	t.Cleanup(func() {
 		if closeErr := session.Close(); closeErr != nil {

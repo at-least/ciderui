@@ -445,7 +445,7 @@ func run(repo kit.Repo) (bool, error) {
 		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intArray(weights), ojson.String(sample), ojson.String(base64.StdEncoding.EncodeToString(fontBytes))}
 	}
 	expr := fmt.Sprintf("(async () => {\n%s\nreturn %s(...%s);\n})()", src, runMode, ojson.Marshal(args))
-	page, err := probe.Open(browser, "https://www.apple.com/", nil)
+	page, err := probe.Open(browser, "https://www.apple.com/", &probe.Options{Safari: probe.FreshSafari})
 	if err != nil {
 		return false, err
 	}

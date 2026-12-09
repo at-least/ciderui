@@ -12,6 +12,9 @@ const SafariEnv = "CIDERUI_SAFARI"
 // probe of a page Playwright's Chromium cannot play
 const ChromeEnv = "CIDERUI_CHROME"
 
+// test/Dockerfile's image sets ContainerEnv to 1: the browser tests run there alone
+const ContainerEnv = "CIDERUI_CONTAINER"
+
 // any value but empty and "1" is refused: read as off, UPDATE_GOLDEN=true verifies a case against the record it was
 // told to rewrite, in silence
 func Switch(name, value, use string) (bool, error) {
@@ -36,4 +39,8 @@ const ChangedPicturesDir = "test/pictures-changed"
 
 func Recording(value, command string) (bool, error) {
 	return Switch(UpdateEnv, value, "a record is re-recorded by "+command)
+}
+
+func InImage(value string) (bool, error) {
+	return Switch(ContainerEnv, value, "test/Dockerfile's image sets it to 1")
 }

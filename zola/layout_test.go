@@ -49,7 +49,7 @@ func TestNoPageScrollsSideways(t *testing.T) {
 		paths = append(paths, strings.TrimSuffix(filepath.ToSlash(path), "index.html"))
 	}
 	slices.Sort(paths)
-	b := browser.Launch(t, repo)
+	b := browser.Launch(t, repo, harness.InImage(t))
 	for _, width := range []int{320, 390, 834, 1600} {
 		page, err := b.OpenSite(origin, out, width, browser.DefaultHeight)
 		if err != nil {
@@ -61,7 +61,7 @@ func TestNoPageScrollsSideways(t *testing.T) {
 			}
 		})
 		for _, path := range paths {
-			if _, err := page.Page.Goto(origin + path); err != nil {
+			if err := page.Go(origin + path); err != nil {
 				t.Fatal(err)
 			}
 			v, err := page.Evaluate(`() => {
@@ -98,7 +98,7 @@ func TestTheThemeDrawsItsHeaderItsMeasureAndTheRoomOverItsListAsItsStylesheetSay
 	repo := harness.Repo(t)
 	out := buildSite(t, nil)
 	origin := siteOrigin(t)
-	page, err := browser.Launch(t, repo).OpenSite(origin, out, 1600, browser.DefaultHeight)
+	page, err := browser.Launch(t, repo, harness.InImage(t)).OpenSite(origin, out, 1600, browser.DefaultHeight)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestTheThemeDrawsItsHeaderItsMeasureAndTheRoomOverItsListAsItsStylesheetSay
 		{"news/", ".cz-pages-heading + .cui-list", "margin-top", "12px"},
 	} {
 		if tc.path != shown {
-			if _, err := page.Page.Goto(origin + tc.path); err != nil {
+			if err := page.Go(origin + tc.path); err != nil {
 				t.Fatal(err)
 			}
 			shown = tc.path

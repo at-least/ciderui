@@ -402,7 +402,7 @@ func measure(name string) (measurement, error) {
 		return measurement{}, fmt.Errorf("PAGE=%q names no spec in pages/", name)
 	}
 	spec := build().Resolved()
-	page, err := probe.Open(spec.Browser, spec.URL, nil)
+	page, err := probe.Open(spec.Browser, spec.URL, &probe.Options{Safari: probe.FreshSafari})
 	if err != nil {
 		return measurement{}, err
 	}

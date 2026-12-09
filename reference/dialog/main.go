@@ -109,7 +109,7 @@ func run(repo kit.Repo) (bool, error) {
 	}
 	call := func(fn string) string { return "(async () => {\n" + string(src) + "\nreturn " + fn + ";\n})()" }
 	drive := probe.DriveOf(browser)
-	page, err := probe.Open(browser, origin+"/", nil)
+	page, err := probe.Open(browser, origin+"/", &probe.Options{Safari: probe.FreshSafari})
 	if err != nil {
 		return false, err
 	}

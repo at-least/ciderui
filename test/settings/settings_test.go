@@ -17,7 +17,6 @@ import (
 	"github.com/at-least/ciderui/internal/check"
 	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/mxschmitt/playwright-go"
 )
 
 type page struct {
@@ -131,7 +130,7 @@ var contrast = []struct {
 
 func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 	repo := harness.Repo(t)
-	b := browser.Launch(t, repo)
+	b := browser.Launch(t, repo, harness.InImage(t))
 	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
@@ -172,7 +171,7 @@ func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 
 func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.T) {
 	repo := harness.Repo(t)
-	b := browser.Launch(t, repo)
+	b := browser.Launch(t, repo, harness.InImage(t))
 	for _, c := range contrast {
 		rest := open(t, b, repo, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		for _, s := range c.slots {
@@ -196,7 +195,7 @@ func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.
 // link's or a status's, held to 4.5:1 (tokens.css)
 func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testing.T) {
 	repo := harness.Repo(t)
-	launched := browser.Launch(t, repo)
+	launched := browser.Launch(t, repo, harness.InImage(t))
 	parts, err := repo.Parts()
 	if err != nil {
 		t.Fatal(err)
@@ -226,7 +225,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 			current, ok := pages[part.Set]
 			if !ok {
 				current = open(t, launched, repo, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, IncreasedContrast: true})
-				if _, err := current.Page.Page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(string(axe))}); err != nil {
+				if err := current.AddScript(string(axe)); err != nil {
 					t.Fatal(err)
 				}
 				pages[part.Set] = current
@@ -265,7 +264,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 func TestTheConsoleFollowsTheSystemsAppearanceTheSiteSetStaysLightAndAClassSetsEither(t *testing.T) {
 	repo := harness.Repo(t)
 	const lightGround, darkGround = "rgb(255, 255, 255)", "rgb(0, 0, 0)"
-	b := browser.Launch(t, repo)
+	b := browser.Launch(t, repo, harness.InImage(t))
 	for _, tc := range []struct {
 		what, set, rootClass string
 		systemDark           bool

@@ -106,7 +106,7 @@ func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	page, err := probe.Open(browser, origin+"/", nil)
+	page, err := probe.Open(browser, origin+"/", &probe.Options{Safari: probe.FreshSafari})
 	if err != nil {
 		return false, err
 	}

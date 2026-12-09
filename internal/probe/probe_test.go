@@ -289,7 +289,7 @@ func TestBrowserWithNoneNamedListsTheCommandsOwn(t *testing.T) {
 
 func TestLaunchRefusesABrowserPlaywrightHasNot(t *testing.T) {
 	for _, name := range []string{"safari", "ios", "netscape"} {
-		if _, err := Launch(name, nil); err == nil || err.Error() != "probe: launch "+name+": no Playwright browser" {
+		if _, err := Launch(name, false); err == nil || err.Error() != "probe: launch "+name+": no Playwright browser" {
 			t.Errorf("Launch(%s) error = %v, want no Playwright browser", name, err)
 		}
 	}
@@ -504,7 +504,7 @@ func TestViaSafariDriverRefusedWhileLocked(t *testing.T) {
 			t.Errorf("unlock() error = %v, want nil", unlockErr)
 		}
 	})
-	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/", nil)
+	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/", FreshSafari)
 	if err == nil || !strings.HasPrefix(err.Error(), "probe: ") || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+dir) {
 		t.Errorf("viaSafariDriver under a held lock error = %v, want probe's error naming the holder and rm -r %s", err, dir)
 	}
@@ -518,18 +518,20 @@ func TestOpenRefusesABrowserItHasNoneFor(t *testing.T) {
 
 func TestPlanSafari(t *testing.T) {
 	cases := []struct {
-		name             string
-		simulator, reuse bool
-		want             safariPlan
+		name      string
+		simulator bool
+		session   SafariSession
+		want      safariPlan
 	}{
-		{name: "default", want: safariPlan{quitFirst: true, retry: false}},
-		{name: "reuse", reuse: true, want: safariPlan{quitFirst: false, retry: true}},
+		{name: "fresh", session: FreshSafari, want: safariPlan{quitFirst: true, retry: false}},
+		{name: "reuse", session: ReuseSafari, want: safariPlan{quitFirst: false, retry: true}},
 		{name: "simulator", simulator: true, want: safariPlan{quitFirst: false, retry: false}},
+		{name: "simulator stated fresh", simulator: true, session: FreshSafari, want: safariPlan{quitFirst: false, retry: false}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := planSafari(tc.simulator, tc.reuse); got != tc.want {
-				t.Errorf("planSafari(simulator=%v, reuse=%v) = %+v, want %+v", tc.simulator, tc.reuse, got, tc.want)
+			if got := planSafari(tc.simulator, tc.session); got != tc.want {
+				t.Errorf("planSafari(simulator=%v, session=%v) = %+v, want %+v", tc.simulator, tc.session, got, tc.want)
 			}
 		})
 	}
@@ -592,11 +594,17 @@ func TestRefused(t *testing.T) {
 		{name: "safari with ForcedColors", browser: "safari", options: &Options{ForcedColors: true}, want: "no Playwright options in safari"},
 		{name: "ios with ForcedColors", browser: "ios", options: &Options{ForcedColors: true}, want: "no Playwright options in ios"},
 		{name: "safari with Dark", browser: "safari", options: &Options{Dark: true}, want: "no Playwright options in safari"},
-		{name: "safari with ReuseSafari", browser: "safari", options: &Options{ReuseSafari: true}, want: ""},
-		{name: "ios with ReuseSafari", browser: "ios", options: &Options{ReuseSafari: true}, want: "ReuseSafari applies only to safari, not ios"},
-		{name: "firefox with ReuseSafari", browser: "firefox", options: &Options{ReuseSafari: true}, want: "ReuseSafari applies only to safari, not firefox"},
+		{name: "safari with ReuseSafari", browser: "safari", options: &Options{Safari: ReuseSafari}, want: ""},
+		{name: "safari with FreshSafari", browser: "safari", options: &Options{Safari: FreshSafari}, want: ""},
+		{name: "safari with no options", browser: "safari", options: nil, want: "safari takes Options.Safari: FreshSafari or ReuseSafari"},
+		{name: "safari with no Safari choice", browser: "safari", options: &Options{}, want: "safari takes Options.Safari: FreshSafari or ReuseSafari"},
+		{name: "ios with ReuseSafari", browser: "ios", options: &Options{Safari: ReuseSafari}, want: "ReuseSafari applies only to safari, not ios"},
+		{name: "firefox with ReuseSafari", browser: "firefox", options: &Options{Safari: ReuseSafari}, want: "ReuseSafari applies only to safari, not firefox"},
+		{name: "ios with FreshSafari", browser: "ios", options: &Options{Safari: FreshSafari}, want: ""},
+		{name: "firefox with FreshSafari", browser: "firefox", options: &Options{Safari: FreshSafari}, want: ""},
 		{name: "chromium with everything Playwright's", browser: "chromium", options: &Options{Page: &playwright.BrowserNewPageOptions{}, ForcedColors: true, Dark: true}, want: ""},
 		{name: "ios with no options", browser: "ios", options: nil, want: ""},
+		{name: "chromium with no options", browser: "chromium", options: nil, want: ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1002,17 +1010,35 @@ func TestSafariRunPostsTheExpressionAsAnAsyncScript(t *testing.T) {
 	}
 }
 
-func TestSafariRunGivesUndefinedAsNil(t *testing.T) {
-	page, _ := newDriverDouble(t, answer{body: `{"value":{"ok":true,"undef":true,"r":""}}`})
-	if got, err := page.Run("undefined"); err != nil || got != nil {
-		t.Errorf("Run(undefined) = (%v, %v), want (nil, nil)", got, err)
-	}
-}
-
-func TestSafariRunGivesARejectedScriptAsAnError(t *testing.T) {
-	page, _ := newDriverDouble(t, answer{body: `{"value":{"ok":false,"e":"TypeError: x is not a function"}}`})
-	if got, err := page.Run("x()"); err == nil || err.Error() != "TypeError: x is not a function" {
-		t.Errorf("Run(x()) on a rejected script = (%v, %v), want the page's error", got, err)
+func TestSafariReply(t *testing.T) {
+	for _, tc := range []struct {
+		name, raw, want, err string
+	}{
+		{name: "a value, its keys in the page's order", raw: `{"ok":true,"undef":false,"r":"{\"b\":1,\"a\":2}"}`, want: `{"b":1,"a":2}`},
+		{name: "null", raw: `{"ok":true,"undef":false,"r":"null"}`, want: `null`},
+		{name: "undefined", raw: `{"ok":true,"undef":true,"r":""}`, want: ""},
+		{name: "a rejected script", raw: `{"ok":false,"e":"TypeError: x is not a function"}`, err: "TypeError: x is not a function"},
+		{name: "a reply that is no object", raw: `"done"`, err: "json: cannot unmarshal string into Go value of type struct"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := safariReply(json.RawMessage(tc.raw))
+			// an error is named by its start: json's names the whole struct after it
+			if got := errText(err); !strings.HasPrefix(got, tc.err) || (got == "") != (tc.err == "") {
+				t.Fatalf("safariReply(%s) error = %v, want one starting %q", tc.raw, err, tc.err)
+			}
+			if err != nil {
+				return
+			}
+			if tc.want == "" {
+				if got != nil {
+					t.Errorf("safariReply(%s) = %v, want nil", tc.raw, got)
+				}
+				return
+			}
+			if got == nil || string(ojson.MarshalCompact(got)) != tc.want {
+				t.Errorf("safariReply(%s) = %v, want %s", tc.raw, got, tc.want)
+			}
+		})
 	}
 }
 

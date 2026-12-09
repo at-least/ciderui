@@ -132,6 +132,15 @@ func Repo(tb testing.TB) kit.Repo {
 	return repo
 }
 
+// InImage is whether the test binary runs in test/Dockerfile's image, where browser.Launch starts Chromium; a value
+// of records.ContainerEnv but empty and 1 fails the test
+func InImage(tb testing.TB) bool {
+	tb.Helper()
+	inImage, err := records.InImage(os.Getenv(records.ContainerEnv))
+	must(tb, err)
+	return inImage
+}
+
 // Tools is NewTools for a test, which it fails where there are none
 func Tools(tb testing.TB) *pinned.Cache {
 	tb.Helper()
@@ -193,7 +202,7 @@ func Run(t *testing.T, cases []Case) {
 	if round.safari {
 		open = safariOpener(t, repo, css)
 	} else {
-		open = chromiumOpener(browser.Launch(t, repo), css)
+		open = chromiumOpener(browser.Launch(t, repo, InImage(t)), css)
 	}
 	ran, failed, readings := runCases(t, plans, func(t *testing.T, plan casePlan) []reading {
 		t.Helper()

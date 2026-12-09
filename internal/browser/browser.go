@@ -27,10 +27,11 @@ type Browser struct {
 	fonts   string
 }
 
-// Launch starts the image's Chromium, serving repo's fonts to the pages it opens
-func Launch(tb testing.TB, repo kit.Repo) *Browser {
+// Launch starts the image's Chromium, serving repo's fonts to the pages it opens; outside test/Dockerfile's image
+// (inImage false, harness.InImage) it fails the test, naming the command that runs it there
+func Launch(tb testing.TB, repo kit.Repo, inImage bool) *Browser {
 	tb.Helper()
-	launched, err := launch(tb, fontsDir(repo))
+	launched, err := launch(tb, fontsDir(repo), inImage)
 	if err != nil {
 		tb.Fatalf("browser: %v", err)
 	}
@@ -40,16 +41,12 @@ func Launch(tb testing.TB, repo kit.Repo) *Browser {
 func fontsDir(repo kit.Repo) string { return filepath.Join(repo.Root, "fonts") }
 
 // an error is returned for the caller to report from its own goroutine: tb.Fatal is the test goroutine's alone
-func launch(tb testing.TB, fonts string) (*Browser, error) {
+func launch(tb testing.TB, fonts string, inImage bool) (*Browser, error) {
 	tb.Helper()
-	inImage, err := records.Switch("CIDERUI_CONTAINER", os.Getenv("CIDERUI_CONTAINER"), "test/Dockerfile's image sets it to 1")
-	if err != nil {
-		return nil, err
-	}
 	if !inImage {
 		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
 	}
-	launched, err := probe.Launch("chromium", nil)
+	launched, err := probe.Launch("chromium", false)
 	if err != nil {
 		return nil, err
 	}
@@ -72,12 +69,13 @@ type Pool struct {
 	launch   func() (*Browser, error)
 }
 
-func NewPool(tb testing.TB, repo kit.Repo, limit int) *Pool {
+// NewPool lends up to limit browsers, each launched as Launch launches one
+func NewPool(tb testing.TB, repo kit.Repo, limit int, inImage bool) *Pool {
 	tb.Helper()
 	if limit <= 0 {
 		tb.Fatalf("browser: pool limit %d must be positive", limit)
 	}
-	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir(repo)) })
+	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir(repo), inImage) })
 }
 
 func newPool(limit int, launch func() (*Browser, error)) *Pool {
@@ -127,7 +125,7 @@ type Options struct {
 }
 
 type Page struct {
-	Page     playwright.Page
+	page     playwright.Page
 	cdp      playwright.CDPSession
 	context  playwright.BrowserContext
 	height   int
@@ -196,11 +194,15 @@ func Document(css, body string) string {
 }
 
 func (b *Browser) Open(css, html string, options Options) (*Page, error) {
+	served, err := rewriteFontURLs(css)
+	if err != nil {
+		return nil, err
+	}
 	opened, err := b.newPage(options)
 	if err != nil {
 		return nil, err
 	}
-	if err := opened.load(css, html, options); err != nil {
+	if err := opened.load(served, html, options); err != nil {
 		opened.context.Close()
 		return nil, err
 	}
@@ -291,7 +293,7 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 			return nil, fmt.Errorf("browser: %s: %w", domain, err)
 		}
 	}
-	return &Page{Page: page, cdp: cdp, context: context, height: options.Height, fonts: b.fonts}, nil
+	return &Page{page: page, cdp: cdp, context: context, height: options.Height, fonts: b.fonts}, nil
 }
 
 // FailedFaces gives each font face of the page that did not load, once the page's fonts are ready: document.fonts.ready
@@ -312,6 +314,7 @@ func FacesLoaded(failedFaces any) error {
 	return errors.Join(faces...)
 }
 
+// load writes the page of css, its fonts already rewritten to fontsOrigin, and html
 func (p *Page) load(css, html string, options Options) error {
 	if options.Touch {
 		if _, err := probe.TouchScreen(p.cdp); err != nil {
@@ -332,14 +335,10 @@ func (p *Page) load(css, html string, options Options) error {
 	if err != nil {
 		return fmt.Errorf("browser: route: %w", err)
 	}
-	served, err := rewriteFontURLs(css)
-	if err != nil {
-		return err
-	}
-	if err = p.Page.SetContent(Document(served, html)); err != nil {
+	if err = p.page.SetContent(Document(css, html)); err != nil {
 		return fmt.Errorf("browser: content: %w", err)
 	}
-	raw, err := p.Page.Evaluate(FailedFaces)
+	raw, err := p.page.Evaluate(FailedFaces)
 	if err != nil {
 		return fmt.Errorf("browser: fonts: %w", err)
 	}
@@ -367,7 +366,7 @@ func (p *Page) load(css, html string, options Options) error {
 }
 
 func (p *Page) Matches(query string) (bool, error) {
-	raw, err := p.Page.Evaluate(`(q) => matchMedia(q).matches`, query)
+	raw, err := p.page.Evaluate(`(q) => matchMedia(q).matches`, query)
 	if err != nil {
 		return false, p.withUnserved(fmt.Errorf("browser: matchMedia %s: %w", query, err))
 	}
@@ -381,15 +380,52 @@ func (p *Page) Matches(query string) (bool, error) {
 func (p *Page) Close() error { return p.withUnserved(p.context.Close()) }
 
 func (p *Page) Evaluate(script string, arg any) (any, error) {
-	value, err := p.Page.Evaluate(script, arg)
+	value, err := p.page.Evaluate(script, arg)
 	return value, p.withUnserved(err)
 }
 
-func (p *Page) Click(selector string) error { return p.withUnserved(p.Page.Click(selector)) }
+func (p *Page) Click(selector string) error { return p.withUnserved(p.page.Click(selector)) }
 
-func (p *Page) Press(key string) error { return p.withUnserved(p.Page.Keyboard().Press(key)) }
+func (p *Page) Press(key string) error { return p.withUnserved(p.page.Keyboard().Press(key)) }
 
-func (p *Page) Move(x, y float64) error { return p.withUnserved(p.Page.Mouse().Move(x, y)) }
+func (p *Page) Move(x, y float64) error { return p.withUnserved(p.page.Mouse().Move(x, y)) }
+
+// Go loads url in the page, as a site's page (OpenSite) moves between its pages
+func (p *Page) Go(url string) error {
+	if _, err := p.page.Goto(url); err != nil {
+		return p.withUnserved(fmt.Errorf("browser: go %s: %w", url, err))
+	}
+	return p.withUnserved(nil)
+}
+
+// AddScript runs source in the page as a script element of its own
+func (p *Page) AddScript(source string) error {
+	if _, err := p.page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(source)}); err != nil {
+		return p.withUnserved(fmt.Errorf("browser: script: %w", err))
+	}
+	return p.withUnserved(nil)
+}
+
+// AddStyle puts css after the page's own sheets, as a style element of its own
+func (p *Page) AddStyle(css string) error {
+	if _, err := p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(css)}); err != nil {
+		return p.withUnserved(fmt.Errorf("browser: style: %w", err))
+	}
+	return p.withUnserved(nil)
+}
+
+// Screenshot is a PNG of the whole page, past the viewport, its animations ended and its caret hidden
+func (p *Page) Screenshot() ([]byte, error) {
+	picture, err := p.page.Screenshot(playwright.PageScreenshotOptions{
+		FullPage:   playwright.Bool(true),
+		Animations: playwright.ScreenshotAnimationsDisabled,
+		Caret:      playwright.ScreenshotCaretHide,
+	})
+	if err != nil {
+		return nil, p.withUnserved(fmt.Errorf("browser: screenshot: %w", err))
+	}
+	return picture, p.withUnserved(nil)
+}
 
 type ReadOptions struct {
 	State  []string
@@ -453,7 +489,7 @@ func (p *Page) read(selector string, props []string, options ReadOptions) (value
 		}
 		defer func() { err = errors.Join(err, p.releaseState(node, still, options.State)) }()
 	}
-	raw, err := p.Page.Evaluate(ReadValues, []any{selector, props, options.Pseudo})
+	raw, err := p.page.Evaluate(ReadValues, []any{selector, props, options.Pseudo})
 	if err != nil {
 		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
 	}
@@ -489,7 +525,7 @@ func (p *Page) forceState(selector string, state []string) (any, playwright.Elem
 	}
 	// transitions off until styles are flushed after the forced state is
 	// dropped: a state's last change must land while they are off (reference/apple.com/)
-	still, err := p.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
+	still, err := p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
 	if err != nil {
 		return nil, nil, fmt.Errorf("browser: still: %w", err)
 	}
@@ -539,7 +575,7 @@ const SettleScript = `async () => {
 }`
 
 func (p *Page) Settle() error {
-	if _, err := p.Page.Evaluate(SettleScript); err != nil {
+	if _, err := p.page.Evaluate(SettleScript); err != nil {
 		return p.withUnserved(fmt.Errorf("browser: settle: %w", err))
 	}
 	return p.withUnserved(nil)
@@ -550,7 +586,7 @@ func (p *Page) Resize(width int) error {
 	if width <= 0 {
 		return p.withUnserved(fmt.Errorf("browser: resize width %d must be positive", width))
 	}
-	if err := p.Page.SetViewportSize(width, p.height); err != nil {
+	if err := p.page.SetViewportSize(width, p.height); err != nil {
 		return p.withUnserved(fmt.Errorf("browser: resize %d: %w", width, err))
 	}
 	return p.Settle()
