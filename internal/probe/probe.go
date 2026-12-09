@@ -514,7 +514,20 @@ type safariPage struct {
 	pointer [2]float64
 }
 
-func safariRunning() bool { return exec.Command("pgrep", "-x", "Safari").Run() == nil }
+func safariRunning() (bool, error) { return pgrepFound(exec.Command("pgrep", "-x", "Safari").Run()) }
+
+// pgrepFound reads pgrep's exit: 0 found a process, 1 found none, anything else (pgrep missing, a bad pattern)
+// could not look
+func pgrepFound(err error) (bool, error) {
+	if err == nil {
+		return true, nil
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 1 {
+		return false, nil
+	}
+	return false, fmt.Errorf("pgrep Safari: %w", err)
+}
 
 // one Safari probe at a time on a host agents share: safaridriver listens on one port, and a run quits Safari
 // first, which would end another run's session
@@ -540,8 +553,8 @@ func lockSafari(dir, owner string) (func() error, error) {
 // Safari 27 takes no session in a Safari it did not launch ("Safari was not launched for
 // automation"): a running one is quit first, whoever launched it
 func quitSafari() error {
-	if !safariRunning() {
-		return nil
+	if running, err := safariRunning(); err != nil || !running {
+		return err
 	}
 	if err := exec.Command("pkill", "-x", "Safari").Run(); err != nil {
 		return err
@@ -551,13 +564,16 @@ func quitSafari() error {
 
 // waitSafariGone waits up to 10 s for Safari, told to quit, to be gone
 func waitSafariGone() error {
-	for i := 0; safariRunning(); i++ {
+	for i := 0; ; i++ {
+		running, err := safariRunning()
+		if err != nil || !running {
+			return err
+		}
 		if i > 100 {
 			return errors.New("Safari did not quit")
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	return nil
 }
 
 func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) {
@@ -891,12 +907,16 @@ func (s *safariPage) Close() error {
 	if err := s.stop(); err != nil {
 		errs = append(errs, err)
 	}
-	if s.launched && safariRunning() {
-		if err := exec.Command("osascript", "-e", `quit app "Safari"`).Run(); err != nil {
+	if s.launched {
+		if running, err := safariRunning(); err != nil {
 			errs = append(errs, err)
-		}
-		if err := waitSafariGone(); err != nil {
-			errs = append(errs, err)
+		} else if running {
+			if err := exec.Command("osascript", "-e", `quit app "Safari"`).Run(); err != nil {
+				errs = append(errs, err)
+			}
+			if err := waitSafariGone(); err != nil {
+				errs = append(errs, err)
+			}
 		}
 	}
 	return errors.Join(append(errs, s.unlock())...)

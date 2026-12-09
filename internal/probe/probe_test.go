@@ -1645,3 +1645,24 @@ func memberKeys(obj ojson.Object) []string {
 	}
 	return keys
 }
+
+func TestPgrepFoundTellsNoProcessFromAFailedLook(t *testing.T) {
+	exitOf := func(code string) error { return exec.Command("sh", "-c", "exit "+code).Run() }
+	cases := []struct {
+		name      string
+		err       error
+		wantFound bool
+		wantErr   bool
+	}{
+		{name: "exit 0: found", err: nil, wantFound: true},
+		{name: "exit 1: none", err: exitOf("1")},
+		{name: "exit 2: could not look", err: exitOf("2"), wantErr: true},
+		{name: "pgrep missing", err: exec.ErrNotFound, wantErr: true},
+	}
+	for _, tc := range cases {
+		found, err := pgrepFound(tc.err)
+		if found != tc.wantFound || (err != nil) != tc.wantErr {
+			t.Errorf("%s: pgrepFound(%v) = (%t, %v), want found %t and an error %t", tc.name, tc.err, found, err, tc.wantFound, tc.wantErr)
+		}
+	}
+}
