@@ -59,13 +59,13 @@ func TestAStylesheetsURLIsItsContentsHash(t *testing.T) {
 func TestAStylesheetIsCachedForeverAsCSS(t *testing.T) {
 	for _, sheet := range sets() {
 		header := get(sheet.url, "").Header
-		for name, want := range map[string]string{
-			"Content-Type":  "text/css; charset=utf-8",
-			"Cache-Control": "public, max-age=31536000, immutable",
-			"Vary":          "Accept-Encoding",
+		for _, tc := range []struct{ name, want string }{
+			{"Content-Type", "text/css; charset=utf-8"},
+			{"Cache-Control", "public, max-age=31536000, immutable"},
+			{"Vary", "Accept-Encoding"},
 		} {
-			if got := header.Get(name); got != want {
-				t.Errorf("%s: %s is %q, want %q", sheet.url, name, got, want)
+			if got := header.Get(tc.name); got != tc.want {
+				t.Errorf("%s: %s is %q, want %q", sheet.url, tc.name, got, tc.want)
 			}
 		}
 	}

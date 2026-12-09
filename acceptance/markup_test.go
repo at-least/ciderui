@@ -166,17 +166,17 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 		{"an aria state with no class of ciderui's", `<td aria-sort="desc">a</td>`, nil},
 		{"a bare aria state", `<li class="cui-console-menu-item" aria-expanded>a</li>`, []string{`aria-expanded on <li class="cui-console-menu-item">: not a value of aria-expanded ("false" or "true")`}},
 	}
-	for name, values := range map[string]string{
-		"aria-checked":  `"false", "mixed" or "true"`,
-		"aria-current":  `"date", "false", "location", "page", "step", "time" or "true"`,
-		"aria-disabled": `"false" or "true"`,
-		"aria-expanded": `"false" or "true"`,
-		"aria-invalid":  `"false", "grammar", "spelling" or "true"`,
-		"aria-pressed":  `"false", "mixed" or "true"`,
-		"aria-selected": `"false" or "true"`,
-		"aria-sort":     `"ascending", "descending", "none" or "other"`,
+	for _, attr := range []struct{ name, values string }{
+		{"aria-checked", `"false", "mixed" or "true"`},
+		{"aria-current", `"date", "false", "location", "page", "step", "time" or "true"`},
+		{"aria-disabled", `"false" or "true"`},
+		{"aria-expanded", `"false" or "true"`},
+		{"aria-invalid", `"false", "grammar", "spelling" or "true"`},
+		{"aria-pressed", `"false", "mixed" or "true"`},
+		{"aria-selected", `"false" or "true"`},
+		{"aria-sort", `"ascending", "descending", "none" or "other"`},
 	} {
-		cases = append(cases, markupCase{"a typo in " + name, `<li class="cui-console-menu-item" ` + name + `="typo">a</li>`, []string{name + `="typo" on <li class="cui-console-menu-item">: not a value of ` + name + " (" + values + ")"}})
+		cases = append(cases, markupCase{"a typo in " + attr.name, `<li class="cui-console-menu-item" ` + attr.name + `="typo">a</li>`, []string{attr.name + `="typo" on <li class="cui-console-menu-item">: not a value of ` + attr.name + " (" + attr.values + ")"}})
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
