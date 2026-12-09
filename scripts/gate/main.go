@@ -70,8 +70,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
-	if err := writeDist(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient)); err != nil {
+	// every pinned tool is fetched first, so a cold cache is heard here, not in the middle of a check
+	tools := pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	if err := tools.Fetch(); err != nil {
 		fmt.Fprintln(os.Stderr, "gate:", err)
+		os.Exit(1)
+	}
+	// dist/ is regenerated rather than checked, so a CSS edit needs only one gate run
+	if err := repo.WriteAll(tools); err != nil {
+		fmt.Fprintln(os.Stderr, "gate: dist:", err)
 		os.Exit(1)
 	}
 	if err := host(repo); err != nil {
@@ -106,19 +113,7 @@ var (
 	statementsOf = []string{"go/site", "go/console"}
 )
 
-// dist/ is regenerated rather than checked so CSS edits need only one gate run; every pinned tool is fetched first,
-// so a cold cache is heard here, not in the middle of a check
-func writeDist(repo kit.Repo, tools *pinned.Cache) error {
-	if err := tools.Fetch(); err != nil {
-		return err
-	}
-	if err := repo.WriteAll(tools); err != nil {
-		return fmt.Errorf("dist: %w", err)
-	}
-	return nil
-}
-
-// the host's checks, over the dist/ writeDist wrote
+// the host's checks, over the dist/ main wrote
 func host(repo kit.Repo) error {
 	if _, err := run(repo.Root, "go", "run", "./scripts/build-lucide", "--check"); err != nil {
 		return err

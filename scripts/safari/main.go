@@ -19,12 +19,7 @@ import (
 // Safari on the host (internal/probe's lock)
 var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-json"}
 
-var everyPart = []string{"./components/..."}
-
 func round(packages []string) []string {
-	if len(packages) == 0 {
-		packages = everyPart
-	}
 	return append(append([]string{"go"}, roundFlags...), packages...)
 }
 
@@ -62,7 +57,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, "safari:", err)
 		os.Exit(1)
 	}
-	args := round(os.Args[1:])
+	packages := os.Args[1:]
+	if len(packages) == 0 {
+		packages = []string{"./components/..."} // no package named: every part
+	}
+	args := round(packages)
 	for _, each := range passes(recording, os.Environ()) {
 		if recording {
 			fmt.Println("safari:", each.name)

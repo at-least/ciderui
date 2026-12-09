@@ -23,13 +23,12 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamedOrEveryPart(t *testing.T) {
+func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamed(t *testing.T) {
 	cases := []struct {
 		name     string
 		packages []string
 		want     []string
 	}{
-		{name: "every part by default", packages: nil, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/..."}},
 		{name: "one part", packages: []string{"./components/site/btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/btn"}},
 		{name: "two parts", packages: []string{"./components/site/btn", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/btn", "./components/console/console-btn"}},
 	}
@@ -122,6 +121,13 @@ func TestMainRunsTheRoundOnceInTheRootInSafariPassesGosOutputOnAndSaysHowLongThe
 	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/btn ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(two packages): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
+	}
+}
+
+func TestMainRunsEveryPartWhenNoPackageIsNamed(t *testing.T) {
+	code, stdout, _ := runMainWithFakeGo(t, nil)
+	if want := "go test -count=1 -tags browser -p 1 -json ./components/...\n"; code != 0 || !strings.HasPrefix(stdout, want) {
+		t.Errorf("main(no package): got code=%d stdout=%q, want code=0 and stdout starting %q", code, stdout, want)
 	}
 }
 

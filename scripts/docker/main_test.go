@@ -547,14 +547,23 @@ func TestEnsureTestImageFailsNamingTheDockerCommandThatDid(t *testing.T) {
 	}
 }
 
-func TestBuildChromeImageTagsTheTestImageAndBuildsOnItUnderALabelOfItsOwn(t *testing.T) {
+func TestTagTestImageTagsItByItsIDsBaseTag(t *testing.T) {
+	log := fakeDocker(t, nil)
+	if got, err := tagTestImage(listedID); err != nil || got != "ciderui-test:aaaaaaaaaaaa" {
+		t.Errorf("tagTestImage() = (%q, %v), want (%q, nil)", got, err, "ciderui-test:aaaaaaaaaaaa")
+	}
+	if got, want := string(readFile(t, log)), "tag "+listedID+" ciderui-test:aaaaaaaaaaaa\n"; got != want {
+		t.Errorf("tagTestImage() called docker with %q, want %q", got, want)
+	}
+}
+
+func TestBuildChromeImageBuildsOnTheBaseUnderALabelOfItsOwn(t *testing.T) {
 	root := imageRoot(t)
 	log := fakeDocker(t, map[string]string{"FAKE_DOCKER_BUILT": builtID})
-	if got, err := buildChromeImage(root, listedID); err != nil || got != builtID {
+	if got, err := buildChromeImage(root, "ciderui-test:aaaaaaaaaaaa"); err != nil || got != builtID {
 		t.Errorf("buildChromeImage() = (%q, %v), want (%q, nil)", got, err, builtID)
 	}
-	want := "tag " + listedID + " ciderui-test:aaaaaaaaaaaa\n" +
-		"build -q --label " + imageRootChromeLabel + " --build-arg BASE=ciderui-test:aaaaaaaaaaaa -\n" +
+	want := "build -q --label " + imageRootChromeLabel + " --build-arg BASE=ciderui-test:aaaaaaaaaaaa -\n" +
 		"stdin: ARG BASE\nFROM $BASE\n"
 	if got := string(readFile(t, log)); got != want {
 		t.Errorf("buildChromeImage() called docker with %q, want %q", got, want)
@@ -564,7 +573,7 @@ func TestBuildChromeImageTagsTheTestImageAndBuildsOnItUnderALabelOfItsOwn(t *tes
 func TestBuildChromeImageRefusesAnAnswerThatIsNoImageID(t *testing.T) {
 	root := imageRoot(t)
 	fakeDocker(t, map[string]string{"FAKE_DOCKER_BUILT": "ciderui-chrome:latest"})
-	got, err := buildChromeImage(root, listedID)
+	got, err := buildChromeImage(root, "ciderui-test:aaaaaaaaaaaa")
 	if want := "docker gave no image ID for Chrome's: ciderui-chrome:latest"; got != "" || err == nil || err.Error() != want {
 		t.Errorf("buildChromeImage(docker build answers a tag) = (%q, %v), want (%q, %q)", got, err, "", want)
 	}

@@ -101,7 +101,11 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 		return 0, err
 	}
 	if chrome {
-		if id, err = buildChromeImage(root, id); err != nil {
+		var base string
+		if base, err = tagTestImage(id); err != nil {
+			return 0, err
+		}
+		if id, err = buildChromeImage(root, base); err != nil {
 			return 0, err
 		}
 	}
@@ -241,12 +245,17 @@ func labelledImage(listed, label string) (id string, found bool, err error) {
 	return "", false, fmt.Errorf("%d images carry the label %s (%s): keep one, docker rmi the others", len(ids), label, strings.Join(ids, " "))
 }
 
-// built on each run: Chrome is the stable Google serves that day, not pinned (reference/chrome.Dockerfile)
-func buildChromeImage(root, testID string) (string, error) {
+// tagTestImage tags the test image by its ID's chromeBaseTag, the name Chrome's image is built FROM
+func tagTestImage(testID string) (string, error) {
 	base := chromeBaseTag(testID)
 	if _, err := docker("tag", testID, base); err != nil {
 		return "", err
 	}
+	return base, nil
+}
+
+// built on each run, FROM base: Chrome is the stable Google serves that day, not pinned (reference/chrome.Dockerfile)
+func buildChromeImage(root, base string) (string, error) {
 	// FROM the test image, it inherits that image's labels: its own value keeps the test image's lookup from
 	// listing it
 	label, err := inputsLabel(root, append(append([]string{dockerfile}, context...), chromeDockerfile))
