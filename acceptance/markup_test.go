@@ -332,3 +332,19 @@ func TestCheckMarkupRefusesAnIDTwiceOrEmptyOnAPageOrAFragment(t *testing.T) {
 		})
 	}
 }
+
+// a site page may hold several h1s; a console page's one h1 is its ConsoleContent's Title
+func TestCheckMarkupHoldsOnlyAConsolePageToOneH1(t *testing.T) {
+	cases := []markupCase{
+		{"a site page of two h1s", sitePage(`<h1>Store</h1><h1>Mac</h1>`), nil},
+		{"a fragment of two h1s", `<h1>Store</h1><h1>Mac</h1>`, nil},
+		{"a console page of two h1s", page(pageDoc{stylesheet: string(ciderui.ConsoleStylesheet()), body: `<h1>Jobs</h1><h1>Builds</h1>`}), []string{"<h1>: a console page has one h1, its ConsoleContent's Title: write this title as a console.ConsoleSection's, whose heading is an h2"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			}
+		})
+	}
+}

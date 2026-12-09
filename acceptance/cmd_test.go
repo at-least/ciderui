@@ -269,6 +269,7 @@ func TestCideruiCommandRefusesAFlagWhereverItIsWritten(t *testing.T) {
 		args       []string
 		wantReason string
 	}{
+		{[]string{"-h"}, "ciderui: -h: ciderui takes no flags\n"},
 		{[]string{"check", "./...", "-v"}, "ciderui: -v: ciderui takes no flags\n"},
 		{[]string{"css", "out.css", ".", "-h"}, "ciderui: -h: ciderui takes no flags\n"},
 	} {
@@ -356,5 +357,20 @@ func TestCideruiCheckExitsThreeWithThtmlsRefusalOfAFieldAPartOwns(t *testing.T) 
 	code, stdout, stderr := runCLI(t, cli, "check", "./...")
 	if want := "main.go:11:41: site.Message[thtml.P] writes its Element's Role itself: leave Role out, and set what the part's own fields offer\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
 		t.Errorf("ciderui check(a Message whose p has a Role) = (code %d, stdout %q, stderr %q), want (3, \"\", one line ending in %q)", code, stdout, stderr, want)
+	}
+}
+
+// a package with tests is loaded twice, its own files in both: a literal's line is printed once
+func TestCideruiCheckPrintsALiteralsLineOnceThoughItsPackageHasTests(t *testing.T) {
+	bin := buildCLI(t)
+	dir := makeConsumerModule(t, missingFullWidth)
+	testGo := "package main\n\nimport \"testing\"\n\nfunc TestHome(t *testing.T) {}\n"
+	if err := os.WriteFile(filepath.Join(dir, "main_test.go"), []byte(testGo), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cli := cliEnv{bin: bin, dir: dir, environ: consumerEnviron()}
+	code, stdout, stderr := runCLI(t, cli, "check", "./...")
+	if want := "main.go:11:2: site.Btn is missing field FullWidth\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
+		t.Errorf("ciderui check(a literal with no FullWidth in a package with tests) = (code %d, stdout %q, stderr %q), want (3, \"\", one line ending in %q)", code, stdout, stderr, want)
 	}
 }

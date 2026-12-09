@@ -148,6 +148,7 @@ func TestSiteBtnRendersLinksButtonsAndVariantsOnThePagesElement(t *testing.T) {
 func TestSiteBtnRefusesWhatItWritesItselfOnThePagesElement(t *testing.T) {
 	cases := []refused{
 		{"a button whose element has children", site.Btn[thtml.Button]{Element: builtApart(thtml.Button{Children: words("Buy")}), Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a link whose element has children", site.Btn[thtml.A]{Element: builtApart(thtml.A{Href: "/buy", Children: words("Buy")}), Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a link whose element writes data-variant", site.Btn[thtml.A]{Element: thtml.A{Href: "/buy", Dataset: thtml.Dataset{"variant": "x"}}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes data-variant itself: leave it out of Dataset"},
 	}
 	for _, tc := range cases {
@@ -189,6 +190,8 @@ func TestMessagesAreAnAlertOnErrorAndAStatusOtherwise(t *testing.T) {
 	}{
 		{"site.Message", site.Message[thtml.P]{Element: para("Sent."), Error: false}, `<p class="cui-message" role="status">Sent.</p>`},
 		{"site.Message of an error", site.Message[thtml.P]{Element: para("Expired."), Error: true}, `<p class="cui-message" role="alert" data-state="error">Expired.</p>`},
+		{"site.Message of blocks and an error", site.Message[thtml.Div]{Element: thtml.Div{Children: flow(para("Expired."))}, Error: true}, `<div class="cui-message" role="alert" data-state="error"><p>Expired.</p></div>`},
+		{"console.ConsoleMessage of a line and an error", console.ConsoleMessage[thtml.P]{Element: para("Not saved."), Error: true}, `<p class="cui-console-message" role="alert" data-state="error">Not saved.</p>`},
 		{"console.ConsoleMessage", console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Children: flow(para("Saved."))}, Error: false}, `<div class="cui-console-message" role="status"><p>Saved.</p></div>`},
 		{"console.ConsoleMessage of an error", console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Children: flow(para("Not saved."))}, Error: true}, `<div class="cui-console-message" role="alert" data-state="error"><p>Not saved.</p></div>`},
 	} {
@@ -325,12 +328,16 @@ func TestSiteBtnFieldAndOptionWriteWhatTheirFieldsSay(t *testing.T) {
 	cases := []written{
 		{"a button that sends no form", button(thtml.Button{}, site.BtnVariantPrimary), []string{`<button type="button" class="cui-btn">More</button>`}},
 		{"a button keeps the page's element", button(thtml.Button{Disabled: true}, site.BtnVariantPrimary), []string{`<button disabled type="button" class="cui-btn">More</button>`}},
+		{"a button keeps the page's data-*", button(thtml.Button{Dataset: thtml.Dataset{"track": "more"}}, site.BtnVariantSecondary), []string{`<button type="button" class="cui-btn" data-track="more" data-variant="secondary">More</button>`}},
 		{"a secondary neutral button", button(thtml.Button{}, site.BtnVariantSecondaryNeutral), []string{`<button type="button" class="cui-btn" data-variant="secondary-neutral">More</button>`}},
 		{"a tel field", site.Field{Type: site.FieldTypeTel, Input: thtml.Input{Name: "phone"}, Label: "Phone", Error: "", Invalid: false, Help: "", Prefix: ""}, []string{
 			`<div class="cui-field"><input name="phone" placeholder=" " type="tel" class="cui-field-input" id="phone"><label for="phone" class="cui-field-label">Phone</label></div>`,
 		}},
 		{"a text field with no message", site.Field{Type: site.FieldTypeText, Input: thtml.Input{Name: "q", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteOff}, Value: new("x"), Required: true}, Label: "Query", Error: "", Invalid: true, Help: "", Prefix: ""}, []string{
 			`<div class="cui-field"><input autocomplete="off" name="q" placeholder=" " required type="text" value="x" class="cui-field-input" id="q" aria-invalid="true"><label for="q" class="cui-field-label">Query</label></div>`,
+		}},
+		{"a group of no Value checks none, though an option's Value is empty", site.OptionGroup{Input: thtml.Input{Name: "gift"}, Value: "", Options: []site.Option{{Value: "", Title: "No gift wrap", Detail: ""}}}, []string{
+			`<input name="gift" type="radio" value="" class="cui-option-input" id="gift-0">`,
 		}},
 		{"each option keeps the page's input", site.OptionGroup{Input: thtml.Input{Name: "plan", Required: true}, Value: "", Options: []site.Option{{Value: "free", Title: "Free", Detail: ""}, {Value: "pro", Title: "Pro", Detail: ""}}}, []string{
 			`<input name="plan" required type="radio" value="free" class="cui-option-input" id="plan-0">`,
@@ -387,7 +394,7 @@ func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
 		`<li><a href="/home" class="cui-globalnav-wordmark">Cider</a></li>`,
 		`<ul class="cui-globalnav-list" id="cui-globalnav-menu" popover="auto">`,
 		`<li><button popovertarget="cui-globalnav-menu" popovertargetaction="hide" autofocus class="cui-globalnav-close" aria-label="Close"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">`,
-		`<button popovertarget="cui-globalnav-menu" class="cui-globalnav-open" aria-label="Menu"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">`,
+		`<button popovertarget="cui-globalnav-menu" class="cui-globalnav-open" aria-label="Menu"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path></svg></button>`,
 	}}}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -426,7 +433,8 @@ func TestSiteFooterIsAFooterElementAroundItsLegalRow(t *testing.T) {
 
 func TestSitePageACheckMarkupRefusesIsServedAsEOFWithNothingWritten(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		page := site.Page{Lang: "en", Title: "Store", Head: nil, Children: flow(thtml.Div{Class: []thtml.Class{"cui-no-such-part"}})}
+		// longer than the server's buffer, so a page written before its refusal would reach the client
+		page := site.Page{Lang: "en", Title: "Store", Head: nil, Children: flow(para(strings.Repeat("Welcome. ", 2000)), thtml.Div{Class: []thtml.Class{"cui-no-such-part"}})}
 		if err := page.Render(w); err != nil {
 			t.Errorf("site.Page.Render() to the server's writer = %v, want a panic before any write", err)
 		}
@@ -439,5 +447,64 @@ func TestSitePageACheckMarkupRefusesIsServedAsEOFWithNothingWritten(t *testing.T
 	}
 	if !errors.Is(err, io.EOF) {
 		t.Errorf("GET a refused page = %v, want EOF", err)
+	}
+}
+
+// a value built apart from the literal that uses it, which thtml's analyzer cannot follow, is refused as the part
+// renders: the part's own value would replace the page's in silence
+func TestSitePartsRefuseWhatTheyWriteOnAnElementBuiltApart(t *testing.T) {
+	writes := func(part, element, field string) string {
+		return part + " writes its " + element + "'s " + field + " itself: leave " + field + " out, and set what the part's own fields offer"
+	}
+	field := func(input thtml.Input) site.Field {
+		return site.Field{Type: site.FieldTypeText, Input: input, Label: "Query", Error: "", Invalid: false, Help: "", Prefix: ""}
+	}
+	options := func(input thtml.Input) site.OptionGroup {
+		return site.OptionGroup{Input: input, Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}}
+	}
+	cases := []refused{
+		{"a list whose element has children", site.Dl{Element: builtApart(thtml.Dl{Children: []thtml.DlChild{thtml.Dt{}}}), Items: nil}, writes("site.Dl", "Element", "Children")},
+		{"a field whose input has a type", field(builtApart(thtml.Input{Name: "q", Type: thtml.InputTypeSearch})), writes("site.Field", "Input", "Type")},
+		{"a field whose input has an id", field(builtApart(thtml.Input{Name: "q", ID: "query"})), writes("site.Field", "Input", "ID")},
+		{"a field whose input has a placeholder", field(builtApart(thtml.Input{Name: "q", Placeholder: "Search"})), writes("site.Field", "Input", "Placeholder")},
+		{"a field whose input is described", field(builtApart(thtml.Input{Name: "q", ARIA: thtml.ARIA{Describedby: []thtml.ID{"hint"}}})), writes("site.Field", "Input", "ARIA.Describedby")},
+		{"a field whose input is invalid", field(builtApart(thtml.Input{Name: "q", ARIA: thtml.ARIA{Invalid: thtml.True}})), writes("site.Field", "Input", "ARIA.Invalid")},
+		{"a message line with a role", site.Message[thtml.P]{Element: builtApart(thtml.P{Role: thtml.RoleNote}), Error: false}, writes("site.Message", "Element", "Role")},
+		{"a message block with a role", site.Message[thtml.Div]{Element: builtApart(thtml.Div{Role: thtml.RoleNote}), Error: false}, writes("site.Message", "Element", "Role")},
+		{"an option group whose input has a type", options(builtApart(thtml.Input{Name: "plan", Type: thtml.InputTypeCheckbox})), writes("site.OptionGroup", "Input", "Type")},
+		{"an option group whose input has an id", options(builtApart(thtml.Input{Name: "plan", ID: "plan"})), writes("site.OptionGroup", "Input", "ID")},
+		{"an option group whose input has a value", options(builtApart(thtml.Input{Name: "plan", Value: new("pro")})), writes("site.OptionGroup", "Input", "Value")},
+		{"an option group whose input is checked", options(builtApart(thtml.Input{Name: "plan", Checked: true})), writes("site.OptionGroup", "Input", "Checked")},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, panicked, err := renderPanic(tc.node)
+			if err != nil {
+				t.Fatalf("%s.Render: %v", tc.name, err)
+			}
+			if !panicked || got != tc.want {
+				t.Errorf("%s = (%q, panicked=%v), want (%q, panicked=true)", tc.name, got, panicked, tc.want)
+			}
+		})
+	}
+}
+
+func TestSiteDlLinkAndProseWriteTheirClassOnThePagesElement(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		node thtml.Node
+		want string
+	}{
+		{"site.Dl", site.Dl{Element: thtml.Dl{Class: []thtml.Class{"max-w-md"}}, Items: []site.DlItem{{Term: "Order", Details: flow(para("W123"))}, {Term: "Total", Details: flow(para("$20"))}}}, `<dl class="cui-dl max-w-md"><div><dt>Order</dt><dd><p>W123</p></dd></div><div><dt>Total</dt><dd><p>$20</p></dd></div></dl>`},
+		{"site.Link", site.Link{Element: thtml.A{Href: "/help", Class: []thtml.Class{"font-bold"}, Children: words("Help")}}, `<a href="/help" class="cui-link font-bold">Help</a>`},
+		{"site.Prose", site.Prose{Children: flow(para("Made in Taiwan."))}, `<div class="cui-prose"><p>Made in Taiwan.</p></div>`},
+	} {
+		got, err := renderHTML(tc.node)
+		if err != nil {
+			t.Fatalf("%s.Render: %v", tc.name, err)
+		}
+		if got != tc.want {
+			t.Errorf("%s = %q, want %q", tc.name, got, tc.want)
+		}
 	}
 }

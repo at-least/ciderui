@@ -258,6 +258,9 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a sidebar whose second section has no Items", sidebar(func(shown *console.ConsoleSidebar) { shown.Sections[1].Items = nil }), "console.ConsoleSidebar.Sections[1] needs Items"},
 		{"a sidebar item with no Href", sidebar(func(shown *console.ConsoleSidebar) { shown.Sections[1].Items[0].Href = "" }), "console.ConsoleSidebar.Sections[1].Items[0] needs an Href"},
 		{"a sidebar item with no Label", sidebar(func(shown *console.ConsoleSidebar) { shown.Sections[0].Items[1].Label = "" }), "console.ConsoleSidebar.Sections[0].Items[1] needs a Label"},
+		{"a dialog with no ID", console.ConsoleDialog{Element: thtml.Dialog{}, Title: "Delete?", Children: nil, Actions: words("OK")}, "console.ConsoleDialog.Element needs an ID"},
+		{"a dialog with no Actions", console.ConsoleDialog{Element: thtml.Dialog{ID: "delete"}, Title: "Delete?", Children: nil, Actions: nil}, "console.ConsoleDialog needs Actions"},
+		{"a status of no color", console.ConsoleStatus{Label: "Live", Detail: "", Color: console.ConsoleColorNeutral}, "console.ConsoleStatus needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
 		{"tabs with no AriaLabel", tabs(func(shown *console.ConsoleTabs) { shown.AriaLabel = "" }), "console.ConsoleTabs needs an AriaLabel"},
 		{"tabs with no Tabs", tabs(func(shown *console.ConsoleTabs) { shown.Tabs = nil }), "console.ConsoleTabs needs Tabs"},
 		{"a second tab with no Label", tabs(func(shown *console.ConsoleTabs) { shown.Tabs[1].Label = "" }), "console.ConsoleTabs.Tabs[1] needs a Label"},
@@ -446,6 +449,40 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 		{"a list of a row's words and a row's children", console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "Region", Detail: "ap-northeast-1", Children: nil}, {Title: "", Detail: "", Children: flow(thtml.Button{Type: thtml.ButtonTypeButton, Children: words("Go")})}}}, []string{
 			`<div class="cui-console-list"><div class="cui-console-list-row"><span class="cui-console-list-title">Region</span><span class="cui-console-list-detail">ap-northeast-1</span></div><div class="cui-console-list-row"><button type="button">Go</button></div></div>`,
 		}},
+		{"a button's icon before its label", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "New", Icon: lucide.Plus, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, []string{
+			`<button type="button" class="cui-console-btn">` + iconHTML(t, lucide.Plus) + `New</button>`,
+		}},
+		{"a card's header of a title and actions over its children", console.ConsoleCard{Title: words("Crashes"), Actions: words("See All"), Children: flow(para("None this week."))}, []string{
+			`<div class="cui-console-card"><div class="cui-console-card-header"><p class="cui-console-card-title">Crashes</p>See All</div><p>None this week.</p></div>`,
+		}},
+		{"a card of actions alone", console.ConsoleCard{Title: nil, Actions: words("See All"), Children: nil}, []string{
+			`<div class="cui-console-card"><div class="cui-console-card-header">See All</div></div>`,
+		}},
+		{"a card of children alone has no header", console.ConsoleCard{Title: nil, Actions: nil, Children: flow(para("None this week."))}, []string{
+			`<div class="cui-console-card"><p>None this week.</p></div>`,
+		}},
+		{"a record's fields", console.ConsoleDl{Items: []console.ConsoleDlItem{{Term: "Region", Details: flow(para("ap-northeast-1"))}}}, []string{
+			`<dl class="cui-console-dl"><dt>Region</dt><dd><p>ap-northeast-1</p></dd></dl>`,
+		}},
+		{"a code on the page's element", console.ConsoleCode{Element: thtml.Code{Class: []thtml.Class{"select-all"}, Children: words("sk_live_1")}}, []string{
+			`<code class="cui-console-code select-all">sk_live_1</code>`,
+		}},
+		{"a link on the page's element", console.ConsoleLink{Element: thtml.A{Href: "/docs", Children: words("Docs")}}, []string{
+			`<a href="/docs" class="cui-console-link">Docs</a>`,
+		}},
+		{"prose", console.ConsoleProse{Children: flow(para("Release notes."))}, []string{
+			`<div class="cui-console-prose"><p>Release notes.</p></div>`,
+		}},
+		{"a textarea field", console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: thtml.Textarea{ID: "note"}}, []string{
+			`<textarea class="cui-console-field-input" id="note"></textarea>`,
+		}},
+		{"a select field with an error", console.ConsoleField[thtml.Select]{Label: "Role", Error: "Select a role.", Control: thtml.Select{ID: "role", Children: []thtml.SelectChild{thtml.Option{Children: words("Admin")}}}}, []string{
+			`<select class="cui-console-field-input" id="role" aria-describedby="role-error" aria-invalid="true">`,
+			`<p class="cui-console-field-error" id="role-error">Select a role.</p>`,
+		}},
+		{"a menu item's icon with the page's class", console.ConsoleSidebar{AriaLabel: "Navigation", Home: "/", Wordmark: "Acme", SkipLabel: "Skip to content", OpenAriaLabel: "Open navigation", CloseAriaLabel: "Close navigation", Footer: nil, Sections: []console.ConsoleMenuSection{{Title: "", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: withClass(lucide.Activity, "text-red")}}}}, Current: ""}, []string{
+			iconHTML(t, withClass(withClass(lucide.Activity, "text-red"), "cui-console-menu-icon")),
+		}},
 		{"a success badge", console.ConsoleBadge{Label: "Live", Color: console.ConsoleColorSuccess}, []string{`<span class="cui-console-badge" data-color="success">Live</span>`}},
 		{"an info banner of a title", console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Queued", Body: nil, Actions: nil}, []string{
 			banner("info", "status", lucide.Info, `<p class="cui-console-banner-title">Queued</p>`),
@@ -529,5 +566,120 @@ func TestConsolePagePanicsOnASecondH1ItsContentHolds(t *testing.T) {
 	want := `console.ConsolePage, refused by ciderui.CheckMarkup under go test: <h1 class="cui-console-h2">: a console page has one h1, its ConsoleContent's Title: write this title as a console.ConsoleSection's, whose heading is an h2`
 	if !panicked || got != want {
 		t.Errorf("a console page with a second h1 = (%q, panicked=%v), want (%q, panicked=true)", got, panicked, want)
+	}
+}
+
+// a value built apart from the literal that uses it, which thtml's analyzer cannot follow, is refused as the part
+// renders: the part's own value would replace the page's in silence
+func TestConsolePartsRefuseWhatTheyWriteOnAnElementBuiltApart(t *testing.T) {
+	writes := func(part, element, field string) string {
+		return part + " writes its " + element + "'s " + field + " itself: leave " + field + " out, and set what the part's own fields offer"
+	}
+	chart := func(mark thtml.SVGRect) console.ConsoleChart {
+		return console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: []console.ConsoleChartBar{{Title: "Mon: 20", Mark: mark}}}
+	}
+	dialog := func(element thtml.Dialog) console.ConsoleDialog {
+		return console.ConsoleDialog{Element: element, Title: "Delete?", Children: nil, Actions: words("OK")}
+	}
+	const bar = "console.ConsoleChart.Bars[0]"
+	cases := []refused{
+		{"a button whose element has children", console.ConsoleBtn[thtml.Button]{Element: builtApart(thtml.Button{Children: words("Go")}), Label: "Go", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, writes("console.ConsoleBtn", "Element", "Children")},
+		{"a bar with a title of its own", chart(builtApart(thtml.SVGRect{Children: []thtml.SVGTitle{{Text: "x"}}})), writes(bar, "Mark", "Children")},
+		{"a bar with a fill", chart(builtApart(thtml.SVGRect{Fill: "red"})), writes(bar, "Mark", "Fill")},
+		{"a bar with a fill opacity", chart(builtApart(thtml.SVGRect{FillOpacity: "0.5"})), writes(bar, "Mark", "FillOpacity")},
+		{"a bar with a stroke", chart(builtApart(thtml.SVGRect{Stroke: "red"})), writes(bar, "Mark", "Stroke")},
+		{"a bar with a stroke width", chart(builtApart(thtml.SVGRect{StrokeWidth: "2"})), writes(bar, "Mark", "StrokeWidth")},
+		{"a bar with a stroke opacity", chart(builtApart(thtml.SVGRect{StrokeOpacity: "0.5"})), writes(bar, "Mark", "StrokeOpacity")},
+		{"a bar with an opacity", chart(builtApart(thtml.SVGRect{Opacity: "0.5"})), writes(bar, "Mark", "Opacity")},
+		{"a bar with a vector effect", chart(builtApart(thtml.SVGRect{VectorEffect: thtml.VectorEffectNonScalingStroke})), writes(bar, "Mark", "VectorEffect")},
+		{"a bar with a style", chart(builtApart(thtml.SVGRect{Style: "fill: red"})), writes(bar, "Mark", "Style")},
+		{"a dialog labelled by the page", dialog(builtApart(thtml.Dialog{ID: "delete", ARIA: thtml.ARIA{Labelledby: []thtml.ID{"x"}}})), writes("console.ConsoleDialog", "Element", "ARIA.Labelledby")},
+		{"a dialog described by the page", dialog(builtApart(thtml.Dialog{ID: "delete", ARIA: thtml.ARIA{Describedby: []thtml.ID{"x"}}})), writes("console.ConsoleDialog", "Element", "ARIA.Describedby")},
+		{"a dialog whose element has children", dialog(builtApart(thtml.Dialog{ID: "delete", Children: flow(para("x"))})), writes("console.ConsoleDialog", "Element", "Children")},
+		{"a field whose control is described", console.ConsoleField[thtml.Input]{Label: "Role", Error: "", Control: builtApart(thtml.Input{ID: "role", ARIA: thtml.ARIA{Describedby: []thtml.ID{"hint"}}})}, writes("console.ConsoleField", "Control", "ARIA.Describedby")},
+		{"a message line with a role", console.ConsoleMessage[thtml.P]{Element: builtApart(thtml.P{Role: thtml.RoleNote}), Error: false}, writes("console.ConsoleMessage", "Element", "Role")},
+		{"a message block with a role", console.ConsoleMessage[thtml.Div]{Element: builtApart(thtml.Div{Role: thtml.RoleNote}), Error: false}, writes("console.ConsoleMessage", "Element", "Role")},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, panicked, err := renderPanic(tc.node)
+			if err != nil {
+				t.Fatalf("%s.Render: %v", tc.name, err)
+			}
+			if !panicked || got != tc.want {
+				t.Errorf("%s = (%q, panicked=%v), want (%q, panicked=true)", tc.name, got, panicked, tc.want)
+			}
+		})
+	}
+}
+
+// the data left a record's tag, message, fields or rows empty: an empty pill, banner or card would say nothing
+func TestConsolePartsWithNothingToShowWriteNothing(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		node thtml.Node
+	}{
+		{"a badge of no Label", console.ConsoleBadge{Label: "", Color: console.ConsoleColorSuccess}},
+		{"a banner of no Title, Body or Actions", console.ConsoleBanner{Color: console.ConsoleColorWarning, Title: "", Body: nil, Actions: nil}},
+		{"a record of no fields", console.ConsoleDl{Items: nil}},
+		{"a list of no rows", console.ConsoleList{Rows: nil}},
+		{"a table cell of no Label, though it has an Href", console.ConsoleTableCell{Href: "/jobs/1", Label: "", Detail: ""}},
+	} {
+		got, err := renderHTML(tc.node)
+		if err != nil {
+			t.Fatalf("%s.Render: %v", tc.name, err)
+		}
+		if got != "" {
+			t.Errorf("%s = %q, want nothing", tc.name, got)
+		}
+	}
+}
+
+// a confirmation's ok button, named by the action it confirms, which the page's script writes before it opens
+func TestConsoleBtnOfNoLabelIsWrittenEmptyForThePagesScriptByItsID(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		node thtml.Node
+		want string
+	}{
+		{"a button", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{ID: "confirm-ok", Type: thtml.ButtonTypeSubmit}, Label: "", Icon: nil, Variant: console.ConsoleBtnVariantFilled, Size: console.ConsoleBtnSizeMedium, Destructive: false}, `<button type="submit" class="cui-console-btn" id="confirm-ok" data-variant="filled"></button>`},
+		{"a link", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/go", ID: "go"}, Label: "", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, `<a href="/go" class="cui-console-btn" id="go"></a>`},
+	} {
+		got, err := renderHTML(tc.node)
+		if err != nil {
+			t.Fatalf("%s of no Label.Render: %v", tc.name, err)
+		}
+		if got != tc.want {
+			t.Errorf("%s of no Label = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// a screen reader names the dialog by its heading and reads its body as it opens; its actions close it
+func TestConsoleDialogIsNamedByItsTitleAndDescribedByItsBody(t *testing.T) {
+	ok := console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Type: thtml.ButtonTypeSubmit}, Label: "Delete", Icon: nil, Variant: console.ConsoleBtnVariantFilled, Size: console.ConsoleBtnSizeMedium, Destructive: true}
+	for _, tc := range []struct {
+		name string
+		node console.ConsoleDialog
+		want string
+	}{
+		{
+			"a dialog with a body",
+			console.ConsoleDialog{Element: thtml.Dialog{ID: "delete", Class: []thtml.Class{"max-w-sm"}}, Title: "Delete 3 builds?", Children: flow(para("Their logs go too.")), Actions: []thtml.Phrasing{ok}},
+			`<dialog class="cui-console-dialog max-w-sm" id="delete" aria-describedby="delete-body" aria-labelledby="delete-title"><h2 class="cui-console-dialog-title" id="delete-title">Delete 3 builds?</h2><div id="delete-body"><p>Their logs go too.</p></div><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-btn" data-color="error" data-variant="filled">Delete</button></form></dialog>`,
+		},
+		{
+			"a dialog of a title alone",
+			console.ConsoleDialog{Element: thtml.Dialog{ID: "delete"}, Title: "Delete 3 builds?", Children: nil, Actions: []thtml.Phrasing{ok}},
+			`<dialog class="cui-console-dialog" id="delete" aria-labelledby="delete-title"><h2 class="cui-console-dialog-title" id="delete-title">Delete 3 builds?</h2><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-btn" data-color="error" data-variant="filled">Delete</button></form></dialog>`,
+		},
+	} {
+		got, err := renderHTML(tc.node)
+		if err != nil {
+			t.Fatalf("%s.Render: %v", tc.name, err)
+		}
+		if got != tc.want {
+			t.Errorf("%s = %q, want %q", tc.name, got, tc.want)
+		}
 	}
 }
