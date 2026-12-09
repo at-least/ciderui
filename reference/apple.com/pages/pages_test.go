@@ -39,8 +39,8 @@ func TestEverySpecBuildsReadsEachProbeAtAWidthAndHasItsRecord(t *testing.T) {
 }
 
 // the run counts such a probe and never reads it
-func probesReadAtNoWidth(spec pagespec.Page) []pagespec.Probe {
-	var unread []pagespec.Probe
+func probesReadAtNoWidth(spec pagespec.Resolved) []pagespec.ResolvedProbe {
+	var unread []pagespec.ResolvedProbe
 	for _, probe := range spec.Probes {
 		if len(probe.Widths) > 0 && !slices.ContainsFunc(probe.Widths, func(width int) bool { return slices.Contains(spec.Widths, width) }) {
 			unread = append(unread, probe)
@@ -85,7 +85,7 @@ func TestProbesReadAtNoWidthAreThoseWhoseWidthsMeetNoneOfThePages(t *testing.T) 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			var got []string
-			for _, probe := range probesReadAtNoWidth(tc.spec) {
+			for _, probe := range probesReadAtNoWidth(tc.spec.Resolved()) {
 				got = append(got, probe.Name)
 			}
 			if !slices.Equal(got, tc.want) {

@@ -28,8 +28,8 @@ func TestResolvedWritesEachDefault(t *testing.T) {
 	if got.Browser != "chromium" {
 		t.Errorf("Page{}.Resolved().Browser = %q, want %q", got.Browser, "chromium")
 	}
-	if got.Settle != For(800) {
-		t.Errorf("Page{}.Resolved().Settle = %+v, want For(800)", got.Settle)
+	if got.Settle != 800 {
+		t.Errorf("Page{}.Resolved().Settle = %d, want 800", got.Settle)
 	}
 	for _, want := range []struct {
 		name           string
@@ -39,36 +39,36 @@ func TestResolvedWritesEachDefault(t *testing.T) {
 		{name: "typed", hovered: 1500, typed: 2500},
 		{name: "read", hovered: 1500, typed: 2500},
 	} {
-		i := slices.IndexFunc(got.Probes, func(p Probe) bool { return p.Name == want.name })
+		i := slices.IndexFunc(got.Probes, func(p ResolvedProbe) bool { return p.Name == want.name })
 		if i < 0 {
 			t.Fatalf("Page{}.Resolved(): no probe %q", want.name)
 		}
-		if got.Probes[i].Hovered != For(want.hovered) || got.Probes[i].Typed != For(want.typed) {
-			t.Errorf("Page{}.Resolved(): probe %q Hovered, Typed = %+v, %+v, want For(%d), For(%d)", want.name, got.Probes[i].Hovered, got.Probes[i].Typed, want.hovered, want.typed)
+		if got.Probes[i].Hovered != want.hovered || got.Probes[i].Typed != want.typed {
+			t.Errorf("Page{}.Resolved(): probe %q Hovered, Typed = %d, %d, want %d, %d", want.name, got.Probes[i].Hovered, got.Probes[i].Typed, want.hovered, want.typed)
 		}
 	}
 }
 
 func TestResolvedKeepsWhatThePageSets(t *testing.T) {
-	page := Page{Widths: []int{834, 390}, Browser: "safari", Settle: For(3500), Probes: []Probe{{Name: "p", Hovered: For(100), Typed: For(200)}}}
+	page := Page{URL: "https://www.apple.com/", Browser: "safari", ColorScheme: "dark", Touch: true, Widths: []int{834, 390}, Wait: 2000, Settle: For(3500), Probes: []Probe{{Name: "p", Hovered: For(100), Typed: For(200)}}}
 	got := page.Resolved()
-	if !slices.Equal(got.Widths, []int{834, 390}) || got.Browser != "safari" || got.Settle != For(3500) {
-		t.Errorf("Page{Widths: [834 390], Browser: safari, Settle: For(3500)}.Resolved() = %v, %q, %+v, want the same", got.Widths, got.Browser, got.Settle)
+	if got.URL != page.URL || got.Browser != "safari" || got.ColorScheme != "dark" || !got.Touch || !slices.Equal(got.Widths, []int{834, 390}) || got.Wait != 2000 || got.Settle != 3500 {
+		t.Errorf("%+v.Resolved() = %+v, want the same page", page, got)
 	}
-	if len(got.Probes) != 1 || got.Probes[0].Hovered != For(100) || got.Probes[0].Typed != For(200) {
-		t.Errorf("the page's probe's waits = %+v, want Hovered For(100) and Typed For(200)", got.Probes)
+	if len(got.Probes) != 1 || got.Probes[0].Name != "p" || got.Probes[0].Hovered != 100 || got.Probes[0].Typed != 200 {
+		t.Errorf("the page's probe = %+v, want p, Hovered 100 and Typed 200", got.Probes)
 	}
 }
 
 func TestResolvedKeepsAWaitOfNoTime(t *testing.T) {
 	page := Page{Settle: For(0), Probes: []Probe{{Name: "p", Hovered: For(0), Typed: For(0), AfterClick: For(0)}}}
 	got := page.Resolved()
-	if got.Settle.Ms() != 0 {
-		t.Errorf("Page{Settle: For(0)}.Resolved().Settle.Ms() = %d, want 0", got.Settle.Ms())
+	if got.Settle != 0 {
+		t.Errorf("Page{Settle: For(0)}.Resolved().Settle = %d, want 0", got.Settle)
 	}
 	probe := got.Probes[0]
-	if probe.Hovered.Ms() != 0 || probe.Typed.Ms() != 0 {
-		t.Errorf("Probe{Hovered: For(0), Typed: For(0)} after Resolved waits %d, %d ms, want 0, 0", probe.Hovered.Ms(), probe.Typed.Ms())
+	if probe.Hovered != 0 || probe.Typed != 0 {
+		t.Errorf("Probe{Hovered: For(0), Typed: For(0)} after Resolved waits %d, %d ms, want 0, 0", probe.Hovered, probe.Typed)
 	}
 	if probe.AfterClick.Settles() || probe.AfterClick.Ms() != 0 {
 		t.Errorf("Probe{AfterClick: For(0)} after Resolved settles, ms = %t, %d, want false, 0", probe.AfterClick.Settles(), probe.AfterClick.Ms())
@@ -80,6 +80,18 @@ func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
 	Page{Probes: probes}.Resolved()
 	if probes[0].Hovered != (Wait{}) || probes[0].Typed != (Wait{}) || probes[1].Hovered != For(10) || probes[1].Typed != (Wait{}) {
 		t.Errorf("after Resolved the page's probes are %+v, want their waits still unnamed but Hovered For(10)", probes)
+	}
+}
+
+func TestResolvedProbeWritesTheJSONItsProbeWrites(t *testing.T) {
+	probe := Probe{Name: "p", Select: "h1", Props: []string{"color"}, Hovered: For(100)}
+	want, err := json.Marshal(probe)
+	if err != nil {
+		t.Fatalf("json.Marshal(%+v) = %v, want no error", probe, err)
+	}
+	got, err := json.Marshal(Page{Probes: []Probe{probe}}.Resolved().Probes[0])
+	if err != nil || string(got) != string(want) {
+		t.Errorf("json.Marshal(the resolved probe) = (%s, %v), want (%s, nil): the page is handed the probe alone", got, err, want)
 	}
 }
 

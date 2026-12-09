@@ -391,7 +391,7 @@ type null struct {
 
 type measurement struct {
 	name   string
-	spec   pagespec.Page
+	spec   pagespec.Resolved
 	record ojson.Object
 	nulls  []null
 }
@@ -430,7 +430,7 @@ func lines(m measurement) []string {
 	return append(lines, fmt.Sprintf("%s: %d probes at %spx, %d null; %s; %s", m.name, len(m.spec.Probes), strings.Join(widthLabels, ", "), len(m.nulls), m.record.Get("browser"), m.record.Get("finalUrl")))
 }
 
-func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []null, error) {
+func measureOpen(page probe.Page, spec pagespec.Resolved) (ojson.Object, []null, error) {
 	pwPage := page.Playwright()
 	if pwPage == nil {
 		return nil, nil, fmt.Errorf("%s: measure needs Playwright's page", page.Label())
@@ -482,7 +482,7 @@ func measureOpen(page probe.Page, spec pagespec.Page) (ojson.Object, []null, err
 	}, nulls, nil
 }
 
-func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
+func prepare(pwPage playwright.Page, spec pagespec.Resolved) (session, error) {
 	reload := func() error {
 		_, err := pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad})
 		return err
@@ -531,7 +531,7 @@ func prepare(pwPage playwright.Page, spec pagespec.Page) (session, error) {
 }
 
 type reading struct {
-	spec      pagespec.Page
+	spec      pagespec.Resolved
 	page      playwright.Page
 	mainFrame playwright.Frame
 	devTools  session
@@ -544,7 +544,7 @@ func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
 	if err := r.page.SetViewportSize(width, 900); err != nil {
 		return nil, nil, err
 	}
-	if _, err := call(r.mainFrame, settleFor, r.spec.Settle.Ms()); err != nil {
+	if _, err := call(r.mainFrame, settleFor, r.spec.Settle); err != nil {
 		return nil, nil, err
 	}
 	var got ojson.Object
@@ -553,7 +553,7 @@ func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
 		if len(probeSpec.Widths) > 0 && !slices.Contains(probeSpec.Widths, width) {
 			continue
 		}
-		frame, err := r.devTools.frameOf(probeSpec)
+		frame, err := r.devTools.frameOf(probeSpec.Probe)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -572,8 +572,8 @@ func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
 	return got, nulls, nil
 }
 
-func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width int) (ojson.Value, []null, error) {
-	act, err := action(probeSpec, r.spec.Touch)
+func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.ResolvedProbe, width int) (ojson.Value, []null, error) {
+	act, err := action(probeSpec.Probe, r.spec.Touch)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -592,10 +592,10 @@ func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.Probe, width 
 	if !slices.Contains(r.frames, frame) {
 		r.frames = append(r.frames, frame)
 	}
-	return r.read(frame, probeSpec, width, watched)
+	return r.read(frame, probeSpec.Probe, width, watched)
 }
 
-func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act probeAction, width int) error {
+func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.ResolvedProbe, act probeAction, width int) error {
 	if act.first && probeSpec.Animations != "" {
 		if _, err := call(frame, watchAnimations, probeSpec.Animations); err != nil {
 			return err
@@ -633,7 +633,7 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 		if err := r.page.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(12)}); err != nil {
 			return err
 		}
-		r.page.WaitForTimeout(float64(probeSpec.Hovered.Ms()))
+		r.page.WaitForTimeout(float64(probeSpec.Hovered))
 		if probeSpec.Pointer != nil {
 			to := probeSpec.Pointer(width)
 			if err := r.page.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(6)}); err != nil {
@@ -671,7 +671,7 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 			}
 			r.page.WaitForTimeout(150)
 		}
-		r.page.WaitForTimeout(float64(probeSpec.Typed.Ms()))
+		r.page.WaitForTimeout(float64(probeSpec.Typed))
 	case click:
 		// a point: the window clicked there (what a layer over the
 		// element would take a click on it for)

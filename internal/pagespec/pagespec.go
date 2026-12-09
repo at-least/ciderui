@@ -23,21 +23,51 @@ type Page struct {
 // one width inside each of apple.com's bands
 var defaultWidths = []int{1600, 1200, 900, 390}
 
-func (p Page) Resolved() Page {
-	if len(p.Widths) == 0 {
-		p.Widths = slices.Clone(defaultWidths)
+// Resolved is a Page with each default written in, what a reading reads: no wait in it is left unnamed.
+type Resolved struct {
+	URL         string
+	Browser     string
+	ColorScheme string
+	Touch       bool
+	Widths      []int
+	// Wait is ms waited once the page loads.
+	Wait int
+	// Settle is ms waited after each resize.
+	Settle int
+	Probes []ResolvedProbe
+}
+
+// ResolvedProbe is a Probe with its waits in ms; its JSON is the Probe's, as the page reads it.
+type ResolvedProbe struct {
+	Probe
+	// Hovered is ms waited after hover, Typed after typing.
+	Hovered int `json:"-"`
+	Typed   int `json:"-"`
+}
+
+func (p Page) Resolved() Resolved {
+	widths := p.Widths
+	if len(widths) == 0 {
+		widths = slices.Clone(defaultWidths)
 	}
-	if p.Browser == "" {
-		p.Browser = "chromium"
+	browser := p.Browser
+	if browser == "" {
+		browser = "chromium"
 	}
-	p.Settle = p.Settle.or(800)
-	p.Probes = slices.Clone(p.Probes)
+	probes := make([]ResolvedProbe, len(p.Probes))
 	for i, probe := range p.Probes {
-		probe.Hovered = probe.Hovered.or(1500)
-		probe.Typed = probe.Typed.or(2500)
-		p.Probes[i] = probe
+		probes[i] = ResolvedProbe{Probe: probe, Hovered: probe.Hovered.or(1500), Typed: probe.Typed.or(2500)}
 	}
-	return p
+	return Resolved{
+		URL:         p.URL,
+		Browser:     browser,
+		ColorScheme: p.ColorScheme,
+		Touch:       p.Touch,
+		Widths:      widths,
+		Wait:        p.Wait,
+		Settle:      p.Settle.or(800),
+		Probes:      probes,
+	}
 }
 
 type Probe struct {
@@ -94,11 +124,12 @@ func (w Wait) Settles() bool { return !w.named }
 
 func (w Wait) Ms() int { return w.ms }
 
-func (w Wait) or(ms int) Wait {
+// or is the wait's ms, or ms where it was left unnamed
+func (w Wait) or(ms int) int {
 	if w.named {
-		return w
+		return w.ms
 	}
-	return For(ms)
+	return ms
 }
 
 type Point func(width int) [2]float64

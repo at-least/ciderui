@@ -148,7 +148,7 @@ func TestLinesSaysWhereEachProbeThatReadNothingWasAskedForThenTheSummary(t *test
 			name: "nothing read as nothing",
 			run: measurement{
 				name:   "demo",
-				spec:   pagespec.Page{Widths: []int{1600, 390}, Probes: []pagespec.Probe{{Name: "nav"}, {Name: "type.title"}}},
+				spec:   pagespec.Resolved{Widths: []int{1600, 390}, Probes: []pagespec.ResolvedProbe{{Probe: pagespec.Probe{Name: "nav"}}, {Probe: pagespec.Probe{Name: "type.title"}}}},
 				record: ojson.Object{{Key: "browser", Value: ojson.String("chromium 151.0.7922.34 on linux")}, {Key: "finalUrl", Value: ojson.String("https://www.apple.com/tw/")}},
 				nulls:  nil,
 			},
@@ -158,7 +158,7 @@ func TestLinesSaysWhereEachProbeThatReadNothingWasAskedForThenTheSummary(t *test
 			name: "a probe that read nothing, and a keyframes rule the page lacks",
 			run: measurement{
 				name:   "demo",
-				spec:   pagespec.Page{Widths: []int{1600, 390}, Probes: []pagespec.Probe{{Name: "nav"}, {Name: "type.title"}}},
+				spec:   pagespec.Resolved{Widths: []int{1600, 390}, Probes: []pagespec.ResolvedProbe{{Probe: pagespec.Probe{Name: "nav"}}, {Probe: pagespec.Probe{Name: "type.title"}}}},
 				record: ojson.Object{{Key: "browser", Value: ojson.String("chromium 151.0.7922.34 on linux")}, {Key: "finalUrl", Value: ojson.String("https://www.apple.com/tw/")}},
 				nulls: []null{
 					{width: 390, probe: pagespec.Probe{Name: "nav", Select: "#globalnav", StateOn: "#globalnav"}, keyframes: ""},
@@ -174,7 +174,7 @@ func TestLinesSaysWhereEachProbeThatReadNothingWasAskedForThenTheSummary(t *test
 			name: "a probe of injected markup that read nothing",
 			run: measurement{
 				name:   "demo",
-				spec:   pagespec.Page{Widths: []int{390}, Probes: []pagespec.Probe{{Name: "type.title"}}},
+				spec:   pagespec.Resolved{Widths: []int{390}, Probes: []pagespec.ResolvedProbe{{Probe: pagespec.Probe{Name: "type.title"}}}},
 				record: ojson.Object{{Key: "browser", Value: ojson.String("chromium 151.0.7922.34 on linux")}, {Key: "finalUrl", Value: ojson.String("https://www.apple.com/tw/")}},
 				nulls: []null{
 					{width: 390, probe: pagespec.Probe{Name: "type.title", Select: "h1", Inject: "<h1>", Into: "main", StateOn: "a"}, keyframes: ""},
@@ -308,7 +308,7 @@ func (driverPage) Playwright() playwright.Page { return nil }
 func (driverPage) Label() string { return "safari 27 on macOS" }
 
 func TestMeasureOpenRefusesAPageThatIsNotPlaywrights(t *testing.T) {
-	record, nulls, err := measureOpen(driverPage{Page: nil}, pagespec.Page{URL: "https://www.apple.com/"})
+	record, nulls, err := measureOpen(driverPage{Page: nil}, pagespec.Page{URL: "https://www.apple.com/"}.Resolved())
 	if want := "safari 27 on macOS: measure needs Playwright's page"; err == nil || err.Error() != want {
 		t.Errorf("measureOpen(a page with no Playwright page): error %v, want %s", err, want)
 	}
