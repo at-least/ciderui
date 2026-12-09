@@ -6,6 +6,7 @@ package probes
 
 import (
 	"errors"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,22 +17,23 @@ import (
 	"github.com/at-least/ciderui/internal/harness"
 )
 
-type run struct {
-	env map[string]string
+type probe struct {
+	name string
+	env  []string
 }
 
-// each in Chromium; the image has no system font of Apple's, so stack's
-// stack draws Inter
-var probes = map[string]run{
-	"console": {env: nil},
-	"details": {env: nil},
-	"dialog":  {env: nil},
-	"forced":  {env: nil},
-	"popover": {env: nil},
-	"scheme":  {env: nil},
-	"select":  {env: nil},
-	"stack":   {env: map[string]string{"EXPECT": "inter"}},
-	"tap":     {env: nil},
+// each in Chromium, in this order, with its own environment beside the test's; the image has no system font of
+// Apple's, so stack's stack draws Inter
+var probes = []probe{
+	{name: "console", env: nil},
+	{name: "details", env: nil},
+	{name: "dialog", env: nil},
+	{name: "forced", env: nil},
+	{name: "popover", env: nil},
+	{name: "scheme", env: nil},
+	{name: "select", env: nil},
+	{name: "stack", env: []string{"EXPECT=inter"}},
+	{name: "tap", env: nil},
 }
 
 var notRun = map[string]string{
@@ -65,13 +67,13 @@ func TestProbes(t *testing.T) {
 		}
 	}
 	for _, c := range commands {
-		_, listed := probes[c]
+		listed := slices.ContainsFunc(probes, func(p probe) bool { return p.name == c })
 		_, skipped := notRun[c]
 		if !listed && !skipped {
 			t.Errorf("reference/%s: not run here and not in notRun", c)
 		}
 	}
-	for c := range notRun {
+	for _, c := range slices.Sorted(maps.Keys(notRun)) {
 		if !slices.Contains(commands, c) {
 			t.Errorf("notRun names reference/%s, no such command", c)
 		}
@@ -82,21 +84,13 @@ func TestProbes(t *testing.T) {
 	if err := copyRepoTree(repo.Root, tree); err != nil {
 		t.Fatalf("copyRepoTree(%s, %s): %v", repo.Root, tree, err)
 	}
-	names := make([]string, 0, len(probes))
-	for name := range probes {
-		names = append(names, name)
-	}
-	slices.Sort(names)
-	for _, name := range names {
+	for _, run := range probes {
 		start := time.Now()
-		cmd := exec.Command("go", "run", "./reference/"+name)
+		cmd := exec.Command("go", "run", "./reference/"+run.name)
 		cmd.Dir = tree
-		cmd.Env = append(os.Environ(), "BROWSER=chromium")
-		for envKey, envVal := range probes[name].env {
-			cmd.Env = append(cmd.Env, envKey+"="+envVal)
-		}
+		cmd.Env = slices.Concat(os.Environ(), []string{"BROWSER=chromium"}, run.env)
 		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Errorf("%s (%.1fs): %v\n%s", name, time.Since(start).Seconds(), err, out)
+			t.Errorf("%s (%.1fs): %v\n%s", run.name, time.Since(start).Seconds(), err, out)
 		}
 	}
 	t.Logf("probes: %d run, %d not run here", len(probes), len(notRun))
