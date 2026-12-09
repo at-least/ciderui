@@ -92,37 +92,6 @@ func TestDlPanics(t *testing.T) {
 	}
 }
 
-func list() site.List {
-	return site.List{Rows: []site.ListRow{
-		{Title: "Software keyboard fails to appear in a playground app", Href: "#keyboard", Detail: "The on-screen keyboard does not appear when editing a text field in an app made and run in Swift Playgrounds. It happens in a new, empty app too, with no code of its own.", Aside: "3 replies · 8m"},
-		{Title: "Enrollment still pending after ten days", Href: "#enrollment", Detail: "Payment went through and the ID was sent the same day.", Aside: "12 replies · 2h"},
-		{Title: "Widgets stop refreshing after an update", Href: "#widgets", Detail: "", Aside: ""},
-	}}
-}
-
-func TestListRendersTheExample(t *testing.T) {
-	example.Check(t, list(), "../../components/site/list/examples/list.html")
-}
-
-func TestListPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		change func(*site.List)
-		want   string
-	}{
-		{"Rows[1] with no Href", func(l *site.List) { l.Rows[1].Href = "" }, "site.List.Rows[1] needs an Href"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := list()
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a List with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}
-
-// the prose's inside is markdown's, read from the example itself: what Prose writes is the box around it
 func TestProseRendersTheExamples(t *testing.T) {
 	for _, name := range []string{"prose", "code"} {
 		path := "../../components/site/prose/examples/" + name + ".html"

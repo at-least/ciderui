@@ -339,7 +339,7 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		{replaceConfig(`title = "Cider"`, `title = ""`), "ciderui-zola: the page's title needs the site's title (title in config.toml)"},
 		{appendWords(`nav = ""`), "ciderui-zola: the global nav needs [extra.words] nav"},
 		{appendWords(`skip = ""`), "ciderui-zola: the global nav needs [extra.words] skip"},
-		{appendWords(`menu = ""`), "ciderui-zola: the global nav needs [extra.words] menu"},
+		{appendWords(`open = ""`), "ciderui-zola: the global nav needs [extra.words] open"},
 		{appendWords(`close = ""`), "ciderui-zola: the global nav needs [extra.words] close"},
 		{appendWords(`directory = ""`), "ciderui-zola: the footer needs [extra.words] directory when [extra] directory is set, and none without it"},
 		{replaceConfig(`{ label = "Products", href = "/products/" }`, `{ label = "", href = "/products/" }`), "ciderui-zola: nav[1] needs label"},
@@ -372,6 +372,7 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 		{replaceConfig(`{ label = "News", href = "/news/" }] },`, `{ text = "News", href = "/news/" }] },`), "ciderui-zola: directory[0].links[1] needs label, not text"},
 		{replaceConfig(`copyright = { label = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`, `copyright = { text = "Copyright © 2026 Example Inc. All rights reserved.", href = "/writing/" }`), "ciderui-zola: [extra] copyright needs label, not text"},
 		{appendWords(`home = "Go to the home page"`), "ciderui-zola: [extra.words] needs not_found_link, not home"},
+		{appendWords(`menu = "Menu"`), "ciderui-zola: [extra.words] needs open, not menu"},
 		{map[string]string{
 			"content/quiet/_index.md":   "+++\ntitle = \"Quiet\"\ntemplate = \"quiet.html\"\n+++\n",
 			"content/quiet/untitled.md": "+++\ntemplate = \"quiet.html\"\n+++\n\nA body.\n",
@@ -442,7 +443,7 @@ func TestASectionListsItsPagesUnderItsHeadingEachWithItsLinkDescriptionAndDate(t
 	found := pages(t, buildSite(t, nil))
 	got := found["news/index.html"]
 	for _, want := range []string{
-		`<h2 class="cz-pages-heading">Latest News</h2>` + "\n" + `<ul class="cui-list cz-pages">`,
+		`<h2 class="cz-pages-heading">Latest News</h2>` + "\n" + `<ul class="cui-list">`,
 		`<li class="cui-list-row"><div><a href="https://check.test/news/story-1/" class="cui-list-title">` + storyTitle + `</a><p class="cui-list-detail">` + storyDescription + `</p></div><div class="cui-list-aside">October 11, 2026</div></li>`,
 	} {
 		if !strings.Contains(got, want) {

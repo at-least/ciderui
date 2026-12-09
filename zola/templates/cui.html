@@ -13,7 +13,7 @@
 {%- if not links %}{{ throw(message="ciderui-zola: the global nav needs a link in [extra] nav") }}{% endif -%}
 {%- if not aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] nav") }}{% endif -%}
 {%- if not skip_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] skip") }}{% endif -%}
-{%- if not open_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] menu") }}{% endif -%}
+{%- if not open_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] open") }}{% endif -%}
 {%- if not close_aria_label %}{{ throw(message="ciderui-zola: the global nav needs [extra.words] close") }}{% endif -%}
 <a href="#main" class="cui-btn cui-skip">{{ skip_label }}</a>
 <nav class="cui-globalnav" aria-label="{{ aria_label }}">
@@ -67,9 +67,9 @@
 </footer>
 {%- endcomponent cui_footer %}
 
-{% component cui_list(class="") -%}
+{% component cui_list() -%}
 {%- if not body | trim %}{{ throw(message="ciderui-zola: cui_list needs rows") }}{% endif -%}
-<ul class="cui-list{% if class %} {{ class }}{% endif %}">
+<ul class="cui-list">
 {{ body | safe }}
 </ul>
 {%- endcomponent cui_list %}

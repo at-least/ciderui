@@ -28,6 +28,10 @@ go run ./scripts/gate: every part, in headless Chromium, against reference/'s va
 
 ## Use it
 
+```sh
+go get -tool github.com/at-least/ciderui/go/cmd/ciderui
+```
+
 ```go
 mux.Handle(ciderui.AssetsPath, ciderui.Assets())
 
@@ -35,7 +39,6 @@ console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, 
 ```
 
 ```sh
-go get -tool github.com/at-least/ciderui/go/cmd/ciderui
 go tool ciderui check ./...   # in your site's checks
 ```
 

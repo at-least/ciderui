@@ -165,7 +165,7 @@ func TestSiteBtnRefusesWhatItWritesItselfOnThePagesElement(t *testing.T) {
 
 func TestSiteAccordionRendersItems(t *testing.T) {
 	got, err := renderHTML(site.Accordion{
-		Items: []site.AccordionItem{{Question: "When does it ship?", Children: flow(para("Within one business day."))}},
+		Items: []site.AccordionItem{{Title: "When does it ship?", Children: flow(para("Within one business day."))}},
 	})
 	if err != nil {
 		t.Fatalf("site.Accordion.Render: %v", err)

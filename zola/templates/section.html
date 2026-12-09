@@ -15,7 +15,7 @@
 {%- if section.extra.heading %}
 <h2 class="cz-pages-heading">{{ section.extra.heading }}</h2>
 {%- endif %}
-{% <cui_list class="cz-pages"> %}
+{% <cui_list> %}
 {%- for p in section.pages %}
 {%- if not p.title %}{{ throw(message="ciderui-zola: " ~ p.relative_path ~ " needs a title in its front matter") }}{% endif -%}
 {%- if p.date and not config.extra.words.date %}{{ throw(message="ciderui-zola: a page's date needs [extra.words] date") }}{% endif %}

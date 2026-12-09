@@ -117,7 +117,7 @@ func TestTheThemeDrawsItsHeaderItsMeasureAndTheRoomOverItsListAsItsStylesheetSay
 		{"writing/", ".cz-date", "color", secondary},
 		{"writing/", ".cz-prose", "max-width", "692px"},
 		{"news/", ".cz-pages-heading", "margin-top", "52px"},
-		{"news/", ".cz-pages", "margin-top", "12px"},
+		{"news/", ".cz-pages-heading + .cui-list", "margin-top", "12px"},
 	} {
 		if tc.path != shown {
 			if _, err := page.Page.Goto(origin + tc.path); err != nil {

@@ -17,7 +17,7 @@ directory = []
 [extra.words]
 skip = "Skip to Content"
 nav = "Global"
-menu = "Menu"
+open = "Menu"
 close = "Close"
 directory = "Directory"
 date = "%B %-d, %Y"

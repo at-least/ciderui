@@ -45,11 +45,11 @@
     @apply cui-eyebrow;
   }
 
-  :is(.cz-prose, .cz-header) + :is(.cz-pages, .cz-pages-heading) {
+  :is(.cz-prose, .cz-header) + :is(.cui-list, .cz-pages-heading) {
     margin-top: 52px;
   }
 
-  .cz-pages-heading + .cz-pages {
+  .cz-pages-heading + .cui-list {
     margin-top: 12px;
   }
 }
