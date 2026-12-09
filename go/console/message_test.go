@@ -47,7 +47,7 @@ func TestMessagePanics(t *testing.T) {
 func TestMessageMayBeABlock(t *testing.T) {
 	// a result that is a list: the slot is a <div>
 	result := console.ConsoleMessage[thtml.Div]{Element: thtml.Div{ID: "result", Children: []thtml.Flow{thtml.Ul{Children: []thtml.Li{{Children: []thtml.Flow{thtml.Text("A1")}}}}}}, Error: true}
-	want := `<div class="cui-console-message" id="result" role="status" data-state="error"><ul><li>A1</li></ul></div>`
+	want := `<div class="cui-console-message" id="result" role="alert" data-state="error"><ul><li>A1</li></ul></div>`
 	if got := example.Render(result); got != want {
 		t.Errorf("a block message wrote\n got: %s\nwant: %s", got, want)
 	}

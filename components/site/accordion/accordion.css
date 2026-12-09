@@ -3,7 +3,7 @@
     border-top: 1px solid var(--cui-c-divider);
   }
 
-  .cui-accordion-question {
+  .cui-accordion-title {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -48,7 +48,7 @@
     }
   }
 
-  .cui-accordion-item[open] > .cui-accordion-question svg {
+  .cui-accordion-item[open] > .cui-accordion-title svg {
     transform: scaleY(-1);
   }
 

@@ -26,7 +26,7 @@ func TestDataValuesRenderEmpty(t *testing.T) {
 		{"a dl of no Items", site.Dl{Element: thtml.Dl{ID: "facts"}, Items: nil}, `<dl class="cui-dl" id="facts"></dl>`},
 		{"a dl item of no Term", site.Dl{Element: thtml.Dl{}, Items: []site.DlItem{{Term: "", Details: []thtml.Flow{thtml.Text("v")}}}}, `<dl class="cui-dl"><div><dt></dt><dd>v</dd></div></dl>`},
 		{"an accordion of no Items", site.Accordion{Items: nil}, ``},
-		{"an accordion item of no Title", site.Accordion{Items: []site.AccordionItem{{Title: "", Children: nil}}}, `<summary class="cui-accordion-question"><svg`},
+		{"an accordion item of no Title", site.Accordion{Items: []site.AccordionItem{{Title: "", Children: nil}}}, `<summary class="cui-accordion-title"><svg`},
 		{"an option group of no Options", storage(""), ``},
 		{"an option of no Value or Title", storage("", site.Option{Value: "", Title: "", Detail: ""}), `<input name="storage" type="radio" value="" class="cui-option-input" id="storage-0"><label for="storage-0" class="cui-option-label"><span class="cui-option-title"></span></label>`},
 		{"two options of one Value", storage("", site.Option{Value: "256", Title: "256GB", Detail: ""}, site.Option{Value: "256", Title: "256GB", Detail: ""}), `id="storage-1"`},

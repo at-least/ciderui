@@ -35,7 +35,7 @@ const item = ".cui-accordion-item:nth-child(2)"
 // ring.html's: the first question in an answer, and the link beginning the
 // example's first answer
 var rings = []struct{ name, target string }{
-	{"question", "#nested .cui-accordion-answer > .cui-accordion-item:first-child > .cui-accordion-question"},
+	{"question", "#nested .cui-accordion-answer > .cui-accordion-item:first-child > .cui-accordion-title"},
 	{"link", "#linked .cui-accordion-answer a"},
 }
 

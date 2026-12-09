@@ -9,30 +9,30 @@ import (
 )
 
 // Message is a form's result, the page's own <p> for a line or <div> for blocks (a list, a card), Element: its id and
-// content (none, for a script to write) are the page's; its role, status so what is written is announced, and its
-// data-state are the part's.
+// content (none, for a script to write) are the page's; its role and its data-state are the part's.
 type Message[E thtml.P | thtml.Div] struct {
 	thtml.FlowPart `exhaustruct:"optional"`
 
 	Element E `thtml:"owns=Role"`
-	// Error: the result says what went wrong.
+	// Error: the result says what went wrong, role="alert", announced though the page loads with it; otherwise
+	// role="status", announced when a script writes it.
 	Error bool
 }
 
 func (m Message[E]) HTML() []thtml.Flow {
-	state := ""
+	state, role := "", thtml.RoleStatus
 	if m.Error {
-		state = "error"
+		state, role = "error", thtml.RoleAlert
 	}
 	data := thtml.Dataset{"state": state}
 	if block, ok := any(m.Element).(thtml.Div); ok {
 		need.Unset("site.Message", "Element", "Role", block.Role)
-		block.Class, block.Role, block.Dataset = attr.Classes(block.Class, "cui-message"), thtml.RoleStatus, attr.Dataset("site.Message", block.Dataset, data)
+		block.Class, block.Role, block.Dataset = attr.Classes(block.Class, "cui-message"), role, attr.Dataset("site.Message", block.Dataset, data)
 		return []thtml.Flow{block}
 	}
 	line, _ := any(m.Element).(thtml.P)
 	need.Unset("site.Message", "Element", "Role", line.Role)
-	line.Class, line.Role, line.Dataset = attr.Classes(line.Class, "cui-message"), thtml.RoleStatus, attr.Dataset("site.Message", line.Dataset, data)
+	line.Class, line.Role, line.Dataset = attr.Classes(line.Class, "cui-message"), role, attr.Dataset("site.Message", line.Dataset, data)
 	return []thtml.Flow{line}
 }
 

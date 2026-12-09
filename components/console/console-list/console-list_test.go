@@ -32,11 +32,11 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("list"),
 			Widths: []int{1200, 640},
 			Checks: []h.Check{
-				{Target: ".cui-console-list-label", Props: []string{"display"}, Golden: "its own line, over what follows it"},
+				{Target: ".cui-console-list-title", Props: []string{"display"}, Golden: "its own line, over what follows it"},
 				{Target: row, Props: []string{"padding-left", "padding-right"}, TB: []string{displayList + "-groupedGray-contentPaddingInlineDesktop", displayList + "-groupedGray-contentPaddingInlineDesktop"}},
 				{Target: row, Props: []string{"min-height", "padding-top", "padding-bottom"}, TB: []string{displayList + "-variant-pageScale-desktop-variant-sidebar-anatomy-Item-minHeight", displayList + "-variant-pageScale-desktop-variant-sidebar-anatomy-Item-paddingBlock", displayList + "-variant-pageScale-desktop-variant-sidebar-anatomy-Item-paddingBlock"}},
-				{Target: row + " .cui-console-list-label", Props: typeProps, TB: typeTokens("desktop")},
-				{Target: row + " .cui-console-list-label", Props: []string{"color"}, TB: []string{displayList + "-anatomy-Item-variant-colorRole-neutral-effect-default-anatomy-Label-color"}},
+				{Target: row + " .cui-console-list-title", Props: typeProps, TB: typeTokens("desktop")},
+				{Target: row + " .cui-console-list-title", Props: []string{"color"}, TB: []string{displayList + "-anatomy-Item-variant-colorRole-neutral-effect-default-anatomy-Label-color"}},
 				{Target: row + " .cui-console-list-detail", Props: []string{"color", "font-size", "line-height"}, Golden: "the secondary label at 0.76: the toolkit's 0.60 is 3.4:1 on white (tokens.css, decision 21); the body's 13px"},
 				{Target: row, Pseudo: "::before", Props: []string{"border-bottom-width", "border-bottom-style", "border-bottom-color"}, ASC: &h.ASC{Page: asc.Analytics, Probe: "table.cell"}},
 				{Target: row, Pseudo: "::before", Props: []string{"left"}, Golden: "the line over each row after the first, the table row's (asc analytics:table.cell), from the row's 16px in"},
@@ -50,7 +50,7 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("list"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
-				{Target: row + " .cui-console-list-label", Props: typeProps, TB: typeTokens("mobile")},
+				{Target: row + " .cui-console-list-title", Props: typeProps, TB: typeTokens("mobile")},
 				{Target: row, Props: []string{"padding-left"}, TB: []string{displayList + "-groupedGray-contentPaddingInlineMobile"}},
 			},
 		},
@@ -77,7 +77,7 @@ func TestCases(t *testing.T) {
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-list", Props: []string{"background-color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
-				{Target: row + " .cui-console-list-label", Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
+				{Target: row + " .cui-console-list-title", Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
 				{Target: row, Pseudo: "::before", Props: []string{"border-bottom-color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
 			},
 		},

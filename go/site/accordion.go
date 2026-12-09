@@ -26,7 +26,7 @@ func (a Accordion) HTML() []thtml.Flow {
 	items := make([]thtml.Flow, len(a.Items))
 	for i, item := range a.Items {
 		items[i] = thtml.Details{Class: []thtml.Class{"cui-accordion-item"}, Children: []thtml.DetailsChild{
-			thtml.Summary{Class: []thtml.Class{"cui-accordion-question"}, Children: []thtml.SummaryChild{thtml.Text(item.Title), glyph.Disclosure}},
+			thtml.Summary{Class: []thtml.Class{"cui-accordion-title"}, Children: []thtml.SummaryChild{thtml.Text(item.Title), glyph.Disclosure}},
 			thtml.Div{Class: []thtml.Class{"cui-accordion-answer"}, Children: item.Children},
 		}}
 	}

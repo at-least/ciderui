@@ -130,6 +130,8 @@ func TestCheckMarkupRefusesADataValueNoRuleSelects(t *testing.T) {
 		// [data-stack] selects any value, on its own class alone
 		{"a value of an attribute selected bare", `<table class="cui-console-table" data-stack="x"></table>`, nil},
 		{"an attribute none of its classes takes names those they take, bare and with values", `<table class="cui-console-table cui-console-empty" data-size="sm" data-color="red"></table>`, []string{`<table class="cui-console-table cui-console-empty">: data-color="red": none of its classes takes data-color; cui-console-table takes data-stack; cui-console-empty takes data-size "lg" or "sm"`}},
+		// the sidebar's look is the menu's own, so a menu takes no variant
+		{"a menu's withdrawn sidebar variant", `<div class="cui-console-menu" data-variant="sidebar"></div>`, []string{`<div class="cui-console-menu">: data-variant="sidebar": none of its classes takes data-variant`}},
 		{"a bare selected attribute on another class", `<div class="cui-console-card" data-stack></div>`, []string{`<div class="cui-console-card">: data-stack: none of its classes takes data-stack`}},
 		{"an empty selected attribute with = on another class", `<div class="cui-console-card" data-stack=""></div>`, []string{`<div class="cui-console-card">: data-stack="": none of its classes takes data-stack`}},
 

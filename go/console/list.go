@@ -28,13 +28,13 @@ func (l ConsoleList) Render(w io.Writer) error { return thtml.RenderAll(w, l.HTM
 type ConsoleListRow struct {
 	Title  string
 	Detail string
-	// Children: the row's controls or lines, after its label.
+	// Children: the row's controls or lines, after its title.
 	Children []thtml.Flow
 }
 
 func (l ConsoleListRow) div() thtml.Div {
 	var content []thtml.Flow
-	for _, span := range append(optionalSpan("cui-console-list-label", l.Title), optionalSpan("cui-console-list-detail", l.Detail)...) {
+	for _, span := range append(optionalSpan("cui-console-list-title", l.Title), optionalSpan("cui-console-list-detail", l.Detail)...) {
 		content = append(content, span)
 	}
 	return thtml.Div{Class: class("cui-console-list-row"), Children: append(content, l.Children...)}

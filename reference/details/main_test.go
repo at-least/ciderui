@@ -295,7 +295,7 @@ func TestQuotedWritesTextAsAJavaScriptStringLiteral(t *testing.T) {
 const (
 	focusScript = "Promise.resolve(document.hasFocus())"
 	summary     = ".cui-accordion-item:nth-child(2) > summary"
-	question    = "#nested .cui-accordion-answer > .cui-accordion-item:first-child > .cui-accordion-question"
+	question    = "#nested .cui-accordion-answer > .cui-accordion-item:first-child > .cui-accordion-title"
 	link        = "#linked .cui-accordion-answer a"
 )
 

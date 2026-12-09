@@ -14,7 +14,7 @@
     font-weight: 600;
   }
 
-  .cui-console-empty-body {
+  .cui-console-empty-detail {
     max-width: var(--cui-console-empty-measure);
     color: var(--cui-c-console-neutral-label-secondary);
     font-weight: 400;
@@ -33,7 +33,7 @@
       line-height: 19px;
     }
 
-    .cui-console-empty-body {
+    .cui-console-empty-detail {
       margin-bottom: 0.5rem;
       font-size: 11px;
       line-height: 13px;
@@ -60,7 +60,7 @@
       font-weight: 700;
     }
 
-    .cui-console-empty-body {
+    .cui-console-empty-detail {
       margin-bottom: 0.75rem;
       font-size: 15px;
       line-height: 20px;

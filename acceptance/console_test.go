@@ -416,7 +416,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<div class="cui-console-sidebar-header"><a href="/home" class="cui-console-sidebar-wordmark">Acme</a>`,
 			`<button popovertarget="cui-console-sidebar" popovertargetaction="hide" type="button" autofocus class="cui-console-btn cui-console-btn-icon cui-console-sidebar-close" aria-label="Close navigation" data-variant="plain">`,
 			`data-variant="plain">` + iconHTML(t, lucide.X) + `</button></div>`,
-			`<div class="cui-console-sidebar-body cui-console-menu" data-variant="sidebar"><p class="cui-console-menu-title">Work</p><a href="/jobs" class="cui-console-menu-item" aria-current="page">` + iconHTML(t, withClass(lucide.Activity, "cui-console-menu-icon")) + `<span class="cui-console-menu-label">Jobs</span></a><hr class="cui-console-menu-rule"><a href="/settings" class="cui-console-menu-item"><span class="cui-console-menu-label">Settings</span></a></div>`,
+			`<div class="cui-console-sidebar-body cui-console-menu"><p class="cui-console-menu-title">Work</p><a href="/jobs" class="cui-console-menu-item" aria-current="page">` + iconHTML(t, withClass(lucide.Activity, "cui-console-menu-icon")) + `<span class="cui-console-menu-label">Jobs</span></a><hr class="cui-console-menu-rule"><a href="/settings" class="cui-console-menu-item"><span class="cui-console-menu-label">Settings</span></a></div>`,
 			`<div class="cui-console-sidebar-footer"><p>v1</p></div>`,
 		}},
 		{"a link button on the page's link", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "More", Icon: nil, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}, []string{
@@ -444,7 +444,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No builds</p></div>`,
 		}},
 		{"a list of a row's words and a row's children", console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "Region", Detail: "ap-northeast-1", Children: nil}, {Title: "", Detail: "", Children: flow(thtml.Button{Type: thtml.ButtonTypeButton, Children: words("Go")})}}}, []string{
-			`<div class="cui-console-list"><div class="cui-console-list-row"><span class="cui-console-list-label">Region</span><span class="cui-console-list-detail">ap-northeast-1</span></div><div class="cui-console-list-row"><button type="button">Go</button></div></div>`,
+			`<div class="cui-console-list"><div class="cui-console-list-row"><span class="cui-console-list-title">Region</span><span class="cui-console-list-detail">ap-northeast-1</span></div><div class="cui-console-list-row"><button type="button">Go</button></div></div>`,
 		}},
 		{"a success badge", console.ConsoleBadge{Label: "Live", Color: console.ConsoleColorSuccess}, []string{`<span class="cui-console-badge" data-color="success">Live</span>`}},
 		{"an info banner of a title", console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Queued", Body: nil, Actions: nil}, []string{
@@ -473,7 +473,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<details class="cui-console-disclosure"><summary class="cui-console-disclosure-summary">` + iconHTML(t, withClass(lucide.ChevronRight, "cui-console-disclosure-chevron")) + `Advanced</summary><p>Retries: 3</p></details>`,
 		}},
 		{"an empty state of a whole page with a body", console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No builds", Detail: "Push a commit to start a build."}, []string{
-			`<div class="cui-console-empty" data-size="lg">` + iconHTML(t, withClass(lucide.Inbox, "cui-console-empty-icon")) + `<p class="cui-console-empty-title">No builds</p><p class="cui-console-empty-body">Push a commit to start a build.</p></div>`,
+			`<div class="cui-console-empty" data-size="lg">` + iconHTML(t, withClass(lucide.Inbox, "cui-console-empty-icon")) + `<p class="cui-console-empty-title">No builds</p><p class="cui-console-empty-detail">Push a commit to start a build.</p></div>`,
 		}},
 		{"a field with an error", console.ConsoleField[thtml.Input]{Label: "Role", Error: "Select a role.", Control: thtml.Input{ID: "role"}}, []string{
 			`<div class="cui-console-field"><label for="role" class="cui-console-field-label">Role</label><input class="cui-console-field-input" id="role" aria-describedby="role-error" aria-invalid="true"><p class="cui-console-field-error" id="role-error">Select a role.</p></div>`,
@@ -482,7 +482,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<section class="cui-console-section"><header class="cui-console-header"><h2 class="cui-console-h4-emph">Notes</h2><p class="cui-console-header-detail">Visible to the team.</p></header><p>All clear.</p></section>`,
 		}},
 		{"a sidebar whose first section has no Title, and no current page", untitled, []string{
-			`<div class="cui-console-sidebar-body cui-console-menu" data-variant="sidebar"><a href="/settings" class="cui-console-menu-item"><span class="cui-console-menu-label">Settings</span></a></div>`,
+			`<div class="cui-console-sidebar-body cui-console-menu"><a href="/settings" class="cui-console-menu-item"><span class="cui-console-menu-label">Settings</span></a></div>`,
 		}},
 		{"tabs with a current page", console.ConsoleTabs{AriaLabel: "Sections", Tabs: []console.ConsoleTab{{Label: "Overview", Href: "/overview"}, {Label: "Logs", Href: "/logs"}}, Current: "/logs"}, []string{
 			`<nav class="cui-console-tabs" aria-label="Sections"><a href="/overview" class="cui-console-tab">Overview</a><a href="/logs" class="cui-console-tab" aria-current="page">Logs</a></nav>`,

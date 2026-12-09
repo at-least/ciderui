@@ -64,7 +64,7 @@ func (s ConsoleSidebar) HTML() []thtml.Flow {
 				thtml.A{Class: class("cui-console-sidebar-wordmark"), Href: s.Home, Children: text(s.Wordmark)},
 				iconButton(lucide.X, s.CloseAriaLabel, thtml.Button{Popovertarget: consoleSidebarID, Popovertargetaction: thtml.PopovertargetactionHide, Autofocus: true}, "cui-console-sidebar-close"),
 			}},
-			thtml.Div{Class: []thtml.Class{"cui-console-sidebar-body", "cui-console-menu"}, Dataset: thtml.Dataset{"variant": "sidebar"}, Children: menu(s.Sections, s.Current)},
+			thtml.Div{Class: []thtml.Class{"cui-console-sidebar-body", "cui-console-menu"}, Children: menu(s.Sections, s.Current)},
 			thtml.Div{Class: class("cui-console-sidebar-footer"), Children: s.Footer},
 		}},
 	}

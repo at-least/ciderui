@@ -33,8 +33,8 @@ func sized(size string) []h.Check {
 	return []h.Check{
 		{Target: ".cui-console-empty", Props: []string{"padding-top", "padding-bottom"}, TB: []string{emptyState + "-variant-size-" + size + "-paddingBlock", emptyState + "-variant-size-" + size + "-paddingBlock"}},
 		{Target: ".cui-console-empty-title", Props: []string{"font-size", "line-height", "font-weight", "max-width", "margin-bottom", "color"}, TB: slices.Concat(headingStyle(size), []string{emptyState + "-maxInlineSize" + suffix, emptyState + "-variant-size-" + size + "-anatomy-Heading-marginBlockEnd", emptyState + "-anatomy-Heading-color"})},
-		{Target: ".cui-console-empty-body", Props: []string{"font-size", "line-height", "font-weight", "max-width", "margin-bottom"}, TB: slices.Concat(captionStyle(size), []string{emptyState + "-maxInlineSize" + suffix, emptyState + "-variant-size-" + size + "-anatomy-Caption-marginBlockEnd"})},
-		{Target: ".cui-console-empty-body", Props: []string{"color"}, Golden: "the secondary label fitted to 0.76 (tokens.css, decision 21)"},
+		{Target: ".cui-console-empty-detail", Props: []string{"font-size", "line-height", "font-weight", "max-width", "margin-bottom"}, TB: slices.Concat(captionStyle(size), []string{emptyState + "-maxInlineSize" + suffix, emptyState + "-variant-size-" + size + "-anatomy-Caption-marginBlockEnd"})},
+		{Target: ".cui-console-empty-detail", Props: []string{"color"}, Golden: "the secondary label fitted to 0.76 (tokens.css, decision 21)"},
 	}
 }
 

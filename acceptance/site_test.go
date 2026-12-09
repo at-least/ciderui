@@ -170,13 +170,35 @@ func TestSiteAccordionRendersItems(t *testing.T) {
 	if err != nil {
 		t.Fatalf("site.Accordion.Render: %v", err)
 	}
-	for _, want := range []string{`<details class="cui-accordion-item">`, `<summary class="cui-accordion-question">When does it ship?<svg viewBox="0 0 17 8.85" width="17" height="17" aria-hidden="true">`, `<div class="cui-accordion-answer"><p>Within one business day.</p></div>`} {
+	for _, want := range []string{`<details class="cui-accordion-item">`, `<summary class="cui-accordion-title">When does it ship?<svg viewBox="0 0 17 8.85" width="17" height="17" aria-hidden="true">`, `<div class="cui-accordion-answer"><p>Within one business day.</p></div>`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("site.Accordion = %q, missing %q", got, want)
 		}
 	}
 	if wantPrefix, wantSuffix := `<details class="cui-accordion-item">`, `</div></details>`; !strings.HasPrefix(got, wantPrefix) || !strings.HasSuffix(got, wantSuffix) {
 		t.Errorf("site.Accordion = %q, want its item alone, from %q to %q", got, wantPrefix, wantSuffix)
+	}
+}
+
+// an error present when the page loads is announced only as an alert: a status announces changes
+func TestMessagesAreAnAlertOnErrorAndAStatusOtherwise(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		node thtml.Node
+		want string
+	}{
+		{"site.Message", site.Message[thtml.P]{Element: para("Sent."), Error: false}, `<p class="cui-message" role="status">Sent.</p>`},
+		{"site.Message of an error", site.Message[thtml.P]{Element: para("Expired."), Error: true}, `<p class="cui-message" role="alert" data-state="error">Expired.</p>`},
+		{"console.ConsoleMessage", console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Children: flow(para("Saved."))}, Error: false}, `<div class="cui-console-message" role="status"><p>Saved.</p></div>`},
+		{"console.ConsoleMessage of an error", console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Children: flow(para("Not saved."))}, Error: true}, `<div class="cui-console-message" role="alert" data-state="error"><p>Not saved.</p></div>`},
+	} {
+		got, err := renderHTML(tc.node)
+		if err != nil {
+			t.Fatalf("%s.Render: %v", tc.name, err)
+		}
+		if got != tc.want {
+			t.Errorf("%s = %q, want %q", tc.name, got, tc.want)
+		}
 	}
 }
 
