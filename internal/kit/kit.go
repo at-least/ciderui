@@ -271,11 +271,27 @@ func writeAll(root string, sets []Set, buildDist func(string) (string, error), b
 			return err
 		}
 	}
+	return replaceSheets(root, built, written)
+}
+
+// replaceSheets renames each written file onto its sheet, clearing its name in written once it is moved. Several
+// renames cannot be one: a failure after the first names the sheets already replaced
+func replaceSheets(root string, built []builtSheet, written []string) error {
+	var replaced []string
 	for i, sheet := range built {
-		if err := os.Rename(written[i], sheet.path); err != nil {
+		rel, err := filepath.Rel(root, sheet.path)
+		if err != nil {
 			return fmt.Errorf("kit: %w", err)
 		}
+		rel = filepath.ToSlash(rel)
+		if err := os.Rename(written[i], sheet.path); err != nil {
+			if len(replaced) == 0 {
+				return fmt.Errorf("kit: %s: %w", rel, err)
+			}
+			return fmt.Errorf("kit: %s: %w; already replaced: %s", rel, err, strings.Join(replaced, ", "))
+		}
 		written[i] = ""
+		replaced = append(replaced, rel)
 	}
 	return nil
 }

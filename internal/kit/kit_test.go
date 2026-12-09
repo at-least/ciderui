@@ -512,3 +512,59 @@ func TestFindRepoRefusesADirectoryUnderAnotherModule(t *testing.T) {
 		t.Errorf("FindRepo(%s) = (%+v, %v), want an error starting %q", root, got, err, want)
 	}
 }
+
+func TestReplaceSheetsNamesTheSheetsAlreadyReplacedWhenALaterRenameFails(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	dist := filepath.Join(root, "dist")
+	built := []builtSheet{
+		{path: filepath.Join(dist, "site.css"), css: ""},
+		{path: filepath.Join(dist, "console.css"), css: ""},
+		{path: filepath.Join(dist, "zola.css"), css: ""},
+	}
+	written := make([]string, len(built))
+	for i, sheet := range built {
+		written[i] = sheet.path + ".new"
+		if err := os.MkdirAll(dist, 0o755); err != nil {
+			t.Fatalf("mkdir dist: %v", err)
+		}
+		if err := os.WriteFile(written[i], []byte("/* new */\n"), 0o644); err != nil {
+			t.Fatalf("write %s: %v", written[i], err)
+		}
+	}
+	// a directory with a file in it where console.css goes: a rename onto it fails
+	if err := os.MkdirAll(filepath.Join(dist, "console.css", "inside"), 0o755); err != nil {
+		t.Fatalf("make console.css a directory: %v", err)
+	}
+	err := replaceSheets(root, built, written)
+	wantStart, wantEnd := "kit: dist/console.css: rename ", "; already replaced: dist/site.css"
+	if err == nil || !strings.HasPrefix(err.Error(), wantStart) || !strings.HasSuffix(err.Error(), wantEnd) {
+		t.Errorf("replaceSheets(console.css a directory) = %v, want %q...%q", err, wantStart, wantEnd)
+	}
+	if got, readErr := os.ReadFile(built[0].path); readErr != nil || string(got) != "/* new */\n" {
+		t.Errorf("dist/site.css after the failure = (%q, %v), want the new sheet", got, readErr)
+	}
+	if _, statErr := os.Stat(built[2].path); !errors.Is(statErr, os.ErrNotExist) {
+		t.Errorf("dist/zola.css after the failure exists (Stat error = %v), want it left unwritten", statErr)
+	}
+	if want := []string{"", written[1], written[2]}; !slices.Equal(written, want) {
+		t.Errorf("written after the failure = %q, want %q: only the moved file's name cleared", written, want)
+	}
+}
+
+func TestReplaceSheetsNamesNoSheetWhenTheFirstRenameFails(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	sheet := filepath.Join(root, "dist", "site.css")
+	if err := os.MkdirAll(filepath.Join(sheet, "inside"), 0o755); err != nil {
+		t.Fatalf("make site.css a directory: %v", err)
+	}
+	written := []string{filepath.Join(root, "dist", "site.css.new")}
+	if err := os.WriteFile(written[0], nil, 0o644); err != nil {
+		t.Fatalf("write %s: %v", written[0], err)
+	}
+	err := replaceSheets(root, []builtSheet{{path: sheet, css: ""}}, written)
+	if err == nil || !strings.HasPrefix(err.Error(), "kit: dist/site.css: rename ") || strings.Contains(err.Error(), "already replaced") {
+		t.Errorf("replaceSheets(site.css a directory) = %v, want the sheet and the rename's error alone", err)
+	}
+}
