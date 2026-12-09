@@ -35,7 +35,7 @@ func (d ConsoleDialog) HTML() []thtml.Flow {
 	dialog.Class = attr.Classes(dialog.Class, "cui-console-dialog")
 	dialog.ARIA.Labelledby = []thtml.ID{title}
 	dialog.Children = []thtml.Flow{thtml.H2{Class: class("cui-console-dialog-title"), ID: title, Children: text(d.Title)}}
-	if d.Children != nil {
+	if len(d.Children) > 0 {
 		dialog.ARIA.Describedby = []thtml.ID{body}
 		dialog.Children = append(dialog.Children, thtml.Div{ID: body, Children: d.Children})
 	}

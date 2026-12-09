@@ -34,7 +34,7 @@ func (b ConsoleBanner) HTML() []thtml.Flow {
 	if b.Color == ConsoleColorNeutral {
 		panic("console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError")
 	}
-	if b.Title == "" && b.Body == nil && b.Actions == nil {
+	if b.Title == "" && len(b.Body) == 0 && len(b.Actions) == 0 {
 		return nil // a message the data left empty: no banner, which would say nothing
 	}
 	role := thtml.RoleStatus
@@ -42,10 +42,10 @@ func (b ConsoleBanner) HTML() []thtml.Flow {
 		role = thtml.RoleAlert
 	}
 	content := optionalP("cui-console-banner-title", b.Title)
-	if b.Body != nil {
+	if len(b.Body) > 0 {
 		content = append(content, thtml.Div{Class: class("cui-console-banner-body"), Children: b.Body})
 	}
-	if b.Actions != nil {
+	if len(b.Actions) > 0 {
 		content = append(content, thtml.P{Class: class("cui-console-banner-actions"), Children: b.Actions})
 	}
 	return []thtml.Flow{thtml.Div{Class: class("cui-console-banner"), Dataset: attr.Data("color", b.Color.value), Role: role, Children: []thtml.Flow{

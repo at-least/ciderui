@@ -19,9 +19,9 @@ type ConsoleCard struct {
 
 func (c ConsoleCard) HTML() []thtml.Flow {
 	var content []thtml.Flow
-	if c.Title != nil || c.Actions != nil {
+	if len(c.Title) > 0 || len(c.Actions) > 0 {
 		var head []thtml.Flow
-		if c.Title != nil {
+		if len(c.Title) > 0 {
 			head = append(head, thtml.P{Class: class("cui-console-card-title"), Children: c.Title})
 		}
 		for _, action := range c.Actions {

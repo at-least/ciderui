@@ -683,3 +683,40 @@ func TestConsoleDialogIsNamedByItsTitleAndDescribedByItsBody(t *testing.T) {
 		}
 	}
 }
+
+// an absent node is nil or an empty slice alike: a page that builds a slice and finds nothing to put in it
+// gets the part it would get with nil, not an empty block or a description pointing at nothing
+func TestConsolePartsReadAnEmptySliceAsNone(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		nil, empty thtml.Node
+	}{
+		{
+			"a banner's Body and Actions",
+			console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Saved", Body: nil, Actions: nil},
+			console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Saved", Body: []thtml.Flow{}, Actions: []thtml.Phrasing{}},
+		},
+		{
+			"a card's Title and Actions",
+			console.ConsoleCard{Title: nil, Actions: nil, Children: []thtml.Flow{thtml.P{Children: words("Body")}}},
+			console.ConsoleCard{Title: []thtml.Phrasing{}, Actions: []thtml.Phrasing{}, Children: []thtml.Flow{thtml.P{Children: words("Body")}}},
+		},
+		{
+			"a dialog's Children",
+			console.ConsoleDialog{Element: thtml.Dialog{ID: "delete"}, Title: "Delete?", Children: nil, Actions: words("Delete")},
+			console.ConsoleDialog{Element: thtml.Dialog{ID: "delete"}, Title: "Delete?", Children: []thtml.Flow{}, Actions: words("Delete")},
+		},
+	} {
+		want, err := renderHTML(tc.nil)
+		if err != nil {
+			t.Fatalf("%s nil: %v", tc.name, err)
+		}
+		got, err := renderHTML(tc.empty)
+		if err != nil {
+			t.Fatalf("%s empty: %v", tc.name, err)
+		}
+		if got != want {
+			t.Errorf("%s empty = %q, want it as nil writes it, %q", tc.name, got, want)
+		}
+	}
+}
