@@ -64,9 +64,9 @@ func TestProbes(t *testing.T) {
 		}
 	}
 	for _, c := range commands {
-		_, run := probes[c]
+		_, listed := probes[c]
 		_, skipped := notRun[c]
-		if !run && !skipped {
+		if !listed && !skipped {
 			t.Errorf("reference/%s: not run here and not in notRun", c)
 		}
 	}
@@ -214,11 +214,11 @@ func TestCopyRepoTree(t *testing.T) {
 		t.Errorf("Readlink(scripts/go.mod.link) = %q, want %q", linkTarget, "../go.mod")
 	}
 
-	rulesBytes, err := os.ReadFile(filepath.Join(dstRoot, ".claude/rules/parts.md"))
+	rules, err := os.ReadFile(filepath.Join(dstRoot, ".claude/rules/parts.md"))
 	if err != nil {
 		t.Fatalf("ReadFile(.claude/rules/parts.md): %v", err)
 	}
-	if got := string(rulesBytes); got != "# rules\n" {
+	if got := string(rules); got != "# rules\n" {
 		t.Errorf(".claude/rules/parts.md = %q, want %q", got, "# rules\n")
 	}
 

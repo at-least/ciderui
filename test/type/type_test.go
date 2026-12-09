@@ -59,7 +59,7 @@ func TestType(t *testing.T) {
 	})
 
 	// the store defines no t-body: cui-body is the page's body text
-	reading := func(page reference.Page, name string, width int, prop string) string {
+	appleValue := func(page reference.Page, name string, width int, prop string) string {
 		probe := "type.t-" + name
 		if name == "body" {
 			probe = "page.body"
@@ -70,7 +70,7 @@ func TestType(t *testing.T) {
 		}
 		return v
 	}
-	storeValue := func(name string, width int, prop string) string { return reading(apple.Store, name, width, prop) }
+	storeValue := func(name string, width int, prop string) string { return appleValue(apple.Store, name, width, prop) }
 	read := func(selector string, props ...string) map[string]string {
 		got, err := opened.Read(selector, props, browser.ReadOptions{})
 		if err != nil {
@@ -127,12 +127,12 @@ func TestType(t *testing.T) {
 		for _, name := range names {
 			got := read("#"+name, zh...)
 			for _, prop := range zh {
-				check.Equal(t, fmt.Sprintf("zh-Hant cui-%s %s at %dpx is apple.com/tw's", name, prop, width), got[prop], reading(apple.StoreTw, name, width, prop))
+				check.Equal(t, fmt.Sprintf("zh-Hant cui-%s %s at %dpx is apple.com/tw's", name, prop, width), got[prop], appleValue(apple.StoreTw, name, width, prop))
 			}
 		}
 		body := read("body", "line-height", "letter-spacing")
 		for _, prop := range []string{"line-height", "letter-spacing"} {
-			check.Equal(t, fmt.Sprintf("zh-Hant body %s at %dpx is apple.com/tw's", prop, width), body[prop], reading(apple.StoreTw, "body", width, prop))
+			check.Equal(t, fmt.Sprintf("zh-Hant body %s at %dpx is apple.com/tw's", prop, width), body[prop], appleValue(apple.StoreTw, "body", width, prop))
 		}
 	}
 }

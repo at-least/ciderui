@@ -89,16 +89,16 @@ func (p page) read(selector string, props []string, o browser.ReadOptions) map[s
 	return got
 }
 
-type elem struct {
+type element struct {
 	p        page
 	selector string
 }
 
-func (p page) elem(selector string) elem {
-	return elem{p: p, selector: selector}
+func (p page) element(selector string) element {
+	return element{p: p, selector: selector}
 }
 
-func (e elem) prop(name string) string {
+func (e element) value(name string) string {
 	e.p.t.Helper()
 	return e.p.read(e.selector, []string{name}, browser.ReadOptions{})[name]
 }
@@ -117,7 +117,7 @@ type appleProbe struct {
 	state string
 }
 
-func (a appleProbe) prop(name string) string {
+func (a appleProbe) value(name string) string {
 	a.t.Helper()
 	var v string
 	var err error
@@ -165,21 +165,21 @@ func TestTheBodyDrawsAppleComsTextInTheKitsStack(t *testing.T) {
 	body := opened.read("body", []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering", "letter-spacing", "font-family"}, browser.ReadOptions{})
 	homeBody := appleProbe{t: t, page: apple.Home, probe: "page.body", state: ""}
 	for _, prop := range []string{"font-size", "line-height", "font-weight", "color", "background-color", "-webkit-font-smoothing", "font-synthesis", "text-rendering"} {
-		check.Equal(t, fmt.Sprintf("body %s is apple.com's home:page.body", prop), body[prop], homeBody.prop(prop))
+		check.Equal(t, fmt.Sprintf("body %s is apple.com's home:page.body", prop), body[prop], homeBody.value(prop))
 	}
 	// Firefox's, on macOS: Chromium drops it, so the stylesheet is read
 	check.Hold(t, mozSmooth.MatchString(css), "body declares no -moz-osx-font-smoothing: grayscale, which apple.com's stylesheets do")
 	fitted := 17.0
 	check.Within(t, "body letter-spacing is the 17px fitted value", body["letter-spacing"], check.Number(fitted*0.0029)+"px", 0.001)
 	check.Equal(t, "body font-family is the stack", body["font-family"], stack)
-	check.Equal(t, "font-sans is the stack, not Tailwind's", opened.elem("#sans").prop("font-family"), stack)
+	check.Equal(t, "font-sans is the stack, not Tailwind's", opened.element("#sans").value("font-family"), stack)
 }
 
 func TestStrongAndBAreAppleComsBoldWeight(t *testing.T) {
 	opened := openKitPage(t, browser.Launch(t), desktop)
-	storeStrong := appleProbe{t: t, page: apple.Store, probe: "page.strong", state: ""}.prop("font-weight")
+	storeStrong := appleProbe{t: t, page: apple.Store, probe: "page.strong", state: ""}.value("font-weight")
 	for _, id := range []string{"strong", "b"} {
-		check.Equal(t, fmt.Sprintf("%s is apple.com's store:page.strong weight", id), opened.elem("#"+id).prop("font-weight"), storeStrong)
+		check.Equal(t, fmt.Sprintf("%s is apple.com's store:page.strong weight", id), opened.element("#"+id).value("font-weight"), storeStrong)
 	}
 }
 
@@ -189,9 +189,9 @@ func TestTheFocusRingIsAppleComsOnKeyboardFocusAloneAndAUtilityDropsIt(t *testin
 	ring := opened.read("#button", ringProps, browser.ReadOptions{State: []string{"focus-visible"}})
 	homeFocus := appleProbe{t: t, page: apple.Home, probe: "button", state: "focus-visible"}
 	for _, prop := range ringProps {
-		check.Equal(t, fmt.Sprintf("the focus ring's %s is apple.com's home:button:focus-visible", prop), ring[prop], homeFocus.prop(prop))
+		check.Equal(t, fmt.Sprintf("the focus ring's %s is apple.com's home:button:focus-visible", prop), ring[prop], homeFocus.value(prop))
 	}
-	check.Equal(t, "no ring at rest", opened.elem("#button").prop("outline-style"), "none")
+	check.Equal(t, "no ring at rest", opened.element("#button").value("outline-style"), "none")
 	check.Equal(t, "a utility on the element wins over base.css: outline-none drops the ring", opened.read("#plain", []string{"outline-style"}, browser.ReadOptions{State: []string{"focus-visible"}})["outline-style"], "none")
 }
 
@@ -229,10 +229,10 @@ func TestTheDarkVariantAppliesInACuiDarkBlockWhateverTheSystemsAppearance(t *tes
 		{"outside", "does not apply outside", "none"},
 		{"in-light", "applies in a light block inside a dark one too: for what no token carries", "underline"},
 	} {
-		check.Equal(t, "dark: "+block.what, opened.elem("#"+block.id).prop("text-decoration-line"), block.want)
+		check.Equal(t, "dark: "+block.what, opened.element("#"+block.id).value("text-decoration-line"), block.want)
 	}
 	inDark := openKitPage(t, b, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: true})
-	check.Equal(t, "dark: does not follow the OS's appearance", inDark.elem("#outside").prop("text-decoration-line"), "none")
+	check.Equal(t, "dark: does not follow the OS's appearance", inDark.element("#outside").value("text-decoration-line"), "none")
 }
 
 func TestOfATextAndAGroundColorsNamesOnlyItsOwnKindIsAUtility(t *testing.T) {
@@ -263,15 +263,15 @@ func TestTheBreakpointsAreAppleComsThreeAndNoOther(t *testing.T) {
 	opened := openKitPage(t, browser.Launch(t), desktop)
 	for _, bp := range breakpoints {
 		opened.resize(bp.below)
-		check.Equal(t, fmt.Sprintf("%s: not at %dpx", bp.id, bp.below), opened.elem("#"+bp.id).prop("text-decoration-line"), "none")
+		check.Equal(t, fmt.Sprintf("%s: not at %dpx", bp.id, bp.below), opened.element("#"+bp.id).value("text-decoration-line"), "none")
 		opened.resize(bp.at)
-		check.Equal(t, fmt.Sprintf("%s: from %dpx, apple.com's", bp.id, bp.at), opened.elem("#"+bp.id).prop("text-decoration-line"), "underline")
+		check.Equal(t, fmt.Sprintf("%s: from %dpx, apple.com's", bp.id, bp.at), opened.element("#"+bp.id).value("text-decoration-line"), "underline")
 	}
 }
 
 func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testing.T) {
 	b := browser.Launch(t)
-	check.Equal(t, "a transition moves without the preference", openKitPage(t, b, desktop).elem("#moving").prop("transition-duration"), "1s")
+	check.Equal(t, "a transition moves without the preference", openKitPage(t, b, desktop).element("#moving").value("transition-duration"), "1s")
 	opened := openKitPage(t, b, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, ReducedMotion: true})
 	for _, drawn := range []struct{ moving, animated, pseudo, what string }{
 		{"#moving", "#animated", "", "an element"},
@@ -285,8 +285,8 @@ func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testin
 			check.Equal(t, fmt.Sprintf("reduced motion ends %s's animation at once, once: %s", drawn.what, pw[0]), animation[pw[0]], pw[1])
 		}
 	}
-	check.Equal(t, "reduced motion scrolls at once", opened.elem("#smooth").prop("scroll-behavior"), "auto")
-	check.Equal(t, "reduced motion scrolls a fixed background with its page", opened.elem("#fixed").prop("background-attachment"), "scroll")
+	check.Equal(t, "reduced motion scrolls at once", opened.element("#smooth").value("scroll-behavior"), "auto")
+	check.Equal(t, "reduced motion scrolls a fixed background with its page", opened.element("#fixed").value("background-attachment"), "scroll")
 }
 
 // a site's setup as README.md tells it
@@ -341,8 +341,8 @@ func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
 			}
 			want := map[string]string{}
 			for _, c := range setColors {
-				got := opened.elem("#" + c.id).prop(c.prop)
-				want[c.id] = opened.elem("#" + c.id + "-want").prop(c.prop)
+				got := opened.element("#" + c.id).value(c.prop)
+				want[c.id] = opened.element("#" + c.id + "-want").value(c.prop)
 				if _, ok := drawn[set.Name][c.id]; !ok {
 					drawn[set.Name][c.id] = got
 				}
@@ -372,7 +372,7 @@ func TestUnderReducedMotionASpinnerStillTurnsAndAnotherAnimationEndsAtOnce(t *te
 		spinner := opened.read("#spinner", turning, browser.ReadOptions{})
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
-		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
+		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.element("#still").value("animation-duration"), "0.001s")
 		check.Equal(t, set.Name+": under reduced motion a ::before's animation ends at once too", opened.read("#mark", turning, browser.ReadOptions{Pseudo: "::before"})["animation-duration"], "0.001s")
 	}
 }
