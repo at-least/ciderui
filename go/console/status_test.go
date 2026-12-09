@@ -5,13 +5,12 @@ import (
 
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
-	h "maragu.dev/gomponents/html"
 )
 
 func TestStatusRendersTheExamples(t *testing.T) {
-	example.Check(t, h.Div(h.Class("cui-console-page"), console.ConsoleStatus{Label: "No response", Detail: ""}), "../../components/console/console-status/examples/status.html")
+	example.Check(t, div("cui-console-page", console.ConsoleStatus{Label: "No response", Detail: ""}), "../../components/console/console-status/examples/status.html")
 
-	example.Check(t, h.Div(h.Class("cui-console-page"), console.ConsoleStatus{Label: "No response", Detail: "Timed out · 10 s"}), "../../components/console/console-status/examples/detail.html")
+	example.Check(t, div("cui-console-page", console.ConsoleStatus{Label: "No response", Detail: "Timed out · 10 s"}), "../../components/console/console-status/examples/detail.html")
 }
 
 func TestStatusPanicsWithoutALabel(t *testing.T) {

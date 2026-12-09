@@ -12,16 +12,21 @@ import (
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/lucide"
 	"github.com/at-least/ciderui/go/site"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
+
+func words(text string) []thtml.Phrasing { return []thtml.Phrasing{thtml.Text(text)} }
+
+func para(text string) thtml.P { return thtml.P{Children: words(text)} }
+
+func flow(nodes ...thtml.Flow) []thtml.Flow { return nodes }
 
 func TestSitePageRendersDocumentWithSiteStylesheetAndChecksMarkup(t *testing.T) {
 	doc := site.Page{
 		Lang:  "zh-Hant",
 		Title: "Store",
-		Head:  h.Link(h.Rel("stylesheet"), h.Href("/store.css")),
-		Children: g.Group{
+		Head:  []thtml.Metadata{thtml.Link{Rel: []thtml.Rel{thtml.RelStylesheet}, Href: "/store.css"}},
+		Children: []thtml.Flow{
 			site.GlobalNav{
 				Wordmark:       "Cider",
 				Home:           "/",
@@ -31,7 +36,7 @@ func TestSitePageRendersDocumentWithSiteStylesheetAndChecksMarkup(t *testing.T) 
 				OpenAriaLabel:  "Open menu",
 				CloseAriaLabel: "Close menu",
 			},
-			h.Main(h.ID("main"), h.TabIndex("-1"), h.P(g.Text("Welcome"))),
+			thtml.Main{ID: "main", Tabindex: new(-1), Children: flow(para("Welcome"))},
 			site.Footer{Copyright: "Copyright 2026 Example Inc.", Href: ""},
 		},
 	}
@@ -39,7 +44,7 @@ func TestSitePageRendersDocumentWithSiteStylesheetAndChecksMarkup(t *testing.T) 
 	if err != nil {
 		t.Fatalf("site.Page.Render: %v", err)
 	}
-	sheetAt := strings.Index(got, `href="`+ciderui.SiteStylesheet()+`"`)
+	sheetAt := strings.Index(got, `href="`+string(ciderui.SiteStylesheet())+`"`)
 	ownAt := strings.Index(got, `href="/store.css"`)
 	if sheetAt < 0 || ownAt <= sheetAt || !strings.Contains(got, `<html lang="zh-Hant">`) || !strings.Contains(got, `<title>Store</title>`) {
 		t.Errorf("site.Page = %q, want lang zh-Hant, title Store, and %s before /store.css", got, ciderui.SiteStylesheet())
@@ -67,11 +72,11 @@ func TestSiteGlobalNavRendersSkipLinkMenuAndPostForms(t *testing.T) {
 		t.Fatalf("site.GlobalNav.Render: %v", err)
 	}
 	for _, want := range []string{
-		`<a class="cui-btn cui-skip" href="#main">Skip to content</a>`,
+		`<a href="#main" class="cui-btn cui-skip">Skip to content</a>`,
 		`id="cui-globalnav-menu"`,
-		`<a class="cui-globalnav-link" href="/store">Store</a>`,
-		`<button class="cui-globalnav-link" type="submit" form="cui-globalnav-post-2">Sign Out</button>`,
-		`<form id="cui-globalnav-post-2" action="/signout" method="post" hidden></form>`,
+		`<a href="/store" class="cui-globalnav-link">Store</a>`,
+		`<button form="cui-globalnav-post-2" type="submit" class="cui-globalnav-link">Sign Out</button>`,
+		`<form action="/signout" method="post" hidden="hidden" id="cui-globalnav-post-2"></form>`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("site.GlobalNav = %q, missing %q", got, want)
@@ -95,7 +100,7 @@ func TestSiteFooterAndRibbonRenderContentAndRefuseMissingCopyright(t *testing.T)
 		t.Errorf("site.Footer{Copyright: \"\"} = (%q, panicked=%v), want (%q, panicked=true)", gotPanic, panicked, want)
 	}
 
-	ribbon, err := renderHTML(site.Ribbon{Children: h.P(g.Text("Free shipping."))})
+	ribbon, err := renderHTML(site.Ribbon{Children: words("Free shipping.")})
 	if err != nil {
 		t.Fatalf("site.Ribbon.Render: %v", err)
 	}
@@ -105,73 +110,67 @@ func TestSiteFooterAndRibbonRenderContentAndRefuseMissingCopyright(t *testing.T)
 	}
 }
 
-func TestSiteBtnRendersLinksButtonsVariantsAndRefusesSubmitLink(t *testing.T) {
-	linkBtn, err := renderHTML(site.Btn{
-		Href:      "/buy",
+func TestSiteBtnRendersLinksButtonsAndVariantsOnThePagesElement(t *testing.T) {
+	linkBtn, err := renderHTML(site.Btn[thtml.A]{
+		Element:   thtml.A{Href: "/buy", Class: []thtml.Class{"mt-2"}, ARIA: thtml.ARIA{Current: thtml.AriaCurrentPage}},
 		Label:     "Buy",
 		Icon:      lucide.Check,
-		Submit:    false,
 		Variant:   site.BtnVariantSecondary,
 		Size:      site.BtnSizeLarge,
 		FullWidth: true,
-		Attrs:     h.Aria("current", "page"),
-		Class:     "mt-2",
 	})
 	if err != nil {
 		t.Fatalf("site.Btn(link).Render: %v", err)
 	}
-	for _, want := range []string{`<a class="cui-btn cui-btn-full-width mt-2"`, `data-variant="secondary"`, `data-size="lg"`, `href="/buy"`, `aria-current="page"`, `</svg>Buy</a>`} {
+	for _, want := range []string{`class="cui-btn cui-btn-full-width mt-2"`, `data-size="lg"`, `data-variant="secondary"`, `href="/buy"`, `aria-current="page"`, `</svg>Buy</a>`} {
 		if !strings.Contains(linkBtn, want) {
 			t.Errorf("site.Btn(link) = %q, missing %q", linkBtn, want)
 		}
 	}
 
-	submitBtn, err := renderHTML(site.Btn{
-		Href:      "",
+	submitBtn, err := renderHTML(site.Btn[thtml.Button]{
+		Element:   thtml.Button{Type: thtml.ButtonTypeSubmit},
 		Label:     "Place Order",
 		Icon:      nil,
-		Submit:    true,
 		Variant:   site.BtnVariantPrimary,
 		Size:      site.BtnSizeMedium,
 		FullWidth: false,
-		Attrs:     nil,
-		Class:     "",
 	})
 	if err != nil {
 		t.Fatalf("site.Btn(submit).Render: %v", err)
 	}
-	wantSubmit := `<button class="cui-btn" type="submit">Place Order</button>`
+	wantSubmit := `<button type="submit" class="cui-btn">Place Order</button>`
 	if submitBtn != wantSubmit {
 		t.Errorf("site.Btn(submit) = %q, want %q", submitBtn, wantSubmit)
 	}
+}
 
-	gotPanic, panicked, err := renderPanic(site.Btn{
-		Href:      "/buy",
-		Label:     "Buy",
-		Icon:      nil,
-		Submit:    true,
-		Variant:   site.BtnVariantPrimary,
-		Size:      site.BtnSizeMedium,
-		FullWidth: false,
-		Attrs:     nil,
-		Class:     "",
-	})
-	if err != nil {
-		t.Fatalf("site.Btn(Href+Submit).Render: %v", err)
+func TestSiteBtnRefusesWhatItWritesItselfOnThePagesElement(t *testing.T) {
+	cases := []refused{
+		{"a button whose element has children", site.Btn[thtml.Button]{Element: thtml.Button{Children: words("Buy")}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a link whose element writes data-variant", site.Btn[thtml.A]{Element: thtml.A{Href: "/buy", Dataset: thtml.Dataset{"variant": "x"}}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes data-variant itself: leave it out of Dataset"},
 	}
-	if want := "site.Btn has an Href and Submit: a link sends no form"; !panicked || gotPanic != want {
-		t.Errorf("site.Btn(Href+Submit) = (%q, panicked=%v), want (%q, panicked=true)", gotPanic, panicked, want)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, panicked, err := renderPanic(tc.node)
+			if err != nil {
+				t.Fatalf("%s.Render: %v", tc.name, err)
+			}
+			if !panicked || got != tc.want {
+				t.Errorf("%s = (%q, panicked=%v), want (%q, panicked=true)", tc.name, got, panicked, tc.want)
+			}
+		})
 	}
 }
 
 func TestSiteAccordionRendersItemsAndRefusesBlankQuestion(t *testing.T) {
 	got, err := renderHTML(site.Accordion{
-		Items: []site.AccordionItem{{Question: "When does it ship?", Children: h.P(g.Text("Within one business day."))}},
+		Items: []site.AccordionItem{{Question: "When does it ship?", Children: flow(para("Within one business day."))}},
 	})
 	if err != nil {
 		t.Fatalf("site.Accordion.Render: %v", err)
 	}
-	for _, want := range []string{`<details class="cui-accordion-item">`, `<summary class="cui-accordion-question">When does it ship?<svg aria-hidden="true" width="17" height="17" viewBox="0 0 17 8.85">`, `<div class="cui-accordion-answer"><p>Within one business day.</p></div>`} {
+	for _, want := range []string{`<details class="cui-accordion-item">`, `<summary class="cui-accordion-question">When does it ship?<svg viewBox="0 0 17 8.85" width="17" height="17" aria-hidden="true">`, `<div class="cui-accordion-answer"><p>Within one business day.</p></div>`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("site.Accordion = %q, missing %q", got, want)
 		}
@@ -198,16 +197,13 @@ func TestSiteAccordionRendersItemsAndRefusesBlankQuestion(t *testing.T) {
 
 func TestSiteFieldWiresItsMessagesToItsInput(t *testing.T) {
 	field, err := renderHTML(site.Field{
-		Type:         site.FieldTypeEmail,
-		Name:         "email",
-		Label:        "Email",
-		Autocomplete: "email",
-		Value:        "bad",
-		Error:        "Enter an email address.",
-		Invalid:      false,
-		Help:         "Receipts go here.",
-		Prefix:       "@",
-		Attrs:        h.Required(),
+		Type:    site.FieldTypeEmail,
+		Input:   thtml.Input{Name: "email", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteEmail}, Value: "bad", Required: true},
+		Label:   "Email",
+		Error:   "Enter an email address.",
+		Invalid: false,
+		Help:    "Receipts go here.",
+		Prefix:  "@",
 	})
 	if err != nil {
 		t.Fatalf("site.Field.Render: %v", err)
@@ -218,7 +214,7 @@ func TestSiteFieldWiresItsMessagesToItsInput(t *testing.T) {
 		`aria-describedby="email-prefix email-help email-error"`,
 		`<span class="cui-field-prefix" id="email-prefix">@</span>`,
 		`<p class="cui-field-help" id="email-help">Receipts go here.</p>`,
-		`<p class="cui-field-error" id="email-error"><svg aria-hidden="true" width="1.171em" height="0.995em" viewBox="0 0 1171 995">`,
+		`<p class="cui-field-error" id="email-error"><svg viewBox="0 0 1171 995" width="1.171em" height="0.995em" aria-hidden="true">`,
 		`</svg>Enter an email address.</p>`,
 	} {
 		if !strings.Contains(field, want) {
@@ -233,7 +229,7 @@ func TestSitePageWritesTheDocumentAroundItsParts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("site.Page.Render: %v", err)
 	}
-	want := `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><link rel="stylesheet" href="` + ciderui.SiteStylesheet() + `"></head><body></body></html>`
+	want := `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><link href="` + string(ciderui.SiteStylesheet()) + `" rel="stylesheet"></head><body></body></html>`
 	if got != want {
 		t.Errorf("site.Page = %q, want %q", got, want)
 	}
@@ -241,7 +237,7 @@ func TestSitePageWritesTheDocumentAroundItsParts(t *testing.T) {
 
 type refused struct {
 	name string
-	node g.Node
+	node thtml.Node
 	want string
 }
 
@@ -270,19 +266,19 @@ func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a nav with no CloseAriaLabel", nav(func(shown *site.GlobalNav) { shown.CloseAriaLabel = "" }), "site.GlobalNav needs a CloseAriaLabel"},
 		{"a nav whose second link has no Label", nav(func(shown *site.GlobalNav) { shown.Links[1].Label = "" }), "site.GlobalNav.Links[1] needs a Label"},
 		{"a nav whose second link has no Href", nav(func(shown *site.GlobalNav) { shown.Links[1].Href = "" }), "site.GlobalNav.Links[1] needs an Href"},
-		{"a field with no Label", site.Field{Type: site.FieldTypeText, Name: "q", Label: "", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site.Field needs a Label"},
-		{"an option group with no Name", site.OptionGroup{Name: "", Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}, Attrs: nil}, "site.OptionGroup needs a Name"},
-		{"an option group with no Options", site.OptionGroup{Name: "plan", Value: "", Options: nil, Attrs: nil}, "site.OptionGroup needs Options"},
-		{"an option with no Title", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "pro", Title: "", Detail: ""}}, Attrs: nil}, "site.OptionGroup.Options[0] needs a Title"},
+		{"a field with no Label", site.Field{Type: site.FieldTypeText, Input: thtml.Input{Name: "q"}, Label: "", Error: "", Invalid: false, Help: "", Prefix: ""}, "site.Field needs a Label"},
+		{"an option group with no Name", site.OptionGroup{Input: thtml.Input{}, Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}}, "site.OptionGroup.Input needs a Name"},
+		{"an option group with no Options", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: nil}, "site.OptionGroup needs Options"},
+		{"an option with no Title", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: []site.Option{{Value: "pro", Title: "", Detail: ""}}}, "site.OptionGroup.Options[0] needs a Title"},
 		{"a page with no Lang", site.Page{Lang: "", Title: "Home", Head: nil, Children: nil}, "site.Page needs a Lang"},
 		{"a page with no Title", site.Page{Lang: "en", Title: "", Head: nil, Children: nil}, "site.Page needs a Title"},
 		{"a nav with no Links", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: nil, AriaLabel: "Global", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs Links"},
 		{"a nav with no AriaLabel", site.GlobalNav{Wordmark: "Cider", Home: "/", Links: []site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}}, AriaLabel: "", SkipLabel: "Skip to content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close"}, "site.GlobalNav needs an AriaLabel"},
-		{"a button with no Label", site.Btn{Href: "", Label: "", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}, "site.Btn needs a Label"},
-		{"a field with no Name", site.Field{Type: site.FieldTypeText, Name: "", Label: "Query", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "site.Field needs a Name"},
-		{"an option with no Value", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "", Title: "Pro", Detail: ""}}, Attrs: nil}, "site.OptionGroup.Options[0] needs a Value"},
-		{"an option group whose Value names no option", site.OptionGroup{Name: "plan", Value: "team", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}, Attrs: nil}, `site.OptionGroup.Value "team" matches no option's Value`},
-		{"an option group with two options of one Value", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}, {Value: "pro", Title: "Pro again", Detail: ""}}, Attrs: nil}, `site.OptionGroup has two options "pro": each needs a Value of its own`},
+		{"a button with no Label", site.Btn[thtml.Button]{Element: thtml.Button{}, Label: "", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn needs a Label"},
+		{"a field with no Name", site.Field{Type: site.FieldTypeText, Input: thtml.Input{}, Label: "Query", Error: "", Invalid: false, Help: "", Prefix: ""}, "site.Field.Input needs a Name"},
+		{"an option with no Value", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: []site.Option{{Value: "", Title: "Pro", Detail: ""}}}, "site.OptionGroup.Options[0] needs a Value"},
+		{"an option group whose Value names no option", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "team", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}}}, `site.OptionGroup.Value "team" matches no option's Value`},
+		{"an option group with two options of one Value", site.OptionGroup{Input: thtml.Input{Name: "plan"}, Value: "", Options: []site.Option{{Value: "pro", Title: "Pro", Detail: ""}, {Value: "pro", Title: "Pro again", Detail: ""}}}, `site.OptionGroup has two options "pro": each needs a Value of its own`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -299,8 +295,8 @@ func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
 
 func TestPagesPanicWithEveryProblemCheckMarkupReports(t *testing.T) {
 	cases := []refused{
-		{"a site page with two links to no id", site.Page{Lang: "en", Title: "Broken", Head: nil, Children: g.Group{h.A(h.Href("#missing"), g.Text("Jump")), h.A(h.Href("#other"), g.Text("Jump"))}}, "site.Page, refused by ciderui.CheckMarkup under go test: href=\"#missing\" on <a>: this page has no id \"missing\"\nhref=\"#other\" on <a>: this page has no id \"other\""},
-		{"a console page with a link to no id", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Broken", Detail: "", Children: h.A(h.Href("#missing"), g.Text("Jump"))}, Overlays: nil}, `console.ConsolePage, refused by ciderui.CheckMarkup under go test: href="#missing" on <a>: this page has no id "missing"`},
+		{"a site page with two links to no id", site.Page{Lang: "en", Title: "Broken", Head: nil, Children: flow(thtml.A{Href: "#missing", Children: words("Jump")}, thtml.A{Href: "#other", Children: words("Jump")})}, "site.Page, refused by ciderui.CheckMarkup under go test: href=\"#missing\" on <a>: this page has no id \"missing\"\nhref=\"#other\" on <a>: this page has no id \"other\""},
+		{"a console page with a link to no id", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Broken", Detail: "", Children: flow(thtml.A{Href: "#missing", Children: words("Jump")})}, Overlays: nil}, `console.ConsolePage, refused by ciderui.CheckMarkup under go test: href="#missing" on <a>: this page has no id "missing"`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -317,24 +313,27 @@ func TestPagesPanicWithEveryProblemCheckMarkupReports(t *testing.T) {
 
 type written struct {
 	name  string
-	node  g.Node
+	node  thtml.Node
 	wants []string
 }
 
 func TestSiteBtnFieldAndOptionWriteWhatTheirFieldsSay(t *testing.T) {
+	button := func(element thtml.Button, variant site.BtnVariant) site.Btn[thtml.Button] {
+		return site.Btn[thtml.Button]{Element: element, Label: "More", Icon: nil, Variant: variant, Size: site.BtnSizeMedium, FullWidth: false}
+	}
 	cases := []written{
-		{"a button that sends no form", site.Btn{Href: "", Label: "More", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}, []string{`<button class="cui-btn" type="button">More</button>`}},
-		{"a button takes the page's Attrs", site.Btn{Href: "", Label: "More", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: h.Disabled(), Class: ""}, []string{`<button class="cui-btn" type="button" disabled>More</button>`}},
-		{"a secondary neutral button", site.Btn{Href: "", Label: "More", Icon: nil, Submit: false, Variant: site.BtnVariantSecondaryNeutral, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}, []string{`<button class="cui-btn" data-variant="secondary-neutral" type="button">More</button>`}},
-		{"a tel field", site.Field{Type: site.FieldTypeTel, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, []string{
-			`<div class="cui-field"><input class="cui-field-input" id="phone" type="tel" name="phone" placeholder=" "><label class="cui-field-label" for="phone">Phone</label></div>`,
+		{"a button that sends no form", button(thtml.Button{}, site.BtnVariantPrimary), []string{`<button type="button" class="cui-btn">More</button>`}},
+		{"a button keeps the page's element", button(thtml.Button{Disabled: true}, site.BtnVariantPrimary), []string{`<button disabled type="button" class="cui-btn">More</button>`}},
+		{"a secondary neutral button", button(thtml.Button{}, site.BtnVariantSecondaryNeutral), []string{`<button type="button" class="cui-btn" data-variant="secondary-neutral">More</button>`}},
+		{"a tel field", site.Field{Type: site.FieldTypeTel, Input: thtml.Input{Name: "phone"}, Label: "Phone", Error: "", Invalid: false, Help: "", Prefix: ""}, []string{
+			`<div class="cui-field"><input name="phone" placeholder=" " type="tel" class="cui-field-input" id="phone"><label for="phone" class="cui-field-label">Phone</label></div>`,
 		}},
-		{"a text field with no message", site.Field{Type: site.FieldTypeText, Name: "q", Label: "Query", Autocomplete: "off", Value: "x", Error: "", Invalid: true, Help: "", Prefix: "", Attrs: h.Required()}, []string{
-			`<div class="cui-field"><input class="cui-field-input" id="q" type="text" name="q" placeholder=" " autocomplete="off" value="x" aria-invalid="true" required><label class="cui-field-label" for="q">Query</label></div>`,
+		{"a text field with no message", site.Field{Type: site.FieldTypeText, Input: thtml.Input{Name: "q", Autocomplete: []thtml.Autocomplete{thtml.AutocompleteOff}, Value: "x", Required: true}, Label: "Query", Error: "", Invalid: true, Help: "", Prefix: ""}, []string{
+			`<div class="cui-field"><input autocomplete="off" name="q" placeholder=" " required type="text" value="x" class="cui-field-input" id="q" aria-invalid="true"><label for="q" class="cui-field-label">Query</label></div>`,
 		}},
-		{"each option takes the page's Attrs", site.OptionGroup{Name: "plan", Value: "", Options: []site.Option{{Value: "free", Title: "Free", Detail: ""}, {Value: "pro", Title: "Pro", Detail: ""}}, Attrs: h.Required()}, []string{
-			`<input class="cui-option-input" type="radio" id="plan-free" name="plan" value="free" required>`,
-			`<input class="cui-option-input" type="radio" id="plan-pro" name="plan" value="pro" required>`,
+		{"each option keeps the page's input", site.OptionGroup{Input: thtml.Input{Name: "plan", Required: true}, Value: "", Options: []site.Option{{Value: "free", Title: "Free", Detail: ""}, {Value: "pro", Title: "Pro", Detail: ""}}}, []string{
+			`<input name="plan" required type="radio" value="free" class="cui-option-input" id="plan-free">`,
+			`<input name="plan" required type="radio" value="pro" class="cui-option-input" id="plan-pro">`,
 		}},
 	}
 	for _, tc := range cases {
@@ -354,19 +353,18 @@ func TestSiteBtnFieldAndOptionWriteWhatTheirFieldsSay(t *testing.T) {
 
 func TestSiteOptionGroupWritesItsTilesAndNoElementOfItsOwn(t *testing.T) {
 	got, err := renderHTML(site.OptionGroup{
-		Name:  "plan",
+		Input: thtml.Input{Name: "plan"},
 		Value: "pro",
 		Options: []site.Option{
 			{Value: "free", Title: "Free", Detail: ""},
 			{Value: "pro", Title: "Pro", Detail: "$20 / month"},
 		},
-		Attrs: nil,
 	})
 	if err != nil {
 		t.Fatalf("site.OptionGroup.Render: %v", err)
 	}
-	want := `<div class="cui-option"><input class="cui-option-input" type="radio" id="plan-free" name="plan" value="free"><label class="cui-option-label" for="plan-free"><span class="cui-option-title">Free</span></label></div>` +
-		`<div class="cui-option"><input class="cui-option-input" type="radio" id="plan-pro" name="plan" value="pro" checked><label class="cui-option-label" for="plan-pro"><span class="cui-option-title">Pro<span class="cui-option-detail">$20 / month</span></span></label></div>`
+	want := `<div class="cui-option"><input name="plan" type="radio" value="free" class="cui-option-input" id="plan-free"><label for="plan-free" class="cui-option-label"><span class="cui-option-title">Free</span></label></div>` +
+		`<div class="cui-option"><input checked name="plan" type="radio" value="pro" class="cui-option-input" id="plan-pro"><label for="plan-pro" class="cui-option-label"><span class="cui-option-title">Pro<span class="cui-option-detail">$20 / month</span></span></label></div>`
 	if got != want {
 		t.Errorf("site.OptionGroup = %q, want %q", got, want)
 	}
@@ -385,10 +383,10 @@ func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
 	}
 	cases := []written{{"the global nav", nav, []string{
 		`<nav class="cui-globalnav" aria-label="Global">`,
-		`<li><a class="cui-globalnav-wordmark" href="/home">Cider</a></li>`,
-		`<ul class="cui-globalnav-list" id="cui-globalnav-menu" popover>`,
-		`<li><button class="cui-globalnav-close" popovertarget="cui-globalnav-menu" popovertargetaction="hide" aria-label="Close" autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">`,
-		`<button class="cui-globalnav-open" popovertarget="cui-globalnav-menu" aria-label="Menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">`,
+		`<li><a href="/home" class="cui-globalnav-wordmark">Cider</a></li>`,
+		`<ul class="cui-globalnav-list" id="cui-globalnav-menu" popover="auto">`,
+		`<li><button popovertarget="cui-globalnav-menu" popovertargetaction="hide" autofocus class="cui-globalnav-close" aria-label="Close"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">`,
+		`<button popovertarget="cui-globalnav-menu" class="cui-globalnav-open" aria-label="Menu"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">`,
 	}}}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -427,7 +425,7 @@ func TestSiteFooterIsAFooterElementAroundItsLegalRow(t *testing.T) {
 
 func TestSitePageACheckMarkupRefusesIsServedAsEOFWithNothingWritten(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		page := site.Page{Lang: "en", Title: "Store", Head: nil, Children: h.Div(h.Class("cui-no-such-part"))}
+		page := site.Page{Lang: "en", Title: "Store", Head: nil, Children: flow(thtml.Div{Class: []thtml.Class{"cui-no-such-part"}})}
 		if err := page.Render(w); err != nil {
 			t.Errorf("site.Page.Render() to the server's writer = %v, want a panic before any write", err)
 		}

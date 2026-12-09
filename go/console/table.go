@@ -5,17 +5,18 @@ import (
 	"io"
 
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // ConsoleTable is a table whose rows stack on a phone, each cell after the
 // first named by its column.
 type ConsoleTable struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	Columns []ConsoleTableColumn
 	Rows    []ConsoleTableRow
-	// BodyAttrs: the <tbody>'s attributes (an id a swap targets).
-	BodyAttrs g.Node
+	// Body: the page's <tbody> (an id a swap targets, htmx), whose rows are the table's.
+	Body thtml.Tbody `thtml:"owns=Children"`
 }
 
 type ConsoleTableColumn struct {
@@ -25,64 +26,84 @@ type ConsoleTableColumn struct {
 }
 
 // ConsoleTableRow is drawn selected while a cell's own checkbox, a
-// cui-console-checkbox that is the cell's child, is checked.
+// [ConsoleCheckbox] that is the cell's child, is checked.
 type ConsoleTableRow struct {
 	// Cells: one for each of the table's Columns; nil for a cell that says
 	// nothing, the table writing "—" and leaving it out of its stacked row on
 	// a phone.
-	Cells []g.Node
+	Cells []thtml.Flow
 }
 
 // ConsoleTableCell is a cell's words: its Label, a link where Href is set
 // (the whole row its target, as a row has one link), and a quieter Detail
 // line under it ("" for none).
 type ConsoleTableCell struct {
-	Href   string
+	thtml.PhrasingPart `exhaustruct:"optional"`
+
+	Href   thtml.URL
 	Label  string
 	Detail string
 }
 
-func (c ConsoleTableCell) Render(w io.Writer) error {
+func (c ConsoleTableCell) HTML() []thtml.Phrasing {
 	need.Field("console.ConsoleTableCell", "a Label", c.Label)
-	label := g.Text(c.Label)
+	var label thtml.Phrasing = thtml.Text(c.Label)
 	if c.Href != "" {
-		label = h.A(h.Class("cui-console-table-link"), h.Href(c.Href), label)
+		label = thtml.A{Class: class("cui-console-table-link"), Href: c.Href, Children: []thtml.Phrasing{label}}
 	}
-	return g.Group{label, optionalText(h.Span, "cui-console-table-detail", c.Detail)}.Render(w)
+	return append([]thtml.Phrasing{label}, optionalSpan("cui-console-table-detail", c.Detail)...)
 }
 
-func (t ConsoleTable) Render(w io.Writer) error {
+func (c ConsoleTableCell) Render(w io.Writer) error { return thtml.RenderAll(w, c.HTML()) }
+
+func (t ConsoleTable) HTML() []thtml.Flow {
 	need.Some("console.ConsoleTable", "Columns", t.Columns)
-	var headers, rows g.Group
+	need.Unset("console.ConsoleTable", "Body", "Children", t.Body.Children)
+	headers := make([]thtml.TrChild, len(t.Columns))
 	for i, c := range t.Columns {
 		need.Field(need.At("console.ConsoleTable.Columns", i), "a Label", c.Label)
-		headers = append(headers, h.Th(h.Scope("col"), g.If(c.Figure, h.Class("cui-console-table-figure")), g.Text(c.Label)))
+		headers[i] = thtml.Th{Scope: thtml.ScopeCol, Class: figure(c), Children: []thtml.Flow{thtml.Text(c.Label)}}
 	}
+	body := t.Body
 	for i, r := range t.Rows {
-		rows = append(rows, t.row(need.At("console.ConsoleTable.Rows", i), r))
+		body.Children = append(body.Children, t.row(need.At("console.ConsoleTable.Rows", i), r))
 	}
-	return h.Table(h.Class("cui-console-table"), g.Attr("data-stack"),
-		h.THead(h.Tr(headers)),
-		h.TBody(t.BodyAttrs, rows),
-	).Render(w)
+	return []thtml.Flow{thtml.Table{Class: class("cui-console-table"), Dataset: thtml.Dataset{"stack": ""}, Children: []thtml.TableChild{
+		thtml.Thead{Children: []thtml.Tr{{Children: headers}}},
+		body,
+	}}}
+}
+
+func (t ConsoleTable) Render(w io.Writer) error { return thtml.RenderAll(w, t.HTML()) }
+
+func figure(c ConsoleTableColumn) []thtml.Class {
+	if c.Figure {
+		return class("cui-console-table-figure")
+	}
+	return nil
 }
 
 // Row is one row as this table writes it, for a response that swaps one row.
-func (t ConsoleTable) Row(r ConsoleTableRow) g.Node {
+func (t ConsoleTable) Row(r ConsoleTableRow) thtml.Tr {
 	return t.row("console.ConsoleTableRow", r)
 }
 
-func (t ConsoleTable) row(path string, r ConsoleTableRow) g.Node {
+func (t ConsoleTable) row(path string, r ConsoleTableRow) thtml.Tr {
 	if len(r.Cells) != len(t.Columns) {
 		panic(fmt.Sprintf("%s needs a cell for each column: %d columns, %d cells", path, len(t.Columns), len(r.Cells)))
 	}
-	var cells g.Group
+	cells := make([]thtml.TrChild, len(r.Cells))
 	for i, content := range r.Cells {
 		column := t.Columns[i]
-		if content == nil {
-			content = g.Group{g.Attr("data-empty"), g.Text("—")}
+		cell := thtml.Td{Class: figure(column), Dataset: thtml.Dataset{}, Children: []thtml.Flow{content}}
+		if i > 0 {
+			cell.Dataset["label"] = column.Label
 		}
-		cells = append(cells, h.Td(g.If(column.Figure, h.Class("cui-console-table-figure")), g.If(i > 0, h.Data("label", column.Label)), content))
+		if content == nil {
+			cell.Dataset["empty"] = ""
+			cell.Children = []thtml.Flow{thtml.Text("—")}
+		}
+		cells[i] = cell
 	}
-	return h.Tr(cells)
+	return thtml.Tr{Children: cells}
 }

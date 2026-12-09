@@ -3,10 +3,10 @@ package console
 import (
 	"io"
 
+	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type ConsoleEmptySize struct{ value string }
@@ -20,18 +20,24 @@ var (
 
 // ConsoleEmpty is a list's or a table's; an empty chart is its [ConsoleChart.Empty].
 type ConsoleEmpty struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	Size  ConsoleEmptySize
 	Title string
 	// Body says what to do next.
 	Body string
 }
 
-func (e ConsoleEmpty) Render(w io.Writer) error {
+func (e ConsoleEmpty) HTML() []thtml.Flow {
 	need.Field("console.ConsoleEmpty", "a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)", e.Size.value)
 	need.Field("console.ConsoleEmpty", "a Title", e.Title)
-	return h.Div(h.Class("cui-console-empty"), h.Data("size", e.Size.value),
-		g.If(e.Size == ConsoleEmptySizeLarge, lucide.Inbox.Class("cui-console-empty-icon")),
-		h.P(h.Class("cui-console-empty-title"), g.Text(e.Title)),
-		optionalText(h.P, "cui-console-empty-body", e.Body),
-	).Render(w)
+	var content []thtml.Flow
+	if e.Size == ConsoleEmptySizeLarge {
+		content = append(content, glyph.Class(lucide.Inbox, "cui-console-empty-icon"))
+	}
+	content = append(content, thtml.P{Class: class("cui-console-empty-title"), Children: text(e.Title)})
+	content = append(content, optionalP("cui-console-empty-body", e.Body)...)
+	return []thtml.Flow{thtml.Div{Class: class("cui-console-empty"), Dataset: thtml.Dataset{"size": e.Size.value}, Children: content}}
 }
+
+func (e ConsoleEmpty) Render(w io.Writer) error { return thtml.RenderAll(w, e.HTML()) }

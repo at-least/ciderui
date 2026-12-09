@@ -5,21 +5,23 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // OptionGroup is apple.com's buy-page choice, one form field's radios drawn as
 // tiles. It writes no element of its own: its options are the page's to place.
 type OptionGroup struct {
-	Name string
+	thtml.FlowPart `exhaustruct:"optional"`
+
+	// Input: each radio's <input> as the page writes it, its name (required), disabled and required, the page's;
+	// its type, id, value and checked state are the group's, its class first.
+	Input thtml.Input `thtml:"owns=Type,ID,Value,Checked"`
 	// Value: the checked option's Value, one of the Options'; "" checks none,
 	// the choice a required group leaves to the reader.
 	Value   string
 	Options []Option
-	// Attrs: nodes appended to each <input> (disabled, required).
-	Attrs g.Node
 }
 
 type Option struct {
@@ -28,11 +30,15 @@ type Option struct {
 	Detail string
 }
 
-func (o OptionGroup) Render(w io.Writer) error {
-	need.Field("site.OptionGroup", "a Name", o.Name)
+func (o OptionGroup) HTML() []thtml.Flow {
+	need.Field("site.OptionGroup.Input", "a Name", o.Input.Name)
 	need.Some("site.OptionGroup", "Options", o.Options)
+	need.Unset("site.OptionGroup", "Input", "Type", o.Input.Type)
+	need.Unset("site.OptionGroup", "Input", "ID", o.Input.ID)
+	need.Unset("site.OptionGroup", "Input", "Value", o.Input.Value)
+	need.Unset("site.OptionGroup", "Input", "Checked", o.Input.Checked)
 	var values []string
-	var options g.Group
+	options := make([]thtml.Flow, len(o.Options))
 	for i, option := range o.Options {
 		path := need.At("site.OptionGroup.Options", i)
 		need.Field(path, "a Value", option.Value)
@@ -41,19 +47,23 @@ func (o OptionGroup) Render(w io.Writer) error {
 			panic("site.OptionGroup has two options " + strconv.Quote(option.Value) + ": each needs a Value of its own")
 		}
 		values = append(values, option.Value)
-		id := o.Name + "-" + option.Value
-		options = append(options, h.Div(h.Class("cui-option"),
-			h.Input(h.Class("cui-option-input"), h.Type("radio"), h.ID(id), h.Name(o.Name), h.Value(option.Value), g.If(option.Value == o.Value, h.Checked()), o.Attrs),
-			h.Label(h.Class("cui-option-label"), h.For(id),
-				h.Span(h.Class("cui-option-title"),
-					g.Text(option.Title),
-					g.If(option.Detail != "", h.Span(h.Class("cui-option-detail"), g.Text(option.Detail))),
-				),
-			),
-		))
+		radio := o.Input
+		radio.Class, radio.Type, radio.ID, radio.Value, radio.Checked = attr.Classes(radio.Class, "cui-option-input"), thtml.InputTypeRadio, thtml.ID(radio.Name+"-"+option.Value), option.Value, option.Value == o.Value
+		title := []thtml.Phrasing{thtml.Text(option.Title)}
+		if option.Detail != "" {
+			title = append(title, thtml.Span{Class: []thtml.Class{"cui-option-detail"}, Children: []thtml.Phrasing{thtml.Text(option.Detail)}})
+		}
+		options[i] = thtml.Div{Class: []thtml.Class{"cui-option"}, Children: []thtml.Flow{
+			radio,
+			thtml.Label{Class: []thtml.Class{"cui-option-label"}, For: radio.ID, Children: []thtml.Phrasing{
+				thtml.Span{Class: []thtml.Class{"cui-option-title"}, Children: title},
+			}},
+		}}
 	}
 	if o.Value != "" && !slices.Contains(values, o.Value) {
 		panic("site.OptionGroup.Value " + strconv.Quote(o.Value) + " matches no option's Value")
 	}
-	return options.Render(w)
+	return options
 }
+
+func (o OptionGroup) Render(w io.Writer) error { return thtml.RenderAll(w, o.HTML()) }

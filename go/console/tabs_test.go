@@ -17,7 +17,7 @@ func TestTabsRendersTheExamples(t *testing.T) {
 }
 
 func TestTabsWithNoCurrentMarkNoTab(t *testing.T) {
-	want := `<nav class="cui-console-tabs" aria-label="Project"><a class="cui-console-tab" href="#overview">Overview</a></nav>`
+	want := `<nav class="cui-console-tabs" aria-label="Project"><a href="#overview" class="cui-console-tab">Overview</a></nav>`
 	if got := example.Render(console.ConsoleTabs{AriaLabel: "Project", Tabs: []console.ConsoleTab{{Label: "Overview", Href: "#overview"}}, Current: ""}); got != want {
 		t.Errorf("tabs with no Current marked a tab current or wrote more than the tab:\n got: %s\nwant: %s", got, want)
 	}

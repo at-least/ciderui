@@ -6,75 +6,102 @@ import (
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-func consoleBtn(label string) console.ConsoleBtn {
-	return console.ConsoleBtn{Href: "", Label: label, Submit: false, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil}
+func consoleBtn(label string) console.ConsoleBtn[thtml.Button] {
+	return console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: label, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
 }
 
-func row(children ...g.Node) g.Node {
-	return h.Div(h.Class("flex flex-wrap items-center gap-3"), g.Group(children))
+func row(children ...thtml.Flow) thtml.Div {
+	return div("flex flex-wrap items-center gap-3", children...)
 }
 
 func TestConsoleBtnRendersTheExamples(t *testing.T) {
-	withVariant := func(label string, variant console.ConsoleBtnVariant) console.ConsoleBtn {
+	withVariant := func(label string, variant console.ConsoleBtnVariant) console.ConsoleBtn[thtml.Button] {
 		btn := consoleBtn(label)
 		btn.Variant = variant
 		return btn
 	}
-	destructive := func(label string, variant console.ConsoleBtnVariant) console.ConsoleBtn {
+	destructive := func(label string, variant console.ConsoleBtnVariant) console.ConsoleBtn[thtml.Button] {
 		btn := withVariant(label, variant)
 		btn.Destructive = true
 		return btn
 	}
 	gray, filled, plain := console.ConsoleBtnVariantGray, console.ConsoleBtnVariantFilled, console.ConsoleBtnVariantPlain
-	sized := func(label string, size console.ConsoleBtnSize) console.ConsoleBtn {
+	sized := func(label string, size console.ConsoleBtnSize) console.ConsoleBtn[thtml.Button] {
 		btn := consoleBtn(label)
 		btn.Size = size
 		return btn
 	}
-	disabled := func(btn console.ConsoleBtn) console.ConsoleBtn {
-		btn.Attrs = h.Disabled()
+	disabled := func(btn console.ConsoleBtn[thtml.Button]) console.ConsoleBtn[thtml.Button] {
+		btn.Element.Disabled = true
 		return btn
 	}
 	medium := console.ConsoleBtnSizeMedium
+	// a large button and an icon button are the page's own classes: no ConsoleBtn writes them (decisions 55, 69)
+	large := thtml.Button{Class: classes("cui-console-btn"), Dataset: thtml.Dataset{"size": "lg"}, Type: thtml.ButtonTypeButton, Children: []thtml.Phrasing{thtml.Text("Large")}}
+	icon := thtml.Button{Class: classes("cui-console-btn cui-console-btn-icon"), Type: thtml.ButtonTypeButton, ARIA: thtml.ARIA{Label: "Copy"}, Children: []thtml.Phrasing{lucide.Copy}}
 	for _, item := range []struct {
 		path string
-		node g.Node
+		node thtml.Node
 	}{
 		{"variants", row(withVariant("Compare", gray), withVariant("Resolve", filled), withVariant("See All", plain), destructive("Delete", gray), destructive("Delete Project", filled), destructive("Remove", plain))},
-		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), h.Button(h.Class("cui-console-btn"), h.Data("size", "lg"), h.Type("button"), g.Text("Large")))},
+		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), large)},
 		{"disabled", row(disabled(withVariant("Compare", gray)), disabled(withVariant("Resolve", filled)), disabled(withVariant("See All", plain)), disabled(destructive("Delete", gray)))},
-		{"icon", h.Button(h.Class("cui-console-btn cui-console-btn-icon"), h.Type("button"), h.Aria("label", "Copy"), lucide.Copy)},
+		{"icon", icon},
 	} {
 		example.Check(t, item.node, "../../components/console/console-btn/examples/"+item.path+".html")
 	}
 }
 
-func TestConsoleBtnWithAnHrefIsALinkOfTheButtonsLook(t *testing.T) {
-	btn := consoleBtn("Assets")
-	btn.Href, btn.Variant, btn.Attrs = "#assets", console.ConsoleBtnVariantPlain, h.Aria("disabled", "true")
-	want := `<a class="cui-console-btn" data-variant="plain" href="#assets" aria-disabled="true">Assets</a>`
+func TestConsoleBtnOnALinkIsALinkOfTheButtonsLook(t *testing.T) {
+	btn := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#assets", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "Assets", Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}
+	want := `<a href="#assets" class="cui-console-btn" aria-disabled="true" data-variant="plain">Assets</a>`
 	if got := example.Render(btn); got != want {
-		t.Errorf("a ConsoleBtn with an Href rendered\n got: %s\nwant: %s", got, want)
+		t.Errorf("a ConsoleBtn on a link rendered\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestConsoleBtnKeepsTheTypeAPageGives(t *testing.T) {
+	btn := consoleBtn("Save")
+	btn.Element.Type = thtml.ButtonTypeSubmit
+	want := `<button type="submit" class="cui-console-btn">Save</button>`
+	if got := example.Render(btn); got != want {
+		t.Errorf("a ConsoleBtn on a submit button rendered\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestConsoleBtnKeepsThePagesDataBesideItsOwn(t *testing.T) {
+	btn := consoleBtn("Save")
+	btn.Variant, btn.Element.Dataset = console.ConsoleBtnVariantFilled, thtml.Dataset{"job": "7"}
+	want := `<button type="button" class="cui-console-btn" data-job="7" data-variant="filled">Save</button>`
+	if got := example.Render(btn); got != want {
+		t.Errorf("a ConsoleBtn whose button carries the page's data rendered\n got: %s\nwant: %s", got, want)
 	}
 }
 
 func TestConsoleBtnPanics(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleBtn)
-		want   string
+		name string
+		node thtml.Node
+		want string
 	}{
-		{"no Label", func(b *console.ConsoleBtn) { b.Label = "" }, "console.ConsoleBtn needs a Label"},
-		{"an Href and Submit", func(b *console.ConsoleBtn) { b.Href, b.Submit = "/x", true }, "console.ConsoleBtn has an Href and Submit: a link sends no form"},
+		{"no Label", consoleBtn(""), "console.ConsoleBtn needs a Label"},
+		{"a button's Children", func() thtml.Node {
+			btn := consoleBtn("Save")
+			btn.Element.Children = []thtml.Phrasing{thtml.Text("x")}
+			return btn
+		}(), "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a link's Children", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", Children: []thtml.Phrasing{thtml.Text("x")}}, Label: "Save", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a data-variant of the page's", func() thtml.Node {
+			btn := consoleBtn("Save")
+			btn.Element.Dataset = thtml.Dataset{"variant": "x"}
+			return btn
+		}(), "console.ConsoleBtn writes data-variant itself: leave it out of Dataset"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			shown := consoleBtn("Save")
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
+			if got := panicOf(tc.node); got != tc.want {
 				t.Errorf("a ConsoleBtn with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
 			}
 		})

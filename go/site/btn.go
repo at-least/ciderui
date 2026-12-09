@@ -5,8 +5,7 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type BtnVariant struct{ value string }
@@ -24,41 +23,46 @@ var (
 	BtnSizeLarge  = BtnSize{"lg"}
 )
 
-// Btn is apple.com's pill.
-type Btn struct {
-	Href  string
-	Label string
+// Btn is apple.com's pill on the page's own link or button, Element: its href, its type (a submit; a button of none
+// is type="button"), disabled, ARIA, htmx and the page's classes are the page's, kept as written; the pill's classes go
+// first, and its words and data-variant and data-size are the part's.
+type Btn[E thtml.A | thtml.Button] struct {
+	thtml.PhrasingPart `exhaustruct:"optional"`
+
+	Element E `thtml:"owns=Children"`
+	Label   string
 	// Icon: the page's node — Google's G, a spinner, [lucide.Check]. The
-	// button sets it half an em before the Label, centred on it, 1em square.
-	// Not [lucide.Icon]: a site's button is the store's, whose marks are its
-	// page's own.
-	Icon      g.Node
-	Submit    bool
+	// button sets it half an em before the Label, centred on it, 1em square;
+	// nil for none.
+	Icon      thtml.Phrasing
 	Variant   BtnVariant
 	Size      BtnSize
 	FullWidth bool
-	// Attrs: disabled, aria-*, an htmx attribute.
-	Attrs g.Node
-	Class string
 }
 
-func (b Btn) Render(w io.Writer) error {
+func (b Btn[E]) HTML() []thtml.Phrasing {
 	need.Field("site.Btn", "a Label", b.Label)
-	if b.Href != "" && b.Submit {
-		panic("site.Btn has an Href and Submit: a link sends no form")
-	}
-	root := "cui-btn"
+	class := []thtml.Class{"cui-btn"}
 	if b.FullWidth {
-		root += " cui-btn-full-width"
+		class = append(class, "cui-btn-full-width")
 	}
-	attrs := g.Group{attr.Class(root, b.Class), attr.Optional("data-variant", b.Variant.value), attr.Optional("data-size", b.Size.value)}
-	content := g.Group{b.Icon, g.Text(b.Label)}
-	if b.Href != "" {
-		return h.A(attrs, h.Href(b.Href), b.Attrs, content).Render(w)
+	data := thtml.Dataset{"variant": b.Variant.value, "size": b.Size.value}
+	content := []thtml.Phrasing{thtml.Text(b.Label)}
+	if b.Icon != nil {
+		content = append([]thtml.Phrasing{b.Icon}, content...)
 	}
-	kind := "button"
-	if b.Submit {
-		kind = "submit"
+	if link, ok := any(b.Element).(thtml.A); ok {
+		need.Unset("site.Btn", "Element", "Children", link.Children)
+		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, class...), attr.Dataset("site.Btn", link.Dataset, data), content
+		return []thtml.Phrasing{link}
 	}
-	return h.Button(attrs, h.Type(kind), b.Attrs, content).Render(w)
+	button, _ := any(b.Element).(thtml.Button)
+	need.Unset("site.Btn", "Element", "Children", button.Children)
+	if button.Type == "" {
+		button.Type = thtml.ButtonTypeButton
+	}
+	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, class...), attr.Dataset("site.Btn", button.Dataset, data), content
+	return []thtml.Phrasing{button}
 }
+
+func (b Btn[E]) Render(w io.Writer) error { return thtml.RenderAll(w, b.HTML()) }

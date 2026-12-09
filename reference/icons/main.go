@@ -109,10 +109,14 @@ func inner(svg string) string {
 }
 
 // the alert mark has both stroke and fill in #000 and no outer svg
-// element, while the field's error example draws it in currentColor
+// element, while the field's error example draws it in currentColor and closes each shape by its end tag, as thtml
+// writes it
 func exampleContainsAlert(exampleHTML, alertSVG string) bool {
-	return strings.Contains(exampleHTML, strings.ReplaceAll(alertSVG, `"#000"`, `"currentColor"`))
+	closed := selfClosed.ReplaceAllString(alertSVG, "<$1$2></$1>")
+	return strings.Contains(exampleHTML, strings.ReplaceAll(closed, `"#000"`, `"currentColor"`))
 }
+
+var selfClosed = regexp.MustCompile(`<([a-z]+)([^>]*?)/>`)
 
 func exampleContainsIcon(exampleHTML string, value ojson.Value) bool {
 	svgText, isString := value.(ojson.String)

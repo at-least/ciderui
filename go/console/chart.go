@@ -3,9 +3,9 @@ package console
 import (
 	"io"
 
+	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type ConsoleChartScale struct {
@@ -18,8 +18,17 @@ type ConsoleChartAxis struct {
 	End   string
 }
 
-// ConsoleChart is the frame around the page's plot; the page draws the plot.
+// ConsoleChartBar is one bar: its Title the tooltip naming its value, its Mark the page's own <rect>, whose geometry
+// (x, y, width, height, rx) is the page's and whose class is the chart's.
+type ConsoleChartBar struct {
+	Title string
+	Mark  thtml.SVGRect `thtml:"owns=Children"`
+}
+
+// ConsoleChart is the frame around the page's plot: the page gives the plot's box and its bars, the chart draws them.
 type ConsoleChart struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	// AriaLabel: what the chart shows, in words ("Events: 96, peak 24 in one
 	// day"): the scale and the axis are hidden from assistive technology.
 	AriaLabel string
@@ -27,34 +36,46 @@ type ConsoleChart struct {
 	// Empty: the note centered on a plot with no data; "" for a plot with data.
 	Empty string
 	Axis  ConsoleChartAxis
-	// Children: <svg class="cui-console-chart-svg"> holding the marks.
-	Children g.Node
+	// Plot: the page's <svg> the bars are drawn in, its viewBox, height and preserveAspectRatio the page's.
+	Plot thtml.SVG `thtml:"owns=Children"`
+	Bars []ConsoleChartBar
 }
 
-func (c ConsoleChart) Render(w io.Writer) error {
+func (c ConsoleChart) HTML() []thtml.Flow {
 	need.Field("console.ConsoleChart", "an AriaLabel", c.AriaLabel)
+	need.Field("console.ConsoleChart.Axis", "a Start", c.Axis.Start)
+	need.Field("console.ConsoleChart.Axis", "an End", c.Axis.End)
+	need.Unset("console.ConsoleChart", "Plot", "Children", c.Plot.Children)
+	hidden := thtml.ARIA{Hidden: thtml.True}
+	var plot []thtml.Flow
 	if c.Scale != nil {
 		need.Field("console.ConsoleChart.Scale", "a Peak", c.Scale.Peak)
 		need.Field("console.ConsoleChart.Scale", "a Half", c.Scale.Half)
+		plot = append(plot,
+			thtml.SVG{Class: class("cui-console-chart-grid"), ARIA: hidden, Children: []thtml.SVGChild{gridLine("0"), gridLine("50%")}},
+			thtml.Span{Class: class("cui-console-chart-scale"), ARIA: hidden, Children: text(c.Scale.Peak)},
+			thtml.Span{Class: class("cui-console-chart-scale"), Dataset: thtml.Dataset{"at": "half"}, ARIA: hidden, Children: text(c.Scale.Half)},
+		)
 	}
-	need.Field("console.ConsoleChart.Axis", "a Start", c.Axis.Start)
-	need.Field("console.ConsoleChart.Axis", "an End", c.Axis.End)
-	return h.Figure(h.Class("cui-console-chart"), h.Aria("label", c.AriaLabel),
-		h.Div(h.Class("cui-console-chart-plot"),
-			g.Iff(c.Scale != nil, func() g.Node {
-				return g.Group{
-					h.SVG(h.Class("cui-console-chart-grid"), h.Aria("hidden", "true"), gridLine("0"), gridLine("50%")),
-					h.Span(h.Class("cui-console-chart-scale"), h.Aria("hidden", "true"), g.Text(c.Scale.Peak)),
-					h.Span(h.Class("cui-console-chart-scale"), h.Data("at", "half"), h.Aria("hidden", "true"), g.Text(c.Scale.Half)),
-				}
-			}),
-			optionalText(h.P, "cui-console-chart-empty", c.Empty),
-			c.Children,
-		),
-		h.Div(h.Class("cui-console-chart-axis"), h.Aria("hidden", "true"), h.Span(g.Text(c.Axis.Start)), h.Span(g.Text(c.Axis.End))),
-	).Render(w)
+	plot = append(plot, optionalP("cui-console-chart-empty", c.Empty)...)
+	svg := c.Plot
+	svg.Class = attr.Classes(svg.Class, "cui-console-chart-svg")
+	for i, bar := range c.Bars {
+		path := need.At("console.ConsoleChart.Bars", i)
+		need.Field(path, "a Title", bar.Title)
+		need.Unset(path, "Mark", "Children", bar.Mark.Children)
+		mark := bar.Mark
+		mark.Class = attr.Classes(mark.Class, "cui-console-chart-mark")
+		svg.Children = append(svg.Children, thtml.SVGG{Class: class("cui-console-chart-bar"), Children: []thtml.SVGChild{thtml.SVGTitle{Text: bar.Title}, mark}})
+	}
+	return []thtml.Flow{thtml.Figure{Class: class("cui-console-chart"), ARIA: thtml.ARIA{Label: c.AriaLabel}, Children: []thtml.FigureChild{
+		thtml.Div{Class: class("cui-console-chart-plot"), Children: append(plot, svg)},
+		thtml.Div{Class: class("cui-console-chart-axis"), ARIA: hidden, Children: []thtml.Flow{thtml.Span{Children: text(c.Axis.Start)}, thtml.Span{Children: text(c.Axis.End)}}},
+	}}}
 }
 
-func gridLine(y string) g.Node {
-	return g.El("line", g.Attr("x1", "0"), g.Attr("x2", "100%"), g.Attr("y1", y), g.Attr("y2", y))
+func (c ConsoleChart) Render(w io.Writer) error { return thtml.RenderAll(w, c.HTML()) }
+
+func gridLine(y string) thtml.SVGLine {
+	return thtml.SVGLine{X1: "0", X2: "100%", Y1: y, Y2: y}
 }

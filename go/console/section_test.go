@@ -5,16 +5,15 @@ import (
 
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-func sectionNodes() g.Node {
-	return h.Div(h.Class("cui-console-page max-w-4xl"),
+func sectionNodes() thtml.Div {
+	return div("cui-console-page max-w-4xl",
 		console.ConsoleSection{
 			Title:    "Alerts",
 			Detail:   "Who hears about a new issue, and how.",
-			Children: g.Group{h.P(g.Text("A section’s first block.")), h.P(g.Text("Its second."))},
+			Children: []thtml.Flow{p("A section’s first block."), p("Its second.")},
 		},
 	)
 }

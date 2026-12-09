@@ -6,29 +6,30 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // a page has one global nav, so its menu's id is the kit's
-const globalNavMenuID = "cui-globalnav-menu"
+const globalNavMenuID thtml.ID = "cui-globalnav-menu"
 
-func globalNavPostID(i int) string {
-	return "cui-globalnav-post-" + strconv.Itoa(i+1)
+func globalNavPostID(i int) thtml.ID {
+	return thtml.ID("cui-globalnav-post-" + strconv.Itoa(i+1))
 }
 
 type GlobalNavLink struct {
 	Label string
-	Href  string
+	Href  thtml.URL
 	// Post submits a POST to the Href (sign out: a change a GET link must not make).
 	Post bool
 }
 
 type GlobalNav struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	// Wordmark: the site's name, drawn in the kit's type; the home link's
 	// text and so its accessible name.
 	Wordmark  string
-	Home      string
+	Home      thtml.URL
 	Links     []GlobalNavLink
 	AriaLabel string
 	// SkipLabel: the words of the skip link written right before the nav, the
@@ -39,7 +40,7 @@ type GlobalNav struct {
 	CloseAriaLabel string
 }
 
-func (n GlobalNav) Render(w io.Writer) error {
+func (n GlobalNav) HTML() []thtml.Flow {
 	need.Field("site.GlobalNav", "a Home", n.Home)
 	need.Field("site.GlobalNav", "a Wordmark", n.Wordmark)
 	need.Some("site.GlobalNav", "Links", n.Links)
@@ -47,33 +48,36 @@ func (n GlobalNav) Render(w io.Writer) error {
 	need.Field("site.GlobalNav", "a SkipLabel", n.SkipLabel)
 	need.Field("site.GlobalNav", "an OpenAriaLabel", n.OpenAriaLabel)
 	need.Field("site.GlobalNav", "a CloseAriaLabel", n.CloseAriaLabel)
-	var links, postForms g.Group
+	items := []thtml.Li{
+		{Children: []thtml.Flow{thtml.A{Class: []thtml.Class{"cui-globalnav-wordmark"}, Href: n.Home, Children: []thtml.Phrasing{thtml.Text(n.Wordmark)}}}},
+		{Children: []thtml.Flow{thtml.Button{Class: []thtml.Class{"cui-globalnav-close"}, Popovertarget: globalNavMenuID, Popovertargetaction: thtml.PopovertargetactionHide, ARIA: thtml.ARIA{Label: n.CloseAriaLabel}, Autofocus: true, Children: []thtml.Phrasing{glyph.Menu}}}},
+	}
+	var postForms []thtml.Flow
 	for i, link := range n.Links {
 		path := need.At("site.GlobalNav.Links", i)
 		need.Field(path, "a Label", link.Label)
 		need.Field(path, "an Href", link.Href)
 		if !link.Post {
-			links = append(links, h.Li(h.A(h.Class("cui-globalnav-link"), h.Href(link.Href), g.Text(link.Label))))
+			items = append(items, thtml.Li{Children: []thtml.Flow{thtml.A{Class: []thtml.Class{"cui-globalnav-link"}, Href: link.Href, Children: []thtml.Phrasing{thtml.Text(link.Label)}}}})
 			continue
 		}
 		formID := globalNavPostID(i)
 		// not the <li> wrapping a <form>: the rows are li:has(> .cui-globalnav-link),
 		// and a form between drew the item full size in a closed phone bar
-		links = append(links, h.Li(h.Button(h.Class("cui-globalnav-link"), h.Type("submit"), h.FormAttr(formID), g.Text(link.Label))))
-		postForms = append(postForms, h.Form(h.ID(formID), h.Action(link.Href), h.Method("post"), g.Attr("hidden")))
+		items = append(items, thtml.Li{Children: []thtml.Flow{thtml.Button{Class: []thtml.Class{"cui-globalnav-link"}, Type: thtml.ButtonTypeSubmit, Form: formID, Children: []thtml.Phrasing{thtml.Text(link.Label)}}}})
+		postForms = append(postForms, thtml.Form{ID: formID, Action: link.Href, Method: thtml.MethodPost, Hidden: thtml.HiddenHidden})
 	}
-	return g.Group{
-		Btn{Href: "#main", Label: n.SkipLabel, Icon: nil, Submit: false, Variant: BtnVariantPrimary, Size: BtnSizeMedium, FullWidth: false, Attrs: nil, Class: "cui-skip"},
-		h.Nav(h.Class("cui-globalnav"), h.Aria("label", n.AriaLabel),
-			h.Div(h.Class("cui-globalnav-content"),
-				h.Ul(h.Class("cui-globalnav-list"), h.ID(globalNavMenuID), h.Popover(),
-					h.Li(h.A(h.Class("cui-globalnav-wordmark"), h.Href(n.Home), g.Text(n.Wordmark))),
-					h.Li(h.Button(h.Class("cui-globalnav-close"), h.PopoverTarget(globalNavMenuID), h.PopoverTargetAction("hide"), h.Aria("label", n.CloseAriaLabel), h.AutoFocus(), glyph.Menu)),
-					links,
-				),
-				h.Button(h.Class("cui-globalnav-open"), h.PopoverTarget(globalNavMenuID), h.Aria("label", n.OpenAriaLabel), glyph.Menu),
-				postForms,
-			),
-		),
-	}.Render(w)
+	content := append([]thtml.Flow{
+		thtml.Ul{Class: []thtml.Class{"cui-globalnav-list"}, ID: globalNavMenuID, Popover: thtml.PopoverAuto, Children: items},
+		thtml.Button{Class: []thtml.Class{"cui-globalnav-open"}, Popovertarget: globalNavMenuID, ARIA: thtml.ARIA{Label: n.OpenAriaLabel}, Children: []thtml.Phrasing{glyph.Menu}},
+	}, postForms...)
+	skip := Btn[thtml.A]{Element: thtml.A{Href: "#main", Class: []thtml.Class{"cui-skip"}}, Label: n.SkipLabel, Icon: nil, Variant: BtnVariantPrimary, Size: BtnSizeMedium, FullWidth: false}
+	return []thtml.Flow{
+		skip,
+		thtml.Nav{Class: []thtml.Class{"cui-globalnav"}, ARIA: thtml.ARIA{Label: n.AriaLabel}, Children: []thtml.Flow{
+			thtml.Div{Class: []thtml.Class{"cui-globalnav-content"}, Children: content},
+		}},
+	}
 }
+
+func (n GlobalNav) Render(w io.Writer) error { return thtml.RenderAll(w, n.HTML()) }

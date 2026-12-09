@@ -5,9 +5,7 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
-	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type ConsoleBtnVariant struct{ value string }
@@ -25,40 +23,53 @@ var (
 	ConsoleBtnSizeMedium = ConsoleBtnSize{value: ""}
 )
 
-type ConsoleBtn struct {
-	Href        string
+// ConsoleBtn is App Store Connect's button on the page's own link or button, Element: its href, its type (a submit;
+// a button of none is type="button"), disabled, ARIA, htmx, a command and the page's classes are the page's, kept as
+// written; the button's class goes first, and its words and data-variant, data-color and data-size are the part's.
+type ConsoleBtn[E thtml.A | thtml.Button] struct {
+	thtml.PhrasingPart `exhaustruct:"optional"`
+
+	Element     E `thtml:"owns=Children"`
 	Label       string
-	Submit      bool
 	Variant     ConsoleBtnVariant
 	Size        ConsoleBtnSize
 	Destructive bool
-	// Attrs: disabled, aria-*, an htmx attribute.
-	Attrs g.Node
 }
 
-func (b ConsoleBtn) Render(w io.Writer) error {
-	if b.Href != "" && b.Submit {
-		panic("console.ConsoleBtn has an Href and Submit: a link sends no form")
-	}
+func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
 	need.Field("console.ConsoleBtn", "a Label", b.Label)
-	attrs := g.Group{h.Class("cui-console-btn"), attr.Optional("data-variant", b.Variant.value), g.If(b.Destructive, h.Data("color", "error")), attr.Optional("data-size", b.Size.value)}
-	rest := g.Group{b.Attrs, g.Text(b.Label)}
-	if b.Href != "" {
-		return h.A(attrs, h.Href(b.Href), rest).Render(w)
+	color := ""
+	if b.Destructive {
+		color = "error"
 	}
-	kind := "button"
-	if b.Submit {
-		kind = "submit"
+	data := thtml.Dataset{"variant": b.Variant.value, "color": color, "size": b.Size.value}
+	if link, ok := any(b.Element).(thtml.A); ok {
+		need.Unset("console.ConsoleBtn", "Element", "Children", link.Children)
+		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", link.Dataset, data), text(b.Label)
+		return []thtml.Phrasing{link}
 	}
-	return h.Button(attrs, h.Type(kind), rest).Render(w)
+	button, _ := any(b.Element).(thtml.Button)
+	need.Unset("console.ConsoleBtn", "Element", "Children", button.Children)
+	if button.Type == "" {
+		button.Type = thtml.ButtonTypeButton
+	}
+	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", button.Dataset, data), text(b.Label)
+	return []thtml.Phrasing{button}
 }
+
+func (b ConsoleBtn[E]) Render(w io.Writer) error { return thtml.RenderAll(w, b.HTML()) }
 
 // iconButton and skipLink write the button's classes, so they sit in the button's
 // file, not in the part's that uses them.
-func iconButton(icon lucide.Icon, ariaLabel string, attrs g.Node, class string) g.Node {
-	return h.Button(attr.Class("cui-console-btn cui-console-btn-icon", class), h.Data("variant", "plain"), h.Type("button"), h.Aria("label", ariaLabel), attrs, icon)
+func iconButton(icon thtml.SVG, ariaLabel string, button thtml.Button, c thtml.Class) thtml.Button {
+	button.Class = []thtml.Class{"cui-console-btn", "cui-console-btn-icon", c}
+	button.Dataset = thtml.Dataset{"variant": "plain"}
+	button.Type = thtml.ButtonTypeButton
+	button.ARIA.Label = ariaLabel
+	button.Children = []thtml.Phrasing{icon}
+	return button
 }
 
-func skipLink(label string) g.Node {
-	return h.A(h.Class("cui-console-btn cui-console-skip"), h.Data("variant", "filled"), h.Href("#main"), g.Text(label))
+func skipLink(label string) thtml.A {
+	return thtml.A{Class: []thtml.Class{"cui-console-btn", "cui-console-skip"}, Dataset: thtml.Dataset{"variant": "filled"}, Href: "#main", Children: text(label)}
 }

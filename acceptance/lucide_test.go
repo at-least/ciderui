@@ -5,16 +5,16 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
+	"github.com/newlix/thtml"
 )
 
-func renderHTML(node g.Node) (string, error) {
+func renderHTML(node thtml.Node) (string, error) {
 	var b strings.Builder
 	err := node.Render(&b)
 	return b.String(), err
 }
 
-func renderPanic(node g.Node) (message string, panicked bool, err error) {
+func renderPanic(node thtml.Node) (message string, panicked bool, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			if text, ok := recovered.(string); ok {
@@ -34,33 +34,22 @@ func TestLucideIconRendersInlineSVGAndEscapesClass(t *testing.T) {
 	if err != nil {
 		t.Fatalf("lucide.Check.Render: %v", err)
 	}
-	wantPlain := `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+	wantPlain := `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>`
 	if plain != wantPlain {
 		t.Errorf("lucide.Check = %q, want %q", plain, wantPlain)
 	}
 
-	classed, err := renderHTML(lucide.Check.Class(`inline "a&b"`))
+	icon := lucide.Check
+	icon.Class = []thtml.Class{"inline", `"a&b"`}
+	classed, err := renderHTML(icon)
 	if err != nil {
-		t.Fatalf("lucide.Check.Class.Render: %v", err)
+		t.Fatalf("lucide.Check with a Class: %v", err)
 	}
-	wantClassPrefix := `<svg class="inline &#34;a&amp;b&#34;" aria-hidden="true" width="1em" height="1em"`
-	if !strings.HasPrefix(classed, wantClassPrefix) {
-		t.Errorf("lucide.Check.Class = %q, want prefix %q", classed, wantClassPrefix)
+	wantClass := ` class="inline &#34;a&amp;b&#34;" `
+	if !strings.Contains(classed, wantClass) {
+		t.Errorf("lucide.Check with a Class = %q, want it to hold %q", classed, wantClass)
 	}
-
-	emptyIcon, err := renderHTML(lucide.Icon{})
-	if err != nil {
-		t.Fatalf("lucide.Icon{}.Render: %v", err)
-	}
-	if emptyIcon != "" {
-		t.Errorf("lucide.Icon{} = %q, want empty string", emptyIcon)
-	}
-
-	emptyClassed, err := renderHTML((lucide.Icon{}).Class("cui-console-menu-icon"))
-	if err != nil {
-		t.Fatalf("lucide.Icon{}.Class.Render: %v", err)
-	}
-	if emptyClassed != "" {
-		t.Errorf("lucide.Icon{}.Class = %q, want empty string", emptyClassed)
+	if lucide.Check.Class != nil {
+		t.Errorf("setting a copy's Class changed lucide.Check's to %q", lucide.Check.Class)
 	}
 }

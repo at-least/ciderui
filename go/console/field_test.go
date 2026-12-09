@@ -1,58 +1,63 @@
 package console_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-func input(rest ...g.Node) func(g.Node) g.Node {
-	return func(attrs g.Node) g.Node {
-		return h.Input(attrs, g.Group(rest))
-	}
+func option(words string) thtml.Option {
+	return thtml.Option{Children: []thtml.Phrasing{thtml.Text(words)}}
 }
 
 func TestSelectRendersTheExample(t *testing.T) {
-	field := console.ConsoleField{ID: "level", Label: "Level", Error: "", Control: func(attrs g.Node) g.Node {
-		return console.ConsoleSelect{Children: h.Select(attrs, h.Name("level"),
-			h.Option(g.Text("Any Level")),
-			h.Option(g.Text("Fatal")),
-			h.Option(g.Text("Error")),
-		)}
-	}}
+	field := console.ConsoleField[thtml.Select]{Label: "Level", Error: "", Control: thtml.Select{ID: "level", Name: "level", Children: []thtml.SelectChild{
+		option("Any Level"), option("Fatal"), option("Error"),
+	}}}
 	example.Check(t, field, "../../components/console/console-field/examples/select.html")
 }
 
+func textField(id thtml.ID, label, err string, input thtml.Input) console.ConsoleField[thtml.Input] {
+	input.ID = id
+	return console.ConsoleField[thtml.Input]{Label: label, Error: err, Control: input}
+}
+
 func TestFieldRendersTheFieldsExample(t *testing.T) {
-	fields := h.Div(h.Class("grid max-w-80 gap-4"),
-		console.ConsoleField{ID: "project", Label: "Project Name", Error: "", Control: input(h.Value("Shop"))},
-		console.ConsoleField{ID: "search", Label: "Search", Error: "", Control: input(h.Placeholder("is:unresolved level:error"))},
-		console.ConsoleField{ID: "url", Label: "Webhook URL", Error: "Enter a URL that starts with https://.", Control: input(h.Value("htp:/example"))},
-		console.ConsoleField{ID: "dsn", Label: "DSN", Error: "", Control: input(h.Value("https://key@crashcart.test/1"), h.Disabled())},
-		console.ConsoleField{ID: "note", Label: "Note", Error: "", Control: func(attrs g.Node) g.Node {
-			return h.Textarea(attrs, h.Rows("3"), h.Placeholder("What did you decide?"))
-		}},
+	fields := div("grid max-w-80 gap-4",
+		textField("project", "Project Name", "", thtml.Input{Value: "Shop"}),
+		textField("search", "Search", "", thtml.Input{Placeholder: "is:unresolved level:error"}),
+		textField("url", "Webhook URL", "Enter a URL that starts with https://.", thtml.Input{Value: "htp:/example"}),
+		textField("dsn", "DSN", "", thtml.Input{Value: "https://key@crashcart.test/1", Disabled: true}),
+		console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: thtml.Textarea{ID: "note", Rows: new(3), Placeholder: "What did you decide?"}},
 	)
 	example.Check(t, fields, "../../components/console/console-field/examples/fields.html")
 }
 
+func TestFieldOfASelectWithAnErrorWiresItToTheSelect(t *testing.T) {
+	field := console.ConsoleField[thtml.Select]{Label: "Level", Error: "Pick one.", Control: thtml.Select{ID: "level"}}
+	want := `<span class="cui-console-select"><select class="cui-console-field-input" id="level" aria-describedby="level-error" aria-invalid="true">`
+	if got := example.Render(field); !strings.Contains(got, want) {
+		t.Errorf("a select field with an Error did not wire it to its select:\n got: %s\nwant: …%s…", got, want)
+	}
+}
+
 func TestFieldPanics(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleField)
-		want   string
+		name string
+		node thtml.Node
+		want string
 	}{
-		{"no ID", func(f *console.ConsoleField) { f.ID = "" }, "console.ConsoleField needs an ID"},
-		{"no Label", func(f *console.ConsoleField) { f.Label = "" }, "console.ConsoleField needs a Label"},
-		{"no Control", func(f *console.ConsoleField) { f.Control = nil }, "console.ConsoleField needs a Control"},
+		{"no Label", textField("x", "", "", thtml.Input{}), "console.ConsoleField needs a Label"},
+		{"an input of no ID", console.ConsoleField[thtml.Input]{Label: "x", Error: "", Control: thtml.Input{}}, "console.ConsoleField.Control needs an ID"},
+		{"a textarea of no ID", console.ConsoleField[thtml.Textarea]{Label: "x", Error: "", Control: thtml.Textarea{}}, "console.ConsoleField.Control needs an ID"},
+		{"a select of no ID", console.ConsoleField[thtml.Select]{Label: "x", Error: "", Control: thtml.Select{}}, "console.ConsoleField.Control needs an ID"},
+		{"a Control of ARIA", textField("x", "x", "", thtml.Input{ARIA: thtml.ARIA{Label: "x"}}), "console.ConsoleField writes its Control's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			shown := console.ConsoleField{ID: "x", Label: "x", Error: "", Control: input()}
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
+			if got := panicOf(tc.node); got != tc.want {
 				t.Errorf("a Field with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
 			}
 		})

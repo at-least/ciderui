@@ -5,7 +5,7 @@ import (
 
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/document"
-	g "maragu.dev/gomponents"
+	"github.com/newlix/thtml"
 )
 
 // Page is a whole document, linking the set's stylesheet: mount
@@ -15,10 +15,10 @@ type Page struct {
 	Title string
 	// Head: what the page's head adds after the kit's stylesheet (a site's own
 	// utilities' stylesheet, a script).
-	Head     g.Node
-	Children g.Node
+	Head     []thtml.Metadata
+	Children []thtml.Flow
 }
 
 func (p Page) Render(w io.Writer) error {
-	return document.Page{Owner: "site.Page", Lang: p.Lang, Title: p.Title, Stylesheet: ciderui.SiteStylesheet(), Head: p.Head, Class: "", BodyClass: "", Children: p.Children}.Render(w)
+	return document.Page{Owner: "site.Page", Lang: p.Lang, Title: p.Title, Stylesheet: ciderui.SiteStylesheet(), Head: p.Head, Class: nil, BodyClass: nil, Children: p.Children}.Render(w)
 }

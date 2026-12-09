@@ -1,47 +1,67 @@
 package attr_test
 
 import (
-	"strings"
+	"fmt"
+	"maps"
+	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/go/internal/attr"
+	"github.com/newlix/thtml"
 )
 
-func TestClassWithNoPageClassWritesTheBlocksClassAlone(t *testing.T) {
-	var out strings.Builder
-	if err := attr.Class("cui-btn", "").Render(&out); err != nil {
-		t.Fatal(err)
-	}
-	const want = ` class="cui-btn"`
-	if got := out.String(); got != want {
-		t.Errorf(`Class("cui-btn", "") wrote %q, want %q`, got, want)
+func TestClassesWithNoPageClassIsTheKitsAlone(t *testing.T) {
+	if got, want := attr.Classes(nil, "cui-btn"), []thtml.Class{"cui-btn"}; !slices.Equal(got, want) {
+		t.Errorf(`Classes(nil, "cui-btn") = %q, want %q`, got, want)
 	}
 }
 
-func TestClassWithAPageClassWritesItAfterTheBlocks(t *testing.T) {
-	var out strings.Builder
-	if err := attr.Class("cui-btn", "theme-dark").Render(&out); err != nil {
-		t.Fatal(err)
+func TestClassesWritesThePagesClassAfterTheKits(t *testing.T) {
+	page := []thtml.Class{"theme-dark", "w-full"}
+	got := attr.Classes(page, "cui-btn", "cui-btn-full-width")
+	if want := []thtml.Class{"cui-btn", "cui-btn-full-width", "theme-dark", "w-full"}; !slices.Equal(got, want) {
+		t.Errorf("Classes = %q, want %q", got, want)
 	}
-	const want = ` class="cui-btn theme-dark"`
-	if got := out.String(); got != want {
-		t.Errorf(`Class("cui-btn", "theme-dark") wrote %q, want %q`, got, want)
-	}
-}
-
-func TestOptionalWithAnEmptyValueGivesNoNode(t *testing.T) {
-	if got := attr.Optional("value", ""); got != nil {
-		t.Errorf(`Optional("value", "") gave %v, want no node`, got)
+	if want := []thtml.Class{"theme-dark", "w-full"}; !slices.Equal(page, want) {
+		t.Errorf("Classes changed the page's slice to %q", page)
 	}
 }
 
-func TestOptionalWithAValueWritesItUnderItsName(t *testing.T) {
-	var out strings.Builder
-	if err := attr.Optional("autocomplete", "email").Render(&out); err != nil {
-		t.Fatal(err)
+func TestDataLeavesOutAnEmptyValue(t *testing.T) {
+	if got := attr.Data("variant", "", "size", ""); got != nil {
+		t.Errorf(`Data of two empty values = %v, want nil`, got)
 	}
-	const want = ` autocomplete="email"`
-	if got := out.String(); got != want {
-		t.Errorf(`Optional("autocomplete", "email") wrote %q, want %q`, got, want)
+	if got, want := attr.Data("variant", "", "size", "lg"), (thtml.Dataset{"size": "lg"}); !maps.Equal(got, want) {
+		t.Errorf(`Data("variant", "", "size", "lg") = %v, want %v`, got, want)
+	}
+}
+
+func TestDatasetKeepsThePagesNamesBesideTheKitsSetOnes(t *testing.T) {
+	page := thtml.Dataset{"job": "7"}
+	got := attr.Dataset("site.Btn", page, thtml.Dataset{"variant": "secondary", "size": ""})
+	if want := (thtml.Dataset{"job": "7", "variant": "secondary"}); !maps.Equal(got, want) {
+		t.Errorf("Dataset = %v, want %v", got, want)
+	}
+	if want := (thtml.Dataset{"job": "7"}); !maps.Equal(page, want) {
+		t.Errorf("Dataset changed the page's map to %v", page)
+	}
+	if got := attr.Dataset("site.Btn", nil, thtml.Dataset{"size": ""}); got != nil {
+		t.Errorf("Dataset of no page names and no kit value = %v, want nil", got)
+	}
+}
+
+func TestDatasetPanicsOnAPagesNameTheKitWrites(t *testing.T) {
+	for _, page := range []thtml.Dataset{{"variant": "x"}, {"size": ""}} {
+		var got any
+		func() {
+			defer func() { got = recover() }()
+			attr.Dataset("site.Btn", page, thtml.Dataset{"variant": "", "size": "lg"})
+		}()
+		var name string
+		for name = range page {
+		}
+		if want := "site.Btn writes data-" + name + " itself: leave it out of Dataset"; fmt.Sprint(got) != want {
+			t.Errorf("Dataset with the page's %v panicked with %v, want %q", page, got, want)
+		}
 	}
 }

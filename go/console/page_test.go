@@ -7,9 +7,7 @@ import (
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
-	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 func consoleContent() console.ConsoleContent {
@@ -17,13 +15,13 @@ func consoleContent() console.ConsoleContent {
 }
 
 func consolePage() console.ConsolePage {
-	return console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: consoleContent(), Overlays: h.P(g.Text("x"))}
+	return console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: consoleContent(), Overlays: []thtml.Flow{p("x")}}
 }
 
 func TestConsolePageWritesTheDocumentItsHeadAfterTheStylesheet(t *testing.T) {
 	page := consolePage()
-	page.Scheme, page.Head = console.ConsoleSchemeLight, h.Link(h.Rel("stylesheet"), h.Href("/own.css"))
-	want := `<!doctype html><html lang="en" class="cui-light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Jobs</title><link rel="stylesheet" href="` + ciderui.ConsoleStylesheet() + `"><link rel="stylesheet" href="/own.css"></head><body class="cui-console-page">` + example.Render(consoleContent()) + `<p>x</p></body></html>`
+	page.Scheme, page.Head = console.ConsoleSchemeLight, []thtml.Metadata{thtml.Link{Rel: []thtml.Rel{thtml.RelStylesheet}, Href: "/own.css"}}
+	want := `<!DOCTYPE html><html class="cui-light" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Jobs</title><link href="` + string(ciderui.ConsoleStylesheet()) + `" rel="stylesheet"><link href="/own.css" rel="stylesheet"></head><body class="cui-console-page">` + example.Render(consoleContent()) + `<p>x</p></body></html>`
 	if got := example.Render(page); got != want {
 		t.Errorf("the page is not the document, its <title> its content's Title, its <html> taking the scheme's class, its head after the console stylesheet, its <body> cui-console-page holding its content then its overlays:\n got: %s\nwant: %s", got, want)
 	}
@@ -36,7 +34,7 @@ func TestConsolePageWritesItsScheme(t *testing.T) {
 		want   string
 	}{
 		{"the system's appearance", console.ConsoleSchemeSystem, `<html lang="en">`},
-		{"light", console.ConsoleSchemeLight, `<html lang="en" class="cui-light">`},
+		{"light", console.ConsoleSchemeLight, `<html class="cui-light" lang="en">`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			page := consolePage()
@@ -50,7 +48,7 @@ func TestConsolePageWritesItsScheme(t *testing.T) {
 
 func TestConsolePageTitleAddsTheSidebarsWordmarkUnlessItIsTheTitle(t *testing.T) {
 	sidebar := console.ConsoleSidebar{AriaLabel: "Main", Home: "/", Wordmark: "CrashCart", SkipLabel: "Skip", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Footer: nil, Current: "/jobs", Sections: []console.ConsoleMenuSection{
-		{Title: "", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: lucide.Icon{}}}},
+		{Title: "", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: thtml.SVG{}}}},
 	}}
 	for _, tc := range []struct {
 		name    string

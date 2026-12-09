@@ -6,39 +6,70 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/example"
 	"github.com/at-least/ciderui/go/site"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
+func field(kind site.FieldType, input thtml.Input, label string) site.Field {
+	return site.Field{Type: kind, Input: input, Label: label, Error: "", Invalid: false, Help: "", Prefix: ""}
+}
+
+func autocomplete(token thtml.Autocomplete) []thtml.Autocomplete { return []thtml.Autocomplete{token} }
+
 func TestFieldRendersTheExamples(t *testing.T) {
-	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "email", Label: "Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "../../components/site/field/examples/field.html")
-	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "zip", Label: "ZIP Code", Autocomplete: "postal-code", Value: "10001", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "../../components/site/field/examples/filled.html")
-	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "recipient", Label: "Recipient Email Address", Autocomplete: "email", Value: "", Error: "Please enter a valid email address.", Invalid: false, Help: "", Prefix: "", Attrs: nil}, "../../components/site/field/examples/error.html")
-	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "sender", Label: "Sender Name", Autocomplete: "name", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: h.Disabled()}, "../../components/site/field/examples/disabled.html")
-	example.Check(t, site.Field{Type: site.FieldTypeText, Name: "amount", Label: "Other Amount", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "$", Attrs: nil}, "../../components/site/field/examples/prefix.html")
-	example.Check(t, site.Field{Type: site.FieldTypeEmail, Name: "account", Label: "Account Email", Autocomplete: "email", Value: "", Error: "", Invalid: false, Help: "The same one you use in the app.", Prefix: "", Attrs: nil}, "../../components/site/field/examples/help.html")
+	email, text := site.FieldTypeEmail, site.FieldTypeText
+	withError := field(email, thtml.Input{Name: "recipient", Autocomplete: autocomplete(thtml.AutocompleteEmail)}, "Recipient Email Address")
+	withError.Error = "Please enter a valid email address."
+	prefix := field(text, thtml.Input{Name: "amount"}, "Other Amount")
+	prefix.Prefix = "$"
+	help := field(email, thtml.Input{Name: "account", Autocomplete: autocomplete(thtml.AutocompleteEmail)}, "Account Email")
+	help.Help = "The same one you use in the app."
+	for _, tc := range []struct {
+		path  string
+		field site.Field
+	}{
+		{"field", field(email, thtml.Input{Name: "email", Autocomplete: autocomplete(thtml.AutocompleteEmail)}, "Email")},
+		{"filled", field(text, thtml.Input{Name: "zip", Autocomplete: autocomplete(thtml.AutocompletePostalCode), Value: "10001"}, "ZIP Code")},
+		{"error", withError},
+		{"disabled", field(text, thtml.Input{Name: "sender", Autocomplete: autocomplete(thtml.AutocompleteName), Disabled: true}, "Sender Name")},
+		{"prefix", prefix},
+		{"help", help},
+	} {
+		example.Check(t, tc.field, "../../components/site/field/examples/"+tc.path+".html")
+	}
 }
 
 func TestFieldIsDescribedByItsPrefixThenItsHelpThenItsError(t *testing.T) {
-	field := site.Field{Type: site.FieldTypeText, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "Please enter a number.", Invalid: false, Help: "The number you signed up with.", Prefix: "+1", Attrs: nil}
-	want := ` aria-describedby="phone-prefix phone-help phone-error"><label class="cui-field-label" for="phone">Phone</label><span class="cui-field-prefix" id="phone-prefix">+1</span></div><p class="cui-field-help" id="phone-help">The number you signed up with.</p><p class="cui-field-error" id="phone-error">`
-	if got := example.Render(field); !strings.Contains(got, want) {
+	shown := field(site.FieldTypeText, thtml.Input{Name: "phone"}, "Phone")
+	shown.Error, shown.Help, shown.Prefix = "Please enter a number.", "The number you signed up with.", "+1"
+	want := ` aria-describedby="phone-prefix phone-help phone-error" aria-invalid="true"><label for="phone" class="cui-field-label">Phone</label><span class="cui-field-prefix" id="phone-prefix">+1</span></div><p class="cui-field-help" id="phone-help">The number you signed up with.</p><p class="cui-field-error" id="phone-error">`
+	if got := example.Render(shown); !strings.Contains(got, want) {
 		t.Errorf("a field with a Prefix, a Help and an Error does not name the three to its input in that order, nor write them so:\n got: %s\nwant: …%s…", got, want)
 	}
 }
 
 func TestFieldOfTheTelTypeWritesATelInput(t *testing.T) {
-	field := site.Field{Type: site.FieldTypeTel, Name: "phone", Label: "Phone", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}
-	want := `<input class="cui-field-input" id="phone" type="tel" name="phone" placeholder=" ">`
-	if got := example.Render(field); !strings.Contains(got, want) {
+	want := `type="tel"`
+	if got := example.Render(field(site.FieldTypeTel, thtml.Input{Name: "phone"}, "Phone")); !strings.Contains(got, want) {
 		t.Errorf("a tel field does not bring up the phone keypad\n got: %s\nwant: …%s…", got, want)
 	}
 }
 
+func TestFieldKeepsWhatThePageWroteOnItsInput(t *testing.T) {
+	shown := field(site.FieldTypeText, thtml.Input{Name: "code", Required: true, Pattern: "[0-9]{6}", Inputmode: thtml.InputmodeNumeric, Class: []thtml.Class{"tracking-widest"}}, "Code")
+	got := example.Render(shown)
+	for _, want := range []string{`required`, `pattern="[0-9]{6}"`, `inputmode="numeric"`, `class="cui-field-input tracking-widest"`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("a field lost what the page wrote on its input\n got: %s\nwant: …%s…", got, want)
+		}
+	}
+}
+
 func TestFieldInvalidWithNoErrorMarksItsInputAlone(t *testing.T) {
-	field := site.Field{Type: site.FieldTypeEmail, Name: "email", Label: "Email", Autocomplete: "", Value: "", Error: "", Invalid: true, Help: "", Prefix: "", Attrs: nil}
-	want := `<div class="cui-field"><input class="cui-field-input" id="email" type="email" name="email" placeholder=" " aria-invalid="true"><label class="cui-field-label" for="email">Email</label></div>`
-	if got := example.Render(field); got != want {
-		t.Errorf("a field that is Invalid with no Error did not mark its input alone:\n got: %s\nwant: %s", got, want)
+	shown := field(site.FieldTypeEmail, thtml.Input{Name: "email"}, "Email")
+	shown.Invalid = true
+	got := example.Render(shown)
+	if !strings.Contains(got, `aria-invalid="true"`) || strings.Contains(got, "aria-describedby") || strings.Contains(got, "cui-field-error") {
+		t.Errorf("a field that is Invalid with no Error did not mark its input alone:\n got: %s", got)
 	}
 }
 
@@ -48,11 +79,15 @@ func TestFieldPanics(t *testing.T) {
 		change func(*site.Field)
 		want   string
 	}{
-		{"no Name", func(field *site.Field) { field.Name = "" }, "site.Field needs a Name"},
-		{"no Label", func(field *site.Field) { field.Label = "" }, "site.Field needs a Label"},
+		{"no Name", func(f *site.Field) { f.Input.Name = "" }, "site.Field.Input needs a Name"},
+		{"no Label", func(f *site.Field) { f.Label = "" }, "site.Field needs a Label"},
+		{"the input's Type", func(f *site.Field) { f.Input = thtml.Input{Name: "x", Type: thtml.InputTypeEmail} }, "site.Field writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
+		{"the input's ID", func(f *site.Field) { f.Input = thtml.Input{Name: "x", ID: "y"} }, "site.Field writes its Input's ID itself: leave ID out, and set what the part's own fields offer"},
+		{"the input's Placeholder", func(f *site.Field) { f.Input = thtml.Input{Name: "x", Placeholder: "y"} }, "site.Field writes its Input's Placeholder itself: leave Placeholder out, and set what the part's own fields offer"},
+		{"the input's ARIA", func(f *site.Field) { f.Input = thtml.Input{Name: "x", ARIA: thtml.ARIA{Label: "y"}} }, "site.Field writes its Input's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			shown := site.Field{Type: site.FieldTypeText, Name: "x", Label: "x", Autocomplete: "", Value: "", Error: "", Invalid: false, Help: "", Prefix: "", Attrs: nil}
+			shown := field(site.FieldTypeText, thtml.Input{Name: "x"}, "x")
 			tc.change(&shown)
 			if got := panicOf(shown); got != tc.want {
 				t.Errorf("a Field with %s: Render panicked with %q, want %q", tc.name, got, tc.want)

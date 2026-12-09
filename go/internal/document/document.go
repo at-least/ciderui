@@ -7,22 +7,20 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui"
-	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type Page struct {
 	Owner      string
 	Lang       string
 	Title      string
-	Stylesheet string
+	Stylesheet thtml.URL
 	// Head comes after Stylesheet: a site's own sheet there wins over a part.
-	Head      g.Node
-	Class     string
-	BodyClass string
-	Children  g.Node
+	Head      []thtml.Metadata
+	Class     []thtml.Class
+	BodyClass []thtml.Class
+	Children  []thtml.Flow
 }
 
 // under go test, a page ciderui.CheckMarkup refuses panics, so every
@@ -31,16 +29,13 @@ func (p Page) Render(w io.Writer) error {
 	need.Field(p.Owner, "a Lang", p.Lang)
 	need.Field(p.Owner, "a Title", p.Title)
 	need.Field(p.Owner, "a Stylesheet", p.Stylesheet)
-	page := h.Doctype(h.HTML(h.Lang(p.Lang), attr.Optional("class", p.Class),
-		h.Head(
-			h.Meta(h.Charset("utf-8")),
-			h.Meta(h.Name("viewport"), h.Content("width=device-width, initial-scale=1")),
-			h.TitleEl(g.Text(p.Title)),
-			h.Link(h.Rel("stylesheet"), h.Href(p.Stylesheet)),
-			p.Head,
-		),
-		h.Body(attr.Optional("class", p.BodyClass), p.Children),
-	))
+	head := append([]thtml.Metadata{
+		thtml.Meta{Charset: thtml.CharsetUTF8},
+		thtml.Meta{Name: "viewport", Content: "width=device-width, initial-scale=1"},
+		thtml.Title{Text: p.Title},
+		thtml.Link{Rel: []thtml.Rel{thtml.RelStylesheet}, Href: p.Stylesheet},
+	}, p.Head...)
+	page := thtml.HTML{Lang: p.Lang, Class: p.Class, Head: thtml.Head{Children: head}, Body: thtml.Body{Class: p.BodyClass, Children: p.Children}}
 	var html strings.Builder
 	if err := page.Render(&html); err != nil {
 		return err

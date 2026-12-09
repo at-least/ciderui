@@ -24,8 +24,10 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 ## Changing a part, in order
 
 1. The example (or a new one) in the part's `examples` directory.
-2. The Go type (`go/site/<name>.go` or `go/console/<part>.go`, without the `console-` prefix):
-   its fields, its panics (`need.Field`, `need.Some`, `need.At`). Its test file follows: every
+2. The Go type (`go/site/<name>.go` or `go/console/<part>.go`, without the `console-` prefix), a
+   thtml part (decision 72): its fields, its slots typed by what the CSS draws inside, the page's
+   element where it decorates one (the fields it writes tagged `thtml:"owns=…"`), its panics
+   (`need.Field`, `need.Some`, `need.At`, `need.Unset`). Its test file follows: every
    literal writes every field, the cases render equal to the examples, and each panic's exact
    words are a table row's want, the row named by its input (`panicOf`).
 3. `go test ./go/<set>`, then the part's browser cases

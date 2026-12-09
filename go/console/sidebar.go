@@ -3,21 +3,23 @@ package console
 import (
 	"io"
 
+	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // a page has one sidebar, so its id is the kit's, not the page's
-const consoleSidebarID = "cui-console-sidebar"
+const consoleSidebarID thtml.ID = "cui-console-sidebar"
 
 // ConsoleSidebar is a popover: below 1024px it is a sheet that its open
 // button, which [ConsoleContent] writes first in the page's <main>, opens.
 type ConsoleSidebar struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	AriaLabel string
 	// Home is the wordmark's href.
-	Home     string
+	Home     thtml.URL
 	Wordmark string
 	// SkipLabel: the words of the skip link written right before the sidebar,
 	// the first stop the keyboard reaches; it lands on [ConsoleContent]'s
@@ -26,12 +28,12 @@ type ConsoleSidebar struct {
 	OpenAriaLabel  string
 	CloseAriaLabel string
 	// Footer: at the sidebar's foot (a sign-out form).
-	Footer g.Node
+	Footer []thtml.Flow
 	// Sections: each one's Title above its items; a section after the first
 	// with no Title is set apart by a rule.
 	Sections []ConsoleMenuSection
 	// Current: the Href of the item for the page shown; "" for none.
-	Current string
+	Current thtml.URL
 }
 
 type ConsoleMenuSection struct {
@@ -40,18 +42,14 @@ type ConsoleMenuSection struct {
 }
 
 type ConsoleMenuItem struct {
-	Href  string
+	Href  thtml.URL
 	Label string
-	// Icon: the item's icon before its label; its zero value is none, as nil
-	// is for a node.
-	Icon lucide.Icon
+	// Icon: the item's icon before its label, a [lucide] icon; its zero value
+	// is none.
+	Icon thtml.SVG
 }
 
-func (s ConsoleSidebar) Render(w io.Writer) error {
-	return s.node().Render(w)
-}
-
-func (s ConsoleSidebar) node() g.Node {
+func (s ConsoleSidebar) HTML() []thtml.Flow {
 	need.Field("console.ConsoleSidebar", "an AriaLabel", s.AriaLabel)
 	need.Field("console.ConsoleSidebar", "a Home", s.Home)
 	need.Field("console.ConsoleSidebar", "a Wordmark", s.Wordmark)
@@ -59,45 +57,54 @@ func (s ConsoleSidebar) node() g.Node {
 	need.Field("console.ConsoleSidebar", "an OpenAriaLabel", s.OpenAriaLabel)
 	need.Field("console.ConsoleSidebar", "a CloseAriaLabel", s.CloseAriaLabel)
 	need.Some("console.ConsoleSidebar", "Sections", s.Sections)
-	var menu g.Group
-	hrefs := distinct{owner: "console.ConsoleSidebar", items: "items", eachNeeds: "an Href", values: nil}
-	for i, section := range s.Sections {
-		path := need.At("console.ConsoleSidebar.Sections", i)
+	return []thtml.Flow{
+		skipLink(s.SkipLabel),
+		thtml.Nav{Class: class("cui-console-sidebar"), ID: consoleSidebarID, Popover: thtml.PopoverAuto, ARIA: thtml.ARIA{Label: s.AriaLabel}, Children: []thtml.Flow{
+			thtml.Div{Class: class("cui-console-sidebar-header"), Children: []thtml.Flow{
+				thtml.A{Class: class("cui-console-sidebar-wordmark"), Href: s.Home, Children: text(s.Wordmark)},
+				iconButton(lucide.X, s.CloseAriaLabel, thtml.Button{Popovertarget: consoleSidebarID, Popovertargetaction: thtml.PopovertargetactionHide, Autofocus: true}, "cui-console-sidebar-close"),
+			}},
+			thtml.Div{Class: []thtml.Class{"cui-console-sidebar-body", "cui-console-menu"}, Dataset: thtml.Dataset{"variant": "sidebar"}, Children: menu("console.ConsoleSidebar", s.Sections, s.Current)},
+			thtml.Div{Class: class("cui-console-sidebar-footer"), Children: s.Footer},
+		}},
+	}
+}
+
+func (s ConsoleSidebar) Render(w io.Writer) error { return thtml.RenderAll(w, s.HTML()) }
+
+// menu is a menu's sections, owner the part that writes them.
+func menu(owner string, sections []ConsoleMenuSection, current thtml.URL) []thtml.Flow {
+	var items []thtml.Flow
+	hrefs := distinct{owner: owner, items: "items", eachNeeds: "an Href", values: nil}
+	for i, section := range sections {
+		path := need.At(owner+".Sections", i)
 		need.Some(path, "Items", section.Items)
 		switch {
 		case section.Title != "":
-			menu = append(menu, h.P(h.Class("cui-console-menu-title"), g.Text(section.Title)))
+			items = append(items, thtml.P{Class: class("cui-console-menu-title"), Children: text(section.Title)})
 		case i > 0:
-			menu = append(menu, h.Hr(h.Class("cui-console-menu-rule")))
+			items = append(items, thtml.Hr{Class: class("cui-console-menu-rule")})
 		}
 		for j, item := range section.Items {
-			menu = append(menu, menuItem(need.At(path+".Items", j), item, item.Href == s.Current))
-			hrefs.add(item.Href)
+			items = append(items, menuItem(need.At(path+".Items", j), item, item.Href == current))
+			hrefs.add(string(item.Href))
 		}
 	}
-	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent("console.ConsoleSidebar.Current", s.Current)
-	return g.Group{
-		skipLink(s.SkipLabel),
-		h.Nav(h.Class("cui-console-sidebar"), h.ID(consoleSidebarID), h.Popover(), h.Aria("label", s.AriaLabel),
-			h.Div(h.Class("cui-console-sidebar-header"),
-				h.A(h.Class("cui-console-sidebar-wordmark"), h.Href(s.Home), g.Text(s.Wordmark)),
-				iconButton(lucide.X, s.CloseAriaLabel, g.Group{h.PopoverTarget(consoleSidebarID), h.PopoverTargetAction("hide"), h.AutoFocus()}, "cui-console-sidebar-close"),
-			),
-			h.Div(h.Class("cui-console-sidebar-body cui-console-menu"), h.Data("variant", "sidebar"), menu),
-			h.Div(h.Class("cui-console-sidebar-footer"), s.Footer),
-		),
-	}
+	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent(owner+".Current", string(current))
+	return items
 }
 
-func menuItem(path string, item ConsoleMenuItem, current bool) g.Node {
+func menuItem(path string, item ConsoleMenuItem, current bool) thtml.A {
 	need.Field(path, "an Href", item.Href)
 	need.Field(path, "a Label", item.Label)
-	return pageLink("cui-console-menu-item", item.Href, current, g.Group{
-		item.Icon.Class("cui-console-menu-icon"),
-		h.Span(h.Class("cui-console-menu-label"), g.Text(item.Label)),
-	})
+	var content []thtml.Phrasing
+	if !glyph.None(item.Icon) {
+		content = append(content, glyph.Class(item.Icon, "cui-console-menu-icon"))
+	}
+	content = append(content, thtml.Span{Class: class("cui-console-menu-label"), Children: text(item.Label)})
+	return pageLink("cui-console-menu-item", item.Href, current, content)
 }
 
-func sidebarOpenButton(ariaLabel string) g.Node {
-	return iconButton(lucide.Menu, ariaLabel, h.PopoverTarget(consoleSidebarID), "cui-console-sidebar-open")
+func sidebarOpenButton(ariaLabel string) thtml.Button {
+	return iconButton(lucide.Menu, ariaLabel, thtml.Button{Popovertarget: consoleSidebarID}, "cui-console-sidebar-open")
 }

@@ -4,15 +4,15 @@ import (
 	"io"
 
 	"github.com/at-least/ciderui/go/internal/attr"
+	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // one glyph per color, so a reader learns it once: SF Symbols'
 // info.circle, checkmark.circle, exclamationmark.triangle and
 // exclamationmark.circle in Lucide
-var bannerIcons = map[ConsoleColor]lucide.Icon{
+var bannerIcons = map[ConsoleColor]thtml.SVG{
 	ConsoleColorInfo:    lucide.Info,
 	ConsoleColorSuccess: lucide.CircleCheck,
 	ConsoleColorWarning: lucide.TriangleAlert,
@@ -20,31 +20,38 @@ var bannerIcons = map[ConsoleColor]lucide.Icon{
 }
 
 type ConsoleBanner struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	// Color: ConsoleColorError makes the banner role="alert", announced when it appears; the others are
 	// role="status".
 	Color   ConsoleColor
 	Title   string
-	Body    g.Node
-	Actions g.Node
+	Body    []thtml.Flow
+	Actions []thtml.Phrasing
 }
 
-func (b ConsoleBanner) Render(w io.Writer) error {
+func (b ConsoleBanner) HTML() []thtml.Flow {
 	if b.Color == ConsoleColorNeutral {
 		panic("console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError")
 	}
 	if b.Title == "" && b.Body == nil && b.Actions == nil {
 		panic("console.ConsoleBanner needs a Title, a Body or Actions")
 	}
-	role := "status"
+	role := thtml.RoleStatus
 	if b.Color == ConsoleColorError {
-		role = "alert"
+		role = thtml.RoleAlert
 	}
-	return h.Div(h.Class("cui-console-banner"), attr.Optional("data-color", b.Color.value), h.Role(role),
-		bannerIcons[b.Color].Class("cui-console-banner-icon"),
-		h.Div(
-			optionalText(h.P, "cui-console-banner-title", b.Title),
-			g.If(b.Body != nil, h.Div(h.Class("cui-console-banner-body"), b.Body)),
-			g.If(b.Actions != nil, h.P(h.Class("cui-console-banner-actions"), b.Actions)),
-		),
-	).Render(w)
+	content := optionalP("cui-console-banner-title", b.Title)
+	if b.Body != nil {
+		content = append(content, thtml.Div{Class: class("cui-console-banner-body"), Children: b.Body})
+	}
+	if b.Actions != nil {
+		content = append(content, thtml.P{Class: class("cui-console-banner-actions"), Children: b.Actions})
+	}
+	return []thtml.Flow{thtml.Div{Class: class("cui-console-banner"), Dataset: attr.Data("color", b.Color.value), Role: role, Children: []thtml.Flow{
+		glyph.Class(bannerIcons[b.Color], "cui-console-banner-icon"),
+		thtml.Div{Children: content},
+	}}}
 }
+
+func (b ConsoleBanner) Render(w io.Writer) error { return thtml.RenderAll(w, b.HTML()) }

@@ -5,33 +5,32 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // Accordion writes no element of its own: its items are the page's to place.
 type Accordion struct {
-	Items []AccordionItem
-}
+	thtml.FlowPart `exhaustruct:"optional"`
 
-func (a Accordion) Render(w io.Writer) error {
-	need.Some("site.Accordion", "Items", a.Items)
-	var items g.Group
-	for i, item := range a.Items {
-		items = append(items, item.node(need.At("site.Accordion.Items", i)))
-	}
-	return items.Render(w)
+	Items []AccordionItem
 }
 
 type AccordionItem struct {
 	Question string
-	Children g.Node
+	Children []thtml.Flow
 }
 
-func (i AccordionItem) node(path string) g.Node {
-	need.Field(path, "a Question", i.Question)
-	return h.Details(h.Class("cui-accordion-item"),
-		h.Summary(h.Class("cui-accordion-question"), g.Text(i.Question), glyph.Disclosure),
-		h.Div(h.Class("cui-accordion-answer"), i.Children),
-	)
+func (a Accordion) HTML() []thtml.Flow {
+	need.Some("site.Accordion", "Items", a.Items)
+	items := make([]thtml.Flow, len(a.Items))
+	for i, item := range a.Items {
+		need.Field(need.At("site.Accordion.Items", i), "a Question", item.Question)
+		items[i] = thtml.Details{Class: []thtml.Class{"cui-accordion-item"}, Children: []thtml.DetailsChild{
+			thtml.Summary{Class: []thtml.Class{"cui-accordion-question"}, Children: []thtml.SummaryChild{thtml.Text(item.Question), glyph.Disclosure}},
+			thtml.Div{Class: []thtml.Class{"cui-accordion-answer"}, Children: item.Children},
+		}}
+	}
+	return items
 }
+
+func (a Accordion) Render(w io.Writer) error { return thtml.RenderAll(w, a.HTML()) }

@@ -443,7 +443,7 @@ func TestASectionListsItsPagesUnderItsHeadingEachWithItsLinkDescriptionAndDate(t
 	got := found["news/index.html"]
 	for _, want := range []string{
 		`<h2 class="cz-pages-heading">Latest News</h2>` + "\n" + `<ul class="cui-list cz-pages">`,
-		`<li class="cui-list-row"><div><a class="cui-list-title" href="https://check.test/news/story-1/">` + storyTitle + `</a><p class="cui-list-detail">` + storyDescription + `</p></div><div class="cui-list-aside">October 11, 2026</div></li>`,
+		`<li class="cui-list-row"><div><a href="https://check.test/news/story-1/" class="cui-list-title">` + storyTitle + `</a><p class="cui-list-detail">` + storyDescription + `</p></div><div class="cui-list-aside">October 11, 2026</div></li>`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("news/index.html has no %s:\n%s", want, got)
@@ -482,7 +482,7 @@ func TestTheNavsWordmarkLinksTheHomePageAndTheFootersLineWhereTheSiteSays(t *tes
 	for _, path := range slices.Sorted(maps.Keys(found)) {
 		html := found[path]
 		for _, want := range []string{
-			`<li><a class="cui-globalnav-wordmark" href="https://check.test/">Cider</a></li>`,
+			`<li><a href="https://check.test/" class="cui-globalnav-wordmark">Cider</a></li>`,
 			`<p class="cui-footer-copyright"><a href="/writing/">Copyright © 2026 Example Inc. All rights reserved.</a></p>`,
 		} {
 			if !strings.Contains(html, want) {

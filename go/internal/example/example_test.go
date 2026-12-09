@@ -13,8 +13,7 @@ import (
 
 	"github.com/at-least/ciderui"
 	markup "github.com/at-least/ciderui/internal/example"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type recorder struct {
@@ -46,7 +45,7 @@ func TestCheckFailsWhereThePartDoesNotRenderAsTheExampleAtPath(t *testing.T) {
 		{"the example's markup with blank lines around it", example + "\n\n", 1},
 	} {
 		var rec recorder
-		Check(&rec, g.Raw(row.got), path)
+		Check(&rec, thtml.Raw(row.got), path) //thtml:raw the markup Check is held to, byte for byte
 		if len(rec.messages) != row.failures {
 			t.Errorf("Check of %s failed %d times, want %d", row.name, len(rec.messages), row.failures)
 		}
@@ -79,14 +78,14 @@ func TestDifferenceNamesTheExampleBothMarkupsAndWhereTheyFirstDiffer(t *testing.
 
 func TestCheckPanicsOnAnExampleThatIsNotThere(t *testing.T) {
 	var rec recorder
-	if got, panicked := panicOf(func() { Check(&rec, g.Raw(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {
+	if got, panicked := panicOf(func() { Check(&rec, thtml.Text(""), "no-such/example.html") }); !panicked || !strings.Contains(got, "no-such/example.html") {
 		t.Errorf("Check of an example that is not there panicked with %q, want the missing file named", got)
 	}
 }
 
 func TestRenderWritesQuotesAsTheExamplesDo(t *testing.T) {
-	got := Render(h.P(h.Title(`it's "a"`), g.Text(`it's "a"`)))
-	if want := `<p title="it's &quot;a&quot;">it's &quot;a&quot;</p>`; got != want {
+	got := Render(thtml.P{Title: `it's "a"`, Children: []thtml.Phrasing{thtml.Text(`it's "a"`)}})
+	if want := `<p title="it's &quot;a&quot;">it's "a"</p>`; got != want {
 		t.Errorf("Render wrote %s, want %s", got, want)
 	}
 }
@@ -104,7 +103,8 @@ func TestRenderPanicsWithEachProblemCheckMarkupFinds(t *testing.T) {
 			t.Fatalf("CheckMarkup found %d problems in %s, want %d: %q", len(problems), row.html, row.problems, problems)
 		}
 		want := "example.Render, refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n")
-		if got, panicked := panicOf(func() { Render(g.Raw(row.html)) }); !panicked || got != want {
+		refused := thtml.Raw(row.html) //thtml:raw markup CheckMarkup refuses, which no typed part writes
+		if got, panicked := panicOf(func() { Render(refused) }); !panicked || got != want {
 			t.Errorf("Render of %s panicked with %q, want %q", row.html, got, want)
 		}
 	}
@@ -130,33 +130,40 @@ func panicOf(fn func()) (message string, panicked bool) {
 	return "", false
 }
 
-type Classed struct{ Class string }
+// Classed and Also stand for parts that decorate the caller's element: the kit's classes, then the page's.
+type Classed struct{ Element thtml.P }
 
 func (c Classed) Render(w io.Writer) error {
-	return h.P(g.Attr("class", "root large "+c.Class)).Render(w)
+	p := c.Element
+	p.Class = append([]thtml.Class{"root", "large"}, p.Class...)
+	return p.Render(w)
 }
 
-type Also struct{ Class string }
+type Also struct{ Element thtml.P }
 
 func (a Also) Render(w io.Writer) error {
-	return h.P(g.Attr("class", "root large "+a.Class)).Render(w)
+	p := a.Element
+	p.Class = append([]thtml.Class{"root", "large"}, p.Class...)
+	return p.Render(w)
 }
+
+func page(classes ...thtml.Class) thtml.P { return thtml.P{Class: classes} }
 
 func TestPagesClassFailsOnAPartWithoutThePagesClassAfterItsRootOrARow(t *testing.T) {
 	dir := t.TempDir()
 	for name, content := range map[string]string{
-		"p.go":       "package p\n\ntype Classed struct{ Class string }\n\ntype Also struct{ Class string }\n\ntype hidden struct{ Class string }\n\ntype Plain struct{ Name string }\n",
-		"p_test.go":  "package p\n\ntype TestOnly struct{ Class string }\n",
+		"p.go":       "package p\n\ntype Classed struct {\n\tElement thtml.P `thtml:\"owns=Children\"`\n}\n\ntype Also struct {\n\tName  string\n\tInput thtml.Input `thtml:\"owns=Type,ID\"`\n}\n\ntype hidden struct {\n\tElement thtml.P `thtml:\"owns=Children\"`\n}\n\ntype Plain struct {\n\tName string\n\tHref thtml.URL\n\tbody thtml.P\n}\n",
+		"p_test.go":  "package p\n\ntype TestOnly struct {\n\tElement thtml.P `thtml:\"owns=Children\"`\n}\n",
 		"readme.txt": "A package's folder holds files that are not Go.\n",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	writes := ClassRow{Root: "root large", Node: Classed{Class: PageClass}}
-	alsoWrites := ClassRow{Root: "root large", Node: Also{Class: PageClass}}
-	row := func(class string) []ClassRow {
-		return []ClassRow{{Root: writes.Root, Node: Classed{Class: class}}, alsoWrites}
+	writes := ClassRow{Root: "root large", Node: Classed{Element: page(PageClass)}}
+	alsoWrites := ClassRow{Root: "root large", Node: Also{Element: page(PageClass)}}
+	row := func(classes ...thtml.Class) []ClassRow {
+		return []ClassRow{{Root: writes.Root, Node: Classed{Element: page(classes...)}}, alsoWrites}
 	}
 	for _, testCase := range []struct {
 		name     string
@@ -165,10 +172,10 @@ func TestPagesClassFailsOnAPartWithoutThePagesClassAfterItsRootOrARow(t *testing
 	}{
 		{"each exported struct of the package a row's part", []ClassRow{writes, alsoWrites}, nil},
 		{"a part that writes a class of its own where the page's goes", row("small"), []string{`Classed: got <p class="root large small"></p>, want class="root large page-class"`}},
-		{"a part that writes a class of its own after the page's", row(PageClass + " small"), []string{`Classed: got <p class="root large page-class small"></p>, want class="root large page-class"`}},
+		{"a part that writes a class of its own after the page's", row(PageClass, "small"), []string{`Classed: got <p class="root large page-class small"></p>, want class="root large page-class"`}},
 		{"a part that writes the page's class after more classes than its Root", []ClassRow{{Root: "large", Node: writes.Node}, alsoWrites}, []string{`Classed: got <p class="root large page-class"></p>, want class="large page-class"`}},
-		{"each struct with a Class and no row", nil, []string{"Classed has a Class and no ClassRow", "Also has a Class and no ClassRow"}},
-		{"the second struct with a Class and no row", []ClassRow{writes}, []string{"Also has a Class and no ClassRow"}},
+		{"each decorating struct and no row", nil, []string{"Classed decorates the caller's element and has no ClassRow", "Also decorates the caller's element and has no ClassRow"}},
+		{"the second decorating struct and no row", []ClassRow{writes}, []string{"Also decorates the caller's element and has no ClassRow"}},
 	} {
 		var rec recorder
 		PagesClass(&rec, dir, testCase.rows)
@@ -189,11 +196,28 @@ func TestPagesClassPanicsOnADirectoryThatIsNotThere(t *testing.T) {
 func TestPagesClassPanicsOnAGoFileThatDoesNotParse(t *testing.T) {
 	dir := t.TempDir()
 	broken := filepath.Join(dir, "broken.go")
-	if err := os.WriteFile(broken, []byte("package p\n\ntype Classed struct{ Class string\n"), 0o644); err != nil {
+	if err := os.WriteFile(broken, []byte("package p\n\ntype Classed struct{ Element thtml.P\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	var rec recorder
 	if got, panicked := panicOf(func() { PagesClass(&rec, dir, nil) }); !panicked || !strings.Contains(got, broken) {
 		t.Errorf("PagesClass of a folder with a Go file that does not parse panicked with %q, want the file named", got)
+	}
+}
+
+func TestDecoratorsAreTheExportedStructsHoldingAPagesElement(t *testing.T) {
+	dir := t.TempDir()
+	source := "package p\n\n" +
+		"type Link struct {\n\tElement thtml.A\n}\n\n" +
+		"type Btn[E thtml.A | thtml.Button] struct {\n\tElement E\n\tLabel   string\n}\n\n" +
+		"type Slot struct {\n\tChildren []thtml.Flow\n\tHref     thtml.URL\n\tLead     thtml.Phrasing\n}\n\n" +
+		"type Kept struct {\n\tbody thtml.P\n}\n\n" +
+		"type other[E any] struct {\n\tElement thtml.A\n}\n\n" +
+		"type Named[E any] struct {\n\tValue F\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "p.go"), []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := Decorators(dir), []string{"Link", "Btn"}; !slices.Equal(got, want) {
+		t.Errorf("Decorators = %q, want %q", got, want)
 	}
 }

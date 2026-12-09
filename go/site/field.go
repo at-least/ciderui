@@ -2,30 +2,30 @@ package site
 
 import (
 	"io"
-	"strings"
 
 	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-type FieldType struct{ value string }
+type FieldType struct{ value thtml.InputType }
 
 var (
-	FieldTypeText  = FieldType{value: ""}
-	FieldTypeEmail = FieldType{"email"}
-	FieldTypeTel   = FieldType{"tel"}
+	FieldTypeText  = FieldType{value: thtml.InputTypeText}
+	FieldTypeEmail = FieldType{thtml.InputTypeEmail}
+	FieldTypeTel   = FieldType{thtml.InputTypeTel}
 )
 
-// Field is apple.com's text field: its input's id is its Name.
+// Field is apple.com's text field on the page's own <input>, Input: its name (required), value, autocomplete,
+// disabled, required, pattern, inputmode, htmx and the page's classes are the page's; its type, id (its Name),
+// placeholder and ARIA are the field's, its class first.
 type Field struct {
-	Type         FieldType
-	Name         string
-	Label        string
-	Autocomplete string
-	Value        string
+	thtml.FlowPart `exhaustruct:"optional"`
+
+	Type  FieldType
+	Input thtml.Input `thtml:"owns=Type,ID,Placeholder,ARIA"`
+	Label string
 	// Error: the message under the field, wired to its input; implies Invalid.
 	Error string
 	// Invalid: the red edge with no message to show (a value too short to
@@ -36,45 +36,47 @@ type Field struct {
 	Help string
 	// Prefix: a currency or a country code ($, +1).
 	Prefix string
-	// Attrs: nodes appended to the <input> (disabled, hx-post, inputmode, pattern, required).
-	Attrs g.Node
 }
 
-func (f Field) Render(w io.Writer) error {
-	need.Field("site.Field", "a Name", f.Name)
+func (f Field) HTML() []thtml.Flow {
+	need.Field("site.Field.Input", "a Name", f.Input.Name)
 	need.Field("site.Field", "a Label", f.Label)
-	errorID := f.Name + "-error"
-	helpID := f.Name + "-help"
-	prefixID := f.Name + "-prefix"
-	kind := f.Type.value
-	if kind == "" {
-		kind = "text"
-	}
-	var ids []string
+	input := f.Input
+	need.Unset("site.Field", "Input", "Type", input.Type)
+	need.Unset("site.Field", "Input", "ID", input.ID)
+	need.Unset("site.Field", "Input", "Placeholder", input.Placeholder)
+	need.Unset("site.Field", "Input", "ARIA", input.ARIA)
+	id := thtml.ID(input.Name)
+	errorID, helpID, prefixID := id+"-error", id+"-help", id+"-prefix"
 	if f.Prefix != "" {
-		ids = append(ids, prefixID)
+		input.ARIA.Describedby = append(input.ARIA.Describedby, prefixID)
 	}
 	if f.Help != "" {
-		ids = append(ids, helpID)
+		input.ARIA.Describedby = append(input.ARIA.Describedby, helpID)
 	}
 	if f.Error != "" {
-		ids = append(ids, errorID)
+		input.ARIA.Describedby = append(input.ARIA.Describedby, errorID)
 	}
-	described := strings.Join(ids, " ")
-	return g.Group{
-		h.Div(h.Class("cui-field"),
-			// placeholder " ": the label reads :placeholder-shown to tell the field empty
-			h.Input(h.Class("cui-field-input"), h.ID(f.Name), h.Type(kind), h.Name(f.Name), h.Placeholder(" "),
-				attr.Optional("autocomplete", f.Autocomplete),
-				attr.Optional("value", f.Value),
-				g.If(f.Error != "" || f.Invalid, h.Aria("invalid", "true")),
-				attr.Optional("aria-describedby", described),
-				f.Attrs,
-			),
-			h.Label(h.Class("cui-field-label"), h.For(f.Name), g.Text(f.Label)),
-			g.If(f.Prefix != "", h.Span(h.Class("cui-field-prefix"), h.ID(prefixID), g.Text(f.Prefix))),
-		),
-		g.If(f.Help != "", h.P(h.Class("cui-field-help"), h.ID(helpID), g.Text(f.Help))),
-		g.If(f.Error != "", h.P(h.Class("cui-field-error"), h.ID(errorID), glyph.Alert, g.Text(f.Error))),
-	}.Render(w)
+	if f.Error != "" || f.Invalid {
+		input.ARIA.Invalid = thtml.True
+	}
+	// placeholder " ": the label reads :placeholder-shown to tell the field empty
+	input.Class, input.ID, input.Type, input.Placeholder = attr.Classes(input.Class, "cui-field-input"), id, f.Type.value, " "
+	field := []thtml.Flow{
+		input,
+		thtml.Label{Class: []thtml.Class{"cui-field-label"}, For: id, Children: []thtml.Phrasing{thtml.Text(f.Label)}},
+	}
+	if f.Prefix != "" {
+		field = append(field, thtml.Span{Class: []thtml.Class{"cui-field-prefix"}, ID: prefixID, Children: []thtml.Phrasing{thtml.Text(f.Prefix)}})
+	}
+	nodes := []thtml.Flow{thtml.Div{Class: []thtml.Class{"cui-field"}, Children: field}}
+	if f.Help != "" {
+		nodes = append(nodes, thtml.P{Class: []thtml.Class{"cui-field-help"}, ID: helpID, Children: []thtml.Phrasing{thtml.Text(f.Help)}})
+	}
+	if f.Error != "" {
+		nodes = append(nodes, thtml.P{Class: []thtml.Class{"cui-field-error"}, ID: errorID, Children: []thtml.Phrasing{glyph.Alert, thtml.Text(f.Error)}})
+	}
+	return nodes
 }
+
+func (f Field) Render(w io.Writer) error { return thtml.RenderAll(w, f.HTML()) }

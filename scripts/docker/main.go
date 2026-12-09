@@ -123,11 +123,11 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 	if err = writeRepositoryTar(&archive, root, files); err != nil {
 		return 0, fmt.Errorf("archive repository: %w", err)
 	}
-	cpTo := exec.Command("docker", "cp", "-", container+":/src/ciderui")
-	cpTo.Stdin = &archive
-	cpTo.Stderr = os.Stderr
-	if err = cpTo.Run(); err != nil {
-		return 0, fmt.Errorf("docker cp to %s: %w", container, err)
+	if err = copyTree(container, "/src/ciderui", &archive); err != nil {
+		return 0, err
+	}
+	if err = copyLocalReplaces(root, container); err != nil {
+		return 0, err
 	}
 	start := exec.Command("docker", "start", "-a", container)
 	start.Stdout, start.Stderr = os.Stdout, os.Stderr
@@ -459,6 +459,62 @@ func ensureNoSymlinkParents(root, localPath string) error {
 // the files git tracks or would track, as they are on disk: a copy of the
 // whole checkout carried an untracked node_modules (101MB) and .claude/worktrees (124MB)
 // beside the repository's 11MB. test/pictures-changed stays out: the copy back fills it.
+func copyTree(container, dir string, archive io.Reader) error {
+	cpTo := exec.Command("docker", "cp", "-", container+":"+dir)
+	cpTo.Stdin = archive
+	cpTo.Stderr = os.Stderr
+	if err := cpTo.Run(); err != nil {
+		return fmt.Errorf("docker cp to %s: %w", container, err)
+	}
+	return nil
+}
+
+// copyLocalReplaces copies each module go.mod replaces with a directory beside the repository (thtml's checkout,
+// decision 72) to the same place beside /src/ciderui, where the repository's go.mod finds it. It is for the thtml
+// branch alone, while thtml is unpublished: it goes, with test/Dockerfile's line dropping the replace before its
+// download, when github.com/newlix/thtml is published and go.mod's replace is removed.
+func copyLocalReplaces(root, container string) error {
+	for _, dir := range localReplaces(readGoMod(root)) {
+		local := filepath.Join(root, dir)
+		files, err := repositoryFiles(local)
+		if err != nil {
+			return err
+		}
+		// each path under the directory's name, so the archive lands beside /src/ciderui as the directory itself
+		named := make([]string, len(files))
+		for i, file := range files {
+			named[i] = filepath.Base(dir) + "/" + file
+		}
+		var archive bytes.Buffer
+		if err = writeRepositoryTar(&archive, filepath.Dir(local), named); err != nil {
+			return fmt.Errorf("archive %s: %w", dir, err)
+		}
+		if err = copyTree(container, "/src", &archive); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func readGoMod(root string) string {
+	data, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	if err != nil {
+		return ""
+	}
+	return string(data)
+}
+
+var localReplace = regexp.MustCompile(`(?m)^replace \S+ => (\.\./[^\s/]+)\s*$`)
+
+// localReplaces is go.mod's replace directives to a directory beside the module's own, in their order.
+func localReplaces(goMod string) []string {
+	var dirs []string
+	for _, match := range localReplace.FindAllStringSubmatch(goMod, -1) {
+		dirs = append(dirs, match[1])
+	}
+	return dirs
+}
+
 func repositoryFiles(root string) ([]string, error) {
 	cmd := exec.Command("git", "ls-files", "-z", "-co", "--exclude-standard")
 	cmd.Dir = root

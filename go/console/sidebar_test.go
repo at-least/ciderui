@@ -7,21 +7,21 @@ import (
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
 	"github.com/at-least/ciderui/go/lucide"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 func sidebarNodes() console.ConsoleSidebar {
-	signOut := h.Form(h.Action("#sign-out"), h.Method("post"),
-		console.ConsoleBtn{Href: "", Label: "Sign Out", Submit: true, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false, Attrs: nil},
-	)
+	signOut := []thtml.Flow{thtml.Form{Action: "#sign-out", Method: thtml.MethodPost, Children: []thtml.Flow{
+		console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Type: thtml.ButtonTypeSubmit}, Label: "Sign Out", Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false},
+	}}}
 	return console.ConsoleSidebar{AriaLabel: "CrashCart", Home: "#home", Wordmark: "CrashCart", SkipLabel: "Skip to Content", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Footer: signOut, Current: "#issues", Sections: []console.ConsoleMenuSection{
 		{Title: "", Items: []console.ConsoleMenuItem{
 			{Href: "#projects", Label: "All Projects", Icon: lucide.LayoutGrid},
 			{Href: "#issues", Label: "All Issues", Icon: lucide.Bug},
 		}},
 		{Title: "Projects", Items: []console.ConsoleMenuItem{
-			{Href: "#shop", Label: "Shop", Icon: lucide.Icon{}},
-			{Href: "#demo", Label: "Demo Shop", Icon: lucide.Icon{}},
+			{Href: "#shop", Label: "Shop", Icon: thtml.SVG{}},
+			{Href: "#demo", Label: "Demo Shop", Icon: thtml.SVG{}},
 		}},
 		{Title: "", Items: []console.ConsoleMenuItem{
 			{Href: "#alerts", Label: "Alerts", Icon: lucide.Bell},
@@ -35,8 +35,8 @@ func TestSidebarRendersTheExample(t *testing.T) {
 
 func sidebar() console.ConsoleSidebar {
 	return console.ConsoleSidebar{AriaLabel: "x", Home: "/", Wordmark: "x", SkipLabel: "Skip", OpenAriaLabel: "Menu", CloseAriaLabel: "Close", Footer: nil, Current: "#y", Sections: []console.ConsoleMenuSection{
-		{Title: "", Items: []console.ConsoleMenuItem{{Href: "#x", Label: "x", Icon: lucide.Icon{}}}},
-		{Title: "", Items: []console.ConsoleMenuItem{{Href: "#y", Label: "y", Icon: lucide.Icon{}}, {Href: "#z", Label: "z", Icon: lucide.Icon{}}}},
+		{Title: "", Items: []console.ConsoleMenuItem{{Href: "#x", Label: "x", Icon: thtml.SVG{}}}},
+		{Title: "", Items: []console.ConsoleMenuItem{{Href: "#y", Label: "y", Icon: thtml.SVG{}}, {Href: "#z", Label: "z", Icon: thtml.SVG{}}}},
 	}}
 }
 
@@ -71,7 +71,7 @@ func TestSidebarPanics(t *testing.T) {
 
 func TestSidebarSetsASectionWithNoTitleAfterTheFirstApartByARule(t *testing.T) {
 	got := example.Render(sidebar())
-	if want := `<span class="cui-console-menu-label">x</span></a><hr class="cui-console-menu-rule"><a class="cui-console-menu-item" href="#y" aria-current="page">`; !strings.Contains(got, want) {
+	if want := `<span class="cui-console-menu-label">x</span></a><hr class="cui-console-menu-rule"><a href="#y" class="cui-console-menu-item" aria-current="page">`; !strings.Contains(got, want) {
 		t.Errorf("a Sidebar whose second section has no Title wrote\n%s\nwant …%s…, a rule between the first section's last item and the second's first", got, want)
 	}
 	if count := strings.Count(got, "<hr "); count != 1 {

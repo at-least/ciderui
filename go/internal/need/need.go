@@ -2,10 +2,13 @@
 // Go-path style: "<pkg>.<Type>.<Field>[i] needs a/an X".
 package need
 
-import "strconv"
+import (
+	"reflect"
+	"strconv"
+)
 
 // Field panics when value is ""; what carries its own article because a vowel rule would write "an URL".
-func Field(path, what, value string) {
+func Field[S ~string](path, what string, value S) {
 	if value == "" {
 		panic(path + " needs " + what)
 	}
@@ -19,4 +22,13 @@ func Some[T any](path, what string, values []T) {
 
 func At(path string, i int) string {
 	return path + "[" + strconv.Itoa(i) + "]"
+}
+
+// Unset panics when the caller set a field of its element that the part writes itself, value being that field, in the
+// words thtml's analyzer says it in where it sees the literal: here for the element built apart, which the analyzer
+// cannot follow.
+func Unset[T any](part, element, field string, value T) {
+	if !reflect.ValueOf(&value).Elem().IsZero() {
+		panic(part + " writes its " + element + "'s " + field + " itself: leave " + field + " out, and set what the part's own fields offer")
+	}
 }

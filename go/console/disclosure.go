@@ -3,22 +3,29 @@ package console
 import (
 	"io"
 
+	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 // ConsoleDisclosure is the HIG's disclosure control.
 type ConsoleDisclosure struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	Summary  string
-	Children g.Node
+	Children []thtml.Flow
 }
 
-func (d ConsoleDisclosure) Render(w io.Writer) error {
+func (d ConsoleDisclosure) HTML() []thtml.Flow {
 	need.Field("console.ConsoleDisclosure", "a Summary", d.Summary)
-	return h.Details(h.Class("cui-console-disclosure"),
-		h.Summary(h.Class("cui-console-disclosure-summary"), lucide.ChevronRight.Class("cui-console-disclosure-chevron"), g.Text(d.Summary)),
-		d.Children,
-	).Render(w)
+	children := []thtml.DetailsChild{thtml.Summary{Class: class("cui-console-disclosure-summary"), Children: []thtml.SummaryChild{
+		glyph.Class(lucide.ChevronRight, "cui-console-disclosure-chevron"), thtml.Text(d.Summary),
+	}}}
+	for _, child := range d.Children {
+		children = append(children, child)
+	}
+	return []thtml.Flow{thtml.Details{Class: class("cui-console-disclosure"), Children: children}}
 }
+
+func (d ConsoleDisclosure) Render(w io.Writer) error { return thtml.RenderAll(w, d.HTML()) }

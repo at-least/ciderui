@@ -8,8 +8,7 @@ import (
 
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/document"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 var errDiskFull = errors.New("disk full")
@@ -20,8 +19,8 @@ var home = document.Page{
 	Title:      "Home",
 	Stylesheet: "/ciderui.css",
 	Head:       nil,
-	Class:      "",
-	BodyClass:  "",
+	Class:      nil,
+	BodyClass:  nil,
 	Children:   nil,
 }
 
@@ -31,10 +30,6 @@ func panicOf(run func()) (recovered any) {
 	run()
 	return nil
 }
-
-type failingNode struct{}
-
-func (failingNode) Render(io.Writer) error { return errDiskFull }
 
 type failingWriter struct{}
 
@@ -52,7 +47,7 @@ func render(t *testing.T, page document.Page) string {
 func TestPageRendersTheDocumentAroundItsParts(t *testing.T) {
 	t.Parallel()
 
-	siteSheet := h.Link(h.Rel("stylesheet"), h.Href("/site.css"))
+	siteSheet := thtml.Link{Rel: []thtml.Rel{thtml.RelStylesheet}, Href: "/site.css"}
 	for _, row := range []struct {
 		name string
 		page document.Page
@@ -65,17 +60,17 @@ func TestPageRendersTheDocumentAroundItsParts(t *testing.T) {
 				Lang:       "fr",
 				Title:      "Tom & Jerry <3",
 				Stylesheet: "/ciderui.css",
-				Head:       siteSheet,
-				Class:      "theme-dark",
-				BodyClass:  "app-shell",
-				Children:   h.Main(g.Text("Hello")),
+				Head:       []thtml.Metadata{siteSheet},
+				Class:      []thtml.Class{"theme-dark"},
+				BodyClass:  []thtml.Class{"app-shell"},
+				Children:   []thtml.Flow{thtml.Main{Children: []thtml.Flow{thtml.Text("Hello")}}},
 			},
-			want: `<!doctype html><html lang="fr" class="theme-dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tom &amp; Jerry &lt;3</title><link rel="stylesheet" href="/ciderui.css"><link rel="stylesheet" href="/site.css"></head><body class="app-shell"><main>Hello</main></body></html>`,
+			want: `<!DOCTYPE html><html class="theme-dark" lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tom &amp; Jerry &lt;3</title><link href="/ciderui.css" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body class="app-shell"><main>Hello</main></body></html>`,
 		},
 		{
 			name: "no class, head or children writes no attribute or node for them",
 			page: home,
-			want: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><link rel="stylesheet" href="/ciderui.css"></head><body></body></html>`,
+			want: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home</title><link href="/ciderui.css" rel="stylesheet"></head><body></body></html>`,
 		},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -124,7 +119,7 @@ func TestPagePanicsWhenCheckMarkupRefusesItsMarkup(t *testing.T) {
 		t.Fatalf("CheckMarkup(%s) found %d problems, want 2: %q", markup, len(problems), problems)
 	}
 	page := home
-	page.Children = g.Raw(markup)
+	page.Children = []thtml.Flow{thtml.Raw(markup)} //thtml:raw markup CheckMarkup refuses, which no typed part writes
 	want := "site.Page, refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n")
 	got := panicOf(func() {
 		if err := page.Render(io.Discard); err != nil {
@@ -140,10 +135,10 @@ func TestPageReturnsAChildsErrorAndWritesNothing(t *testing.T) {
 	t.Parallel()
 
 	page := home
-	page.Children = g.Group{h.Main(g.Text("Saved")), failingNode{}}
+	page.Children = []thtml.Flow{thtml.Main{Children: []thtml.Flow{thtml.Text("Saved")}}, thtml.Div{Class: []thtml.Class{"two words"}}}
 	var out strings.Builder
-	if err := page.Render(&out); !errors.Is(err, errDiskFull) {
-		t.Errorf("Page.Render() with a failing child = %v, want %v", err, errDiskFull)
+	if err := page.Render(&out); err == nil {
+		t.Error("Page.Render() with a child thtml refuses returned no error, want its refusal")
 	}
 	if out.Len() != 0 {
 		t.Errorf("Page.Render() with a failing child wrote %q, want nothing", out.String())

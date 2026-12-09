@@ -10,6 +10,8 @@ import (
 	"path"
 	"strings"
 	"sync"
+
+	"github.com/newlix/thtml"
 )
 
 // written by the gate and by scripts/docker, as every run begins
@@ -55,9 +57,9 @@ var (
 
 // SiteStylesheet is the URL of the site set's stylesheet, changing with its
 // content, so a browser never holds an old one after a site upgrades the module.
-func SiteStylesheet() string { return site().url }
+func SiteStylesheet() thtml.URL { return thtml.URL(site().url) }
 
-func ConsoleStylesheet() string { return console().url }
+func ConsoleStylesheet() thtml.URL { return thtml.URL(console().url) }
 
 func (s stylesheet) serve(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
@@ -75,10 +77,10 @@ func (s stylesheet) serve(w http.ResponseWriter, r *http.Request) {
 func Assets() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case SiteStylesheet():
+		case site().url:
 			site().serve(w, r)
 			return
-		case ConsoleStylesheet():
+		case console().url:
 			console().serve(w, r)
 			return
 		}

@@ -23,7 +23,7 @@ func page(doc pageDoc) string {
 }
 
 func sitePage(body string) string {
-	return page(pageDoc{stylesheet: ciderui.SiteStylesheet(), body: body})
+	return page(pageDoc{stylesheet: string(ciderui.SiteStylesheet()), body: body})
 }
 
 func TestEveryExamplePasses(t *testing.T) {
@@ -69,8 +69,8 @@ func TestCheckMarkupNamesTheNearestClass(t *testing.T) {
 		{"two letters too many", `<span class="cui-console-baddgee">a</span>`, []string{`class "cui-console-baddgee" on <span class="cui-console-baddgee">: ciderui has no such class; did you mean cui-console-badge`}},
 		{"two letters missing", `<span class="cui-console-bge">a</span>`, []string{`class "cui-console-bge" on <span class="cui-console-bge">: ciderui has no such class; did you mean cui-console-badge`}},
 		{"a class after other letters", `<a class="cui-cui-btn">a</a>`, []string{`class "cui-cui-btn" on <a class="cui-cui-btn">: ciderui has no such class`}},
-		{"on a page, not the other set's nearest", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet(), body: `<a class="cui-bnt">a</a>`}), []string{`class "cui-bnt" on <a class="cui-bnt">: the console stylesheet this page links has no such class`}},
-		{"on a page, not the other set's part", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet(), body: `<li class="cui-list-zzzzzz">a</li>`}), []string{`class "cui-list-zzzzzz" on <li class="cui-list-zzzzzz">: the console stylesheet this page links has no such class`}},
+		{"on a page, not the other set's nearest", page(pageDoc{stylesheet: string(ciderui.ConsoleStylesheet()), body: `<a class="cui-bnt">a</a>`}), []string{`class "cui-bnt" on <a class="cui-bnt">: the console stylesheet this page links has no such class`}},
+		{"on a page, not the other set's part", page(pageDoc{stylesheet: string(ciderui.ConsoleStylesheet()), body: `<li class="cui-list-zzzzzz">a</li>`}), []string{`class "cui-list-zzzzzz" on <li class="cui-list-zzzzzz">: the console stylesheet this page links has no such class`}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -100,16 +100,16 @@ func TestCheckMarkupNamesASlotsUtility(t *testing.T) {
 	}
 	cases = append(cases, []markupCase{
 		{"a --color-* slot, under two variants and with an opacity", `<hr class="dark:md:border-(--cui-c-console-neutral-border-tertiary)/50">`, []string{`class "dark:md:border-(--cui-c-console-neutral-border-tertiary)/50" on <hr class="dark:md:border-(--cui-c-console-neutral-border-tertiary)/50">: write dark:md:border-divider/50, the set's name for this color`}},
-		{"a site page's slot", page(pageDoc{stylesheet: ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-text-2)">a</p>`}), []string{`class "text-(--cui-c-text-2)" on <p class="text-(--cui-c-text-2)">: write text-secondary, the set's name for this color`}},
-		{"a site page's error slot", page(pageDoc{stylesheet: ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-error)">a</p>`}), []string{`class "text-(--cui-c-error)" on <p class="text-(--cui-c-error)">: write text-error, the set's name for this color`}},
-		{"a console page's error slot", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-console-error-label-primary)">a</p>`}), []string{`class "text-(--cui-c-console-error-label-primary)" on <p class="text-(--cui-c-console-error-label-primary)">: write text-error, the set's name for this color`}},
+		{"a site page's slot", page(pageDoc{stylesheet: string(ciderui.SiteStylesheet()) + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-text-2)">a</p>`}), []string{`class "text-(--cui-c-text-2)" on <p class="text-(--cui-c-text-2)">: write text-secondary, the set's name for this color`}},
+		{"a site page's error slot", page(pageDoc{stylesheet: string(ciderui.SiteStylesheet()) + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-error)">a</p>`}), []string{`class "text-(--cui-c-error)" on <p class="text-(--cui-c-error)">: write text-error, the set's name for this color`}},
+		{"a console page's error slot", page(pageDoc{stylesheet: string(ciderui.ConsoleStylesheet()) + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-console-error-label-primary)">a</p>`}), []string{`class "text-(--cui-c-console-error-label-primary)" on <p class="text-(--cui-c-console-error-label-primary)">: write text-error, the set's name for this color`}},
 		{"a ground's slot", `<div class="bg-(--cui-c-console-card)">a</div>`, []string{`class "bg-(--cui-c-console-card)" on <div class="bg-(--cui-c-console-card)">: write bg-alt, the set's name for this color`}},
 		{"a fragment's site slot", `<p class="text-(--cui-c-text-2)">a</p>`, []string{`class "text-(--cui-c-text-2)" on <p class="text-(--cui-c-text-2)">: write text-secondary, the set's name for this color`}},
 		{"a slot left open", `<p class="text-(--cui-c-text-2">a</p>`, nil},
 		{"a slot with no utility name, under a variant and with an opacity", `<p class="md:text-(--cui-c-console-brand-label-secondary)/50">a</p>`, nil},
 		{"a text color's slot as a ground, which no utility names", `<p class="bg-(--cui-c-console-neutral-label-secondary)">a</p>`, nil},
-		{"the other set's slot on a console page", page(pageDoc{stylesheet: ciderui.ConsoleStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-text-2)">a</p>`}), nil},
-		{"the other set's slot on a page", page(pageDoc{stylesheet: ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-console-neutral-label-secondary)">a</p>`}), nil},
+		{"the other set's slot on a console page", page(pageDoc{stylesheet: string(ciderui.ConsoleStylesheet()) + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-text-2)">a</p>`}), nil},
+		{"the other set's slot on a page", page(pageDoc{stylesheet: string(ciderui.SiteStylesheet()) + `"><link rel="stylesheet" href="/own.css`, body: `<p class="text-(--cui-c-console-neutral-label-secondary)">a</p>`}), nil},
 	}...)
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -241,8 +241,8 @@ func TestCheckMarkupReadsThePagesStylesheet(t *testing.T) {
 	cases := []markupCase{
 		{"a data-* only the other set selects is the page's own", sitePage(`<a class="cui-btn" data-color="purple">a</a>`), nil},
 		{"on a site page, the site stylesheet named", sitePage(`<li class="cui-zzzzzz">a</li>`), []string{`class "cui-zzzzzz" on <li class="cui-zzzzzz">: the site stylesheet this page links has no such class`}},
-		{"a link in the text to a stylesheet is not the page's", `<a href="` + ciderui.ConsoleStylesheet() + `">a</a><button class="cui-btn">a</button>`, nil},
-		{"a site part on a console page in capitals", `<!doctype html><HTML><HEAD><LINK rel="stylesheet" href="` + ciderui.ConsoleStylesheet() + `"></HEAD><BODY><button class="cui-btn">a</button></BODY></HTML>`, []string{`class "cui-btn" on <button class="cui-btn">: a site class; this page links the console stylesheet`}},
+		{"a link in the text to a stylesheet is not the page's", `<a href="` + string(ciderui.ConsoleStylesheet()) + `">a</a><button class="cui-btn">a</button>`, nil},
+		{"a site part on a console page in capitals", `<!doctype html><HTML><HEAD><LINK rel="stylesheet" href="` + string(ciderui.ConsoleStylesheet()) + `"></HEAD><BODY><button class="cui-btn">a</button></BODY></HTML>`, []string{`class "cui-btn" on <button class="cui-btn">: a site class; this page links the console stylesheet`}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

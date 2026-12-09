@@ -3,27 +3,31 @@ package console
 import (
 	"io"
 
+	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-// ConsoleCheckbox is a checkbox and its words. Control writes attrs on the
-// page's own <input>, which keeps its name, value and state.
+// ConsoleCheckbox is a checkbox and its words, on the page's own <input>, Input, which keeps its name, value, state
+// and the page's classes; its type is the part's, its class first.
 type ConsoleCheckbox struct {
-	Label   string
-	Control func(attrs g.Node) g.Node
+	thtml.PhrasingPart `exhaustruct:"optional"`
+
+	Label string
+	Input thtml.Input `thtml:"owns=Type"`
 }
 
-func (c ConsoleCheckbox) Render(w io.Writer) error {
+func (c ConsoleCheckbox) HTML() []thtml.Phrasing {
 	need.Field("console.ConsoleCheckbox", "a Label", c.Label)
-	if c.Control == nil {
-		panic("console.ConsoleCheckbox needs a Control")
-	}
-	return h.Label(h.Class("cui-console-checkbox"),
-		c.Control(g.Group{h.Class("cui-console-checkbox-input"), h.Type("checkbox")}),
-		h.Span(h.Class("cui-console-checkbox-box"), h.Aria("hidden", "true"), lucide.Check, lucide.Minus),
-		g.Text(c.Label),
-	).Render(w)
+	input := c.Input
+	need.Unset("console.ConsoleCheckbox", "Input", "Type", input.Type)
+	input.Class, input.Type = attr.Classes(input.Class, "cui-console-checkbox-input"), thtml.InputTypeCheckbox
+	return []thtml.Phrasing{thtml.Label{Class: class("cui-console-checkbox"), Children: []thtml.Phrasing{
+		input,
+		thtml.Span{Class: class("cui-console-checkbox-box"), ARIA: thtml.ARIA{Hidden: thtml.True}, Children: []thtml.Phrasing{lucide.Check, lucide.Minus}},
+		thtml.Text(c.Label),
+	}}}
 }
+
+func (c ConsoleCheckbox) Render(w io.Writer) error { return thtml.RenderAll(w, c.HTML()) }

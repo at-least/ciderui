@@ -31,8 +31,8 @@ type set struct{ name, url, rule string }
 
 func sets() []set {
 	return []set{
-		{"site", ciderui.SiteStylesheet(), ".cui-btn"},
-		{"console", ciderui.ConsoleStylesheet(), ".cui-console-btn"},
+		{"site", string(ciderui.SiteStylesheet()), ".cui-btn"},
+		{"console", string(ciderui.ConsoleStylesheet()), ".cui-console-btn"},
 	}
 }
 

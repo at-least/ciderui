@@ -4,19 +4,34 @@ import (
 	"slices"
 	"strconv"
 
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-func optionalText(el func(...g.Node) g.Node, class, text string) g.Node {
-	if text == "" {
+func text(s string) []thtml.Phrasing { return []thtml.Phrasing{thtml.Text(s)} }
+
+func class(c thtml.Class) []thtml.Class { return []thtml.Class{c} }
+
+// optionalP and optionalSpan are a line of words in its class, or none where it has no words.
+func optionalP(c thtml.Class, words string) []thtml.Flow {
+	if words == "" {
 		return nil
 	}
-	return el(h.Class(class), g.Text(text))
+	return []thtml.Flow{thtml.P{Class: class(c), Children: text(words)}}
 }
 
-func pageLink(class, href string, current bool, content g.Node) g.Node {
-	return h.A(h.Class(class), h.Href(href), g.If(current, h.Aria("current", "page")), content)
+func optionalSpan(c thtml.Class, words string) []thtml.Phrasing {
+	if words == "" {
+		return nil
+	}
+	return []thtml.Phrasing{thtml.Span{Class: class(c), Children: text(words)}}
+}
+
+func pageLink(c thtml.Class, href thtml.URL, current bool, content []thtml.Phrasing) thtml.A {
+	link := thtml.A{Class: class(c), Href: href, Children: content}
+	if current {
+		link.ARIA.Current = thtml.AriaCurrentPage
+	}
+	return link
 }
 
 type distinct struct {

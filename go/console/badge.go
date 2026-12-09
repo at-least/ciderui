@@ -5,8 +5,7 @@ import (
 
 	"github.com/at-least/ciderui/go/internal/attr"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 type ConsoleColor struct{ value string }
@@ -22,14 +21,15 @@ var (
 // ConsoleBadge: a colored mark before a word is [ConsoleStatus], not a badge
 // (decision 27).
 type ConsoleBadge struct {
+	thtml.PhrasingPart `exhaustruct:"optional"`
+
 	Label string
 	Color ConsoleColor
 }
 
-func (b ConsoleBadge) Render(w io.Writer) error {
+func (b ConsoleBadge) HTML() []thtml.Phrasing {
 	need.Field("console.ConsoleBadge", "a Label", b.Label)
-	return h.Span(h.Class("cui-console-badge"),
-		attr.Optional("data-color", b.Color.value),
-		g.Text(b.Label),
-	).Render(w)
+	return []thtml.Phrasing{thtml.Span{Class: class("cui-console-badge"), Dataset: attr.Data("color", b.Color.value), Children: text(b.Label)}}
 }
+
+func (b ConsoleBadge) Render(w io.Writer) error { return thtml.RenderAll(w, b.HTML()) }

@@ -140,8 +140,7 @@ linters:
             - github.com/at-least/ciderui/go/site
             - github.com/at-least/ciderui/go/console
             - github.com/at-least/ciderui/go/lucide
-            - maragu.dev/gomponents
-            - maragu.dev/gomponents/html
+            - github.com/newlix/thtml
     forbidigo:
       analyze-types: true
       forbid:

@@ -81,8 +81,9 @@ func makeConsumerModule(t *testing.T, body string) string {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	goMod := "module example.com/consumer\n\ngo 1.26.0\n\nrequire github.com/at-least/ciderui v0.0.0\n\nreplace github.com/at-least/ciderui => " + checkout + "\n"
-	mainGo := "package main\n\nimport (\n\t\"os\"\n\n\t\"github.com/at-least/ciderui/go/site\"\n)\n\nfunc main() {\n\t" + body + "\n}\n"
+	// a dependency's replace is not the consumer's: thtml's local checkout, beside ciderui's, is named again
+	goMod := "module example.com/consumer\n\ngo 1.26.0\n\nrequire (\n\tgithub.com/at-least/ciderui v0.0.0\n\tgithub.com/newlix/thtml v0.0.0\n)\n\nreplace github.com/at-least/ciderui => " + checkout + "\n\nreplace github.com/newlix/thtml => " + filepath.Join(checkout, "..", "thtml") + "\n"
+	mainGo := "package main\n\nimport (\n\t\"os\"\n\n\t\"github.com/at-least/ciderui/go/site\"\n\t\"github.com/newlix/thtml\"\n)\n\nfunc main() {\n\t" + body + "\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +98,7 @@ const cideruiUsage = "usage: go tool ciderui check ./...: fails a ciderui struct
 
 func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t *testing.T) {
 	bin := buildCLI(t)
-	literal := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
+	literal := `site.Btn[thtml.A]{Element: thtml.A{Href: "/buy"}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}.Render(os.Stdout)`
 	complete := cliEnv{bin: bin, dir: makeConsumerModule(t, literal), environ: consumerEnviron()}
 
 	for _, tc := range []struct {
@@ -118,8 +119,8 @@ func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t
 		t.Errorf("ciderui check(complete) = (code %d, stdout %q, stderr %q), want (0, \"\", \"\")", code, stdout, stderr)
 	}
 
-	incomplete := cliEnv{bin: bin, dir: makeConsumerModule(t, strings.Replace(literal, " FullWidth: false,", "", 1)), environ: consumerEnviron()}
-	if code, stdout, stderr := runCLI(t, incomplete, "check", "./..."); code == 0 || stdout != "" || !strings.Contains(stderr, "site.Btn is missing field FullWidth") {
+	incomplete := cliEnv{bin: bin, dir: makeConsumerModule(t, strings.Replace(literal, ", FullWidth: false", "", 1)), environ: consumerEnviron()}
+	if code, stdout, stderr := runCLI(t, incomplete, "check", "./..."); code == 0 || stdout != "" || !strings.Contains(stderr, "is missing field FullWidth") {
 		t.Errorf("ciderui check(incomplete) = (code %d, stdout %q, stderr %q), want non-zero and missing FullWidth message", code, stdout, stderr)
 	}
 	if code, stdout, stderr := runCLI(t, complete, "check", "nomatch/..."); code != 1 || stdout != "" || stderr != "ciderui check: nomatch/... matched no packages\n" {
@@ -131,7 +132,7 @@ func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t
 // cache it cannot name comes under pinned's prefix
 func TestCideruiCommandNeedsNoCacheDirectoryToCheckOrToSayItsUsage(t *testing.T) {
 	bin := buildCLI(t)
-	complete := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
+	complete := `site.Btn[thtml.A]{Element: thtml.A{Href: "/buy"}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}.Render(os.Stdout)`
 	dir := makeConsumerModule(t, complete)
 	// go finds its own build cache and module directory through the home directory
 	for _, name := range []string{"GOCACHE", "GOPATH"} {
@@ -218,7 +219,7 @@ func TestCideruiCommandCSSCompilesUtilitiesAndRefusesInvalidInputs(t *testing.T)
 
 func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
 	bin := buildCLI(t)
-	dir := makeConsumerModule(t, `site.Btn{}.Render(os.Stdout); undefinedName()`)
+	dir := makeConsumerModule(t, `site.Btn[thtml.A]{}.Render(os.Stdout); undefinedName()`)
 	cli := cliEnv{bin: bin, dir: dir, environ: consumerEnviron()}
 	code, stdout, stderr := runCLI(t, cli, "check", "./...")
 	if want := "ciderui check: not checked: example.com/consumer\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
@@ -246,8 +247,8 @@ func TestCideruiCommandRefusesAFlagWhereverItIsWritten(t *testing.T) {
 	}
 }
 
-// main.go's body is its line 10, a tab in
-const missingFullWidth = `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, Attrs: nil, Class: ""}.Render(os.Stdout)`
+// main.go's body is its line 11, a tab in
+const missingFullWidth = `site.Btn[thtml.A]{Element: thtml.A{Href: "/buy"}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium}.Render(os.Stdout)`
 
 // 3 is the code go vet's drivers exit with for a diagnostic, which a site's build tells from 1, a package not checked
 func TestCideruiCheckExitsThreeWithTheFileAndLineOfALiteralThatLeavesAFieldOut(t *testing.T) {
@@ -255,14 +256,14 @@ func TestCideruiCheckExitsThreeWithTheFileAndLineOfALiteralThatLeavesAFieldOut(t
 	dir := makeConsumerModule(t, missingFullWidth)
 	cli := cliEnv{bin: bin, dir: dir, environ: consumerEnviron()}
 	code, stdout, stderr := runCLI(t, cli, "check", "./...")
-	if want := "main.go:10:2: site.Btn is missing field FullWidth\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
+	if want := "main.go:11:2: site.Btn is missing field FullWidth\n"; code != 3 || stdout != "" || !strings.HasSuffix(stderr, string(filepath.Separator)+want) || strings.Count(stderr, "\n") != 1 {
 		t.Errorf("ciderui check(a literal with no FullWidth) = (code %d, stdout %q, stderr %q), want (3, \"\", one line ending in %q)", code, stdout, stderr, want)
 	}
 }
 
 func TestCideruiCheckReadsAPackagesTestFiles(t *testing.T) {
 	bin := buildCLI(t)
-	complete := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
+	complete := `site.Btn[thtml.A]{Element: thtml.A{Href: "/buy"}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}.Render(os.Stdout)`
 	dir := makeConsumerModule(t, complete)
 	testGo := "package main\n\nimport (\n\t\"testing\"\n\n\t\"github.com/at-least/ciderui/go/console\"\n)\n\nfunc TestBadge(t *testing.T) {\n\t_ = console.ConsoleBadge{Label: \"Live\"}\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "main_test.go"), []byte(testGo), 0o644); err != nil {
@@ -297,7 +298,7 @@ func TestCideruiCheckExitsOneNamingEachPackageItCouldNotCheckInOrderThoughAnothe
 	if want := "ciderui check: not checked: example.com/consumer/alpha example.com/consumer/zeta\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
 		t.Errorf("ciderui check(a package that does not compile, one that imports it and one diagnosed) = (code %d, stdout %q, stderr %q), want (1, \"\", ending in %q)", code, stdout, stderr, want)
 	}
-	if want := "main.go:10:2: site.Btn is missing field FullWidth\n"; !strings.Contains(stderr, want) {
+	if want := "main.go:11:2: site.Btn is missing field FullWidth\n"; !strings.Contains(stderr, want) {
 		t.Errorf("ciderui check(a package that does not compile, one that imports it and one diagnosed) printed %q, want the checked package's line %q too", stderr, want)
 	}
 }

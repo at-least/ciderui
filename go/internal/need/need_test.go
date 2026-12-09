@@ -60,3 +60,28 @@ func TestAtNumbersTheItemFromZero(t *testing.T) {
 		t.Errorf(`At("console.ConsoleTable.Rows", 2) = %q, want %q`, got, want)
 	}
 }
+
+func TestUnsetPanicsInTheAnalyzersWordsOnAFieldTheCallerSet(t *testing.T) {
+	var got any
+	func() {
+		defer func() { got = recover() }()
+		need.Unset("site.Btn", "Element", "Children", []string{"x"})
+	}()
+	const want = "site.Btn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"
+	if got != want {
+		t.Errorf("Unset of a set field panicked with %v, want %q", got, want)
+	}
+}
+
+func TestUnsetOfAZeroValueDoesNotPanic(t *testing.T) {
+	var got any
+	func() {
+		defer func() { got = recover() }()
+		need.Unset("site.Btn", "Element", "Children", []string(nil))
+		need.Unset("site.Field", "Input", "Type", "")
+		need.Unset("site.Field", "Input", "ARIA", struct{ Label string }{Label: ""})
+	}()
+	if got != nil {
+		t.Errorf("Unset of zero values panicked with %v, want no panic", got)
+	}
+}

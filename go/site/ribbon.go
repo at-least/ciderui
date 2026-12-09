@@ -3,17 +3,20 @@ package site
 import (
 	"io"
 
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
+// Ribbon is apple.com's line above a page, its words in the ribbon's one paragraph.
 type Ribbon struct {
-	// Children: a <p>.
-	Children g.Node
+	thtml.FlowPart `exhaustruct:"optional"`
+
+	Children []thtml.Phrasing
 }
 
-func (r Ribbon) Render(w io.Writer) error {
-	return h.Div(h.Class("cui-ribbon"),
-		h.Div(h.Class("cui-ribbon-content"), r.Children),
-	).Render(w)
+func (r Ribbon) HTML() []thtml.Flow {
+	return []thtml.Flow{thtml.Div{Class: []thtml.Class{"cui-ribbon"}, Children: []thtml.Flow{
+		thtml.Div{Class: []thtml.Class{"cui-ribbon-content"}, Children: []thtml.Flow{thtml.P{Children: r.Children}}},
+	}}}
 }
+
+func (r Ribbon) Render(w io.Writer) error { return thtml.RenderAll(w, r.HTML()) }

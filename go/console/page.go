@@ -6,13 +6,13 @@ import (
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/document"
 	"github.com/at-least/ciderui/go/internal/need"
-	g "maragu.dev/gomponents"
+	"github.com/newlix/thtml"
 )
 
 // ConsoleScheme is the page's colors: the zero value follows the system's
 // appearance (decision 35); ConsoleSchemeLight holds the page light, its
 // <html>'s class.
-type ConsoleScheme struct{ value string }
+type ConsoleScheme struct{ value thtml.Class }
 
 var (
 	ConsoleSchemeSystem = ConsoleScheme{value: ""}
@@ -28,16 +28,20 @@ type ConsolePage struct {
 	Lang string
 	// Head: what the page's head adds after the kit's stylesheet (a site's own
 	// utilities' stylesheet, a script).
-	Head    g.Node
+	Head    []thtml.Metadata
 	Scheme  ConsoleScheme
 	Content ConsoleContent
 	// Overlays: what the page shows over its Content, written after it in
 	// <body>, outside the <main> a page's script may swap: its <dialog>s.
-	Overlays g.Node
+	Overlays []thtml.Flow
 }
 
 func (p ConsolePage) Render(w io.Writer) error {
-	return document.Page{Owner: "console.ConsolePage", Lang: p.Lang, Title: p.Content.pageTitle(), Stylesheet: ciderui.ConsoleStylesheet(), Head: p.Head, Class: p.Scheme.value, BodyClass: "cui-console-page", Children: g.Group{p.Content, p.Overlays}}.Render(w)
+	var scheme []thtml.Class
+	if p.Scheme.value != "" {
+		scheme = class(p.Scheme.value)
+	}
+	return document.Page{Owner: "console.ConsolePage", Lang: p.Lang, Title: p.Content.pageTitle(), Stylesheet: ciderui.ConsoleStylesheet(), Head: p.Head, Class: scheme, BodyClass: class("cui-console-page"), Children: append([]thtml.Flow{p.Content}, p.Overlays...)}.Render(w)
 }
 
 func (c ConsoleContent) pageTitle() string {

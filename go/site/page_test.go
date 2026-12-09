@@ -6,18 +6,17 @@ import (
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/go/internal/example"
 	"github.com/at-least/ciderui/go/site"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 func page() site.Page {
-	return site.Page{Lang: "zh-Hant", Title: "課程", Head: nil, Children: h.P(g.Text("x"))}
+	return site.Page{Lang: "zh-Hant", Title: "課程", Head: nil, Children: []thtml.Flow{thtml.P{Children: text("x")}}}
 }
 
 func TestPageWritesTheDocumentItsHeadAfterTheStylesheet(t *testing.T) {
 	doc := page()
-	doc.Head = h.Link(h.Rel("stylesheet"), h.Href("/own.css"))
-	want := `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>課程</title><link rel="stylesheet" href="` + ciderui.SiteStylesheet() + `"><link rel="stylesheet" href="/own.css"></head><body><p>x</p></body></html>`
+	doc.Head = []thtml.Metadata{thtml.Link{Rel: []thtml.Rel{thtml.RelStylesheet}, Href: "/own.css"}}
+	want := `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>課程</title><link href="` + string(ciderui.SiteStylesheet()) + `" rel="stylesheet"><link href="/own.css" rel="stylesheet"></head><body><p>x</p></body></html>`
 	if got := example.Render(doc); got != want {
 		t.Errorf("the page is not the document with its head after the site stylesheet\n got: %s\nwant: %s", got, want)
 	}

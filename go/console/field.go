@@ -3,50 +3,85 @@ package console
 import (
 	"io"
 
+	"github.com/at-least/ciderui/go/internal/attr"
+	"github.com/at-least/ciderui/go/internal/glyph"
 	"github.com/at-least/ciderui/go/internal/need"
 	"github.com/at-least/ciderui/go/lucide"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
-// ConsoleSelect boxes the page's own <select>: a [ConsoleField]'s Control, or
-// a <select class="cui-console-field-input"> of the page's outside one. A text
-// field is the page's own <input> or <textarea> and needs no type here.
+// ConsoleSelect boxes the page's own <select>, Select, which keeps its name, options and the page's classes, the
+// field's class first: a [ConsoleField]'s Control writes one, or a page outside a field. A text field is a
+// ConsoleField of an <input> or a <textarea>.
 type ConsoleSelect struct {
-	Children g.Node
+	thtml.PhrasingPart `exhaustruct:"optional"`
+
+	Select thtml.Select
 }
 
-func (s ConsoleSelect) Render(w io.Writer) error {
-	return h.Span(h.Class("cui-console-select"),
-		s.Children,
-		lucide.ChevronsUpDown.Class("cui-console-select-chevron"),
-	).Render(w)
+func (s ConsoleSelect) HTML() []thtml.Phrasing {
+	selection := s.Select
+	selection.Class = attr.Classes(selection.Class, "cui-console-field-input")
+	return []thtml.Phrasing{thtml.Span{Class: class("cui-console-select"), Children: []thtml.Phrasing{
+		selection,
+		glyph.Class(lucide.ChevronsUpDown, "cui-console-select-chevron"),
+	}}}
 }
 
-// ConsoleField is a control under its label, and an error under it. Control
-// writes attrs on the page's own <input>, <textarea> or <select>: the page
-// cannot forget them or get an id wrong.
-type ConsoleField struct {
-	ID      string
+func (s ConsoleSelect) Render(w io.Writer) error { return thtml.RenderAll(w, s.HTML()) }
+
+// ConsoleField is a control under its label, and an error under it, on the page's own <input>, <textarea> or
+// <select>, Control: its id (required: the label's for), name, value, placeholder, disabled, htmx and the page's
+// classes are the page's; its ARIA is the field's, which wires the error, and its class goes first. A <select> is
+// boxed as [ConsoleSelect] boxes it.
+type ConsoleField[C thtml.Input | thtml.Textarea | thtml.Select] struct {
+	thtml.FlowPart `exhaustruct:"optional"`
+
 	Label   string
 	Error   string
-	Control func(attrs g.Node) g.Node
+	Control C `thtml:"owns=ARIA"`
 }
 
-func (f ConsoleField) Render(w io.Writer) error {
-	need.Field("console.ConsoleField", "an ID", f.ID)
+func (f ConsoleField[C]) HTML() []thtml.Flow {
 	need.Field("console.ConsoleField", "a Label", f.Label)
-	if f.Control == nil {
-		panic("console.ConsoleField needs a Control")
+	var id thtml.ID
+	var owned thtml.ARIA
+	var control func(thtml.ARIA) thtml.Flow
+	switch c := any(f.Control).(type) {
+	case thtml.Input:
+		id, owned = c.ID, c.ARIA
+		control = func(aria thtml.ARIA) thtml.Flow {
+			c.Class, c.ARIA = attr.Classes(c.Class, "cui-console-field-input"), aria
+			return c
+		}
+	case thtml.Textarea:
+		id, owned = c.ID, c.ARIA
+		control = func(aria thtml.ARIA) thtml.Flow {
+			c.Class, c.ARIA = attr.Classes(c.Class, "cui-console-field-input"), aria
+			return c
+		}
+	case thtml.Select:
+		id, owned = c.ID, c.ARIA
+		control = func(aria thtml.ARIA) thtml.Flow {
+			c.ARIA = aria
+			return ConsoleSelect{Select: c}
+		}
 	}
-	errorID := f.ID + "-error"
-	return h.Div(h.Class("cui-console-field"),
-		h.Label(h.Class("cui-console-field-label"), h.For(f.ID), g.Text(f.Label)),
-		f.Control(g.Group{
-			h.Class("cui-console-field-input"),
-			h.ID(f.ID),
-			g.If(f.Error != "", g.Group{h.Aria("invalid", "true"), h.Aria("describedby", errorID)}),
-		}),
-		g.If(f.Error != "", h.P(h.Class("cui-console-field-error"), h.ID(errorID), g.Text(f.Error))),
-	).Render(w)
+	need.Field("console.ConsoleField.Control", "an ID", id)
+	need.Unset("console.ConsoleField", "Control", "ARIA", owned)
+	errorID := id + "-error"
+	var aria thtml.ARIA
+	if f.Error != "" {
+		aria = thtml.ARIA{Invalid: thtml.True, Describedby: []thtml.ID{errorID}}
+	}
+	content := []thtml.Flow{
+		thtml.Label{Class: class("cui-console-field-label"), For: id, Children: text(f.Label)},
+		control(aria),
+	}
+	if f.Error != "" {
+		content = append(content, thtml.P{Class: class("cui-console-field-error"), ID: errorID, Children: text(f.Error)})
+	}
+	return []thtml.Flow{thtml.Div{Class: class("cui-console-field"), Children: content}}
 }
+
+func (f ConsoleField[C]) Render(w io.Writer) error { return thtml.RenderAll(w, f.HTML()) }

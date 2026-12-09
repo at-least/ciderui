@@ -2,13 +2,14 @@ package site_test
 
 import (
 	"fmt"
+	"io"
 
 	"github.com/at-least/ciderui/go/internal/example"
-	g "maragu.dev/gomponents"
+	"github.com/newlix/thtml"
 )
 
 // returns "" when node rendered without a panic, so each Test judges the value
-func panicOf(node g.Node) (message string) {
+func panicOf(node thtml.Node) (message string) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			message = fmt.Sprint(recovered)
@@ -17,3 +18,10 @@ func panicOf(node g.Node) (message string) {
 	example.Render(node)
 	return ""
 }
+
+func text(s string) []thtml.Phrasing { return []thtml.Phrasing{thtml.Text(s)} }
+
+// group renders nodes one after another, as a page writes parts side by side.
+type group []thtml.Flow
+
+func (g group) Render(w io.Writer) error { return thtml.RenderAll(w, g) }

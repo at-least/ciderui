@@ -57,7 +57,10 @@ func TestReadmesGoExampleCompiles(t *testing.T) {
 		fields := map[string]bool{}
 		typ := reflect.TypeOf(strct)
 		for i := range typ.NumField() {
-			fields[typ.Field(i).Name] = true
+			// the part's category marker, which exhaustruct leaves out too
+			if field := typ.Field(i); field.Tag.Get("exhaustruct") != "optional" {
+				fields[field.Name] = true
+			}
 		}
 		written := map[string]bool{}
 		for _, elt := range lit.Elts {

@@ -6,13 +6,12 @@ import (
 
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
 func jobsTable() console.ConsoleTable {
-	link := func(href, label string) g.Node {
-		return h.A(h.Class("cui-console-table-link"), h.Href(href), g.Text(label))
+	link := func(href thtml.URL, label string) console.ConsoleTableCell {
+		return console.ConsoleTableCell{Href: href, Label: label, Detail: ""}
 	}
 	return console.ConsoleTable{
 		Columns: []console.ConsoleTableColumn{
@@ -22,10 +21,10 @@ func jobsTable() console.ConsoleTable {
 			{Label: "Paused until", Figure: false},
 		},
 		Rows: []console.ConsoleTableRow{
-			{Cells: []g.Node{link("#backup", "nightly-backup"), g.Text("every 5 minutes"), g.Text("142"), nil}},
-			{Cells: []g.Node{link("#mailer", "report-mailer"), g.Text("17 3 * * *"), g.Text("9"), g.Text("Nov 2")}},
+			{Cells: []thtml.Flow{link("#backup", "nightly-backup"), thtml.Text("every 5 minutes"), thtml.Text("142"), nil}},
+			{Cells: []thtml.Flow{link("#mailer", "report-mailer"), thtml.Text("17 3 * * *"), thtml.Text("9"), thtml.Text("Nov 2")}},
 		},
-		BodyAttrs: nil,
+		Body: thtml.Tbody{},
 	}
 }
 
@@ -33,12 +32,12 @@ func TestTableRendersTheExample(t *testing.T) {
 	example.Check(t, jobsTable(), "../../components/console/console-table/examples/stack.html")
 }
 
-func TestTableBodyAttrsGoOnItsBody(t *testing.T) {
+func TestTableBodyIsThePagesBody(t *testing.T) {
 	jobs := jobsTable()
-	jobs.Rows, jobs.BodyAttrs = nil, h.ID("rows")
+	jobs.Rows, jobs.Body = nil, thtml.Tbody{ID: "rows"}
 	want := `<tbody id="rows"></tbody>`
 	if got := example.Render(jobs); !strings.Contains(got, want) {
-		t.Errorf("a table with BodyAttrs wrote %s, want %s on its <tbody>", got, want)
+		t.Errorf("a table with a Body of an id wrote %s, want %s", got, want)
 	}
 }
 
@@ -51,7 +50,8 @@ func TestTablePanics(t *testing.T) {
 		{"no Columns", func(t *console.ConsoleTable) { t.Columns = nil }, "console.ConsoleTable needs Columns"},
 		{"Columns[1] with no Label", func(t *console.ConsoleTable) { t.Columns[1].Label = "" }, "console.ConsoleTable.Columns[1] needs a Label"},
 		{"Rows[1] with a cell too few", func(t *console.ConsoleTable) { t.Rows[1].Cells = t.Rows[1].Cells[:3] }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 3 cells"},
-		{"Rows[1] with a cell too many", func(t *console.ConsoleTable) { t.Rows[1].Cells = append(t.Rows[1].Cells, g.Text("x")) }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 5 cells"},
+		{"Rows[1] with a cell too many", func(t *console.ConsoleTable) { t.Rows[1].Cells = append(t.Rows[1].Cells, thtml.Text("x")) }, "console.ConsoleTable.Rows[1] needs a cell for each column: 4 columns, 5 cells"},
+		{"a Body of rows", func(t *console.ConsoleTable) { t.Body.Children = []thtml.Tr{{}} }, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := jobsTable()
@@ -94,7 +94,7 @@ func TestTableCellRendersTheExamplesCells(t *testing.T) {
 			t.Errorf("the cell wrote %s, which table.html holds in no <td>", got)
 		}
 	}
-	want := `<a class="cui-console-table-link" href="#v1">2025.10.16</a>`
+	want := `<a href="#v1" class="cui-console-table-link">2025.10.16</a>`
 	if got := example.Render(console.ConsoleTableCell{Href: "#v1", Label: "2025.10.16", Detail: ""}); got != want {
 		t.Errorf("a cell with no Detail wrote %s, not %s", got, want)
 	}

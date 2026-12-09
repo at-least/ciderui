@@ -2,12 +2,14 @@ package console_test
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/internal/example"
-	g "maragu.dev/gomponents"
+	"github.com/newlix/thtml"
 )
 
 // not the reader example.Check compares with: it trims each line
@@ -21,7 +23,7 @@ func readRaw(t *testing.T, path string) string {
 }
 
 // returns "" when node rendered without a panic, so each Test judges the value
-func panicOf(node g.Node) (message string) {
+func panicOf(node thtml.Node) (message string) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			message = fmt.Sprint(recovered)
@@ -30,3 +32,26 @@ func panicOf(node g.Node) (message string) {
 	example.Render(node)
 	return ""
 }
+
+// classes is a page's class attribute as the example writes it, one class an item
+func classes(attribute string) []thtml.Class {
+	var list []thtml.Class
+	for _, name := range strings.Fields(attribute) {
+		list = append(list, thtml.Class(name))
+	}
+	return list
+}
+
+// div is the page's wrapper an example draws a part in
+func div(class string, children ...thtml.Flow) thtml.Div {
+	return thtml.Div{Class: classes(class), Children: children}
+}
+
+func p(words string) thtml.P {
+	return thtml.P{Children: []thtml.Phrasing{thtml.Text(words)}}
+}
+
+// nodes are an example's markup when it is several nodes with no wrapper
+type nodes []thtml.Flow
+
+func (n nodes) Render(w io.Writer) error { return thtml.RenderAll(w, n) }

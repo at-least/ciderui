@@ -1,51 +1,34 @@
-// Package glyph holds inline component icons, avoiding data: URLs that strict Content-Security-Policy blocks.
+// Package glyph holds the kit's own icons, inline so a strict Content-Security-Policy, which blocks data: URLs, draws
+// them.
 package glyph
 
-import (
-	"html"
-	"io"
+import "github.com/newlix/thtml"
 
-	g "maragu.dev/gomponents"
-)
-
-type Icon struct {
-	width   string
-	height  string
-	viewBox string
-	paint   string
-	inner   string
+// Class is icon with the kit's class before the page's.
+func Class(icon thtml.SVG, class thtml.Class) thtml.SVG {
+	icon.Class = append([]thtml.Class{class}, icon.Class...)
+	return icon
 }
 
-func Lucide(viewBox, paint, inner string) Icon {
-	// the paint on the <svg>, not on each element: a class on the <svg>
-	// (stroke-[1.5]) wins over a presentation attribute there, and the
-	// elements inherit what wins
-	return Icon{width: "1em", height: "1em", viewBox: viewBox, paint: paint, inner: inner}
+// None reports whether icon is a field left out: an svg with nothing to draw.
+func None(icon thtml.SVG) bool {
+	return len(icon.Children) == 0
 }
 
-func (i Icon) Render(w io.Writer) error {
-	return i.write(w, "")
+func stroke(d, width string) thtml.SVGPath {
+	return thtml.SVGPath{D: d, Fill: "none", Stroke: "currentColor", StrokeWidth: width, StrokeLinecap: thtml.StrokeLinecapRound}
 }
 
-func (i Icon) Class(class string) g.Node {
-	return g.NodeFunc(func(w io.Writer) error { return i.write(w, ` class="`+html.EscapeString(class)+`"`) })
-}
+var Menu = thtml.SVG{ViewBox: "0 0 18 18", Width: "18", Height: "18", ARIA: thtml.ARIA{Hidden: thtml.True}, Children: []thtml.SVGChild{
+	stroke("M2 5H16", "1.2"), stroke("M2 12H16", "1.2"),
+}}
 
-func (i Icon) write(w io.Writer, classAttribute string) error {
-	var zero Icon
-	if i == zero {
-		return nil
-	}
-	svg := "<svg" + classAttribute + ` aria-hidden="true" width="` + i.width + `" height="` + i.height + `" viewBox="` + i.viewBox + `"`
-	if i.paint != "" {
-		svg += " " + i.paint
-	}
-	_, err := io.WriteString(w, svg+">"+i.inner+"</svg>")
-	return err
-}
+var Disclosure = thtml.SVG{ViewBox: "0 0 17 8.85", Width: "17", Height: "17", ARIA: thtml.ARIA{Hidden: thtml.True}, Children: []thtml.SVGChild{
+	thtml.SVGPath{D: "M15 1.13 8.5 7.72 2 1.13", Fill: "none", Stroke: "currentColor", StrokeWidth: "2.25", StrokeLinecap: thtml.StrokeLinecapRound, StrokeLinejoin: thtml.StrokeLinejoinRound},
+}}
 
-var Menu = Icon{width: "18", height: "18", viewBox: "0 0 18 18", paint: ``, inner: `<path d="M2 5H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2 12H16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>`}
-
-var Disclosure = Icon{width: "17", height: "17", viewBox: "0 0 17 8.85", paint: ``, inner: `<path d="M15 1.13 8.5 7.72 2 1.13" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>`}
-
-var Alert = Icon{width: "1.171em", height: "0.995em", viewBox: "0 0 1171 995", paint: ``, inner: `<circle cx="585" cy="497.5" r="456.25" fill="none" stroke="currentColor" stroke-width="82.5"/><path d="M584 280V550" fill="none" stroke="currentColor" stroke-width="70" stroke-linecap="round"/><circle cx="585" cy="692.5" r="50" fill="currentColor"/>`}
+var Alert = thtml.SVG{ViewBox: "0 0 1171 995", Width: "1.171em", Height: "0.995em", ARIA: thtml.ARIA{Hidden: thtml.True}, Children: []thtml.SVGChild{
+	thtml.SVGCircle{Cx: "585", Cy: "497.5", R: "456.25", Fill: "none", Stroke: "currentColor", StrokeWidth: "82.5"},
+	thtml.SVGPath{D: "M584 280V550", Fill: "none", Stroke: "currentColor", StrokeWidth: "70", StrokeLinecap: thtml.StrokeLinecapRound},
+	thtml.SVGCircle{Cx: "585", Cy: "692.5", R: "50", Fill: "currentColor"},
+}}

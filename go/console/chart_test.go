@@ -5,33 +5,38 @@ import (
 
 	"github.com/at-least/ciderui/go/console"
 	"github.com/at-least/ciderui/go/internal/example"
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
+	"github.com/newlix/thtml"
 )
 
+func plot() thtml.SVG {
+	return thtml.SVG{ViewBox: "0 0 600 140", Height: "140", PreserveAspectRatio: "none"}
+}
+
+func bar(title, x, y, height string) console.ConsoleChartBar {
+	return console.ConsoleChartBar{Title: title, Mark: thtml.SVGRect{X: x, Y: y, Width: "80", Height: height}}
+}
+
 func TestChartRendersTheExamples(t *testing.T) {
-	bars := `<g class="cui-console-chart-bar"><title>Oct 22: 8</title><rect class="cui-console-chart-mark" x="3" y="95" width="80" height="45"/></g>` +
-		`<g class="cui-console-chart-bar"><title>Oct 24: 14</title><rect class="cui-console-chart-mark" x="89" y="61" width="80" height="79"/></g>` +
-		`<g class="cui-console-chart-bar"><title>Oct 27: 24</title><rect class="cui-console-chart-mark" x="175" y="4" width="80" height="136"/></g>`
-	chart := h.Div(h.Class("cui-console-page max-w-xl"),
+	chart := div("cui-console-page max-w-xl",
 		console.ConsoleChart{
 			AriaLabel: "Events: 46, peak 24 in one day", Scale: &console.ConsoleChartScale{Peak: "peak 24 · Oct 27", Half: "12"}, Empty: "", Axis: console.ConsoleChartAxis{Start: "Oct 22", End: "Oct 28"},
-			Children: g.Raw(`<svg class="cui-console-chart-svg" viewBox="0 0 600 140" height="140" preserveAspectRatio="none">` + bars + `</svg>`),
+			Plot: plot(),
+			Bars: []console.ConsoleChartBar{bar("Oct 22: 8", "3", "95", "45"), bar("Oct 24: 14", "89", "61", "79"), bar("Oct 27: 24", "175", "4", "136")},
 		},
 	)
 	example.Check(t, chart, "../../components/console/console-chart/examples/chart.html")
 
-	empty := h.Div(h.Class("cui-console-page max-w-xl"),
+	empty := div("cui-console-page max-w-xl",
 		console.ConsoleChart{
 			AriaLabel: "Events: 0", Scale: nil, Empty: "No unhandled errors in this window", Axis: console.ConsoleChartAxis{Start: "Oct 22", End: "Oct 28"},
-			Children: g.Raw(`<svg class="cui-console-chart-svg" viewBox="0 0 600 140" height="140" preserveAspectRatio="none"></svg>`),
+			Plot: plot(), Bars: nil,
 		},
 	)
 	example.Check(t, empty, "../../components/console/console-chart/examples/empty.html")
 }
 
 func chart() console.ConsoleChart {
-	return console.ConsoleChart{AriaLabel: "Events: 3", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Oct 22", End: "Oct 28"}, Children: nil}
+	return console.ConsoleChart{AriaLabel: "Events: 3", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Oct 22", End: "Oct 28"}, Plot: plot(), Bars: []console.ConsoleChartBar{bar("Oct 22: 3", "0", "0", "10"), bar("Oct 23: 0", "90", "10", "0")}}
 }
 
 func TestChartPanics(t *testing.T) {
@@ -45,6 +50,9 @@ func TestChartPanics(t *testing.T) {
 		{"a Scale with no Half", func(c *console.ConsoleChart) { c.Scale = &console.ConsoleChartScale{Peak: "3", Half: ""} }, "console.ConsoleChart.Scale needs a Half"},
 		{"an Axis with no Start", func(c *console.ConsoleChart) { c.Axis.Start = "" }, "console.ConsoleChart.Axis needs a Start"},
 		{"an Axis with no End", func(c *console.ConsoleChart) { c.Axis.End = "" }, "console.ConsoleChart.Axis needs an End"},
+		{"a Plot with Children", func(c *console.ConsoleChart) { c.Plot.Children = []thtml.SVGChild{thtml.SVGRect{}} }, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"Bars[1] with no Title", func(c *console.ConsoleChart) { c.Bars[1].Title = "" }, "console.ConsoleChart.Bars[1] needs a Title"},
+		{"Bars[1] with a Mark of Children", func(c *console.ConsoleChart) { c.Bars[1].Mark.Children = []thtml.SVGTitle{{Text: "x"}} }, "console.ConsoleChart.Bars[1] writes its Mark's Children itself: leave Children out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := chart()

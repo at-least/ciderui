@@ -1,10 +1,7 @@
 package console
 
-import (
-	g "maragu.dev/gomponents"
-	h "maragu.dev/gomponents/html"
-)
+import "github.com/newlix/thtml"
 
-func header(heading g.Node, detail string) g.Node {
-	return h.Header(h.Class("cui-console-header"), heading, optionalText(h.P, "cui-console-header-detail", detail))
+func header(heading []thtml.Flow, detail string) thtml.Header {
+	return thtml.Header{Class: class("cui-console-header"), Children: append(heading, optionalP("cui-console-header-detail", detail)...)}
 }

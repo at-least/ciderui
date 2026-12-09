@@ -124,11 +124,11 @@ func TestExampleContainsAlertFindsTheAlertInCurrentColor(t *testing.T) {
 	t.Parallel()
 
 	const black = `<circle r="50" fill="#000"/><path d="M0 0V9" stroke="#000"/>`
-	const current = `<circle r="50" fill="currentColor"/><path d="M0 0V9" stroke="currentColor"/>`
+	const current = `<circle r="50" fill="currentColor"></circle><path d="M0 0V9" stroke="currentColor"></path>`
 	if got := exampleContainsAlert(`<svg viewBox="0 0 1171 995">`+current+`</svg>`, black); !got {
 		t.Errorf("exampleContainsAlert(the mark in currentColor) = %v, want true", got)
 	}
-	if got := exampleContainsAlert(`<svg>`+black+`</svg>`, black); got {
+	if got := exampleContainsAlert(`<svg><circle r="50" fill="#000"></circle><path d="M0 0V9" stroke="#000"></path></svg>`, black); got {
 		t.Errorf("exampleContainsAlert(the mark in black) = %v, want false", got)
 	}
 }
