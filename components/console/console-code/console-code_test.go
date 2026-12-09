@@ -14,7 +14,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "code",
-			HTML:   h.Example("code"),
+			HTML:   h.ReadExample("code"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: code, Props: []string{"font-family"}, Golden: `ciderui's mono stack: the toolkit's "SF Mono" names a font only Apple's platforms have`},
@@ -24,7 +24,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "code dark",
-			HTML:   `<div class="cui-dark">` + h.Example("code") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("code") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: code, Props: []string{"color"}, Golden: "the text's own color, dark side derived (tokens.css, decision 18)"},

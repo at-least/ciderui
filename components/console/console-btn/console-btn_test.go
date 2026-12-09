@@ -41,7 +41,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "variants",
-			HTML:   h.Example("variants"),
+			HTML:   h.ReadExample("variants"),
 			Widths: desktop,
 			Checks: []h.Check{
 				{Target: gray, Props: []string{"box-height", "font-size", "line-height", "font-weight", "letter-spacing", "color", "background-color", "padding-left", "padding-right", "border-top-left-radius", "border-top-width", "min-width", "column-gap", "text-align", "text-decoration-line", "cursor", "transition-duration", "box-shadow"}, ASC: &h.ASC{Page: asc.Button, Probe: "button"}},
@@ -88,7 +88,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disabled",
-			HTML:   h.Example("disabled"),
+			HTML:   h.ReadExample("disabled"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: gray, Props: []string{"background-color", "color"}, TB: []string{buttonVariant + "-colorRole-neutral-effect-disabled-variant-gray-backgroundColor", buttonVariant + "-colorRole-neutral-effect-disabled-variant-gray-color"}},
@@ -110,7 +110,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sizes",
-			HTML:   h.Example("sizes"),
+			HTML:   h.ReadExample("sizes"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: `[data-size="sm"]`, Props: sizeProps, TB: at("sm")},
@@ -122,7 +122,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "icon",
-			HTML:   h.Example("icon"),
+			HTML:   h.ReadExample("icon"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-btn-icon", Props: []string{"box-height", "box-width", "font-size"}, TB: []string{buttonVariant + "-controlSize-md-blockSize", buttonVariant + "-controlSize-md-minWidth", "component-Button-anatomy-artStart-withoutLabel-controlSize-md-fontSize"}},
@@ -137,7 +137,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "touch target",
-			HTML:   h.Example("icon"),
+			HTML:   h.ReadExample("icon"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -146,7 +146,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "touch sizes",
-			HTML:   h.Example("sizes"),
+			HTML:   h.ReadExample("sizes"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -155,7 +155,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dark",
-			HTML:   `<div class="cui-dark">` + h.Example("variants") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("variants") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: gray, Props: []string{"background-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
@@ -167,7 +167,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "button focus",
-			HTML:   h.Example("variants"),
+			HTML:   h.ReadExample("variants"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: gray, Props: h.Outline, State: []string{"focus-visible"}, Golden: "the gray button focused from the keyboard, base.css's ring, as every control's (rule 9): 2px of the accent, 3px off its edge, where the toolkit draws 3px of its role at 0.15 a pixel off, 1.4:1 on white"},

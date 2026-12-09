@@ -22,7 +22,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "checkbox",
-			HTML:   h.Example("checkbox"),
+			HTML:   h.ReadExample("checkbox"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: off + " .cui-console-checkbox-box", Props: []string{"box-width", "box-height", "border-top-left-radius", "border-top-width", "border-top-style"}, TB: []string{checkboxVariant + "-controlSize-md-size", checkboxVariant + "-controlSize-md-size", checkboxVariant + "-controlSize-md-borderRadius", checkboxVariant + "-controlSize-md-effect-default-state-off-border-width", checkboxVariant + "-controlSize-md-effect-default-state-off-border-style"}},
@@ -40,7 +40,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "checkbox focus",
-			HTML:   h.Example("checkbox"),
+			HTML:   h.ReadExample("checkbox"),
 			Widths: []int{1200},
 			Press:  []string{"Tab"},
 			Checks: []h.Check{
@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "checkbox touch",
-			HTML:   h.Example("checkbox") + unlabeled,
+			HTML:   h.ReadExample("checkbox") + unlabeled,
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -72,7 +72,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "checkbox forced colors",
-			HTML:         h.Example("checkbox"),
+			HTML:         h.ReadExample("checkbox"),
 			ForcedColors: true,
 			Widths:       []int{1200},
 			Checks: []h.Check{
@@ -82,7 +82,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "checkbox dark",
-			HTML:   `<div class="cui-dark">` + h.Example("checkbox") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("checkbox") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: off + " .cui-console-checkbox-box", Props: []string{"border-top-color", "background-color"}, Golden: "the dark side: its edge at 0.42 (tokens.css, decisions 18, 21)"},

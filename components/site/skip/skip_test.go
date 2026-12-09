@@ -14,7 +14,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "skip link",
-			HTML:   h.Example("skip"),
+			HTML:   h.ReadExample("skip"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: skip, Props: []string{"box-width", "box-height", "clip-path"}, Golden: "unseen at rest, a 1px box clipped to nothing: still a tab stop and in the accessibility tree — the web's skip-link pattern, invisible so it argues with no page's look (no apple.com instance to measure; the console set's own cui-console-skip the shape)"},

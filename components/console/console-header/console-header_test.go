@@ -14,7 +14,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "header",
-			HTML:   h.Example("page"),
+			HTML:   h.ReadExample("page"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: header, Props: []string{"margin-bottom"}, Golden: "none of its own: the room under it is its container's (rule 6), App Store Connect's 20px a section's (console-section)"},
@@ -24,7 +24,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "header section",
-			HTML:   h.Example("section"),
+			HTML:   h.ReadExample("section"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: header + " h2", Props: []string{"font-size", "line-height", "font-weight"}, Golden: "a section's title its own class's (cui-console-h4-emph): App Store Connect's section heading, 18px on 22px"},
@@ -33,7 +33,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "header back",
-			HTML:   h.Example("back"),
+			HTML:   h.ReadExample("back"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: ".cui-console-link-back", Props: []string{"display", "color", "font-size", "margin-bottom", "box-width"}, Golden: "the way back over the title, named by the page it goes to with a chevron before it (iOS's back button), a console link at the body's size, 8px over the title, as wide as its words"},

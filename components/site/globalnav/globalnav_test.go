@@ -30,7 +30,7 @@ func appleAt(page reference.Page, probe string, at map[int]int) *h.Apple {
 }
 
 func TestCases(t *testing.T) {
-	nav := h.Example("globalnav")
+	nav := h.ReadExample("globalnav")
 	dark := h.Replace(nav, `class="cui-globalnav"`, `class="cui-globalnav cui-dark"`)
 	desktop := []int{1600, 1200, 900}
 	flex := []string{"display", "flex-direction", "flex-wrap", "align-items", "justify-content"}
@@ -45,7 +45,7 @@ func TestCases(t *testing.T) {
 	// a page longer than the window, so the bar has somewhere to stay
 	scrolled := nav + `<div style="height: 2000px"></div><p id="target">Target</p><div style="height: 2000px"></div><a class="to" href="#target">To</a>`
 	stays := h.Check{Target: ".cui-globalnav", Props: []string{"position", "top", "z-index", "box-top"}, Golden: "the bar stays at the top as the page scrolls, over it (DESIGN.md rule 6's exception)"}
-	postNav := h.Example("post")
+	postNav := h.ReadExample("post")
 	buttonsOwn := []string{"font-family", "font-style", "text-align", "vertical-align", "border-top-width", "border-left-width", "background-color", "cursor", "margin-top", "margin-left", "box-sizing", "box-top", "opacity"}
 	menuOwn := slices.Concat(slices.DeleteFunc(slices.Clone(buttonsOwn), func(prop string) bool { return prop == "box-top" }), []string{"box-left", "box-width"})
 

@@ -18,7 +18,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "prose",
-			HTML:   h.Example("prose"),
+			HTML:   h.ReadExample("prose"),
 			Widths: h.With1600,
 			Checks: []h.Check{
 				{Target: prose + " > p + p", Props: slices.Concat(h.Size, []string{"color"}, flow), Apple: &h.Apple{Page: apple.SupportProse, Probe: "p"}},
@@ -42,7 +42,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "prose code, quote and notes",
-			HTML:   h.Example("code"),
+			HTML:   h.ReadExample("code"),
 			Widths: h.With1600,
 			Checks: []h.Check{
 				{Target: prose + " p code", Props: h.Size, Apple: &h.Apple{Page: apple.Docc, Probe: "code"}},
@@ -125,7 +125,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "prose forced colors",
-			HTML:         h.Example("code"),
+			HTML:         h.ReadExample("code"),
 			ForcedColors: true,
 			Widths:       []int{1200},
 			Checks: []h.Check{

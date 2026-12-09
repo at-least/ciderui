@@ -19,7 +19,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "disclosure",
-			HTML:   h.Example("disclosure"),
+			HTML:   h.ReadExample("disclosure"),
 			Click:  []string{openLast},
 			Widths: []int{1200},
 			Checks: []h.Check{
@@ -34,7 +34,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disclosure touch",
-			HTML:   h.Example("disclosure"),
+			HTML:   h.ReadExample("disclosure"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -43,7 +43,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disclosure dark",
-			HTML:   `<div class="cui-dark">` + h.Example("disclosure") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("disclosure") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: closed + " > summary", Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
@@ -51,7 +51,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disclosure focus",
-			HTML:   h.Example("disclosure"),
+			HTML:   h.ReadExample("disclosure"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: closed + " > summary", Props: h.Outline, State: []string{"focus-visible"}, Golden: "the summary focused from the keyboard, base.css's ring, as every control's (rule 9), round its line: a control, as a button"},

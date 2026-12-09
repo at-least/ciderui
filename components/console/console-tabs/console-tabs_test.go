@@ -34,7 +34,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "tabs",
-			HTML:   h.Example("tabs"),
+			HTML:   h.ReadExample("tabs"),
 			Widths: []int{1600, 1200, 390},
 			Checks: []h.Check{
 				{Target: rest, Props: sizeProps, TB: size("md")},
@@ -53,7 +53,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "tabs many on a phone",
-			HTML:   h.Example("many"),
+			HTML:   h.ReadExample("many"),
 			Widths: []int{375},
 			Checks: []h.Check{
 				{Target: ".cui-console-tabs", Props: []string{"flex-wrap", "overflow-x", "box-height"}, Golden: "a phone: one row (no second hairline), scrolling sideways"},
@@ -64,7 +64,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "tabs many wide",
-			HTML:   h.Example("many"),
+			HTML:   h.ReadExample("many"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-tabs", Props: []string{"flex-wrap", "overflow-x"}, Golden: "wide, the bar as the toolkit draws it"},
@@ -80,7 +80,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "tabs underlined touch",
-			HTML:   h.Example("many"),
+			HTML:   h.ReadExample("many"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -90,7 +90,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "tabs forced colors",
-			HTML:         h.Example("tabs"),
+			HTML:         h.ReadExample("tabs"),
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
@@ -100,7 +100,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "tabs dark",
-			HTML:   `<div class="cui-dark">` + h.Example("tabs") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("tabs") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: rest, Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

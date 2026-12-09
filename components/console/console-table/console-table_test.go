@@ -20,7 +20,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "table",
-			HTML:   h.Example("table"),
+			HTML:   h.ReadExample("table"),
 			Widths: desktop,
 			Checks: []h.Check{
 				{Target: "thead th", Props: []string{"box-height", "padding-top", "padding-bottom", "padding-right", "font-size", "line-height", "font-weight"}, TB: []string{tableToken + "-anatomy-TH-height", tableToken + "-anatomy-TH-paddingY", tableToken + "-anatomy-TH-paddingY", tableToken + "-anatomy-TH-paddingX", tableToken + "-anatomy-TH-variant-pageScale-desktop-textStyle-fontSize", tableToken + "-anatomy-TH-variant-pageScale-desktop-textStyle-lineHeight", tableToken + "-anatomy-TH-variant-pageScale-desktop-textStyle-fontWeight"}},
@@ -42,7 +42,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table phone",
-			HTML:   h.Example("table"),
+			HTML:   h.ReadExample("table"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: "thead th", Props: []string{"font-size", "line-height", "font-weight"}, TB: []string{tableToken + "-anatomy-TH-variant-pageScale-mobile-textStyle-fontSize", tableToken + "-anatomy-TH-variant-pageScale-mobile-textStyle-lineHeight", tableToken + "-anatomy-TH-variant-pageScale-mobile-textStyle-fontWeight"}},
@@ -51,7 +51,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table selected",
-			HTML:   h.Example("selected"),
+			HTML:   h.ReadExample("selected"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: "tbody tr:first-child", Props: []string{"background-color"}, Golden: "a row whose checkbox is checked is selected: the brand's fill at 0.08, the toolkit's selected row's (--tb-component-Table-anatomy-TR-…-selected-fill), square: its 12px corners set out 12px are no table row's"},
@@ -83,7 +83,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table checkbox touch",
-			HTML:   h.Example("selected"),
+			HTML:   h.ReadExample("selected"),
 			Widths: []int{390},
 			Touch:  true,
 			Checks: []h.Check{
@@ -93,7 +93,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table stacked",
-			HTML:   h.Example("stack"),
+			HTML:   h.ReadExample("stack"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: "tbody tr:first-child", Props: []string{"display", "padding-top", "padding-bottom", "border-bottom-width"}, Golden: "below 640px a row is a block, 12px above and below, its hairline under it"},
@@ -107,7 +107,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table stacked desktop",
-			HTML:   h.Example("stack"),
+			HTML:   h.ReadExample("stack"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: "tbody tr:first-child td:nth-child(2)", Props: []string{"display"}, Golden: "from 640px a stacking table is a table"},
@@ -116,7 +116,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "table forced colors",
-			HTML:         h.Example("selected"),
+			HTML:         h.ReadExample("selected"),
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
@@ -126,7 +126,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table dark",
-			HTML:   `<div class="cui-dark">` + h.Example("selected") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("selected") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: "tbody td:nth-child(2)", Props: []string{"border-bottom-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

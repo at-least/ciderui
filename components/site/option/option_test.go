@@ -21,7 +21,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name: "zh-hant",
-			HTML: `<div lang="zh-Hant">` + h.Example("option") + `</div>`,
+			HTML: `<div lang="zh-Hant">` + h.ReadExample("option") + `</div>`,
 			Checks: []h.Check{
 				{Target: ".cui-option-title", Props: []string{"line-height", "letter-spacing"}, Apple: &h.Apple{Page: apple.BuyTw, Probe: "option.title"}},
 			},
@@ -29,7 +29,7 @@ func TestCases(t *testing.T) {
 		{
 			Name:   "option",
 			Widths: h.With1600,
-			HTML:   h.Example("option"),
+			HTML:   h.ReadExample("option"),
 			Checks: []h.Check{
 				{Target: label, Props: slices.Concat(h.Size, []string{"color"}, h.Padding, edge, []string{"background-color", "min-height", "transition-property", "transition-duration"}), Apple: &h.Apple{Page: apple.Buy, Probe: "option"}},
 				{Target: label, State: []string{"hover"}, Props: []string{"background-color", "border-top-color", "color"}, Apple: &h.Apple{Page: apple.Buy, Probe: "option", State: "hover"}},
@@ -44,7 +44,7 @@ func TestCases(t *testing.T) {
 		{
 			Name:   "checked",
 			Widths: h.With1600,
-			HTML:   h.Example("checked"),
+			HTML:   h.ReadExample("checked"),
 			Checks: []h.Check{
 				{Target: label, Props: slices.Concat(h.Size, []string{"color"}, h.Padding, edge, []string{"background-color", "min-height", "box-height"}), Apple: &h.Apple{Page: apple.Buy, Probe: "option.checked"}},
 				{Target: ".cui-option-detail", Props: slices.Concat(h.Size, []string{"display", "margin-top"}), Apple: &h.Apple{Page: apple.Buy, Probe: "option.detail"}},
@@ -53,14 +53,14 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "dark",
-			HTML: `<div class="cui-dark">` + h.Example("option") + `</div>`,
+			HTML: `<div class="cui-dark">` + h.ReadExample("option") + `</div>`,
 			Checks: []h.Check{
 				{Target: label, Props: []string{"color", "background-color", "border-top-color"}, Golden: "light in a dark block, as a field (apple.com shows options on light pages alone)"},
 			},
 		},
 		{
 			Name:   "disabled",
-			HTML:   h.Replace(h.Example("option"), `value="256"`, `value="256" disabled`),
+			HTML:   h.Replace(h.ReadExample("option"), `value="256"`, `value="256" disabled`),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"opacity", "border-top-color"}, Golden: "disabled, dimmed to 0.42 with its rest edge: apple.com's buy page, read 2026-10-31 (its disabled tiles 0.42, the base rule; a whole disabled step keeps 1, the page's choice)"},
@@ -69,7 +69,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disabled checked",
-			HTML:   h.Replace(h.Example("checked"), " checked", " checked disabled"),
+			HTML:   h.Replace(h.ReadExample("checked"), " checked", " checked disabled"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"opacity", "border-top-color", "border-top-width"}, Golden: "chosen and disabled, dimmed, its 2px edge the rest one's gray: the disabled rule after the checked one, as apple.com's are ordered"},
@@ -77,7 +77,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "pointer",
-			HTML:   h.Example("option"),
+			HTML:   h.ReadExample("option"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-option", Props: []string{"position"}, Golden: "relative: the ground its input is placed against"},

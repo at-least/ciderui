@@ -45,13 +45,13 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "badges",
-			HTML:   h.Example("badges"),
+			HTML:   h.ReadExample("badges"),
 			Widths: []int{1200, 390},
 			Checks: badges,
 		},
 		{
 			Name:         "badges forced colors",
-			HTML:         h.Example("badges"),
+			HTML:         h.ReadExample("badges"),
 			ForcedColors: true,
 			Widths:       []int{1200},
 			Checks: []h.Check{
@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "badges dark",
-			HTML:   `<div class="cui-dark">` + h.Example("badges") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("badges") + `</div>`,
 			Widths: []int{1200},
 			Checks: dark,
 		},

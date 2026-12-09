@@ -21,7 +21,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name: "footer",
-			HTML: h.Example("footer"),
+			HTML: h.ReadExample("footer"),
 			Checks: []h.Check{
 				{Target: ".cui-footer", Props: slices.Concat(h.Size, []string{"color", "background-color"}), Apple: &h.Apple{Page: apple.Home, Probe: "footer"}},
 				{Target: ".cui-footer-content", Props: []string{"max-width", "padding-left", "padding-right"}, Apple: &h.Apple{Page: apple.Home, Probe: "footer.content"}},
@@ -34,7 +34,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "touch target",
-			HTML:   h.Example("footer"),
+			HTML:   h.ReadExample("footer"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -43,7 +43,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dark",
-			HTML:   `<div class="cui-dark">` + h.Example("directory") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("directory") + `</div>`,
 			Widths: wide,
 			Checks: []h.Check{
 				{Target: ".cui-footer", Props: []string{"color", "background-color"}, Apple: &h.Apple{Page: apple.Product, Probe: "footer"}},
@@ -53,7 +53,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "directory",
-			HTML: h.Example("directory"),
+			HTML: h.ReadExample("directory"),
 			Checks: []h.Check{
 				{Target: ".cui-footer-directory", Props: []string{"display", "flex-direction", "flex-wrap", "padding-top"}, Apple: &h.Apple{Page: apple.Home, Probe: "footer.directory"}},
 			},
@@ -61,7 +61,7 @@ func TestCases(t *testing.T) {
 		{
 			// apple.com's column holds sections; here a section is the column, read against its column
 			Name:   "directory-wide",
-			HTML:   h.Example("directory"),
+			HTML:   h.ReadExample("directory"),
 			Widths: wide,
 			Checks: []h.Check{
 				{Target: section, Props: []string{"flex-grow", "flex-shrink", "flex-basis"}, Apple: &h.Apple{Page: apple.Home, Probe: "footer.column"}},
@@ -77,7 +77,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "directory-phone",
-			HTML:   h.Example("directory"),
+			HTML:   h.ReadExample("directory"),
 			Widths: phone,
 			Checks: []h.Check{
 				{Target: section, Props: []string{"padding-left", "padding-right", "padding-bottom", "margin-left", "position", "box-height"}, Apple: &h.Apple{Page: apple.Home, Probe: "footer.section-phone"}},
@@ -90,7 +90,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "directory-open",
-			HTML:   h.Example("directory"),
+			HTML:   h.ReadExample("directory"),
 			Widths: phone,
 			Click:  []string{section + " .cui-footer-title label"},
 			Checks: []h.Check{
@@ -103,7 +103,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "directory step at 834px",
-			HTML:   h.Example("directory"),
+			HTML:   h.ReadExample("directory"),
 			Widths: []int{834, 833},
 			Checks: []h.Check{
 				{Target: ".cui-footer-content", Props: []string{"padding-left", "padding-right"}, Golden: "22px in from 834px, 16px to 833px: apple.com's footer steps there, with the global nav (reference/apple.com/MEASURED.md, not read at these widths)"},
@@ -113,7 +113,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:       "directory open at once",
-			HTML:       h.Example("directory"),
+			HTML:       h.ReadExample("directory"),
 			Widths:     phone,
 			Click:      []string{section + " .cui-footer-title label"},
 			FirstFrame: true,
@@ -123,7 +123,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "directory toggle focus",
-			HTML:   h.Example("directory"),
+			HTML:   h.ReadExample("directory"),
 			Widths: phone,
 			Press:  []string{"Tab"},
 			Checks: []h.Check{
@@ -134,7 +134,7 @@ func TestCases(t *testing.T) {
 		{
 			// from 834px: below it a closed section's links have no box
 			Name:   "directory touch targets",
-			HTML:   h.Example("directory"),
+			HTML:   h.ReadExample("directory"),
 			Touch:  true,
 			Widths: []int{1200},
 			Checks: []h.Check{

@@ -38,7 +38,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "banner",
-			HTML:   h.Example("banner"),
+			HTML:   h.ReadExample("banner"),
 			Widths: []int{1600, 1200, 640},
 			Checks: []h.Check{
 				{Target: banner, Props: []string{"border-top-left-radius", "padding-top", "padding-bottom", "padding-left", "padding-right", "min-height"}, TB: []string{bannerToken + "-borderRadius", bannerToken + "-paddingBlock", bannerToken + "-paddingBlock", bannerToken + "-paddingInlineStart", bannerToken + "-variant-pageScale-desktop-paddingInlineEnd", bannerToken + "-variant-pageScale-desktop-minHeight"}},
@@ -54,7 +54,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "banner phone",
-			HTML:   h.Example("banner"),
+			HTML:   h.ReadExample("banner"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: banner, Props: []string{"padding-right", "min-height"}, TB: []string{bannerToken + "-variant-pageScale-mobile-paddingInlineEnd", bannerToken + "-variant-pageScale-mobile-minHeight"}},
@@ -66,13 +66,13 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "banner colors",
-			HTML:   h.Example("colors"),
+			HTML:   h.ReadExample("colors"),
 			Widths: []int{1200, 390},
 			Checks: colorChecks(),
 		},
 		{
 			Name:         "banner forced colors",
-			HTML:         h.Example("banner"),
+			HTML:         h.ReadExample("banner"),
 			ForcedColors: true,
 			Widths:       []int{1200},
 			Checks: []h.Check{
@@ -81,7 +81,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "banner dark",
-			HTML:   `<div class="cui-dark">` + h.Example("banner") + h.Example("colors") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("banner") + h.ReadExample("colors") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: `[data-color="warning"]`, Props: []string{"background-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

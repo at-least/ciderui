@@ -40,19 +40,19 @@ func writeExample(t *testing.T, name, markup string) {
 	}
 }
 
-func TestExampleReadsTheMarkupTrimmed(t *testing.T) {
+func TestReadExampleReadsTheMarkupTrimmed(t *testing.T) {
 	writeExample(t, "primary", "\n  <button class=\"cui-btn\">Save</button>\t\n")
-	got, want := Example("primary"), `<button class="cui-btn">Save</button>`
+	got, want := ReadExample("primary"), `<button class="cui-btn">Save</button>`
 	if got != want {
-		t.Errorf(`Example("primary") = %q, want %q`, got, want)
+		t.Errorf(`ReadExample("primary") = %q, want %q`, got, want)
 	}
 }
 
-func TestExamplePanicsWithoutTheFile(t *testing.T) {
+func TestReadExamplePanicsWithoutTheFile(t *testing.T) {
 	writeExample(t, "primary", "<p>kept</p>")
-	got := fmt.Sprint(panicOf(func() { Example("missing") }))
+	got := fmt.Sprint(panicOf(func() { ReadExample("missing") }))
 	if !strings.HasPrefix(got, "harness: ") || !strings.Contains(got, "examples/missing.html") {
-		t.Errorf(`Example("missing") panicked with %q, want "harness: " and the file's path`, got)
+		t.Errorf(`ReadExample("missing") panicked with %q, want "harness: " and the file's path`, got)
 	}
 }
 

@@ -31,7 +31,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "menu",
-			HTML:   h.Example("menu"),
+			HTML:   h.ReadExample("menu"),
 			Widths: []int{1600, 1200, 640},
 			Checks: []h.Check{
 				{Target: ".cui-console-menu", Props: []string{"display"}, ASC: &h.ASC{Page: asc.AnalyticsPage, Probe: "menu"}},
@@ -51,7 +51,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "menu phone",
-			HTML:   h.Example("menu"),
+			HTML:   h.ReadExample("menu"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: item, Props: []string{"min-height", "padding-top", "padding-left", "border-top-left-radius", "font-size", "line-height"}, TB: []string{mobileSidebar + "-anatomy-Item-minHeight", mobileSidebar + "-anatomy-Item-paddingBlock", mobileSidebar + "-anatomy-Item-paddingInline", mobileSidebar + "-anatomy-Item-borderRadius", mobileSidebar + "-anatomy-Item-variant-selected-none-anatomy-Label-textStyle-fontSize", mobileSidebar + "-anatomy-Item-variant-selected-none-anatomy-Label-textStyle-lineHeight"}},
@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "menu forced colors",
-			HTML:         h.Example("menu"),
+			HTML:         h.ReadExample("menu"),
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
@@ -71,7 +71,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "menu dark",
-			HTML:   `<div class="cui-dark">` + h.Example("menu") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("menu") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: current, Props: []string{"background-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

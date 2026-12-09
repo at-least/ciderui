@@ -19,7 +19,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "sidebar",
-			HTML:   page(h.Example("sidebar")),
+			HTML:   page(h.ReadExample("sidebar")),
 			Widths: []int{1600, 1200, 1024},
 			Checks: []h.Check{
 				{Target: sidebar, Props: []string{"bottom"}, Golden: "in the page from 1024px, not the sheet's full height"},
@@ -38,7 +38,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar sheet tall",
-			HTML:   page(h.Example("open")),
+			HTML:   page(h.ReadExample("open")),
 			Widths: []int{390},
 			Height: 1400,
 			Click:  []string{".cui-console-sidebar-open"},
@@ -48,7 +48,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar sheet",
-			HTML:   page(h.Example("open")),
+			HTML:   page(h.ReadExample("open")),
 			Widths: []int{390},
 			Click:  []string{".cui-console-sidebar-open"},
 			Checks: []h.Check{
@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar opened focus",
-			HTML:   h.Replace(h.Example("sidebar"), `<nav class="cui-console-sidebar"`, `<button id="open" popovertarget="cui-console-sidebar">Open</button><nav class="cui-console-sidebar"`),
+			HTML:   h.Replace(h.ReadExample("sidebar"), `<nav class="cui-console-sidebar"`, `<button id="open" popovertarget="cui-console-sidebar">Open</button><nav class="cui-console-sidebar"`),
 			Click:  []string{"#open"},
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -69,7 +69,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar load focus",
-			HTML:   h.Example("sidebar"),
+			HTML:   h.ReadExample("sidebar"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-sidebar-close", Props: []string{"focused"}, Golden: "from 1024px, the page loaded, the focus left alone: its close button stands in the page, not shown"},
@@ -77,7 +77,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar closed",
-			HTML:   page(h.Example("open")),
+			HTML:   page(h.ReadExample("open")),
 			Widths: []int{1023, 390},
 			Checks: []h.Check{
 				{Target: sidebar, Props: []string{"display"}, Golden: "below 1024px, closed, not shown"},
@@ -86,7 +86,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar open button wide",
-			HTML:   page(h.Example("open")),
+			HTML:   page(h.ReadExample("open")),
 			Widths: []int{1024},
 			Checks: []h.Check{
 				{Target: ".cui-console-sidebar-open", Props: []string{"display"}, Golden: "from 1024px no button opens it: it stands in the page"},
@@ -94,7 +94,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "sidebar sheet forced colors",
-			HTML:         page(h.Example("open")),
+			HTML:         page(h.ReadExample("open")),
 			Widths:       []int{390},
 			Click:        []string{".cui-console-sidebar-open"},
 			ForcedColors: true,
@@ -104,7 +104,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "wordmark touch",
-			HTML:   page(h.Example("sidebar")),
+			HTML:   page(h.ReadExample("sidebar")),
 			Touch:  true,
 			Widths: []int{1200},
 			Checks: []h.Check{

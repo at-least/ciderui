@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "page",
-			HTML:   h.Example("page"),
+			HTML:   h.ReadExample("page"),
 			Widths: desktop,
 			Checks: []h.Check{
 				{Target: ".cui-console-page", Props: []string{"color", "background-color"}, TB: []string{"color-role-neutral-label-primary", "color-role-neutral-background-primary"}},
@@ -71,7 +71,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "page phone",
-			HTML:   h.Example("page"),
+			HTML:   h.ReadExample("page"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: ".cui-console-page", Props: typeProps, TB: style("bodyMobileRegular")},
@@ -79,7 +79,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "page dark",
-			HTML:   `<div class="cui-dark">` + h.Example("page") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("page") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-page", Props: []string{"color", "background-color"}, Golden: "the dark side: black and white each other's (tokens.css, decision 18)"},
@@ -87,7 +87,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "type",
-			HTML:   h.Example("type"),
+			HTML:   h.ReadExample("type"),
 			Widths: []int{1200, 390},
 			Checks: typeChecks(),
 		},

@@ -53,7 +53,7 @@ func TestCases(t *testing.T) {
 	cases := []h.Case{
 		{
 			Name: "default",
-			HTML: h.Example("default"),
+			HTML: h.ReadExample("default"),
 			Checks: slices.Concat(
 				[]h.Check{{Target: ".cui-btn", Props: slices.Concat(look, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button"}}},
 				states(".cui-btn", apple.Store, "button", h.Colors),
@@ -62,7 +62,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "sizes",
-			HTML: h.Example("sizes"),
+			HTML: h.ReadExample("sizes"),
 			Checks: []h.Check{
 				{Target: ".cui-btn:not([data-size])", Props: look, Apple: &h.Apple{Page: apple.Store, Probe: "button"}},
 				{Target: `.cui-btn[data-size="lg"]`, Props: look, Apple: &h.Apple{Page: apple.Store, Probe: "button.elevated"}},
@@ -72,7 +72,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "variants",
-			HTML: h.Example("variants"),
+			HTML: h.ReadExample("variants"),
 			Checks: slices.Concat(
 				[]h.Check{{Target: `.cui-btn[data-variant="secondary"]`, Props: slices.Concat(look, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button.secondary"}}},
 				states(`.cui-btn[data-variant="secondary"]`, apple.Store, "button.secondary", h.Colors),
@@ -91,7 +91,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dark",
-			HTML:   h.Example("dark"),
+			HTML:   h.ReadExample("dark"),
 			Widths: []int{1600, 1200, 900},
 			Checks: slices.Concat(
 				[]h.Check{{Target: ".cui-btn:not([data-variant])", Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"min-width"}, h.Colors), Apple: &h.Apple{Page: apple.Home, Probe: "tile.dark-button"}}},
@@ -102,7 +102,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "disabled",
-			HTML:   h.Example("disabled"),
+			HTML:   h.ReadExample("disabled"),
 			Checks: disabled,
 		},
 	}
@@ -110,7 +110,7 @@ func TestCases(t *testing.T) {
 		name, target := fullWidth[0], fullWidth[1]
 		cases = append(cases, h.Case{
 			Name: name,
-			HTML: h.Example(name),
+			HTML: h.ReadExample(name),
 			Checks: []h.Check{
 				{Target: target, Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"box-height"}, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button.block"}},
 				{Target: target, Props: []string{"display", "box-width"}, Golden: "flex, not apple.com's block, so an icon keeps its place; the row's whole width, a <button> as a link"},
@@ -120,7 +120,7 @@ func TestCases(t *testing.T) {
 	cases = append(cases,
 		h.Case{
 			Name:   "icon",
-			HTML:   h.Example("icon"),
+			HTML:   h.ReadExample("icon"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-btn > svg", Props: []string{"box-width", "box-height"}, Golden: "the icon 1em square, the label's 14px"},
@@ -129,7 +129,7 @@ func TestCases(t *testing.T) {
 		},
 		h.Case{
 			Name:   "touch target",
-			HTML:   h.Example("sizes"),
+			HTML:   h.ReadExample("sizes"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -138,7 +138,7 @@ func TestCases(t *testing.T) {
 		},
 		h.Case{
 			Name:   "no touch target with a mouse",
-			HTML:   h.Example("sizes"),
+			HTML:   h.ReadExample("sizes"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-btn:not([data-size])", Pseudo: "::after", Props: []string{"content"}, Golden: "no invisible overlay where no touch screen is: the pointer finds the label, not a sheet over it"},

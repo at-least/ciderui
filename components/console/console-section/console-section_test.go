@@ -14,7 +14,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "section",
-			HTML:   h.Example("section"),
+			HTML:   h.ReadExample("section"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: section, Props: []string{"display", "row-gap"}, Golden: "its header, then each block, 20px apart: the room App Store Connect's section head leaves under it (head.json's section.head, margin-bottom 20px), one value for every block so no page writes its own"},

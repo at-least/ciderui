@@ -18,7 +18,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "content wide",
-			HTML:   h.Example("content"),
+			HTML:   h.ReadExample("content"),
 			Widths: []int{1920, 1440, 1024},
 			Checks: []h.Check{
 				{Target: content, Props: []string{"max-width", "padding-left", "padding-right"}, TB: []string{contentLegacy + "-maxWidth", contentLegacy + "-xl-paddingInline", contentLegacy + "-xl-paddingInline"}},
@@ -33,7 +33,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "content tablet",
-			HTML:   h.Example("content"),
+			HTML:   h.ReadExample("content"),
 			Widths: []int{1023, 640},
 			Checks: []h.Check{
 				{Target: content, Props: []string{"padding-left", "padding-right"}, TB: []string{contentLegacy + "-md-paddingInline", contentLegacy + "-md-paddingInline"}},
@@ -43,7 +43,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "content phone",
-			HTML:   h.Example("content"),
+			HTML:   h.ReadExample("content"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: content, Props: []string{"padding-left", "padding-right"}, TB: []string{contentLegacy + "-sm-paddingInline", contentLegacy + "-sm-paddingInline"}},
@@ -51,7 +51,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "content rhythm",
-			HTML:   h.Example("rhythm"),
+			HTML:   h.ReadExample("rhythm"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: content + "-main", Props: []string{"display", "row-gap"}, Golden: "the page's head and its sections 40px apart, the room crashcart and totality each wrote (gap-10); a grid, so a part the page hides leaves no room"},
@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "content open",
-			HTML:   h.Example("content"),
+			HTML:   h.ReadExample("content"),
 			Widths: []int{390},
 			Checks: []h.Check{
 				{Target: content + "-main > .cui-console-sidebar-open", Props: []string{"justify-self", "box-width"}, Golden: "the sheet's button its own size, not the column's"},

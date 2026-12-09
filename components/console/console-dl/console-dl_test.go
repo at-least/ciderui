@@ -33,7 +33,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "dl",
-			HTML:   h.Example("dl"),
+			HTML:   h.ReadExample("dl"),
 			Widths: []int{1200, 640},
 			Checks: []h.Check{
 				{Target: ".cui-console-dl", Props: []string{"column-gap", "row-gap"}, TB: []string{dlToken + "-variant-orientation-horizontal-pageScale-desktop-columnGap", dlToken + "-variant-orientation-horizontal-pageScale-desktop-rowGap"}},
@@ -46,7 +46,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dl phone",
-			HTML:   h.Example("dl"),
+			HTML:   h.ReadExample("dl"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: ".cui-console-dl", Props: []string{"column-gap", "row-gap"}, TB: []string{dlToken + "-variant-orientation-horizontal-pageScale-mobile-columnGap", dlToken + "-variant-orientation-horizontal-pageScale-mobile-rowGap"}},
@@ -56,7 +56,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dl dark",
-			HTML:   `<div class="cui-dark">` + h.Example("dl") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("dl") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: "dt:first-of-type", Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

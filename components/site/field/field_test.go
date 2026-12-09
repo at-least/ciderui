@@ -41,7 +41,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name: "field",
-			HTML: h.Example("field"),
+			HTML: h.ReadExample("field"),
 			Checks: []h.Check{
 				{Target: input, Props: []string{"display"}, Golden: "no line box under it"},
 				{Target: ".cui-field", Props: []string{"position"}, Golden: "what its label and prefix are placed against, wherever it sits on a page"},
@@ -61,7 +61,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "help",
-			HTML:   h.Example("help"),
+			HTML:   h.ReadExample("help"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: ".cui-field-help", Props: slices.Concat(h.Size, []string{"color", "letter-spacing", "margin-top"}), Golden: "the error message's size and place, in the secondary text: the store's form hints (retail: not one measured alone)"},
@@ -69,7 +69,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "long label",
-			HTML:   h.Replace(h.Example("field"), ">Email</label>", ">"+long+"</label>"),
+			HTML:   h.Replace(h.ReadExample("field"), ">Email</label>", ">"+long+"</label>"),
 			Widths: []int{390},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"box-width", "overflow-x", "text-overflow", "white-space"}, Golden: "a long label stops 17px short of the field's end, with an ellipsis, where it ran past the field (apple.com's labels are short: not measured)"},
@@ -77,7 +77,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "autofilled",
-			HTML:   h.Example("field") + autofilled,
+			HTML:   h.ReadExample("field") + autofilled,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: label, Props: []string{"top", "font-size", "line-height"}, Golden: "an autofilled field's label floats, as over any value, so it does not lie over the filled text (a browser's real fill not read: no script can make one)"},
@@ -86,7 +86,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "filled",
-			HTML: h.Example("filled"),
+			HTML: h.ReadExample("filled"),
 			Checks: []h.Check{
 				{Target: input, Props: slices.Concat(h.Padding, edge, []string{"color", "background-color"}), Apple: &h.Apple{Page: apple.Retail, Probe: "field.input-filled"}},
 				{Target: label, Props: slices.Concat(h.Size, []string{"color", "top", "left"}), Apple: &h.Apple{Page: apple.Retail, Probe: "field.label-floated"}},
@@ -94,7 +94,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "dark",
-			HTML: dark(h.Example("field")),
+			HTML: dark(h.ReadExample("field")),
 			Checks: []h.Check{
 				{Target: input, Props: []string{"color", "background-color", "border-top-color"}, Apple: &h.Apple{Page: apple.RetailDark, Probe: "field.input"}},
 				{Target: label, Props: []string{"color"}, Apple: &h.Apple{Page: apple.RetailDark, Probe: "field.label"}},
@@ -102,7 +102,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "error",
-			HTML: h.Example("error"),
+			HTML: h.ReadExample("error"),
 			Checks: []h.Check{
 				{Target: mark, Props: []string{"flex-shrink"}, Golden: "a long message does not squeeze its icon"},
 				{Target: input, Props: slices.Concat(h.Size, []string{"color", "height", "border-top-width", "border-top-color", "border-bottom-color", "background-color"}), Apple: &h.Apple{Page: apple.Giftcard, Probe: "error"}},
@@ -118,7 +118,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "error-dark",
-			HTML: dark(h.Example("error")),
+			HTML: dark(h.ReadExample("error")),
 			Checks: []h.Check{
 				{Target: input, Props: []string{"color", "background-color", "border-top-color", "border-top-width"}, Apple: &h.Apple{Page: apple.RetailDark, Probe: "field.error"}},
 				{Target: label, Props: []string{"color"}, Apple: &h.Apple{Page: apple.RetailDark, Probe: "field.error-label"}},
@@ -127,7 +127,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "disabled",
-			HTML: h.Example("disabled"),
+			HTML: h.ReadExample("disabled"),
 			Checks: []h.Check{
 				{Target: input, Props: []string{"color", "background-color", "border-top-color", "cursor"}, Apple: &h.Apple{Page: apple.Retail, Probe: "field.disabled"}},
 				{Target: label, Props: []string{"color"}, Apple: &h.Apple{Page: apple.Retail, Probe: "field.disabled-label"}},
@@ -136,7 +136,7 @@ func TestCases(t *testing.T) {
 		{
 			// the gift card's page read at 1600px alone (before its choices)
 			Name:   "disabled-page",
-			HTML:   h.Example("disabled"),
+			HTML:   h.ReadExample("disabled"),
 			Widths: []int{1600},
 			Checks: []h.Check{
 				{Target: input, Props: slices.Concat(h.Size, []string{"color", "background-color", "border-top-color", "border-top-width", "cursor", "height"}), Apple: &h.Apple{Page: apple.Giftcard, Probe: "field.disabled"}},
@@ -145,7 +145,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "disabled-dark",
-			HTML: dark(h.Example("disabled")),
+			HTML: dark(h.ReadExample("disabled")),
 			Checks: []h.Check{
 				{Target: input, Props: []string{"color", "background-color", "border-top-color", "cursor"}, Apple: &h.Apple{Page: apple.RetailDark, Probe: "field.disabled"}},
 				{Target: label, Props: []string{"color"}, Apple: &h.Apple{Page: apple.RetailDark, Probe: "field.disabled-label"}},
@@ -154,7 +154,7 @@ func TestCases(t *testing.T) {
 		{
 			// read at 1600px alone (the gift card's page enables it at its first width)
 			Name:   "prefix",
-			HTML:   h.Example("prefix"),
+			HTML:   h.ReadExample("prefix"),
 			Widths: []int{1600},
 			Checks: []h.Check{
 				{Target: prefix, Props: []string{"pointer-events"}, Golden: "a click on it reaches the input under it"},

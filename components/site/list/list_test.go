@@ -27,7 +27,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "list",
-			HTML:   h.Example("list"),
+			HTML:   h.ReadExample("list"),
 			Widths: []int{1600, 1200, 900, 735},
 			Checks: []h.Check{
 				{Target: second, Props: []string{"padding-top", "padding-bottom", "border-top-width", "border-top-style"}, Apple: &h.Apple{Page: apple.ForumsList, Probe: "row.second"}},
@@ -48,7 +48,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "list phone",
-			HTML:   h.Example("list"),
+			HTML:   h.ReadExample("list"),
 			Widths: []int{734, 390},
 			Checks: []h.Check{
 				{Target: second, Props: []string{"padding-top", "padding-bottom"}, Apple: &h.Apple{Page: apple.ForumsList, Probe: "mrow"}},
@@ -61,7 +61,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "list zh",
-			HTML:   h.Replace(h.Example("list"), "<ul class", `<ul lang="zh-Hant" class`),
+			HTML:   h.Replace(h.ReadExample("list"), "<ul class", `<ul lang="zh-Hant" class`),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: title, Props: []string{"line-height"}, Golden: "Traditional Chinese a step taller, as cui-body-tight is"},

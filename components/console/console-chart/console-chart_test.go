@@ -15,7 +15,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "chart",
-			HTML:   h.Example("chart"),
+			HTML:   h.ReadExample("chart"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: chart + "-grid", Props: []string{"stroke-width"}, ASC: &h.ASC{Page: asc.Analytics, Probe: "chart.grid"}},
@@ -36,7 +36,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "chart hover",
-			HTML:   h.Example("chart"),
+			HTML:   h.ReadExample("chart"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: chart + "-bar:last-of-type " + chart + "-mark", Props: []string{"opacity"}, State: []string{"hover"}, On: chart + "-bar:last-of-type", Golden: "the only cue naming the bar under the pointer, at once: no date pill to read (ASC's chart hover), no motion (the HIG's feedback)"},
@@ -44,7 +44,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "chart in a card",
-			HTML:   `<div class="cui-console-page"><div class="cui-console-card">` + h.Example("chart") + `</div></div>`,
+			HTML:   `<div class="cui-console-page"><div class="cui-console-card">` + h.ReadExample("chart") + `</div></div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: chart + "-svg", Props: []string{"overflow-y"}, Golden: "a mark on the edge of the plot is not clipped"},
@@ -54,7 +54,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "chart empty",
-			HTML:   h.Example("empty"),
+			HTML:   h.ReadExample("empty"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: chart + "-empty", Props: []string{"font-size", "color", "box-top", "box-height", "align-items", "justify-content"}, Golden: "centered on the plot, 13px, the secondary label"},
@@ -62,7 +62,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "chart dark",
-			HTML:   `<div class="cui-dark">` + h.Example("chart") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("chart") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: chart + "-grid", Props: []string{"stroke"}, Golden: "the dark side derived (tokens.css, decision 18)"},

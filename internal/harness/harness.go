@@ -76,7 +76,7 @@ var (
 	With1600 = append([]int{1600}, reference.Widths...)
 )
 
-func Example(id string) string {
+func ReadExample(id string) string {
 	raw, err := os.ReadFile(filepath.Join("examples", id+".html"))
 	if err != nil {
 		panic(fmt.Sprintf("harness: %v", err))

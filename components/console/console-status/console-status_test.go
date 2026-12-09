@@ -18,7 +18,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "statuses",
-			HTML:   h.Example("status"),
+			HTML:   h.ReadExample("status"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: mark, Props: []string{"height", "margin-right"}, ASC: &h.ASC{Page: asc.Testflight, Probe: "status.icon"}},
@@ -31,7 +31,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "status detail",
-			HTML:   h.Example("detail"),
+			HTML:   h.ReadExample("detail"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-status-detail", Props: []string{"font-size", "line-height", "margin-top"}, ASC: &h.ASC{Page: asc.Testflight, Probe: "status.line"}},
@@ -40,7 +40,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "status colors",
-			HTML:   h.Example("colors"),
+			HTML:   h.ReadExample("colors"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".flex > :nth-child(1) " + mark, Props: []string{"background-color"}, Golden: "success: the console's success label (tokens.css), as the warning's is its role's label"},
@@ -51,7 +51,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "statuses forced colors",
-			HTML:         h.Example("status"),
+			HTML:         h.ReadExample("status"),
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "statuses dark",
-			HTML:   `<div class="cui-dark">` + h.Example("status") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("status") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{{Target: mark, Props: []string{"background-color"}, Golden: "the dark side derived (tokens.css, decision 18)"}},
 		},

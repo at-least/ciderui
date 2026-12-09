@@ -27,7 +27,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "fields",
-			HTML:   h.Example("fields"),
+			HTML:   h.ReadExample("fields"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: name, State: []string{"focus", "focus-visible"}, Props: h.Outline, Golden: "focused, base.css's ring, as every control's (rule 9), where the toolkit draws 3px of the neutral at 0.15 from its edge"},
@@ -53,7 +53,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "fields phone",
-			HTML:   h.Example("fields"),
+			HTML:   h.ReadExample("fields"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: name, Props: []string{"font-size", "line-height"}, TB: []string{"typography-textStyle-bodyMobileRegular-fontSize", "typography-textStyle-bodyMobileRegular-lineHeight"}},
@@ -62,7 +62,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "fields touch",
-			HTML:   h.Example("fields"),
+			HTML:   h.ReadExample("fields"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -71,7 +71,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "select",
-			HTML:   h.Example("select"),
+			HTML:   h.ReadExample("select"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: "select", Props: slices.Delete(slices.Clone(sizeProps), 2, 3), TB: slices.Delete(size("md"), 2, 3)},
@@ -81,7 +81,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "fields dark",
-			HTML:   `<div class="cui-dark">` + h.Example("fields") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("fields") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: name, Props: []string{"background-color", "border-top-color", "color"}, Golden: "the dark side derived; its edge fitted to 3:1 on black at 0.42 (tokens.css, decisions 18, 21)"},

@@ -12,7 +12,7 @@ const modal = "component-Modal"
 
 // shown by its open attribute, not showModal(): no ::backdrop
 func open() string {
-	return h.Replace(h.Example("dialog"), ` aria-labelledby="ignore-title">`, ` aria-labelledby="ignore-title" open>`)
+	return h.Replace(h.ReadExample("dialog"), ` aria-labelledby="ignore-title">`, ` aria-labelledby="ignore-title" open>`)
 }
 
 func TestCases(t *testing.T) {
@@ -34,7 +34,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "dialog modal",
-			HTML:   h.Example("dialog"),
+			HTML:   h.ReadExample("dialog"),
 			Click:  []string{`[command="show-modal"]`},
 			Widths: []int{1200},
 			Checks: []h.Check{

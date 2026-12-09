@@ -18,7 +18,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "card",
-			HTML:   h.Example("list"),
+			HTML:   h.ReadExample("list"),
 			Widths: []int{1600, 1200},
 			Checks: []h.Check{
 				{Target: card, Props: []string{"padding-top", "border-top-left-radius", "background-color", "overflow", "box-shadow", "border-top-width"}, ASC: &h.ASC{Page: asc.AnalyticsPage, Probe: "card"}},
@@ -27,7 +27,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "card list",
-			HTML:   h.Example("list"),
+			HTML:   h.ReadExample("list"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-card-header", Props: []string{"display", "justify-content", "align-items", "column-gap"}, Golden: "a header: its title at its start, its link at its end, on the baseline, 0.75rem between them where the title runs long"},
@@ -35,7 +35,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "card forced colors",
-			HTML:         h.Example("list"),
+			HTML:         h.ReadExample("list"),
 			ForcedColors: true,
 			Widths:       []int{1200},
 			Checks: []h.Check{
@@ -44,7 +44,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "card dark",
-			HTML:   `<div class="cui-dark">` + h.Example("list") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("list") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: card, Props: []string{"background-color"}, Golden: "the dark side derived: the toolkit's gray coolGray-50's dark step (tokens.css, decision 18)"},

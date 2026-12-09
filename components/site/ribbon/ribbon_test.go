@@ -17,7 +17,7 @@ func TestCases(t *testing.T) {
 		{
 			Name:   "ribbon",
 			Widths: h.With1600,
-			HTML:   h.Example("ribbon"),
+			HTML:   h.ReadExample("ribbon"),
 			Checks: []h.Check{
 				{Target: ".cui-ribbon", Props: []string{"overflow", "box-height"}, Apple: &h.Apple{Page: apple.Ribbon, Probe: "ribbon"}},
 				{Target: ".cui-ribbon-content", Props: slices.Concat(h.Size, []string{"color", "padding-top", "padding-bottom", "text-align"}), Apple: &h.Apple{Page: apple.Ribbon, Probe: "ribbon.ground"}},

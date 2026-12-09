@@ -14,7 +14,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "message",
-			HTML:   h.Example("message"),
+			HTML:   h.ReadExample("message"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: message + ":not([data-state])", Props: []string{"color", "font-size", "line-height"}, Golden: "what the request did, in the text's color at the body's size"},

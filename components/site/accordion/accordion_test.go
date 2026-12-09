@@ -22,7 +22,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:  "zh-hant",
-			HTML:  `<div lang="zh-Hant">` + h.Example("accordion") + `</div>`,
+			HTML:  `<div lang="zh-Hant">` + h.ReadExample("accordion") + `</div>`,
 			Click: []string{openFirst},
 			Checks: []h.Check{
 				{Target: open + " .cui-accordion-answer", Props: []string{"line-height", "letter-spacing"}, Apple: &h.Apple{Page: apple.BuyTw, Probe: "accordion.content"}},
@@ -30,7 +30,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:  "accordion",
-			HTML:  h.Example("accordion"),
+			HTML:  h.ReadExample("accordion"),
 			Click: []string{openFirst},
 			Checks: []h.Check{
 				{Target: item, Props: []string{"border-top-width", "border-top-style", "border-top-color", "padding-top", "margin-top"}, Apple: &h.Apple{Page: apple.Bag, Probe: "accordion.item"}},
@@ -51,7 +51,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "click",
-			HTML:   h.Example("accordion"),
+			HTML:   h.ReadExample("accordion"),
 			Widths: []int{1200},
 			Click:  []string{".cui-accordion-item:nth-child(2) > .cui-accordion-title"},
 			Checks: []h.Check{

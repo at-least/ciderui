@@ -47,7 +47,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "empty small",
-			HTML:   h.Example("small"),
+			HTML:   h.ReadExample("small"),
 			Widths: []int{1200},
 			Checks: append(sized("sm"),
 				h.Check{Target: ".cui-console-empty", Props: []string{"background-color", "border-top-left-radius"}, TB: []string{emptyState + "-variant-backed-on-backgroundColor", emptyState + "-borderRadius"}},
@@ -55,7 +55,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "empty large",
-			HTML:   h.Example("large"),
+			HTML:   h.ReadExample("large"),
 			Widths: []int{1200, 390},
 			Checks: append(append(sized("lg"), icon...),
 				h.Check{Target: ".cui-console-empty", Props: []string{"background-color"}, Golden: "a whole page's: no fill, on the page's ground"},
@@ -64,7 +64,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "empty dark",
-			HTML:   `<div class="cui-dark">` + h.Example("small") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("small") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-empty", Props: []string{"background-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

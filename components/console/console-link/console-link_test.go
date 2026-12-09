@@ -15,7 +15,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "link",
-			HTML:   h.Example("link"),
+			HTML:   h.ReadExample("link"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: link, Props: []string{"color", "text-decoration-line", "cursor"}, ASC: &h.ASC{Page: asc.AnalyticsPage, Probe: "section.link"}},
@@ -25,7 +25,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "link touch",
-			HTML:   h.Example("link"),
+			HTML:   h.ReadExample("link"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
@@ -35,7 +35,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "link dark",
-			HTML:   `<div class="cui-dark">` + h.Example("link") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("link") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: link, Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

@@ -29,7 +29,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "list",
-			HTML:   h.Example("list"),
+			HTML:   h.ReadExample("list"),
 			Widths: []int{1200, 640},
 			Checks: []h.Check{
 				{Target: ".cui-console-list-title", Props: []string{"display"}, Golden: "its own line, over what follows it"},
@@ -47,7 +47,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "list phone",
-			HTML:   h.Example("list"),
+			HTML:   h.ReadExample("list"),
 			Widths: []int{639, 390},
 			Checks: []h.Check{
 				{Target: row + " .cui-console-list-title", Props: typeProps, TB: typeTokens("mobile")},
@@ -56,7 +56,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "list forced colors",
-			HTML:         h.Example("list"),
+			HTML:         h.ReadExample("list"),
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
@@ -65,7 +65,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "list content",
-			HTML:   h.Example("content"),
+			HTML:   h.ReadExample("content"),
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-list-row", Props: []string{"padding-left", "padding-top", "min-height", "background-color"}, Golden: "a row holding the page's own content after its label: a row's 16px in, 7px above, 44px at least, no fill of its own"},
@@ -73,7 +73,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "list dark",
-			HTML:   `<div class="cui-dark">` + h.Example("list") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("list") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: ".cui-console-list", Props: []string{"background-color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

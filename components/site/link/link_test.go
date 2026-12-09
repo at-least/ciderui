@@ -16,7 +16,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name: "inline",
-			HTML: h.Example("inline"),
+			HTML: h.ReadExample("inline"),
 			Checks: []h.Check{
 				{Target: ".cui-link", Props: slices.Concat([]string{"font-size", "line-height", "font-weight"}, linkProps), Apple: &h.Apple{Page: apple.Iphone, Probe: "link.inline"}},
 				{Target: ".cui-link", State: []string{"hover"}, Props: linkProps, Apple: &h.Apple{Page: apple.Iphone, Probe: "link.inline", State: "hover"}},
@@ -25,7 +25,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name: "inline-dark",
-			HTML: `<section class="cui-dark">` + h.Example("inline") + `</section>`,
+			HTML: `<section class="cui-dark">` + h.ReadExample("inline") + `</section>`,
 			Checks: []h.Check{
 				{Target: ".cui-link", Props: linkProps, Apple: &h.Apple{Page: apple.Product, Probe: "link.inline"}},
 				{Target: ".cui-link", State: []string{"hover"}, Props: linkProps, Apple: &h.Apple{Page: apple.Product, Probe: "link.inline", State: "hover"}},
@@ -34,7 +34,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "inline link no touch target",
-			HTML:   h.Example("inline"),
+			HTML:   h.ReadExample("inline"),
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{

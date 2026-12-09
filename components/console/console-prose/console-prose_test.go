@@ -15,7 +15,7 @@ func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
 			Name:   "console prose",
-			HTML:   h.Example("prose"),
+			HTML:   h.ReadExample("prose"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: prose + " > p + p", Props: slices.Concat(h.Size, []string{"color", "margin-top"}), Golden: "the console's body (cui-console-body, 16px on a phone as the page's), blocks cui-prose's 14px on 25px apart in the console's line"},
@@ -35,7 +35,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "console prose code, quote and rule",
-			HTML:   h.Example("code"),
+			HTML:   h.ReadExample("code"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
 				{Target: prose + " > pre", Props: slices.Concat(h.Size, []string{"border-top-left-radius", "padding-top", "padding-left", "background-color", "overflow-x"}), Golden: "DocC's listing at the console's size: a long line scrolls inside the box"},
@@ -71,7 +71,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "console prose forced colors",
-			HTML:         h.Example("code"),
+			HTML:         h.ReadExample("code"),
 			ForcedColors: true,
 			Widths:       []int{1200},
 			Checks: []h.Check{
@@ -81,7 +81,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "console prose dark",
-			HTML:   `<div class="cui-dark">` + h.Example("prose") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.ReadExample("prose") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: prose + " > p + p", Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
