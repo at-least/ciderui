@@ -130,7 +130,7 @@ func TestCases(t *testing.T) {
 			Click:        []string{".cui-console-sidebar-open"},
 			ForcedColors: true,
 			Checks: []h.Check{
-				{Target: sidebar, Props: []string{"border-top-width", "border-top-style", "border-top-color", "box-shadow"}, Golden: "the sheet a 1px CanvasText edge, as the popover's and the toast's: forced colors drop its shadow, and its ground is the page's"},
+				{Target: sidebar, Props: []string{"border-top-width", "border-top-style", "border-top-color", "box-shadow"}, Golden: "the sheet a 1px CanvasText edge: forced colors drop its shadow, and its ground is the page's"},
 			},
 		},
 		{

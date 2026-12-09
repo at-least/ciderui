@@ -214,11 +214,11 @@ func TestGoldenKeyNamesTheCaseTargetPseudoStatesWidthAndProp(t *testing.T) {
 		},
 		{
 			name:     "a state forced on another element",
-			caseName: "strip hovered",
+			caseName: "tip hovered",
 			chk:      Check{Target: ".cui-tip", State: []string{"focus-visible"}, On: ".cui-item"},
 			width:    900,
 			prop:     "visibility",
-			wantKey:  "strip hovered | .cui-tip:focus-visible | 900 | visibility",
+			wantKey:  "tip hovered | .cui-tip:focus-visible | 900 | visibility",
 		},
 	} {
 		if got := goldenKey(tc.caseName, tc.chk, tc.width, tc.prop); got != tc.wantKey {

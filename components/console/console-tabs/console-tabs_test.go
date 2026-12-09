@@ -85,7 +85,7 @@ func TestCases(t *testing.T) {
 			Touch:  true,
 			Widths: []int{390},
 			Checks: []h.Check{
-				{Target: rest, Props: []string{"box-height", "min-width"}, Golden: "an underlined tab 44px each way at least on a touch screen, the HIG's 44pt (Accessibility, Mobility), in its scrolling row"},
+				{Target: rest, Props: []string{"box-height", "min-width"}, Golden: "a tab 44px each way at least on a touch screen, the HIG's 44pt (Accessibility, Mobility), in its scrolling row"},
 				{Target: rest, Props: []string{"justify-content"}, Golden: "its label centered in the 44px tab"},
 			},
 		},

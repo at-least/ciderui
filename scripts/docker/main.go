@@ -28,8 +28,8 @@ const (
 )
 
 // -count=1: go test's cache knows nothing of the browser. The test directories are named one by one: test/probes
-// re-measures apple.com's pages, not this tree, and an upstream change or a slow machine must not fail a commit's
-// gate (decision 64)
+// runs reference/'s local-page probes again, whose waits a slow machine can fail, and no commit's gate fails on
+// that (decision 64)
 var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 
 // the files the image's build reads: test/Dockerfile.dockerignore admits these

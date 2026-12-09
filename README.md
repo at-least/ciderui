@@ -76,7 +76,7 @@ copyright = { label = "Copyright © 2026 Example Inc.", href = "/about/" }
 
 ## Developing
 
-Go and Docker are the only tools to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The browser's tests run in one arm64 Docker image and read this tree alone: apple.com's pages are measured again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; when they have changed, that run says so and the commit still passes. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
+Go and Docker are the only tools to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The checks on the host need the network (the pinned tools on a first run, and Go's vulnerability database on every run). The browser's tests run in one arm64 Docker image and read this tree alone. The probes of how a browser behaves (`reference/`'s local pages) run again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; apple.com's pages are read again by hand, `go run ./reference/apple.com`. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
 
 ## License
 

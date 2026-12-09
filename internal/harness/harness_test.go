@@ -437,7 +437,7 @@ func TestRunCaseReadsEachCheckWithItsPseudoElementStateAndOn(t *testing.T) {
 	current := &run{part: "tip", recording: true, file: chromiumGolden, recorded: map[string]string{}, left: map[string]int{}}
 	page := &fakePage{read: map[string]string{"color": "red"}}
 	current.open = func(Case) (casePage, error) { return page, nil }
-	current.runCase(t, Case{Name: "strip", Widths: []int{390}, Checks: []Check{
+	current.runCase(t, Case{Name: "tip", Widths: []int{390}, Checks: []Check{
 		{Target: ".cui-tip", Props: []string{"color"}, Pseudo: "::before", State: []string{"focus-visible"}, On: ".cui-item", Golden: "kit"},
 	}})
 	want := []string{"resize 390", "inputs", "read .cui-tip::before:focus-visible on .cui-item", "close"}

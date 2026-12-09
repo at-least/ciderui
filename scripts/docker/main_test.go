@@ -328,7 +328,7 @@ func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
 		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
 	}
 	if slices.Contains(browserHalf, "./test/...") || slices.Contains(browserHalf, "./test/probes") {
-		t.Errorf("browserHalf %q names test/probes, which re-measures apple.com apart from the gate", browserHalf)
+		t.Errorf("browserHalf %q names test/probes, which runs apart from the gate (decision 64)", browserHalf)
 	}
 }
 

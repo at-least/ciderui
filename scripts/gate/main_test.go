@@ -89,7 +89,7 @@ func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-// the gate reads this tree alone (decision 64)
+// the browser half verifies the records made in test/Dockerfile's image (decision 64)
 func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T) {
 	cases := []struct {
 		name  string
