@@ -31,7 +31,7 @@ func TestMessagePanics(t *testing.T) {
 		change func(*console.ConsoleMessage)
 		want   string
 	}{
-		{"an Element of a Role", func(m *console.ConsoleMessage) { m.Element.Role = thtml.RoleAlert }, "console.ConsoleMessage writes its Element's Role itself: leave Role out, and set what the part's own fields offer"},
+		{"an Element of a Role", func(m *console.ConsoleMessage) { m.Element = builtApart(thtml.P{Role: thtml.RoleAlert}) }, "console.ConsoleMessage writes its Element's Role itself: leave Role out, and set what the part's own fields offer"},
 		{"a data-state of the page's", func(m *console.ConsoleMessage) { m.Element.Dataset = thtml.Dataset{"state": "x"} }, "console.ConsoleMessage writes data-state itself: leave it out of Dataset"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

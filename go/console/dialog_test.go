@@ -38,7 +38,9 @@ func TestDialogPanics(t *testing.T) {
 		{"no Title", func(d *console.ConsoleDialog) { d.Title = "" }, "console.ConsoleDialog needs a Title"},
 		{"no Actions", func(d *console.ConsoleDialog) { d.Actions = nil }, "console.ConsoleDialog needs Actions"},
 		{"an Element of ARIA", func(d *console.ConsoleDialog) { d.Element.ARIA.Label = "x" }, "console.ConsoleDialog writes its Element's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
-		{"an Element of Children", func(d *console.ConsoleDialog) { d.Element.Children = []thtml.Flow{p("x")} }, "console.ConsoleDialog writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"an Element of Children", func(d *console.ConsoleDialog) {
+			d.Element = builtApart(thtml.Dialog{ID: d.Element.ID, Children: []thtml.Flow{p("x")}})
+		}, "console.ConsoleDialog writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := ignoreDialog()

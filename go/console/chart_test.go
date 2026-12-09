@@ -50,9 +50,13 @@ func TestChartPanics(t *testing.T) {
 		{"a Scale with no Half", func(c *console.ConsoleChart) { c.Scale = &console.ConsoleChartScale{Peak: "3", Half: ""} }, "console.ConsoleChart.Scale needs a Half"},
 		{"an Axis with no Start", func(c *console.ConsoleChart) { c.Axis.Start = "" }, "console.ConsoleChart.Axis needs a Start"},
 		{"an Axis with no End", func(c *console.ConsoleChart) { c.Axis.End = "" }, "console.ConsoleChart.Axis needs an End"},
-		{"a Plot with Children", func(c *console.ConsoleChart) { c.Plot.Children = []thtml.SVGChild{thtml.SVGRect{}} }, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a Plot with Children", func(c *console.ConsoleChart) {
+			c.Plot = builtApart(thtml.SVG{Children: []thtml.SVGChild{thtml.SVGRect{}}})
+		}, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"Bars[1] with no Title", func(c *console.ConsoleChart) { c.Bars[1].Title = "" }, "console.ConsoleChart.Bars[1] needs a Title"},
-		{"Bars[1] with a Mark of Children", func(c *console.ConsoleChart) { c.Bars[1].Mark.Children = []thtml.SVGTitle{{Text: "x"}} }, "console.ConsoleChart.Bars[1] writes its Mark's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"Bars[1] with a Mark of Children", func(c *console.ConsoleChart) {
+			c.Bars[1].Mark = builtApart(thtml.SVGRect{Children: []thtml.SVGTitle{{Text: "x"}}})
+		}, "console.ConsoleChart.Bars[1] writes its Mark's Children itself: leave Children out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := chart()

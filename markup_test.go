@@ -223,7 +223,6 @@ func syntheticKit(t *testing.T) facts {
 type markupRow struct {
 	name string
 	set  sheetSet
-	page bool
 	html string
 	want []string
 }
@@ -253,7 +252,7 @@ func TestCheckMarkupPassesAKitPartWithTheValuesItsRulesSelect(t *testing.T) {
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want no problem", row.html, got)
 			}
 		})
@@ -292,7 +291,7 @@ func TestCheckMarkupNamesTheUtilityForAColorWrittenByItsSlot(t *testing.T) {
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
@@ -327,7 +326,7 @@ func TestCheckMarkupRefusesTheOtherSetsClassByThePageStylesheet(t *testing.T) {
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
@@ -362,7 +361,7 @@ func TestCheckMarkupRefusesAClassNeitherSetHoldsNamingTheNearest(t *testing.T) {
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
@@ -397,7 +396,7 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWrittenWithoutItsAttribute(t *test
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
@@ -507,7 +506,7 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
@@ -547,7 +546,7 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
@@ -572,108 +571,45 @@ func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
+			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
 				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
 	}
 }
 
-func TestCheckMarkupRefusesADuplicateIDOnAPage(t *testing.T) {
+// HTML's rules are thtml.CheckPage's, its lines after the kit's
+func TestCheckMarkupAddsThtmlsRefusalsOfThePageAfterTheKitsOwn(t *testing.T) {
 	t.Parallel()
 
-	kit := syntheticKit(t)
-	for _, row := range []markupRow{
+	for _, row := range []struct {
+		name string
+		html string
+		want []string
+	}{
 		{
-			name: "an id on two elements of a page",
-			page: true, html: `<p id="dup"></p><p id="dup"></p>`,
-			want: []string{`id="dup" on <p>: already on <p>`},
+			name: "an id on two elements, and a class the kit lacks",
+			html: `<p id="dup"></p><p id="dup" class="cui-no-such"></p>`,
+			want: []string{
+				`class "cui-no-such" on <p class="cui-no-such">: ciderui has no such class`,
+				`<p id="dup">: id "dup" is already on <p id="dup">: give each element its own id`,
+			},
 		},
 		{
-			name: "an id on two elements of different names, the first one named",
-			page: true, html: `<p id="dup"></p><span class="cui-body" id="dup"></span>`,
-			want: []string{`id="dup" on <span class="cui-body">: already on <p>`},
+			name: "on a whole page, a reference to an id no element has",
+			html: `<html><body><label for="missing">x</label></body></html>`,
+			want: []string{`<label>: for names id "missing", which no element of the page has: give the element it means that id, or name one that has it`},
 		},
 		{
-			name: "a second id on one element is no id for a reference",
-			page: true, html: `<div id="a" ID="b"></div><label for="b">x</label>`,
-			want: []string{`ID on <div>: written twice, and the browser keeps the first`, `for="b" on <label>: this page has no id "b"`},
-		},
-		{
-			name: "an empty id, on each element that writes one",
-			page: true, html: `<div id=""></div><p id=""></p>`,
-			want: nil,
-		},
-		{
-			name: "a fragment's two specimens",
-			html: `<input id="a"><input id="a">`,
-			want: nil,
-		},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
-				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
-			}
-		})
-	}
-}
-
-func TestCheckMarkupRefusesAReferenceToAnIDThePageLacks(t *testing.T) {
-	t.Parallel()
-
-	kit := syntheticKit(t)
-	for _, row := range []markupRow{
-		{
-			name: "an output's for is a list of ids",
-			page: true, html: `<input id="a"><output for="a b"></output>`,
-			want: []string{`for="a b" on <output>: this page has no id "b"`},
-		},
-		{
-			name: "a label's for is one id",
-			page: true, html: `<input id="a"><input id="b"><label for="a b"></label>`,
-			want: []string{`for="a b" on <label>: this page has no id "a b"`},
-		},
-		{
-			name: "a button's form is one id",
-			page: true, html: `<input id="a"><input id="b"><button form="a b"></button>`,
-			want: []string{`form="a b" on <button>: this page has no id "a b"`},
-		},
-		{
-			name: "each id of an aria list",
-			page: true, html: `<div id="ok"></div><button aria-labelledby="ok m1"></button>`,
-			want: []string{`aria-labelledby="ok m1" on <button>: this page has no id "m1"`},
-		},
-		{
-			name: "each id of an aria-describedby list, and the one aria-controls names",
-			page: true, html: `<div id="ok"></div><p aria-describedby="ok m2" aria-controls="m3"></p>`,
-			want: []string{`aria-describedby="ok m2" on <p>: this page has no id "m2"`, `aria-controls="m3" on <p>: this page has no id "m3"`},
-		},
-		{
-			name: "a popover's target and a command's",
-			page: true, html: `<button popovertarget="p" commandfor="c"></button>`,
-			want: []string{`popovertarget="p" on <button>: this page has no id "p"`, `commandfor="c" on <button>: this page has no id "c"`},
-		},
-		{
-			name: "a link to a fragment",
-			page: true, html: `<a href="#c">go</a>`,
-			want: []string{`href="#c" on <a>: this page has no id "c"`},
-		},
-		{
-			name: "a link to the top, or to another page's fragment",
-			page: true, html: `<a href="#">top</a><a href="/x#y">y</a>`,
-			want: nil,
-		},
-		{
-			name: "a fragment's may be on the page around it",
+			name: "in a fragment, a reference may name the page around it",
 			html: `<label for="missing">x</label>`,
 			want: nil,
 		},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := checkMarkup(kit, row.set, row.page, scanHTML(row.html)); !slices.Equal(got, row.want) {
-				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
+			if got := CheckMarkup(row.html); !slices.Equal(got, row.want) {
+				t.Errorf("CheckMarkup(%s) = %q, want %q", row.html, got, row.want)
 			}
 		})
 	}
@@ -699,30 +635,6 @@ func TestDetectSetIsTheSetOfTheStylesheetThePageLinks(t *testing.T) {
 			t.Parallel()
 			if got := detectSet(kit, scanHTML(row.html)); got != row.want {
 				t.Errorf("detectSet on %s = %d, want %d", row.html, got, row.want)
-			}
-		})
-	}
-}
-
-func TestIsPageIsTrueWhereTheMarkupHoldsAnHTMLTag(t *testing.T) {
-	t.Parallel()
-
-	for _, row := range []struct {
-		name string
-		html string
-		want bool
-	}{
-		{name: "an html element", html: `<html lang="en"><body></body></html>`, want: true},
-		{name: "an html element in capitals, as HTML matches a tag's name", html: `<HTML><body></body></HTML>`, want: true},
-		{name: "a doctype before a fragment", html: `<!doctype html><p id="a"></p>`, want: false},
-		{name: "an html tag in a script's text", html: `<script>const t = "<html>";</script><p></p>`, want: false},
-		{name: "an html tag in a comment", html: `<!-- <html> --><p></p>`, want: false},
-		{name: "a body a page swapped in, with no html element around it", html: `<body><p id="a"></p><p id="a"></p></body>`, want: false},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			t.Parallel()
-			if got := isPage(scanHTML(row.html)); got != row.want {
-				t.Errorf("isPage on %s = %t, want %t", row.html, got, row.want)
 			}
 		})
 	}
@@ -781,7 +693,7 @@ func TestCheckMarkupPassesEachValueARIAHoldsForAStatefulAttribute(t *testing.T) 
 	} {
 		for _, value := range row.values {
 			html := `<div class="cui-btn" ` + row.attr + `="` + value + `">plain</div>`
-			if got := checkMarkup(kit, setBoth, false, scanHTML(html)); len(got) != 0 {
+			if got := checkMarkup(kit, setBoth, scanHTML(html)); len(got) != 0 {
 				t.Errorf("checkMarkup(%s) = %q, want no problem: %s is a value ARIA holds for %s", html, got, value, row.attr)
 			}
 		}

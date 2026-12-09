@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/newlix/thtml"
 )
 
 // ARIA's allowed values for stateful aria-* attributes, since invalid values fail silently in assistive technology.
@@ -27,23 +29,24 @@ var requiredDataAttr = map[string]string{
 }
 
 // CheckMarkup returns a line for each problem in html, nil when there is none: for a site's tests, on each
-// page it renders (site.Page and console.ConsolePage check themselves under go test). A fragment's reference
-// may name an id of the page around it; a data-* no rule selects and an aria-* that holds no state are the
-// page's own.
+// page it renders (site.Page and console.ConsolePage check themselves under go test). The kit's rules (its
+// classes, the data-* and aria-* values they read, an attribute written twice) come first, then thtml.CheckPage's
+// refusals. A data-* no rule selects and an aria-* that holds no state are the page's own.
 func CheckMarkup(html string) []string {
 	sheets := embeddedKit()
 	tags := scanHTML(html)
-	return checkMarkup(sheets, detectSet(sheets, tags), isPage(tags), tags)
+	problems := checkMarkup(sheets, detectSet(sheets, tags), tags)
+	for _, refusal := range thtml.CheckPage(html) {
+		problems = append(problems, refusal.String())
+	}
+	return problems
 }
 
-func checkMarkup(sheets facts, set sheetSet, page bool, tags []startTag) []string {
+func checkMarkup(sheets facts, set sheetSet, tags []startTag) []string {
 	active := &sheets.sets[set]
 	var problems []string
 	for _, tag := range tags {
 		problems = append(problems, elementProblems(active, tag)...)
-	}
-	if page {
-		problems = append(problems, pageIDProblems(tags)...)
 	}
 	return problems
 }
@@ -61,10 +64,6 @@ func detectSet(sheets facts, tags []startTag) sheetSet {
 		}
 	}
 	return setBoth
-}
-
-func isPage(tags []startTag) bool {
-	return slices.ContainsFunc(tags, func(tag startTag) bool { return tag.lower == "html" })
 }
 
 func elementProblems(active *vocab, tag startTag) []string {
@@ -277,56 +276,6 @@ func classFallbackClauses(active *vocab, cuiClasses []string) string {
 		return ""
 	}
 	return "; " + strings.Join(clauses, "; ")
-}
-
-func pageIDProblems(tags []startTag) []string {
-	var problems []string
-	owners := map[string]string{}
-	for _, tag := range tags {
-		for _, attr := range tag.attrs {
-			if attr.lower != "id" {
-				continue
-			}
-			if attr.value != "" {
-				if firstOwner, exists := owners[attr.value]; exists {
-					problems = append(problems, fmt.Sprintf("%s on %s: already on %s", attr, tag.formatElement(), firstOwner))
-				} else {
-					owners[attr.value] = tag.formatElement()
-				}
-			}
-			// browsers ignore a second id attribute on the same element, which the duplicate-attribute check already reports.
-			break
-		}
-	}
-	for _, tag := range tags {
-		for _, attr := range tag.attrs {
-			var targets []string
-			switch attr.lower {
-			case "popovertarget", "commandfor", "form":
-				targets = []string{attr.value}
-			case "aria-labelledby", "aria-describedby", "aria-controls":
-				targets = strings.Fields(attr.value)
-			case "for":
-				// HTML5 defines <output for> as a space-separated token list of IDs,
-				// whereas <label for> names a single ID.
-				if tag.lower == "output" {
-					targets = strings.Fields(attr.value)
-				} else {
-					targets = []string{attr.value}
-				}
-			case "href":
-				if fragment, ok := strings.CutPrefix(attr.value, "#"); ok && fragment != "" {
-					targets = []string{fragment}
-				}
-			}
-			for _, target := range targets {
-				if owners[target] == "" {
-					problems = append(problems, fmt.Sprintf("%s on %s: this page has no id %q", attr, tag.formatElement(), target))
-				}
-			}
-		}
-	}
-	return problems
 }
 
 // HTML matches attribute names ASCII case-insensitively while diagnostics

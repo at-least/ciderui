@@ -135,7 +135,7 @@ func TestPageReturnsAChildsErrorAndWritesNothing(t *testing.T) {
 	t.Parallel()
 
 	page := home
-	page.Children = []thtml.Flow{thtml.Main{Children: []thtml.Flow{thtml.Text("Saved")}}, thtml.Div{Class: []thtml.Class{"two words"}}}
+	page.Children = []thtml.Flow{thtml.Main{Children: []thtml.Flow{thtml.Text("Saved")}}, thtml.Div{Class: []thtml.Class{thtml.Class(builtApart("two words"))}}}
 	var out strings.Builder
 	if err := page.Render(&out); err == nil {
 		t.Error("Page.Render() with a child thtml refuses returned no error, want its refusal")
@@ -169,3 +169,7 @@ func TestPanicIfRefusedPanicsWithTheOwnerAndTheProblem(t *testing.T) {
 		t.Errorf("PanicIfRefused of a clean page panicked with %v, want no panic", got)
 	}
 }
+
+// builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
+// render-time check is for
+func builtApart[T any](value T) T { return value }

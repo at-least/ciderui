@@ -10,17 +10,13 @@ import (
 
 func TestCardRendersTheExample(t *testing.T) {
 	seeAll := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#all"}, Label: "See All", Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}
-	versionRow := func(href thtml.URL, label, count string) thtml.Tr {
-		return thtml.Tr{Children: []thtml.TrChild{
-			thtml.Td{Children: []thtml.Flow{console.ConsoleTableCell{Href: href, Label: label, Detail: ""}}},
-			thtml.Td{Class: classes("cui-console-table-figure"), Children: []thtml.Flow{thtml.Text(count)}},
-		}}
+	versionRow := func(href thtml.URL, label, count string) console.ConsoleTableRow {
+		return console.ConsoleTableRow{Cells: []thtml.Flow{console.ConsoleTableCell{Href: href, Label: label, Detail: ""}, thtml.Text(count)}}
 	}
-	// a table of no header row is the card's example's own markup: ConsoleTable writes its column labels
-	versions := thtml.Table{Class: classes("cui-console-table"), Children: []thtml.TableChild{thtml.Tbody{Children: []thtml.Tr{
+	versions := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "", Figure: false}, {Label: "", Figure: true}}, Rows: []console.ConsoleTableRow{
 		versionRow("#v1", "2025.10.16 (iOS)", "86"),
 		versionRow("#v2", "2026.04.24 (iOS)", "18"),
-	}}}}
+	}, Body: thtml.Tbody{}, Headless: true}
 	card := console.ConsoleCard{Title: "Crashes by App Version", Actions: []thtml.Phrasing{seeAll}, Children: []thtml.Flow{versions}}
 	example.Check(t, card, "../../components/console/console-card/examples/list.html")
 }

@@ -25,3 +25,7 @@ func text(s string) []thtml.Phrasing { return []thtml.Phrasing{thtml.Text(s)} }
 type group []thtml.Flow
 
 func (g group) Render(w io.Writer) error { return thtml.RenderAll(w, g) }
+
+// builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
+// part's render-time check is for
+func builtApart[T any](value T) T { return value }

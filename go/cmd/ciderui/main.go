@@ -17,12 +17,13 @@ import (
 	"github.com/GaijinEntertainment/go-exhaustruct/v3/analyzer"
 	"github.com/at-least/ciderui"
 	"github.com/at-least/ciderui/internal/pinned"
+	thtmlcheck "github.com/newlix/thtml/check"
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/go/packages"
 )
 
-const usage = `usage: go tool ciderui check ./...: fails a ciderui struct literal that leaves a field out
+const usage = `usage: go tool ciderui check ./...: fails a ciderui struct literal that leaves a field out, and what thtml's analyzer refuses
        go tool ciderui css <out.css> <package dir>...: writes the utilities the directories' Go files use to <out.css>`
 
 func main() {
@@ -91,12 +92,14 @@ func newExhaustructAnalyzer() (*analysis.Analyzer, error) {
 	)
 }
 
+// check runs exhaustruct and thtml's analyzer; thtml's runs on a package that does not compile too, so its refusals,
+// which name the fix (a child of the wrong kind), are printed before the compiler's errors
 func check(stderr io.Writer, patterns []string) int {
 	exhaustruct, err := newExhaustructAnalyzer()
 	if err != nil {
 		panic(err)
 	}
-	analyzers := []*analysis.Analyzer{exhaustruct}
+	analyzers := []*analysis.Analyzer{exhaustruct, thtmlcheck.Analyzer}
 	loaded, err := packages.Load(&packages.Config{Mode: packages.LoadSyntax | packages.NeedModule, Tests: true}, patterns...)
 	if err == nil && len(loaded) == 0 {
 		err = fmt.Errorf("%s matched no packages", strings.Join(patterns, " "))
@@ -104,18 +107,18 @@ func check(stderr io.Writer, patterns []string) int {
 	if err != nil {
 		return writeStderr(stderr, 1, "ciderui check:", err)
 	}
-	loadErrors := loadErrorLines(loaded)
-	for _, line := range loadErrors {
-		if _, writeErr := fmt.Fprintln(stderr, line); writeErr != nil {
-			return 1
-		}
-	}
 	graph, err := checker.Analyze(analyzers, loaded, nil)
 	if err != nil {
 		return writeStderr(stderr, 1, "ciderui check:", err)
 	}
 	if err := graph.PrintText(stderr, -1); err != nil {
 		return 1
+	}
+	loadErrors := loadErrorLines(loaded)
+	for _, line := range loadErrors {
+		if _, writeErr := fmt.Fprintln(stderr, line); writeErr != nil {
+			return 1
+		}
 	}
 	if _, err := io.WriteString(stderr, notCheckedLine(graph)); err != nil {
 		return 1

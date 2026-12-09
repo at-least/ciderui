@@ -17,9 +17,13 @@ type ConsoleTable struct {
 	Rows    []ConsoleTableRow
 	// Body: the page's <tbody> (an id a swap targets, htmx), whose rows are the table's.
 	Body thtml.Tbody `thtml:"owns=Children"`
+	// Headless: no header row, each column's Label "", and no stacking on a phone, as no name heads a cell there:
+	// a card's short list of a name and a figure.
+	Headless bool
 }
 
 type ConsoleTableColumn struct {
+	// Label: the column's header, "" in a Headless table.
 	Label string
 	// Figure: its numbers at the cell's end.
 	Figure bool
@@ -59,14 +63,23 @@ func (c ConsoleTableCell) Render(w io.Writer) error { return thtml.RenderAll(w, 
 func (t ConsoleTable) HTML() []thtml.Flow {
 	need.Some("console.ConsoleTable", "Columns", t.Columns)
 	need.Unset("console.ConsoleTable", "Body", "Children", t.Body.Children)
-	headers := make([]thtml.TrChild, len(t.Columns))
 	for i, c := range t.Columns {
-		need.Field(need.At("console.ConsoleTable.Columns", i), "a Label", c.Label)
-		headers[i] = thtml.Th{Scope: thtml.ScopeCol, Class: figure(c), Children: []thtml.Flow{thtml.Text(c.Label)}}
+		if !t.Headless {
+			need.Field(need.At("console.ConsoleTable.Columns", i), "a Label", c.Label)
+		} else if c.Label != "" {
+			panic(fmt.Sprintf("console.ConsoleTable.Columns[%d] has a Label, which a Headless table does not write: leave it out, or write the header row", i))
+		}
 	}
 	body := t.Body
 	for i, r := range t.Rows {
 		body.Children = append(body.Children, t.row(need.At("console.ConsoleTable.Rows", i), r))
+	}
+	if t.Headless {
+		return []thtml.Flow{thtml.Table{Class: class("cui-console-table"), Children: []thtml.TableChild{body}}}
+	}
+	headers := make([]thtml.TrChild, len(t.Columns))
+	for i, c := range t.Columns {
+		headers[i] = thtml.Th{Scope: thtml.ScopeCol, Class: figure(c), Children: []thtml.Flow{thtml.Text(c.Label)}}
 	}
 	return []thtml.Flow{thtml.Table{Class: class("cui-console-table"), Dataset: thtml.Dataset{"stack": ""}, Children: []thtml.TableChild{
 		thtml.Thead{Children: []thtml.Tr{{Children: headers}}},
@@ -96,7 +109,7 @@ func (t ConsoleTable) row(path string, r ConsoleTableRow) thtml.Tr {
 	for i, content := range r.Cells {
 		column := t.Columns[i]
 		cell := thtml.Td{Class: figure(column), Dataset: thtml.Dataset{}, Children: []thtml.Flow{content}}
-		if i > 0 {
+		if i > 0 && !t.Headless {
 			cell.Dataset["label"] = column.Label
 		}
 		if content == nil {

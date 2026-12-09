@@ -24,7 +24,7 @@ func TestCheckboxPanics(t *testing.T) {
 		want   string
 	}{
 		{"no Label", func(c *console.ConsoleCheckbox) { c.Label = "" }, "console.ConsoleCheckbox needs a Label"},
-		{"an Input of a Type", func(c *console.ConsoleCheckbox) { c.Input.Type = thtml.InputTypeRadio }, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
+		{"an Input of a Type", func(c *console.ConsoleCheckbox) { c.Input = builtApart(thtml.Input{Type: thtml.InputTypeRadio}) }, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shown := console.ConsoleCheckbox{Label: "x", Input: thtml.Input{Name: "x"}}

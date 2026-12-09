@@ -147,7 +147,7 @@ func TestSiteBtnRendersLinksButtonsAndVariantsOnThePagesElement(t *testing.T) {
 
 func TestSiteBtnRefusesWhatItWritesItselfOnThePagesElement(t *testing.T) {
 	cases := []refused{
-		{"a button whose element has children", site.Btn[thtml.Button]{Element: thtml.Button{Children: words("Buy")}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a button whose element has children", site.Btn[thtml.Button]{Element: builtApart(thtml.Button{Children: words("Buy")}), Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a link whose element writes data-variant", site.Btn[thtml.A]{Element: thtml.A{Href: "/buy", Dataset: thtml.Dataset{"variant": "x"}}, Label: "Buy", Icon: nil, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false}, "site.Btn writes data-variant itself: leave it out of Dataset"},
 	}
 	for _, tc := range cases {
@@ -295,8 +295,8 @@ func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
 
 func TestPagesPanicWithEveryProblemCheckMarkupReports(t *testing.T) {
 	cases := []refused{
-		{"a site page with two links to no id", site.Page{Lang: "en", Title: "Broken", Head: nil, Children: flow(thtml.A{Href: "#missing", Children: words("Jump")}, thtml.A{Href: "#other", Children: words("Jump")})}, "site.Page, refused by ciderui.CheckMarkup under go test: href=\"#missing\" on <a>: this page has no id \"missing\"\nhref=\"#other\" on <a>: this page has no id \"other\""},
-		{"a console page with a link to no id", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Broken", Detail: "", Children: flow(thtml.A{Href: "#missing", Children: words("Jump")})}, Overlays: nil}, `console.ConsolePage, refused by ciderui.CheckMarkup under go test: href="#missing" on <a>: this page has no id "missing"`},
+		{"a site page with two links to no id", site.Page{Lang: "en", Title: "Broken", Head: nil, Children: flow(thtml.A{Href: "#missing", Children: words("Jump")}, thtml.A{Href: "#other", Children: words("Jump")})}, "site.Page, refused by ciderui.CheckMarkup under go test: " + noID("<a>", "href", "missing") + "\n" + noID("<a>", "href", "other")},
+		{"a console page with a link to no id", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Broken", Detail: "", Children: flow(thtml.A{Href: "#missing", Children: words("Jump")})}, Overlays: nil}, "console.ConsolePage, refused by ciderui.CheckMarkup under go test: " + noID("<a>", "href", "missing")},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

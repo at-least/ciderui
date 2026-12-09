@@ -55,3 +55,7 @@ func p(words string) thtml.P {
 type nodes []thtml.Flow
 
 func (n nodes) Render(w io.Writer) error { return thtml.RenderAll(w, n) }
+
+// builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
+// part's render-time check is for
+func builtApart[T any](value T) T { return value }

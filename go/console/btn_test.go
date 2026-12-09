@@ -90,10 +90,10 @@ func TestConsoleBtnPanics(t *testing.T) {
 		{"no Label", consoleBtn(""), "console.ConsoleBtn needs a Label"},
 		{"a button's Children", func() thtml.Node {
 			btn := consoleBtn("Save")
-			btn.Element.Children = []thtml.Phrasing{thtml.Text("x")}
+			btn.Element = builtApart(thtml.Button{Children: []thtml.Phrasing{thtml.Text("x")}})
 			return btn
 		}(), "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a link's Children", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", Children: []thtml.Phrasing{thtml.Text("x")}}, Label: "Save", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a link's Children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: []thtml.Phrasing{thtml.Text("x")}}), Label: "Save", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a data-variant of the page's", func() thtml.Node {
 			btn := consoleBtn("Save")
 			btn.Element.Dataset = thtml.Dataset{"variant": "x"}

@@ -39,7 +39,7 @@ func TestMessagePanics(t *testing.T) {
 		node site.Message
 		want string
 	}{
-		{"the p's Role", site.Message{Element: thtml.P{Role: thtml.RoleAlert}, Error: false}, "site.Message writes its Element's Role itself: leave Role out, and set what the part's own fields offer"},
+		{"the p's Role", site.Message{Element: builtApart(thtml.P{Role: thtml.RoleAlert}), Error: false}, "site.Message writes its Element's Role itself: leave Role out, and set what the part's own fields offer"},
 		{"the p's data-state", site.Message{Element: thtml.P{Dataset: thtml.Dataset{"state": "x"}}, Error: false}, "site.Message writes data-state itself: leave it out of Dataset"},
 	} {
 		if got := panicOf(tc.node); got != tc.want {

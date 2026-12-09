@@ -182,9 +182,10 @@ func TestConsoleCheckboxKeepsThePagesInput(t *testing.T) {
 
 func TestConsoleTableRowWritesOneRowAsItsTableDoes(t *testing.T) {
 	table := console.ConsoleTable{
-		Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
-		Rows:    nil,
-		Body:    thtml.Tbody{},
+		Columns:  []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+		Rows:     nil,
+		Body:     thtml.Tbody{},
+		Headless: false,
 	}
 	got, err := renderHTML(table.Row(console.ConsoleTableRow{Cells: []thtml.Flow{console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil}}))
 	if err != nil {
@@ -229,9 +230,9 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a page whose content has no Title", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "", Detail: "", Children: nil}, Overlays: nil}, "console.ConsolePage.Content needs a Title"},
 		{"a sidebar with no Sections", console.ConsoleSidebar{AriaLabel: "Navigation", Home: "/", Wordmark: "Acme", SkipLabel: "Skip to content", OpenAriaLabel: "Open navigation", CloseAriaLabel: "Close navigation", Footer: nil, Sections: nil, Current: ""}, "console.ConsoleSidebar needs Sections"},
 		{"a field whose control has no ID", console.ConsoleField[thtml.Input]{Label: "Role", Error: "", Control: thtml.Input{}}, "console.ConsoleField.Control needs an ID"},
-		{"a field whose control writes its own ARIA", console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: thtml.Textarea{ID: "note", ARIA: thtml.ARIA{Invalid: thtml.True}}}, "console.ConsoleField writes its Control's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
+		{"a field whose control writes its own ARIA", console.ConsoleField[thtml.Textarea]{Label: "Note", Error: "", Control: builtApart(thtml.Textarea{ID: "note", ARIA: thtml.ARIA{Invalid: thtml.True}})}, "console.ConsoleField writes its Control's ARIA itself: leave ARIA out, and set what the part's own fields offer"},
 		{"a checkbox with no Label", console.ConsoleCheckbox{Label: "", Input: thtml.Input{}}, "console.ConsoleCheckbox needs a Label"},
-		{"a checkbox whose input has a type", console.ConsoleCheckbox{Label: "Notify team", Input: thtml.Input{Type: thtml.InputTypeRadio}}, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
+		{"a checkbox whose input has a type", console.ConsoleCheckbox{Label: "Notify team", Input: builtApart(thtml.Input{Type: thtml.InputTypeRadio})}, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
 		{"a disclosure with no Summary", console.ConsoleDisclosure{Summary: "", Children: nil}, "console.ConsoleDisclosure needs a Summary"},
 		{"an empty state with no Size", console.ConsoleEmpty{Size: noSize, Title: "No builds", Body: ""}, "console.ConsoleEmpty needs a Size: ConsoleEmptySizeSmall (a card) or ConsoleEmptySizeLarge (a whole page)"},
 		{"a table cell with no Label", console.ConsoleTableCell{Href: "", Label: "", Detail: ""}, "console.ConsoleTableCell needs a Label"},
@@ -243,8 +244,8 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		{"a status with no Label", console.ConsoleStatus{Label: "", Detail: "10 s"}, "console.ConsoleStatus needs a Label"},
 		{"a section with no Title", console.ConsoleSection{Title: "", Detail: "", Children: nil}, "console.ConsoleSection needs a Title"},
 		{"a button with no Label", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{}, Label: "", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn needs a Label"},
-		{"a link button whose element has children", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", Children: words("Go")}, Label: "Go", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a chart whose plot has children", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{Children: []thtml.SVGChild{thtml.SVGRect{}}}, Bars: nil}, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a link button whose element has children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: words("Go")}), Label: "Go", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a chart whose plot has children", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: builtApart(thtml.SVG{Children: []thtml.SVGChild{thtml.SVGRect{}}}), Bars: nil}, "console.ConsoleChart writes its Plot's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a chart's bar with no Title", console.ConsoleChart{AriaLabel: "Requests", Scale: nil, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: []console.ConsoleChartBar{{Title: "", Mark: thtml.SVGRect{}}}}, "console.ConsoleChart.Bars[0] needs a Title"},
 		{"a chart whose scale has no Peak", console.ConsoleChart{AriaLabel: "Requests", Scale: &console.ConsoleChartScale{Peak: "", Half: "10"}, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Scale needs a Peak"},
 		{"a chart whose scale has no Half", console.ConsoleChart{AriaLabel: "Requests", Scale: &console.ConsoleChartScale{Peak: "20", Half: ""}, Empty: "", Axis: console.ConsoleChartAxis{Start: "Mon", End: "Sun"}, Plot: thtml.SVG{}, Bars: nil}, "console.ConsoleChart.Scale needs a Half"},
@@ -256,9 +257,9 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 		{"an empty state with no Title", console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "", Body: ""}, "console.ConsoleEmpty needs a Title"},
 		{"a field with no Label", console.ConsoleField[thtml.Input]{Label: "", Error: "", Control: thtml.Input{ID: "role"}}, "console.ConsoleField needs a Label"},
 		{"a list row whose Children are an empty list", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: []thtml.Flow{}}}}, "console.ConsoleList.Rows[0] needs a Label or Children"},
-		{"a table with no Columns", console.ConsoleTable{Columns: nil, Rows: nil, Body: thtml.Tbody{}}, "console.ConsoleTable needs Columns"},
-		{"a table whose second column has no Label", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "", Figure: true}}, Rows: nil, Body: thtml.Tbody{}}, "console.ConsoleTable.Columns[1] needs a Label"},
-		{"a table whose body has rows of its own", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: nil, Body: thtml.Tbody{Children: []thtml.Tr{{}}}}, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},
+		{"a table with no Columns", console.ConsoleTable{Columns: nil, Rows: nil, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable needs Columns"},
+		{"a table whose second column has no Label", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "", Figure: true}}, Rows: nil, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Columns[1] needs a Label"},
+		{"a table whose body has rows of its own", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: nil, Body: builtApart(thtml.Tbody{Children: []thtml.Tr{{}}}), Headless: false}, "console.ConsoleTable writes its Body's Children itself: leave Children out, and set what the part's own fields offer"},
 		{"a list row with no Label and no Children", console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "", Detail: "", Children: nil}}}, "console.ConsoleList.Rows[0] needs a Label or Children"},
 		{"a sidebar with no AriaLabel", sidebar(func(shown *console.ConsoleSidebar) { shown.AriaLabel = "" }), "console.ConsoleSidebar needs an AriaLabel"},
 		{"a sidebar with no Home", sidebar(func(shown *console.ConsoleSidebar) { shown.Home = "" }), "console.ConsoleSidebar needs a Home"},
@@ -289,10 +290,10 @@ func TestConsolePartsRefuseABlankRequiredField(t *testing.T) {
 
 func TestConsoleTableRefusesARowWithAnotherCountOfCellsThanColumns(t *testing.T) {
 	cases := []refused{
-		{"a table row with a cell too few", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"))}}, Body: thtml.Tbody{}}, "console.ConsoleTable.Rows[0] needs a cell for each column: 2 columns, 1 cells"},
-		{"a table row with a cell too many", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"), thtml.Text("2 s"))}}, Body: thtml.Tbody{}}, "console.ConsoleTable.Rows[0] needs a cell for each column: 1 columns, 2 cells"},
+		{"a table row with a cell too few", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"))}}, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Rows[0] needs a cell for each column: 2 columns, 1 cells"},
+		{"a table row with a cell too many", console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}}, Rows: []console.ConsoleTableRow{{Cells: flow(thtml.Text("Build"), thtml.Text("2 s"))}}, Body: thtml.Tbody{}, Headless: false}, "console.ConsoleTable.Rows[0] needs a cell for each column: 1 columns, 2 cells"},
 		{"a row swapped alone with a cell too few", nodeFunc(func(w io.Writer) error {
-			table := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: nil, Body: thtml.Tbody{}}
+			table := console.ConsoleTable{Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}}, Rows: nil, Body: thtml.Tbody{}, Headless: false}
 			return table.Row(console.ConsoleTableRow{Cells: flow(thtml.Text("Build"))}).Render(w)
 		}), "console.ConsoleTableRow needs a cell for each column: 2 columns, 1 cells"},
 	}
@@ -357,7 +358,7 @@ func TestConsoleSidebarAndTabsRefuseAnHrefTwiceAndACurrentOfNone(t *testing.T) {
 }
 
 func TestConsoleListReturnsTheErrorOfARowsChildren(t *testing.T) {
-	list := console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "Region", Detail: "", Children: flow(thtml.Div{Class: []thtml.Class{"two words"}})}}}
+	list := console.ConsoleList{Rows: []console.ConsoleListRow{{Label: "Region", Detail: "", Children: flow(thtml.Div{Class: []thtml.Class{thtml.Class(builtApart("two words"))}})}}}
 	if got, err := renderHTML(list); err == nil {
 		t.Errorf("console.ConsoleList of a row whose Children thtml refuses = (%q, nil), want the refusal", got)
 	}
@@ -446,9 +447,10 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<label class="cui-console-checkbox"><input type="checkbox" class="cui-console-checkbox-input"><span class="cui-console-checkbox-box" aria-hidden="true">` + iconHTML(t, lucide.Check) + iconHTML(t, lucide.Minus) + `</span>Notify team</label>`,
 		}},
 		{"a table with a class on its body", console.ConsoleTable{
-			Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
-			Rows:    []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "", Label: "Build", Detail: ""}, thtml.Time{Children: words("2 s")})}},
-			Body:    thtml.Tbody{Class: []thtml.Class{"rows"}},
+			Columns:  []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+			Rows:     []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "", Label: "Build", Detail: ""}, thtml.Time{Children: words("2 s")})}},
+			Body:     thtml.Tbody{Class: []thtml.Class{"rows"}},
+			Headless: false,
 		}, []string{
 			`<table class="cui-console-table" data-stack=""><thead><tr><th scope="col">Job</th><th scope="col" class="cui-console-table-figure">Duration</th></tr></thead><tbody class="rows">`,
 			`<td class="cui-console-table-figure" data-label="Duration"><time>2 s</time></td>`,
@@ -504,9 +506,10 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<nav class="cui-console-tabs" aria-label="Sections"><a href="/overview" class="cui-console-tab">Overview</a><a href="/logs" class="cui-console-tab">Logs</a></nav>`,
 		}},
 		{"a table's first cell with a detail", console.ConsoleTable{
-			Columns: []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
-			Rows:    []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil)}},
-			Body:    thtml.Tbody{},
+			Columns:  []console.ConsoleTableColumn{{Label: "Job", Figure: false}, {Label: "Duration", Figure: true}},
+			Rows:     []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil)}},
+			Body:     thtml.Tbody{},
+			Headless: false,
 		}, []string{
 			`<tbody><tr><td><a href="/jobs/1" class="cui-console-table-link">Build</a><span class="cui-console-table-detail">main</span></td><td class="cui-console-table-figure" data-empty="" data-label="Duration">—</td></tr></tbody></table>`,
 		}},
@@ -525,3 +528,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 		})
 	}
 }
+
+// builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
+// part's render-time check is for
+func builtApart[T any](value T) T { return value }
