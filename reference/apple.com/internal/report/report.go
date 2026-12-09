@@ -169,10 +169,8 @@ func stateStyles(probe reference.Probe, state string) []reference.Style {
 }
 
 func styleOr(styles []reference.Style, prop, absent string) string {
-	for _, style := range styles {
-		if style.Name == prop {
-			return styleValue(style)
-		}
+	if style, read := styleNamed(styles, prop); read {
+		return styleValue(style)
 	}
 	return absent
 }
