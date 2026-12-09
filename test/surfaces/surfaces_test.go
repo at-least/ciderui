@@ -15,7 +15,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -42,7 +42,7 @@ func openSurfacePage(repo kit.Repo, instance *browser.Browser, set, axeScript st
 	}
 	// every face loaded before the first example is drawn, and the
 	// page settled once: a later example swaps the body of a ready page
-	if _, err := page.Page.Evaluate(`() => Promise.all([...document.fonts].map((face) => face.load()))`); err != nil {
+	if _, err := page.Evaluate(`() => Promise.all([...document.fonts].map((face) => face.load()))`, nil); err != nil {
 		return nil, errors.Join(err, page.Close())
 	}
 	if err := page.Settle(); err != nil {
@@ -59,13 +59,13 @@ func auditSurfaceCase(repo kit.Repo, page *browser.Page, item surfaceCase, axeRu
 	if err != nil {
 		return nil, err
 	}
-	if _, err = page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, item.surface.Open+string(example)+item.surface.Close); err != nil {
+	if _, err = page.Evaluate(`(html) => { document.body.innerHTML = html; }`, item.surface.Open+string(example)+item.surface.Close); err != nil {
 		return nil, err
 	}
 	if err = page.Settle(); err != nil {
 		return nil, err
 	}
-	raw, err := page.Page.Evaluate(`async (rules) => {
+	raw, err := page.Evaluate(`async (rules) => {
   const r = await axe.run(document, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] });
   return r.violations.flatMap((v) => v.nodes.map((n) => v.id + ' ' + n.target.join(' ') + ': ' + n.failureSummary.replace(/\s+/g, ' ')));
 }`, axeRules)
