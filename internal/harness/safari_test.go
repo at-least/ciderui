@@ -81,14 +81,38 @@ func TestSafariPageResizeRefusesAWidthSafariLaidOutOtherwise(t *testing.T) {
 	}
 }
 
-func TestSafariPageInputsRefusesACaseLeftToChromium(t *testing.T) {
-	page := &safariPage{page: &fakeSafari{}}
-	if err := page.Inputs(Case{Name: "plain"}); err != nil {
-		t.Errorf("Inputs(a case with no input) = %v, want nil", err)
+func TestSafariPageLoadRefusesAFontFaceThatDidNotLoad(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		failed    string
+		want      string
+		wantSizes [][2]int
+	}{
+		{name: "every face loaded", failed: `[]`, wantSizes: [][2]int{{390, 800}, {390, 800}}},
+		{name: "a face failed", failed: `["Inter normal 400 U+0-FF"]`, want: "browser: font face Inter normal 400 U+0-FF did not load", wantSizes: [][2]int{{390, 800}}},
+	} {
+		fake := &fakeSafari{answers: map[string]ojson.Value{"face.status": answer(t, tc.failed), "innerWidth": answer(t, `390`), "scrollLeft": nil, "getAnimations": nil}}
+		err := (&safariPage{page: fake, height: 800}).load("http://127.0.0.1/case-1.html", 390)
+		got := ""
+		if err != nil {
+			got = err.Error()
+		}
+		if got != tc.want || !slices.Equal(fake.sizes, tc.wantSizes) {
+			t.Errorf("load(a page where %s) = %q after sizing the window %v, want %q after %v", tc.name, got, fake.sizes, tc.want, tc.wantSizes)
+		}
 	}
-	want := "safari: menu is left to Chromium (input): Safari's page runs no such case"
-	if err := page.Inputs(Case{Name: "menu", Click: []string{"button"}}); err == nil || err.Error() != want {
-		t.Errorf("Inputs(a case with a click) = %v, want %q", err, want)
+}
+
+func TestSafariPageReadRefusesAState(t *testing.T) {
+	fake := &fakeSafari{answers: map[string]ojson.Value{browser.ReadValues: answer(t, `{"color":"rgb(0, 0, 0)"}`)}}
+	for _, options := range []browser.ReadOptions{{State: []string{"hover"}}, {State: []string{"hover"}, On: ".cui-row"}, {On: ".cui-row"}} {
+		_, err := (&safariPage{page: fake}).Read(".cui-x", []string{"color"}, options)
+		if want := "safari: read .cui-x: Safari forces no state"; err == nil || err.Error() != want {
+			t.Errorf("Read(.cui-x, %+v) = %v, want %q", options, err, want)
+		}
+	}
+	if len(fake.expressions) != 0 {
+		t.Errorf("Read(.cui-x in a state) ran %q, want nothing run", fake.expressions)
 	}
 }
 

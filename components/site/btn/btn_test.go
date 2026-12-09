@@ -32,8 +32,8 @@ func own(target string) h.Check {
 
 func states(target string, page reference.Page, probe string, props []string) []h.Check {
 	return []h.Check{
-		{Target: target, State: []string{"hover"}, Props: props, Apple: h.AppleProbe(page, probe, "hover")},
-		{Target: target, State: []string{"active"}, Props: props, Apple: h.AppleProbe(page, probe, "active")},
+		{Target: target, State: []string{"hover"}, Props: props, Apple: &h.Apple{Page: page, Probe: probe, State: "hover"}},
+		{Target: target, State: []string{"active"}, Props: props, Apple: &h.Apple{Page: page, Probe: probe, State: "active"}},
 	}
 }
 
@@ -46,7 +46,7 @@ func TestCases(t *testing.T) {
 		}
 		disabled = append(disabled,
 			// a <button>: the class over the preflight's reset of the element
-			h.Check{Target: target, Props: slices.Concat(look, h.Colors), Apple: h.AppleProbe(apple.Store, v[1])},
+			h.Check{Target: target, Props: slices.Concat(look, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: v[1]}},
 			h.Check{Target: target, State: []string{"hover"}, Props: h.Colors, Golden: "a disabled button keeps its ground under the pointer, where apple.com's changes it"},
 		)
 	}
@@ -55,7 +55,7 @@ func TestCases(t *testing.T) {
 			Name: "default",
 			HTML: h.Example("default"),
 			Checks: slices.Concat(
-				[]h.Check{{Target: ".cui-btn", Props: slices.Concat(look, h.Colors), Apple: h.AppleProbe(apple.Store, "button")}},
+				[]h.Check{{Target: ".cui-btn", Props: slices.Concat(look, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button"}}},
 				states(".cui-btn", apple.Store, "button", h.Colors),
 				[]h.Check{own(".cui-btn"), flex(".cui-btn")},
 			),
@@ -64,8 +64,8 @@ func TestCases(t *testing.T) {
 			Name: "sizes",
 			HTML: h.Example("sizes"),
 			Checks: []h.Check{
-				{Target: ".cui-btn:not([data-size])", Props: look, Apple: h.AppleProbe(apple.Store, "button")},
-				{Target: `.cui-btn[data-size="lg"]`, Props: look, Apple: h.AppleProbe(apple.Store, "button.elevated")},
+				{Target: ".cui-btn:not([data-size])", Props: look, Apple: &h.Apple{Page: apple.Store, Probe: "button"}},
+				{Target: `.cui-btn[data-size="lg"]`, Props: look, Apple: &h.Apple{Page: apple.Store, Probe: "button.elevated"}},
 				own(`.cui-btn[data-size="lg"]`),
 				flex(`.cui-btn[data-size="lg"]`),
 			},
@@ -74,9 +74,9 @@ func TestCases(t *testing.T) {
 			Name: "variants",
 			HTML: h.Example("variants"),
 			Checks: slices.Concat(
-				[]h.Check{{Target: `.cui-btn[data-variant="secondary"]`, Props: slices.Concat(look, h.Colors), Apple: h.AppleProbe(apple.Store, "button.secondary")}},
+				[]h.Check{{Target: `.cui-btn[data-variant="secondary"]`, Props: slices.Concat(look, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button.secondary"}}},
 				states(`.cui-btn[data-variant="secondary"]`, apple.Store, "button.secondary", h.Colors),
-				[]h.Check{{Target: `.cui-btn[data-variant="secondary-neutral"]`, Props: slices.Concat(look, h.Colors), Apple: h.AppleProbe(apple.Store, "button.secondary-neutral")}},
+				[]h.Check{{Target: `.cui-btn[data-variant="secondary-neutral"]`, Props: slices.Concat(look, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button.secondary-neutral"}}},
 				states(`.cui-btn[data-variant="secondary-neutral"]`, apple.Store, "button.secondary-neutral", h.Colors),
 			),
 		},
@@ -94,9 +94,9 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("dark"),
 			Widths: []int{1600, 1200, 900},
 			Checks: slices.Concat(
-				[]h.Check{{Target: ".cui-btn:not([data-variant])", Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"min-width"}, h.Colors), Apple: h.AppleProbe(apple.Home, "tile.dark-button")}},
+				[]h.Check{{Target: ".cui-btn:not([data-variant])", Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"min-width"}, h.Colors), Apple: &h.Apple{Page: apple.Home, Probe: "tile.dark-button"}}},
 				states(".cui-btn:not([data-variant])", apple.Home, "tile.dark-button", h.Colors),
-				[]h.Check{{Target: `.cui-btn[data-variant="secondary"]`, Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"min-width"}, h.Colors), Apple: h.AppleProbe(apple.Home, "tile.dark-button-secondary")}},
+				[]h.Check{{Target: `.cui-btn[data-variant="secondary"]`, Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"min-width"}, h.Colors), Apple: &h.Apple{Page: apple.Home, Probe: "tile.dark-button-secondary"}}},
 				states(`.cui-btn[data-variant="secondary"]`, apple.Home, "tile.dark-button-secondary", h.Colors),
 			),
 		},
@@ -112,7 +112,7 @@ func TestCases(t *testing.T) {
 			Name: name,
 			HTML: h.Example(name),
 			Checks: []h.Check{
-				{Target: target, Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"box-height"}, h.Colors), Apple: h.AppleProbe(apple.Store, "button.block")},
+				{Target: target, Props: slices.Concat(h.Size, h.Padding, h.Radius, []string{"box-height"}, h.Colors), Apple: &h.Apple{Page: apple.Store, Probe: "button.block"}},
 				{Target: target, Props: []string{"display", "box-width"}, Golden: "flex, not apple.com's block, so an icon keeps its place; the row's whole width, a <button> as a link"},
 			},
 		})

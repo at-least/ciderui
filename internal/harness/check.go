@@ -1,7 +1,6 @@
 package harness
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 
@@ -11,15 +10,13 @@ import (
 	asc "github.com/at-least/ciderui/reference/asc/results"
 )
 
-const (
-	defaultWidth  = 1200
-	defaultHeight = 800
-)
-
+// one value a check reads, and what it is held to: a reference's value, or the record's under key, held for reason
 type propWant struct {
-	prop string
-	name string
-	want string
+	prop   string
+	name   string
+	want   string
+	key    string
+	reason string
 }
 
 type tbQuery struct {
@@ -43,28 +40,105 @@ func kitSheet(parts []kit.Part) kit.Sheet {
 	}
 }
 
-// rewriting golden.json from some cases would drop the others' values
-func validateRun(part string, cases []Case, recording bool, runFilter string) error {
-	if recording && runFilter != "" {
-		return errors.New("UPDATE_GOLDEN=1 runs every case: drop -run")
-	}
+// a case's reads, every wanted value resolved before any browser opens
+type casePlan struct {
+	testCase Case
+	skip     string // Safari's reason the case is left to Chromium
+	forced   int    // the check-reads Safari passes over, each forcing a state
+	steps    []step
+}
+
+// a case's reads at one width
+type step struct {
+	width  int
+	checks []checkAt
+}
+
+// a check at one width
+type checkAt struct {
+	chk    Check
+	wants  []propWant
+	tokens []tbQuery
+}
+
+// a name keys a case's values in the record, where two cases of one name would share them
+func planCases(part string, cases []Case, safari bool) ([]casePlan, error) {
+	plans := make([]casePlan, 0, len(cases))
+	named := map[string]bool{}
 	for _, testCase := range cases {
-		for _, chk := range testCase.Checks {
-			sources := 0
-			for _, active := range []bool{chk.Apple != nil, chk.ASC != nil, len(chk.TB) > 0, chk.Golden != ""} {
-				if active {
-					sources++
-				}
-			}
-			if sources != 1 {
-				return fmt.Errorf("%s %s: %s: a check is one of apple, asc, tb or golden", part, testCase.Name, chk.Target)
-			}
-			if chk.On != "" && len(chk.State) == 0 {
-				return fmt.Errorf("%s %s: %s: %w", part, testCase.Name, chk.Target, browser.ErrOnNeedsState)
+		if named[testCase.Name] {
+			return nil, fmt.Errorf("%s: two cases are named %q: a case's name keys its values in the record", part, testCase.Name)
+		}
+		named[testCase.Name] = true
+		plan, err := planCase(part, testCase, safari)
+		if err != nil {
+			return nil, err
+		}
+		plans = append(plans, plan)
+	}
+	return plans, nil
+}
+
+// Safari's round passes over a check that forces a state, which only the DevTools protocol does
+func planCase(part string, testCase Case, safari bool) (casePlan, error) {
+	plan := casePlan{testCase: testCase}
+	if safari {
+		plan.skip = leftToChromium(testCase)
+	}
+	for _, chk := range testCase.Checks {
+		sources := 0
+		for _, active := range []bool{chk.Apple != nil, chk.ASC != nil, len(chk.TB) > 0, chk.Golden != ""} {
+			if active {
+				sources++
 			}
 		}
+		if sources != 1 {
+			return casePlan{}, fmt.Errorf("%s %s: %s: a check is one of apple, asc, tb or golden", part, testCase.Name, chk.Target)
+		}
+		if chk.On != "" && len(chk.State) == 0 {
+			return casePlan{}, fmt.Errorf("%s %s: %s: %w", part, testCase.Name, chk.Target, browser.ErrOnNeedsState)
+		}
 	}
-	return nil
+	widths, _ := caseViewport(testCase)
+	for _, width := range widths {
+		at := step{width: width}
+		for _, chk := range testCase.Checks {
+			planned, err := planCheck(part, testCase.Name, chk, width)
+			if err != nil {
+				return casePlan{}, err
+			}
+			if safari && len(chk.State) > 0 {
+				plan.forced++
+				continue
+			}
+			at.checks = append(at.checks, planned)
+		}
+		plan.steps = append(plan.steps, at)
+	}
+	// a case left to Chromium is planned for its refusals alone: Safari reads none of it
+	if plan.skip != "" {
+		return casePlan{testCase: testCase, skip: plan.skip}, nil
+	}
+	return plan, nil
+}
+
+func planCheck(part, caseName string, chk Check, width int) (checkAt, error) {
+	label := checkLabel(part, caseName, chk, width)
+	planned := checkAt{chk: chk}
+	var err error
+	switch {
+	case chk.Apple != nil:
+		planned.wants, err = resolveApple(label, chk, width)
+	case chk.ASC != nil:
+		planned.wants, err = resolveASC(label, chk)
+	case len(chk.TB) > 0:
+		planned.tokens, err = planTB(label, chk)
+	default:
+		for _, prop := range chk.Props {
+			planned.wants = append(planned.wants, propWant{prop: prop, name: label + " " + prop, key: goldenKey(caseName, chk, width, prop), reason: chk.Golden})
+		}
+	}
+	return planned, err
 }
 
 func caseViewport(testCase Case) ([]int, int) {
@@ -74,7 +148,7 @@ func caseViewport(testCase Case) ([]int, int) {
 	}
 	height := testCase.Height
 	if height == 0 {
-		height = defaultHeight
+		height = browser.DefaultHeight
 	}
 	return widths, height
 }

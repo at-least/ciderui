@@ -18,8 +18,8 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("link"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
-				{Target: link, Props: []string{"color", "text-decoration-line", "cursor"}, ASC: h.ASCProbe(asc.AnalyticsPage, "section.link")},
-				{Target: link, Props: []string{"color", "text-decoration-line", "cursor"}, State: []string{"hover"}, ASC: h.ASCProbe(asc.HoverLink, "section.link")},
+				{Target: link, Props: []string{"color", "text-decoration-line", "cursor"}, ASC: &h.ASC{Page: asc.AnalyticsPage, Probe: "section.link"}},
+				{Target: link, Props: []string{"color", "text-decoration-line", "cursor"}, State: []string{"hover"}, ASC: &h.ASC{Page: asc.HoverLink, Probe: "section.link"}},
 				{Target: link, Pseudo: "::after", Props: []string{"content"}, Golden: "with a mouse no target is drawn after the words: the ::after that widens a touch screen's link to the HIG's 44pt (the touch case) is nothing a pointer needs"},
 			},
 		},

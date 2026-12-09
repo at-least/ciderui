@@ -12,8 +12,8 @@ import (
 
 func sourcedChecks() []Check {
 	return []Check{
-		{Target: ".cui-btn", Props: []string{"color"}, Apple: &Apple{Page: reference.Page{Name: "home"}, Probe: "cta"}},
-		{Target: ".cui-btn", Props: []string{"height"}, ASC: &ASC{Page: reference.SignedInPage{Name: "menu"}, Probe: "item"}},
+		{Target: ".cui-btn", Props: []string{"font-size"}, Apple: &Apple{Page: appleHome(), Probe: "cta"}},
+		{Target: ".cui-btn", Props: []string{"color"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}},
 		{Target: ".cui-btn", Props: []string{"outline-width"}, TB: []string{"border-focus-brand-width"}},
 		{Target: ".cui-btn", Props: []string{"display"}, State: []string{"hover"}, On: ".cui-row", Golden: "kit layout"},
 	}
@@ -59,41 +59,24 @@ func ascMenu() reference.SignedInPage {
 	}
 }
 
-func TestValidateRunTakesACheckWithOneSource(t *testing.T) {
+func TestPlanCasesTakesACheckWithOneSource(t *testing.T) {
 	t.Parallel()
-	for _, tc := range []struct {
-		name      string
-		recording bool
-		runFilter string
-	}{
-		{name: "verifying"},
-		{name: "recording", recording: true},
-		{name: "verifying under -run", runFilter: "TestCases/default"},
-	} {
-		if err := validateRun("btn", []Case{{Name: "default", Checks: sourcedChecks()}}, tc.recording, tc.runFilter); err != nil {
-			t.Errorf("validateRun(one check of each source, %s) = %v, want nil", tc.name, err)
+	for _, safari := range []bool{false, true} {
+		if _, err := planCases("btn", []Case{{Name: "default", Widths: []int{1200}, Checks: sourcedChecks()}}, safari); err != nil {
+			t.Errorf("planCases(one check of each source, Safari %t) = %v, want nil", safari, err)
 		}
 	}
 }
 
-func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
+func TestPlanCasesRefusesWhatNoBrowserCouldRead(t *testing.T) {
 	t.Parallel()
 	oneSource := "btn default: .cui-btn: a check is one of apple, asc, tb or golden"
 	for _, tc := range []struct {
-		name      string
-		checks    []Check
-		recording bool
-		runFilter string
-		want      string
-		refused   bool
+		name    string
+		checks  []Check
+		want    string
+		refused bool
 	}{
-		{
-			name:      "recording under -run",
-			checks:    sourcedChecks(),
-			recording: true,
-			runFilter: "TestCases/default",
-			want:      "UPDATE_GOLDEN=1 runs every case: drop -run",
-		},
 		{
 			name:   "no source",
 			checks: []Check{{Target: ".cui-btn", Props: []string{"color"}}},
@@ -115,10 +98,87 @@ func TestValidateRunRefusesWhatWouldSpoilTheRecord(t *testing.T) {
 			want:    "btn default: .cui-btn: on needs a state (on is where the state is forced)",
 			refused: true,
 		},
+		{
+			name:   "an apple.com check reading a width",
+			checks: []Check{{Target: ".cui-btn", Props: []string{"width"}, Apple: &Apple{Page: appleHome(), Probe: "cta"}}},
+			want:   "btn default: .cui-btn at 1200px: an apple.com check reads no width (width)",
+		},
+		{
+			name:   "an asc check reading a width",
+			checks: []Check{{Target: ".cui-btn", Props: []string{"box-width"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}},
+			want:   "btn default: .cui-btn at 1200px: an asc check reads no width (box-width)",
+		},
+		{
+			name:   "fewer tokens than props",
+			checks: []Check{{Target: ".cui-btn", Props: []string{"outline-width", "outline-style"}, TB: []string{"border-focus-brand-width"}}},
+			want:   "btn default: .cui-btn at 1200px: tb names a token for each of props",
+		},
 	} {
-		err := validateRun("btn", []Case{{Name: "default", Checks: tc.checks}}, tc.recording, tc.runFilter)
+		_, err := planCases("btn", []Case{{Name: "default", Widths: []int{1200}, Checks: tc.checks}}, false)
 		if err == nil || err.Error() != tc.want || errors.Is(err, browser.ErrOnNeedsState) != tc.refused {
-			t.Errorf("validateRun(%s) = %v (%t ErrOnNeedsState), want %q (%t)", tc.name, err, errors.Is(err, browser.ErrOnNeedsState), tc.want, tc.refused)
+			t.Errorf("planCases(%s) = %v (%t ErrOnNeedsState), want %q (%t)", tc.name, err, errors.Is(err, browser.ErrOnNeedsState), tc.want, tc.refused)
+		}
+	}
+}
+
+func TestPlanCasesRefusesTwoCasesOfOneName(t *testing.T) {
+	t.Parallel()
+	golden := []Check{{Target: ".cui-btn", Props: []string{"color"}, Golden: "kit"}}
+	_, err := planCases("btn", []Case{{Name: "default", Checks: golden}, {Name: "wide", Checks: golden}, {Name: "default", Checks: golden}}, false)
+	want := `btn: two cases are named "default": a case's name keys its values in the record`
+	if err == nil || err.Error() != want {
+		t.Errorf("planCases(default, wide, default) = %v, want %q", err, want)
+	}
+}
+
+// a probe the reference lacks is refused at a width the case reads alone, before any browser opens
+func TestPlanCaseResolvesEveryWidthsWantsBeforeItRuns(t *testing.T) {
+	t.Parallel()
+	chk := Check{Target: ".cui-btn", Props: []string{"font-size"}, Apple: &Apple{Page: appleHome(), Probe: "cta"}}
+	plan, err := planCase("btn", Case{Name: "default", Widths: []int{1200, 390}, Checks: []Check{chk}}, false)
+	if err != nil {
+		t.Fatalf("planCase(font-size at 1200 and 390): %v", err)
+	}
+	var wants []string
+	for _, at := range plan.steps {
+		for _, planned := range at.checks {
+			for _, want := range planned.wants {
+				wants = append(wants, fmt.Sprintf("%d %s", at.width, want.want))
+			}
+		}
+	}
+	if want := []string{"1200 17px", "390 14px"}; !slices.Equal(wants, want) {
+		t.Errorf("planCase(font-size at 1200 and 390) wants %q, want %q", wants, want)
+	}
+	if _, err := planCase("btn", Case{Name: "default", Widths: []int{1200, 900}, Checks: []Check{chk}}, false); err == nil {
+		t.Errorf("planCase(font-size at 900, a width home:cta was not read at) = nil, want the reference's error")
+	}
+}
+
+func TestPlanCaseLeavesToChromiumUnderSafariAlone(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name       string
+		testCase   Case
+		safari     bool
+		wantSkip   string
+		wantForced int
+		wantReads  int
+	}{
+		{name: "a touch case in Chromium", testCase: Case{Name: "touch", Touch: true, Widths: []int{390}}, wantSkip: ""},
+		{name: "a touch case in Safari", testCase: Case{Name: "touch", Touch: true, Widths: []int{390}}, safari: true, wantSkip: "emulation"},
+		{name: "a clicking case in Safari", testCase: Case{Name: "menu", Click: []string{"button"}, Widths: []int{390}}, safari: true, wantSkip: "input"},
+		{name: "a hover check in Chromium", testCase: hoverCase(), wantReads: 4},
+		{name: "a hover check in Safari", testCase: hoverCase(), safari: true, wantForced: 2, wantReads: 2},
+		{name: "a clicking case with a hover check in Safari", testCase: Case{Name: "menu", Click: []string{"button"}, Widths: []int{390}, Checks: hoverCase().Checks}, safari: true, wantSkip: "input"},
+	} {
+		plan, err := planCase("btn", tc.testCase, tc.safari)
+		reads := 0
+		for _, at := range plan.steps {
+			reads += len(at.checks)
+		}
+		if err != nil || plan.skip != tc.wantSkip || plan.forced != tc.wantForced || reads != tc.wantReads {
+			t.Errorf("planCase(%s) = (skip %q, %d forced, %d reads, %v), want (skip %q, %d forced, %d reads, nil)", tc.name, plan.skip, plan.forced, reads, err, tc.wantSkip, tc.wantForced, tc.wantReads)
 		}
 	}
 }
@@ -258,7 +318,7 @@ func TestResolveAppleReadsEachPropFromTheProbe(t *testing.T) {
 		},
 		{
 			name:  "a state's value",
-			chk:   Check{Target: ".cui-btn", Props: []string{"background-color"}, Apple: AppleProbe(appleHome(), "cta", "hover")},
+			chk:   Check{Target: ".cui-btn", Props: []string{"background-color"}, Apple: &Apple{Page: appleHome(), Probe: "cta", State: "hover"}},
 			width: 1200,
 			want:  []propWant{{prop: "background-color", name: "btn wide: .cui-btn at 1200px background-color is apple.com's home:cta:hover background-color at 1200px", want: "rgb(0, 119, 237)"}},
 		},
@@ -273,7 +333,7 @@ func TestResolveAppleReadsEachPropFromTheProbe(t *testing.T) {
 func TestResolveAppleRefusesAWidth(t *testing.T) {
 	t.Parallel()
 	for _, prop := range []string{"width", "box-width"} {
-		_, err := resolveApple("btn default: .cui-btn at 1200px", Check{Target: ".cui-btn", Props: []string{prop}, Apple: AppleProbe(appleHome(), "cta")}, 1200)
+		_, err := resolveApple("btn default: .cui-btn at 1200px", Check{Target: ".cui-btn", Props: []string{prop}, Apple: &Apple{Page: appleHome(), Probe: "cta"}}, 1200)
 		want := fmt.Sprintf("btn default: .cui-btn at 1200px: an apple.com check reads no width (%s)", prop)
 		if err == nil || err.Error() != want {
 			t.Errorf("resolveApple(%s) = %v, want %q", prop, err, want)
@@ -283,7 +343,7 @@ func TestResolveAppleRefusesAWidth(t *testing.T) {
 
 func TestResolveAppleGivesTheReferencesErrorForAProbeItLacks(t *testing.T) {
 	t.Parallel()
-	if _, err := resolveApple("btn default: .cui-btn at 1200px", Check{Target: ".cui-btn", Props: []string{"color"}, Apple: AppleProbe(appleHome(), "missing")}, 1200); err == nil {
+	if _, err := resolveApple("btn default: .cui-btn at 1200px", Check{Target: ".cui-btn", Props: []string{"color"}, Apple: &Apple{Page: appleHome(), Probe: "missing"}}, 1200); err == nil {
 		t.Errorf("resolveApple(probe missing) = nil, want the reference's error")
 	}
 }
@@ -291,7 +351,7 @@ func TestResolveAppleGivesTheReferencesErrorForAProbeItLacks(t *testing.T) {
 func TestResolveASCReadsEachPropFromTheProbe(t *testing.T) {
 	t.Parallel()
 	label := "console-menu default: .cui-console-menu-item at 1200px"
-	chk := Check{Target: ".cui-console-menu-item", Props: []string{"color", "box-height"}, ASC: ASCProbe(ascMenu(), "menu.item")}
+	chk := Check{Target: ".cui-console-menu-item", Props: []string{"color", "box-height"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}
 	got, err := resolveASC(label, chk)
 	want := []propWant{
 		{prop: "color", name: label + " color is App Store Connect's hover-menu:menu.item color", want: "rgb(0, 0, 0)"},
@@ -306,7 +366,7 @@ func TestResolveASCRefusesAWidth(t *testing.T) {
 	t.Parallel()
 	label := "console-menu default: .cui-console-menu-item at 1200px"
 	for _, prop := range []string{"width", "box-width"} {
-		_, err := resolveASC(label, Check{Target: ".cui-console-menu-item", Props: []string{prop}, ASC: ASCProbe(ascMenu(), "menu.item")})
+		_, err := resolveASC(label, Check{Target: ".cui-console-menu-item", Props: []string{prop}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}})
 		want := fmt.Sprintf("%s: an asc check reads no width (%s)", label, prop)
 		if err == nil || err.Error() != want {
 			t.Errorf("resolveASC(%s) = %v, want %q", prop, err, want)
@@ -316,7 +376,7 @@ func TestResolveASCRefusesAWidth(t *testing.T) {
 
 func TestResolveASCGivesTheReferencesErrorForAProbeItLacks(t *testing.T) {
 	t.Parallel()
-	if _, err := resolveASC("console-menu default: .cui-console-menu-item at 1200px", Check{Target: ".cui-console-menu-item", Props: []string{"color"}, ASC: ASCProbe(ascMenu(), "unknown")}); err == nil {
+	if _, err := resolveASC("console-menu default: .cui-console-menu-item at 1200px", Check{Target: ".cui-console-menu-item", Props: []string{"color"}, ASC: &ASC{Page: ascMenu(), Probe: "unknown"}}); err == nil {
 		t.Errorf("resolveASC(probe unknown) = nil, want the reference's error")
 	}
 }

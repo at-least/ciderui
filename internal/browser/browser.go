@@ -284,7 +284,23 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 	return &Page{Page: page, cdp: cdp, context: context, height: options.Height, fonts: b.fonts}, nil
 }
 
-const failedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
+// FailedFaces gives each font face of the page that did not load, once the page's fonts are ready: document.fonts.ready
+// resolves when a face failed too, its text then drawn in a fallback face, and a file served whole that is no font
+// leaves no unserved request, only its face's status
+const FailedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
+
+// FacesLoaded refuses what FailedFaces gave, naming each face that did not load
+func FacesLoaded(failedFaces any) error {
+	var failed []string
+	if err := Decode(failedFaces, &failed); err != nil {
+		return err
+	}
+	faces := make([]error, len(failed))
+	for i, face := range failed {
+		faces[i] = fmt.Errorf("browser: font face %s did not load", face)
+	}
+	return errors.Join(faces...)
+}
 
 func (p *Page) load(css, html string, options Options) error {
 	if options.Touch {
@@ -307,21 +323,11 @@ func (p *Page) load(css, html string, options Options) error {
 	if err = p.Page.SetContent(Document(served, html)); err != nil {
 		return fmt.Errorf("browser: content: %w", err)
 	}
-	// document.fonts.ready resolves when a face failed too, its text then drawn in a fallback face: a file
-	// served whole that is no font leaves no unserved request, only its face's status
-	raw, err := p.Page.Evaluate(failedFaces)
+	raw, err := p.Page.Evaluate(FailedFaces)
 	if err != nil {
 		return fmt.Errorf("browser: fonts: %w", err)
 	}
-	var failed []string
-	if err = Decode(raw, &failed); err != nil {
-		return err
-	}
-	faces := make([]error, len(failed))
-	for i, face := range failed {
-		faces[i] = fmt.Errorf("browser: font face %s did not load", face)
-	}
-	if err = p.withUnserved(errors.Join(faces...)); err != nil {
+	if err = p.withUnserved(FacesLoaded(raw)); err != nil {
 		return err
 	}
 	for _, media := range []struct {

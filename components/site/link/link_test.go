@@ -18,18 +18,18 @@ func TestCases(t *testing.T) {
 			Name: "inline",
 			HTML: h.Example("inline"),
 			Checks: []h.Check{
-				{Target: ".cui-link", Props: slices.Concat([]string{"font-size", "line-height", "font-weight"}, linkProps), Apple: h.AppleProbe(apple.Iphone, "link.inline")},
-				{Target: ".cui-link", State: []string{"hover"}, Props: linkProps, Apple: h.AppleProbe(apple.Iphone, "link.inline", "hover")},
-				{Target: ".cui-link", State: []string{"active"}, Props: linkProps, Apple: h.AppleProbe(apple.Iphone, "link.inline", "active")},
+				{Target: ".cui-link", Props: slices.Concat([]string{"font-size", "line-height", "font-weight"}, linkProps), Apple: &h.Apple{Page: apple.Iphone, Probe: "link.inline"}},
+				{Target: ".cui-link", State: []string{"hover"}, Props: linkProps, Apple: &h.Apple{Page: apple.Iphone, Probe: "link.inline", State: "hover"}},
+				{Target: ".cui-link", State: []string{"active"}, Props: linkProps, Apple: &h.Apple{Page: apple.Iphone, Probe: "link.inline", State: "active"}},
 			},
 		},
 		{
 			Name: "inline-dark",
 			HTML: `<section class="cui-dark">` + h.Example("inline") + `</section>`,
 			Checks: []h.Check{
-				{Target: ".cui-link", Props: linkProps, Apple: h.AppleProbe(apple.Product, "link.inline")},
-				{Target: ".cui-link", State: []string{"hover"}, Props: linkProps, Apple: h.AppleProbe(apple.Product, "link.inline", "hover")},
-				{Target: ".cui-link", State: []string{"active"}, Props: linkProps, Apple: h.AppleProbe(apple.Product, "link.inline", "active")},
+				{Target: ".cui-link", Props: linkProps, Apple: &h.Apple{Page: apple.Product, Probe: "link.inline"}},
+				{Target: ".cui-link", State: []string{"hover"}, Props: linkProps, Apple: &h.Apple{Page: apple.Product, Probe: "link.inline", State: "hover"}},
+				{Target: ".cui-link", State: []string{"active"}, Props: linkProps, Apple: &h.Apple{Page: apple.Product, Probe: "link.inline", State: "active"}},
 			},
 		},
 		{

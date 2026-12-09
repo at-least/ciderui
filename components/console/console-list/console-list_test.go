@@ -38,7 +38,7 @@ func TestCases(t *testing.T) {
 				{Target: row + " .cui-console-list-label", Props: typeProps, TB: typeTokens("desktop")},
 				{Target: row + " .cui-console-list-label", Props: []string{"color"}, TB: []string{displayList + "-anatomy-Item-variant-colorRole-neutral-effect-default-anatomy-Label-color"}},
 				{Target: row + " .cui-console-list-detail", Props: []string{"color", "font-size", "line-height"}, Golden: "the secondary label at 0.76: the toolkit's 0.60 is 3.4:1 on white (tokens.css, decision 21); the body's 13px"},
-				{Target: row, Pseudo: "::before", Props: []string{"border-bottom-width", "border-bottom-style", "border-bottom-color"}, ASC: h.ASCProbe(asc.Analytics, "table.cell")},
+				{Target: row, Pseudo: "::before", Props: []string{"border-bottom-width", "border-bottom-style", "border-bottom-color"}, ASC: &h.ASC{Page: asc.Analytics, Probe: "table.cell"}},
 				{Target: row, Pseudo: "::before", Props: []string{"left"}, Golden: "the line over each row after the first, the table row's (asc analytics:table.cell), from the row's 16px in"},
 				{Target: ".cui-console-list-row:first-child", Pseudo: "::before", Props: []string{"content"}, Golden: "no hairline over the first row"},
 				{Target: ".cui-console-list", Props: []string{"background-color", "border-top-left-radius"}, Golden: "the group the console card's gray and corners"},

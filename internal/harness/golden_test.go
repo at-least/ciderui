@@ -61,21 +61,20 @@ func TestLoadGoldenTreatsAMissingFileAsAnEmptyRecord(t *testing.T) {
 	}
 }
 
-func TestCheckVerifyingFailsAReadUnlikeItsRecordAndAReadWithNone(t *testing.T) {
+func TestTakeCaseVerifyingFailsAReadUnlikeItsRecordAndAReadWithNone(t *testing.T) {
 	t.Parallel()
-	chk := Check{Target: ".cui-btn", Props: []string{"display", "gap", "color"}, Golden: "kit layout"}
-	current := &run{part: "btn", file: chromiumGolden, hint: btnHint, recorded: map[string]string{
+	testCase := Case{Name: "default", Widths: []int{1200}, Checks: []Check{{Target: ".cui-btn", Props: []string{"display", "gap", "color"}, Golden: "kit layout"}}}
+	recorded := map[string]string{
 		"default | .cui-btn | 1200 | display": "inline-flex",
 		"default | .cui-btn | 1200 | color":   "red",
-	}}
-	heard := &failures{}
-	current.check(heard, &fakePage{read: map[string]string{"display": "flex", "gap": "8px", "color": "red"}}, Case{Name: "default"}, chk, 1200)
+	}
+	_, heard := takeOn(t, partRound{part: "btn", file: chromiumGolden, hint: btnHint, recorded: recorded}, testCase, &fakePage{read: map[string]string{"display": "flex", "gap": "8px", "color": "red"}})
 	want := []string{
 		"btn default: .cui-btn at 1200px display is held to its recorded value in golden.json (kit layout): flex (want inline-flex)",
 		"btn default: .cui-btn at 1200px gap has a value recorded in golden.json (" + btnHint + "): none (want recorded)",
 	}
-	if !slices.Equal(heard.lines, want) {
-		t.Errorf("check(verifying display, gap, color) failed with %q, want %q", heard.lines, want)
+	if !slices.Equal(heard, want) {
+		t.Errorf("takeCase(verifying display, gap, color) failed with %q, want %q", heard, want)
 	}
 }
 
@@ -87,7 +86,7 @@ func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 		"a-unused | .cui-btn | 390 | font-size": "14px",
 		"m-unused | .cui-btn | 900 | gap":       "8px",
 	}
-	read := ojson.Object{{Key: "default | .cui-btn | 1200 | display", Value: ojson.String("")}}
+	record := ojson.Object{{Key: "default | .cui-btn | 1200 | display", Value: ojson.String("")}}
 	want := []string{
 		`btn golden.json holds "a-unused | .cui-btn | 390 | font-size", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint,
 		`btn golden.json holds "m-unused | .cui-btn | 900 | gap", which no check reads (a check was removed or renamed): re-record the file with ` + btnHint,
@@ -95,23 +94,23 @@ func TestStaleLinesNamesEachRecordedValueNoCheckRead(t *testing.T) {
 	}
 	// a map's keys come in any order, so one sorted answer may be luck: twenty are not (one in six each, of three)
 	for range 20 {
-		if got := staleLines("btn", chromiumGolden, btnHint, recorded, read); !slices.Equal(got, want) {
+		if got := staleLines("btn", chromiumGolden, btnHint, recorded, record); !slices.Equal(got, want) {
 			t.Errorf("staleLines(four recorded, one read) = %q, want %q in that order", got, want)
 			break
 		}
 	}
 }
 
-func TestEndRecordingWritesWhatTheCasesReadAKeyReadAgainInItsPlace(t *testing.T) {
+func TestEndRecordingWritesTheRecordedReadsAKeyReadAgainInItsPlace(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(t.TempDir(), "golden.json")
-	current := &run{part: "btn", recording: true, file: chromiumGolden, hint: btnHint}
-	icon := Check{Target: ".cui-btn > svg & path", Props: []string{"fill"}, Golden: "kit icon"}
-	face := Check{Target: ".cui-btn", Props: []string{"font-family"}, Golden: "kit type"}
-	current.holdToRecord(t, "", "icon", icon, 1200, map[string]string{"fill": "currentColor"})
-	current.holdToRecord(t, "", "type", face, 1200, map[string]string{"font-family": "\"Noto Sans TC\", 繁體"})
-	current.holdToRecord(t, "", "icon", icon, 1200, map[string]string{"fill": "rgb(29, 29, 31)"})
-	current.end(t, 2, 0, "", path)
+	readings := []reading{
+		{propWant: propWant{key: "icon | .cui-btn > svg & path | 1200 | fill"}, got: "currentColor"},
+		{propWant: propWant{name: "btn icon: .cui-btn at 1200px width is apple.com's", want: "12px"}, got: "12px"},
+		{propWant: propWant{key: "type | .cui-btn | 1200 | font-family"}, got: "\"Noto Sans TC\", 繁體"},
+		{propWant: propWant{key: "icon | .cui-btn > svg & path | 1200 | fill"}, got: "rgb(29, 29, 31)"},
+	}
+	partRound{part: "btn", recording: true, file: chromiumGolden, hint: btnHint, path: path}.end(t, []casePlan{{}, {}}, 0, readings)
 	want := "{\n" +
 		" \"icon | .cui-btn > svg & path | 1200 | fill\": \"rgb(29, 29, 31)\",\n" +
 		" \"type | .cui-btn | 1200 | font-family\": \"\\\"Noto Sans TC\\\", 繁體\"\n" +
@@ -140,13 +139,13 @@ func TestEndTellsTheTestWhatBecameOfTheRecord(t *testing.T) {
 		{name: "-run matching no case", runFilter: "TestCases/defualt", want: []string{"components: -run TestCases/defualt matches no case's name"}, wantHalt: true},
 	} {
 		path := filepath.Join(t.TempDir(), "golden.json")
-		current := &run{
-			part: "btn", recording: tc.recording, file: chromiumGolden, hint: btnHint,
+		round := partRound{
+			part: "btn", recording: tc.recording, runFilter: tc.runFilter, file: chromiumGolden, hint: btnHint, path: path,
 			recorded: map[string]string{"default | .cui-btn | 1200 | color": "red", "removed | .cui-btn | 1200 | color": "red"},
-			read:     ojson.Object{{Key: "default | .cui-btn | 1200 | color", Value: ojson.String("red")}},
 		}
+		readings := []reading{{propWant: propWant{key: "default | .cui-btn | 1200 | color"}, got: "red"}}
 		heard := &failures{}
-		halt := panicOf(func() { current.end(heard, tc.ran, tc.failed, tc.runFilter, path) })
+		halt := panicOf(func() { round.end(heard, make([]casePlan, tc.ran), tc.failed, readings) })
 		if stopped := halt == any(halted); !slices.Equal(heard.lines, tc.want) || stopped != tc.wantHalt {
 			t.Errorf("end(%s) told the test %q (stopped it: %t), want %q (stopped it: %t)", tc.name, heard.lines, stopped, tc.want, tc.wantHalt)
 		}

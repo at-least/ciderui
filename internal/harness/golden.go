@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 
@@ -21,28 +20,39 @@ func parseGolden(path string, raw []byte) (map[string]string, error) {
 	return values, nil
 }
 
-func (r *run) holdToRecord(tb testing.TB, label, caseName string, chk Check, width int, got map[string]string) {
+// a recording holds no read to the record it replaces
+func (r partRound) judge(tb testing.TB, readings []reading) {
 	tb.Helper()
-	for _, prop := range chk.Props {
-		key := goldenKey(caseName, chk, width, prop)
-		r.read = r.read.With(ojson.Member{Key: key, Value: ojson.String(got[prop])})
-		if r.recording {
-			continue
+	for _, read := range readings {
+		want, held := r.recorded[read.key]
+		switch {
+		case read.key == "":
+			check.Equal(tb, read.name, r.compared(read.got), r.compared(read.want))
+		case r.recording:
+		case !held:
+			check.Equal(tb, fmt.Sprintf("%s has a value recorded in %s (%s)", read.name, r.file, r.hint), "none", "recorded")
+		default:
+			check.Equal(tb, fmt.Sprintf("%s is held to its recorded value in %s (%s)", read.name, r.file, read.reason), r.compared(read.got), r.compared(want))
 		}
-		want, held := r.recorded[key]
-		if !held {
-			check.Equal(tb, fmt.Sprintf("%s %s has a value recorded in %s (%s)", label, prop, r.file, r.hint), "none", "recorded")
-			continue
-		}
-		check.Equal(tb, fmt.Sprintf("%s %s is held to its recorded value in %s (%s)", label, prop, r.file, chk.Golden), r.compared(got[prop]), r.compared(want))
 	}
 }
 
+// a key read again keeps its first place and takes its last value
+func recordOf(readings []reading) ojson.Object {
+	var record ojson.Object
+	for _, read := range readings {
+		if read.key != "" {
+			record = record.With(ojson.Member{Key: read.key, Value: ojson.String(read.got)})
+		}
+	}
+	return record
+}
+
 // a stale record's failure is the one place its reader learns that a check was removed or renamed
-func staleLines(part, file, hint string, recorded map[string]string, read ojson.Object) []string {
+func staleLines(part, file, hint string, recorded map[string]string, record ojson.Object) []string {
 	var lines []string
 	for key := range maps.Keys(recorded) {
-		if read.Get(key) != nil {
+		if record.Get(key) != nil {
 			continue
 		}
 		lines = append(lines, fmt.Sprintf("%s %s holds %q, which no check reads (a check was removed or renamed): re-record the file with %s", part, file, key, hint))
@@ -51,18 +61,19 @@ func staleLines(part, file, hint string, recorded map[string]string, read ojson.
 	return lines
 }
 
-func (r *run) end(tb testing.TB, ran, failed int, runFilter, path string) {
+func (r partRound) end(tb testing.TB, ran []casePlan, failed int, readings []reading) {
 	tb.Helper()
-	switch planRecord(ran, failed, runFilter, r.recording) {
+	record := recordOf(readings)
+	switch planRecord(len(ran), failed, r.runFilter, r.recording) {
 	case refusedRun:
-		tb.Fatalf("components: -run %s matches no case's name", runFilter)
+		tb.Fatalf("components: -run %s matches no case's name", r.runFilter)
 	case holdRecord:
-		tb.Errorf("components: %s not written: %d case(s) failed", filepath.Base(path), failed)
+		tb.Errorf("components: %s not written: %d case(s) failed", r.file, failed)
 	case writeRecord:
 		// golden.json keeps the shape the Node probes wrote, JSON.stringify(values, null, 1) plus a newline, so a record is rewritten byte for byte (decision 53).
-		must(tb, os.WriteFile(path, append(ojson.Marshal(r.read), '\n'), 0o644))
+		must(tb, os.WriteFile(r.path, append(ojson.Marshal(record), '\n'), 0o644))
 	case readStale:
-		for _, line := range staleLines(r.part, r.file, r.hint, r.recorded, r.read) {
+		for _, line := range staleLines(r.part, r.file, r.hint, r.recorded, record) {
 			check.Hold(tb, false, line)
 		}
 	case leaveRecord:

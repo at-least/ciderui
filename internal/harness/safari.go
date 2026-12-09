@@ -78,12 +78,22 @@ func (p *safariPage) Resize(width int) error {
 	return err
 }
 
-// the round drives no input, and a case read without its input would pass or be recorded as if it had run
-func (p *safariPage) Inputs(testCase Case) error {
-	if reason := leftToChromium(testCase); reason != "" {
-		return fmt.Errorf("safari: %s is left to Chromium (%s): Safari's page runs no such case", testCase.Name, reason)
+// load sizes the window to the width before the page loads, as a page opened at it, and waits for its fonts
+func (p *safariPage) load(url string, width int) error {
+	if err := p.page.Size(width, p.height); err != nil {
+		return err
 	}
-	return nil
+	if err := p.page.Go(url); err != nil {
+		return err
+	}
+	faces, err := p.Evaluate(browser.FailedFaces, nil)
+	if err != nil {
+		return err
+	}
+	if err := browser.FacesLoaded(faces); err != nil {
+		return err
+	}
+	return p.Resize(width)
 }
 
 // the session is the round's, closed with it: a case's document is left for the next to replace
@@ -93,7 +103,11 @@ func (p *safariPage) Evaluate(script string, arg any) (any, error) {
 	return probe.Evaluate(p.page, script, arg)
 }
 
+// a state is forced by the DevTools protocol, which Safari lacks: a read in one would read the element unforced
 func (p *safariPage) Read(selector string, props []string, options browser.ReadOptions) (map[string]string, error) {
+	if len(options.State) > 0 || options.On != "" {
+		return nil, fmt.Errorf("safari: read %s: Safari forces no state", selector)
+	}
 	read := slices.Clone(props)
 	for i, prop := range props {
 		if prefixed, ok := safariPrefixed[prop]; ok {
@@ -126,7 +140,7 @@ func leftToChromium(testCase Case) string {
 	return ""
 }
 
-func safariOpener(t *testing.T, css string) func(Case) (casePage, error) {
+func safariOpener(t *testing.T, css string) opener {
 	t.Helper()
 	// the console page's sheet makes the root follow the system's appearance: Chromium's page is a light context, but
 	// Safari's window is the Mac's, dark on a dark Mac (measured on the host: btn's disabled secondary read its dark
@@ -154,16 +168,11 @@ func safariOpener(t *testing.T, css string) func(Case) (casePage, error) {
 		if err := os.WriteFile(filepath.Join(pages, path), []byte(browser.Document(css, testCase.HTML)), 0o644); err != nil {
 			return nil, err
 		}
-		if err := session.Size(widths[0], height); err != nil {
+		page := &safariPage{page: session, height: height}
+		if err := page.load(origin+"/"+path, widths[0]); err != nil {
 			return nil, err
 		}
-		if err := session.Go(origin + "/" + path); err != nil {
-			return nil, err
-		}
-		if _, err := session.Run("document.fonts.ready.then(() => true)"); err != nil {
-			return nil, err
-		}
-		return &safariPage{page: session, height: height}, nil
+		return page, nil
 	}
 }
 

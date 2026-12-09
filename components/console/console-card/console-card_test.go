@@ -21,8 +21,8 @@ func TestCases(t *testing.T) {
 			HTML:   h.Example("list"),
 			Widths: []int{1600, 1200},
 			Checks: []h.Check{
-				{Target: card, Props: []string{"padding-top", "border-top-left-radius", "background-color", "overflow", "box-shadow", "border-top-width"}, ASC: h.ASCProbe(asc.AnalyticsPage, "card")},
-				{Target: ".cui-console-card-title", Props: slices.Concat(typeProps, []string{"color"}), ASC: h.ASCProbe(asc.Analytics, "card.title")},
+				{Target: card, Props: []string{"padding-top", "border-top-left-radius", "background-color", "overflow", "box-shadow", "border-top-width"}, ASC: &h.ASC{Page: asc.AnalyticsPage, Probe: "card"}},
+				{Target: ".cui-console-card-title", Props: slices.Concat(typeProps, []string{"color"}), ASC: &h.ASC{Page: asc.Analytics, Probe: "card.title"}},
 			},
 		},
 		{

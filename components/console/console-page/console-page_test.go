@@ -66,7 +66,7 @@ func TestCases(t *testing.T) {
 				{Target: ".cui-console-page", Props: []string{"color", "background-color"}, TB: []string{"color-role-neutral-label-primary", "color-role-neutral-background-primary"}},
 				{Target: ".cui-console-page", Props: typeProps, TB: style("bodyRegular")},
 				{Target: ".cui-console-page", Props: []string{"font-family"}, Golden: stack},
-				{Target: ".cui-console-h4-emph", Props: []string{"font-size", "line-height", "font-weight", "letter-spacing", "color"}, ASC: h.ASCProbe(asc.AnalyticsPage, "section.heading")},
+				{Target: ".cui-console-h4-emph", Props: []string{"font-size", "line-height", "font-weight", "letter-spacing", "color"}, ASC: &h.ASC{Page: asc.AnalyticsPage, Probe: "section.heading"}},
 			},
 		},
 		{
