@@ -3,19 +3,46 @@ package acceptance
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
+// the command's directory, made as the package loads and removed by TestMain once every test ran
+var cliDir, cliDirErr = os.MkdirTemp("", "ciderui-acceptance-")
+
+// built once for the package: each build links the command anew
+var builtCLI = sync.OnceValues(func() (string, error) {
+	if cliDirErr != nil {
+		return "", cliDirErr
+	}
+	bin := filepath.Join(cliDir, "ciderui")
+	if out, err := exec.Command("go", "build", "-o", bin, "../go/cmd/ciderui").CombinedOutput(); err != nil {
+		return "", fmt.Errorf("go build ../go/cmd/ciderui: %w\n%s", err, out)
+	}
+	return bin, nil
+})
+
+func TestMain(m *testing.M) {
+	code := m.Run()
+	if cliDirErr == nil {
+		if err := os.RemoveAll(cliDir); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			code = max(code, 1)
+		}
+	}
+	os.Exit(code)
+}
+
 func buildCLI(t *testing.T) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "ciderui")
-	cmd := exec.Command("go", "build", "-o", bin, "../go/cmd/ciderui")
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("go build ../go/cmd/ciderui: %v\n%s", err, out)
+	bin, err := builtCLI()
+	if err != nil {
+		t.Fatal(err)
 	}
 	return bin
 }
