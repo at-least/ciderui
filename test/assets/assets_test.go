@@ -5,18 +5,18 @@
 package assets
 
 import (
-	"strconv"
+	"fmt"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/mxschmitt/playwright-go"
 )
 
-func open(t *testing.T, b *browser.Browser, set, html string) *browser.Page {
+func open(t *testing.T, b *browser.Browser, repo kit.Repo, set, html string) *browser.Page {
 	t.Helper()
-	repo := harness.Repo(t)
 	css, err := repo.Shipped(set)
 	if err != nil {
 		t.Fatal(err)
@@ -50,7 +50,7 @@ func TestAssets(t *testing.T) {
 	}
 	b := browser.Launch(t, repo)
 
-	site := open(t, b, "site", `<h1 id="headline" class="cui-headline">a</h1><a id="plain" class="cui-btn">a</a><a id="own" class="cui-btn px-8">a</a><a id="fixed" class="cui-btn md:px-8">a</a>`)
+	site := open(t, b, repo, "site", `<h1 id="headline" class="cui-headline">a</h1><a id="plain" class="cui-btn">a</a><a id="own" class="cui-btn px-8">a</a><a id="fixed" class="cui-btn md:px-8">a</a>`)
 	if _, err := site.Page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(own)}); err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +63,8 @@ func TestAssets(t *testing.T) {
 	}
 	check.Equal(t, "and steps at the kit's width", one(t, site, "#fixed", "padding-left"), "15px")
 
-	console := open(t, b, "console", `<h2 id="h" class="cui-console-h2">a</h2><a id="btn" class="cui-console-btn">a</a>`)
+	console := open(t, b, repo, "console", `<h2 id="h" class="cui-console-h2">a</h2><a id="btn" class="cui-console-btn">a</a>`)
 	check.Equal(t, "a part's own type ships: cui-console-h2", one(t, console, "#h", "font-size"), "26px")
-	check.Equal(t, "a part ships: cui-console-btn", strconv.FormatBool(one(t, console, "#btn", "display") != "inline"), "true")
+	display := one(t, console, "#btn", "display")
+	check.Hold(t, display != "inline", fmt.Sprintf("a part ships: cui-console-btn: display = %q, want other than inline", display))
 }
