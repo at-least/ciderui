@@ -89,13 +89,23 @@ func TestConsoleBtnKeepsThePagesDataBesideItsOwn(t *testing.T) {
 	}
 }
 
+func TestConsoleBtnOfNoLabelAndAnIDWritesItEmptyForThePagesScript(t *testing.T) {
+	// a confirmation's ok button, named by the script that opens the dialog ("Delete", "Refund"): the page invents no word
+	btn := consoleBtn("")
+	btn.Element = thtml.Button{Type: thtml.ButtonTypeSubmit, ID: "confirm-ok"}
+	want := `<button type="submit" class="cui-console-btn" id="confirm-ok"></button>`
+	if got := example.Render(btn); got != want {
+		t.Errorf("a ConsoleBtn of no Label and an id rendered\n got: %s\nwant: %s", got, want)
+	}
+}
+
 func TestConsoleBtnPanics(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		node thtml.Node
 		want string
 	}{
-		{"no Label", consoleBtn(""), "console.ConsoleBtn needs a Label"},
+		{"no Label", consoleBtn(""), "console.ConsoleBtn needs a Label, or an Element ID by which the page's script writes it"},
 		{"a button's Children", func() thtml.Node {
 			btn := consoleBtn("Save")
 			btn.Element = builtApart(thtml.Button{Children: []thtml.Phrasing{thtml.Text("x")}})

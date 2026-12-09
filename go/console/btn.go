@@ -31,7 +31,9 @@ type ConsoleBtn[E thtml.A | thtml.Button] struct {
 	thtml.PhrasingPart `exhaustruct:"optional"`
 
 	Element E `thtml:"owns=Children"`
-	Label   string
+	// Label: the button's words; "" writes it empty for the page's script to fill, which only a button the script
+	// finds by its Element's ID may be (a confirmation's ok button, named by the action it confirms).
+	Label string
 	// Icon: the page's node, a [lucide] icon or a sign-in's mark. The button
 	// sets it before the Label, 1em square; nil for none.
 	Icon        thtml.Phrasing
@@ -41,7 +43,16 @@ type ConsoleBtn[E thtml.A | thtml.Button] struct {
 }
 
 func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
-	need.Field("console.ConsoleBtn", "a Label", b.Label)
+	id := thtml.ID("")
+	switch element := any(b.Element).(type) {
+	case thtml.A:
+		id = element.ID
+	case thtml.Button:
+		id = element.ID
+	}
+	if b.Label == "" && id == "" {
+		panic("console.ConsoleBtn needs a Label, or an Element ID by which the page's script writes it")
+	}
 	color := ""
 	if b.Destructive {
 		color = "error"
