@@ -111,11 +111,8 @@ func check(stderr io.Writer, patterns []string) int {
 	if err != nil {
 		return writeStderr(stderr, 1, "ciderui check:", err)
 	}
-	if err := graph.PrintText(stderr, -1); err != nil {
-		return 1
-	}
 	loadErrors := loadErrorLines(loaded)
-	for _, line := range loadErrors {
+	for _, line := range slices.Concat(diagnosticLines(graph), loadErrors) {
 		if _, writeErr := fmt.Fprintln(stderr, line); writeErr != nil {
 			return 1
 		}
@@ -126,14 +123,45 @@ func check(stderr io.Writer, patterns []string) int {
 	return exitCode(len(loadErrors), graph)
 }
 
+// the lines checker.Graph.PrintText writes for the packages named, each once (a file of a package with tests is in
+// two packages), less the "<analyzer>: analysis skipped due to errors in package" it writes for a package not
+// checked: that names an analyzer a site never named, once an analyzer, and notCheckedLine says it once
+func diagnosticLines(graph *checker.Graph) []string {
+	var lines []string
+	for act := range graph.All() {
+		if !act.IsRoot || act.Err != nil {
+			continue
+		}
+		fset := act.Package.Fset
+		for _, diag := range act.Diagnostics {
+			parts := []string{fmt.Sprintf("%s: %s", fset.Position(diag.Pos), diag.Message)}
+			for _, related := range diag.Related {
+				parts = append(parts, fmt.Sprintf("%s: \t%s", fset.Position(related.Pos), related.Message))
+			}
+			if line := strings.Join(parts, "\n"); !slices.Contains(lines, line) {
+				lines = append(lines, line)
+			}
+		}
+	}
+	return lines
+}
+
 // the lines packages.PrintErrors writes, which writes them to os.Stderr alone: each package's errors, dependencies
-// first, and a module's error once
+// first, and a module's error once; each line once, for a package with tests is loaded twice, and go build's
+// report of a package the type checker found errors in left out, for it is the same errors under a "# <package>"
+// line with paths relative to the working directory, where the type checker's are absolute as a diagnostic's are
 func loadErrorLines(loaded []*packages.Package) []string {
 	var lines []string
 	modules := map[*packages.Module]bool{}
 	for pkg := range packages.Postorder(loaded) {
+		typeChecked := slices.ContainsFunc(pkg.Errors, func(err packages.Error) bool { return err.Kind == packages.TypeError })
 		for _, err := range pkg.Errors {
-			lines = append(lines, err.Error())
+			if typeChecked && err.Kind == packages.ListError && strings.HasPrefix(err.Msg, "# ") {
+				continue
+			}
+			if line := err.Error(); !slices.Contains(lines, line) {
+				lines = append(lines, line)
+			}
 		}
 		if mod := pkg.Module; mod != nil && mod.Error != nil && !modules[mod] {
 			modules[mod] = true
@@ -143,11 +171,13 @@ func loadErrorLines(loaded []*packages.Package) []string {
 	return lines
 }
 
-// PrintText says "analysis skipped due to errors in package" once a package and names none
+// each package not checked, named once: checker.Graph.PrintText says "analysis skipped due to errors in package"
+// once an analyzer and names none
 func notCheckedLine(graph *checker.Graph) string {
 	var paths []string
 	for act := range graph.All() {
-		if act.Err != nil {
+		// a test binary's generated main (ID "<package>.test") fails for its package alone, which is named
+		if act.Err != nil && !strings.HasSuffix(act.Package.ID, ".test") {
 			paths = append(paths, act.Package.PkgPath)
 		}
 	}

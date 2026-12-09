@@ -400,3 +400,31 @@ func TestLoadErrorLinesGivesEachPackagesErrorsDependenciesFirstAndAModulesErrorO
 		t.Errorf("loadErrorLines(nil) = %q, want none", got)
 	}
 }
+
+func TestLoadErrorLinesLeavesOutGoBuildsReportOfWhatTheTypeCheckerFoundAndARepeatedLine(t *testing.T) {
+	t.Parallel()
+	built := packages.Error{Msg: "# example.com/site/bad\nbad/bad.go:3:13: cannot use \"s\"", Kind: packages.ListError}
+	typed := packages.Error{Pos: "/site/bad/bad.go:3:13", Msg: "cannot use \"s\"", Kind: packages.TypeError}
+	bad := &packages.Package{ID: "example.com/site/bad", Errors: []packages.Error{built, typed}}
+	variant := &packages.Package{ID: "example.com/site/bad [example.com/site/bad.test]", Errors: []packages.Error{built, typed}, Imports: map[string]*packages.Package{"x": bad}}
+	if got, want := loadErrorLines([]*packages.Package{variant}), []string{typed.Error()}; !slices.Equal(got, want) {
+		t.Errorf("loadErrorLines(a package and its test variant, each with go build's report and the type checker's error) = %q, want %q", got, want)
+	}
+	missing := packages.Error{Msg: "no required module provides package example.com/gone", Kind: packages.ListError}
+	compilerOnly := packages.Error{Msg: "# example.com/site/cgo\ncgo: C compiler not found", Kind: packages.ListError}
+	listed := &packages.Package{ID: "example.com/site/cgo", Errors: []packages.Error{missing, compilerOnly}}
+	if got, want := loadErrorLines([]*packages.Package{listed}), []string{missing.Error(), compilerOnly.Error()}; !slices.Equal(got, want) {
+		t.Errorf("loadErrorLines(a package go list and go build refused, not type-checked) = %q, want %q", got, want)
+	}
+}
+
+func TestNotCheckedLineLeavesOutATestBinarysGeneratedMain(t *testing.T) {
+	failed := errors.New("analysis skipped due to errors in package")
+	graph := &checker.Graph{Roots: []*checker.Action{
+		{IsRoot: true, Package: &packages.Package{ID: "example.com/site/bad", PkgPath: "example.com/site/bad"}, Err: failed},
+		{IsRoot: true, Package: &packages.Package{ID: "example.com/site/bad.test", PkgPath: "example.com/site/bad.test"}, Err: failed},
+	}}
+	if got, want := notCheckedLine(graph), "ciderui check: not checked: example.com/site/bad\n"; got != want {
+		t.Errorf("notCheckedLine(a package and its test binary's main) = %q, want %q", got, want)
+	}
+}

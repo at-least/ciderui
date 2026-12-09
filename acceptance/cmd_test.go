@@ -230,6 +230,37 @@ func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
 	}
 }
 
+// the compiler's error once, though the package has tests and so is loaded twice, at the path a diagnostic has, then
+// the package named: no line of go build's or of an analyzer the site never named
+func TestCideruiCheckPrintsACompileErrorOnceThenNamesThePackage(t *testing.T) {
+	bin := buildCLI(t)
+	dir := makeConsumerModule(t, `site.Btn[thtml.A]{}.Render(os.Stdout)`)
+	for file, content := range map[string]string{
+		"bad/bad.go":      "package bad\n\nvar x int = \"s\"\n",
+		"bad/bad_test.go": "package bad\n\nimport \"testing\"\n\nfunc TestX(t *testing.T) { _ = x }\n",
+	} {
+		full := filepath.Join(dir, file)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cli := cliEnv{bin: bin, dir: dir, environ: consumerEnviron()}
+	code, stdout, stderr := runCLI(t, cli, "check", "./bad")
+	// go reads the working directory with its links resolved: /var/folders is /private/var/folders on macOS
+	resolved, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(resolved, "bad", "bad.go") + ":3:13: cannot use \"s\" (untyped string constant) as int value in variable declaration\n" +
+		"ciderui check: not checked: example.com/consumer/bad\n"
+	if code != 1 || stdout != "" || stderr != want {
+		t.Errorf("ciderui check(a package with tests that does not compile) = (code %d, stdout %q, stderr %q), want (1, \"\", %q)", code, stdout, stderr, want)
+	}
+}
+
 func TestCideruiCommandRefusesAFlagWhereverItIsWritten(t *testing.T) {
 	bin := buildCLI(t)
 	dir := t.TempDir()
