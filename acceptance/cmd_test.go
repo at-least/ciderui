@@ -58,20 +58,26 @@ func makeConsumerModule(t *testing.T, body string) string {
 	return dir
 }
 
-// the command's usage and its refusals are what a site's build prints
+// what a site's build prints under the reason a command line is refused for
 const cideruiUsage = "usage: go tool ciderui check ./...: fails a ciderui struct literal that leaves a field out\n       go tool ciderui css <out.css> <package dir>...: writes the utilities the directories' Go files use to <out.css>\n"
 
-func TestCideruiCommandRefusesFlagsAndChecksStructLiterals(t *testing.T) {
+func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t *testing.T) {
 	bin := buildCLI(t)
 	complete := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
 	completeDir := makeConsumerModule(t, complete)
 
-	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "-h"); code != 2 || stdout != "" || stderr != cideruiUsage {
-		t.Errorf("ciderui check -h = (code %d, stdout %q, stderr %q), want (2, \"\", usage)", code, stdout, stderr)
-	}
-	for _, args := range [][]string{nil, {"check"}, {"css", "out.css"}, {"fmt", "./..."}} {
-		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, args...); code != 2 || stdout != "" || stderr != cideruiUsage {
-			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", usage)", args, code, stdout, stderr)
+	for _, row := range []struct {
+		args       []string
+		wantReason string
+	}{
+		{[]string{"check", "-h"}, "ciderui: -h: ciderui takes no flags\n"},
+		{nil, "ciderui: needs a command, check or css\n"},
+		{[]string{"check"}, "ciderui check: needs the packages to check\n"},
+		{[]string{"css", "out.css"}, "ciderui css: needs <out.css> and a package directory\n"},
+		{[]string{"fmt", "./..."}, "ciderui: fmt: no such command\n"},
+	} {
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, row.args...); code != 2 || stdout != "" || stderr != row.wantReason+cideruiUsage {
+			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", %q then the usage)", row.args, code, stdout, stderr, row.wantReason)
 		}
 	}
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "./..."); code != 0 || stdout != "" || stderr != "" {
@@ -112,7 +118,7 @@ func TestCideruiCommandNeedsNoCacheDirectoryToCheckOrToSayItsUsage(t *testing.T)
 		wantCode   int
 		wantStderr string
 	}{
-		{"the usage", []string{"fmt", "./..."}, 2, cideruiUsage},
+		{"the usage", []string{"fmt", "./..."}, 2, "ciderui: fmt: no such command\n" + cideruiUsage},
 		{"a check", []string{"check", "./..."}, 0, ""},
 		{"css", []string{"css", "out.css", "."}, 1, "css: pinned: " + cacheErr.Error() + "\n"},
 	} {

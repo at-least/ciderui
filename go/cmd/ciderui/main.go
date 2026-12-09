@@ -40,20 +40,35 @@ func compile(entry, out string) error {
 }
 
 func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns []string) int, compile func(entry, out string) error) int {
-	// no flags: an option of the check would be a second way to run
-	// it, and a flag given to css would be a file named -h
-	flagged := slices.ContainsFunc(args, func(arg string) bool { return strings.HasPrefix(arg, "-") })
-	switch {
-	case !flagged && len(args) >= 2 && args[0] == "check":
-		return check(stderr, args[1:])
-	case !flagged && len(args) >= 3 && args[0] == "css":
-		if err := css(args[1], args[2:], compile); err != nil {
-			return writeStderr(stderr, 1, "css:", err)
-		}
-		return 0
-	default:
-		return writeStderr(stderr, 2, usage)
+	if reason := refusal(args); reason != "" {
+		return writeStderr(stderr, 2, reason+"\n"+usage)
 	}
+	if args[0] == "check" {
+		return check(stderr, args[1:])
+	}
+	if err := css(args[1], args[2:], compile); err != nil {
+		return writeStderr(stderr, 1, "css:", err)
+	}
+	return 0
+}
+
+// why a command line is refused, or "" for one that is run. No flags: an option of the check would be a second
+// way to run it, and a flag given to css would be a file named -h
+func refusal(args []string) string {
+	if at := slices.IndexFunc(args, func(arg string) bool { return strings.HasPrefix(arg, "-") }); at >= 0 {
+		return "ciderui: " + args[at] + ": ciderui takes no flags"
+	}
+	switch {
+	case len(args) == 0:
+		return "ciderui: needs a command, check or css"
+	case args[0] == "check" && len(args) < 2:
+		return "ciderui check: needs the packages to check"
+	case args[0] == "css" && len(args) < 3:
+		return "ciderui css: needs <out.css> and a package directory"
+	case args[0] != "check" && args[0] != "css":
+		return "ciderui: " + args[0] + ": no such command"
+	}
+	return ""
 }
 
 func writeStderr(stderr io.Writer, code int, values ...any) int {

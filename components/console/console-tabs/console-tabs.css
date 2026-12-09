@@ -23,9 +23,6 @@
   }
 
   .cui-console-tab {
-    --cui-console-tab-fill: transparent;
-    --cui-console-tab-fill-hover: transparent;
-    --cui-console-tab-fill-press: transparent;
     --cui-console-tab-label: var(--cui-c-console-neutral-label-primary);
     --cui-console-tab-label-hover: var(--cui-c-console-neutral-label-hover);
     --cui-console-tab-label-press: var(--cui-console-tab-label);
@@ -37,7 +34,6 @@
     height: 1.875rem;
     min-width: 1.875rem;
     border-bottom: 2px solid transparent;
-    background-color: var(--cui-console-tab-fill);
     color: var(--cui-console-tab-label);
 
     @media (forced-colors: active) {
@@ -52,13 +48,11 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--cui-console-tab-fill-hover);
         color: var(--cui-console-tab-label-hover);
       }
     }
 
     &:active {
-      background-color: var(--cui-console-tab-fill-press);
       color: var(--cui-console-tab-label-press);
     }
 

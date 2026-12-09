@@ -133,28 +133,30 @@ func holdHere(t *testing.T, files ...string) {
 	t.Chdir(dir)
 }
 
-func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
-	wantStderr := usage + "\n"
-	for _, args := range [][]string{
-		nil,
-		{"./..."},
-		{"check"},
-		{"check", "-h"},
-		{"check", "-fix", "./..."},
-		{"check", "-e", ".*", "./..."},
-		{"css"},
-		{"css", "out.css"},
-		{"css", "-h", "."},
-		{"css", "out.css", "-h"},
-		{"lint", "./..."},
+func TestRunRefusesACommandLineWithItsReasonThenTheUsage(t *testing.T) {
+	for _, row := range []struct {
+		args       []string
+		wantReason string
+	}{
+		{nil, "ciderui: needs a command, check or css"},
+		{[]string{"./..."}, "ciderui: ./...: no such command"},
+		{[]string{"lint", "./..."}, "ciderui: lint: no such command"},
+		{[]string{"check"}, "ciderui check: needs the packages to check"},
+		{[]string{"check", "-h"}, "ciderui: -h: ciderui takes no flags"},
+		{[]string{"check", "-fix", "./..."}, "ciderui: -fix: ciderui takes no flags"},
+		{[]string{"check", "-e", ".*", "./..."}, "ciderui: -e: ciderui takes no flags"},
+		{[]string{"css"}, "ciderui css: needs <out.css> and a package directory"},
+		{[]string{"css", "out.css"}, "ciderui css: needs <out.css> and a package directory"},
+		{[]string{"css", "-h", "."}, "ciderui: -h: ciderui takes no flags"},
+		{[]string{"css", "out.css", "-h"}, "ciderui: -h: ciderui takes no flags"},
 		// go vet -vettool=ciderui asks the tool for its flags first
-		{"-flags"},
+		{[]string{"-flags"}, "ciderui: -flags: ciderui takes no flags"},
 	} {
 		var stderr bytes.Buffer
 		checkCalled := false
 		cssCalled := false
 		code := run(
-			args,
+			row.args,
 			&stderr,
 			func(io.Writer, []string) int {
 				checkCalled = true
@@ -165,9 +167,9 @@ func TestRunRefusesWhatIsNeitherCheckNorCSSWithItsUsage(t *testing.T) {
 				return nil
 			},
 		)
-		if code != 2 || stderr.String() != wantStderr || checkCalled || cssCalled {
+		if wantStderr := row.wantReason + "\n" + usage + "\n"; code != 2 || stderr.String() != wantStderr || checkCalled || cssCalled {
 			t.Errorf("run(%q) = (code %d, stderr %q, checkCalled %t, cssCalled %t), want (2, %q, false, false)",
-				args, code, stderr.String(), checkCalled, cssCalled, wantStderr)
+				row.args, code, stderr.String(), checkCalled, cssCalled, wantStderr)
 		}
 	}
 }

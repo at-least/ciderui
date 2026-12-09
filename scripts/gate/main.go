@@ -98,6 +98,10 @@ var (
 )
 
 func host() error {
+	// every tool the host's checks read, before the first check: a cold cache is heard here, not in the middle of one
+	if err := pinned.Tools.Fetch(); err != nil {
+		return err
+	}
 	if _, err := run("go", "run", "./scripts/build-lucide", "--check"); err != nil {
 		return err
 	}
