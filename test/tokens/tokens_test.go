@@ -882,10 +882,12 @@ func TestNoStylesheetWritesImportantButBaseCSSUnderReducedMotion(t *testing.T) {
 
 // the dialog's backdrop reads the scrim, which the toolkit names none of
 func TestAConsolePartReadsTheConsolesColorsAlone(t *testing.T) {
+	read := 0
 	for _, sheet := range readKitCSS(t).sheets {
 		if !strings.HasPrefix(sheet.path, filepath.Join("components", "console")) {
 			continue
 		}
+		read++
 		var other []string
 		for _, match := range colorRead.FindAllStringSubmatch(sheet.text, -1) {
 			if name := match[1]; !strings.HasPrefix(name, "--cui-c-console-") && name != "--cui-c-scrim" {
@@ -893,6 +895,10 @@ func TestAConsolePartReadsTheConsolesColorsAlone(t *testing.T) {
 			}
 		}
 		check.Equal(t, sheet.path+" reads the console's colors alone", strings.Join(other, " "), "")
+	}
+	// a check of no stylesheet would pass having held nothing
+	if read == 0 {
+		t.Errorf("no stylesheet under %s read, want every console part's", filepath.Join("components", "console"))
 	}
 }
 
