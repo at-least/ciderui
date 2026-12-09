@@ -151,7 +151,7 @@ linters:
   exclusions:
     generated: disable
     rules:
-      # go/console's exported Console* names are published API relied on by external repositories and kept by DESIGN.md decision 59
+      # go/console's exported names keep the set's prefix, so one grep finds the class, the type and a site's uses (DESIGN.md, The Go module)
       - path: ^go/console/[^/]+\.go$
         linters: [revive]
         text: 'stutters; consider calling this'

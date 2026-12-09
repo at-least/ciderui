@@ -304,7 +304,7 @@ func TestSummarizeBrowserNamesTheThreeSlowestPassedPackagesSlowestFirstWithoutTh
 }
 
 func TestHostSummaryEndsWithTheHostHalfsWholeSeconds(t *testing.T) {
-	want := "gate: dist written; lucide.go, golangci-lint, govulncheck, ciderui check and tests clean in 41s\n"
+	want := "gate: host checks passed in 41s\n"
 	if got := hostSummary(41900 * time.Millisecond); got != want {
 		t.Errorf("hostSummary(41.9s) = %q, want %q", got, want)
 	}

@@ -88,8 +88,8 @@ func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: incompleteDir}, "check", "./..."); code == 0 || stdout != "" || !strings.Contains(stderr, "site.Btn is missing field FullWidth") {
 		t.Errorf("ciderui check(incomplete) = (code %d, stdout %q, stderr %q), want non-zero and missing FullWidth message", code, stdout, stderr)
 	}
-	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "nomatch/..."); code != 1 || stdout != "" || stderr != "exhaustruct: nomatch/... matched no packages\n" {
-		t.Errorf("ciderui check(nomatch/...) = (code %d, stdout %q, stderr %q), want (1, \"\", \"exhaustruct: nomatch/... matched no packages\\n\")", code, stdout, stderr)
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "nomatch/..."); code != 1 || stdout != "" || stderr != "ciderui check: nomatch/... matched no packages\n" {
+		t.Errorf("ciderui check(nomatch/...) = (code %d, stdout %q, stderr %q), want (1, \"\", \"ciderui check: nomatch/... matched no packages\\n\")", code, stdout, stderr)
 	}
 }
 
@@ -120,7 +120,7 @@ func TestCideruiCommandNeedsNoCacheDirectoryToCheckOrToSayItsUsage(t *testing.T)
 	}{
 		{"the usage", []string{"fmt", "./..."}, 2, "ciderui: fmt: no such command\n" + cideruiUsage},
 		{"a check", []string{"check", "./..."}, 0, ""},
-		{"css", []string{"css", "out.css", "."}, 1, "css: pinned: " + cacheErr.Error() + "\n"},
+		{"css", []string{"css", "out.css", "."}, 1, "ciderui css: pinned: " + cacheErr.Error() + "\n"},
 	} {
 		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, row.args...); code != row.wantCode || stdout != "" || stderr != row.wantStderr {
 			t.Errorf("ciderui %v with no cache directory (%s) = (code %d, stdout %q, stderr %q), want (%d, \"\", %q)", row.args, row.name, code, stdout, stderr, row.wantCode, row.wantStderr)
@@ -146,16 +146,16 @@ func TestCideruiCommandCSSCompilesUtilitiesAndRefusesInvalidInputs(t *testing.T)
 		}
 	}
 
-	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "./..."); code != 1 || stdout != "" || stderr != "css: ./...: name each package directory, not a ... pattern\n" {
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "./..."); code != 1 || stdout != "" || stderr != "ciderui css: ./...: name each package directory, not a ... pattern\n" {
 		t.Errorf("ciderui css ./... = (code %d, stdout %q, stderr %q), want (1, \"\", css: ... pattern message)", code, stdout, stderr)
 	}
-	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "pages", "missing"); code != 1 || stdout != "" || !strings.HasPrefix(stderr, "css: stat missing: ") {
-		t.Errorf("ciderui css pages missing = (code %d, stdout %q, stderr %q), want (1, \"\", stderr that begins \"css: stat missing: \")", code, stdout, stderr)
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "pages", "missing"); code != 1 || stdout != "" || !strings.HasPrefix(stderr, "ciderui css: stat missing: ") {
+		t.Errorf("ciderui css pages missing = (code %d, stdout %q, stderr %q), want (1, \"\", stderr that begins \"ciderui css: stat missing: \")", code, stdout, stderr)
 	}
-	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "onlytest"); code != 1 || stdout != "" || stderr != "css: onlytest holds no non-test Go files; name each package directory\n" {
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "onlytest"); code != 1 || stdout != "" || stderr != "ciderui css: onlytest holds no non-test Go files; name each package directory\n" {
 		t.Errorf("ciderui css onlytest = (code %d, stdout %q, stderr %q), want (1, \"\", no non-test Go files message)", code, stdout, stderr)
 	}
-	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "pages/page.go"); code != 1 || stdout != "" || stderr != "css: pages/page.go is not a directory; name each package directory\n" {
+	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "pages/page.go"); code != 1 || stdout != "" || stderr != "ciderui css: pages/page.go is not a directory; name each package directory\n" {
 		t.Errorf("ciderui css pages/page.go = (code %d, stdout %q, stderr %q), want (1, \"\", is not a directory message)", code, stdout, stderr)
 	}
 
@@ -183,7 +183,7 @@ func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
 	bin := buildCLI(t)
 	dir := makeConsumerModule(t, `site.Btn{}.Render(os.Stdout); undefinedName()`)
 	code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "check", "./...")
-	if want := "exhaustruct: not checked: example.com/consumer\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
+	if want := "ciderui check: not checked: example.com/consumer\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
 		t.Errorf("ciderui check(a package that does not compile) = (code %d, stdout %q, stderr %q), want (1, \"\", ending in %q)", code, stdout, stderr, want)
 	}
 }

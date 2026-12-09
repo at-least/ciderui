@@ -248,10 +248,10 @@ func TestNotCheckedLineNamesEachPackageTheAnalysisFailedOnOnceInOrderAndIsEmptyW
 		clean,
 		{IsRoot: true, Package: admin, Err: failed},
 	}}
-	if got, want := notCheckedLine("exhaustruct", graph), "exhaustruct: not checked: example.com/site/admin example.com/site/pages\n"; got != want {
+	if got, want := notCheckedLine(graph), "ciderui check: not checked: example.com/site/admin example.com/site/pages\n"; got != want {
 		t.Errorf("notCheckedLine(pages and admin failed, admin twice, clean checked) = %q, want %q", got, want)
 	}
-	if got := notCheckedLine("exhaustruct", &analysischecker.Graph{Roots: []*analysischecker.Action{clean}}); got != "" {
+	if got := notCheckedLine(&analysischecker.Graph{Roots: []*analysischecker.Action{clean}}); got != "" {
 		t.Errorf("notCheckedLine(each package checked) = %q, want no line", got)
 	}
 }
@@ -285,22 +285,22 @@ func TestCSSNamesADirectoryItCannotScanAndCompilesNothing(t *testing.T) {
 		arg   string
 		want  string
 	}{
-		{"a ... pattern", []string{"page.go"}, "./...", "css: ./...: name each package directory, not a ... pattern\n"},
-		{"a ... pattern under a directory", []string{"pages/page.go"}, "pages/...", "css: pages/...: name each package directory, not a ... pattern\n"},
+		{"a ... pattern", []string{"page.go"}, "./...", "ciderui css: ./...: name each package directory, not a ... pattern\n"},
+		{"a ... pattern under a directory", []string{"pages/page.go"}, "pages/...", "ciderui css: pages/...: name each package directory, not a ... pattern\n"},
 		{"a directory that is not there", nil, "pages", ""},
 		{"a directory that is not there under one that is", nil, "./sub/pages", ""},
-		{"a file", []string{"page.go"}, "page.go", "css: page.go is not a directory; name each package directory\n"},
-		{"a directory of test files alone", []string{"pages/page_test.go"}, "pages", "css: pages" + noGoFiles},
-		{"a directory of another kind of file alone", []string{"pages/page.html"}, "pages", "css: pages" + noGoFiles},
-		{"a directory whose Go files are in a subdirectory alone", []string{"pages/sub/page.go"}, "pages", "css: pages" + noGoFiles},
-		{"the working directory, whose Go files are in a subdirectory alone", []string{"pages/page.go"}, ".", "css: ." + noGoFiles},
+		{"a file", []string{"page.go"}, "page.go", "ciderui css: page.go is not a directory; name each package directory\n"},
+		{"a directory of test files alone", []string{"pages/page_test.go"}, "pages", "ciderui css: pages" + noGoFiles},
+		{"a directory of another kind of file alone", []string{"pages/page.html"}, "pages", "ciderui css: pages" + noGoFiles},
+		{"a directory whose Go files are in a subdirectory alone", []string{"pages/sub/page.go"}, "pages", "ciderui css: pages" + noGoFiles},
+		{"the working directory, whose Go files are in a subdirectory alone", []string{"pages/page.go"}, ".", "ciderui css: ." + noGoFiles},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			holdHere(t, row.files...)
 			want := row.want
 			if want == "" {
 				_, statErr := os.Stat(row.arg)
-				want = fmt.Sprintf("css: %v\n", statErr)
+				want = fmt.Sprintf("ciderui css: %v\n", statErr)
 			}
 			compiled := false
 			code, gotStderr := runWithCompile(func(string, string) error {
@@ -377,7 +377,7 @@ func TestRunPrintsACssErrorAndExitsOne(t *testing.T) {
 	holdHere(t, "pages/page.go")
 	compileErr := errors.New("tailwindcss: exit status 1\nEISDIR: illegal operation on a directory")
 	code, gotStderr := runWithCompile(func(string, string) error { return compileErr }, "css", "out.css", "pages")
-	if want := "css: " + compileErr.Error() + "\n"; code != 1 || gotStderr != want {
+	if want := "ciderui css: " + compileErr.Error() + "\n"; code != 1 || gotStderr != want {
 		t.Errorf("run(css out.css pages) with Tailwind failing = (code %d, stderr %q), want (1, %q)", code, gotStderr, want)
 	}
 }

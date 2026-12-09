@@ -29,9 +29,9 @@ func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamed
 		packages []string
 		want     []string
 	}{
-		{name: "every part by default", packages: nil, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-v", "./components/..."}},
-		{name: "one part", packages: []string{"./components/site/btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-v", "./components/site/btn"}},
-		{name: "two parts", packages: []string{"./components/site/btn", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-v", "./components/site/btn", "./components/console/console-btn"}},
+		{name: "every part by default", packages: nil, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/..."}},
+		{name: "one part", packages: []string{"./components/site/btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/btn"}},
+		{name: "two parts", packages: []string{"./components/site/btn", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/btn", "./components/console/console-btn"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -114,12 +114,12 @@ func physicalRoot(t *testing.T) string {
 
 // a pass's seconds are the clock's: each count is N in what the tests compare
 func withoutSeconds(stdout string) string {
-	return regexp.MustCompile(`passed in \d+s\n`).ReplaceAllString(stdout, "passed in Ns\n")
+	return regexp.MustCompile(`in \d+s\n`).ReplaceAllString(stdout, "in Ns\n")
 }
 
 func TestMainRunsTheRoundOnceInTheRootInSafariPassesGosOutputOnAndSaysHowLongThePassTook(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, nil, "./components/site/btn", "./components/site/card")
-	wantStdout := "go test -count=1 -tags browser -p 1 -v ./components/site/btn ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify passed in Ns\n"
+	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/btn ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(two packages): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
@@ -127,8 +127,8 @@ func TestMainRunsTheRoundOnceInTheRootInSafariPassesGosOutputOnAndSaysHowLongThe
 
 func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1"}, "./components/site/btn")
-	ran := "go test -count=1 -tags browser -p 1 -v ./components/site/btn\nin " + physicalRoot(t) + "\n"
-	wantStdout := "safari: record\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=1\nsafari: record passed in Ns\nsafari: verify\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify passed in Ns\n"
+	ran := "go test -count=1 -tags browser -p 1 -json ./components/site/btn\nin " + physicalRoot(t) + "\n"
+	wantStdout := "safari: record\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=1\nsafari: record: 0 packages passed in Ns\nsafari: verify\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\ngo's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(recording): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
@@ -136,16 +136,16 @@ func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *
 
 func TestMainStopsAtARecordingPassThatFailedNamingItAndExitsOne(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1", "FAKE_GO_EXIT=3"}, "./components/site/btn")
-	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -v ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
-	if wantStderr := "go's stderr\nsafari: record failed\n"; code != 1 || stdout != wantStdout || stderr != wantStderr {
+	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -json ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
+	if wantStderr := "go's stderr\nsafari: record: 0 packages passed in Ns\n"; code != 1 || stdout != wantStdout || withoutSeconds(stderr) != wantStderr {
 		t.Errorf("main(recording, go exits 3): got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
 }
 
-func TestMainExitsOneWithGosOutputAloneWhenAVerifyingRoundFails(t *testing.T) {
+func TestMainExitsOneWithThePassesLineOnStderrWhenAVerifyingRoundFails(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, []string{"FAKE_GO_EXIT=3"}, "./components/site/btn")
-	wantStdout := "go test -count=1 -tags browser -p 1 -v ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
-	if wantStderr := "go's stderr\n"; code != 1 || stdout != wantStdout || stderr != wantStderr {
+	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
+	if wantStderr := "go's stderr\nsafari: verify: 0 packages passed in Ns\n"; code != 1 || stdout != wantStdout || withoutSeconds(stderr) != wantStderr {
 		t.Errorf("main(go exits 3): got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
 }
@@ -184,8 +184,35 @@ func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-func TestPassedLineNamesThePassAndItsWholeSeconds(t *testing.T) {
-	if got, want := passedLine("verify", 130900*time.Millisecond), "safari: verify passed in 130s\n"; got != want {
-		t.Errorf("passedLine(verify, 130.9s) = %q, want %q", got, want)
+func TestSummarizePrintsAFailedCasesOutputTheRoundsOwnLinesAndWhatIsNoEventAndCountsThePackages(t *testing.T) {
+	events := strings.Join([]string{
+		`{"Action":"start","Package":"github.com/at-least/ciderui/components/site/btn"}`,
+		`{"Action":"run","Package":"github.com/at-least/ciderui/components/site/btn","Test":"TestCases/rest"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/btn","Test":"TestCases/rest","Output":"=== RUN   TestCases/rest\n"}`,
+		`{"Action":"pass","Package":"github.com/at-least/ciderui/components/site/btn","Test":"TestCases/rest"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/btn","Test":"TestCases","Output":"safari: btn: 2 state left to Chromium\n"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/btn","Output":"ok  \tgithub.com/at-least/ciderui/components/site/btn\t3.1s\n"}`,
+		`{"Action":"pass","Package":"github.com/at-least/ciderui/components/site/btn"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/field","Test":"TestCases/focused","Output":"    harness.go:1: field | focused | 390 | color = red, want blue\n"}`,
+		`{"Action":"fail","Package":"github.com/at-least/ciderui/components/site/field","Test":"TestCases/focused"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/field","Output":"FAIL\tgithub.com/at-least/ciderui/components/site/field\t2.0s\n"}`,
+		`{"Action":"fail","Package":"github.com/at-least/ciderui/components/site/field"}`,
+		`go: a line that is no event`,
+		``,
+	}, "\n")
+	var out strings.Builder
+	passed, failed, err := summarize(strings.NewReader(events), &out)
+	wantOut := "safari: btn: 2 state left to Chromium\n    harness.go:1: field | focused | 390 | color = red, want blue\nFAIL\tgithub.com/at-least/ciderui/components/site/field\t2.0s\ngo: a line that is no event\n"
+	if err != nil || passed != 1 || !slices.Equal(failed, []string{"components/site/field"}) || out.String() != wantOut {
+		t.Errorf("summarize(btn passed, field failed) = (%d, %q, %v) printing %q, want (1, [components/site/field], nil) printing %q", passed, failed, err, out.String(), wantOut)
+	}
+}
+
+func TestPassLineCountsThePassedPackagesNamesTheFailedOnesAndEndsWithWholeSeconds(t *testing.T) {
+	if got, want := passLine("verify", 39, nil, 130900*time.Millisecond), "safari: verify: 39 packages passed in 130s\n"; got != want {
+		t.Errorf("passLine(verify, 39 passed, 130.9s) = %q, want %q", got, want)
+	}
+	if got, want := passLine("record", 37, []string{"components/site/btn", "components/site/field"}, 95*time.Second), "safari: record: 37 packages passed, failed: components/site/btn components/site/field, in 95s\n"; got != want {
+		t.Errorf("passLine(record, 37 passed, two failed, 95s) = %q, want %q", got, want)
 	}
 }

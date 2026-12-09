@@ -75,7 +75,7 @@ func main() {
 }
 
 func hostSummary(elapsed time.Duration) string {
-	return fmt.Sprintf("gate: dist written; lucide.go, golangci-lint, govulncheck, ciderui check and tests clean in %ds\n", int(elapsed.Seconds()))
+	return fmt.Sprintf("gate: host checks passed in %ds\n", int(elapsed.Seconds()))
 }
 
 func run(name string, args ...string) (string, error) {

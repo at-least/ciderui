@@ -47,7 +47,7 @@ func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns 
 		return check(stderr, args[1:])
 	}
 	if err := css(args[1], args[2:], compile); err != nil {
-		return writeStderr(stderr, 1, "css:", err)
+		return writeStderr(stderr, 1, "ciderui css:", err)
 	}
 	return 0
 }
@@ -99,24 +99,24 @@ func check(stderr io.Writer, patterns []string) int {
 		err = fmt.Errorf("%s matched no packages", strings.Join(patterns, " "))
 	}
 	if err != nil {
-		return writeStderr(stderr, 1, exhaustruct.Name+":", err)
+		return writeStderr(stderr, 1, "ciderui check:", err)
 	}
 	loadErrors := packages.PrintErrors(loaded)
 	graph, err := checker.Analyze(analyzers, loaded, nil)
 	if err != nil {
-		return writeStderr(stderr, 1, exhaustruct.Name+":", err)
+		return writeStderr(stderr, 1, "ciderui check:", err)
 	}
 	if err := graph.PrintText(stderr, -1); err != nil {
 		return 1
 	}
-	if _, err := io.WriteString(stderr, notCheckedLine(exhaustruct.Name, graph)); err != nil {
+	if _, err := io.WriteString(stderr, notCheckedLine(graph)); err != nil {
 		return 1
 	}
 	return exitCode(loadErrors, graph)
 }
 
 // PrintText says "analysis skipped due to errors in package" once a package and names none
-func notCheckedLine(name string, graph *checker.Graph) string {
+func notCheckedLine(graph *checker.Graph) string {
 	var paths []string
 	for act := range graph.All() {
 		if act.Err != nil {
@@ -127,7 +127,7 @@ func notCheckedLine(name string, graph *checker.Graph) string {
 		return ""
 	}
 	slices.Sort(paths)
-	return fmt.Sprintf("%s: not checked: %s\n", name, strings.Join(slices.Compact(paths), " "))
+	return "ciderui check: not checked: " + strings.Join(slices.Compact(paths), " ") + "\n"
 }
 
 // the codes go vet's drivers exit with, which a site's build reads

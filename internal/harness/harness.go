@@ -170,7 +170,7 @@ func Run(t *testing.T, cases []Case) {
 	current := &run{part: part, safari: inSafari, recording: recording, open: open, file: file, hint: hint, recorded: recorded, left: map[string]int{}}
 	ran, failed := runCases(t, cases, current.runCase)
 	current.end(t, ran, failed, runFilter, filepath.Join(dir, file))
-	// one line per part after its subtests, and the round runs go test -v: a passed package's output is dropped without it
+	// one line per part after its subtests: scripts/safari prints a passed package's lines that open with "safari: "
 	for _, reason := range []string{"emulation", "input", "state"} {
 		if current.left[reason] > 0 {
 			fmt.Printf("safari: %s: %d %s left to Chromium\n", current.part, current.left[reason], reason)

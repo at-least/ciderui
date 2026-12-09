@@ -1,8 +1,10 @@
 package main
 
 import (
-	"errors"
+	"bufio"
+	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"strings"
@@ -12,9 +14,10 @@ import (
 	"github.com/at-least/ciderui/internal/records"
 )
 
-// -count=1: go test's cache knows nothing of the browser; -v: a passed package's printed counts are dropped
-// without it; -p 1: safaridriver drives one Safari on the host (internal/probe's lock)
-var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-v"}
+// -count=1: go test's cache knows nothing of the browser; -json: a passed package's printed counts are dropped
+// without it, and summarize tells a failed case's output from a passed one's by it; -p 1: safaridriver drives one
+// Safari on the host (internal/probe's lock)
+var roundFlags = []string{"test", "-count=1", "-tags", "browser", "-p", "1", "-json"}
 
 var everyPart = []string{"./components/..."}
 
@@ -63,21 +66,88 @@ func main() {
 		cmd := exec.Command(args[0], args[1:]...)
 		cmd.Dir = kit.Root
 		cmd.Env = each.env
-		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-		if err := cmd.Run(); err != nil {
-			var exited *exec.ExitError
-			if !errors.As(err, &exited) {
-				fmt.Fprintln(os.Stderr, "safari:", err)
-			}
-			if recording {
-				fmt.Fprintf(os.Stderr, "safari: %s failed\n", each.name)
-			}
+		cmd.Stderr = os.Stderr
+		events, pipeErr := cmd.StdoutPipe()
+		if pipeErr != nil {
+			fmt.Fprintln(os.Stderr, "safari:", pipeErr)
 			os.Exit(1)
 		}
-		fmt.Print(passedLine(each.name, time.Since(started)))
+		if startErr := cmd.Start(); startErr != nil {
+			fmt.Fprintln(os.Stderr, "safari:", startErr)
+			os.Exit(1)
+		}
+		passed, failed, readErr := summarize(events, os.Stdout)
+		if readErr != nil {
+			fmt.Fprintln(os.Stderr, "safari:", readErr)
+			os.Exit(1)
+		}
+		waitErr := cmd.Wait()
+		line := passLine(each.name, passed, failed, time.Since(started))
+		if waitErr != nil || len(failed) > 0 {
+			fmt.Fprint(os.Stderr, line)
+			os.Exit(1)
+		}
+		fmt.Print(line)
 	}
 }
 
-func passedLine(pass string, elapsed time.Duration) string {
-	return fmt.Sprintf("safari: %s passed in %ds\n", pass, int(elapsed.Seconds()))
+// one event of go test -json (cmd/test2json's TestEvent)
+type testEvent struct {
+	Action  string
+	Package string
+	Test    string
+	Output  string
+}
+
+const modulePrefix = "github.com/at-least/ciderui/"
+
+// summarize prints what a reader of a round needs of go test -json's events: a failed case's output and a failed
+// package's own, the round's own lines of a passed package ("safari: …", the counts left to Chromium), and any
+// line that is no event as it came. It returns how many packages passed and the ones that failed.
+func summarize(events io.Reader, out io.Writer) (passed int, failed []string, err error) {
+	held := map[[2]string][]string{}
+	lines := bufio.NewScanner(events)
+	lines.Buffer(make([]byte, 1<<20), 1<<24)
+	for lines.Scan() {
+		var event testEvent
+		if json.Unmarshal(lines.Bytes(), &event) != nil || event.Action == "" {
+			if _, err := fmt.Fprintln(out, lines.Text()); err != nil {
+				return 0, nil, err
+			}
+			continue
+		}
+		key := [2]string{event.Package, event.Test}
+		switch event.Action {
+		case "output":
+			if strings.HasPrefix(event.Output, "safari: ") {
+				if _, err := io.WriteString(out, event.Output); err != nil {
+					return 0, nil, err
+				}
+				continue
+			}
+			held[key] = append(held[key], event.Output)
+		case "pass", "skip":
+			delete(held, key)
+			if event.Test == "" && event.Action == "pass" {
+				passed++
+			}
+		case "fail":
+			if _, err := io.WriteString(out, strings.Join(held[key], "")); err != nil {
+				return 0, nil, err
+			}
+			delete(held, key)
+			if event.Test == "" {
+				failed = append(failed, strings.TrimPrefix(event.Package, modulePrefix))
+			}
+		}
+	}
+	return passed, failed, lines.Err()
+}
+
+func passLine(pass string, passed int, failed []string, elapsed time.Duration) string {
+	seconds := int(elapsed.Seconds())
+	if len(failed) > 0 {
+		return fmt.Sprintf("safari: %s: %d packages passed, failed: %s, in %ds\n", pass, passed, strings.Join(failed, " "), seconds)
+	}
+	return fmt.Sprintf("safari: %s: %d packages passed in %ds\n", pass, passed, seconds)
 }
