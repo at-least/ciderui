@@ -61,7 +61,7 @@ func flyout() pagespec.Page {
 			{Name: "change", Hover: "#globalnav .globalnav-link-ipad", Pointer: room, Animations: motions, Select: "#globalnav-submenu-link-ipad", Props: slices.Concat([]string{"height", "background-color", "visibility"}, motionProps), Vars: []string{"--r-globalnav-flyout-height", "--r-globalnav-flyout-rate"}, Box: true},
 			{Name: "change.previous", Select: fly, Props: []string{"height", "visibility"}, Box: true},
 			{Name: "change.link", Select: "#globalnav .globalnav-link-mac", Props: []string{"color"}},
-			{Name: "close", HoverAt: func(w int) [2]float64 { return [2]float64{float64(w) / 2, 890} }, Hovered: 1200, Animations: motions, Select: "#globalnav-submenu-link-ipad", Props: []string{"height", "visibility", "background-color"}, Box: true},
+			{Name: "close", HoverAt: func(w int) [2]float64 { return [2]float64{float64(w) / 2, 890} }, Hovered: pagespec.For(1200), Animations: motions, Select: "#globalnav-submenu-link-ipad", Props: []string{"height", "visibility", "background-color"}, Box: true},
 			{Name: "close.curtain", Select: "#globalnav-curtain", Props: []string{"opacity", "visibility"}},
 			{Name: "close.nav", Select: "#globalnav", Props: slices.Concat([]string{"background-color"}, blurProps)},
 		},

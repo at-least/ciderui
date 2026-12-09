@@ -544,7 +544,7 @@ func (r *reading) atWidth(width int) (ojson.Object, []null, error) {
 	if err := r.page.SetViewportSize(width, 900); err != nil {
 		return nil, nil, err
 	}
-	if _, err := call(r.mainFrame, settleFor, r.spec.Settle); err != nil {
+	if _, err := call(r.mainFrame, settleFor, r.spec.Settle.Ms()); err != nil {
 		return nil, nil, err
 	}
 	var got ojson.Object
@@ -633,7 +633,7 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 		if err := r.page.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(12)}); err != nil {
 			return err
 		}
-		r.page.WaitForTimeout(float64(probeSpec.Hovered))
+		r.page.WaitForTimeout(float64(probeSpec.Hovered.Ms()))
 		if probeSpec.Pointer != nil {
 			to := probeSpec.Pointer(width)
 			if err := r.page.Mouse().Move(to[0], to[1], playwright.MouseMoveOptions{Steps: playwright.Int(6)}); err != nil {
@@ -671,7 +671,7 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.Probe, act 
 			}
 			r.page.WaitForTimeout(150)
 		}
-		r.page.WaitForTimeout(float64(probeSpec.Typed))
+		r.page.WaitForTimeout(float64(probeSpec.Typed.Ms()))
 	case click:
 		// a point: the window clicked there (what a layer over the
 		// element would take a click on it for)

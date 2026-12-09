@@ -17,7 +17,7 @@ import (
 
 func TestResolvedWritesEachDefault(t *testing.T) {
 	page := Page{Probes: []Probe{
-		{Name: "hovered", Hover: ".a", Hovered: 900},
+		{Name: "hovered", Hover: ".a", Hovered: For(900)},
 		{Name: "typed", Type: []string{"a"}},
 		{Name: "read"},
 	}}
@@ -28,8 +28,8 @@ func TestResolvedWritesEachDefault(t *testing.T) {
 	if got.Browser != "chromium" {
 		t.Errorf("Page{}.Resolved().Browser = %q, want %q", got.Browser, "chromium")
 	}
-	if got.Settle != 800 {
-		t.Errorf("Page{}.Resolved().Settle = %d, want %d", got.Settle, 800)
+	if got.Settle != For(800) {
+		t.Errorf("Page{}.Resolved().Settle = %+v, want For(800)", got.Settle)
 	}
 	for _, want := range []struct {
 		name           string
@@ -43,28 +43,43 @@ func TestResolvedWritesEachDefault(t *testing.T) {
 		if i < 0 {
 			t.Fatalf("Page{}.Resolved(): no probe %q", want.name)
 		}
-		if got.Probes[i].Hovered != want.hovered || got.Probes[i].Typed != want.typed {
-			t.Errorf("Page{}.Resolved(): probe %q Hovered, Typed = %d, %d, want %d, %d", want.name, got.Probes[i].Hovered, got.Probes[i].Typed, want.hovered, want.typed)
+		if got.Probes[i].Hovered != For(want.hovered) || got.Probes[i].Typed != For(want.typed) {
+			t.Errorf("Page{}.Resolved(): probe %q Hovered, Typed = %+v, %+v, want For(%d), For(%d)", want.name, got.Probes[i].Hovered, got.Probes[i].Typed, want.hovered, want.typed)
 		}
 	}
 }
 
 func TestResolvedKeepsWhatThePageSets(t *testing.T) {
-	page := Page{Widths: []int{834, 390}, Browser: "safari", Settle: 3500, Probes: []Probe{{Name: "p", Hovered: 100, Typed: 200}}}
+	page := Page{Widths: []int{834, 390}, Browser: "safari", Settle: For(3500), Probes: []Probe{{Name: "p", Hovered: For(100), Typed: For(200)}}}
 	got := page.Resolved()
-	if !slices.Equal(got.Widths, []int{834, 390}) || got.Browser != "safari" || got.Settle != 3500 {
-		t.Errorf("Page{Widths: [834 390], Browser: safari, Settle: 3500}.Resolved() = %v, %q, %d, want the same", got.Widths, got.Browser, got.Settle)
+	if !slices.Equal(got.Widths, []int{834, 390}) || got.Browser != "safari" || got.Settle != For(3500) {
+		t.Errorf("Page{Widths: [834 390], Browser: safari, Settle: For(3500)}.Resolved() = %v, %q, %+v, want the same", got.Widths, got.Browser, got.Settle)
 	}
-	if len(got.Probes) != 1 || got.Probes[0].Hovered != 100 || got.Probes[0].Typed != 200 {
-		t.Errorf("the page's probe's waits = %+v, want Hovered 100 and Typed 200", got.Probes)
+	if len(got.Probes) != 1 || got.Probes[0].Hovered != For(100) || got.Probes[0].Typed != For(200) {
+		t.Errorf("the page's probe's waits = %+v, want Hovered For(100) and Typed For(200)", got.Probes)
+	}
+}
+
+func TestResolvedKeepsAWaitOfNoTime(t *testing.T) {
+	page := Page{Settle: For(0), Probes: []Probe{{Name: "p", Hovered: For(0), Typed: For(0), AfterClick: For(0)}}}
+	got := page.Resolved()
+	if got.Settle.Ms() != 0 {
+		t.Errorf("Page{Settle: For(0)}.Resolved().Settle.Ms() = %d, want 0", got.Settle.Ms())
+	}
+	probe := got.Probes[0]
+	if probe.Hovered.Ms() != 0 || probe.Typed.Ms() != 0 {
+		t.Errorf("Probe{Hovered: For(0), Typed: For(0)} after Resolved waits %d, %d ms, want 0, 0", probe.Hovered.Ms(), probe.Typed.Ms())
+	}
+	if probe.AfterClick.Settles() || probe.AfterClick.Ms() != 0 {
+		t.Errorf("Probe{AfterClick: For(0)} after Resolved settles, ms = %t, %d, want false, 0", probe.AfterClick.Settles(), probe.AfterClick.Ms())
 	}
 }
 
 func TestResolvedWritesNoneOfThePagesProbes(t *testing.T) {
-	probes := []Probe{{Name: "read"}, {Name: "typed", Hovered: 10}}
+	probes := []Probe{{Name: "read"}, {Name: "typed", Hovered: For(10)}}
 	Page{Probes: probes}.Resolved()
-	if probes[0].Hovered != 0 || probes[0].Typed != 0 || probes[1].Hovered != 10 || probes[1].Typed != 0 {
-		t.Errorf("after Resolved the page's probes are %+v, want their waits still 0, 0, 10, 0", probes)
+	if probes[0].Hovered != (Wait{}) || probes[0].Typed != (Wait{}) || probes[1].Hovered != For(10) || probes[1].Typed != (Wait{}) {
+		t.Errorf("after Resolved the page's probes are %+v, want their waits still unnamed but Hovered For(10)", probes)
 	}
 }
 
@@ -97,28 +112,23 @@ func TestSetWithNoKindIsRefused(t *testing.T) {
 	}
 }
 
-func TestSpecJSONNamesEachFieldByItsGoName(t *testing.T) {
-	for _, typ := range []reflect.Type{reflect.TypeOf(Page{}), reflect.TypeOf(Probe{})} {
-		for i := range typ.NumField() {
-			field := typ.Field(i)
-			name, omitempty, _ := strings.Cut(field.Tag.Get("json"), ",")
-			if name == "-" {
-				continue
-			}
-			want := strings.ToLower(field.Name[:1]) + field.Name[1:]
-			if field.Name == "URL" {
-				want = "url"
-			}
-			if name != want {
-				t.Errorf("%s.%s's JSON name = %q, want %q", typ.Name(), field.Name, name, want)
-			}
-			wantOmitted := "omitempty"
-			if typ.Name() == "Page" && (field.Name == "URL" || field.Name == "Probes") || typ.Name() == "Probe" && field.Name == "Name" {
-				wantOmitted = ""
-			}
-			if omitempty != wantOmitted {
-				t.Errorf("%s.%s's JSON omitempty = %q, want %q", typ.Name(), field.Name, omitempty, wantOmitted)
-			}
+func TestProbeJSONNamesEachFieldByItsGoName(t *testing.T) {
+	typ := reflect.TypeOf(Probe{})
+	for i := range typ.NumField() {
+		field := typ.Field(i)
+		name, omitempty, _ := strings.Cut(field.Tag.Get("json"), ",")
+		if name == "-" {
+			continue
+		}
+		if want := strings.ToLower(field.Name[:1]) + field.Name[1:]; name != want {
+			t.Errorf("Probe.%s's JSON name = %q, want %q", field.Name, name, want)
+		}
+		wantOmitted := "omitempty"
+		if field.Name == "Name" {
+			wantOmitted = ""
+		}
+		if omitempty != wantOmitted {
+			t.Errorf("Probe.%s's JSON omitempty = %q, want %q", field.Name, omitempty, wantOmitted)
 		}
 	}
 }

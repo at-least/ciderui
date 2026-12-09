@@ -8,15 +8,16 @@ import (
 )
 
 type Page struct {
-	URL         string `json:"url"`
-	Browser     string `json:"browser,omitempty"`
-	ColorScheme string `json:"colorScheme,omitempty"`
-	Touch       bool   `json:"touch,omitempty"`
-	Widths      []int  `json:"widths,omitempty"`
-	Wait        int    `json:"wait,omitempty"`
-	// Settle is ms waited after each resize.
-	Settle int     `json:"settle,omitempty"`
-	Probes []Probe `json:"probes"`
+	URL         string
+	Browser     string
+	ColorScheme string
+	Touch       bool
+	Widths      []int
+	// Wait is ms waited once the page loads; 0 waits no time.
+	Wait int
+	// Settle is waited after each resize; unnamed, 800 ms.
+	Settle Wait
+	Probes []Probe
 }
 
 // one width inside each of apple.com's bands
@@ -29,20 +30,11 @@ func (p Page) Resolved() Page {
 	if p.Browser == "" {
 		p.Browser = "chromium"
 	}
-	if p.Settle == 0 {
-		p.Settle = 800
-	}
+	p.Settle = p.Settle.or(800)
 	p.Probes = slices.Clone(p.Probes)
 	for i, probe := range p.Probes {
-		if probe.Hovered == 0 {
-			probe.Hovered = 1500
-		}
-		if probe.Typed == 0 {
-			probe.Typed = 2500
-		}
-		if probe.AfterClick == (ClickWait{}) {
-			probe.AfterClick = Settled()
-		}
+		probe.Hovered = probe.Hovered.or(1500)
+		probe.Typed = probe.Typed.or(2500)
 		p.Probes[i] = probe
 	}
 	return p
@@ -74,32 +66,40 @@ type Probe struct {
 	Set     []Set    `json:"set,omitempty"`
 	Hover   string   `json:"-"`
 	HoverAt Point    `json:"-"`
-	// Hovered is ms waited after hover.
-	Hovered int      `json:"-"`
+	// Hovered is waited after hover; unnamed, 1500 ms.
+	Hovered Wait     `json:"-"`
 	Pointer Point    `json:"-"`
 	Tap     string   `json:"-"`
 	Type    []string `json:"-"`
-	// Typed is ms waited after typing.
-	Typed      int       `json:"-"`
-	Click      string    `json:"-"`
-	ClickAt    Point     `json:"-"`
-	AfterClick ClickWait `json:"-"`
-	Animations string    `json:"-"`
-	Widths     []int     `json:"-"`
+	// Typed is waited after typing; unnamed, 2500 ms.
+	Typed   Wait   `json:"-"`
+	Click   string `json:"-"`
+	ClickAt Point  `json:"-"`
+	// AfterClick is waited after a click; unnamed, the page settles instead.
+	AfterClick Wait   `json:"-"`
+	Animations string `json:"-"`
+	Widths     []int  `json:"-"`
 }
 
-type ClickWait struct {
-	ms      int
-	settled bool
+// Wait is a wait a page names, or the zero value for the field's default: For(0) waits no time.
+type Wait struct {
+	ms    int
+	named bool
 }
 
-func For(ms int) ClickWait { return ClickWait{ms: ms} }
+func For(ms int) Wait { return Wait{ms: ms, named: true} }
 
-func Settled() ClickWait { return ClickWait{settled: true} }
+// Settles reports whether the wait was left unnamed, which after a click means the page settles instead.
+func (w Wait) Settles() bool { return !w.named }
 
-func (w ClickWait) Settles() bool { return w.settled }
+func (w Wait) Ms() int { return w.ms }
 
-func (w ClickWait) Ms() int { return w.ms }
+func (w Wait) or(ms int) Wait {
+	if w.named {
+		return w
+	}
+	return For(ms)
+}
 
 type Point func(width int) [2]float64
 

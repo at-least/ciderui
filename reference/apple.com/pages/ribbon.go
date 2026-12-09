@@ -14,7 +14,7 @@ func ribbon() pagespec.Page {
 		URL:  "https://www.apple.com/airpods/",
 		Wait: 1000,
 		// its colors turn 1.6s after it shows, in 0.8s, and a new width runs it again
-		Settle: 3500,
+		Settle: pagespec.For(3500),
 		Probes: []pagespec.Probe{
 			{Name: "ribbon", Select: ".ribbon", Props: []string{"overflow", "height"}, Box: true},
 			{Name: "ribbon.drop", Select: ".ribbon-drop-wrapper", Props: animationProps, Keyframes: true},

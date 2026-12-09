@@ -26,7 +26,7 @@ func navSelect() pagespec.Page {
 			{Name: "page", Select: "main", Props: userSelect},
 			{Name: "footer", Select: "#ac-globalfooter", Props: userSelect},
 			{Name: "search.field", Click: "#globalnav-menubutton-link-search", Pointer: pagespec.At(200, 430), Select: field, Props: userSelect, Widths: []int{1600}},
-			{Name: "search.typed", Type: []string{"m", "a"}, Typed: 1500, Select: field, Props: userSelect, Matches: []string{":placeholder-shown"}, Widths: []int{1600}},
+			{Name: "search.typed", Type: []string{"m", "a"}, Typed: pagespec.For(1500), Select: field, Props: userSelect, Matches: []string{":placeholder-shown"}, Widths: []int{1600}},
 			{Name: "search.field-phone", Click: "#globalnav-menubutton-link-search", Pointer: pagespec.At(200, 850), Select: field, Props: userSelect, Widths: []int{390}},
 		},
 	}

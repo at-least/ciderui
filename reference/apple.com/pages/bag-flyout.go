@@ -62,7 +62,7 @@ func bagFlyout() pagespec.Page {
 			{Name: "bag.nav-icon", Select: linked + " .ac-gn-bagview-nav-image-regular svg", StateOn: linked, Props: slices.Concat([]string{"color", "fill"}, motionProps), States: []string{"hover"}, Widths: wide},
 			{Name: "bag.nav-icon-compact", Select: linked + " .ac-gn-bagview-nav-image-compact svg", StateOn: linked, Props: slices.Concat([]string{"color", "fill"}, motionProps), States: []string{"hover"}, Widths: phone},
 			// last: the pointer leaving for the curtain closes the flyout
-			{Name: "left", HoverAt: pagespec.At(400, 800), Hovered: 1500, Animations: motions, Select: fly, Props: []string{"height", "visibility"}, Box: true, Widths: []int{834}},
+			{Name: "left", HoverAt: pagespec.At(400, 800), Hovered: pagespec.For(1500), Animations: motions, Select: fly, Props: []string{"height", "visibility"}, Box: true, Widths: []int{834}},
 			{Name: "left.button", Select: "#globalnav-menubutton-link-bag", Props: []string{"color"}, Widths: []int{834}},
 		},
 	}

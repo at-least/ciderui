@@ -19,7 +19,7 @@ func tvPlayerPlaying() pagespec.Page {
 			{Name: "pause", Select: "button.playback-play__pause", Props: slices.Concat(shown, []string{"color", "width", "height"}), Box: true},
 			{Name: "pause.icon", Select: "button.playback-play__pause amp-icon[slot=\"pause\"]", Props: []string{"color", "width", "height"}, Box: true},
 			{Name: "play.hidden", Select: "button.playback-play__play", Props: shown},
-			{Name: "hidden", Select: ".scrim__gradient", Props: shown, Box: true, HoverAt: pagespec.At(1599, 200), Hovered: 6000},
+			{Name: "hidden", Select: ".scrim__gradient", Props: shown, Box: true, HoverAt: pagespec.At(1599, 200), Hovered: pagespec.For(6000)},
 			{Name: "hidden.scrim", Select: ".video-player-scrim", Props: slices.Concat(shown, []string{"cursor"}), Matches: []string{".video-player-scrim--hidden"}},
 			{Name: "hidden.header", Select: ".scrim__header", Props: slices.Concat(shown, []string{"transform"})},
 			{Name: "hidden.body", Select: ".scrim__body", Props: slices.Concat(shown, []string{"transform"})},

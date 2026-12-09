@@ -22,7 +22,7 @@ func flyoutPhone() pagespec.Page {
 		Wait:   2500,
 		Probes: []pagespec.Probe{
 			{Name: "menu", Click: "#globalnav .globalnav-menutrigger-button", Select: "#globalnav .globalnav-content", Props: []string{"background-color", "height"}, Box: true},
-			{Name: "row.chevron", Hover: row, Hovered: 900, Animations: "#globalnav .globalnav-item-mac", Select: row + " .globalnav-link-chevron", Props: slices.Concat([]string{"display", "width", "height"}, space, []string{"color"}, shown, animationProps, motionProps), Keyframes: true, Box: true, Position: true},
+			{Name: "row.chevron", Hover: row, Hovered: pagespec.For(900), Animations: "#globalnav .globalnav-item-mac", Select: row + " .globalnav-link-chevron", Props: slices.Concat([]string{"display", "width", "height"}, space, []string{"color"}, shown, animationProps, motionProps), Keyframes: true, Box: true, Position: true},
 			{Name: "row.chevron-image", Select: row + " .globalnav-link-chevron svg", Props: []string{"width", "height", "transform"}, Box: true, Position: true},
 			{Name: "row.text", Select: row + " .globalnav-link-text", Props: slices.Concat([]string{"color"}, shown), Box: true, Position: true},
 			{Name: "row.other-chevron", Select: "#globalnav .globalnav-link-ipad .globalnav-link-chevron", Props: slices.Concat(shown, animationProps), Keyframes: true},
