@@ -185,7 +185,9 @@ func goRegistry(site, typ string, names []string) ([]byte, error) {
 	return format.Source(b.Bytes())
 }
 
-func WriteRecord(dir, name string, v ojson.Value) error {
+// AddApplePage adds an apple.com record to the results package in dir: it writes <name>.go and rewrites
+// pages.go, whose Pages names every record there.
+func AddApplePage(dir, name string, v ojson.Value) error {
 	page, err := fromJSON(name, v)
 	if err != nil {
 		return err
@@ -194,7 +196,7 @@ func WriteRecord(dir, name string, v ojson.Value) error {
 	if err != nil {
 		return err
 	}
-	return writeResult(resultFile{dir: dir, site: "apple.com", typ: "reference.Page", name: name, src: src})
+	return addResult(resultFile{dir: dir, site: "apple.com", typ: "reference.Page", name: name, src: src})
 }
 
 type resultFile struct {
@@ -220,7 +222,7 @@ func mergeRecordNames(files []string, name string) []string {
 	return names
 }
 
-func writeResult(result resultFile) error {
+func addResult(result resultFile) error {
 	entries, err := os.ReadDir(result.dir)
 	if err != nil {
 		return err

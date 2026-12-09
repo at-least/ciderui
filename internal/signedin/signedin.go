@@ -295,7 +295,7 @@ func (c siteCLI) save(name string, spec signedinspec.Spec, raw []byte) (int, err
 	if err != nil {
 		return 0, err
 	}
-	return 0, refgen.WriteSignedIn(c.resultsDir, c.site, page)
+	return 0, refgen.AddSignedInPage(c.resultsDir, c.site, page)
 }
 
 func script(name string, spec signedinspec.Spec) string {

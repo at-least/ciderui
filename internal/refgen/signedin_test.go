@@ -232,11 +232,11 @@ const tokensGo = ascHeader + "var Tokens = reference.SignedInPage{\n" + `	Name: 
 
 const ascRegistry = ascHeader + "// Pages is every record by its name.\nvar Pages = map[string]reference.SignedInPage{\n\t\"hover-menu\": HoverMenu,\n\t\"tokens\":     Tokens,\n}\n"
 
-func TestWriteSignedInWritesThePagesGoAndTheRegistry(t *testing.T) {
+func TestAddSignedInPageWritesThePagesGoAndTheRegistry(t *testing.T) {
 	dir := t.TempDir()
 	for name, record := range map[string]string{"hover-menu": sampleSignedInProbesRecord, "tokens": sampleSignedInTokensRecord} {
-		if err := WriteSignedIn(dir, "asc", signedInPage(t, name, record)); err != nil {
-			t.Fatalf("WriteSignedIn(%s) = %v, want no error", name, err)
+		if err := AddSignedInPage(dir, "asc", signedInPage(t, name, record)); err != nil {
+			t.Fatalf("AddSignedInPage(%s) = %v, want no error", name, err)
 		}
 	}
 	for file, want := range map[string]string{"hover-menu.go": hoverMenuGo, "tokens.go": tokensGo, "pages.go": ascRegistry} {

@@ -67,7 +67,7 @@ func main() {
 			m, err = measure(os.Getenv("PAGE"))
 		}
 		if err == nil {
-			err = refgen.WriteRecord(repo.ResultsDir("apple.com"), m.name, m.record)
+			err = refgen.AddApplePage(repo.ResultsDir("apple.com"), m.name, m.record)
 		}
 		if err == nil {
 			fmt.Fprintln(os.Stdout, strings.Join(lines(m), "\n"))

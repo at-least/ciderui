@@ -54,10 +54,12 @@ func signedInGoFile(site string, page reference.SignedInPage) ([]byte, error) {
 	return out, nil
 }
 
-func WriteSignedIn(dir, site string, page reference.SignedInPage) error {
+// AddSignedInPage adds a signed-in page to the results package in dir: it writes <page.Name>.go and rewrites
+// pages.go, whose Pages names every record there.
+func AddSignedInPage(dir, site string, page reference.SignedInPage) error {
 	src, err := signedInGoFile(site, page)
 	if err != nil {
 		return err
 	}
-	return writeResult(resultFile{dir: dir, site: site, typ: "reference.SignedInPage", name: page.Name, src: src})
+	return addResult(resultFile{dir: dir, site: site, typ: "reference.SignedInPage", name: page.Name, src: src})
 }
