@@ -39,8 +39,8 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	err := cmd.Run()
-	var exitErr *exec.ExitError
-	if err != nil && !errors.As(err, &exitErr) {
+	var exit *exec.ExitError
+	if err != nil && !errors.As(err, &exit) {
 		t.Fatalf("run subprocess %v: %v", args, err)
 	}
 	return cmd.ProcessState.ExitCode(), out.String(), errOut.String()
@@ -877,8 +877,8 @@ func TestExtractWrittenTarOfAnEmptyInnerArchiveCopiesNothing(t *testing.T) {
 // a docker cp stream without written.tar is an error: the container's wrapper always writes it
 func TestExtractWrittenTarRefusesAStreamWithoutWrittenTar(t *testing.T) {
 	outer := buildTarBytes(t, []tarEntrySpec{{name: "other.tar", typeflag: tar.TypeReg, mode: 0o644, body: "", linkname: ""}})
-	if gotCount, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil || err.Error() != "written.tar missing from docker cp archive" || gotCount != 0 {
-		t.Errorf("extractWrittenTar(other.tar) = (%d, %v), want (0, written.tar missing from docker cp archive)", gotCount, err)
+	if count, err := extractWrittenTar(bytes.NewBuffer(outer), t.TempDir()); err == nil || err.Error() != "written.tar missing from docker cp archive" || count != 0 {
+		t.Errorf("extractWrittenTar(other.tar) = (%d, %v), want (0, written.tar missing from docker cp archive)", count, err)
 	}
 }
 
@@ -891,8 +891,8 @@ func TestExtractWrittenTarRefusesAnUnsafePath(t *testing.T) {
 				t.Fatalf("MkdirAll(repo): %v", err)
 			}
 			stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: badPath, typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""}})
-			if gotCount, err := extractWrittenTar(stream, dstRoot); err == nil {
-				t.Errorf("extractWrittenTar(%q) = (%d, nil), want an error", badPath, gotCount)
+			if count, err := extractWrittenTar(stream, dstRoot); err == nil {
+				t.Errorf("extractWrittenTar(%q) = (%d, nil), want an error", badPath, count)
 			}
 			if _, statErr := os.Stat(filepath.Join(parentDir, "escape.json")); !errors.Is(statErr, os.ErrNotExist) {
 				t.Errorf("escape.json stat = %v, want os.ErrNotExist", statErr)
@@ -932,8 +932,8 @@ func TestCleanArchivePathGivesThePathUnderTheRootAndRefusesTheRootGitsAndWhatLea
 
 func TestExtractWrittenTarRefusesASymlinkEntry(t *testing.T) {
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "nested/link.json", typeflag: tar.TypeSymlink, mode: 0o777, body: "", linkname: "/etc/passwd"}})
-	if gotCount, err := extractWrittenTar(stream, t.TempDir()); err == nil || err.Error() != `written.tar entry "nested/link.json": non-regular type 50` || gotCount != 0 {
-		t.Errorf("extractWrittenTar(a symlink entry) = (%d, %v), want (0, the entry named non-regular)", gotCount, err)
+	if count, err := extractWrittenTar(stream, t.TempDir()); err == nil || err.Error() != `written.tar entry "nested/link.json": non-regular type 50` || count != 0 {
+		t.Errorf("extractWrittenTar(a symlink entry) = (%d, %v), want (0, the entry named non-regular)", count, err)
 	}
 }
 
@@ -944,8 +944,8 @@ func TestExtractWrittenTarRefusesAPathThroughASymlinkedDirectory(t *testing.T) {
 		t.Fatalf("Symlink(linked): %v", err)
 	}
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "linked/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""}})
-	if gotCount, err := extractWrittenTar(stream, dstRoot); err == nil || err.Error() != "refusing symlink path linked/golden.json" {
-		t.Errorf("extractWrittenTar(through a symlinked directory) = (%d, %v), want the path refused", gotCount, err)
+	if count, err := extractWrittenTar(stream, dstRoot); err == nil || err.Error() != "refusing symlink path linked/golden.json" {
+		t.Errorf("extractWrittenTar(through a symlinked directory) = (%d, %v), want the path refused", count, err)
 	}
 	if _, statErr := os.Stat(filepath.Join(outside, "golden.json")); !errors.Is(statErr, os.ErrNotExist) {
 		t.Errorf("outside/golden.json stat = %v, want os.ErrNotExist", statErr)

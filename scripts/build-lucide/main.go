@@ -314,8 +314,8 @@ func iconNodes(raw []byte) ([]icon, error) {
 	return icons, delim(decoder, '}')
 }
 
-func delim(dec *json.Decoder, want json.Delim) error {
-	tok, err := dec.Token()
+func delim(decoder *json.Decoder, want json.Delim) error {
+	tok, err := decoder.Token()
 	if err != nil {
 		return err
 	}
@@ -325,8 +325,8 @@ func delim(dec *json.Decoder, want json.Delim) error {
 	return nil
 }
 
-func readString(dec *json.Decoder) (string, error) {
-	tok, err := dec.Token()
+func readString(decoder *json.Decoder) (string, error) {
+	tok, err := decoder.Token()
 	if err != nil {
 		return "", err
 	}

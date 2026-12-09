@@ -33,8 +33,8 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	err := cmd.Run()
-	var exitErr *exec.ExitError
-	if err != nil && !errors.As(err, &exitErr) {
+	var exit *exec.ExitError
+	if err != nil && !errors.As(err, &exit) {
 		t.Fatalf("run subprocess %v: %v", args, err)
 	}
 	return cmd.ProcessState.ExitCode(), out.String(), errOut.String()
@@ -219,7 +219,7 @@ func TestSummarizeBrowserReportsScannerDrainAndWaitErrors(t *testing.T) {
 }
 
 func TestIsButtonClassExemptNamesBtnGoTestFilesAndNonGoFiles(t *testing.T) {
-	for _, row := range []struct {
+	for _, tc := range []struct {
 		file string
 		want bool
 	}{
@@ -231,8 +231,8 @@ func TestIsButtonClassExemptNamesBtnGoTestFilesAndNonGoFiles(t *testing.T) {
 		{file: "pkg/panel.go", want: false},
 		{file: "pkg/iconbtn.go", want: false},
 	} {
-		if got := isButtonClassExempt(row.file); got != row.want {
-			t.Errorf("isButtonClassExempt(%q) = %t, want %t", row.file, got, row.want)
+		if got := isButtonClassExempt(tc.file); got != tc.want {
+			t.Errorf("isButtonClassExempt(%q) = %t, want %t", tc.file, got, tc.want)
 		}
 	}
 }
@@ -244,7 +244,7 @@ func TestCheckButtonClassAllowsOtherClasses(t *testing.T) {
 }
 
 func TestCheckButtonClassRejectsRawButtonClasses(t *testing.T) {
-	rejectedCases := []struct {
+	cases := []struct {
 		name    string
 		file    string
 		content string
@@ -254,10 +254,10 @@ func TestCheckButtonClassRejectsRawButtonClasses(t *testing.T) {
 		{name: "bare console btn", file: "pkg/panel.go", content: `Class("cui-console-btn")`},
 		{name: "console btn with modifier", file: "pkg/panel.go", content: `Class("cui-console-btn secondary")`},
 	}
-	for _, row := range rejectedCases {
-		want := row.file + " writes a button's class: use its Btn type"
-		if err := checkButtonClass(row.file, []byte(row.content)); err == nil || err.Error() != want {
-			t.Errorf("%s: checkButtonClass(%q) = %v, want %q", row.name, row.file, err, want)
+	for _, tc := range cases {
+		want := tc.file + " writes a button's class: use its Btn type"
+		if err := checkButtonClass(tc.file, []byte(tc.content)); err == nil || err.Error() != want {
+			t.Errorf("%s: checkButtonClass(%q) = %v, want %q", tc.name, tc.file, err, want)
 		}
 	}
 }

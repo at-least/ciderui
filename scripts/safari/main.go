@@ -144,10 +144,10 @@ func summarize(events io.Reader, out io.Writer) (passed int, failed []string, er
 	return passed, failed, lines.Err()
 }
 
-func passLine(pass string, passed int, failed []string, elapsed time.Duration) string {
+func passLine(name string, passed int, failed []string, elapsed time.Duration) string {
 	seconds := int(elapsed.Seconds())
 	if len(failed) > 0 {
-		return fmt.Sprintf("safari: %s: %d packages passed, failed: %s, in %ds\n", pass, passed, strings.Join(failed, " "), seconds)
+		return fmt.Sprintf("safari: %s: %d packages passed, failed: %s, in %ds\n", name, passed, strings.Join(failed, " "), seconds)
 	}
-	return fmt.Sprintf("safari: %s: %d packages passed in %ds\n", pass, passed, seconds)
+	return fmt.Sprintf("safari: %s: %d packages passed in %ds\n", name, passed, seconds)
 }

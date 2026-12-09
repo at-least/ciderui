@@ -236,7 +236,7 @@ func TestRenderSourceRefusesAPackageItCannotWriteAsGo(t *testing.T) {
 		{tag: "path", attributes: []attribute{{key: "d", value: "M0 0"}}},
 	}
 
-	tests := []struct {
+	cases := []struct {
 		name        string
 		pkg         lucidePackage
 		wantVersion string
@@ -420,7 +420,7 @@ func TestRenderSourceRefusesAPackageItCannotWriteAsGo(t *testing.T) {
 		},
 	}
 
-	for _, tc := range tests {
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := renderSource(tc.pkg, tc.wantVersion)
 			if got != nil || err == nil || err.Error() != tc.wantErr {
