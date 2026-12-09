@@ -26,6 +26,9 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
+// textSettles is ms waited after a page's text appears, every page's.
+const textSettles = 3000
+
 func specGiven(spec signedinspec.Spec) ojson.Value {
 	if spec.Tokens != nil {
 		tokens := *spec.Tokens
@@ -600,7 +603,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	if _, err = page.WaitForFunction("() => document.body.innerText.trim().length > 0", nil, playwright.PageWaitForFunctionOptions{Timeout: playwright.Float(60000)}); err != nil {
 		return nil, err
 	}
-	page.WaitForTimeout(float64(spec.WaitMs()))
+	page.WaitForTimeout(textSettles)
 	// the sign-in redirect can come after the load; nothing is written then.
 	// The message names the spec's path, never the ids
 	if err = c.checkPageURL(sentPage{name: name, specPath: spec.Path, path: resolvedPath}, page.URL()); err != nil {

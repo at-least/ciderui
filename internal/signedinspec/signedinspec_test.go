@@ -5,22 +5,6 @@ import (
 	"testing"
 )
 
-func TestWaitMsIsTheSpecsWaitOr3000(t *testing.T) {
-	cases := []struct {
-		name string
-		wait int
-		want int
-	}{
-		{name: "no wait named", wait: 0, want: 3000},
-		{name: "a wait named", wait: 5000, want: 5000},
-	}
-	for _, tc := range cases {
-		if got := (Spec{Wait: tc.wait}).WaitMs(); got != tc.want {
-			t.Errorf("Spec{Wait: %d}.WaitMs() = %d, want %d", tc.wait, got, tc.want)
-		}
-	}
-}
-
 func TestRefusedNamesEachSpecThatReadsProbesAndTokens(t *testing.T) {
 	probes := []Probe{{Name: "title", Select: "h1"}}
 	tokens := &Tokens{Prefixes: []string{"--tb-"}}

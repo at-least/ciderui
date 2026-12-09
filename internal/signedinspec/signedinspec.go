@@ -29,21 +29,13 @@ type Tokens struct {
 	Exclude  []string `json:"exclude"`
 }
 
-// Path's <app> and <team> are filled from ids.json; Wait is ms after the page's text appears.
+// Path's <app> and <team> are filled from ids.json.
 type Spec struct {
 	Path   string
-	Wait   int
 	Click  string
 	Hover  string
 	Probes []Probe
 	Tokens *Tokens
-}
-
-func (s Spec) WaitMs() int {
-	if s.Wait == 0 {
-		return 3000
-	}
-	return s.Wait
 }
 
 // the readers would read such a spec's tokens alone, and nothing would say its probes were never read
