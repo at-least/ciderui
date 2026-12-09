@@ -64,7 +64,7 @@ func TestNoPageScrollsSideways(t *testing.T) {
 			if _, err := page.Page.Goto(origin + path); err != nil {
 				t.Fatal(err)
 			}
-			v, err := page.Page.Evaluate(`() => {
+			v, err := page.Evaluate(`() => {
 				const left = (el) => el && Math.round(el.getBoundingClientRect().left);
 				const read = (sheet) => { try { return sheet.cssRules.length > 0; } catch { return false; } };
 				return {
@@ -73,7 +73,7 @@ func TestNoPageScrollsSideways(t *testing.T) {
 					first: left(document.querySelector("main > *")),
 					footer: left(document.querySelector(".cui-footer-copyright")),
 				};
-			}`)
+			}`, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -6,11 +6,12 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
 )
 
 // the checkout reaches the site's copy as a site's submodule of ciderui
@@ -107,7 +108,8 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 	if strings.Contains(found["index.html"], "cz-header") {
 		t.Error("index.html: writes a header when its title is empty")
 	}
-	for path, html := range found {
+	for _, path := range slices.Sorted(maps.Keys(found)) {
+		html := found[path]
 		body := html[strings.Index(html, "<body"):]
 		text := tag.ReplaceAllString(listing.ReplaceAllString(body, ""), " ")
 		for _, want := range []struct {
@@ -137,15 +139,15 @@ func TestEveryPageOfTheTestSiteIsWhole(t *testing.T) {
 
 func TestAPagesTitleIsItsOwnThenTheSitesAndTheHomePagesTheSitesAlone(t *testing.T) {
 	found := pages(t, buildSite(t, nil))
-	for path, want := range map[string]string{
-		"index.html":               "<title>Cider</title>",
-		"news/index.html":          "<title>News - Cider</title>",
-		"writing/index.html":       "<title>Writing - Cider</title>",
-		"products/book/index.html": "<title>Cider Book 13 - Cider</title>",
-		"404.html":                 "<title>The page you’re looking for can’t be found. - Cider</title>",
+	for _, tc := range []struct{ path, want string }{
+		{"index.html", "<title>Cider</title>"},
+		{"news/index.html", "<title>News - Cider</title>"},
+		{"writing/index.html", "<title>Writing - Cider</title>"},
+		{"products/book/index.html", "<title>Cider Book 13 - Cider</title>"},
+		{"404.html", "<title>The page you’re looking for can’t be found. - Cider</title>"},
 	} {
-		if got := title.FindString(found[path]); got != want {
-			t.Errorf("%s: its title is %q, want %q", path, got, want)
+		if got := title.FindString(found[tc.path]); got != tc.want {
+			t.Errorf("%s: its title is %q, want %q", tc.path, got, tc.want)
 		}
 	}
 }
@@ -181,21 +183,21 @@ func TestReadmesSetupIsTheTestSites(t *testing.T) {
 func TestTheStylesheetsServedAreTheKitsAndTheThemes(t *testing.T) {
 	repo := harness.Repo(t)
 	out := buildSite(t, nil)
-	for served, source := range map[string]string{
-		"ciderui.css":                   "dist/site.css",
-		"ciderui-zola.css":              "zola/static/ciderui-zola.css",
-		"fonts/inter-roman-latin.woff2": "fonts/inter-roman-latin.woff2",
+	for _, tc := range []struct{ served, source string }{
+		{"ciderui.css", "dist/site.css"},
+		{"ciderui-zola.css", "zola/static/ciderui-zola.css"},
+		{"fonts/inter-roman-latin.woff2", "fonts/inter-roman-latin.woff2"},
 	} {
-		got, err := os.ReadFile(filepath.Join(out, served))
+		got, err := os.ReadFile(filepath.Join(out, tc.served))
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, err := os.ReadFile(filepath.Join(repo.Root, source))
+		want, err := os.ReadFile(filepath.Join(repo.Root, tc.source))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if string(got) != string(want) {
-			t.Errorf("the site's %s is not %s", served, source)
+			t.Errorf("the site's %s is not %s", tc.served, tc.source)
 		}
 	}
 }
@@ -262,7 +264,8 @@ func TestHeadFeedsAndEmptyDescription(t *testing.T) {
 	if !description.MatchString(found["index.html"]) {
 		t.Error("index.html: lost its own description when config.description is empty")
 	}
-	for path, html := range found {
+	for _, path := range slices.Sorted(maps.Keys(found)) {
+		html := found[path]
 		if !strings.Contains(html, atom) || !strings.Contains(html, rss) {
 			t.Errorf("%s: lacks atom or rss feed link", path)
 		}
@@ -409,12 +412,12 @@ const (
 
 func TestAPageWithADescriptionSaysItsOwnInItsHead(t *testing.T) {
 	found := pages(t, buildSite(t, nil))
-	for path, want := range map[string]string{
-		"news/story-1/index.html": `<meta name="description" content="` + storyDescription + `">`,
-		"news/index.html":         `<meta name="description" content="What changed, newest first.">`,
+	for _, tc := range []struct{ path, want string }{
+		{"news/story-1/index.html", `<meta name="description" content="` + storyDescription + `">`},
+		{"news/index.html", `<meta name="description" content="What changed, newest first.">`},
 	} {
-		if got := description.FindString(found[path]); got != want {
-			t.Errorf("%s: its description is %s, want its own, %s", path, got, want)
+		if got := description.FindString(found[tc.path]); got != tc.want {
+			t.Errorf("%s: its description is %s, want its own, %s", tc.path, got, tc.want)
 		}
 	}
 }
@@ -453,12 +456,12 @@ func TestASectionListsItsPagesUnderItsHeadingEachWithItsLinkDescriptionAndDate(t
 
 func TestAPagesAndASectionsMarkdownIsWrittenAsHTMLInTheKitsProse(t *testing.T) {
 	found := pages(t, buildSite(t, nil))
-	for path, want := range map[string]string{
-		"news/story-1/index.html": `<div class="cui-prose cz-prose"><p>The change in story 1, in one paragraph.</p>`,
-		"index.html":              `<div class="cui-prose cz-prose"><p>Cider makes small tools that stay out of the way. Read the <a href="/news/">news</a>`,
+	for _, tc := range []struct{ path, want string }{
+		{"news/story-1/index.html", `<div class="cui-prose cz-prose"><p>The change in story 1, in one paragraph.</p>`},
+		{"index.html", `<div class="cui-prose cz-prose"><p>Cider makes small tools that stay out of the way. Read the <a href="/news/">news</a>`},
 	} {
-		if !strings.Contains(found[path], want) {
-			t.Errorf("%s has no %s:\n%s", path, want, found[path])
+		if !strings.Contains(found[tc.path], tc.want) {
+			t.Errorf("%s has no %s:\n%s", tc.path, tc.want, found[tc.path])
 		}
 	}
 }
@@ -476,7 +479,8 @@ func TestTheNavsWordmarkLinksTheHomePageAndTheFootersLineWhereTheSiteSays(t *tes
 	if len(found) == 0 {
 		t.Fatal("no page built")
 	}
-	for path, html := range found {
+	for _, path := range slices.Sorted(maps.Keys(found)) {
+		html := found[path]
 		for _, want := range []string{
 			`<li><a class="cui-globalnav-wordmark" href="https://check.test/">Cider</a></li>`,
 			`<p class="cui-footer-copyright"><a href="/writing/">Copyright © 2026 Example Inc. All rights reserved.</a></p>`,
