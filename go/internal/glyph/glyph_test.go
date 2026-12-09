@@ -11,22 +11,19 @@ import (
 	"github.com/at-least/ciderui/go/internal/glyph"
 )
 
-func TestAZeroIconRendersNothing(t *testing.T) {
-	var out strings.Builder
-	if err := (glyph.Icon{}).Render(&out); err != nil {
+func TestAZeroIconRendersNothingWithOrWithoutAClass(t *testing.T) {
+	var bare strings.Builder
+	if err := (glyph.Icon{}).Render(&bare); err != nil {
 		t.Fatal(err)
 	}
-	if got := out.String(); got != "" {
+	if got := bare.String(); got != "" {
 		t.Errorf("Icon{}.Render wrote %q, want nothing", got)
 	}
-}
-
-func TestAZeroIconWithAClassRendersNothing(t *testing.T) {
-	var out strings.Builder
-	if err := (glyph.Icon{}).Class("cui-console-menu-icon").Render(&out); err != nil {
+	var classed strings.Builder
+	if err := (glyph.Icon{}).Class("cui-console-menu-icon").Render(&classed); err != nil {
 		t.Fatal(err)
 	}
-	if got := out.String(); got != "" {
+	if got := classed.String(); got != "" {
 		t.Errorf("Icon{}.Class(%q).Render wrote %q, want nothing", "cui-console-menu-icon", got)
 	}
 }
