@@ -30,9 +30,9 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    words are a table row's want, the row named by its input (`panicOf`).
 3. `go test ./go/<set>`, then the part's browser cases
    (`go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`).
-4. A new example has no picture and no Safari record yet: re-record each with `UPDATE_GOLDEN=1`
-   (every picture by `CLAUDE.md`'s command, which leaves the new pngs under `test/pictures-changed`;
-   the part's Safari record by `go run ./scripts/safari ./components/<set>/<name>`, which records
+4. A new example has no record yet: re-record each with `UPDATE_GOLDEN=1` (the part's
+   `golden.json` by step 3's command; every picture by `CLAUDE.md`'s command, which leaves the new
+   pngs under `test/pictures-changed`; the part's Safari record by `go run ./scripts/safari ./components/<set>/<name>`, which records
    then verifies) and look at the new pngs and at what differs from `golden.json`.
 5. `go run ./scripts/gate`, then one commit for the step (rule 14).
 
@@ -40,4 +40,4 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 
 - Adding a field to a Go struct breaks every consumer's literals at its next bump (`exhaustruct`);
   note it in the commit message (decision 1).
-- Prefix every kit-written id with `cui-` and export it (`console.ConsoleSidebarID`).
+- Prefix every kit-written id with `cui-`.

@@ -52,22 +52,6 @@
       color: var(--cui-console-btn-label-disabled);
       cursor: default;
     }
-
-    &[aria-busy="true"] {
-      cursor: progress;
-
-      &::before {
-        content: "";
-        flex: none;
-        width: 1em;
-        height: 1em;
-        box-sizing: border-box;
-        border: 2px solid currentColor;
-        border-inline-end-color: transparent;
-        border-radius: 50%;
-        animation: cui-busy 1s linear infinite;
-      }
-    }
   }
 
   .cui-console-btn[data-color="error"] {
@@ -136,18 +120,6 @@
     line-height: 22px;
   }
 
-  .cui-console-btn[data-shape="capsule"] {
-    border-radius: calc(1.875rem / 2);
-
-    &[data-size="sm"] {
-      border-radius: calc(1.375rem / 2);
-    }
-
-    &[data-size="lg"] {
-      border-radius: calc(2.5rem / 2);
-    }
-  }
-
   .cui-console-btn.cui-console-btn-icon {
     padding-inline: 0;
     font-size: 16px;
@@ -162,23 +134,12 @@
   }
 
   /* not a transparent target round the button: 8px apart, each one's
-     covered its neighbour's. After the sizes, the plain variant and the
-     capsule, whose min-width and corners it overrides: its doubled class
-     outweighs theirs */
+     covered its neighbour's. After the sizes and the plain variant, whose
+     min-width it overrides: its doubled class outweighs theirs */
   @media (pointer: coarse) {
     .cui-console-btn.cui-console-btn {
       min-height: 2.75rem;
       min-width: 2.75rem;
     }
-
-    .cui-console-btn.cui-console-btn[data-shape="capsule"] {
-      border-radius: 1.375rem;
-    }
-  }
-}
-
-@keyframes cui-busy {
-  to {
-    transform: rotate(360deg);
   }
 }

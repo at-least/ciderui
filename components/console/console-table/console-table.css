@@ -112,10 +112,6 @@
     font-weight: 400;
   }
 
-  .cui-console-table-scroll {
-    overflow-x: auto;
-  }
-
   .cui-console-table[data-stack] {
     @media (width < 640px) {
       &,

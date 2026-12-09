@@ -83,10 +83,9 @@
   }
 
   /* a spinner keeps turning, as iOS's activity indicator does under Reduce
-     Motion: frozen, it reads as a hang, not as progress; a busy cui-console-btn's is
-     its ::before */
+     Motion: frozen, it reads as a hang, not as progress */
   :not(.animate-spin),
-  :not([aria-busy="true"])::before,
+  ::before,
   ::after,
   ::backdrop {
     animation-delay: -1ms !important;

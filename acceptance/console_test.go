@@ -66,8 +66,8 @@ func TestConsolePageAndContentRenderSidebarHeaderOverlaysAndTitle(t *testing.T) 
 	for _, want := range []string{
 		`<html lang="en" class="cui-light">`,
 		`<title>Jobs - Acme</title>`,
-		`id="` + console.ConsoleSidebarID + `"`,
-		`popovertarget="` + console.ConsoleSidebarID + `"`,
+		`id="cui-console-sidebar"`,
+		`popovertarget="cui-console-sidebar"`,
 		`<hr class="cui-console-menu-rule">`,
 		`href="/jobs" aria-current="page"`,
 		`<a class="cui-console-link cui-console-link-back" href="/">`,
@@ -377,9 +377,9 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 		}},
 		{"the sidebar's skip link, menu and footer", sidebar, []string{
 			`<a class="cui-console-btn cui-console-skip" data-variant="filled" href="#main">Skip to content</a>`,
-			`<nav class="cui-console-sidebar" id="` + console.ConsoleSidebarID + `" popover aria-label="Navigation">`,
+			`<nav class="cui-console-sidebar" id="cui-console-sidebar" popover aria-label="Navigation">`,
 			`<div class="cui-console-sidebar-header"><a class="cui-console-sidebar-wordmark" href="/home">Acme</a>`,
-			`<button class="cui-console-btn cui-console-btn-icon cui-console-sidebar-close" data-variant="plain" type="button" aria-label="Close navigation" popovertarget="` + console.ConsoleSidebarID + `" popovertargetaction="hide" autofocus>`,
+			`<button class="cui-console-btn cui-console-btn-icon cui-console-sidebar-close" data-variant="plain" type="button" aria-label="Close navigation" popovertarget="cui-console-sidebar" popovertargetaction="hide" autofocus>`,
 			`popovertargetaction="hide" autofocus>` + iconHTML(t, lucide.X) + `</button></div>`,
 			`<div class="cui-console-sidebar-body cui-console-menu" data-variant="sidebar"><p class="cui-console-menu-title">Work</p><a class="cui-console-menu-item" href="/jobs" aria-current="page">` + iconHTML(t, lucide.Activity.Class("cui-console-menu-icon")) + `<span class="cui-console-menu-label">Jobs</span></a><hr class="cui-console-menu-rule"><a class="cui-console-menu-item" href="/settings"><span class="cui-console-menu-label">Settings</span></a></div>`,
 			`<div class="cui-console-sidebar-footer"><p>v1</p></div>`,
@@ -433,8 +433,8 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<div class="cui-console-chart-plot"><p class="cui-console-chart-empty">No data in this window</p></div>`,
 		}},
 		{"a content's main in order", console.ConsoleContent{Sidebar: &sidebar, Back: &console.ConsoleContentBack{Href: "/projects", Label: "Projects"}, Title: "Builds", Detail: "Every build.", Children: h.P(g.Text("Body"))}, []string{
-			`</nav><main id="main" tabindex="-1" class="cui-console-content-main"><button class="cui-console-btn cui-console-btn-icon cui-console-sidebar-open" data-variant="plain" type="button" aria-label="Open navigation" popovertarget="` + console.ConsoleSidebarID + `">` + iconHTML(t, lucide.Menu) + `</button>` +
-				`<header class="cui-console-header"><div><a class="cui-console-link cui-console-link-back" href="/projects">` + iconHTML(t, lucide.ChevronLeft) + `Projects</a><h1 class="cui-console-h2">Builds</h1><p class="cui-console-header-detail">Every build.</p></div></header><p>Body</p></main></div>`,
+			`</nav><main id="main" tabindex="-1" class="cui-console-content-main"><button class="cui-console-btn cui-console-btn-icon cui-console-sidebar-open" data-variant="plain" type="button" aria-label="Open navigation" popovertarget="cui-console-sidebar">` + iconHTML(t, lucide.Menu) + `</button>` +
+				`<header class="cui-console-header"><a class="cui-console-link cui-console-link-back" href="/projects">` + iconHTML(t, lucide.ChevronLeft) + `Projects</a><h1 class="cui-console-h2">Builds</h1><p class="cui-console-header-detail">Every build.</p></header><p>Body</p></main></div>`,
 		}},
 		{"a disclosure", console.ConsoleDisclosure{Summary: "Advanced", Children: h.P(g.Text("Retries: 3"))}, []string{
 			`<details class="cui-console-disclosure"><summary class="cui-console-disclosure-summary">` + iconHTML(t, lucide.ChevronRight.Class("cui-console-disclosure-chevron")) + `Advanced</summary><p>Retries: 3</p></details>`,
@@ -446,7 +446,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			`<div class="cui-console-field"><label class="cui-console-field-label" for="role">Role</label><input class="cui-console-field-input" id="role" aria-invalid="true" aria-describedby="role-error"><p class="cui-console-field-error" id="role-error">Select a role.</p></div>`,
 		}},
 		{"a section", console.ConsoleSection{Title: "Notes", Detail: "Visible to the team.", Children: h.P(g.Text("All clear."))}, []string{
-			`<section class="cui-console-section"><header class="cui-console-header"><div><h2 class="cui-console-h4-emph">Notes</h2><p class="cui-console-header-detail">Visible to the team.</p></div></header><p>All clear.</p></section>`,
+			`<section class="cui-console-section"><header class="cui-console-header"><h2 class="cui-console-h4-emph">Notes</h2><p class="cui-console-header-detail">Visible to the team.</p></header><p>All clear.</p></section>`,
 		}},
 		{"a sidebar whose first section has no Title, and no current page", untitled, []string{
 			`<div class="cui-console-sidebar-body cui-console-menu" data-variant="sidebar"><a class="cui-console-menu-item" href="/settings"><span class="cui-console-menu-label">Settings</span></a></div>`,

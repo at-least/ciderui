@@ -124,7 +124,7 @@ func TestCheckMarkupRefusesADataValueNoRuleSelects(t *testing.T) {
 	cases := []markupCase{
 		{"each class that takes the attribute", `<div class="cui-console-btn cui-console-empty" data-size="xl">a</div>`, []string{`data-size="xl" on <div class="cui-console-btn cui-console-empty">: cui-console-btn takes data-size "lg" or "sm", or none for its default; cui-console-empty takes data-size "lg" or "sm"`}},
 		{"a value of an attribute a nested rule selects", `<span class="cui-console-chart-scale" data-at="quarter">a</span>`, []string{`data-at="quarter" on <span class="cui-console-chart-scale">: cui-console-chart-scale takes data-at "half", or none for its default`}},
-		{"an attribute its class does not take names each it takes, by name", `<a class="cui-console-btn" data-stack>a</a>`, []string{`data-stack on <a class="cui-console-btn">: none of its classes takes data-stack; cui-console-btn takes data-color "error"; cui-console-btn takes data-shape "capsule"; cui-console-btn takes data-size "lg" or "sm"; cui-console-btn takes data-variant "filled" or "plain"`}},
+		{"an attribute its class does not take names each it takes, by name", `<a class="cui-console-btn" data-stack>a</a>`, []string{`data-stack on <a class="cui-console-btn">: none of its classes takes data-stack; cui-console-btn takes data-color "error"; cui-console-btn takes data-size "lg" or "sm"; cui-console-btn takes data-variant "filled" or "plain"`}},
 
 		// [data-stack] selects any value, on its own class alone
 		{"a value of an attribute selected bare", `<table class="cui-console-table" data-stack="x"></table>`, nil},

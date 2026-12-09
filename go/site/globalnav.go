@@ -10,13 +10,10 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// GlobalNavMenuID is the id of the global nav's menu, for a page's script or
-// test. Fixed: a page has one global nav.
-const GlobalNavMenuID = "cui-globalnav-menu"
+// a page has one global nav, so its menu's id is the kit's
+const globalNavMenuID = "cui-globalnav-menu"
 
-// GlobalNavPostID is the id of the form the link at index i submits when its Post is
-// set, for a page's script or test naming it.
-func GlobalNavPostID(i int) string {
+func globalNavPostID(i int) string {
 	return "cui-globalnav-post-" + strconv.Itoa(i+1)
 }
 
@@ -59,7 +56,7 @@ func (n GlobalNav) Render(w io.Writer) error {
 			links = append(links, h.Li(h.A(h.Class("cui-globalnav-link"), h.Href(link.Href), g.Text(link.Label))))
 			continue
 		}
-		formID := GlobalNavPostID(i)
+		formID := globalNavPostID(i)
 		// not the <li> wrapping a <form>: the rows are li:has(> .cui-globalnav-link),
 		// and a form between drew the item full size in a closed phone bar
 		links = append(links, h.Li(h.Button(h.Class("cui-globalnav-link"), h.Type("submit"), h.FormAttr(formID), g.Text(link.Label))))
@@ -69,12 +66,12 @@ func (n GlobalNav) Render(w io.Writer) error {
 		Btn{Href: "#main", Label: n.SkipLabel, Icon: nil, Submit: false, Variant: BtnVariantPrimary, Size: BtnSizeMedium, FullWidth: false, Attrs: nil, Class: "cui-skip"},
 		h.Nav(h.Class("cui-globalnav"), h.Aria("label", n.AriaLabel),
 			h.Div(h.Class("cui-globalnav-content"),
-				h.Ul(h.Class("cui-globalnav-list"), h.ID(GlobalNavMenuID), h.Popover(),
+				h.Ul(h.Class("cui-globalnav-list"), h.ID(globalNavMenuID), h.Popover(),
 					h.Li(h.A(h.Class("cui-globalnav-wordmark"), h.Href(n.Home), g.Text(n.Wordmark))),
-					h.Li(h.Button(h.Class("cui-globalnav-close"), h.PopoverTarget(GlobalNavMenuID), h.PopoverTargetAction("hide"), h.Aria("label", n.CloseAriaLabel), h.AutoFocus(), glyph.Menu)),
+					h.Li(h.Button(h.Class("cui-globalnav-close"), h.PopoverTarget(globalNavMenuID), h.PopoverTargetAction("hide"), h.Aria("label", n.CloseAriaLabel), h.AutoFocus(), glyph.Menu)),
 					links,
 				),
-				h.Button(h.Class("cui-globalnav-open"), h.PopoverTarget(GlobalNavMenuID), h.Aria("label", n.OpenAriaLabel), glyph.Menu),
+				h.Button(h.Class("cui-globalnav-open"), h.PopoverTarget(globalNavMenuID), h.Aria("label", n.OpenAriaLabel), glyph.Menu),
 				postForms,
 			),
 		),

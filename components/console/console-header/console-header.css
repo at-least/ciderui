@@ -1,16 +1,4 @@
 @layer components {
-  .cui-console-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 10px;
-
-    & > :where(:first-child) {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-  }
-
   .cui-console-header :where(.cui-console-link-back) {
     margin-bottom: 8px;
   }

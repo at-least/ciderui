@@ -6,7 +6,5 @@ import (
 )
 
 func header(heading g.Node, detail string) g.Node {
-	return h.Header(h.Class("cui-console-header"),
-		h.Div(heading, optionalText(h.P, "cui-console-header-detail", detail)),
-	)
+	return h.Header(h.Class("cui-console-header"), heading, optionalText(h.P, "cui-console-header-detail", detail))
 }

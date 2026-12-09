@@ -68,7 +68,7 @@ func TestSiteGlobalNavRendersSkipLinkMenuAndPostForms(t *testing.T) {
 	}
 	for _, want := range []string{
 		`<a class="cui-btn cui-skip" href="#main">Skip to content</a>`,
-		`id="` + site.GlobalNavMenuID + `"`,
+		`id="cui-globalnav-menu"`,
 		`<a class="cui-globalnav-link" href="/store">Store</a>`,
 		`<button class="cui-globalnav-link" type="submit" form="cui-globalnav-post-2">Sign Out</button>`,
 		`<form id="cui-globalnav-post-2" action="/signout" method="post" hidden></form>`,
@@ -386,9 +386,9 @@ func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
 	cases := []written{{"the global nav", nav, []string{
 		`<nav class="cui-globalnav" aria-label="Global">`,
 		`<li><a class="cui-globalnav-wordmark" href="/home">Cider</a></li>`,
-		`<ul class="cui-globalnav-list" id="` + site.GlobalNavMenuID + `" popover>`,
-		`<li><button class="cui-globalnav-close" popovertarget="` + site.GlobalNavMenuID + `" popovertargetaction="hide" aria-label="Close" autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">`,
-		`<button class="cui-globalnav-open" popovertarget="` + site.GlobalNavMenuID + `" aria-label="Menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">`,
+		`<ul class="cui-globalnav-list" id="cui-globalnav-menu" popover>`,
+		`<li><button class="cui-globalnav-close" popovertarget="cui-globalnav-menu" popovertargetaction="hide" aria-label="Close" autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">`,
+		`<button class="cui-globalnav-open" popovertarget="cui-globalnav-menu" aria-label="Menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">`,
 	}}}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

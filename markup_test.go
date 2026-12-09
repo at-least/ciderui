@@ -202,7 +202,7 @@ func syntheticKit(t *testing.T) facts {
 			`@media (width<640px){.cui-console-tile[data-align=start]{gap:0}}` +
 			`.cui-console-list[data-density=compact] .cui-console-row[data-size=sm]{display:flex}` +
 			`.cui-console-pill[data-tone="a,b"],.cui-console-dot[data-state=on]{outline:0}}` +
-			`@keyframes cui-busy{to{rotate:360deg}}` +
+			`@keyframes cui-turn{to{rotate:360deg}}` +
 			`:root{--cui-set-text-secondary:var(--cui-c-console-2);--cui-set-bg-alt:var(--cui-c-shared);--cui-set-divider:var(--cui-c-console-div)}`,
 		themeCSS: `/* a comment's apostrophe */
 			@custom-variant dark (&:where(.cui-dark, .cui-dark *));

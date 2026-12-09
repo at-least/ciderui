@@ -10,9 +10,7 @@ import (
 )
 
 // ConsoleTable is a table whose rows stack on a phone, each cell after the
-// first named by its column. A table that scrolls wraps in its own scroll box,
-// the keyboard's to reach (the example scroll.html); none is written here,
-// that every table not overflowing would carry a tab stop of its own.
+// first named by its column.
 type ConsoleTable struct {
 	Columns []ConsoleTableColumn
 	Rows    []ConsoleTableRow

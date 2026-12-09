@@ -38,18 +38,6 @@ func iconSizes() []h.Check {
 	return checks
 }
 
-func capsule() []h.Check {
-	var checks []h.Check
-	for _, size := range []string{"sm", "md", "lg"} {
-		target := `.cui-console-btn-icon[data-size="` + size + `"]`
-		if size == "md" {
-			target = ".cui-console-btn-icon:not([data-size])"
-		}
-		checks = append(checks, h.Check{Target: target, Props: []string{"box-height", "box-width", "border-top-left-radius", "border-bottom-right-radius"}, TB: []string{buttonVariant + "-controlSize-" + size + "-blockSize", buttonVariant + "-controlSize-" + size + "-minWidth", buttonVariant + "-controlShape-capsule-controlSize-" + size + "-borderRadius", buttonVariant + "-controlShape-capsule-controlSize-" + size + "-borderRadius"}})
-	}
-	return checks
-}
-
 func TestCases(t *testing.T) {
 	h.Run(t, []h.Case{
 		{
@@ -149,21 +137,6 @@ func TestCases(t *testing.T) {
 			Checks: iconSizes(),
 		},
 		{
-			Name:   "capsule",
-			HTML:   h.Example("capsule"),
-			Widths: []int{1200},
-			Checks: capsule(),
-		},
-		{
-			Name:   "capsule touch",
-			HTML:   h.Example("capsule"),
-			Touch:  true,
-			Widths: []int{390},
-			Checks: []h.Check{
-				{Target: `.cui-console-btn-icon[data-size="sm"]`, Props: []string{"box-width", "box-height", "border-top-left-radius"}, Golden: "a capsule icon button 44px square on a touch screen, its corners half that: a circle still, as the toolkit's capsule is at each size"},
-			},
-		},
-		{
 			Name:   "touch target",
 			HTML:   h.Example("icon"),
 			Touch:  true,
@@ -191,16 +164,6 @@ func TestCases(t *testing.T) {
 				{Target: plain, Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
 				{Target: red, Props: []string{"color"}, Golden: "the dark side derived (tokens.css, decision 18)"},
 				{Target: redFilled, Props: []string{"background-color"}, Golden: "the dark red fill dark red-300: " + fitted},
-			},
-		},
-		{
-			Name:          "busy",
-			HTML:          h.Example("busy"),
-			Widths:        []int{1200, 390},
-			ReducedMotion: true,
-			Checks: []h.Check{
-				{Target: ".cui-console-btn", Props: []string{"cursor"}, Golden: "aria-busy, set by the page's script while the request runs: the pointer says so"},
-				{Target: ".cui-console-btn", Pseudo: "::before", Props: []string{"width", "height", "border-top-width", "border-top-color", "border-right-color", "border-top-left-radius", "animation-name", "animation-duration", "animation-iteration-count"}, Golden: "a spinner before the label, at the label's size, a ring open on one side so its turn shows, the label kept so the button keeps its width and its name; under Reduce Motion it keeps turning, as iOS's activity indicator does (base.css)"},
 			},
 		},
 		{

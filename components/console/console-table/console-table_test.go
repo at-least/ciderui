@@ -51,11 +51,10 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
-			Name:   "table scroll",
-			HTML:   h.Example("scroll"),
+			Name:   "table selected",
+			HTML:   h.Example("selected"),
 			Widths: []int{1200, 390},
 			Checks: []h.Check{
-				{Target: ".cui-console-table-scroll", Props: []string{"overflow-x"}, Golden: "a table wider than its place scrolls sideways in its box"},
 				{Target: "tbody tr:first-child", Props: []string{"background-color"}, Golden: "a row whose checkbox is checked is selected: the brand's fill at 0.08, the toolkit's selected row's (--tb-component-Table-anatomy-TR-…-selected-fill), square: its 12px corners set out 12px are no table row's"},
 				{Target: "tbody tr:first-child > :first-child", Props: []string{"border-left-width", "border-left-style", "border-left-color", "padding-left"}, Golden: "a selected row its leading bar in every mode, 3px of the brand label's blue, its text 8px in as a cell's: a fill at 0.08 alone is too faint to find by, and forced colors drop it (the HIG's Color: not by color alone)"},
 				{Target: "tbody tr:last-child > :first-child", Props: []string{"border-left-width", "padding-left"}, Golden: "another row no bar, its first cell flush"},
@@ -86,12 +85,12 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table checkbox touch",
-			HTML:   h.Example("scroll"),
+			HTML:   h.Example("selected"),
 			Widths: []int{390},
 			Touch:  true,
 			Checks: []h.Check{
 				{Target: "tbody tr:first-child .cui-console-checkbox", Props: []string{"hit"}, Golden: "on a touch screen too a tap on a linked row's checkbox finds the checkbox, not the row's link"},
-				{Target: "tbody tr:first-child > td:first-child", Props: []string{"padding-left", "padding-right"}, Golden: "a cell with a checkbox 14.5px in each way on a touch screen, room for its input's 44px: flush at the table's start the scroll box clipped it to 29px"},
+				{Target: "tbody tr:first-child > td:first-child", Props: []string{"padding-left", "padding-right"}, Golden: "a cell with a checkbox 14.5px in each way on a touch screen, room for its input's 44px"},
 			},
 		},
 		{
@@ -109,15 +108,6 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
-			Name:   "table scroll box",
-			HTML:   h.Example("scroll"),
-			Widths: []int{1200, 390},
-			Press:  []string{"Tab"},
-			Checks: []h.Check{
-				{Target: ".cui-console-table-scroll", Props: []string{"focused", "outline-style", "overflow-x"}, Golden: "the first Tab reaches the scroll box, ringed: the keyboard scrolls what overflows (axe's scrollable-region-focusable)"},
-			},
-		},
-		{
 			Name:   "table stacked desktop",
 			HTML:   h.Example("stack"),
 			Widths: []int{1200},
@@ -128,7 +118,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:         "table forced colors",
-			HTML:         h.Example("scroll"),
+			HTML:         h.Example("selected"),
 			Widths:       []int{1200},
 			ForcedColors: true,
 			Checks: []h.Check{
@@ -138,7 +128,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "table dark",
-			HTML:   `<div class="cui-dark">` + h.Example("scroll") + `</div>`,
+			HTML:   `<div class="cui-dark">` + h.Example("selected") + `</div>`,
 			Widths: []int{1200},
 			Checks: []h.Check{
 				{Target: "tbody td:nth-child(2)", Props: []string{"border-bottom-color", "color"}, Golden: "the dark side derived (tokens.css, decision 18)"},

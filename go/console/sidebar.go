@@ -9,11 +9,8 @@ import (
 	h "maragu.dev/gomponents/html"
 )
 
-// ConsoleSidebarID is the [ConsoleSidebar]'s id, for a page's popovertarget
-// and script.
-//
 // a page has one sidebar, so its id is the kit's, not the page's
-const ConsoleSidebarID = "cui-console-sidebar"
+const consoleSidebarID = "cui-console-sidebar"
 
 // ConsoleSidebar is a popover: below 1024px it is a sheet that its open
 // button, which [ConsoleContent] writes first in the page's <main>, opens.
@@ -81,10 +78,10 @@ func (s ConsoleSidebar) node() g.Node {
 	oneOf{matchField: "item's Href", values: hrefs.values}.needCurrent("console.ConsoleSidebar.Current", s.Current)
 	return g.Group{
 		skipLink(s.SkipLabel),
-		h.Nav(h.Class("cui-console-sidebar"), h.ID(ConsoleSidebarID), h.Popover(), h.Aria("label", s.AriaLabel),
+		h.Nav(h.Class("cui-console-sidebar"), h.ID(consoleSidebarID), h.Popover(), h.Aria("label", s.AriaLabel),
 			h.Div(h.Class("cui-console-sidebar-header"),
 				h.A(h.Class("cui-console-sidebar-wordmark"), h.Href(s.Home), g.Text(s.Wordmark)),
-				iconButton(lucide.X, s.CloseAriaLabel, g.Group{h.PopoverTarget(ConsoleSidebarID), h.PopoverTargetAction("hide"), h.AutoFocus()}, "cui-console-sidebar-close"),
+				iconButton(lucide.X, s.CloseAriaLabel, g.Group{h.PopoverTarget(consoleSidebarID), h.PopoverTargetAction("hide"), h.AutoFocus()}, "cui-console-sidebar-close"),
 			),
 			h.Div(h.Class("cui-console-sidebar-body cui-console-menu"), h.Data("variant", "sidebar"), menu),
 			h.Div(h.Class("cui-console-sidebar-footer"), s.Footer),
@@ -102,5 +99,5 @@ func menuItem(path string, item ConsoleMenuItem, current bool) g.Node {
 }
 
 func sidebarOpenButton(ariaLabel string) g.Node {
-	return iconButton(lucide.Menu, ariaLabel, h.PopoverTarget(ConsoleSidebarID), "cui-console-sidebar-open")
+	return iconButton(lucide.Menu, ariaLabel, h.PopoverTarget(consoleSidebarID), "cui-console-sidebar-open")
 }

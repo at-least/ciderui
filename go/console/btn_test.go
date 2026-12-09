@@ -39,11 +39,6 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 		btn.Attrs = h.Disabled()
 		return btn
 	}
-	copyIcon := func(size string) g.Node {
-		return h.Button(h.Class("cui-console-btn cui-console-btn-icon"), g.If(size != "", h.Data("size", size)), h.Data("shape", "capsule"), h.Type("button"), h.Aria("label", "Copy"), lucide.Copy)
-	}
-	busy := withVariant("Save", filled)
-	busy.Submit, busy.Attrs = true, h.Aria("busy", "true")
 	medium := console.ConsoleBtnSizeMedium
 	for _, item := range []struct {
 		path string
@@ -52,9 +47,7 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 		{"variants", row(withVariant("Compare", gray), withVariant("Resolve", filled), withVariant("See All", plain), destructive("Delete", gray), destructive("Delete Project", filled), destructive("Remove", plain))},
 		{"sizes", row(sized("Small", console.ConsoleBtnSizeSmall), sized("Medium", medium), h.Button(h.Class("cui-console-btn"), h.Data("size", "lg"), h.Type("button"), g.Text("Large")))},
 		{"disabled", row(disabled(withVariant("Compare", gray)), disabled(withVariant("Resolve", filled)), disabled(withVariant("See All", plain)), disabled(destructive("Delete", gray)))},
-		{"icon", copyIcon("")},
-		{"busy", busy},
-		{"capsule", row(copyIcon("sm"), copyIcon(""), copyIcon("lg"))},
+		{"icon", h.Button(h.Class("cui-console-btn cui-console-btn-icon"), h.Type("button"), h.Aria("label", "Copy"), lucide.Copy)},
 	} {
 		example.Check(t, item.node, "console/console-btn/examples/"+item.path+".html")
 	}

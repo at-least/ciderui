@@ -352,21 +352,19 @@ func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
 	}
 }
 
-func TestUnderReducedMotionASpinnerAndABusyMarkStillTurnAndAnotherAnimationEndsAtOnce(t *testing.T) {
+func TestUnderReducedMotionASpinnerStillTurnsAndAnotherAnimationEndsAtOnce(t *testing.T) {
 	own := ownSheet(t)
 	b := browser.Launch(t)
 	const marks = `<span id="spinner" class="animate-spin">a</span><span id="still" style="animation: spin 1s infinite">a</span>
-<style>#busy::before { content: ""; animation: spin 1s infinite; }</style><span id="busy" aria-busy="true">a</span>`
+<style>#mark::before { content: ""; animation: spin 1s infinite; }</style><span id="mark">a</span>`
 	turning := []string{"animation-duration", "animation-iteration-count"}
 	for _, set := range kit.Sets {
 		opened := openSetPage(t, b, set.Name, own, marks)
 		spinner := opened.read("#spinner", turning, browser.ReadOptions{})
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
-		busy := opened.read("#busy", turning, browser.ReadOptions{Pseudo: "::before"})
-		check.Equal(t, set.Name+": under reduced motion a busy element's ::before still turns, its own duration", busy["animation-duration"], "1s")
-		check.Equal(t, set.Name+": under reduced motion a busy element's ::before still turns, without end", busy["animation-iteration-count"], "infinite")
 		check.Equal(t, set.Name+": under reduced motion another animation still ends at once", opened.elem("#still").prop("animation-duration"), "0.001s")
+		check.Equal(t, set.Name+": under reduced motion a ::before's animation ends at once too", opened.read("#mark", turning, browser.ReadOptions{Pseudo: "::before"})["animation-duration"], "0.001s")
 	}
 }
 
