@@ -50,19 +50,19 @@ func (r *reader) signedInProbe(name string, v ojson.Value) reference.SignedInPro
 func SignedInFromJSON(name string, v ojson.Value) (reference.SignedInPage, error) {
 	dec := &reader{at: name, err: nil}
 	page := reference.SignedInPage{Name: name, Path: "", Browser: "", Date: "", Window: reference.Window{Width: 0, Height: 0, PixelRatio: 0}, Probes: nil, Tokens: nil, ProbesDigest: [32]byte{}, ReaderDigest: [32]byte{}, SHA256: [32]byte{}}
-	o := dec.object(v, "!path", "!window", "!browser", "!date", "probes", "tokens", "!probesDigest", "!readerDigest", "!sha256")
-	if o == nil {
+	fields := dec.object(v, "!path", "!window", "!browser", "!date", "probes", "tokens", "!probesDigest", "!readerDigest", "!sha256")
+	if fields == nil {
 		return page, dec.err
 	}
-	page.Path, page.Browser, page.Date = dec.text(o["path"]), dec.text(o["browser"]), dec.text(o["date"])
-	window := dec.array(o["window"])
+	page.Path, page.Browser, page.Date = dec.text(fields["path"]), dec.text(fields["browser"]), dec.text(fields["date"])
+	window := dec.array(fields["window"])
 	if len(window) != 3 {
 		return page, fmt.Errorf("%s: a window of %d values", name, len(window))
 	}
 	page.Window = reference.Window{Width: dec.number(window[0]), Height: dec.number(window[1]), PixelRatio: dec.number(window[2])}
-	page.ProbesDigest, page.ReaderDigest, page.SHA256 = dec.digest(o["probesDigest"]), dec.digest(o["readerDigest"]), dec.digest(o["sha256"])
-	probes, hasProbes := o["probes"]
-	tokens, hasTokens := o["tokens"]
+	page.ProbesDigest, page.ReaderDigest, page.SHA256 = dec.digest(fields["probesDigest"]), dec.digest(fields["readerDigest"]), dec.digest(fields["sha256"])
+	probes, hasProbes := fields["probes"]
+	tokens, hasTokens := fields["tokens"]
 	if hasProbes == hasTokens {
 		return page, fmt.Errorf("%s: probes or tokens, one of them", name)
 	}
