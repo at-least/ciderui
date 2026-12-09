@@ -58,26 +58,6 @@ func (p page) eval(js string, arg any) any {
 	return v
 }
 
-type mediaFeature struct {
-	name, value string
-}
-
-func (p page) emulate(f mediaFeature) {
-	p.t.Helper()
-	cdp, err := p.Page.Page.Context().NewCDPSession(p.Page.Page)
-	if err != nil {
-		p.t.Fatal(err)
-	}
-	if _, err = cdp.Send("Emulation.setEmulatedMedia", map[string]any{"features": []map[string]string{{"name": f.name, "value": f.value}}}); err != nil {
-		p.t.Fatal(err)
-	}
-	on, err := p.Matches("(" + f.name + ": " + f.value + ")")
-	if err != nil {
-		p.t.Fatal(err)
-	}
-	check.Equal(p.t, fmt.Sprintf("%s: %s is on (the control)", f.name, f.value), strconv.FormatBool(on), "true")
-}
-
 func (p page) show(part kit.Part, file string) {
 	p.t.Helper()
 	html, err := p.repo.FramedExampleHTML(part, file)
@@ -157,8 +137,7 @@ func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, set := range kit.Sets {
-		opened := open(t, b, repo, openSpec{set: set.Name, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
-		opened.emulate(mediaFeature{name: "prefers-reduced-transparency", value: "reduce"})
+		opened := open(t, b, repo, openSpec{set: set.Name, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, ReducedTransparency: true})
 		field := opened.colorOf("var(" + fieldToken + ")")
 		read := 0
 		for _, width := range []int{1200, 390} {
@@ -195,20 +174,21 @@ func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.
 	repo := harness.Repo(t)
 	b := browser.Launch(t, repo)
 	for _, c := range contrast {
-		p := open(t, b, repo, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+		rest := open(t, b, repo, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		for _, s := range c.slots {
 			for _, name := range s.names {
-				atRest := p.colorOf("var(" + name + ")")
-				check.Hold(t, atRest != p.colorOf("var("+s.strong+")"), fmt.Sprintf("%s is %s at rest already, both %s: the control holds nothing", name, s.strong, atRest))
+				atRest := rest.colorOf("var(" + name + ")")
+				check.Hold(t, atRest != rest.colorOf("var("+s.strong+")"), fmt.Sprintf("%s is %s at rest already, both %s: the control holds nothing", name, s.strong, atRest))
 			}
 		}
-		p.emulate(mediaFeature{name: "prefers-contrast", value: "more"})
+		rest.close()
+		more := open(t, b, repo, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, IncreasedContrast: true})
 		for _, s := range c.slots {
 			for _, name := range s.names {
-				check.Equal(t, fmt.Sprintf("%s is %s under Increase Contrast", name, s.strong), p.colorOf("var("+name+")"), p.colorOf("var("+s.strong+")"))
+				check.Equal(t, fmt.Sprintf("%s is %s under Increase Contrast", name, s.strong), more.colorOf("var("+name+")"), more.colorOf("var("+s.strong+")"))
 			}
 		}
-		p.close()
+		more.close()
 	}
 }
 
@@ -229,7 +209,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	// enable Increase Contrast emulation on a reused page before swapping examples so no example triggers a contrast-change transition.
+	// a page per set opened under Increase Contrast, so no example swapped in starts a contrast-change transition
 	pages := map[string]page{}
 	read := 0
 	defer func() {
@@ -245,8 +225,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 		for _, file := range files {
 			current, ok := pages[part.Set]
 			if !ok {
-				current = open(t, launched, repo, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
-				current.emulate(mediaFeature{name: "prefers-contrast", value: "more"})
+				current = open(t, launched, repo, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, IncreasedContrast: true})
 				if _, err := current.Page.Page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(string(axe))}); err != nil {
 					t.Fatal(err)
 				}

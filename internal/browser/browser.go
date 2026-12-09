@@ -117,11 +117,13 @@ func (p *Pool) take() (*Browser, error) {
 }
 
 type Options struct {
-	Width, Height int
-	Touch         bool
-	ReducedMotion bool
-	ForcedColors  bool
-	Dark          bool
+	Width, Height       int
+	Touch               bool
+	ReducedMotion       bool
+	ReducedTransparency bool
+	IncreasedContrast   bool
+	ForcedColors        bool
+	Dark                bool
 }
 
 type Page struct {
@@ -167,6 +169,9 @@ func buildContextOptions(options Options) (playwright.BrowserNewContextOptions, 
 	ctxOptions := playwright.BrowserNewContextOptions{Viewport: &playwright.Size{Width: options.Width, Height: options.Height}}
 	if options.ReducedMotion {
 		ctxOptions.ReducedMotion = playwright.ReducedMotionReduce
+	}
+	if options.IncreasedContrast {
+		ctxOptions.Contrast = playwright.ContrastMore
 	}
 	if options.ForcedColors {
 		ctxOptions.ForcedColors = playwright.ForcedColorsActive
@@ -313,6 +318,12 @@ func (p *Page) load(css, html string, options Options) error {
 			return fmt.Errorf("browser: touch: %w", err)
 		}
 	}
+	// Playwright has no option for prefers-reduced-transparency
+	if options.ReducedTransparency {
+		if _, err := p.cdp.Send("Emulation.setEmulatedMedia", map[string]any{"features": []any{map[string]any{"name": "prefers-reduced-transparency", "value": "reduce"}}}); err != nil {
+			return fmt.Errorf("browser: reduced transparency: %w", err)
+		}
+	}
 	// about:blank's origin is opaque: a font from another needs CORS
 	err := p.context.Route(fontsOrigin+"*", func(route playwright.Route) {
 		name := strings.TrimPrefix(route.Request().URL(), fontsOrigin)
@@ -341,6 +352,8 @@ func (p *Page) load(css, html string, options Options) error {
 	}{
 		{"(hover: hover)", !options.Touch},
 		{"(forced-colors: active)", options.ForcedColors},
+		{"(prefers-contrast: more)", options.IncreasedContrast},
+		{"(prefers-reduced-transparency: reduce)", options.ReducedTransparency},
 	} {
 		got, err := p.Matches(media.query)
 		if err != nil {

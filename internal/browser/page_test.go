@@ -220,6 +220,23 @@ func TestAPageOpenedForcedColorsMatchesForcedColorsActive(t *testing.T) {
 	}
 }
 
+// both at once: reduced transparency is set over the page's own CDP session, contrast by Playwright's, and neither may undo the other
+func TestAPageOpenedWithIncreasedContrastAndReducedTransparencyMatchesBoth(t *testing.T) {
+	page, err := Launch(t, thisRepo(t)).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: DefaultHeight, IncreasedContrast: true, ReducedTransparency: true})
+	if err != nil {
+		t.Fatalf("Open(a page for increased contrast and reduced transparency): %v", err)
+	}
+	for _, query := range []string{"(prefers-contrast: more)", "(prefers-reduced-transparency: reduce)"} {
+		on, matchErr := page.Matches(query)
+		if matchErr != nil || !on {
+			t.Errorf("Matches(%s) on a page opened with IncreasedContrast and ReducedTransparency = (%v, %v), want (true, nil)", query, on, matchErr)
+		}
+	}
+	if closeErr := page.Close(); closeErr != nil {
+		t.Errorf("Close of the page = %v, want nil", closeErr)
+	}
+}
+
 func TestResizeKeepsTheHeightThePageWasOpenedWith(t *testing.T) {
 	page, err := Launch(t, thisRepo(t)).Open("", `<p>text</p>`, Options{Width: DefaultWidth, Height: 640})
 	if err != nil {

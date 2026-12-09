@@ -55,13 +55,14 @@ func TestBuildContextOptionsMapsEachFlagToItsMedia(t *testing.T) {
 		{name: "no flag", options: Options{Width: 1200, Height: 800}},
 		{name: "reduced motion", options: Options{Width: 390, Height: 844, ReducedMotion: true}, want: playwright.BrowserNewContextOptions{ReducedMotion: playwright.ReducedMotionReduce}},
 		{name: "forced colors", options: Options{Width: 390, Height: 844, ForcedColors: true}, want: playwright.BrowserNewContextOptions{ForcedColors: playwright.ForcedColorsActive}},
+		{name: "increased contrast", options: Options{Width: 390, Height: 844, IncreasedContrast: true}, want: playwright.BrowserNewContextOptions{Contrast: playwright.ContrastMore}},
 		{name: "dark", options: Options{Width: 390, Height: 844, Dark: true}, want: playwright.BrowserNewContextOptions{ColorScheme: playwright.ColorSchemeDark}},
 	} {
 		got, err := buildContextOptions(tc.options)
 		if err != nil {
 			t.Fatalf("buildContextOptions(%+v): %v", tc.options, err)
 		}
-		if got.ReducedMotion != tc.want.ReducedMotion || got.ForcedColors != tc.want.ForcedColors || got.ColorScheme != tc.want.ColorScheme || got.Viewport == nil || got.Viewport.Width != tc.options.Width || got.Viewport.Height != tc.options.Height {
+		if got.ReducedMotion != tc.want.ReducedMotion || got.ForcedColors != tc.want.ForcedColors || got.ColorScheme != tc.want.ColorScheme || got.Contrast != tc.want.Contrast || got.Viewport == nil || got.Viewport.Width != tc.options.Width || got.Viewport.Height != tc.options.Height {
 			t.Errorf("buildContextOptions(%s) = %+v, want its media as %+v and a viewport of %d by %d", tc.name, got, tc.want, tc.options.Width, tc.options.Height)
 		}
 	}
