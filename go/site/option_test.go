@@ -29,16 +29,16 @@ func TestOptionGroupRendersTheExamples(t *testing.T) {
 }
 
 func TestOptionGroupChecksTheOptionItsValueNames(t *testing.T) {
-	const pro = `<input checked name="model" type="radio" value="pro" `
+	const proChecked = `<input checked name="model" type="radio" value="pro" `
 	const proUnchecked = `<input name="model" type="radio" value="pro" `
-	const maxOption = `<input checked name="model" type="radio" value="max" `
+	const maxChecked = `<input checked name="model" type="radio" value="max" `
 	const maxUnchecked = `<input name="model" type="radio" value="max" `
 	for _, row := range []struct {
 		value string
 		want  []string
 	}{
-		{"pro", []string{pro, maxUnchecked}},
-		{"max", []string{proUnchecked, maxOption}},
+		{"pro", []string{proChecked, maxUnchecked}},
+		{"max", []string{proUnchecked, maxChecked}},
 		{"", []string{proUnchecked, maxUnchecked}},
 	} {
 		shown := optionGroup()
