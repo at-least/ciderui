@@ -29,7 +29,7 @@ type Tokens struct {
 	Exclude  []string `json:"exclude"`
 }
 
-// Path's <app> and <team> are filled from ids.json.
+// Path's <app> and <team> are filled from ids.json. A spec reads Probes or Tokens, exactly one (Refused).
 type Spec struct {
 	Path   string
 	Click  string
@@ -38,12 +38,17 @@ type Spec struct {
 	Tokens *Tokens
 }
 
-// the readers would read such a spec's tokens alone, and nothing would say its probes were never read
+// Refused names each spec that does not read exactly one of probes and tokens: of a spec reading both the readers
+// would read the tokens alone, and nothing would say its probes were never read; a spec reading neither would pass
+// its check having read nothing.
 func Refused(specs map[string]Spec) error {
 	var errs []error
 	for _, name := range slices.Sorted(maps.Keys(specs)) {
-		if spec := specs[name]; len(spec.Probes) > 0 && spec.Tokens != nil {
+		switch spec := specs[name]; {
+		case len(spec.Probes) > 0 && spec.Tokens != nil:
 			errs = append(errs, fmt.Errorf("%s: a spec reads probes or tokens, not both", name))
+		case len(spec.Probes) == 0 && spec.Tokens == nil:
+			errs = append(errs, fmt.Errorf("%s: a spec reads probes or tokens, not neither", name))
 		}
 	}
 	return errors.Join(errs...)

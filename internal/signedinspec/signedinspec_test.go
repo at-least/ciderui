@@ -5,26 +5,30 @@ import (
 	"testing"
 )
 
-func TestRefusedNamesEachSpecThatReadsProbesAndTokens(t *testing.T) {
+func TestRefusedNamesEachSpecThatReadsBothProbesAndTokensOrNeither(t *testing.T) {
 	probes := []Probe{{Name: "title", Select: "h1"}}
 	tokens := &Tokens{Prefixes: []string{"--tb-"}}
 	specs := map[string]Spec{
-		"z-both":  {Probes: probes, Tokens: tokens},
-		"a-both":  {Probes: probes, Tokens: tokens},
-		"tokens":  {Tokens: tokens},
-		"probes":  {Probes: probes},
-		"neither": {},
+		"z-both":        {Probes: probes, Tokens: tokens},
+		"a-both":        {Probes: probes, Tokens: tokens},
+		"tokens":        {Tokens: tokens},
+		"probes":        {Probes: probes},
+		"neither":       {},
+		"no-probe-read": {Probes: []Probe{}},
 	}
 	err := Refused(specs)
 	if err == nil {
-		t.Fatal("Refused(specs with two reading both) = nil, want an error")
+		t.Fatal("Refused(specs with two reading both and two neither) = nil, want an error")
 	}
-	want := "a-both: a spec reads probes or tokens, not both\nz-both: a spec reads probes or tokens, not both"
+	want := "a-both: a spec reads probes or tokens, not both\n" +
+		"neither: a spec reads probes or tokens, not neither\n" +
+		"no-probe-read: a spec reads probes or tokens, not neither\n" +
+		"z-both: a spec reads probes or tokens, not both"
 	if got := err.Error(); got != want {
-		t.Errorf("Refused(specs with two reading both) = %q, want %q", got, want)
+		t.Errorf("Refused(specs with two reading both and two neither) = %q, want %q", got, want)
 	}
-	if err := Refused(map[string]Spec{"tokens": specs["tokens"], "probes": specs["probes"], "neither": specs["neither"]}); err != nil {
-		t.Errorf("Refused(specs reading one or none) = %v, want nil", err)
+	if err := Refused(map[string]Spec{"tokens": specs["tokens"], "probes": specs["probes"]}); err != nil {
+		t.Errorf("Refused(specs reading one each) = %v, want nil", err)
 	}
 	if err := Refused(nil); err != nil {
 		t.Errorf("Refused(nil) = %v, want nil", err)
