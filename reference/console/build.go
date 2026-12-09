@@ -11,9 +11,6 @@ import (
 )
 
 func writeSite(out string) error {
-	if err := os.MkdirAll(out, 0o755); err != nil {
-		return err
-	}
 	parts, err := kit.Parts()
 	if err != nil {
 		return err

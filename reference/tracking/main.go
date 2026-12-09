@@ -75,6 +75,9 @@ var weights = []int{400, 600}
 
 const sample = "Sphinx of black quartz judge my vow 0123456789 AVATAR Wave"
 
+// the face MODE=inter adds to apple.com's page, from the repository's root
+const interFont = "fonts/inter-roman-latin.woff2"
+
 // decided before the run: system-ui matches apple.com's cut within 0.003em per
 // character (apple.com's smallest nonzero letter-spacing is 0.002em)
 const tolerance = 0.003
@@ -428,11 +431,7 @@ func run() (bool, error) {
 		}
 		args = ojson.Array{scaleJSON(), tableJSON(table.CUITracking), intArray(weights), ojson.String(sample), stringArray(families)}
 	case modeInter:
-		font := os.Getenv("INTER")
-		if font == "" {
-			font = filepath.Join(kit.Root, "fonts", "inter-roman-latin.woff2")
-		}
-		fontBytes, fontErr := os.ReadFile(font)
+		fontBytes, fontErr := os.ReadFile(filepath.Join(kit.Root, interFont))
 		if fontErr != nil {
 			return false, fontErr
 		}

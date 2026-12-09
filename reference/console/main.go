@@ -1,6 +1,7 @@
-// Command console: BROWSER=safari|ios|chrome|chromium|firefox SITE=<dir> go run ./reference/console
+// Command console: BROWSER=safari|ios|chrome|chromium|firefox go run ./reference/console
 // Do the console parts their tests (internal/harness) hold in Chromium do the same in
-// this browser? It builds the pages into SITE (build.go), served on
+// this browser? It builds the pages into a temporary directory of this run's own
+// (build.go), removed when the run ends, served on
 // 127.0.0.1 (the browsers: internal/probe). Each part in a frame of a
 // set width (index.html), so its media queries read the frame's width in every
 // browser, a phone's below the window's least width in Safari:
@@ -76,11 +77,26 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	site := os.Getenv("SITE")
-	if site == "" {
-		return false, errors.New("SITE=<the directory the pages are built into>")
+	return inOwnDir(func(site string) (bool, error) { return probeSite(browser, site) })
+}
+
+// inOwnDir gives use a new empty directory no other run has, and removes it
+// and what use left in it once use returns.
+func inOwnDir(use func(dir string) (bool, error)) (held bool, err error) {
+	dir, err := os.MkdirTemp("", "ciderui-console-")
+	if err != nil {
+		return false, err
 	}
-	if err = writeSite(site); err != nil {
+	defer func() {
+		if removeErr := os.RemoveAll(dir); err == nil && removeErr != nil {
+			held, err = false, removeErr
+		}
+	}()
+	return use(dir)
+}
+
+func probeSite(browser, site string) (bool, error) {
+	if err := writeSite(site); err != nil {
 		return false, err
 	}
 	server, origin, err := probe.Serve(site)

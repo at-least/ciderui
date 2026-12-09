@@ -573,7 +573,6 @@ func TestCopyDirFailsOnATreeThatIsNotThere(t *testing.T) {
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
-	t.Setenv("SITE", t.TempDir())
 	held, err := run()
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
@@ -583,15 +582,57 @@ func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	}
 }
 
-func TestRunRefusesToBuildWithNoSITENamed(t *testing.T) {
-	t.Setenv("BROWSER", "chromium")
-	t.Setenv("SITE", "")
-	held, err := run()
-	if want := "SITE=<the directory the pages are built into>"; err == nil || err.Error() != want {
-		t.Errorf("run() with SITE empty: error %v, want %s", err, want)
+func TestInOwnDirGivesEachUseANewEmptyDirectoryAndRemovesItWithWhatWasLeftInIt(t *testing.T) {
+	t.Setenv("TMPDIR", t.TempDir())
+	var dirs []string
+	for range 2 {
+		held, err := inOwnDir(func(dir string) (bool, error) {
+			dirs = append(dirs, dir)
+			entries, readErr := os.ReadDir(dir)
+			if readErr != nil || len(entries) != 0 {
+				t.Errorf("inOwnDir gave %s: entries %v, error %v, want an empty directory", dir, entries, readErr)
+			}
+			return true, os.WriteFile(filepath.Join(dir, "index.html"), []byte("a page"), 0o644)
+		})
+		if !held || err != nil {
+			t.Errorf("inOwnDir(a use that holds) = (%t, %v), want (true, nil)", held, err)
+		}
 	}
-	if held {
-		t.Errorf("run() with SITE empty = true, want false")
+	if len(dirs) != 2 || dirs[0] == dirs[1] {
+		t.Fatalf("inOwnDir gave two uses %q, want two directories that differ", dirs)
+	}
+	for _, dir := range dirs {
+		if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("after inOwnDir returned, os.Stat(%s) = %v, want os.ErrNotExist", dir, err)
+		}
+	}
+}
+
+func TestInOwnDirRemovesItsDirectoryAndKeepsTheErrorOfAUseThatFails(t *testing.T) {
+	t.Setenv("TMPDIR", t.TempDir())
+	failure := errors.New("no browser answered")
+	var given string
+	held, err := inOwnDir(func(dir string) (bool, error) {
+		given = dir
+		return false, failure
+	})
+	if held || !errors.Is(err, failure) {
+		t.Errorf("inOwnDir(a use that fails) = (%t, %v), want (false, %v)", held, err, failure)
+	}
+	if _, statErr := os.Stat(given); !errors.Is(statErr, os.ErrNotExist) {
+		t.Errorf("after inOwnDir returned its use's error, os.Stat(%s) = %v, want os.ErrNotExist", given, statErr)
+	}
+}
+
+func TestInOwnDirFailsWhereNoDirectoryCanBeMade(t *testing.T) {
+	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "missing"))
+	called := false
+	held, err := inOwnDir(func(string) (bool, error) {
+		called = true
+		return true, nil
+	})
+	if held || !errors.Is(err, os.ErrNotExist) || called {
+		t.Errorf("inOwnDir under a TMPDIR that is not there = (%t, %v), use called %t, want (false, os.ErrNotExist), not called", held, err, called)
 	}
 }
 

@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -24,7 +23,7 @@ type run struct {
 // each in Chromium; the image has no system font of Apple's, so stack's
 // stack draws Inter
 var probes = map[string]run{
-	"console": {env: map[string]string{"SITE": "{copy}/console-site"}},
+	"console": {env: nil},
 	"details": {env: nil},
 	"dialog":  {env: nil},
 	"forced":  {env: nil},
@@ -93,7 +92,7 @@ func TestProbes(t *testing.T) {
 		cmd.Dir = tree
 		cmd.Env = append(os.Environ(), "BROWSER=chromium")
 		for envKey, envVal := range probes[name].env {
-			cmd.Env = append(cmd.Env, envKey+"="+strings.ReplaceAll(envVal, "{copy}", tmpDir))
+			cmd.Env = append(cmd.Env, envKey+"="+envVal)
 		}
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Errorf("%s (%.1fs): %v\n%s", name, time.Since(start).Seconds(), err, out)

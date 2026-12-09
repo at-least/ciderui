@@ -20,8 +20,8 @@ Claim 2, the tabs' edge fade, went by decision 40; its column is the record of t
 ## Running it
 
 ```sh
-BROWSER=chromium SITE=/tmp/ciderui-console go run ./reference/console
-BROWSER=firefox SITE=/tmp/ciderui-console go run ./reference/console   # Playwright's Firefox, headless (the row above: in its window on Xvfb)
-BROWSER=safari SITE=/tmp/ciderui-console go run ./reference/console   # on the mini's host
-BROWSER=ios SITE=/tmp/ciderui-console go run ./reference/console     # on the mini: its host, Xcode; and chrome
+BROWSER=chromium go run ./reference/console
+BROWSER=firefox go run ./reference/console   # Playwright's Firefox, headless (the row above: in its window on Xvfb)
+BROWSER=safari go run ./reference/console   # on the mini's host
+BROWSER=ios go run ./reference/console     # on the mini: its host, Xcode; and chrome
 ```

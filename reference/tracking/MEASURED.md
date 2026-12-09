@@ -79,7 +79,7 @@ BROWSER=chrome MODE=measure go run ./reference/tracking run   # the installed Go
 go run ./reference/tracking derive                            # table/table.go
 go run ./reference/tracking tables                            # this file's tables
 BROWSER=safari MODE=verify go run ./reference/tracking run    # and ios, chrome
-BROWSER=safari MODE=inter go run ./reference/tracking run     # and chrome, chromium, firefox (Playwright's); INTER names another font file
+BROWSER=safari MODE=inter go run ./reference/tracking run     # and chrome, chromium, firefox (Playwright's)
 BROWSER=chromium MODE=measure go run ./reference/tracking run # the Linux control
 ```
 
