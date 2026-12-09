@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -54,7 +53,7 @@ func openExamplePage(repo kit.Repo, instance *browser.Browser, set string) (*bro
 	if err != nil {
 		return nil, err
 	}
-	if _, err := page.Page.Evaluate(`() => Promise.all([...document.fonts].map((face) => face.load()))`); err != nil {
+	if _, err := page.Evaluate(`() => Promise.all([...document.fonts].map((face) => face.load()))`, nil); err != nil {
 		return nil, errors.Join(err, page.Close())
 	}
 	return page, nil
@@ -65,7 +64,7 @@ func captureExample(repo kit.Repo, page *browser.Page, item example) ([]shot, er
 	if err != nil {
 		return nil, err
 	}
-	if _, err := page.Page.Evaluate(`(html) => { document.body.innerHTML = html; }`, html); err != nil {
+	if _, err := page.Evaluate(`(html) => { document.body.innerHTML = html; }`, html); err != nil {
 		return nil, err
 	}
 	taken := make([]shot, len(reference.Widths))
@@ -160,42 +159,43 @@ func TestEveryExamplesPictureAtEachWidthIsItsRecord(t *testing.T) {
 	if err := errors.Join(workerErrs...); err != nil {
 		t.Fatal(err)
 	}
-	seen := make(ojson.Object, 0, len(examples)*len(reference.Widths))
+	taken := make([]picture, 0, len(examples)*len(reference.Widths))
+	saved := map[string]string{}
+	pngs := map[string][]byte{}
 	for i, item := range examples {
 		for widthIndex, width := range reference.Widths {
 			name := pictureKey(item, width)
-			taken := shots[i][widthIndex]
-			seen = append(seen, ojson.Member{Key: name, Value: ojson.String(taken.hash)})
-			if !changed(golden[name], taken.hash) {
-				continue
-			}
-			saved := fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
-			if err := os.MkdirAll(filepath.Join(repo.Root, records.ChangedPicturesDir), 0o755); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(filepath.Join(repo.Root, saved), taken.picture, 0o644); err != nil {
-				t.Fatal(err)
-			}
-			if !recording {
-				check.Hold(t, false, fmt.Sprintf("%spx: the picture changed, see %s (if meant: %s)", name, saved, recordCommand))
-			} else {
-				t.Logf("%spx: recorded anew, see %s", name, saved)
-			}
+			taken = append(taken, picture{name: name, hash: shots[i][widthIndex].hash})
+			saved[name] = fmt.Sprintf("%s/%s-%s-%d.png", records.ChangedPicturesDir, item.part.Name, item.file, width)
+			pngs[name] = shots[i][widthIndex].picture
+		}
+	}
+	changed, unseen := compare(golden, taken)
+	if len(changed) > 0 {
+		if err := os.MkdirAll(filepath.Join(repo.Root, records.ChangedPicturesDir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range changed {
+		if err := os.WriteFile(filepath.Join(repo.Root, saved[name]), pngs[name], 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if !recording {
+			check.Hold(t, false, fmt.Sprintf("%spx: the picture changed, see %s (if meant: %s)", name, saved[name], recordCommand))
+		} else {
+			t.Logf("%spx: recorded anew, see %s", name, saved[name])
 		}
 	}
 	// a recording drops a name with no example from the record it writes: only a verifying run holds one
 	if recording {
+		seen := make(ojson.Object, 0, len(taken))
+		for _, p := range taken {
+			seen = append(seen, ojson.Member{Key: p.name, Value: ojson.String(p.hash)})
+		}
 		if err := os.WriteFile(goldenFile, append(ojson.Marshal(seen), '\n'), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return
 	}
-	var unseen []string
-	for name := range golden {
-		if seen.Get(name) == nil {
-			unseen = append(unseen, name)
-		}
-	}
-	slices.Sort(unseen)
 	check.Equal(t, "every name in pictures.json has an example", strings.Join(unseen, " "), "")
 }
