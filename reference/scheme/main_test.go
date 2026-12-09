@@ -7,6 +7,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func passingSchemeResult() ojson.Object {
@@ -199,47 +200,8 @@ func TestClaimLineShowsWhatASectionHasAndWhatAFailedOneWanted(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := tc.entry.line(); got != tc.want {
-				t.Errorf("claim.line() = %q, want %q", got, tc.want)
-			}
-		})
-	}
-}
-
-type closingPage struct {
-	probe.Page
-
-	closed   int
-	closeErr error
-}
-
-func (p *closingPage) Close() error {
-	p.closed++
-	return p.closeErr
-}
-
-func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
-	errRun := errors.New("run failed")
-	errClose := errors.New("close failed")
-	cases := []struct {
-		name     string
-		runErr   error
-		closeErr error
-		want     error
-	}{
-		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
-		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
-		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
-		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			page := &closingPage{Page: nil, closed: 0, closeErr: tc.closeErr}
-			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
-				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
-			}
-			if page.closed != 1 {
-				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
+			if got, _ := probecmd.Lines("", []probecmd.Claim{tc.entry.printed()}); got != tc.want+"\n" {
+				t.Errorf("the line of claim %+v = %q, want %q", tc.entry, got, tc.want+"\n")
 			}
 		})
 	}

@@ -1,8 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
-	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -61,7 +62,24 @@ func passingFixture() tapFixture {
 	}
 }
 
-func (f tapFixture) recorded() []any {
+// the reports as the page's JSON reads: written in Go's maps for its cases to change one value each
+func (f tapFixture) recorded() ojson.Value {
+	return pageJSON(f.reports())
+}
+
+func pageJSON(value any) ojson.Value {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		panic(err)
+	}
+	parsed, err := ojson.Parse(raw)
+	if err != nil {
+		panic(err)
+	}
+	return parsed
+}
+
+func (f tapFixture) reports() []any {
 	media := map[string]any{"hover": false, "coarse": true}
 	events := make([]any, len(f.events))
 	for i, event := range f.events {
@@ -101,11 +119,11 @@ func TestClaimsOfHoldsATapsReportsToEveryClaim(t *testing.T) {
 		"its close button, tapped, closes it",
 	}
 	for i, item := range claims {
-		if !item.ok {
-			t.Errorf("claim[%d] (%s) = false, want true", i, item.name)
+		if !item.OK {
+			t.Errorf("claim[%d] (%s) = false, want true", i, item.Text)
 		}
-		if item.name != wantNames[i] {
-			t.Errorf("claim[%d].name = %q, want %q", i, item.name, wantNames[i])
+		if item.Text != wantNames[i] {
+			t.Errorf("claim[%d].Text = %q, want %q", i, item.Text, wantNames[i])
 		}
 	}
 }
@@ -243,82 +261,36 @@ func TestClaimsOfFailsTheOneClaimAReportBreaks(t *testing.T) {
 			claims := claimsOf(fix.recorded())
 			for i, item := range claims {
 				want := i != tc.failIndex
-				if item.ok != want {
-					t.Errorf("claim[%d] (%s) = %v, want %v", i, item.name, item.ok, want)
+				if item.OK != want {
+					t.Errorf("claim[%d] (%s) = %v, want %v", i, item.Text, item.OK, want)
 				}
 			}
 		})
 	}
 }
 
-func TestClaimsOfWithNoReportsFailsEveryClaimThatNeedsOne(t *testing.T) {
+func TestClaimsOfWithNoReportsFailsEveryClaim(t *testing.T) {
 	claims := claimsOf(nil)
 	if len(claims) != 7 {
 		t.Fatalf("len(claimsOf(nil)) = %d, want 7", len(claims))
 	}
-	wantOK := []bool{false, true, false, false, true, false, false}
+	wantOK := []bool{false, false, false, false, false, false, false}
 	for i, want := range wantOK {
-		if claims[i].ok != want {
-			t.Errorf("claim[%d] = %v, want %v", i, claims[i].ok, want)
+		if claims[i].OK != want {
+			t.Errorf("claim[%d] = %v, want %v", i, claims[i].OK, want)
 		}
-	}
-}
-
-func TestAtFollowsAPathAndIsNilOutsideAList(t *testing.T) {
-	nested := []any{map[string]any{"a": "ok"}}
-	cases := []struct {
-		name string
-		path []any
-		want any
-	}{
-		{name: "an item's key", path: []any{0, "a"}, want: "ok"},
-		{name: "before the list", path: []any{-1, "a"}, want: nil},
-		{name: "one past the list's end", path: []any{1, "a"}, want: nil},
-		{name: "far past the list's end", path: []any{2, "a"}, want: nil},
-		{name: "a key the item has not", path: []any{0, "b"}, want: nil},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := at(nested, tc.path...); got != tc.want {
-				t.Errorf("at(nested, %v) = %v, want %v", tc.path, got, tc.want)
-			}
-		})
-	}
-}
-
-func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
-	cases := []struct {
-		name  string
-		value any
-		want  bool
-	}{
-		{name: "undefined", value: nil, want: false},
-		{name: "false", value: false, want: false},
-		{name: "the empty string", value: "", want: false},
-		{name: "zero", value: float64(0), want: false},
-		{name: "NaN", value: math.NaN(), want: false},
-		{name: "true", value: true, want: true},
-		{name: "a string", value: "x", want: true},
-		{name: "a number", value: float64(1), want: true},
-		{name: "an empty object", value: map[string]any{}, want: true},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := truthy(tc.value); got != tc.want {
-				t.Errorf("truthy(%#v) = %v, want %v", tc.value, got, tc.want)
-			}
-		})
 	}
 }
 
 func TestTextWritesAStringBareUndefinedByNameAndTheRestAsJSON(t *testing.T) {
 	cases := []struct {
-		value any
+		value ojson.Value
 		want  string
 	}{
 		{value: nil, want: "undefined"},
-		{value: "plain", want: "plain"},
-		{value: true, want: "true"},
+		{value: ojson.Null{}, want: "undefined"},
+		{value: ojson.String("plain"), want: "plain"},
+		{value: ojson.Bool(true), want: "true"},
 	}
 	for _, tc := range cases {
 		if got := text(tc.value); got != tc.want {
@@ -327,13 +299,25 @@ func TestTextWritesAStringBareUndefinedByNameAndTheRestAsJSON(t *testing.T) {
 	}
 }
 
-func TestJSDecodesAValueIntoGosMapsAndLists(t *testing.T) {
-	decoded, err := js(ojson.Array{ojson.Object{{Key: "ok", Value: ojson.Bool(true)}}})
-	if err != nil {
-		t.Fatalf("js([{ok: true}]): %v", err)
+func TestClaimsOfFindsEachReportByTheTapItCameAfter(t *testing.T) {
+	reports := passingFixture().reports()
+	slices.Reverse(reports)
+	for i, item := range claimsOf(pageJSON(reports)) {
+		if !item.OK {
+			t.Errorf("claimsOf(the reports in reverse)[%d] (%s) = false, want true", i, item.Text)
+		}
 	}
-	if got := at(list(decoded), 0, "ok"); got != true {
-		t.Errorf("js([{ok: true}])[0].ok = %v, want true", got)
+}
+
+func TestReportAfterIsTheReportOfTheTapOnAnIDAndNilForNone(t *testing.T) {
+	reports := passingFixture().recorded()
+	for _, id := range []string{"plain", "gated", "elsewhere", "menu-button", "menu-close"} {
+		if got := ojson.At(reportAfter(reports, id), "after"); !ojson.Is(got, id) {
+			t.Errorf("reportAfter(reports, %q).after = %v, want %q", id, got, id)
+		}
+	}
+	if got := reportAfter(reports, "nowhere"); got != nil {
+		t.Errorf("reportAfter(reports, %q) = %v, want nil", "nowhere", got)
 	}
 }
 
@@ -345,6 +329,17 @@ func TestTakeGivesTheReportThatCameOrFailsNamingTheWaitAndTheTap(t *testing.T) {
 	}
 	if _, err := take(reports, 5*time.Millisecond, "gated"); err == nil || err.Error() != "no report 5ms after tapping gated" {
 		t.Errorf("take(reports holding nothing, 5ms, %q) error = %v, want %q", "gated", err, "no report 5ms after tapping gated")
+	}
+}
+
+func TestRunRefusesSafariNamingTheBrowsersItTakes(t *testing.T) {
+	t.Setenv("BROWSER", "safari")
+	held, err := run()
+	if want := "no browser safari: chromium, chrome, firefox or ios"; err == nil || err.Error() != want {
+		t.Errorf("run() with BROWSER=safari: error %v, want %s", err, want)
+	}
+	if held {
+		t.Errorf("run() with BROWSER=safari = true, want false")
 	}
 }
 

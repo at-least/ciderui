@@ -20,26 +20,24 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"net/http"
 	"os"
-	"strconv"
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
+// what measure read: each frame's reading by its id (the tabs' row, a content's column), and the tab focused in the
+// tabs' frame
 type measurements struct {
-	tabsRow     ojson.Value
-	focus       ojson.Value
-	content900  ojson.Value
-	content1200 ojson.Value
-	content1920 ojson.Value
+	frames map[string]ojson.Value
+	focus  ojson.Value
 }
 
 type claimResult struct {
@@ -51,20 +49,10 @@ type claimResult struct {
 func main() {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(probecmd.Finish(false, err))
 	}
-	allHeld, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, probe.ErrNoBrowser) {
-			os.Exit(2)
-		}
-		os.Exit(1)
-	}
-	if !allHeld {
-		os.Exit(1)
-	}
+	held, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	os.Exit(probecmd.Finish(held, err))
 }
 
 func contentWindow(id string) string {
@@ -111,7 +99,7 @@ func probeSite(tools *pinned.Cache, browser, site string) (bool, error) {
 	label := page.Label()
 	fmt.Println(label)
 	measured, err := measure(page)
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -120,13 +108,12 @@ func probeSite(tools *pinned.Cache, browser, site string) (bool, error) {
 		return false, err
 	}
 
+	claims := make([]probecmd.Claim, 0, len(results))
 	for _, result := range results {
-		mark := "ok  "
-		if !result.ok {
-			mark = "FAIL"
-		}
-		fmt.Printf("%s %s %s\n", mark, result.name, string(ojson.MarshalCompact(result.value)))
+		claims = append(claims, probecmd.Claim{Text: result.name + " " + string(ojson.MarshalCompact(result.value)), OK: result.ok})
 	}
+	lines, _ := probecmd.Lines("", claims)
+	fmt.Print(lines)
 	got, fails := recordOf(browser, label, probe.Date(), results), failed(results)
 	if err := probe.Record(kit.ResultsDir("console"), browser+".json", got); err != nil {
 		return false, err
@@ -151,18 +138,21 @@ func measure(page probe.Page) (measurements, error) {
 		return measurements{}, err
 	}
 
-	tabs, _ := frameOf(frames, "tabs", 320)
-	tabsRow, err := page.Run(`(async () => {
-    const w = ` + contentWindow(tabs.id()) + `;
+	measured := measurements{frames: map[string]ojson.Value{}, focus: nil}
+	for _, f := range frames {
+		switch f.page {
+		case "tabs":
+			row, err := page.Run(`(async () => {
+    const w = ` + contentWindow(f.id()) + `;
     const bar = w.document.querySelector('.cui-console-tabs');
     return { wrap: w.getComputedStyle(bar).flexWrap, scrollHeight: bar.scrollHeight, clientHeight: bar.clientHeight, offsetHeight: bar.offsetHeight, scrollWidth: bar.scrollWidth, clientWidth: bar.clientWidth };
   })()`)
-	if err != nil {
-		return measurements{}, err
-	}
-
-	focusValue, err := page.Run(`(async () => {
-    const w = ` + contentWindow(tabs.id()) + `;
+			if err != nil {
+				return measurements{}, err
+			}
+			measured.frames[f.id()] = row
+			focus, err := page.Run(`(async () => {
+    const w = ` + contentWindow(f.id()) + `;
     const bar = w.document.querySelector('.cui-console-tabs');
     bar.scrollLeft = 0;
     const tab = bar.querySelector('[href="#settings"]');
@@ -177,16 +167,12 @@ func measure(page probe.Page) (measurements, error) {
     const b = bar.getBoundingClientRect();
     return { focused: w.document.activeElement === tab, focusVisible: tab.matches(':focus-visible'), outlineOffset: w.getComputedStyle(tab).outlineOffset, scrollLeft: bar.scrollLeft, tab: [t.left - b.left, t.right - b.left], row: b.width };
   })()`)
-	if err != nil {
-		return measurements{}, err
-	}
-
-	content := map[int]ojson.Value{}
-	for _, f := range frames {
-		if f.page != "content" {
-			continue
-		}
-		val, runErr := page.Run(`(async () => {
+			if err != nil {
+				return measurements{}, err
+			}
+			measured.focus = focus
+		case "content":
+			column, err := page.Run(`(async () => {
       const w = ` + contentWindow(f.id()) + `;
       const c = w.document.querySelector('.cui-console-content');
       const s = w.document.querySelector('.cui-console-sidebar');
@@ -196,40 +182,55 @@ func measure(page probe.Page) (measurements, error) {
       return { display: cs.display, columns: cs.gridTemplateColumns, contentLeft: r(c).left, contentWidth: r(c).width, sidebarLeft: r(s).left, sidebarWidth: r(s).width, mainLeft: r(m).left,
         header: w.getComputedStyle(s.querySelector('.cui-console-sidebar-header')).paddingInlineStart, body: w.getComputedStyle(s.querySelector('.cui-console-sidebar-body')).paddingInlineStart };
     })()`)
-		if runErr != nil {
-			return measurements{}, runErr
+			if err != nil {
+				return measurements{}, err
+			}
+			measured.frames[f.id()] = column
 		}
-		content[f.width] = val
 	}
-
-	return measurements{
-		tabsRow:     tabsRow,
-		focus:       focusValue,
-		content900:  content[900],
-		content1200: content[1200],
-		content1920: content[1920],
-	}, nil
+	return measured, nil
 }
 
+// each claim on the frame of the id it names: one the table lacks is an error, never a claim judged on nothing
 func evaluateClaims(measured measurements) ([]claimResult, error) {
+	reading := func(id string) (ojson.Value, error) {
+		value, ok := measured.frames[id]
+		if !ok {
+			return nil, fmt.Errorf("the frames table has no %s", id)
+		}
+		return value, nil
+	}
+	row, err := reading("tabs-320")
+	if err != nil {
+		return nil, err
+	}
 	focusClaim, err := evaluateFocus(measured.focus)
 	if err != nil {
 		return nil, err
 	}
-	return []claimResult{
-		evaluateTabsRow(measured.tabsRow),
-		focusClaim,
-		evaluateContent900(measured.content900),
-		evaluateContent1200(measured.content1200),
-		evaluateContent1920(measured.content1920),
-	}, nil
+	results := []claimResult{evaluateTabsRow(row), focusClaim}
+	for _, column := range []struct {
+		id    string
+		judge func(ojson.Value) claimResult
+	}{
+		{id: "content-900", judge: evaluateContent900},
+		{id: "content-1200", judge: evaluateContent1200},
+		{id: "content-1920", judge: evaluateContent1920},
+	} {
+		content, err := reading(column.id)
+		if err != nil {
+			return nil, err
+		}
+		results = append(results, column.judge(content))
+	}
+	return results, nil
 }
 
 func evaluateTabsRow(row ojson.Value) claimResult {
-	ok := isString(get(row, "wrap"), "nowrap") &&
-		numberValue(get(row, "scrollHeight")) == numberValue(get(row, "clientHeight")) &&
-		numberValue(get(row, "offsetHeight"))-numberValue(get(row, "clientHeight")) <= 1 &&
-		numberValue(get(row, "scrollWidth")) > numberValue(get(row, "clientWidth"))
+	ok := ojson.Is(ojson.At(row, "wrap"), "nowrap") &&
+		ojson.Num(ojson.At(row, "scrollHeight")) == ojson.Num(ojson.At(row, "clientHeight")) &&
+		ojson.Num(ojson.At(row, "offsetHeight"))-ojson.Num(ojson.At(row, "clientHeight")) <= 1 &&
+		ojson.Num(ojson.At(row, "scrollWidth")) > ojson.Num(ojson.At(row, "clientWidth"))
 	return claimResult{
 		name:  "1 tabs one row, scrolling sideways",
 		ok:    ok,
@@ -242,18 +243,18 @@ func evaluateFocus(focusValue ojson.Value) (claimResult, error) {
 	if !ok {
 		return claimResult{}, fmt.Errorf("the focus read gave %T", focusValue)
 	}
-	tabStart := numberValue(get(focus, "tab", 0))
-	tabEnd := numberValue(get(focus, "tab", 1))
-	rowWidth := numberValue(get(focus, "row"))
+	tabStart := ojson.Num(ojson.At(focus, "tab", 0))
+	tabEnd := ojson.Num(ojson.At(focus, "tab", 1))
+	rowWidth := ojson.Num(ojson.At(focus, "row"))
 	shown := math.Min(tabEnd, rowWidth) - math.Max(tabStart, 0)
 	var shownValue ojson.Value = ojson.Null{}
 	if !math.IsNaN(shown) && !math.IsInf(shown, 0) {
 		shownValue = ojson.Float(shown)
 	}
 	focus = focus.With(ojson.Member{Key: "shown", Value: shownValue})
-	held := truthy(get(focus, "focused")) &&
+	held := ojson.Truthy(ojson.At(focus, "focused")) &&
 		shown >= tabEnd-tabStart-1 &&
-		(!truthy(get(focus, "focusVisible")) || isString(get(focus, "outlineOffset"), "-2px"))
+		(!ojson.Truthy(ojson.At(focus, "focusVisible")) || ojson.Is(ojson.At(focus, "outlineOffset"), "-2px"))
 	return claimResult{
 		name:  "3 a tab focused by script: brought in whole, its ring inside where :focus-visible matches",
 		ok:    held,
@@ -264,18 +265,18 @@ func evaluateFocus(focusValue ojson.Value) (claimResult, error) {
 func evaluateContent900(content ojson.Value) claimResult {
 	return claimResult{
 		name:  "4 page column at 900: one column",
-		ok:    !isString(get(content, "display"), "grid"),
+		ok:    !ojson.Is(ojson.At(content, "display"), "grid"),
 		value: content,
 	}
 }
 
 func evaluateContent1200(content ojson.Value) claimResult {
-	ok := isString(get(content, "display"), "grid") &&
-		numberValue(get(content, "sidebarLeft")) == 40 &&
-		numberValue(get(content, "sidebarWidth")) == 225 &&
-		numberValue(get(content, "mainLeft")) == 40+225+30 &&
-		isString(get(content, "header"), "0px") &&
-		isString(get(content, "body"), "0px")
+	ok := ojson.Is(ojson.At(content, "display"), "grid") &&
+		ojson.Num(ojson.At(content, "sidebarLeft")) == 40 &&
+		ojson.Num(ojson.At(content, "sidebarWidth")) == 225 &&
+		ojson.Num(ojson.At(content, "mainLeft")) == 40+225+30 &&
+		ojson.Is(ojson.At(content, "header"), "0px") &&
+		ojson.Is(ojson.At(content, "body"), "0px")
 	return claimResult{
 		name:  "4 page column at 1200: the sidebar 225px, 40px in, the page 30px past it, no room at its sides",
 		ok:    ok,
@@ -284,75 +285,14 @@ func evaluateContent1200(content ojson.Value) claimResult {
 }
 
 func evaluateContent1920(content ojson.Value) claimResult {
-	ok := numberValue(get(content, "contentLeft")) == 240 &&
-		numberValue(get(content, "contentWidth")) == 1440 &&
-		numberValue(get(content, "sidebarLeft")) == 280
+	ok := ojson.Num(ojson.At(content, "contentLeft")) == 240 &&
+		ojson.Num(ojson.At(content, "contentWidth")) == 1440 &&
+		ojson.Num(ojson.At(content, "sidebarLeft")) == 280
 	return claimResult{
 		name:  "4 page column at 1920: 1440px, centered, the sidebar 240px in",
 		ok:    ok,
 		value: content,
 	}
-}
-
-func closeAfter(page probe.Page, err error) error {
-	if closeErr := page.Close(); err == nil {
-		err = closeErr
-	}
-	return err
-}
-
-func get(value ojson.Value, path ...any) ojson.Value {
-	for _, step := range path {
-		switch key := step.(type) {
-		case string:
-			obj, ok := value.(ojson.Object)
-			if !ok {
-				return nil
-			}
-			value = obj.Get(key)
-		case int:
-			arr, ok := value.(ojson.Array)
-			if !ok || key < 0 || key >= len(arr) {
-				return nil
-			}
-			value = arr[key]
-		}
-	}
-	return value
-}
-
-// a number's value; NaN for anything else, so a comparison with what is not
-// a number fails as JavaScript's with undefined does
-func numberValue(value ojson.Value) float64 {
-	raw, ok := value.(ojson.Number)
-	if !ok {
-		return math.NaN()
-	}
-	parsed, err := strconv.ParseFloat(string(raw), 64)
-	if err != nil {
-		return math.NaN()
-	}
-	return parsed
-}
-
-func isString(value ojson.Value, want string) bool {
-	have, ok := value.(ojson.String)
-	return ok && string(have) == want
-}
-
-func truthy(value ojson.Value) bool {
-	switch typed := value.(type) {
-	case ojson.Bool:
-		return bool(typed)
-	case ojson.Number:
-		parsed := numberValue(typed)
-		return parsed != 0 && !math.IsNaN(parsed)
-	case ojson.String:
-		return typed != ""
-	case ojson.Object, ojson.Array:
-		return true
-	}
-	return false
 }
 
 func recordOf(browser, label string, date ojson.String, results []claimResult) ojson.Object {

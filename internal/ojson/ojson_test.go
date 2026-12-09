@@ -285,3 +285,97 @@ func TestMarshalPanicsOnAStringOrKeyThatIsNotUTF8(t *testing.T) {
 		})
 	}
 }
+
+func TestAtFollowsKeysAndIndicesAndIsNilWhereAStepFindsNothing(t *testing.T) {
+	value := Object{{Key: "rows", Value: Array{Object{{Key: "id", Value: String("a")}}, Null{}}}}
+	cases := []struct {
+		name string
+		path []any
+		want Value
+	}{
+		{name: "a key then an index then a key", path: []any{"rows", 0, "id"}, want: String("a")},
+		{name: "a null kept", path: []any{"rows", 1}, want: Null{}},
+		{name: "no path", path: nil, want: value},
+		{name: "a key the object lacks", path: []any{"cols"}, want: nil},
+		{name: "an index past the end", path: []any{"rows", 2}, want: nil},
+		{name: "a negative index", path: []any{"rows", -1}, want: nil},
+		{name: "a key of an array", path: []any{"rows", "id"}, want: nil},
+		{name: "an index of an object", path: []any{0}, want: nil},
+		{name: "a key of a null", path: []any{"rows", 1, "id"}, want: nil},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := At(value, tc.path...)
+			if string(MarshalCompact(got)) != string(MarshalCompact(tc.want)) || (got == nil) != (tc.want == nil) {
+				t.Errorf("At(value, %v) = %#v, want %#v", tc.path, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAtPanicsOnAStepThatIsNeitherKeyNorIndex(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Errorf("At(value, 1.5) did not panic")
+		}
+	}()
+	At(Array{String("a")}, 1.5)
+}
+
+func TestNumIsANumbersValueAndNaNForAnythingElse(t *testing.T) {
+	if got := Num(Number("-2.5e1")); got != -25 {
+		t.Errorf("Num(-2.5e1) = %v, want -25", got)
+	}
+	for _, value := range []Value{nil, Null{}, String("123"), Bool(true), Number("bad"), Array{Number("1")}} {
+		if got := Num(value); !math.IsNaN(got) {
+			t.Errorf("Num(%#v) = %v, want NaN", value, got)
+		}
+	}
+}
+
+func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
+	cases := []struct {
+		name  string
+		value Value
+		want  bool
+	}{
+		{name: "undefined", value: nil, want: false},
+		{name: "null", value: Null{}, want: false},
+		{name: "false", value: Bool(false), want: false},
+		{name: "true", value: Bool(true), want: true},
+		{name: "zero", value: Number("0"), want: false},
+		{name: "a number that does not parse", value: Number("bad"), want: false},
+		{name: "non-zero", value: Number("2"), want: true},
+		{name: "empty string", value: String(""), want: false},
+		{name: "non-empty string", value: String("x"), want: true},
+		{name: "empty object", value: Object{}, want: true},
+		{name: "empty array", value: Array{}, want: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := Truthy(tc.value); got != tc.want {
+				t.Errorf("Truthy(%#v) = %v, want %v", tc.value, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestIsHoldsOnlyForTheStringWanted(t *testing.T) {
+	cases := []struct {
+		value Value
+		want  string
+		held  bool
+	}{
+		{value: String("true"), want: "true", held: true},
+		{value: String("false"), want: "true", held: false},
+		{value: Bool(true), want: "true", held: false},
+		{value: nil, want: "", held: false},
+		{value: Null{}, want: "", held: false},
+		{value: String(""), want: "", held: true},
+	}
+	for _, tc := range cases {
+		if got := Is(tc.value, tc.want); got != tc.held {
+			t.Errorf("Is(%#v, %q) = %v, want %v", tc.value, tc.want, got, tc.held)
+		}
+	}
+}

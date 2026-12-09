@@ -82,6 +82,65 @@ func (o Object) With(members ...Member) Object {
 	return out
 }
 
+// At follows path from value, a string step a key of an object and an int step an index of an array; nil where a
+// step finds nothing, which Num reads as NaN and Truthy and Is as false.
+func At(value Value, path ...any) Value {
+	for _, step := range path {
+		switch step := step.(type) {
+		case string:
+			obj, ok := value.(Object)
+			if !ok {
+				return nil
+			}
+			value = obj.Get(step)
+		case int:
+			arr, ok := value.(Array)
+			if !ok || step < 0 || step >= len(arr) {
+				return nil
+			}
+			value = arr[step]
+		default:
+			panic(fmt.Sprintf("ojson: a path step is a key or an index, not %T", step))
+		}
+	}
+	return value
+}
+
+// Num is a number's value, NaN for anything else: every comparison with it fails, as JavaScript's with undefined.
+func Num(value Value) float64 {
+	text, ok := value.(Number)
+	if !ok {
+		return math.NaN()
+	}
+	parsed, err := strconv.ParseFloat(string(text), 64)
+	if err != nil {
+		return math.NaN()
+	}
+	return parsed
+}
+
+// Truthy is JavaScript's truthiness of value; nil (undefined) and Null are false.
+func Truthy(value Value) bool {
+	switch typed := value.(type) {
+	case Bool:
+		return bool(typed)
+	case Number:
+		parsed := Num(typed)
+		return parsed != 0 && !math.IsNaN(parsed)
+	case String:
+		return typed != ""
+	case Object, Array:
+		return true
+	}
+	return false
+}
+
+// Is holds where value is the string want, and for nothing else.
+func Is(value Value, want string) bool {
+	text, ok := value.(String)
+	return ok && string(text) == want
+}
+
 func Parse(raw []byte) (Value, error) {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()

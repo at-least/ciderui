@@ -8,22 +8,7 @@ import (
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
-	"github.com/at-least/ciderui/internal/probe"
 )
-
-func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
-	t.Parallel()
-
-	if got := number(ojson.Number("0.9125")); got != 0.9125 {
-		t.Errorf("number(0.9125) = %v, want 0.9125", got)
-	}
-	if got := number(ojson.Number("bad")); !math.IsNaN(got) {
-		t.Errorf("number(bad) = %v, want NaN", got)
-	}
-	if got := number(ojson.String("0.9")); !math.IsNaN(got) {
-		t.Errorf("number(string) = %v, want NaN", got)
-	}
-}
 
 func TestIOUIsAPairsShareAndNaNWhereItHasNone(t *testing.T) {
 	t.Parallel()
@@ -293,47 +278,5 @@ func TestPassedSaysTheMark(t *testing.T) {
 		if got := passed(tc.what); got != tc.want {
 			t.Errorf("passed(%q) = %q, want %q", tc.what, got, tc.want)
 		}
-	}
-}
-
-type closingPage struct {
-	probe.Page
-
-	closed   int
-	closeErr error
-}
-
-func (p *closingPage) Close() error {
-	p.closed++
-	return p.closeErr
-}
-
-func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
-	t.Parallel()
-
-	errRun := errors.New("run failed")
-	errClose := errors.New("close failed")
-	cases := []struct {
-		name     string
-		runErr   error
-		closeErr error
-		want     error
-	}{
-		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
-		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
-		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
-		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-			page := &closingPage{Page: nil, closed: 0, closeErr: tc.closeErr}
-			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
-				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
-			}
-			if page.closed != 1 {
-				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
-			}
-		})
 	}
 }

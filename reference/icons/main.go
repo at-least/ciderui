@@ -13,12 +13,12 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 	"github.com/mxschmitt/playwright-go"
 )
 
@@ -31,14 +31,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: go run ./reference/icons form|lines|nav|pager|search")
 		os.Exit(2)
 	}
-	pass, err := probes[os.Args[1]]()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	if !pass {
-		os.Exit(1)
-	}
+	held, err := probes[os.Args[1]]()
+	os.Exit(probecmd.Finish(held, err))
 }
 
 func svgJS() (string, error) {
@@ -53,21 +47,9 @@ func quote(value ojson.Value) string { return string(ojson.Marshal(value)) }
 
 func quoteString(text string) string { return quote(ojson.String(text)) }
 
-func number(value ojson.Value) float64 {
-	raw, ok := value.(ojson.Number)
-	if !ok {
-		return math.NaN()
-	}
-	parsed, err := strconv.ParseFloat(string(raw), 64)
-	if err != nil {
-		return math.NaN()
-	}
-	return parsed
-}
-
 func iou(value ojson.Value) float64 {
 	obj, _ := value.(ojson.Object)
-	return number(obj.Get("iou"))
+	return ojson.Num(obj.Get("iou"))
 }
 
 func object(value ojson.Value, what string) (ojson.Object, error) {
@@ -84,13 +66,6 @@ func svgPair(value ojson.Value, what string) (ojson.Value, ojson.Value, error) {
 		return nil, nil, fmt.Errorf("%s gave %v", what, value)
 	}
 	return pair[0], pair[1], nil
-}
-
-func closeAfter(page probe.Page, err error) error {
-	if cerr := page.Close(); err == nil {
-		err = cerr
-	}
-	return err
 }
 
 type iconRecord struct {
@@ -159,11 +134,6 @@ func openPointsSummary(apple ojson.Object) string {
 		}
 	}
 	return strings.Join(open, "; ")
-}
-
-type exampleCheck struct {
-	key string
-	ok  bool
 }
 
 func passed(what string) string {
@@ -248,7 +218,7 @@ func form() (bool, error) {
     const ctx = document.createElement('canvas').getContext('2d'); ctx.font = font;
     return { char: 'U+F312', size, advance: em(ctx.measureText(ch).width), ink: { left: em(l - X), right: em(r + 1 - X), top: em(BASE - t), bottom: em(BASE - b - 1) }, iou: +(both / either).toFixed(4) };
   })()`)
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -311,7 +281,7 @@ func form() (bool, error) {
 		}
 		return placeObj.With(ojson.Member{Key: "rowHeight", Value: ojson.Float(box.Height)}), nil
 	}()
-	err = closeAfter(scaled, err)
+	err = probecmd.CloseAfter(err, scaled)
 	if err != nil {
 		return false, err
 	}
@@ -333,7 +303,7 @@ func form() (bool, error) {
 		return page.Run("(async () => {\n" + src + "\nconst a = await raster(" + quote(apple) + ", 20), o = await raster(" + quoteString(dropdown) + ", 20);\nreturn { appleBox: a.box, oursBox: o.box, iou: compare(a, o), rows: [10, 12, 13.5].map(y => [y, a.runs('row', y), o.runs('row', y)]) };\n})()")
 	}()
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -344,11 +314,8 @@ func form() (bool, error) {
 		return false, err
 	}
 	printResult(label, result)
-	if alertShipped {
-		fmt.Println("ok   alert is the examples'")
-	} else {
-		fmt.Println("FAIL alert is the examples'")
-	}
+	checkLines, _ := probecmd.Lines("", []probecmd.Claim{{Text: "alert is the examples'", OK: alertShipped}})
+	fmt.Print(checkLines)
 	pass := iou(result.Get("alert")) >= mark && alertShipped
 	if pass {
 		fmt.Println(passed("the alert") + "; the dropdown is recorded alone")
@@ -381,13 +348,13 @@ func lines() (bool, error) {
 		return false, srcErr
 	}
 	// before opening a browser or overwriting results/lines.json
-	checks := make([]exampleCheck, 0, len(ours))
+	checks := make([]probecmd.Claim, 0, len(ours))
 	for _, member := range ours {
 		exampleHTML, exErr := readExample(examples[member.Key])
 		if exErr != nil {
 			return false, exErr
 		}
-		checks = append(checks, exampleCheck{key: member.Key, ok: exampleContainsIcon(exampleHTML, member.Value)})
+		checks = append(checks, probecmd.Claim{Text: member.Key + " is its component's example's", OK: exampleContainsIcon(exampleHTML, member.Value)})
 	}
 	apple := ojson.Object{}
 	for _, target := range []struct {
@@ -407,7 +374,7 @@ func lines() (bool, error) {
 			page.Playwright().WaitForTimeout(2500)
 			return page.Run("Promise.resolve(" + read(target.selector) + ")")
 		}()
-		err = closeAfter(page, err)
+		err = probecmd.CloseAfter(err, page)
 		if err != nil {
 			return false, err
 		}
@@ -426,7 +393,7 @@ for (const k of Object.keys(ours)) {
 return out;
 })()`)
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -438,15 +405,9 @@ return out;
 		return false, err
 	}
 	printResult(label, result)
-	pass := allAtOrAboveMark(ours, result)
-	for _, check := range checks {
-		if check.ok {
-			fmt.Printf("ok   %s is its component's example's\n", check.key)
-		} else {
-			fmt.Printf("FAIL %s is its component's example's\n", check.key)
-		}
-		pass = pass && check.ok
-	}
+	checkLines, shipped := probecmd.Lines("", checks)
+	fmt.Print(checkLines)
+	pass := allAtOrAboveMark(ours, result) && shipped
 	passLine(pass, "FAIL: below 0.85")
 	return pass, nil
 }
@@ -471,12 +432,12 @@ func nav() (bool, error) {
 	if exErr != nil {
 		return false, exErr
 	}
-	var checks []exampleCheck
+	var checks []probecmd.Claim
 	for _, member := range ours {
 		if member.Key == "menu-open" {
 			continue
 		}
-		checks = append(checks, exampleCheck{key: member.Key, ok: exampleContainsIcon(exampleHTML, member.Value)})
+		checks = append(checks, probecmd.Claim{Text: member.Key + " is the example's", OK: exampleContainsIcon(exampleHTML, member.Value)})
 	}
 	page, err := probe.Open("chromium", "https://www.apple.com/", nil)
 	if err != nil {
@@ -524,7 +485,7 @@ return out;
 })()`)
 	}()
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -536,15 +497,8 @@ return out;
 		return false, err
 	}
 	printResult(label, result)
-	shipped := true
-	for _, check := range checks {
-		if check.ok {
-			fmt.Printf("ok   %s is the example's\n", check.key)
-		} else {
-			fmt.Printf("FAIL %s is the example's\n", check.key)
-		}
-		shipped = shipped && check.ok
-	}
+	checkLines, shipped := probecmd.Lines("", checks)
+	fmt.Print(checkLines)
 	pass := allAtOrAboveMark(ours, result) && shipped
 	passLine(pass, "FAIL: below 0.85")
 	return pass, nil
@@ -610,7 +564,7 @@ func pager() (bool, error) {
 		return page.Run("(async () => {\n" + src + "\nconst pair = async (a, o) => { const A = await raster(a, 4), O = await raster(o, 4); return { appleBox: A.box, oursBox: O.box, iou: compare(A, O) }; };\nreturn { left: await pair(" + quote(first) + ", " + quoteString(left) + "), right: await pair(" + quote(second) + ", " + quoteString(right) + ") };\n})()")
 	}()
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -662,7 +616,7 @@ func search() (bool, error) {
 		return page.Run("(async () => {\n" + src + "\nconst pair = async (a, o) => { const A = await raster(a, 20), O = await raster(o, 20); return { appleBox: A.box, oursBox: O.box, iou: compare(A, O), rows: [10.87].map(y => [y, A.runs('row', y), O.runs('row', y)]) }; };\nreturn { magnifier: await pair(" + quote(first) + ", " + quoteString(magnifier) + "), reset: await pair(" + quote(second) + ", " + quoteString(reset) + ") };\n})()")
 	}()
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}

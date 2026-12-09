@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -284,11 +283,13 @@ func TestEvaluateContent1920HoldsTheColumnCentered(t *testing.T) {
 
 func heldMeasurements() measurements {
 	return measurements{
-		tabsRow:     rowRead{wrap: "nowrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "31", scrollWidth: "372", clientWidth: "320"}.object(),
-		focus:       focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "265", tabEnd: "320"}.object(),
-		content900:  ojson.Object{{Key: "display", Value: ojson.String("block")}},
-		content1200: column1200(),
-		content1920: column1920(),
+		frames: map[string]ojson.Value{
+			"tabs-320":     rowRead{wrap: "nowrap", scrollHeight: "30", clientHeight: "30", offsetHeight: "31", scrollWidth: "372", clientWidth: "320"}.object(),
+			"content-900":  ojson.Object{{Key: "display", Value: ojson.String("block")}},
+			"content-1200": column1200(),
+			"content-1920": column1920(),
+		},
+		focus: focusRead{focused: true, focusVisible: true, outlineOffset: "-2px", tabStart: "265", tabEnd: "320"}.object(),
 	}
 }
 
@@ -333,66 +334,18 @@ func TestEvaluateClaimsFailsOnAFocusReadThatIsNoObject(t *testing.T) {
 	}
 }
 
-func TestGetFollowsAPathAndIsNilOutsideWhatItReads(t *testing.T) {
+func TestEvaluateClaimsFailsOnAFrameTheTableLacks(t *testing.T) {
 	t.Parallel()
 
-	nested := ojson.Object{
-		{Key: "arr", Value: ojson.Array{ojson.Number("10"), ojson.String("hi")}},
-	}
-	cases := []struct {
-		name string
-		path []any
-		want ojson.Value
-	}{
-		{name: "an array's item", path: []any{"arr", 1}, want: ojson.String("hi")},
-		{name: "before the array", path: []any{"arr", -1}, want: nil},
-		{name: "one past the array's end", path: []any{"arr", 2}, want: nil},
-		{name: "far past the array's end", path: []any{"arr", 5}, want: nil},
-		{name: "a key of a missing member", path: []any{"missing", "x"}, want: nil},
-	}
-	for _, tc := range cases {
-		if got := get(nested, tc.path...); got != tc.want {
-			t.Errorf("get(nested, %v) = %#v, want %#v", tc.path, got, tc.want)
+	for _, id := range []string{"tabs-320", "content-900", "content-1200", "content-1920"} {
+		measured := heldMeasurements()
+		delete(measured.frames, id)
+		results, err := evaluateClaims(measured)
+		if want := "the frames table has no " + id; err == nil || err.Error() != want {
+			t.Errorf("evaluateClaims(no %s): error %v, want %s", id, err, want)
 		}
-	}
-}
-
-func TestNumberValueIsNaNForWhatIsNoNumber(t *testing.T) {
-	t.Parallel()
-
-	if got := numberValue(ojson.Number("42.5")); got != 42.5 {
-		t.Errorf("numberValue(42.5) = %v, want 42.5", got)
-	}
-	if got := numberValue(ojson.String("42")); !math.IsNaN(got) {
-		t.Errorf("numberValue(String) = %v, want NaN", got)
-	}
-	if got := numberValue(ojson.Number("nope")); !math.IsNaN(got) {
-		t.Errorf("numberValue(bad Number) = %v, want NaN", got)
-	}
-}
-
-func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
-	t.Parallel()
-
-	cases := []struct {
-		name  string
-		value ojson.Value
-		want  bool
-	}{
-		{name: "undefined", value: nil, want: false},
-		{name: "null", value: ojson.Null{}, want: false},
-		{name: "false", value: ojson.Bool(false), want: false},
-		{name: "zero", value: ojson.Number("0"), want: false},
-		{name: "the empty string", value: ojson.String(""), want: false},
-		{name: "true", value: ojson.Bool(true), want: true},
-		{name: "a number", value: ojson.Number("1"), want: true},
-		{name: "a string", value: ojson.String("x"), want: true},
-		{name: "an empty object", value: ojson.Object{}, want: true},
-		{name: "an empty array", value: ojson.Array{}, want: true},
-	}
-	for _, tc := range cases {
-		if got := truthy(tc.value); got != tc.want {
-			t.Errorf("truthy(%s) = %v, want %v", tc.name, got, tc.want)
+		if results != nil {
+			t.Errorf("evaluateClaims(no %s) = %d claims, want none", id, len(results))
 		}
 	}
 }
@@ -403,28 +356,6 @@ func TestFrameIDIsItsPageThenItsWidth(t *testing.T) {
 	}
 	if got := frames[len(frames)-1].id(); got != "content-1920" {
 		t.Errorf("the last frame's id = %q, want %q", got, "content-1920")
-	}
-}
-
-func TestFrameOfFindsAFrameByItsPageAndWidthWhereverItStands(t *testing.T) {
-	swapped := []frame{frames[0], frames[2], frames[1], frames[3]}
-	for _, tc := range []struct {
-		page  string
-		width int
-		want  frame
-	}{
-		{page: "tabs", width: 320, want: frame{page: "tabs", width: 320, height: 60}},
-		{page: "content", width: 900, want: frame{page: "content", width: 900, height: 200}},
-		{page: "content", width: 1200, want: frame{page: "content", width: 1200, height: 200}},
-		{page: "content", width: 1920, want: frame{page: "content", width: 1920, height: 200}},
-	} {
-		if got, ok := frameOf(swapped, tc.page, tc.width); !ok || got != tc.want {
-			t.Errorf("frameOf(frames with 900 and 1200 swapped, %q, %d) = (%+v, %v), want (%+v, true)", tc.page, tc.width, got, ok, tc.want)
-		}
-	}
-	wantNone := frame{page: "", width: 0, height: 0}
-	if got, ok := frameOf(swapped, "content", 390); ok || got != wantNone {
-		t.Errorf("frameOf(frames, %q, %d) = (%+v, %v), want (%+v, false)", "content", 390, got, ok, wantNone)
 	}
 }
 
@@ -480,11 +411,11 @@ func TestMeasureReadsTheRowTheFocusAndEachColumnInItsOwnFrame(t *testing.T) {
 		got  ojson.Value
 		want ojson.Value
 	}{
-		{name: "tabsRow", got: got.tabsRow, want: ojson.Float(2)},
+		{name: "frames[tabs-320]", got: got.frames["tabs-320"], want: ojson.Float(2)},
 		{name: "focus", got: got.focus, want: ojson.Float(3)},
-		{name: "content900", got: got.content900, want: ojson.Float(4)},
-		{name: "content1200", got: got.content1200, want: ojson.Float(5)},
-		{name: "content1920", got: got.content1920, want: ojson.Float(6)},
+		{name: "frames[content-900]", got: got.frames["content-900"], want: ojson.Float(4)},
+		{name: "frames[content-1200]", got: got.frames["content-1200"], want: ojson.Float(5)},
+		{name: "frames[content-1920]", got: got.frames["content-1920"], want: ojson.Float(6)},
 	}
 	for _, read := range reads {
 		if read.got != read.want {
@@ -504,36 +435,9 @@ func TestMeasureStopsAtTheScriptThatFails(t *testing.T) {
 		if len(page.ran) != failAt {
 			t.Errorf("measure(page failing script %d) ran %d scripts, want %d", failAt, len(page.ran), failAt)
 		}
-		if got.tabsRow != nil || got.focus != nil || got.content900 != nil || got.content1200 != nil || got.content1920 != nil {
+		if got.frames != nil || got.focus != nil {
 			t.Errorf("measure(page failing script %d) = %+v, want no measurement", failAt, got)
 		}
-	}
-}
-
-func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
-	errRun := errors.New("run failed")
-	errClose := errors.New("close failed")
-	cases := []struct {
-		name     string
-		runErr   error
-		closeErr error
-		want     error
-	}{
-		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
-		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
-		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
-		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			page := &readPage{Page: nil, ran: nil, failAt: 0, err: tc.closeErr, closed: 0}
-			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
-				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
-			}
-			if page.closed != 1 {
-				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
-			}
-		})
 	}
 }
 

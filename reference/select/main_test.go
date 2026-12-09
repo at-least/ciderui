@@ -1,9 +1,9 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -86,7 +86,7 @@ func passingDesktopRecord() map[string]any {
 }
 
 func TestClaimsOfOnTheSimulatorFailsTheOneClaimAReportBreaks(t *testing.T) {
-	claims := claimsOf(probe.Simulator, passingIOSRecord())
+	claims := claimsOf(probe.Simulator, pageJSON(passingIOSRecord()))
 	if got, want := len(claims), 5; got != want {
 		t.Fatalf("len(claimsOf(probe.Simulator, ...)) = %d, want %d", got, want)
 	}
@@ -98,11 +98,11 @@ func TestClaimsOfOnTheSimulatorFailsTheOneClaimAReportBreaks(t *testing.T) {
 		"where it cannot, the same long press selects nothing",
 	}
 	for i, item := range claims {
-		if !item.ok {
-			t.Errorf("claim[%d] (%s) = false, want true", i, item.name)
+		if !item.OK {
+			t.Errorf("claim[%d] (%s) = false, want true", i, item.Text)
 		}
-		if item.name != wantNames[i] {
-			t.Errorf("claim[%d].name = %q, want %q", i, item.name, wantNames[i])
+		if item.Text != wantNames[i] {
+			t.Errorf("claim[%d].Text = %q, want %q", i, item.Text, wantNames[i])
 		}
 	}
 
@@ -179,11 +179,11 @@ func TestClaimsOfOnTheSimulatorFailsTheOneClaimAReportBreaks(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := passingIOSRecord()
 			tc.mutate(rec)
-			got := claimsOf(probe.Simulator, rec)
+			got := claimsOf(probe.Simulator, pageJSON(rec))
 			for i, item := range got {
 				want := i != tc.failIndex
-				if item.ok != want {
-					t.Errorf("claim[%d] (%s) = %v, want %v", i, item.name, item.ok, want)
+				if item.OK != want {
+					t.Errorf("claim[%d] (%s) = %v, want %v", i, item.Text, item.OK, want)
 				}
 			}
 		})
@@ -191,7 +191,7 @@ func TestClaimsOfOnTheSimulatorFailsTheOneClaimAReportBreaks(t *testing.T) {
 }
 
 func TestClaimsOfByThePointerFailsTheOneClaimAStateBreaks(t *testing.T) {
-	claims := claimsOf(probe.Playwright, passingDesktopRecord())
+	claims := claimsOf(probe.Playwright, pageJSON(passingDesktopRecord()))
 	if got, want := len(claims), 10; got != want {
 		t.Fatalf("len(claimsOf(probe.Playwright, ...)) = %d, want %d", got, want)
 	}
@@ -208,11 +208,11 @@ func TestClaimsOfByThePointerFailsTheOneClaimAStateBreaks(t *testing.T) {
 		"Select All (the command key and A) in the field selects its text whole",
 	}
 	for i, item := range claims {
-		if !item.ok {
-			t.Errorf("claim[%d] (%s) = false, want true", i, item.name)
+		if !item.OK {
+			t.Errorf("claim[%d] (%s) = false, want true", i, item.Text)
 		}
-		if item.name != wantNames[i] {
-			t.Errorf("claim[%d].name = %q, want %q", i, item.name, wantNames[i])
+		if item.Text != wantNames[i] {
+			t.Errorf("claim[%d].Text = %q, want %q", i, item.Text, wantNames[i])
 		}
 	}
 
@@ -223,9 +223,9 @@ func TestClaimsOfByThePointerFailsTheOneClaimAStateBreaks(t *testing.T) {
 				"bar": []any{"", "none"},
 			},
 		}
-		got := claimsOf(probe.Playwright, rec)
-		if !got[0].ok {
-			t.Errorf("claim[0] (%s) = false, want true", got[0].name)
+		got := claimsOf(probe.Playwright, pageJSON(rec))
+		if !got[0].OK {
+			t.Errorf("claim[0] (%s) = false, want true", got[0].Text)
 		}
 	})
 
@@ -372,15 +372,47 @@ func TestClaimsOfByThePointerFailsTheOneClaimAStateBreaks(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := passingDesktopRecord()
 			tc.mutate(rec)
-			got := claimsOf(probe.Playwright, rec)
+			got := claimsOf(probe.Playwright, pageJSON(rec))
 			for i, item := range got {
 				want := i != tc.failIndex
-				if item.ok != want {
-					t.Errorf("claim[%d] (%s) = %v, want %v", i, item.name, item.ok, want)
+				if item.OK != want {
+					t.Errorf("claim[%d] (%s) = %v, want %v", i, item.Text, item.OK, want)
 				}
 			}
 		})
 	}
+}
+
+func TestTrimmedIsHoldsATrimmedStringAndNothingThatIsNoString(t *testing.T) {
+	cases := []struct {
+		value ojson.Value
+		want  string
+		held  bool
+	}{
+		{value: ojson.String("  Explore \n"), want: "Explore", held: true},
+		{value: ojson.String("Explored"), want: "Explore", held: false},
+		{value: ojson.String(" "), want: "", held: true},
+		{value: nil, want: "", held: false},
+		{value: ojson.Null{}, want: "", held: false},
+	}
+	for _, tc := range cases {
+		if got := trimmedIs(tc.value, tc.want); got != tc.held {
+			t.Errorf("trimmedIs(%#v, %q) = %v, want %v", tc.value, tc.want, got, tc.held)
+		}
+	}
+}
+
+// the record as the page's JSON reads: written in Go's maps for its cases to change one value each
+func pageJSON(value any) ojson.Value {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		panic(err)
+	}
+	parsed, err := ojson.Parse(raw)
+	if err != nil {
+		panic(err)
+	}
+	return parsed
 }
 
 func TestPutAddsEachValueUnderItsKeyAndLeavesTheObjectGiven(t *testing.T) {
@@ -418,50 +450,6 @@ func TestPutFailsNamingTheKeysWhenTheValuesAreNotAsMany(t *testing.T) {
 				t.Errorf("put(base, %v, %d values) = %v, want nil", tc.keys, len(tc.values), got)
 			}
 		})
-	}
-}
-
-func TestTrimTrimsAStringAndIsNilForWhatIsNone(t *testing.T) {
-	if got := trim("  Explore \n"); got != "Explore" {
-		t.Errorf("trim(string) = %v, want %q", got, "Explore")
-	}
-	if got := trim(nil); got != nil {
-		t.Errorf("trim(nil) = %v, want nil", got)
-	}
-}
-
-func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
-	if got := number(float64(3)); got != 3 {
-		t.Errorf("number(3) = %v, want 3", got)
-	}
-	if got := number("3"); !math.IsNaN(got) {
-		t.Errorf("number(string) = %v, want NaN", got)
-	}
-}
-
-func TestAtFollowsAPathAndIsNilOutsideAList(t *testing.T) {
-	nested := map[string]any{"items": []any{"zero", "one"}}
-	if got := at(nested, "items", 1); got != "one" {
-		t.Errorf("at(nested, items, 1) = %v, want %q", got, "one")
-	}
-	if got := at(nested, "items", -1); got != nil {
-		t.Errorf("at(nested, items, -1) = %v, want nil", got)
-	}
-	if got := at(nested, "items", 2); got != nil {
-		t.Errorf("at(nested, items, 2) = %v, want nil", got)
-	}
-	if got := at(nested, "missing"); got != nil {
-		t.Errorf("at(nested, missing) = %v, want nil", got)
-	}
-}
-
-func TestJSOfNothingIsNothing(t *testing.T) {
-	decoded, err := js(nil)
-	if err != nil {
-		t.Fatalf("js(nil) error = %v, want nil", err)
-	}
-	if decoded != nil {
-		t.Errorf("js(nil) = %v, want nil", decoded)
 	}
 }
 
@@ -525,8 +513,8 @@ func pointerCalls() []string {
 
 func TestInBrowserDrivesBothPagesAndKeepsEachStateUnderItsKey(t *testing.T) {
 	page := &stepPage{Page: nil, log: nil, failAt: 0, err: nil}
-	got := ojson.Object{}
-	if err := inBrowser(page, probe.Playwright, "http://127.0.0.1:1", &got); err != nil {
+	got, err := inBrowser(page, probe.Playwright, "http://127.0.0.1:1")
+	if err != nil {
 		t.Fatalf("inBrowser(page, Playwright): %v", err)
 	}
 	if want := pointerCalls(); !slices.Equal(page.log, want) {
@@ -550,8 +538,7 @@ func TestInBrowserStopsAtTheCallThatFails(t *testing.T) {
 	for failAt, line := range pointerCalls() {
 		t.Run(fmt.Sprintf("call %d %s", failAt+1, line), func(t *testing.T) {
 			page := &stepPage{Page: nil, log: nil, failAt: failAt + 1, err: errCall}
-			got := ojson.Object{}
-			if err := inBrowser(page, probe.Playwright, "http://127.0.0.1:1", &got); !errors.Is(err, errCall) {
+			if _, err := inBrowser(page, probe.Playwright, "http://127.0.0.1:1"); !errors.Is(err, errCall) {
 				t.Errorf("inBrowser(page failing call %d): error %v, want %v", failAt+1, err, errCall)
 			}
 			if len(page.log) != failAt+1 {
@@ -561,16 +548,16 @@ func TestInBrowserStopsAtTheCallThatFails(t *testing.T) {
 	}
 }
 
-func TestRecordStepKeepsNoStateItCouldNotRead(t *testing.T) {
+func TestInBrowserKeepsNoStateItCouldNotRead(t *testing.T) {
 	errRead := errors.New("no state")
-	page := &stepPage{Page: nil, log: nil, failAt: 2, err: errRead}
-	got := ojson.Object{}
-	err := recordStep(page, &got, step{key: "opened", act: func() error { return nil }, ms: 300})
+	// the fifth call is the first state's read, plainAll's
+	page := &stepPage{Page: nil, log: nil, failAt: 5, err: errRead}
+	got, err := inBrowser(page, probe.Playwright, "http://127.0.0.1:1")
 	if !errors.Is(err, errRead) {
-		t.Errorf("recordStep(page failing the state's read): error %v, want %v", err, errRead)
+		t.Errorf("inBrowser(page failing the first state's read): error %v, want %v", err, errRead)
 	}
 	if len(got) != 0 {
-		t.Errorf("recordStep(page failing the state's read) kept %v, want nothing", got)
+		t.Errorf("inBrowser(page failing the first state's read) kept %v, want nothing", got)
 	}
 }
 

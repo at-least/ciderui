@@ -1,7 +1,6 @@
 package main
 
 import (
-	"math"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
@@ -139,17 +138,6 @@ func TestFormatSummaryWritesAPagesLandingInOneLine(t *testing.T) {
 	wantWithoutRules := "macbook-air at 390px (ac-localnav, fixed, 52px): the note under the nav, its top 0px, the nav's foot 96px; scroll-margin-top 0px before the click, 0px after (inline: none; set by no readable rule; 0 sheets unreadable); the root's scroll-padding-top 0px"
 	if gotWithoutRules != wantWithoutRules {
 		t.Errorf("formatSummary(withoutRules) =\n%q\nwant:\n%q", gotWithoutRules, wantWithoutRules)
-	}
-}
-
-func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
-	if got := number(ojson.Number("52.25")); got != 52.25 {
-		t.Errorf("number(52.25) = %v, want 52.25", got)
-	}
-	for _, value := range []ojson.Value{ojson.String("52"), ojson.Number("not-a-number"), nil} {
-		if got := number(value); !math.IsNaN(got) {
-			t.Errorf("number(%#v) = %v, want NaN", value, got)
-		}
 	}
 }
 

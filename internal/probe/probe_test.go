@@ -245,6 +245,48 @@ func TestBrowserRefusesANameOpenHasNoBrowserFor(t *testing.T) {
 	}
 }
 
+func TestBrowserRefusesANameOutsideTheCommandsOwnListingThem(t *testing.T) {
+	cases := []struct {
+		name  string
+		takes []string
+		want  string
+	}{
+		{name: "safari", takes: []string{"chromium"}, want: "no browser safari: chromium"},
+		{name: "safari", takes: []string{"chromium", "ios"}, want: "no browser safari: chromium or ios"},
+		{name: "safari", takes: []string{"chromium", "firefox", "ios"}, want: "no browser safari: chromium, firefox or ios"},
+		{name: "netscape", takes: []string{"chromium", "chrome", "firefox", "ios"}, want: "no browser netscape: chromium, chrome, firefox or ios"},
+	}
+	for _, tc := range cases {
+		got, err := Browser(tc.name, tc.takes...)
+		if err == nil || err.Error() != tc.want || errors.Is(err, ErrNoBrowser) || got != "" {
+			t.Errorf("Browser(%q, %q) = (%q, %v), want (\"\", %q)", tc.name, tc.takes, got, err, tc.want)
+		}
+	}
+}
+
+func TestBrowserGivesANameAmongTheCommandsOwn(t *testing.T) {
+	if got, err := Browser("ios", "chromium", "ios"); err != nil || got != "ios" {
+		t.Errorf("Browser(ios, chromium, ios) = (%q, %v), want (\"ios\", nil)", got, err)
+	}
+}
+
+func TestBrowserWithNoneNamedListsTheCommandsOwn(t *testing.T) {
+	cases := []struct {
+		takes []string
+		want  string
+	}{
+		{takes: []string{"chromium"}, want: "BROWSER=chromium names the browser"},
+		{takes: []string{"chromium", "ios"}, want: "BROWSER=chromium|ios names the browser"},
+		{takes: []string{"chromium", "firefox", "ios"}, want: "BROWSER=chromium|firefox|ios names the browser"},
+	}
+	for _, tc := range cases {
+		got, err := Browser("", tc.takes...)
+		if err == nil || err.Error() != tc.want || !errors.Is(err, ErrNoBrowser) || got != "" {
+			t.Errorf("Browser(\"\", %q) = (%q, %v), want (\"\", %q), ErrNoBrowser", tc.takes, got, err, tc.want)
+		}
+	}
+}
+
 func TestLaunchRefusesABrowserPlaywrightHasNot(t *testing.T) {
 	for _, name := range []string{"safari", "ios", "netscape"} {
 		if _, err := Launch(name, nil); err == nil || err.Error() != "probe: launch "+name+": no Playwright browser" {
@@ -595,7 +637,7 @@ func TestBrowsersTable(t *testing.T) {
 		{"safari", Safari, "", ""},
 		{"ios", Simulator, "", ""},
 	} {
-		known, ok := browsers[tc.name]
+		known, ok := browserNamed(tc.name)
 		if want := (playwrightTarget{engine: tc.engine, channel: tc.channel}); !ok || known.drive != tc.drive || known.target != want {
 			t.Errorf("browsers[%s] = (%+v, %v), want drive %d and %+v", tc.name, known, ok, tc.drive, want)
 		}

@@ -1,46 +1,29 @@
 // Command details: BROWSER=safari|ios|chrome|chromium|firefox go run ./reference/details:
-// MEASURED.md holds its claims and method. It writes page.html and ring.html first
-// (page.go), then runs.
+// MEASURED.md holds its claims and method. Once BROWSER names a browser it writes
+// page.html and ring.html (page.go), then runs.
 package main
 
 import (
-	"errors"
 	"fmt"
-	"math"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func main() {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(probecmd.Finish(false, err))
 	}
-	pageHTML, ringHTML, err := writePages(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	allHeld, err := run(pageHTML, ringHTML)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, probe.ErrNoBrowser) {
-			os.Exit(2)
-		}
-		os.Exit(1)
-	}
-	if !allHeld {
-		os.Exit(1)
-	}
+	held, err := run(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	os.Exit(probecmd.Finish(held, err))
 }
 
 const item = ".cui-accordion-item:nth-child(2)"
@@ -58,23 +41,26 @@ func quoted(text string) string {
 	return string(ojson.Marshal(ojson.String(text)))
 }
 
-type claim struct {
-	text string
-	ok   bool
+// on the simulator the question is clicked by script and nothing is pressed, so no ring is read
+func said(drive probe.Drive) string {
+	if drive == probe.Simulator {
+		return " (clicked by script; no Tab, no ring read)"
+	}
+	return ""
 }
 
 // a side shown: at least a column of the screen's pixels the element's
 // height in the accent, beside it
 func ringSideShown(result ojson.Value, side string) bool {
-	return truthy(get(result, "focused")) && truthy(get(result, "visible")) && number(get(result, side)) >= number(get(result, "height"))*number(get(result, "scale"))
+	return ojson.Truthy(ojson.At(result, "focused")) && ojson.Truthy(ojson.At(result, "visible")) && ojson.Num(ojson.At(result, side)) >= ojson.Num(ojson.At(result, "height"))*ojson.Num(ojson.At(result, "scale"))
 }
 
-func claimsOf(got ojson.Object) []claim {
+func claimsOf(got ojson.Object) []probecmd.Claim {
 	closed, opening, opened := got.Get("closed"), got.Get("opening"), got.Get("opened")
-	claims := []claim{
-		{"it opens with no script, its answer shown", !truthy(get(closed, "open")) && truthy(get(opened, "open")) && number(get(opened, "item")) > number(get(closed, "item"))+30 && number(get(opened, "answer")) > 30},
-		{"its chevron turned up", is(get(opened, "chevron"), "matrix(1, 0, 0, -1, 0, 0)")},
-		{"it opens at once (its full height 120ms on)", number(get(opening, "item")) == number(get(opened, "item"))},
+	claims := []probecmd.Claim{
+		{Text: "it opens with no script, its answer shown", OK: !ojson.Truthy(ojson.At(closed, "open")) && ojson.Truthy(ojson.At(opened, "open")) && ojson.Num(ojson.At(opened, "item")) > ojson.Num(ojson.At(closed, "item"))+30 && ojson.Num(ojson.At(opened, "answer")) > 30},
+		{Text: "its chevron turned up", OK: ojson.Is(ojson.At(opened, "chevron"), "matrix(1, 0, 0, -1, 0, 0)")},
+		{Text: "it opens at once (its full height 120ms on)", OK: ojson.Num(ojson.At(opening, "item")) == ojson.Num(ojson.At(opened, "item"))},
 	}
 	ringsGot, _ := got.Get("rings").(ojson.Object)
 	for _, member := range ringsGot {
@@ -83,16 +69,20 @@ func claimsOf(got ojson.Object) []claim {
 		if name == "question" {
 			what, right = "question in an answer", ", and its right"
 		}
-		claims = append(claims, claim{
-			fmt.Sprintf("the %s, focused by the keyboard at %spx: its ring's left side shown%s", what, width, right),
-			ringSideShown(member.Value, "left") && (name != "question" || ringSideShown(member.Value, "right")),
+		claims = append(claims, probecmd.Claim{
+			Text: fmt.Sprintf("the %s, focused by the keyboard at %spx: its ring's left side shown%s", what, width, right),
+			OK:   ringSideShown(member.Value, "left") && (name != "question" || ringSideShown(member.Value, "right")),
 		})
 	}
 	return claims
 }
 
-func run(pageHTML, ringHTML []byte) (bool, error) {
+func run(tools *pinned.Cache) (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
+	if err != nil {
+		return false, err
+	}
+	pageHTML, ringHTML, err := writePages(tools)
 	if err != nil {
 		return false, err
 	}
@@ -116,27 +106,20 @@ func run(pageHTML, ringHTML []byte) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	got, err := steps(page, runTarget{drive: probe.DriveOf(browser), origin: origin, ringJS: string(ringJS)})
+	drive := probe.DriveOf(browser)
+	got, err := steps(page, runTarget{drive: drive, origin: origin, ringJS: string(ringJS)})
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
 	if err := probe.Record(kit.ResultsDir("details"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
 		return false, err
 	}
-	claims := claimsOf(got)
-	fmt.Println(label)
-	allHeld := true
-	for _, entry := range claims {
-		allHeld = allHeld && entry.ok
-		mark := "ok  "
-		if !entry.ok {
-			mark = "FAIL"
-		}
-		fmt.Printf("%s %s\n", mark, entry.text)
-	}
-	return allHeld, nil
+	fmt.Println(label + said(drive))
+	lines, held := probecmd.Lines("", claimsOf(got))
+	fmt.Print(lines)
+	return held, nil
 }
 
 type runTarget struct {
@@ -157,7 +140,7 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 			if err != nil {
 				return nil, err
 			}
-			if truthy(hasFocus) {
+			if ojson.Truthy(hasFocus) {
 				return ojson.Float(float64(i * 250)), nil
 			}
 			if _, err := page.Run(probe.Wait(250)); err != nil {
@@ -230,14 +213,14 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 					if err != nil {
 						return nil, err
 					}
-					focused = truthy(active)
+					focused = ojson.Truthy(active)
 				}
 				if err := wait(300); err != nil {
 					return nil, err
 				}
 				// read again, up to three times, if the window was behind as it was read
 				var res ojson.Value = ojson.Object{{Key: "focused", Value: ojson.Bool(focused)}}
-				for tries := 0; focused && tries < 3 && !truthy(get(res, "hasFocus")); tries++ {
+				for tries := 0; focused && tries < 3 && !ojson.Truthy(ojson.At(res, "hasFocus")); tries++ {
 					ringWait, err := front()
 					if err != nil {
 						return nil, err
@@ -257,53 +240,4 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		ringsGot = ringResults
 	}
 	return ojson.Object{{Key: "waited", Value: waited}, {Key: "closed", Value: closed}, {Key: "opening", Value: opening}, {Key: "opened", Value: opened}, {Key: "rings", Value: ringsGot}}, nil
-}
-
-func closeAfter(page probe.Page, err error) error {
-	if cerr := page.Close(); err == nil {
-		err = cerr
-	}
-	return err
-}
-
-func get(value ojson.Value, key string) ojson.Value {
-	obj, ok := value.(ojson.Object)
-	if !ok {
-		return nil
-	}
-	return obj.Get(key)
-}
-
-// a number's value; NaN for anything else, so a comparison with what is not
-// a number fails as JavaScript's with undefined does
-func number(value ojson.Value) float64 {
-	raw, ok := value.(ojson.Number)
-	if !ok {
-		return math.NaN()
-	}
-	parsed, err := strconv.ParseFloat(string(raw), 64)
-	if err != nil {
-		return math.NaN()
-	}
-	return parsed
-}
-
-func is(value ojson.Value, want string) bool {
-	have, ok := value.(ojson.String)
-	return ok && string(have) == want
-}
-
-func truthy(value ojson.Value) bool {
-	switch value := value.(type) {
-	case ojson.Bool:
-		return bool(value)
-	case ojson.Number:
-		parsed := number(value)
-		return parsed != 0 && !math.IsNaN(parsed)
-	case ojson.String:
-		return value != ""
-	case ojson.Object, ojson.Array:
-		return true
-	}
-	return false
 }

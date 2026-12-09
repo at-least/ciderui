@@ -6,7 +6,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"math/big"
@@ -19,25 +18,12 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func main() {
-	passed, err := run()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, probe.ErrNoBrowser) {
-			os.Exit(2)
-		}
-		os.Exit(1)
-	}
-	if !passed {
-		os.Exit(1)
-	}
-}
-
-type checkResult struct {
-	name string
-	ok   bool
+	held, err := run()
+	os.Exit(probecmd.Finish(held, err))
 }
 
 // what stack.js read: the sample's width in the stack, in system-ui and in Inter, the
@@ -47,21 +33,21 @@ type reading struct {
 	fetched, inter                      []string
 }
 
-func checksOf(expect string, got reading) []checkResult {
+func checksOf(expect string, got reading) []probecmd.Claim {
 	same := func(left, right float64) bool { return math.Abs(left-right) < 0.01 }
 	if expect == "sf" {
 		interFetched := slices.ContainsFunc(got.fetched, func(name string) bool { return strings.HasPrefix(name, "inter-") })
-		return []checkResult{
-			{name: "the stack draws the system font", ok: same(got.stackWidth, got.systemWidth)},
-			{name: "the system font is not Inter", ok: !same(got.systemWidth, got.interWidth)},
-			{name: "no Inter face fetched", ok: !interFetched},
-			{name: "every Inter face unloaded", ok: len(got.inter) > 0 && !slices.ContainsFunc(got.inter, func(status string) bool { return status != "unloaded" })},
+		return []probecmd.Claim{
+			{Text: "the stack draws the system font", OK: same(got.stackWidth, got.systemWidth)},
+			{Text: "the system font is not Inter", OK: !same(got.systemWidth, got.interWidth)},
+			{Text: "no Inter face fetched", OK: !interFetched},
+			{Text: "every Inter face unloaded", OK: len(got.inter) > 0 && !slices.ContainsFunc(got.inter, func(status string) bool { return status != "unloaded" })},
 		}
 	}
-	return []checkResult{
-		{name: "the stack draws Inter", ok: same(got.stackWidth, got.interWidth)},
-		{name: "Inter is not the system font here", ok: !same(got.systemWidth, got.interWidth)},
-		{name: "Inter's Latin face fetched", ok: slices.Contains(got.fetched, "inter-roman-latin.woff2")},
+	return []probecmd.Claim{
+		{Text: "the stack draws Inter", OK: same(got.stackWidth, got.interWidth)},
+		{Text: "Inter is not the system font here", OK: !same(got.systemWidth, got.interWidth)},
+		{Text: "Inter's Latin face fetched", OK: slices.Contains(got.fetched, "inter-roman-latin.woff2")},
 	}
 }
 
@@ -92,9 +78,7 @@ func run() (bool, error) {
 	}
 	value, err := page.Run("(async () => {\n" + string(src) + "\nreturn stack();\n})()")
 	label := page.Label()
-	if closeErr := page.Close(); err == nil {
-		err = closeErr
-	}
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -110,19 +94,12 @@ func run() (bool, error) {
 	fmt.Printf("%s\n%s\n", label, plain(result.Get("ua")))
 	fmt.Println("fetched by first paint:", string(ojson.MarshalCompact(before.Get("fetched"))))
 	fmt.Println("Inter's faces then:", string(ojson.MarshalCompact(before.Get("inter"))))
-	stackWidth, systemWidth, interWidth := number(result.Get("stackWidth")), number(result.Get("systemWidth")), number(result.Get("interWidth"))
+	stackWidth, systemWidth, interWidth := ojson.Num(result.Get("stackWidth")), ojson.Num(result.Get("systemWidth")), ojson.Num(result.Get("interWidth"))
 	fmt.Printf("width: stack %spx, system-ui %spx, Inter %spx\n", toFixed(stackWidth, 3), toFixed(systemWidth, 3), toFixed(interWidth, 3))
 	checks := checksOf(expect, reading{stackWidth: stackWidth, systemWidth: systemWidth, interWidth: interWidth, fetched: stringsOf(before.Get("fetched")), inter: stringsOf(before.Get("inter"))})
-	pass := true
-	for _, item := range checks {
-		pass = pass && item.ok
-		mark := "ok  "
-		if !item.ok {
-			mark = "FAIL"
-		}
-		fmt.Printf("%s %s\n", mark, item.name)
-	}
-	if !pass {
+	lines, held := probecmd.Lines("", checks)
+	fmt.Print(lines)
+	if !held {
 		fmt.Printf("FAIL (EXPECT=%s)\n", expect)
 		return false, nil
 	}
@@ -135,18 +112,6 @@ func plain(val ojson.Value) string {
 		return string(str)
 	}
 	return string(ojson.MarshalCompact(val))
-}
-
-func number(val ojson.Value) float64 {
-	raw, ok := val.(ojson.Number)
-	if !ok {
-		return math.NaN()
-	}
-	parsed, err := strconv.ParseFloat(string(raw), 64)
-	if err != nil {
-		return math.NaN()
-	}
-	return parsed
 }
 
 func stringsOf(val ojson.Value) []string {

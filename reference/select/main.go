@@ -3,10 +3,7 @@
 package main
 
 import (
-	"encoding/json"
-	"errors"
 	"fmt"
-	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -15,30 +12,17 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 	"github.com/at-least/ciderui/internal/xcuitest"
 )
 
 func main() {
-	passed, err := run()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, probe.ErrNoBrowser) {
-			os.Exit(2)
-		}
-		os.Exit(1)
-	}
-	if !passed {
-		os.Exit(1)
-	}
+	held, err := run()
+	os.Exit(probecmd.Finish(held, err))
 }
 
 // each ends with the page sending a report
 var simulatorSteps = []string{"Search", "type:mac", "More", "press:Explore"}
-
-type claim struct {
-	name string
-	ok   bool
-}
 
 func run() (bool, error) {
 	browser, err := probe.Browser(os.Getenv("BROWSER"))
@@ -105,10 +89,8 @@ func run() (bool, error) {
 			return false, err
 		}
 		label = page.Label()
-		err = inBrowser(page, drive, origin, &got)
-		if cerr := page.Close(); err == nil {
-			err = cerr
-		}
+		got, err = inBrowser(page, drive, origin)
+		err = probecmd.CloseAfter(err, page)
 		if err != nil {
 			return false, err
 		}
@@ -120,32 +102,19 @@ func run() (bool, error) {
 	if err = probe.Record(kit.ResultsDir("select"), browser+".json", record.With(got...)); err != nil {
 		return false, err
 	}
-
-	parsed, err := js(got)
-	if err != nil {
-		return false, err
-	}
-	claims := claimsOf(drive, parsed)
 	how := ""
 	if drive == probe.Safari {
 		how = " (the search button by its keyboard: Return)"
 	}
 	fmt.Println(label + how)
-	pass := true
-	for _, item := range claims {
-		pass = pass && item.ok
-		mark := "ok  "
-		if !item.ok {
-			mark = "FAIL"
-		}
-		fmt.Printf("%s %s\n", mark, item.name)
-	}
+	lines, held := probecmd.Lines("", claimsOf(drive, got))
+	fmt.Print(lines)
 	seen, _ := got.Get("rest").(ojson.Object)
 	if len(seen) == 0 {
 		seen, _ = got.Get("opened").(ojson.Object)
 	}
 	fmt.Printf("seen: [user-select, -webkit-user-select] %s; supported %s\n", string(ojson.MarshalCompact(seen.Get("userSelect"))), string(ojson.MarshalCompact(seen.Get("supports"))))
-	if !pass {
+	if !held {
 		fmt.Println(string(ojson.Marshal(got)))
 		fmt.Println("FAIL")
 		return false, nil
@@ -165,76 +134,51 @@ func put(dst ojson.Object, keys []string, values ojson.Array) (ojson.Object, err
 	return out, nil
 }
 
-func claimsOf(drive probe.Drive, parsed any) []claim {
+func claimsOf(drive probe.Drive, got ojson.Value) []probecmd.Claim {
 	if drive == probe.Simulator {
 		moved := true
-		for _, row := range []any{at(parsed, "plainMore"), at(parsed, "more")} {
-			moved = moved && at(row, "open") == false && at(row, "moreOpen") == true && at(row, "focus") != "input"
+		for _, row := range []ojson.Value{ojson.At(got, "plainMore"), ojson.At(got, "more")} {
+			moved = moved && ojson.At(row, "open") == ojson.Bool(false) && ojson.At(row, "moreOpen") == ojson.Bool(true) && !ojson.Is(ojson.At(row, "focus"), "input")
 		}
-		return []claim{
-			{name: "the search button, tapped, opens its flyout, the focus on its field", ok: at(parsed, "opened", "open") == true && at(parsed, "opened", "focus") == "input"},
-			{name: "XCUITest's keyboard types into the field (\"mac\"), the bar's user-select: none over it", ok: at(parsed, "typed", "value") == "mac"},
-			{name: "the link's flyout's button, tapped, closes the search and opens its flyout, the field left", ok: moved},
-			{name: "where the bar can be selected, a long press on the flyout's heading selects its text", ok: trim(at(parsed, "plainExplore", "selection")) == "Explore"},
-			{name: "where it cannot, the same long press selects nothing", ok: at(parsed, "explore", "selection") == ""},
+		return []probecmd.Claim{
+			{Text: "the search button, tapped, opens its flyout, the focus on its field", OK: ojson.At(got, "opened", "open") == ojson.Bool(true) && ojson.Is(ojson.At(got, "opened", "focus"), "input")},
+			{Text: "XCUITest's keyboard types into the field (\"mac\"), the bar's user-select: none over it", OK: ojson.Is(ojson.At(got, "typed", "value"), "mac")},
+			{Text: "the link's flyout's button, tapped, closes the search and opens its flyout, the field left", OK: moved},
+			{Text: "where the bar can be selected, a long press on the flyout's heading selects its text", OK: trimmedIs(ojson.At(got, "plainExplore", "selection"), "Explore")},
+			{Text: "where it cannot, the same long press selects nothing", OK: ojson.Is(ojson.At(got, "explore", "selection"), "")},
 		}
 	}
-	bar := at(parsed, "rest", "userSelect", "bar", 0)
-	if str, _ := bar.(string); str == "" {
-		bar = at(parsed, "rest", "userSelect", "bar", 1)
+	bar := ojson.At(got, "rest", "userSelect", "bar", 0)
+	if text, _ := bar.(ojson.String); text == "" {
+		bar = ojson.At(got, "rest", "userSelect", "bar", 1)
 	}
 	has := func(key, text string) bool {
-		sel, _ := at(parsed, key, "selection").(string)
-		return strings.Contains(sel, text)
+		selection, _ := ojson.At(got, key, "selection").(ojson.String)
+		return strings.Contains(string(selection), text)
 	}
-	return []claim{
-		{name: "the bar computes user-select: none (-webkit-user-select where the browser has no other)", ok: bar == "none"},
-		{name: "where the bar can be selected, Select All on the page takes the bar's text with the page's", ok: has("plainAll", "Store") && has("plainAll", "Selectable")},
-		{name: "where it cannot, Select All takes the page's text alone", ok: !has("all", "Store") && has("all", "Selectable")},
-		{name: "where the bar can be selected, a double-click on a link's flyout's heading selects its text", ok: trim(at(parsed, "plainExplore", "selection")) == "Explore"},
-		{name: "where it cannot, the same double-click selects nothing", ok: at(parsed, "more", "moreOpen") == true && at(parsed, "explore", "selection") == ""},
-		{name: "the search button opens its flyout, the focus on its field", ok: at(parsed, "opened", "open") == true && at(parsed, "opened", "moreOpen") == false && at(parsed, "opened", "focus") == "input"},
-		{name: "where the bar can be selected, a double-click on the search's heading selects its text", ok: trim(at(parsed, "plainHeading", "selection")) == "Shortcuts"},
-		{name: "where it cannot, the same double-click selects nothing", ok: at(parsed, "heading", "selection") == ""},
-		{name: "the field clicked, keys typed go into it (\"mac\")", ok: at(parsed, "focused", "focus") == "input" && at(parsed, "typed", "value") == "mac"},
-		{name: "Select All (the command key and A) in the field selects its text whole", ok: number(at(parsed, "selectedAll", "fieldSelection", 0)) == 0 && number(at(parsed, "selectedAll", "fieldSelection", 1)) == 3},
+	return []probecmd.Claim{
+		{Text: "the bar computes user-select: none (-webkit-user-select where the browser has no other)", OK: ojson.Is(bar, "none")},
+		{Text: "where the bar can be selected, Select All on the page takes the bar's text with the page's", OK: has("plainAll", "Store") && has("plainAll", "Selectable")},
+		{Text: "where it cannot, Select All takes the page's text alone", OK: !has("all", "Store") && has("all", "Selectable")},
+		{Text: "where the bar can be selected, a double-click on a link's flyout's heading selects its text", OK: trimmedIs(ojson.At(got, "plainExplore", "selection"), "Explore")},
+		{Text: "where it cannot, the same double-click selects nothing", OK: ojson.At(got, "more", "moreOpen") == ojson.Bool(true) && ojson.Is(ojson.At(got, "explore", "selection"), "")},
+		{Text: "the search button opens its flyout, the focus on its field", OK: ojson.At(got, "opened", "open") == ojson.Bool(true) && ojson.At(got, "opened", "moreOpen") == ojson.Bool(false) && ojson.Is(ojson.At(got, "opened", "focus"), "input")},
+		{Text: "where the bar can be selected, a double-click on the search's heading selects its text", OK: trimmedIs(ojson.At(got, "plainHeading", "selection"), "Shortcuts")},
+		{Text: "where it cannot, the same double-click selects nothing", OK: ojson.Is(ojson.At(got, "heading", "selection"), "")},
+		{Text: "the field clicked, keys typed go into it (\"mac\")", OK: ojson.Is(ojson.At(got, "focused", "focus"), "input") && ojson.Is(ojson.At(got, "typed", "value"), "mac")},
+		{Text: "Select All (the command key and A) in the field selects its text whole", OK: ojson.Num(ojson.At(got, "selectedAll", "fieldSelection", 0)) == 0 && ojson.Num(ojson.At(got, "selectedAll", "fieldSelection", 1)) == 3},
 	}
 }
 
-func readState(page probe.Page) (ojson.Value, error) {
-	return page.Run("Promise.resolve(window.cuiState())")
-}
-
-func actAndWait(page probe.Page, act func() error, ms int) error {
-	if err := act(); err != nil {
-		return err
-	}
-	_, err := page.Run(probe.Wait(ms))
-	return err
-}
-
+// a step acts where it has an act, waits ms where they are more than 0, then keeps the page's state under key
+// where it has one
 type step struct {
 	key string
 	act func() error
 	ms  int
 }
 
-func recordStep(page probe.Page, got *ojson.Object, taken step) error {
-	if err := actAndWait(page, taken.act, taken.ms); err != nil {
-		return err
-	}
-	val, err := readState(page)
-	if err != nil {
-		return err
-	}
-	*got = got.With(ojson.Member{Key: taken.key, Value: val})
-	return nil
-}
-
-func inBrowser(page probe.Page, drive probe.Drive, origin string, got *ojson.Object) error {
-	if err := page.Size(1440, 900); err != nil {
-		return err
-	}
+func inBrowser(page probe.Page, drive probe.Drive, origin string) (ojson.Object, error) {
 	press := func(selector string) func() error {
 		return func() error { return drive.Click(page, selector) }
 	}
@@ -244,105 +188,50 @@ func inBrowser(page probe.Page, drive probe.Drive, origin string, got *ojson.Obj
 		_, err := page.Run("Promise.resolve((getSelection().removeAllRanges(), true))")
 		return err
 	}
-	if _, err := page.Run(probe.Wait(500)); err != nil {
-		return err
-	}
-	if err := recordStep(page, got, step{key: "plainAll", act: pressKey("ControlOrMeta+a"), ms: 300}); err != nil {
-		return err
-	}
-	if err := clear(); err != nil {
-		return err
-	}
-	if err := actAndWait(page, press("#more"), 600); err != nil {
-		return err
-	}
-	if err := recordStep(page, got, step{key: "plainExplore", act: dblclick("#explore"), ms: 300}); err != nil {
-		return err
-	}
-	if err := actAndWait(page, press("#search"), 600); err != nil {
-		return err
-	}
-	if err := recordStep(page, got, step{key: "plainHeading", act: dblclick("#heading"), ms: 300}); err != nil {
-		return err
-	}
-	if err := page.Go(origin + "/"); err != nil {
-		return err
-	}
-	if _, err := page.Run(probe.Wait(500)); err != nil {
-		return err
-	}
-	rest, err := readState(page)
-	if err != nil {
-		return err
-	}
-	*got = got.With(ojson.Member{Key: "rest", Value: rest})
-	if err := recordStep(page, got, step{key: "all", act: pressKey("ControlOrMeta+a"), ms: 300}); err != nil {
-		return err
-	}
-	if err := clear(); err != nil {
-		return err
-	}
+	got := ojson.Object{}
 	for _, taken := range []step{
-		{"more", press("#more"), 600},
-		{"explore", dblclick("#explore"), 300},
-		{"opened", press("#search"), 600},
-		{"heading", dblclick("#heading"), 300},
-		{"focused", func() error { return page.Click("#input") }, 300},
-		{"typed", func() error { return page.Type("mac") }, 300},
-		{"selectedAll", pressKey("ControlOrMeta+a"), 300},
+		{key: "", act: func() error { return page.Size(1440, 900) }, ms: 500},
+		{key: "plainAll", act: pressKey("ControlOrMeta+a"), ms: 300},
+		{key: "", act: clear, ms: 0},
+		{key: "", act: press("#more"), ms: 600},
+		{key: "plainExplore", act: dblclick("#explore"), ms: 300},
+		{key: "", act: press("#search"), ms: 600},
+		{key: "plainHeading", act: dblclick("#heading"), ms: 300},
+		{key: "", act: func() error { return page.Go(origin + "/") }, ms: 500},
+		{key: "rest", act: nil, ms: 0},
+		{key: "all", act: pressKey("ControlOrMeta+a"), ms: 300},
+		{key: "", act: clear, ms: 0},
+		{key: "more", act: press("#more"), ms: 600},
+		{key: "explore", act: dblclick("#explore"), ms: 300},
+		{key: "opened", act: press("#search"), ms: 600},
+		{key: "heading", act: dblclick("#heading"), ms: 300},
+		{key: "focused", act: func() error { return page.Click("#input") }, ms: 300},
+		{key: "typed", act: func() error { return page.Type("mac") }, ms: 300},
+		{key: "selectedAll", act: pressKey("ControlOrMeta+a"), ms: 300},
 	} {
-		if err := recordStep(page, got, taken); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// String.prototype.trim of a string; undefined (nil) where it is none,
-// where JavaScript would have thrown
-func trim(val any) any {
-	str, ok := val.(string)
-	if !ok {
-		return nil
-	}
-	return strings.TrimSpace(str)
-}
-
-func js(val ojson.Value) (any, error) {
-	var decoded any
-	if val != nil {
-		if err := json.Unmarshal(ojson.Marshal(val), &decoded); err != nil {
-			return nil, err
-		}
-	}
-	return decoded, nil
-}
-
-func at(val any, path ...any) any {
-	for _, seg := range path {
-		switch key := seg.(type) {
-		case string:
-			obj, _ := val.(map[string]any)
-			val = obj[key]
-		case int:
-			arr, _ := val.([]any)
-			if key < 0 || key >= len(arr) {
-				return nil
+		if taken.act != nil {
+			if err := taken.act(); err != nil {
+				return nil, err
 			}
-			val = arr[key]
-		default:
-			return nil
+		}
+		if taken.ms > 0 {
+			if _, err := page.Run(probe.Wait(taken.ms)); err != nil {
+				return nil, err
+			}
+		}
+		if taken.key != "" {
+			state, err := page.Run("Promise.resolve(window.cuiState())")
+			if err != nil {
+				return nil, err
+			}
+			got = got.With(ojson.Member{Key: taken.key, Value: state})
 		}
 	}
-	return val
+	return got, nil
 }
 
-// NaN where val is no number, so every comparison with it is false, as
-// with undefined in JavaScript
-func number(val any) float64 {
-	parsed, ok := val.(float64)
-	if !ok {
-		return math.NaN()
-	}
-	return parsed
+// String.prototype.trim of value is want; nothing that is no string is, where JavaScript would have thrown
+func trimmedIs(value ojson.Value, want string) bool {
+	text, ok := value.(ojson.String)
+	return ok && strings.TrimSpace(string(text)) == want
 }

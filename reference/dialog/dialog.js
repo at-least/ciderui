@@ -26,3 +26,6 @@ function watch() {
   frame();
   return true;
 }
+function samples() {
+  return window.cuiSamples;
+}

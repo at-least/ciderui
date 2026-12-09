@@ -106,16 +106,28 @@ func hasPlaywrightOptions(options *Options) bool {
 	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark)
 }
 
-// the browsers by the name a command's BROWSER gives: how a probe drives each, and Playwright's engine and channel
-var browsers = map[string]struct {
+type browser struct {
+	name   string
 	drive  Drive
 	target playwrightTarget
-}{
-	"chrome":   {drive: Playwright, target: playwrightTarget{engine: "chromium", channel: "chrome"}},
-	"chromium": {drive: Playwright, target: playwrightTarget{engine: "chromium", channel: ""}},
-	"firefox":  {drive: Playwright, target: playwrightTarget{engine: "firefox", channel: ""}},
-	"safari":   {drive: Safari, target: playwrightTarget{}},
-	"ios":      {drive: Simulator, target: playwrightTarget{}},
+}
+
+// the browsers by the name a command's BROWSER gives, in the order a message lists them: how a probe drives each,
+// and Playwright's engine and channel
+var browsers = []browser{
+	{name: "safari", drive: Safari, target: playwrightTarget{}},
+	{name: "ios", drive: Simulator, target: playwrightTarget{}},
+	{name: "chrome", drive: Playwright, target: playwrightTarget{engine: "chromium", channel: "chrome"}},
+	{name: "chromium", drive: Playwright, target: playwrightTarget{engine: "chromium", channel: ""}},
+	{name: "firefox", drive: Playwright, target: playwrightTarget{engine: "firefox", channel: ""}},
+}
+
+func browserNamed(name string) (browser, bool) {
+	at := slices.IndexFunc(browsers, func(known browser) bool { return known.name == name })
+	if at < 0 {
+		return browser{}, false
+	}
+	return browsers[at], true
 }
 
 // Open opens url in the browser named. A Safari or simulator session prints the capabilities safaridriver gave it
@@ -312,7 +324,7 @@ type playwrightPlan struct {
 
 // planPlaywright is how Launch and Open start the browser named and open its page
 func planPlaywright(name string, options *Options) (playwrightPlan, error) {
-	known, ok := browsers[name]
+	known, ok := browserNamed(name)
 	if !ok || known.drive != Playwright {
 		return playwrightPlan{}, fmt.Errorf("probe: launch %s: no Playwright browser", name)
 	}
@@ -949,7 +961,10 @@ const (
 )
 
 // DriveOf is how a probe drives the browser named, a name Browser gave
-func DriveOf(name string) Drive { return browsers[name].drive }
+func DriveOf(name string) Drive {
+	known, _ := browserNamed(name)
+	return known.drive
+}
 
 // on the simulator WebDriver's taps never click, so the page's own script does (XCUITest's taps, reference/tap
 // and reference/select, are no Click)
@@ -967,15 +982,38 @@ func (d Drive) Click(page Page, selector string) error {
 	return page.Click(selector)
 }
 
-var ErrNoBrowser = errors.New("BROWSER=safari|ios|chrome|chromium|firefox names the browser")
+var ErrNoBrowser = errors.New("no browser named")
 
-// Browser gives the name back where it is a browser Open has: none named is ErrNoBrowser
-func Browser(name string) (string, error) {
-	if name == "" {
-		return "", ErrNoBrowser
+// noBrowser is ErrNoBrowser saying the browsers the command takes
+type noBrowser struct{ takes []string }
+
+func (e noBrowser) Error() string {
+	return "BROWSER=" + strings.Join(e.takes, "|") + " names the browser"
+}
+
+func (e noBrowser) Unwrap() error { return ErrNoBrowser }
+
+// Browser gives the name back where it is one of takes and a browser Open has; with no takes, any browser Open has.
+// None named is ErrNoBrowser. Each refusal lists takes.
+func Browser(name string, takes ...string) (string, error) {
+	if len(takes) == 0 {
+		for _, known := range browsers {
+			takes = append(takes, known.name)
+		}
 	}
-	if _, ok := browsers[name]; !ok {
-		return "", fmt.Errorf("no browser %s: safari, ios, chrome, chromium or firefox", name)
+	if name == "" {
+		return "", noBrowser{takes: takes}
+	}
+	if _, ok := browserNamed(name); !ok || !slices.Contains(takes, name) {
+		return "", fmt.Errorf("no browser %s: %s", name, oneOf(takes))
 	}
 	return name, nil
+}
+
+// oneOf is "a", "a or b", "a, b or c"
+func oneOf(names []string) string {
+	if len(names) < 2 {
+		return strings.Join(names, "")
+	}
+	return strings.Join(names[:len(names)-1], ", ") + " or " + names[len(names)-1]
 }

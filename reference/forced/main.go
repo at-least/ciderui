@@ -1,6 +1,6 @@
 // Command forced: go run ./reference/forced: MEASURED.md holds its claims and method.
-// It writes page.html first (page.go), then runs in Playwright's Chromium and
-// Firefox, whatever BROWSER names.
+// It builds and writes page.html first (page.go), then serves the page it built in
+// Playwright's Chromium and Firefox, whatever BROWSER names.
 package main
 
 import (
@@ -10,32 +10,25 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"strings"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func main() {
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(probecmd.Finish(false, err))
 	}
-	if err = writePage(pinned.New(cacheDir, os.Environ(), http.DefaultClient)); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	pass, err := run()
+	page, err := writePage(pinned.New(cacheDir, os.Environ(), http.DefaultClient))
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(probecmd.Finish(false, err))
 	}
-	if !pass {
-		os.Exit(1)
-	}
+	held, err := run(page)
+	os.Exit(probecmd.Finish(held, err))
 }
 
 type mode struct {
@@ -89,41 +82,26 @@ func (meas measurement) record(date ojson.String) ojson.Object {
 	}
 }
 
-type claim struct {
-	text string
-	ok   bool
-}
-
-func evaluateClaims(wantForced bool, meas measurement) []claim {
+func evaluateClaims(wantForced bool, meas measurement) []probecmd.Claim {
 	not := "not "
 	if wantForced {
 		not = ""
 	}
-	return []claim{
+	return []probecmd.Claim{
 		{
-			text: fmt.Sprintf("forced colors %smatched (the control)", not),
-			ok:   meas.forced == wantForced,
+			Text: fmt.Sprintf("forced colors %smatched (the control)", not),
+			OK:   meas.forced == wantForced,
 		},
 		{
-			text: "the checked option drawn unlike the unchecked one (the control)",
-			ok:   meas.options[0] != meas.options[1],
+			Text: "the checked option drawn unlike the unchecked one (the control)",
+			OK:   meas.options[0] != meas.options[1],
 		},
 	}
 }
 
-func formatReport(modeName, browserName string, claims []claim) (string, bool) {
-	var buf strings.Builder
-	fmt.Fprintf(&buf, "%s: %s\n", modeName, browserName)
-	pass := true
-	for _, item := range claims {
-		pass = pass && item.ok
-		mark := "ok  "
-		if !item.ok {
-			mark = "FAIL"
-		}
-		fmt.Fprintf(&buf, "  %s %s\n", mark, item.text)
-	}
-	return buf.String(), pass
+func formatReport(modeName, browserName string, claims []probecmd.Claim) (string, bool) {
+	lines, held := probecmd.Lines("  ", claims)
+	return modeName + ": " + browserName + "\n" + lines, held
 }
 
 func parseForcedAndBrowser(raw ojson.Value) (bool, string, error) {
@@ -142,8 +120,22 @@ func parseForcedAndBrowser(raw ojson.Value) (bool, string, error) {
 	return bool(forced), string(browserName), nil
 }
 
-func run() (pass bool, err error) {
-	server, origin, err := probe.Serve(kit.ReferenceDir("forced"))
+// pageHandler serves page at every path; a page not built is an error, never an empty page
+func pageHandler(page []byte) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if len(page) == 0 {
+			http.Error(w, "no page built", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("content-type", "text/html; charset=utf-8")
+		if _, err := w.Write(page); err != nil {
+			fmt.Fprintln(os.Stderr, "forced: serve:", err)
+		}
+	})
+}
+
+func run(pageHTML []byte) (pass bool, err error) {
+	server, origin, err := probe.ServeHandler(pageHandler(pageHTML))
 	if err != nil {
 		return false, err
 	}
@@ -152,7 +144,7 @@ func run() (pass bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	defer func() { err = errors.Join(err, reader.Close()) }()
+	defer func() { err = probecmd.CloseAfter(err, reader) }()
 	decode := func(png []byte) (picture, error) {
 		raw, evalErr := reader.Playwright().Evaluate(decodeFn, base64.StdEncoding.EncodeToString(png))
 		if evalErr != nil {
@@ -166,7 +158,7 @@ func run() (pass bool, err error) {
 		return pic, json.Unmarshal(encoded, &pic)
 	}
 
-	pageURL := origin + "/page.html"
+	pageURL := origin + "/"
 	var measured []measurement
 	for _, entry := range modes {
 		opts := entry.options
@@ -175,10 +167,7 @@ func run() (pass bool, err error) {
 			return false, openErr
 		}
 		meas, readErr := read(page, decode)
-		if closeErr := page.Close(); closeErr != nil {
-			readErr = errors.Join(readErr, closeErr)
-		}
-		if readErr != nil {
+		if readErr = probecmd.CloseAfter(readErr, page); readErr != nil {
 			return false, readErr
 		}
 		measured = append(measured, meas)

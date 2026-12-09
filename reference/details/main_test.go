@@ -1,16 +1,20 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func passingDetailsRun() ojson.Object {
@@ -109,14 +113,14 @@ func TestBuildPagesRefusesAnExampleItCannotNestOrLink(t *testing.T) {
 
 func TestClaimsOfHoldsAnOpenedItemAndEachRingToItsClaim(t *testing.T) {
 	got := claimsOf(passingDetailsRun())
-	want := []claim{
-		{text: "it opens with no script, its answer shown", ok: true},
-		{text: "its chevron turned up", ok: true},
-		{text: "it opens at once (its full height 120ms on)", ok: true},
-		{text: "the question in an answer, focused by the keyboard at 1200px: its ring's left side shown, and its right", ok: true},
-		{text: "the link beginning an answer, focused by the keyboard at 1200px: its ring's left side shown", ok: true},
-		{text: "the question in an answer, focused by the keyboard at 390px: its ring's left side shown, and its right", ok: true},
-		{text: "the link beginning an answer, focused by the keyboard at 390px: its ring's left side shown", ok: true},
+	want := []probecmd.Claim{
+		{Text: "it opens with no script, its answer shown", OK: true},
+		{Text: "its chevron turned up", OK: true},
+		{Text: "it opens at once (its full height 120ms on)", OK: true},
+		{Text: "the question in an answer, focused by the keyboard at 1200px: its ring's left side shown, and its right", OK: true},
+		{Text: "the link beginning an answer, focused by the keyboard at 1200px: its ring's left side shown", OK: true},
+		{Text: "the question in an answer, focused by the keyboard at 390px: its ring's left side shown, and its right", OK: true},
+		{Text: "the link beginning an answer, focused by the keyboard at 390px: its ring's left side shown", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf() = %+v, want %+v", got, want)
@@ -126,10 +130,10 @@ func TestClaimsOfHoldsAnOpenedItemAndEachRingToItsClaim(t *testing.T) {
 func TestClaimsOfWithNoRingsMakesNoRingClaim(t *testing.T) {
 	input := passingDetailsRun().With(ojson.Member{Key: "rings", Value: nil})
 	got := claimsOf(input)
-	want := []claim{
-		{text: "it opens with no script, its answer shown", ok: true},
-		{text: "its chevron turned up", ok: true},
-		{text: "it opens at once (its full height 120ms on)", ok: true},
+	want := []probecmd.Claim{
+		{Text: "it opens with no script, its answer shown", OK: true},
+		{Text: "its chevron turned up", OK: true},
+		{Text: "it opens at once (its full height 120ms on)", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf(ios) = %+v, want %+v", got, want)
@@ -201,8 +205,8 @@ func TestClaimsOfFailsTheOneClaimAStateBreaks(t *testing.T) {
 			input := passingDetailsRun().With(ojson.Member{Key: "rings", Value: nil}, tc.override)
 			got := claimsOf(input)
 			for i, entry := range got {
-				if want := i != tc.wantIdx; entry.ok != want {
-					t.Errorf("claims[%d] (%q).ok = %v, want %v", i, entry.text, entry.ok, want)
+				if want := i != tc.wantIdx; entry.OK != want {
+					t.Errorf("claims[%d] (%q).OK = %v, want %v", i, entry.Text, entry.OK, want)
 				}
 			}
 		})
@@ -275,8 +279,8 @@ func TestClaimsOfFailsARingWhoseSideIsNotShown(t *testing.T) {
 			})
 			got := claimsOf(input)
 			ringClaim := got[len(got)-1]
-			if ringClaim.ok != tc.want {
-				t.Errorf("ring claim %q ok = %v, want %v", ringClaim.text, ringClaim.ok, tc.want)
+			if ringClaim.OK != tc.want {
+				t.Errorf("ring claim %q ok = %v, want %v", ringClaim.Text, ringClaim.OK, tc.want)
 			}
 		})
 	}
@@ -285,63 +289,6 @@ func TestClaimsOfFailsARingWhoseSideIsNotShown(t *testing.T) {
 func TestQuotedWritesTextAsAJavaScriptStringLiteral(t *testing.T) {
 	if got, want := quoted(`a[href="#x"]`), `"a[href=\"#x\"]"`; got != want {
 		t.Errorf("quoted(%s) = %s, want %s", `a[href="#x"]`, got, want)
-	}
-}
-
-func TestGetIsNilOnWhatIsNoObject(t *testing.T) {
-	if got := get(ojson.String("not-an-object"), "key"); got != nil {
-		t.Errorf("get(non-object) = %v, want nil", got)
-	}
-}
-
-func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
-	if got := number(ojson.String("123")); !math.IsNaN(got) {
-		t.Errorf("number(string) = %v, want NaN", got)
-	}
-	if got := number(ojson.Number("bad")); !math.IsNaN(got) {
-		t.Errorf("number(invalid) = %v, want NaN", got)
-	}
-}
-
-func TestIsHoldsOnlyForTheStringWanted(t *testing.T) {
-	cases := []struct {
-		value ojson.Value
-		want  bool
-	}{
-		{value: ojson.String("true"), want: true},
-		{value: ojson.String("false"), want: false},
-		{value: ojson.Bool(true), want: false},
-		{value: nil, want: false},
-	}
-	for _, tc := range cases {
-		if got := is(tc.value, "true"); got != tc.want {
-			t.Errorf("is(%#v, %q) = %v, want %v", tc.value, "true", got, tc.want)
-		}
-	}
-}
-
-func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
-	truthyCases := []struct {
-		name  string
-		value ojson.Value
-		want  bool
-	}{
-		{name: "nil", value: nil, want: false},
-		{name: "false", value: ojson.Bool(false), want: false},
-		{name: "true", value: ojson.Bool(true), want: true},
-		{name: "zero", value: ojson.Float(0), want: false},
-		{name: "non-zero", value: ojson.Float(2), want: true},
-		{name: "empty string", value: ojson.String(""), want: false},
-		{name: "non-empty string", value: ojson.String("x"), want: true},
-		{name: "empty object", value: ojson.Object{}, want: true},
-		{name: "empty array", value: ojson.Array{}, want: true},
-	}
-	for _, tc := range truthyCases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := truthy(tc.value); got != tc.want {
-				t.Errorf("truthy(%v) = %v, want %v", tc.value, got, tc.want)
-			}
-		})
 	}
 }
 
@@ -542,7 +489,7 @@ func TestStepsWaitsForTheWindowToComeToTheFrontAndNamesHowLong(t *testing.T) {
 			if err != nil {
 				t.Fatalf("steps(page behind for %d looks): %v", tc.behind, err)
 			}
-			if have := string(ojson.MarshalCompact(get(got.Get("waited"), "click"))); have != tc.wantClick {
+			if have := string(ojson.MarshalCompact(ojson.At(got.Get("waited"), "click"))); have != tc.wantClick {
 				t.Errorf("steps(page behind for %d looks) waited %s for the click, want %s", tc.behind, have, tc.wantClick)
 			}
 			if page.looks != tc.wantLooks {
@@ -602,7 +549,7 @@ func TestStepsStopsTabbingAtTheTabThatReachesTheTarget(t *testing.T) {
 	if presses != 48 {
 		t.Errorf("steps(page whose targets take the focus at the twelfth Tab) pressed Tab %d times, want 48", presses)
 	}
-	if have, want := string(ojson.MarshalCompact(get(got.Get("rings"), "link at 390"))), `{"hasFocus":true}`; have != want {
+	if have, want := string(ojson.MarshalCompact(ojson.At(got.Get("rings"), "link at 390"))), `{"hasFocus":true}`; have != want {
 		t.Errorf("steps(page whose targets take the focus at the twelfth Tab) link at 390 = %s, want %s", have, want)
 	}
 }
@@ -655,37 +602,34 @@ func TestStepsStopsAtTheCallThatFails(t *testing.T) {
 	}
 }
 
-func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
-	errRun := errors.New("run failed")
-	errClose := errors.New("close failed")
-	cases := []struct {
-		name     string
-		runErr   error
-		closeErr error
-		want     error
-	}{
-		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
-		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
-		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
-		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			page := frontPage()
-			page.err = tc.closeErr
-			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
-				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
-			}
-			if page.closed != 1 {
-				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
-			}
-		})
+func TestSaidNamesWhatTheSimulatorLeavesOut(t *testing.T) {
+	for _, tc := range []struct {
+		drive probe.Drive
+		want  string
+	}{{probe.Simulator, " (clicked by script; no Tab, no ring read)"}, {probe.Safari, ""}, {probe.Playwright, ""}} {
+		if got := said(tc.drive); got != tc.want {
+			t.Errorf("said(%d) = %q, want %q", tc.drive, got, tc.want)
+		}
 	}
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
-	held, err := run(nil, nil)
+	var pages [][]byte
+	for _, name := range []string{"page.html", "ring.html"} {
+		page, err := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages = append(pages, page)
+	}
+	// no tools: the browser is refused before a page is built or written
+	held, err := run(nil)
+	for i, name := range []string{"page.html", "ring.html"} {
+		if page, readErr := os.ReadFile(filepath.Join(kit.ReferenceDir("details"), name)); readErr != nil || !bytes.Equal(page, pages[i]) {
+			t.Errorf("run() with BROWSER empty changed %s (read error %v)", name, readErr)
+		}
+	}
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

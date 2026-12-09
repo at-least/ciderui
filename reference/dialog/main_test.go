@@ -3,13 +3,13 @@ package main
 import (
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func passingDialogRun() ojson.Object {
@@ -77,21 +77,21 @@ func TestClaimsOfHoldsAPointersRunToEveryClaim(t *testing.T) {
 	if err != nil {
 		t.Fatalf("claimsOf() error = %v, want nil", err)
 	}
-	want := []claim{
-		{text: "the browser has the command attribute", ok: true},
-		{text: "the page's button opens it as a modal dialog, with no script", ok: true},
-		{text: "it is the layer over the window", ok: true},
-		{text: "the page is dimmed under it", ok: true},
-		{text: "the page is held while it is open", ok: true},
-		{text: "the layer scrolls the panel taller than the window", ok: true},
-		{text: "a point above the panel hits the layer, not the page", ok: true},
-		{text: "the focus is on its close button, the dialog's first control", ok: true},
-		{text: "it fades in: an open frame under 1, then 1", ok: true},
-		{text: "its close button closes it", ok: true},
-		{text: "the focus is back on the button that opened it", ok: true},
-		{text: "Escape closes it, the focus back on the button", ok: true},
-		{text: "a button in a form, its type button, opens it, the form not sent", ok: true},
-		{text: "a button in a form with no type does nothing, the dialog closed and the form not sent (the control)", ok: true},
+	want := []probecmd.Claim{
+		{Text: "the browser has the command attribute", OK: true},
+		{Text: "the page's button opens it as a modal dialog, with no script", OK: true},
+		{Text: "it is the layer over the window", OK: true},
+		{Text: "the page is dimmed under it", OK: true},
+		{Text: "the page is held while it is open", OK: true},
+		{Text: "the layer scrolls the panel taller than the window", OK: true},
+		{Text: "a point above the panel hits the layer, not the page", OK: true},
+		{Text: "the focus is on its close button, the dialog's first control", OK: true},
+		{Text: "it fades in: an open frame under 1, then 1", OK: true},
+		{Text: "its close button closes it", OK: true},
+		{Text: "the focus is back on the button that opened it", OK: true},
+		{Text: "Escape closes it, the focus back on the button", OK: true},
+		{Text: "a button in a form, its type button, opens it, the form not sent", OK: true},
+		{Text: "a button in a form with no type does nothing, the dialog closed and the form not sent (the control)", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf() = %+v, want %+v", got, want)
@@ -104,19 +104,19 @@ func TestClaimsOfIOSOmitsFocusReturnAndEscape(t *testing.T) {
 	if err != nil {
 		t.Fatalf("claimsOf(ios) error = %v, want nil", err)
 	}
-	want := []claim{
-		{text: "the browser has the command attribute", ok: true},
-		{text: "the page's button opens it as a modal dialog, with no script", ok: true},
-		{text: "it is the layer over the window", ok: true},
-		{text: "the page is dimmed under it", ok: true},
-		{text: "the page is held while it is open", ok: true},
-		{text: "the layer scrolls the panel taller than the window", ok: true},
-		{text: "a point above the panel hits the layer, not the page", ok: true},
-		{text: "the focus is on its close button, the dialog's first control", ok: true},
-		{text: "it fades in: an open frame under 1, then 1", ok: true},
-		{text: "its close button closes it", ok: true},
-		{text: "a button in a form, its type button, opens it, the form not sent", ok: true},
-		{text: "a button in a form with no type does nothing, the dialog closed and the form not sent (the control)", ok: true},
+	want := []probecmd.Claim{
+		{Text: "the browser has the command attribute", OK: true},
+		{Text: "the page's button opens it as a modal dialog, with no script", OK: true},
+		{Text: "it is the layer over the window", OK: true},
+		{Text: "the page is dimmed under it", OK: true},
+		{Text: "the page is held while it is open", OK: true},
+		{Text: "the layer scrolls the panel taller than the window", OK: true},
+		{Text: "a point above the panel hits the layer, not the page", OK: true},
+		{Text: "the focus is on its close button, the dialog's first control", OK: true},
+		{Text: "it fades in: an open frame under 1, then 1", OK: true},
+		{Text: "its close button closes it", OK: true},
+		{Text: "a button in a form, its type button, opens it, the form not sent", OK: true},
+		{Text: "a button in a form with no type does nothing, the dialog closed and the form not sent (the control)", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf(ios) = %+v, want %+v", got, want)
@@ -242,6 +242,16 @@ func TestClaimsOfFailsTheOneClaimAStateBreaks(t *testing.T) {
 			wantIdx:  3,
 		},
 		{
+			name:     "root overflow not read before the dialog opens",
+			override: ojson.Member{Key: "closed", Value: without(closedBase, "rootOverflow")},
+			wantIdx:  4,
+		},
+		{
+			name:     "root overflow not read after close",
+			override: ojson.Member{Key: "closedAgain", Value: without(closedAgainBase, "rootOverflow")},
+			wantIdx:  4,
+		},
+		{
 			name:     "root overflow stays hidden after close",
 			override: ojson.Member{Key: "closedAgain", Value: closedAgainBase.With(ojson.Member{Key: "rootOverflow", Value: ojson.String("hidden")})},
 			wantIdx:  4,
@@ -323,8 +333,8 @@ func TestClaimsOfFailsTheOneClaimAStateBreaks(t *testing.T) {
 				t.Fatalf("claimsOf() error = %v, want nil", err)
 			}
 			for i, entry := range got {
-				if want := i != tc.wantIdx; entry.ok != want {
-					t.Errorf("claims[%d] (%q).ok = %v, want %v", i, entry.text, entry.ok, want)
+				if want := i != tc.wantIdx; entry.OK != want {
+					t.Errorf("claims[%d] (%q).OK = %v, want %v", i, entry.Text, entry.OK, want)
 				}
 			}
 		})
@@ -339,78 +349,9 @@ func TestClaimsOfFailsTheModalAndFadeClaimsForADialogNotOpen(t *testing.T) {
 		t.Fatalf("claimsOf(opened.open false): %v", err)
 	}
 	for i, entry := range got {
-		if want := i != 1 && i != 8; entry.ok != want {
-			t.Errorf("claims[%d] (%q).ok = %v, want %v", i, entry.text, entry.ok, want)
+		if want := i != 1 && i != 8; entry.OK != want {
+			t.Errorf("claims[%d] (%q).OK = %v, want %v", i, entry.Text, entry.OK, want)
 		}
-	}
-}
-
-func TestGetAndAtAreNilOutsideWhatTheyRead(t *testing.T) {
-	if got := get(ojson.String("not-an-object"), "key"); got != nil {
-		t.Errorf("get(non-object) = %v, want nil", got)
-	}
-	if got := at(ojson.String("not-an-array"), 0); got != nil {
-		t.Errorf("at(non-array, 0) = %v, want nil", got)
-	}
-	if got := at(ojson.Array{ojson.Float(1)}, -1); got != nil {
-		t.Errorf("at(array, -1) = %v, want nil", got)
-	}
-	if got := at(ojson.Array{ojson.Float(1)}, 1); got != nil {
-		t.Errorf("at(array, 1) = %v, want nil", got)
-	}
-	if got := at(ojson.Array{ojson.Float(7)}, 0); got != ojson.Float(7) {
-		t.Errorf("at(array, 0) = %v, want 7", got)
-	}
-}
-
-func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
-	if got := number(ojson.String("123")); !math.IsNaN(got) {
-		t.Errorf("number(string) = %v, want NaN", got)
-	}
-	if got := number(ojson.Number("bad")); !math.IsNaN(got) {
-		t.Errorf("number(invalid) = %v, want NaN", got)
-	}
-}
-
-func TestIsHoldsOnlyForTheStringWanted(t *testing.T) {
-	cases := []struct {
-		value ojson.Value
-		want  bool
-	}{
-		{value: ojson.String("true"), want: true},
-		{value: ojson.String("false"), want: false},
-		{value: ojson.Bool(true), want: false},
-		{value: nil, want: false},
-	}
-	for _, tc := range cases {
-		if got := is(tc.value, "true"); got != tc.want {
-			t.Errorf("is(%#v, %q) = %v, want %v", tc.value, "true", got, tc.want)
-		}
-	}
-}
-
-func TestTruthyIsJavaScriptsTruthiness(t *testing.T) {
-	truthyCases := []struct {
-		name  string
-		value ojson.Value
-		want  bool
-	}{
-		{name: "nil", value: nil, want: false},
-		{name: "false", value: ojson.Bool(false), want: false},
-		{name: "true", value: ojson.Bool(true), want: true},
-		{name: "zero", value: ojson.Float(0), want: false},
-		{name: "non-zero", value: ojson.Float(2), want: true},
-		{name: "empty string", value: ojson.String(""), want: false},
-		{name: "non-empty string", value: ojson.String("x"), want: true},
-		{name: "empty object", value: ojson.Object{}, want: true},
-		{name: "empty array", value: ojson.Array{}, want: true},
-	}
-	for _, tc := range truthyCases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := truthy(tc.value); got != tc.want {
-				t.Errorf("truthy(%v) = %v, want %v", tc.value, got, tc.want)
-			}
-		})
 	}
 }
 
@@ -477,7 +418,7 @@ func pointerSteps() []string {
 		"press Escape",
 		"run " + probe.Wait(300),
 		"run call state()",
-		"run Promise.resolve(window.cuiSamples)",
+		"run call samples()",
 		"click #form-button",
 		"run " + probe.Wait(500),
 		"run " + formState,
@@ -503,7 +444,7 @@ func TestStepsDrivesTheDialogAndKeepsEachStateUnderItsKey(t *testing.T) {
 		{Key: "opened", Value: ojson.String("call state()")},
 		{Key: "closedAgain", Value: ojson.String("call state()")},
 		{Key: "afterEscape", Value: ojson.String("call state()")},
-		{Key: "samples", Value: ojson.String("Promise.resolve(window.cuiSamples)")},
+		{Key: "samples", Value: ojson.String("call samples()")},
 		{Key: "formButton", Value: ojson.String(formState)},
 		{Key: "formSubmit", Value: ojson.String(formState)},
 	}
@@ -551,33 +492,6 @@ func TestStepsStopsAtTheCallThatFails(t *testing.T) {
 	}
 }
 
-func TestCloseAfterClosesThePageAndKeepsTheFirstError(t *testing.T) {
-	errRun := errors.New("run failed")
-	errClose := errors.New("close failed")
-	cases := []struct {
-		name     string
-		runErr   error
-		closeErr error
-		want     error
-	}{
-		{name: "neither fails", runErr: nil, closeErr: nil, want: nil},
-		{name: "the close fails", runErr: nil, closeErr: errClose, want: errClose},
-		{name: "the run fails", runErr: errRun, closeErr: nil, want: errRun},
-		{name: "both fail", runErr: errRun, closeErr: errClose, want: errRun},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			page := &stepPage{Page: nil, log: nil, failAt: 0, err: tc.closeErr, closed: 0}
-			if got := closeAfter(page, tc.runErr); !errors.Is(got, tc.want) {
-				t.Errorf("closeAfter(page, %v) = %v, want %v", tc.runErr, got, tc.want)
-			}
-			if page.closed != 1 {
-				t.Errorf("closeAfter(page, %v) closed the page %d times, want 1", tc.runErr, page.closed)
-			}
-		})
-	}
-}
-
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	t.Setenv("BROWSER", "")
 	held, err := run()
@@ -587,4 +501,8 @@ func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	if held {
 		t.Errorf("run() with BROWSER empty = true, want false")
 	}
+}
+
+func without(state ojson.Object, key string) ojson.Object {
+	return slices.DeleteFunc(slices.Clone(state), func(member ojson.Member) bool { return member.Key == key })
 }

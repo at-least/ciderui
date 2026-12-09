@@ -17,13 +17,14 @@ func buildPage(css, unchecked, checked string) []byte {
 	return []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + css + `</style></head><body>` + body + "</body></html>\n")
 }
 
-func writePage(tools *pinned.Cache) error {
+// writePage builds the page, writes it as page.html (MEASURED.md names the file), and gives it to be served
+func writePage(tools *pinned.Cache) ([]byte, error) {
 	css, err := kit.Compile(tools, kit.Sheet{
 		CSS:     "@import \"index.css\";\n@import \"components/site/option/option.css\";",
 		Sources: []string{"components"},
 	})
 	if err != nil {
-		return err
+		return nil, err
 	}
 	readOptionExample := func(id string) (string, error) {
 		raw, readErr := os.ReadFile(filepath.Join(kit.Root, "components/site/option/examples", id+".html"))
@@ -31,11 +32,15 @@ func writePage(tools *pinned.Cache) error {
 	}
 	unchecked, err := readOptionExample("option")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	checked, err := readOptionExample("checked")
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return os.WriteFile(filepath.Join(kit.ReferenceDir("forced"), "page.html"), buildPage(css, unchecked, checked), 0o644)
+	page := buildPage(css, unchecked, checked)
+	if err := os.WriteFile(filepath.Join(kit.ReferenceDir("forced"), "page.html"), page, 0o644); err != nil {
+		return nil, err
+	}
+	return page, nil
 }

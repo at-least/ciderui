@@ -17,11 +17,11 @@ func TestChecksOfSFHoldsTheStackToTheSystemFontWithNoInterFaceLoaded(t *testing.
 	}
 	wantNames := []string{"the stack draws the system font", "the system font is not Inter", "no Inter face fetched", "every Inter face unloaded"}
 	for i, item := range passing {
-		if !item.ok {
-			t.Errorf("check[%d] (%s) = false, want true", i, item.name)
+		if !item.OK {
+			t.Errorf("check[%d] (%s) = false, want true", i, item.Text)
 		}
-		if item.name != wantNames[i] {
-			t.Errorf("checksOf(sf, ...)[%d].name = %q, want %q", i, item.name, wantNames[i])
+		if item.Text != wantNames[i] {
+			t.Errorf("checksOf(sf, ...)[%d].Text = %q, want %q", i, item.Text, wantNames[i])
 		}
 	}
 
@@ -96,8 +96,8 @@ func TestChecksOfSFHoldsTheStackToTheSystemFontWithNoInterFaceLoaded(t *testing.
 				t.Fatalf("len(checksOf) = %d, want %d", len(got), len(tc.wantOK))
 			}
 			for i, item := range got {
-				if item.ok != tc.wantOK[i] {
-					t.Errorf("check[%d] (%s) = %v, want %v", i, item.name, item.ok, tc.wantOK[i])
+				if item.OK != tc.wantOK[i] {
+					t.Errorf("check[%d] (%s) = %v, want %v", i, item.Text, item.OK, tc.wantOK[i])
 				}
 			}
 		})
@@ -111,11 +111,11 @@ func TestChecksOfInterHoldsTheStackToInterWithItsLatinFaceFetched(t *testing.T) 
 	}
 	wantNames := []string{"the stack draws Inter", "Inter is not the system font here", "Inter's Latin face fetched"}
 	for i, item := range passing {
-		if !item.ok {
-			t.Errorf("check[%d] (%s) = false, want true", i, item.name)
+		if !item.OK {
+			t.Errorf("check[%d] (%s) = false, want true", i, item.Text)
 		}
-		if item.name != wantNames[i] {
-			t.Errorf("checksOf(inter, ...)[%d].name = %q, want %q", i, item.name, wantNames[i])
+		if item.Text != wantNames[i] {
+			t.Errorf("checksOf(inter, ...)[%d].Text = %q, want %q", i, item.Text, wantNames[i])
 		}
 	}
 
@@ -159,8 +159,8 @@ func TestChecksOfInterHoldsTheStackToInterWithItsLatinFaceFetched(t *testing.T) 
 				t.Fatalf("len(checksOf) = %d, want %d", len(got), len(tc.wantOK))
 			}
 			for i, item := range got {
-				if item.ok != tc.wantOK[i] {
-					t.Errorf("check[%d] (%s) = %v, want %v", i, item.name, item.ok, tc.wantOK[i])
+				if item.OK != tc.wantOK[i] {
+					t.Errorf("check[%d] (%s) = %v, want %v", i, item.Text, item.OK, tc.wantOK[i])
 				}
 			}
 		})
@@ -189,21 +189,6 @@ func TestToFixedRoundsATieAwayFromZeroAsJavaScriptDoes(t *testing.T) {
 				t.Errorf("toFixed(%v, %d) = %q, want %q", tc.value, tc.digits, got, tc.want)
 			}
 		})
-	}
-}
-
-func TestNumberIsNaNForWhatIsNoNumber(t *testing.T) {
-	if got, want := number(ojson.Number("512.8125")), 512.8125; got != want {
-		t.Errorf("number(512.8125) = %v, want %v", got, want)
-	}
-	if got := number(ojson.String("512.8125")); !math.IsNaN(got) {
-		t.Errorf("number(string) = %v, want NaN", got)
-	}
-	if got := number(ojson.Number("not-a-number")); !math.IsNaN(got) {
-		t.Errorf("number(invalid) = %v, want NaN", got)
-	}
-	if got := number(nil); !math.IsNaN(got) {
-		t.Errorf("number(nil) = %v, want NaN", got)
 	}
 }
 

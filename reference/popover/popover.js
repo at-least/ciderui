@@ -48,3 +48,6 @@ function arm() {
     frame();
   });
 }
+function samples() {
+  return window.cuiSamples;
+}

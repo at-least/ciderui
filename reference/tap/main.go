@@ -3,8 +3,6 @@
 package main
 
 import (
-	"encoding/json"
-	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -16,6 +14,7 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 	"github.com/at-least/ciderui/internal/xcuitest"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -25,17 +24,8 @@ import (
 var steps = []struct{ id, label string }{{"plain", "Plain"}, {"gated", "Gated"}, {"elsewhere", "Elsewhere"}, {"menu-button", "Menu"}, {"menu-close", "Close"}}
 
 func main() {
-	pass, err := run()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, probe.ErrNoBrowser) {
-			os.Exit(2)
-		}
-		os.Exit(1)
-	}
-	if !pass {
-		os.Exit(1)
-	}
+	held, err := run()
+	os.Exit(probecmd.Finish(held, err))
 }
 
 const reportWait = 10 * time.Second
@@ -48,25 +38,32 @@ func take(reports *probe.Reports, wait time.Duration, id string) (ojson.Value, e
 	return report, nil
 }
 
-type claim struct {
-	name string
-	ok   bool
+// reportAfter is the report the page posted after the tap on id; nil where none came
+func reportAfter(reports ojson.Value, id string) ojson.Value {
+	all, _ := reports.(ojson.Array)
+	for _, report := range all {
+		if ojson.Is(ojson.At(report, "after"), id) {
+			return report
+		}
+	}
+	return nil
 }
 
-func claimsOf(recorded []any) []claim {
-	plain, gated, menu, closed := at(recorded, 0), at(recorded, 1), at(recorded, 3), at(recorded, 4)
-	on := func(rep any, id string) []any {
-		var events []any
-		for _, event := range list(at(rep, "events")) {
-			if at(event, "on") == id {
+func claimsOf(reports ojson.Value) []probecmd.Claim {
+	plain, gated, menu, closed := reportAfter(reports, "plain"), reportAfter(reports, "gated"), reportAfter(reports, "menu-button"), reportAfter(reports, "menu-close")
+	on := func(report ojson.Value, id string) []ojson.Value {
+		var events []ojson.Value
+		all, _ := ojson.At(report, "events").(ojson.Array)
+		for _, event := range all {
+			if ojson.Is(ojson.At(event, "on"), id) {
 				events = append(events, event)
 			}
 		}
 		return events
 	}
-	has := func(events []any, typ string, pointer ...string) bool {
-		return slices.ContainsFunc(events, func(event any) bool {
-			return at(event, "type") == typ && at(event, "trusted") == true && (len(pointer) == 0 || at(event, "pointer") == pointer[0])
+	has := func(events []ojson.Value, typ string, pointer ...string) bool {
+		return slices.ContainsFunc(events, func(event ojson.Value) bool {
+			return ojson.Is(ojson.At(event, "type"), typ) && ojson.At(event, "trusted") == ojson.Bool(true) && (len(pointer) == 0 || ojson.Is(ojson.At(event, "pointer"), pointer[0]))
 		})
 	}
 	tapped := on(plain, "plain")
@@ -74,23 +71,24 @@ func claimsOf(recorded []any) []claim {
 	for _, eventType := range []string{"mouseover", "mousedown", "mouseup", "click"} {
 		mouse = mouse && has(tapped, eventType)
 	}
-	noHover := true
-	for _, rep := range recorded {
-		noHover = noHover && at(rep, "media", "hover") != true && at(rep, "media", "coarse") == true
+	all, _ := reports.(ojson.Array)
+	noHover := len(all) > 0
+	for _, report := range all {
+		noHover = noHover && ojson.At(report, "media", "hover") != ojson.Bool(true) && ojson.At(report, "media", "coarse") == ojson.Bool(true)
 	}
-	return []claim{
-		{name: "a tap is a touch: its pointerdown and pointerup `touch` and trusted, then mouseover, mousedown, mouseup and a click on the button", ok: has(tapped, "pointerdown", "touch") && has(tapped, "pointerup", "touch") && mouse},
-		{name: "the screen has no hover: (hover: hover) does not match, (pointer: coarse) does", ok: noHover},
-		{name: "the tapped button is left hovered (:hover 800ms on), and a hover rule of its own shows there (apple.com's way: #0076df)", ok: truthy(at(plain, "plain", "hover")) && at(plain, "plain", "background") == "rgb(0, 118, 223)"},
-		{name: "a hover behind (hover: hover) does not: the tapped button hovered, at its rest #0071e3 (ciderui's way)", ok: truthy(at(gated, "gated", "hover")) && at(gated, "gated", "background") == "rgb(0, 113, 227)"},
-		{name: "no focus ring after a tap: :focus-visible on neither button", ok: !truthy(at(plain, "plain", "focusVisible")) && !truthy(at(gated, "gated", "focusVisible"))},
-		{name: "the menu's button opens its popover by a tap", ok: at(menu, "after") == "menu-button" && at(menu, "menuOpen") == true},
-		{name: "its close button, tapped, closes it", ok: at(closed, "after") == "menu-close" && at(closed, "menuOpen") == false},
+	return []probecmd.Claim{
+		{Text: "a tap is a touch: its pointerdown and pointerup `touch` and trusted, then mouseover, mousedown, mouseup and a click on the button", OK: has(tapped, "pointerdown", "touch") && has(tapped, "pointerup", "touch") && mouse},
+		{Text: "the screen has no hover: (hover: hover) does not match, (pointer: coarse) does", OK: noHover},
+		{Text: "the tapped button is left hovered (:hover 800ms on), and a hover rule of its own shows there (apple.com's way: #0076df)", OK: ojson.Truthy(ojson.At(plain, "plain", "hover")) && ojson.Is(ojson.At(plain, "plain", "background"), "rgb(0, 118, 223)")},
+		{Text: "a hover behind (hover: hover) does not: the tapped button hovered, at its rest #0071e3 (ciderui's way)", OK: ojson.Truthy(ojson.At(gated, "gated", "hover")) && ojson.Is(ojson.At(gated, "gated", "background"), "rgb(0, 113, 227)")},
+		{Text: "no focus ring after a tap: :focus-visible on neither button", OK: plain != nil && gated != nil && !ojson.Truthy(ojson.At(plain, "plain", "focusVisible")) && !ojson.Truthy(ojson.At(gated, "gated", "focusVisible"))},
+		{Text: "the menu's button opens its popover by a tap", OK: ojson.At(menu, "menuOpen") == ojson.Bool(true)},
+		{Text: "its close button, tapped, closes it", OK: ojson.At(closed, "menuOpen") == ojson.Bool(false)},
 	}
 }
 
 func run() (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+	browser, err := probe.Browser(os.Getenv("BROWSER"), "chromium", "chrome", "firefox", "ios")
 	if err != nil {
 		return false, err
 	}
@@ -128,7 +126,7 @@ func run() (bool, error) {
 		recorded = reports.Take()
 	case "firefox":
 		recorded, label, err = viaTouchscreen(browser, url, reports)
-	default:
+	default: // chromium and chrome, the rest Browser took
 		recorded, label, err = viaDevTools(browser, url, reports)
 	}
 	if err != nil {
@@ -142,25 +140,13 @@ func run() (bool, error) {
 		return false, recErr
 	}
 
-	parsedAll, err := js(recorded)
-	if err != nil {
-		return false, err
-	}
-	decoded := list(parsedAll)
-	claims := claimsOf(decoded)
 	fmt.Println(label)
-	pass := true
-	for _, item := range claims {
-		pass = pass && item.ok
-		mark := "ok  "
-		if !item.ok {
-			mark = "FAIL"
-		}
-		fmt.Printf("%s %s\n", mark, item.name)
-	}
+	lines, held := probecmd.Lines("", claimsOf(recorded))
+	fmt.Print(lines)
+	plain, gated, elsewhere := reportAfter(recorded, "plain"), reportAfter(recorded, "gated"), reportAfter(recorded, "elsewhere")
 	fmt.Printf("seen: the plain button tapped, focused %s; the gated one tapped, the plain one still hovered %s, the gated one focused %s; somewhere else tapped, the gated one still hovered %s\n",
-		text(at(decoded, 0, "plain", "focus")), text(at(decoded, 1, "plain", "hover")), text(at(decoded, 1, "gated", "focus")), text(at(decoded, 2, "gated", "hover")))
-	if !pass {
+		text(ojson.At(plain, "plain", "focus")), text(ojson.At(gated, "plain", "hover")), text(ojson.At(gated, "gated", "focus")), text(ojson.At(elsewhere, "gated", "hover")))
+	if !held {
 		fmt.Println(string(ojson.Marshal(recorded)))
 		fmt.Println("FAIL")
 		return false, nil
@@ -182,11 +168,7 @@ func viaDevTools(browser, url string, reports *probe.Reports) (recorded ojson.Ar
 	if err != nil {
 		return nil, "", err
 	}
-	defer func() {
-		if cerr := page.Close(); err == nil {
-			err = cerr
-		}
-	}()
+	defer func() { err = probecmd.CloseAfter(err, page) }()
 	pwPage := page.Playwright()
 	if err = pwPage.SetViewportSize(390, 844); err != nil {
 		return nil, "", err
@@ -226,11 +208,7 @@ func viaTouchscreen(browser, url string, reports *probe.Reports) (recorded ojson
 	if err != nil {
 		return nil, "", err
 	}
-	defer func() {
-		if cerr := page.Close(); err == nil {
-			err = cerr
-		}
-	}()
+	defer func() { err = probecmd.CloseAfter(err, page) }()
 	pwPage := page.Playwright()
 	for _, step := range steps {
 		x, y, stepErr := center(pwPage, step.id)
@@ -250,62 +228,13 @@ func viaTouchscreen(browser, url string, reports *probe.Reports) (recorded ojson
 	return recorded, page.Label() + ", Playwright's touchscreen taps", nil
 }
 
-func text(value any) string {
+// text is value as the page would print it, undefined where it is none
+func text(value ojson.Value) string {
 	switch value := value.(type) {
-	case nil:
+	case nil, ojson.Null:
 		return "undefined"
-	case string:
-		return value
+	case ojson.String:
+		return string(value)
 	}
-	encoded, err := json.Marshal(value)
-	if err != nil {
-		return fmt.Sprint(value)
-	}
-	return string(encoded)
-}
-
-func truthy(value any) bool {
-	switch value := value.(type) {
-	case nil:
-		return false
-	case bool:
-		return value
-	case string:
-		return value != ""
-	case float64:
-		return value != 0 && !math.IsNaN(value)
-	}
-	return true
-}
-
-func js(value ojson.Value) (any, error) {
-	var decoded any
-	if value != nil {
-		if err := json.Unmarshal(ojson.Marshal(value), &decoded); err != nil {
-			return nil, err
-		}
-	}
-	return decoded, nil
-}
-
-func at(value any, path ...any) any {
-	for _, step := range path {
-		switch step := step.(type) {
-		case string:
-			obj, _ := value.(map[string]any)
-			value = obj[step]
-		case int:
-			items, _ := value.([]any)
-			if step < 0 || step >= len(items) {
-				return nil
-			}
-			value = items[step]
-		}
-	}
-	return value
-}
-
-func list(value any) []any {
-	items, _ := value.([]any)
-	return items
+	return string(ojson.MarshalCompact(value))
 }

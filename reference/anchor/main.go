@@ -13,6 +13,7 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 const rules = `(note) => {
@@ -33,37 +34,21 @@ const rules = `(note) => {
 }`
 
 func main() {
-	ok, err := run()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	if !ok {
+	held, err := run()
+	if err == nil && !held {
 		fmt.Println("FAIL a page had no footnote mark, note or local nav to read (results/apple.json)")
-		os.Exit(1)
 	}
+	os.Exit(probecmd.Finish(held, err))
 }
 
 func quote(raw string) string { return string(ojson.Marshal(ojson.String(raw))) }
-
-func number(value ojson.Value) float64 {
-	raw, ok := value.(ojson.Number)
-	if !ok {
-		return math.NaN()
-	}
-	parsed, err := strconv.ParseFloat(string(raw), 64)
-	if err != nil {
-		return math.NaN()
-	}
-	return parsed
-}
 
 func text(value ojson.Value) string {
 	switch typed := value.(type) {
 	case ojson.String:
 		return string(typed)
 	case ojson.Number:
-		if parsed := number(typed); !math.IsNaN(parsed) {
+		if parsed := ojson.Num(typed); !math.IsNaN(parsed) {
 			return string(ojson.Float(parsed))
 		}
 		return string(typed)
@@ -195,7 +180,7 @@ func run() (bool, error) {
 				}
 				entry = entry.With(ojson.Member{Key: "noteScrollMarginTopBefore", Value: before})
 				nav, _ := entry.Get("nav").(ojson.Object)
-				lands := landingVerdict(number(entry.Get("note")), number(nav.Get("bottom")), entry.Get("end") == ojson.Bool(true))
+				lands := landingVerdict(ojson.Num(entry.Get("note")), ojson.Num(nav.Get("bottom")), entry.Get("end") == ojson.Bool(true))
 				entry = entry.With(ojson.Member{Key: "lands", Value: ojson.String(lands)})
 				set(key, entry)
 				fmt.Println(formatSummary(name, width, entry))
@@ -203,10 +188,7 @@ func run() (bool, error) {
 		}
 		return nil
 	}()
-	if closeErr := page.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
+	if err = probecmd.CloseAfter(err, page); err != nil {
 		return false, err
 	}
 	record := ojson.Object{{Key: "date", Value: probe.Date()}}.With(got...)

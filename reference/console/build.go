@@ -69,15 +69,6 @@ type frame struct {
 
 func (f frame) id() string { return fmt.Sprintf("%s-%d", f.page, f.width) }
 
-func frameOf(table []frame, page string, width int) (frame, bool) {
-	for _, f := range table {
-		if f.page == page && f.width == width {
-			return f, true
-		}
-	}
-	return frame{page: "", width: 0, height: 0}, false
-}
-
 // the tabs' row first, then the page column's: the order index.html sets them in
 var frames = []frame{
 	{page: "tabs", width: 320, height: 60},

@@ -2,11 +2,14 @@ package main
 
 import (
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func TestModesAreChromiumAndFirefoxUnforcedAndForced(t *testing.T) {
@@ -133,7 +136,7 @@ func TestEvaluateClaimsHoldsTheMatchToTheModeAndTheOptionsToDiffer(t *testing.T)
 		name       string
 		wantForced bool
 		meas       measurement
-		want       []claim
+		want       []probecmd.Claim
 	}{
 		{
 			name:       "unforced passing",
@@ -143,9 +146,9 @@ func TestEvaluateClaimsHoldsTheMatchToTheModeAndTheOptionsToDiffer(t *testing.T)
 				browser: "Chrome/151.0",
 				options: [2]string{"rgb(200,200,200)", "rgb(0,113,227)"},
 			},
-			want: []claim{
-				{text: "forced colors not matched (the control)", ok: true},
-				{text: "the checked option drawn unlike the unchecked one (the control)", ok: true},
+			want: []probecmd.Claim{
+				{Text: "forced colors not matched (the control)", OK: true},
+				{Text: "the checked option drawn unlike the unchecked one (the control)", OK: true},
 			},
 		},
 		{
@@ -156,9 +159,9 @@ func TestEvaluateClaimsHoldsTheMatchToTheModeAndTheOptionsToDiffer(t *testing.T)
 				browser: "Firefox/153.0",
 				options: [2]string{"rgb(0,0,0)", "rgb(0,0,0)"},
 			},
-			want: []claim{
-				{text: "forced colors matched (the control)", ok: false},
-				{text: "the checked option drawn unlike the unchecked one (the control)", ok: false},
+			want: []probecmd.Claim{
+				{Text: "forced colors matched (the control)", OK: false},
+				{Text: "the checked option drawn unlike the unchecked one (the control)", OK: false},
 			},
 		},
 	}
@@ -173,9 +176,9 @@ func TestEvaluateClaimsHoldsTheMatchToTheModeAndTheOptionsToDiffer(t *testing.T)
 }
 
 func TestFormatReportMarksEachClaimUnderTheModeAndItsBrowser(t *testing.T) {
-	gotText, gotPass := formatReport("chromium-forced", "Chrome/151.0", []claim{
-		{text: "forced colors matched (the control)", ok: true},
-		{text: "the checked option drawn unlike the unchecked one (the control)", ok: false},
+	gotText, gotPass := formatReport("chromium-forced", "Chrome/151.0", []probecmd.Claim{
+		{Text: "forced colors matched (the control)", OK: true},
+		{Text: "the checked option drawn unlike the unchecked one (the control)", OK: false},
 	})
 	wantText := "chromium-forced: Chrome/151.0\n" +
 		"  ok   forced colors matched (the control)\n" +
@@ -201,9 +204,9 @@ func TestFormatReportPassesOnlyWhenEveryClaimHolds(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			claims := make([]claim, 0, len(tc.oks))
+			claims := make([]probecmd.Claim, 0, len(tc.oks))
 			for _, ok := range tc.oks {
-				claims = append(claims, claim{text: "a claim", ok: ok})
+				claims = append(claims, probecmd.Claim{Text: "a claim", OK: ok})
 			}
 			if _, got := formatReport("chromium", "Chrome/151.0", claims); got != tc.want {
 				t.Errorf("formatReport(claims %v) pass = %v, want %v", tc.oks, got, tc.want)
@@ -288,5 +291,21 @@ func TestReadFailsOnAnAnswerThatIsNoObject(t *testing.T) {
 	}
 	if got != (measurement{forced: false, browser: "", options: [2]string{"", ""}}) {
 		t.Errorf("read(page answering a string) = %+v, want no measurement", got)
+	}
+}
+
+func TestPageHandlerServesThePageBuiltAndRefusesNone(t *testing.T) {
+	page := []byte("<!doctype html><p>built</p>")
+	served := httptest.NewRecorder()
+	pageHandler(page).ServeHTTP(served, httptest.NewRequest(http.MethodGet, "/", nil))
+	if served.Code != http.StatusOK || served.Header().Get("content-type") != "text/html; charset=utf-8" || served.Body.String() != string(page) {
+		t.Errorf("pageHandler(page) served %d %q %q, want 200 text/html; charset=utf-8 %q", served.Code, served.Header().Get("content-type"), served.Body.String(), page)
+	}
+	for _, none := range [][]byte{nil, {}} {
+		served := httptest.NewRecorder()
+		pageHandler(none).ServeHTTP(served, httptest.NewRequest(http.MethodGet, "/", nil))
+		if served.Code != http.StatusInternalServerError {
+			t.Errorf("pageHandler(%q) served %d %q, want 500", none, served.Code, served.Body.String())
+		}
 	}
 }

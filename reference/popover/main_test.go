@@ -1,15 +1,16 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 type popoverFixture struct {
@@ -22,15 +23,29 @@ type popoverFixture struct {
 	closeSample map[string]any
 }
 
-func (fixture popoverFixture) value() map[string]any {
-	return map[string]any{
+// the fixture as the page's JSON reads: written in Go's maps for its cases to change one value each
+func (fixture popoverFixture) value() ojson.Object {
+	obj, _ := pageJSON(map[string]any{
 		"closed":      fixture.closed,
 		"opened":      fixture.opened,
 		"tabbed":      fixture.tabbed,
 		"closedAgain": fixture.closedAgain,
 		"afterEscape": fixture.afterEscape,
 		"samples":     []any{fixture.openSample, fixture.closeSample},
+	}).(ojson.Object)
+	return obj
+}
+
+func pageJSON(value any) ojson.Value {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		panic(err)
 	}
+	parsed, err := ojson.Parse(raw)
+	if err != nil {
+		panic(err)
+	}
+	return parsed
 }
 
 func passingPopoverRun() popoverFixture {
@@ -90,18 +105,18 @@ func passingPopoverRun() popoverFixture {
 
 func TestClaimsOfHoldsAPointersRunToEveryClaim(t *testing.T) {
 	got := claimsOf(passingPopoverRun().value(), probe.Playwright)
-	want := []claim{
-		{name: "closed, the page shows the list as its row", ok: true},
-		{name: "its button opens it over the window", ok: true},
-		{name: "it grows from the bar: a frame between 48px and the window", ok: true},
-		{name: "its rows come in from transparent", ok: true},
-		{name: "the page is held while it is open", ok: true},
-		{name: "the focus is on its close button", ok: true},
-		{name: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", ok: true},
-		{name: "Tab goes from the close button to the first link", ok: true},
-		{name: "the close button closes it at once", ok: true},
-		{name: "the focus is back on the button", ok: true},
-		{name: "Escape closes it, the focus back on the button", ok: true},
+	want := []probecmd.Claim{
+		{Text: "closed, the page shows the list as its row", OK: true},
+		{Text: "its button opens it over the window", OK: true},
+		{Text: "it grows from the bar: a frame between 48px and the window", OK: true},
+		{Text: "its rows come in from transparent", OK: true},
+		{Text: "the page is held while it is open", OK: true},
+		{Text: "the focus is on its close button", OK: true},
+		{Text: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", OK: true},
+		{Text: "Tab goes from the close button to the first link", OK: true},
+		{Text: "the close button closes it at once", OK: true},
+		{Text: "the focus is back on the button", OK: true},
+		{Text: "Escape closes it, the focus back on the button", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf(desktop) = %+v, want %+v", got, want)
@@ -110,18 +125,18 @@ func TestClaimsOfHoldsAPointersRunToEveryClaim(t *testing.T) {
 
 func TestClaimsOfInSafariNamesOptionTab(t *testing.T) {
 	got := claimsOf(passingPopoverRun().value(), probe.Safari)
-	want := []claim{
-		{name: "closed, the page shows the list as its row", ok: true},
-		{name: "its button opens it over the window", ok: true},
-		{name: "it grows from the bar: a frame between 48px and the window", ok: true},
-		{name: "its rows come in from transparent", ok: true},
-		{name: "the page is held while it is open", ok: true},
-		{name: "the focus is on its close button", ok: true},
-		{name: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", ok: true},
-		{name: "Option-Tab goes from the close button to the first link", ok: true},
-		{name: "the close button closes it at once", ok: true},
-		{name: "the focus is back on the button", ok: true},
-		{name: "Escape closes it, the focus back on the button", ok: true},
+	want := []probecmd.Claim{
+		{Text: "closed, the page shows the list as its row", OK: true},
+		{Text: "its button opens it over the window", OK: true},
+		{Text: "it grows from the bar: a frame between 48px and the window", OK: true},
+		{Text: "its rows come in from transparent", OK: true},
+		{Text: "the page is held while it is open", OK: true},
+		{Text: "the focus is on its close button", OK: true},
+		{Text: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", OK: true},
+		{Text: "Option-Tab goes from the close button to the first link", OK: true},
+		{Text: "the close button closes it at once", OK: true},
+		{Text: "the focus is back on the button", OK: true},
+		{Text: "Escape closes it, the focus back on the button", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf(safari) = %+v, want %+v", got, want)
@@ -129,19 +144,19 @@ func TestClaimsOfInSafariNamesOptionTab(t *testing.T) {
 }
 
 func TestClaimsOfIOSOmitsTabFocusReturnAndEscape(t *testing.T) {
-	input := passingPopoverRun().value()
-	delete(input, "tabbed")
-	delete(input, "afterEscape")
+	input := slices.DeleteFunc(passingPopoverRun().value(), func(member ojson.Member) bool {
+		return member.Key == "tabbed" || member.Key == "afterEscape"
+	})
 	got := claimsOf(input, probe.Simulator)
-	want := []claim{
-		{name: "closed, the page shows the list as its row", ok: true},
-		{name: "its button opens it over the window", ok: true},
-		{name: "it grows from the bar: a frame between 48px and the window", ok: true},
-		{name: "its rows come in from transparent", ok: true},
-		{name: "the page is held while it is open", ok: true},
-		{name: "the focus is on its close button", ok: true},
-		{name: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", ok: true},
-		{name: "the close button closes it at once", ok: true},
+	want := []probecmd.Claim{
+		{Text: "closed, the page shows the list as its row", OK: true},
+		{Text: "its button opens it over the window", OK: true},
+		{Text: "it grows from the bar: a frame between 48px and the window", OK: true},
+		{Text: "its rows come in from transparent", OK: true},
+		{Text: "the page is held while it is open", OK: true},
+		{Text: "the focus is on its close button", OK: true},
+		{Text: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", OK: true},
+		{Text: "the close button closes it at once", OK: true},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("claimsOf(ios) = %+v, want %+v", got, want)
@@ -216,6 +231,24 @@ func TestClaimsOfFailsTheOneClaimAStateBreaks(t *testing.T) {
 				fixture.opened["rootOverflow"] = "visible"
 			},
 			wantIdx: 4,
+		},
+		{
+			name: "root overflow not read after close",
+			mutate: func(fixture *popoverFixture) {
+				delete(fixture.closedAgain, "rootOverflow")
+			},
+			wantIdx: 4,
+		},
+		{
+			name: "a line's frames never under 1px tall, the first at exactly 1",
+			mutate: func(fixture *popoverFixture) {
+				fixture.openSample["frames"] = []any{
+					[]any{1.0, 48.0, 0.0, 1.0},
+					[]any{30.0, 200.0, 0.4, 2.5},
+					[]any{120.0, 900.0, 1.0, 11.5},
+				}
+			},
+			wantIdx: 6,
 		},
 		{
 			name: "a frame with no line and none under 1px tall",
@@ -407,53 +440,11 @@ func TestClaimsOfFailsTheOneClaimAStateBreaks(t *testing.T) {
 			tc.mutate(&fixture)
 			got := claimsOf(fixture.value(), probe.Playwright)
 			for i, entry := range got {
-				if want := i != tc.wantIdx; entry.ok != want {
-					t.Errorf("claims[%d] (%q).ok = %v, want %v", i, entry.name, entry.ok, want)
+				if want := i != tc.wantIdx; entry.OK != want {
+					t.Errorf("claims[%d] (%q).OK = %v, want %v", i, entry.Text, entry.OK, want)
 				}
 			}
 		})
-	}
-}
-
-func TestJSDecodesAValueForAtNumberAndListToRead(t *testing.T) {
-	gotNil, err := js(nil)
-	if err != nil {
-		t.Fatalf("js(nil) error = %v, want nil", err)
-	}
-	if gotNil != nil {
-		t.Errorf("js(nil) = %v, want nil", gotNil)
-	}
-
-	gotObj, err := js(ojson.Object{
-		{Key: "n", Value: ojson.Float(48)},
-		{Key: "arr", Value: ojson.Array{ojson.String("a"), ojson.Bool(true)}},
-	})
-	if err != nil {
-		t.Fatalf("js(object) error = %v, want nil", err)
-	}
-	if got := number(at(gotObj, "n")); got != 48 {
-		t.Errorf("number(at(obj, \"n\")) = %v, want 48", got)
-	}
-	if got := at(gotObj, "arr", 0); got != "a" {
-		t.Errorf("at(obj, \"arr\", 0) = %v, want \"a\"", got)
-	}
-	if got := at(gotObj, "arr", -1); got != nil {
-		t.Errorf("at(obj, \"arr\", -1) = %v, want nil", got)
-	}
-	if got := at(gotObj, "arr", 2); got != nil {
-		t.Errorf("at(obj, \"arr\", 2) = %v, want nil", got)
-	}
-	if got := at(gotObj, "arr", 5); got != nil {
-		t.Errorf("at(obj, \"arr\", 5) = %v, want nil", got)
-	}
-	if got := at("not-a-map", "key"); got != nil {
-		t.Errorf("at(non-map, \"key\") = %v, want nil", got)
-	}
-	if got := number("48"); !math.IsNaN(got) {
-		t.Errorf("number(\"48\") = %v, want NaN", got)
-	}
-	if got := list("not-a-slice"); got != nil {
-		t.Errorf("list(non-slice) = %v, want nil", got)
 	}
 }
 
@@ -509,7 +500,7 @@ func pointerSteps() []string {
 		"run " + probe.Wait(600),
 		"press Escape",
 		"run call state()",
-		"run Promise.resolve(window.cuiSamples)",
+		"run call samples()",
 	}
 }
 
@@ -528,7 +519,7 @@ func TestStepsDrivesThePopoverAndKeepsEachStateUnderItsKey(t *testing.T) {
 		{Key: "tabbed", Value: ojson.String("call state()")},
 		{Key: "closedAgain", Value: ojson.String("call state()")},
 		{Key: "afterEscape", Value: ojson.String("call state()")},
-		{Key: "samples", Value: ojson.String("Promise.resolve(window.cuiSamples)")},
+		{Key: "samples", Value: ojson.String("call samples()")},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("steps(page, Playwright) = %v, want %v", got, want)

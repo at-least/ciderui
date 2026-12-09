@@ -5,7 +5,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -16,20 +15,12 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/ojson"
 	"github.com/at-least/ciderui/internal/probe"
+	"github.com/at-least/ciderui/internal/probecmd"
 )
 
 func main() {
-	allHeld, err := run()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		if errors.Is(err, probe.ErrNoBrowser) {
-			os.Exit(2)
-		}
-		os.Exit(1)
-	}
-	if !allHeld {
-		os.Exit(1)
-	}
+	held, err := run()
+	os.Exit(probecmd.Finish(held, err))
 }
 
 type claim struct {
@@ -39,11 +30,13 @@ type claim struct {
 	ok   bool
 }
 
-func (entry claim) line() string {
-	if entry.ok {
-		return fmt.Sprintf("ok   %s: %s", entry.id, strings.Join(entry.have, " on "))
+// printed is the line the claim prints: what the section has, and what a failed one wanted
+func (entry claim) printed() probecmd.Claim {
+	text := entry.id + ": " + strings.Join(entry.have, " on ")
+	if !entry.ok {
+		text += " (want " + strings.Join(entry.want, " on ") + ")"
 	}
-	return fmt.Sprintf("FAIL %s: %s (want %s)", entry.id, strings.Join(entry.have, " on "), strings.Join(entry.want, " on "))
+	return probecmd.Claim{Text: text, OK: entry.ok}
 }
 
 func claimsOf(result ojson.Object) []claim {
@@ -106,7 +99,7 @@ func run() (bool, error) {
 	}
 	value, err := page.Run("(async () => {\n" + string(src) + "\nreturn scheme();\n})()")
 	label := page.Label()
-	err = closeAfter(page, err)
+	err = probecmd.CloseAfter(err, page)
 	if err != nil {
 		return false, err
 	}
@@ -118,22 +111,16 @@ func run() (bool, error) {
 		return false, err
 	}
 	fmt.Printf("%s\n%s\n", label, result.Get("ua"))
-	pass := true
+	var printed []probecmd.Claim
 	for _, entry := range claimsOf(result) {
-		pass = pass && entry.ok
-		fmt.Println(entry.line())
+		printed = append(printed, entry.printed())
 	}
-	if !pass {
+	lines, held := probecmd.Lines("", printed)
+	fmt.Print(lines)
+	if !held {
 		fmt.Println("FAIL")
 		return false, nil
 	}
 	fmt.Println("PASS")
 	return true, nil
-}
-
-func closeAfter(page probe.Page, err error) error {
-	if closeErr := page.Close(); err == nil {
-		err = closeErr
-	}
-	return err
 }
