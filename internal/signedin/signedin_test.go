@@ -210,7 +210,7 @@ func TestSubstitutePath(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			got, err := substitutePath(tc.path, "asc", "ids.json", tc.ids)
+			got, err := (siteCLI{site: "asc"}).substitutePath(tc.path, tc.ids)
 			if tc.wantErr != "" {
 				if err == nil || err.Error() != tc.wantErr {
 					t.Fatalf("substitutePath(%q) error = %v, want %q", tc.path, err, tc.wantErr)
@@ -250,7 +250,7 @@ func TestCheckPageURL(t *testing.T) {
 		{name: "another host on the same path", url: "https://example.com/apps/6443829102/overview"},
 	}
 	for _, tc := range cases {
-		err := checkPageURL(tc.url, "/apps/6443829102/overview", "/apps/<app>/overview", "overview", "asc")
+		err := (siteCLI{site: "asc"}).checkPageURL(sentPage{name: "overview", specPath: "/apps/<app>/overview", path: "/apps/6443829102/overview"}, tc.url)
 		if got, want := errText(err), tc.wantErr; got != want {
 			t.Errorf("%s: checkPageURL(%q) error = %q, want %q", tc.name, tc.url, got, want)
 		}
@@ -259,7 +259,7 @@ func TestCheckPageURL(t *testing.T) {
 
 func TestCheckPageURLRefusesAURLThatDoesNotParse(t *testing.T) {
 	t.Parallel()
-	if err := checkPageURL("://bad-url", "/apps", "/apps", "apps", "asc"); err == nil {
+	if err := (siteCLI{site: "asc"}).checkPageURL(sentPage{name: "apps", specPath: "/apps", path: "/apps"}, "://bad-url"); err == nil {
 		t.Error("checkPageURL(://bad-url) = nil, want an error")
 	}
 }

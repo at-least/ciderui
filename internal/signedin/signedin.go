@@ -412,12 +412,12 @@ func printVerdict(out io.Writer, name string, spec signedinspec.Spec, file ojson
 	return 0, err
 }
 
-func substitutePath(specPath, site, idsPath string, ids map[string]string) (string, error) {
+func (c siteCLI) substitutePath(specPath string, ids map[string]string) (string, error) {
 	var missing error
 	resolved := pathPlaceholder.ReplaceAllStringFunc(specPath, func(match string) string {
 		key := match[1 : len(match)-1]
 		if ids[key] == "" && missing == nil {
-			missing = fmt.Errorf("%s has no %s.%s for %s", idsPath, site, key, specPath)
+			missing = fmt.Errorf("%s has no %s.%s for %s", c.idsFile(), c.site, key, specPath)
 		}
 		return ids[key]
 	})
@@ -432,13 +432,19 @@ func maskPathIDs(path string) string {
 	return longDigits.ReplaceAllString(masked, "<app>")
 }
 
-func checkPageURL(pageURL, expectedPath, specPath, name, site string) error {
+// sentPage is where a spec's page was sent: specPath is the spec's Path, path the same with its ids filled in,
+// which no message names
+type sentPage struct {
+	name, specPath, path string
+}
+
+func (c siteCLI) checkPageURL(sent sentPage, pageURL string) error {
 	parsed, err := url.Parse(pageURL)
 	if err != nil {
 		return err
 	}
-	if parsed.EscapedPath() != expectedPath {
-		return fmt.Errorf("%s: not on %s (sent to %s%s): sign in again (go run ./reference/%s --login)", name, specPath, parsed.Host, maskPathIDs(parsed.EscapedPath()), site)
+	if parsed.EscapedPath() != sent.path {
+		return fmt.Errorf("%s: not on %s (sent to %s%s): sign in again (go run ./reference/%s --login)", sent.name, sent.specPath, parsed.Host, maskPathIDs(parsed.EscapedPath()), c.site)
 	}
 	return nil
 }
@@ -568,8 +574,7 @@ func (c siteCLI) ids() (map[string]string, error) {
 }
 
 func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.OptionalCookie, ids map[string]string) (out []byte, err error) {
-	idsPath := c.idsFile()
-	resolvedPath, err := substitutePath(spec.Path, c.site, idsPath, ids)
+	resolvedPath, err := c.substitutePath(spec.Path, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -593,7 +598,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	page.WaitForTimeout(float64(spec.WaitMs()))
 	// the sign-in redirect can come after the load; nothing is written then.
 	// The message names the spec's path, never the ids
-	if err = checkPageURL(page.URL(), resolvedPath, spec.Path, name, c.site); err != nil {
+	if err = c.checkPageURL(sentPage{name: name, specPath: spec.Path, path: resolvedPath}, page.URL()); err != nil {
 		return nil, err
 	}
 	if spec.Click != "" {
