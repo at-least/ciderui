@@ -600,17 +600,39 @@ func TestLabelledImageRefusesMoreThanOneCarryingTheLabel(t *testing.T) {
 		name    string
 		listed  string
 		want    string
+		found   bool
 		wantErr string
 	}{
-		{name: "none", listed: "", want: "", wantErr: ""},
-		{name: "one", listed: "sha256:aaaa\n", want: "sha256:aaaa", wantErr: ""},
-		{name: "two", listed: "sha256:aaaa\nsha256:bbbb\n", want: "", wantErr: "2 images carry the label ciderui.inputs=1 (sha256:aaaa sha256:bbbb): keep one, docker rmi the others"},
+		{name: "none", listed: "", want: "", found: false, wantErr: ""},
+		{name: "one", listed: "sha256:aaaa\n", want: "sha256:aaaa", found: true, wantErr: ""},
+		{name: "two", listed: "sha256:aaaa\nsha256:bbbb\n", want: "", found: false, wantErr: "2 images carry the label ciderui.inputs=1 (sha256:aaaa sha256:bbbb): keep one, docker rmi the others"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := labelledImage(tc.listed, "ciderui.inputs=1")
-			if gotErr := errorText(err); got != tc.want || gotErr != tc.wantErr {
-				t.Errorf("labelledImage(%q) = (%q, %q), want (%q, %q)", tc.listed, got, gotErr, tc.want, tc.wantErr)
+			got, found, err := labelledImage(tc.listed, "ciderui.inputs=1")
+			if gotErr := errorText(err); got != tc.want || found != tc.found || gotErr != tc.wantErr {
+				t.Errorf("labelledImage(%q) = (%q, %v, %q), want (%q, %v, %q)", tc.listed, got, found, gotErr, tc.want, tc.found, tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestCreateArgsRunTheCommandWrappedToLeaveItsWrittenFilesAndPassUpdateGoldenWhenRecording(t *testing.T) {
+	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
+	head := []string{"create", "--init", "--ipc=host", "-v", "ciderui-gocache:/root/.cache/go-build"}
+	tail := []string{"sha256:aaaa", "sh", "-c", wrap, "run", "go", "test", "./x"}
+	cases := []struct {
+		name      string
+		recording bool
+		want      []string
+	}{
+		{name: "verifying", recording: false, want: slices.Concat(head, tail)},
+		{name: "recording", recording: true, want: slices.Concat(head, []string{"-e", "UPDATE_GOLDEN=1"}, tail)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := createArgs("sha256:aaaa", tc.recording, []string{"go", "test", "./x"}); !slices.Equal(got, tc.want) {
+				t.Errorf("createArgs(recording %v) = %q, want %q", tc.recording, got, tc.want)
 			}
 		})
 	}

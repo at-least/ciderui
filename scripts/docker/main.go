@@ -105,19 +105,7 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 			return 0, err
 		}
 	}
-	args := []string{
-		"create", "--init", "--ipc=host",
-		// Go's build cache a volume: a run compiles what changed since the last,
-		// not the whole module
-		"-v", "ciderui-gocache:/root/.cache/go-build",
-	}
-	if recording {
-		args = append(args, "-e", records.UpdateEnv+"=1")
-	}
-	// run as image root (tar restores caller ownership) and timestamp before the command so only newly written files are copied back.
-	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
-	args = append(append(args, id, "sh", "-c", wrap, "run"), command...)
-	container, err := docker(args...)
+	container, err := docker(createArgs(id, recording, command)...)
 	if err != nil {
 		return 0, err
 	}
@@ -127,11 +115,6 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 		}
 	}()
 
-	// emptied here, not in the test: that runs in the container, which never
-	// holds this directory (left out by repositoryFiles), and the copy back only adds files
-	if err = os.RemoveAll(filepath.Join(root, records.ChangedPicturesDir)); err != nil {
-		return 0, err
-	}
 	files, err := repositoryFiles(root)
 	if err != nil {
 		return 0, err
@@ -156,6 +139,12 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 		}
 		status = exit.ExitCode()
 	}
+	// emptied once the command has run, not in the test: that runs in the container, which never holds this
+	// directory (left out by repositoryFiles), and the copy back only adds files. A run that failed before its
+	// command leaves the last run's pictures.
+	if err := os.RemoveAll(filepath.Join(root, records.ChangedPicturesDir)); err != nil {
+		return 0, err
+	}
 	if err := copyBack(container, root); err != nil {
 		return 0, err
 	}
@@ -167,6 +156,22 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 		fmt.Printf("docker: %d changed picture(s) to look at in %s\n", pictures, records.ChangedPicturesDir)
 	}
 	return status, nil
+}
+
+// the container that runs the command over the repository copied in: as the image's root (the copy back's tar gives
+// the files the caller's ownership), the command's newly written files left in /tmp/written.tar for the copy back
+func createArgs(id string, recording bool, command []string) []string {
+	args := []string{
+		"create", "--init", "--ipc=host",
+		// Go's build cache a volume: a run compiles what changed since the last,
+		// not the whole module
+		"-v", "ciderui-gocache:/root/.cache/go-build",
+	}
+	if recording {
+		args = append(args, "-e", records.UpdateEnv+"=1")
+	}
+	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
+	return append(append(args, id, "sh", "-c", wrap, "run"), command...)
 }
 
 func changedPictures(root string) (int, error) {
@@ -199,11 +204,11 @@ func ensureTestImage(root string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	id, err := labelledImage(listed, label)
+	id, found, err := labelledImage(listed, label)
 	if err != nil {
 		return "", err
 	}
-	if id == "" {
+	if !found {
 		if id, err = docker("build", "-q", "-t", image, "--label", label, "-f", filepath.Join(root, dockerfile), root); err != nil {
 			return "", err
 		}
@@ -228,15 +233,15 @@ func inputsLabel(root string, paths []string) (string, error) {
 }
 
 // more than one image listed is refused: which of them a run would get is not known
-func labelledImage(listed, label string) (string, error) {
+func labelledImage(listed, label string) (id string, found bool, err error) {
 	ids := strings.Fields(listed)
 	switch len(ids) {
 	case 0:
-		return "", nil
+		return "", false, nil
 	case 1:
-		return ids[0], nil
+		return ids[0], true, nil
 	}
-	return "", fmt.Errorf("%d images carry the label %s (%s): keep one, docker rmi the others", len(ids), label, strings.Join(ids, " "))
+	return "", false, fmt.Errorf("%d images carry the label %s (%s): keep one, docker rmi the others", len(ids), label, strings.Join(ids, " "))
 }
 
 // built on each run: Chrome is the stable Google serves that day, not pinned (reference/chrome.Dockerfile)
