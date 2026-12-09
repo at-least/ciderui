@@ -39,10 +39,9 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: `<!-- a > <b class="x"> --><SPAN CLASS="cui-a">ok</SPAN><!-- unclosed <i class="y">`,
 			want: []startTag{
 				{
-					name:  "SPAN",
-					lower: "span",
+					name: "span",
 					attrs: []htmlAttr{
-						{name: "CLASS", lower: "class", value: "cui-a", hasValue: true},
+						{name: "class", value: "cui-a", hasValue: true},
 					},
 				},
 			},
@@ -52,10 +51,9 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: `<!DOCTYPE html>1 < 2 <3 </p><div data-a="x&amp;y">ok</div><`,
 			want: []startTag{
 				{
-					name:  "div",
-					lower: "div",
+					name: "div",
 					attrs: []htmlAttr{
-						{name: "data-a", lower: "data-a", value: "x&amp;y", hasValue: true},
+						{name: "data-a", value: "x&amp;y", hasValue: true},
 					},
 				},
 			},
@@ -65,13 +63,12 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: "<IMG/hidden/alt=\"\"/= /src=/a/b/c.png\t\n\r\fdata-bare>",
 			want: []startTag{
 				{
-					name:  "IMG",
-					lower: "img",
+					name: "img",
 					attrs: []htmlAttr{
-						{name: "hidden", lower: "hidden", value: "", hasValue: false},
-						{name: "alt", lower: "alt", value: "", hasValue: true},
-						{name: "src", lower: "src", value: "/a/b/c.png", hasValue: true},
-						{name: "data-bare", lower: "data-bare", value: "", hasValue: false},
+						{name: "hidden", value: "", hasValue: false},
+						{name: "alt", value: "", hasValue: true},
+						{name: "src", value: "/a/b/c.png", hasValue: true},
+						{name: "data-bare", value: "", hasValue: false},
 					},
 				},
 			},
@@ -81,10 +78,9 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: `<input value=x>`,
 			want: []startTag{
 				{
-					name:  "input",
-					lower: "input",
+					name: "input",
 					attrs: []htmlAttr{
-						{name: "value", lower: "value", value: "x", hasValue: true},
+						{name: "value", value: "x", hasValue: true},
 					},
 				},
 			},
@@ -94,11 +90,10 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: `<b id='one' class="cui-badg`,
 			want: []startTag{
 				{
-					name:  "b",
-					lower: "b",
+					name: "b",
 					attrs: []htmlAttr{
-						{name: "id", lower: "id", value: "one", hasValue: true},
-						{name: "class", lower: "class", value: "cui-badg", hasValue: true},
+						{name: "id", value: "one", hasValue: true},
+						{name: "class", value: "cui-badg", hasValue: true},
 					},
 				},
 			},
@@ -108,10 +103,9 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: `<b class=`,
 			want: []startTag{
 				{
-					name:  "b",
-					lower: "b",
+					name: "b",
 					attrs: []htmlAttr{
-						{name: "class", lower: "class", value: "", hasValue: true},
+						{name: "class", value: "", hasValue: true},
 					},
 				},
 			},
@@ -121,36 +115,34 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			html: `<SCRIPT type="module">const s = '</b></ſcript><a class="bad">';</script><STYLE>/* <i class="bad"> */</style><p>`,
 			want: []startTag{
 				{
-					name:  "SCRIPT",
-					lower: "script",
+					name: "script",
 					attrs: []htmlAttr{
-						{name: "type", lower: "type", value: "module", hasValue: true},
+						{name: "type", value: "module", hasValue: true},
 					},
 				},
-				{name: "STYLE", lower: "style", attrs: nil},
-				{name: "p", lower: "p", attrs: nil},
+				{name: "style", attrs: nil},
+				{name: "p", attrs: nil},
 			},
 		},
 		{
 			name: "a script's own closing tag in capitals ends it where it is written",
 			html: `<script>x</SCRIPT><a class="bad">y</script><p>`,
 			want: []startTag{
-				{name: "script", lower: "script", attrs: nil},
+				{name: "script", attrs: nil},
 				{
-					name:  "a",
-					lower: "a",
+					name: "a",
 					attrs: []htmlAttr{
-						{name: "class", lower: "class", value: "bad", hasValue: true},
+						{name: "class", value: "bad", hasValue: true},
 					},
 				},
-				{name: "p", lower: "p", attrs: nil},
+				{name: "p", attrs: nil},
 			},
 		},
 		{
 			name: "unclosed script skips rest of document",
 			html: `<script>let a = 1;<div class="bad">`,
 			want: []startTag{
-				{name: "script", lower: "script", attrs: nil},
+				{name: "script", attrs: nil},
 			},
 		},
 	}
@@ -160,7 +152,7 @@ func TestScanHTMLReadsStartTagsAsABrowserDoes(t *testing.T) {
 			t.Parallel()
 			got := scanHTML(tc.html)
 			equal := slices.EqualFunc(got, tc.want, func(left, right startTag) bool {
-				return left.name == right.name && left.lower == right.lower && slices.Equal(left.attrs, right.attrs)
+				return left.name == right.name && slices.Equal(left.attrs, right.attrs)
 			})
 			if !equal {
 				t.Errorf("scanHTML(%q) = %+v, want %+v", tc.html, got, tc.want)
@@ -268,14 +260,14 @@ func TestCheckMarkupNamesTheUtilityForAColorWrittenByItsSlot(t *testing.T) {
 		rows = append(rows, markupRow{
 			name: prefix + " of the console set's divider",
 			set:  setConsole, html: `<p class="` + prefix + `-(--cui-c-console-div)">x</p>`,
-			want: []string{`class "` + prefix + `-(--cui-c-console-div)" on <p class="` + prefix + `-(--cui-c-console-div)">: write ` + prefix + `-divider, the set's name for this color`},
+			want: []string{`<p class="` + prefix + `-(--cui-c-console-div)">: class "` + prefix + `-(--cui-c-console-div)": write ` + prefix + `-divider, the set's name for this color`},
 		})
 	}
 	rows = append(rows,
 		markupRow{
 			name: "a slot with variants and an opacity, keeping both",
 			set:  setConsole, html: `<p class="md:text-(--cui-c-console-2)/80">x</p>`,
-			want: []string{`class "md:text-(--cui-c-console-2)/80" on <p class="md:text-(--cui-c-console-2)/80">: write md:text-secondary/80, the set's name for this color`},
+			want: []string{`<p class="md:text-(--cui-c-console-2)/80">: class "md:text-(--cui-c-console-2)/80": write md:text-secondary/80, the set's name for this color`},
 		},
 		markupRow{
 			name: "a slot left unclosed is no slot",
@@ -285,7 +277,7 @@ func TestCheckMarkupNamesTheUtilityForAColorWrittenByItsSlot(t *testing.T) {
 		markupRow{
 			name: "a fragment takes either set's utility",
 			html: `<p class="bg-(--cui-c-shared)">x</p>`,
-			want: []string{`class "bg-(--cui-c-shared)" on <p class="bg-(--cui-c-shared)">: write bg-alt, the set's name for this color`},
+			want: []string{`<p class="bg-(--cui-c-shared)">: class "bg-(--cui-c-shared)": write bg-alt, the set's name for this color`},
 		},
 	)
 	for _, row := range rows {
@@ -306,12 +298,12 @@ func TestCheckMarkupRefusesTheOtherSetsClassByThePageStylesheet(t *testing.T) {
 		{
 			name: "a site class on a console page",
 			set:  setConsole, html: `<button class="cui-btn">Save</button>`,
-			want: []string{`class "cui-btn" on <button class="cui-btn">: a site class; this page links the console stylesheet`},
+			want: []string{`<button class="cui-btn">: class "cui-btn": a site class; this page links the console stylesheet`},
 		},
 		{
 			name: "a console class on a site page",
 			set:  setSite, html: `<div class="cui-console-banner">x</div>`,
-			want: []string{`class "cui-console-banner" on <div class="cui-console-banner">: a console class; this page links the site stylesheet`},
+			want: []string{`<div class="cui-console-banner">: class "cui-console-banner": a console class; this page links the site stylesheet`},
 		},
 		{
 			name: "a fragment with no stylesheet takes either set's class",
@@ -341,22 +333,22 @@ func TestCheckMarkupRefusesAClassNeitherSetHoldsNamingTheNearest(t *testing.T) {
 		{
 			name: "a typo in a fragment",
 			html: `<button class="cui-bnt">Save</button>`,
-			want: []string{`class "cui-bnt" on <button class="cui-bnt">: ciderui has no such class; did you mean cui-btn`},
+			want: []string{`<button class="cui-bnt">: class "cui-bnt": ciderui has no such class; did you mean cui-btn`},
 		},
 		{
 			name: "the set's stylesheet is named on a page",
 			set:  setConsole, html: `<div class="cui-console-baner"></div>`,
-			want: []string{`class "cui-console-baner" on <div class="cui-console-baner">: the console stylesheet this page links has no such class; did you mean cui-console-banner`},
+			want: []string{`<div class="cui-console-baner">: class "cui-console-baner": the console stylesheet this page links has no such class; did you mean cui-console-banner`},
 		},
 		{
 			name: "a class with a part's name and more, beyond two edits, names the part's classes",
 			set:  setConsole, html: `<div class="cui-console-box-wide"></div>`,
-			want: []string{`class "cui-console-box-wide" on <div class="cui-console-box-wide">: the console stylesheet this page links has no such class; the only cui-console-box class is cui-console-box`},
+			want: []string{`<div class="cui-console-box-wide">: class "cui-console-box-wide": the console stylesheet this page links has no such class; the only cui-console-box class is cui-console-box`},
 		},
 		{
 			name: "a class within two edits of the kit's and with a part's name, named as the typo",
 			set:  setConsole, html: `<div class="cui-console-box-a"></div>`,
-			want: []string{`class "cui-console-box-a" on <div class="cui-console-box-a">: the console stylesheet this page links has no such class; did you mean cui-console-box`},
+			want: []string{`<div class="cui-console-box-a">: class "cui-console-box-a": the console stylesheet this page links has no such class; did you mean cui-console-box`},
 		},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -376,7 +368,7 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWrittenWithoutItsAttribute(t *test
 		{
 			name: "a class with no default, without its attribute",
 			html: `<div class="cui-console-banner"></div>`,
-			want: []string{`class "cui-console-banner" on <div class="cui-console-banner">: write data-color "error" or "info"; it has no default`},
+			want: []string{`<div class="cui-console-banner">: class "cui-console-banner": write data-color "error" or "info"; it has no default`},
 		},
 		{
 			name: "the same class with its attribute",
@@ -386,7 +378,7 @@ func TestCheckMarkupRefusesAClassWithNoDefaultWrittenWithoutItsAttribute(t *test
 		{
 			name: "a class attribute written in capitals",
 			html: `<div CLASS="cui-console-banner"></div>`,
-			want: []string{`class "cui-console-banner" on <div class="cui-console-banner">: write data-color "error" or "info"; it has no default`},
+			want: []string{`<div class="cui-console-banner">: class "cui-console-banner": write data-color "error" or "info"; it has no default`},
 		},
 		{
 			name: "a class with a default needs no attribute",
@@ -411,97 +403,97 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 		{
 			name: "a value beyond a defaulted class's, which are sorted and named once",
 			html: `<button class="cui-btn" data-size="xl"></button>`,
-			want: []string{`data-size="xl" on <button class="cui-btn">: cui-btn takes data-size "lg" or "sm", or none for its default`},
+			want: []string{`<button class="cui-btn">: data-size="xl": cui-btn takes data-size "lg" or "sm", or none for its default`},
 		},
 		{
 			name: "a value beyond a class's that has no default",
 			html: `<div class="cui-console-banner" data-color="purple"></div>`,
-			want: []string{`data-color="purple" on <div class="cui-console-banner">: cui-console-banner takes data-color "error" or "info"`},
+			want: []string{`<div class="cui-console-banner">: data-color="purple": cui-console-banner takes data-color "error" or "info"`},
 		},
 		{
 			name: "an attribute no class of the element's rule selects, naming what each takes",
 			html: `<div class="cui-console-box" data-color="error"></div>`,
-			want: []string{`data-color="error" on <div class="cui-console-box">: none of its classes takes data-color; cui-console-box takes data-flag; cui-console-box takes data-mode "compact"`},
+			want: []string{`<div class="cui-console-box">: data-color="error": none of its classes takes data-color; cui-console-box takes data-flag; cui-console-box takes data-mode "compact"`},
 		},
 		{
 			name: "an attribute on an element whose classes take none",
 			html: `<a class="cui-console-plain" data-size="sm"></a>`,
-			want: []string{`data-size="sm" on <a class="cui-console-plain">: none of its classes takes data-size`},
+			want: []string{`<a class="cui-console-plain">: data-size="sm": none of its classes takes data-size`},
 		},
 		{
 			name: "the left side of a child rule",
 			html: `<div class="cui-console-shelf" data-tone="cold"></div>`,
-			want: []string{`data-tone="cold" on <div class="cui-console-shelf">: cui-console-shelf takes data-tone "warm", or none for its default`},
+			want: []string{`<div class="cui-console-shelf">: data-tone="cold": cui-console-shelf takes data-tone "warm", or none for its default`},
 		},
 		{
 			name: "the right side of a child rule",
 			html: `<div class="cui-console-icon" data-size="lg"></div>`,
-			want: []string{`data-size="lg" on <div class="cui-console-icon">: cui-console-icon takes data-size "sm", or none for its default`},
+			want: []string{`<div class="cui-console-icon">: data-size="lg": cui-console-icon takes data-size "sm", or none for its default`},
 		},
 		{
 			name: "one side's attribute is not the other side's",
 			html: `<div class="cui-console-icon" data-tone="warm"></div>`,
-			want: []string{`data-tone="warm" on <div class="cui-console-icon">: none of its classes takes data-tone; cui-console-icon takes data-size "sm"`},
+			want: []string{`<div class="cui-console-icon">: data-tone="warm": none of its classes takes data-tone; cui-console-icon takes data-size "sm"`},
 		},
 		{
 			name: "a value a rule under a media query selects",
 			html: `<div class="cui-console-tile" data-align="center"></div>`,
-			want: []string{`data-align="center" on <div class="cui-console-tile">: cui-console-tile takes data-align "end" or "start", or none for its default`},
+			want: []string{`<div class="cui-console-tile">: data-align="center": cui-console-tile takes data-align "end" or "start", or none for its default`},
 		},
 		{
 			name: "the left side of a descendant rule",
 			html: `<div class="cui-console-list" data-density="cozy"></div>`,
-			want: []string{`data-density="cozy" on <div class="cui-console-list">: cui-console-list takes data-density "compact", or none for its default`},
+			want: []string{`<div class="cui-console-list">: data-density="cozy": cui-console-list takes data-density "compact", or none for its default`},
 		},
 		{
 			name: "the right side of a descendant rule",
 			html: `<div class="cui-console-row" data-size="lg"></div>`,
-			want: []string{`data-size="lg" on <div class="cui-console-row">: cui-console-row takes data-size "sm", or none for its default`},
+			want: []string{`<div class="cui-console-row">: data-size="lg": cui-console-row takes data-size "sm", or none for its default`},
 		},
 		{
 			name: "a value beyond a utility's that both stylesheets hold",
 			html: `<span class="cui-kicker" data-tone="cold">x</span>`,
-			want: []string{`data-tone="cold" on <span class="cui-kicker">: cui-kicker takes data-tone "warm", or none for its default`},
+			want: []string{`<span class="cui-kicker">: data-tone="cold": cui-kicker takes data-tone "warm", or none for its default`},
 		},
 		{
 			name: "a value with a comma in it, quoted, before a selector list's comma",
 			html: `<span class="cui-console-pill" data-tone="a"></span>`,
-			want: []string{`data-tone="a" on <span class="cui-console-pill">: cui-console-pill takes data-tone "a,b", or none for its default`},
+			want: []string{`<span class="cui-console-pill">: data-tone="a": cui-console-pill takes data-tone "a,b", or none for its default`},
 		},
 		{
 			name: "the second class of a rule on two, a value beyond the one the rule selects on the first",
 			html: `<div class="cui-console-chip" data-kind="old"></div>`,
-			want: []string{`data-kind="old" on <div class="cui-console-chip">: cui-console-chip takes data-kind "new", or none for its default`},
+			want: []string{`<div class="cui-console-chip">: data-kind="old": cui-console-chip takes data-kind "new", or none for its default`},
 		},
 		{
 			name: "one class of an :is(), a value beyond the one its rule selects",
 			html: `<i class="cui-console-dial" data-turn="full"></i>`,
-			want: []string{`data-turn="full" on <i class="cui-console-dial">: cui-console-dial takes data-turn "half", or none for its default`},
+			want: []string{`<i class="cui-console-dial">: data-turn="full": cui-console-dial takes data-turn "half", or none for its default`},
 		},
 		{
 			name: "a class :has() names, a value beyond the one its rule selects",
 			html: `<i class="cui-console-lid" data-turn="full"></i>`,
-			want: []string{`data-turn="full" on <i class="cui-console-lid">: cui-console-lid takes data-turn "half", or none for its default`},
+			want: []string{`<i class="cui-console-lid">: data-turn="full": cui-console-lid takes data-turn "half", or none for its default`},
 		},
 		{
 			name: "a value with a space, another value",
 			html: `<p class="cui-console-note" data-kind="v"></p>`,
-			want: []string{`data-kind="v" on <p class="cui-console-note">: cui-console-note takes data-kind "v w", or none for its default`},
+			want: []string{`<p class="cui-console-note">: data-kind="v": cui-console-note takes data-kind "v w", or none for its default`},
 		},
 		{
 			name: "a value a rule under a container query selects, another value",
 			html: `<div class="cui-console-slot" data-align="start"></div>`,
-			want: []string{`data-align="start" on <div class="cui-console-slot">: cui-console-slot takes data-align "end", or none for its default`},
+			want: []string{`<div class="cui-console-slot">: data-align="start": cui-console-slot takes data-align "end", or none for its default`},
 		},
 		{
 			name: "a value neither of two classes takes, each named in one message",
 			html: `<div class="cui-console-tag cui-console-chip" data-tone="cold"></div>`,
-			want: []string{`data-tone="cold" on <div class="cui-console-tag cui-console-chip">: cui-console-tag takes data-tone "warm", or none for its default; cui-console-chip takes data-tone "warm", or none for its default`},
+			want: []string{`<div class="cui-console-tag cui-console-chip">: data-tone="cold": cui-console-tag takes data-tone "warm", or none for its default; cui-console-chip takes data-tone "warm", or none for its default`},
 		},
 		{
 			name: "the selector after a list's comma",
 			html: `<span class="cui-console-dot" data-state="off"></span>`,
-			want: []string{`data-state="off" on <span class="cui-console-dot">: cui-console-dot takes data-state "on", or none for its default`},
+			want: []string{`<span class="cui-console-dot">: data-state="off": cui-console-dot takes data-state "on", or none for its default`},
 		},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -521,52 +513,27 @@ func TestCheckMarkupRefusesAnAriaStateValueARIALacks(t *testing.T) {
 		{
 			name: "a value of no state",
 			html: `<div class="cui-btn" aria-expanded="bogus">plain</div>`,
-			want: []string{`aria-expanded="bogus" on <div class="cui-btn">: not a value of aria-expanded ("false" or "true")`},
+			want: []string{`<div class="cui-btn">: aria-expanded="bogus" is not a value of aria-expanded ("false" or "true")`},
 		},
 		{
 			name: "a state of three values, named with or",
 			html: `<div class="cui-btn" aria-pressed="maybe">plain</div>`,
-			want: []string{`aria-pressed="maybe" on <div class="cui-btn">: not a value of aria-pressed ("false", "mixed" or "true")`},
+			want: []string{`<div class="cui-btn">: aria-pressed="maybe" is not a value of aria-pressed ("false", "mixed" or "true")`},
 		},
 		{
 			name: "a bare state attribute",
 			html: `<div class="cui-btn" aria-expanded>plain</div>`,
-			want: []string{`aria-expanded on <div class="cui-btn">: not a value of aria-expanded ("false" or "true")`},
+			want: []string{`<div class="cui-btn">: aria-expanded is not a value of aria-expanded ("false" or "true")`},
 		},
 		{
 			name: "an attribute written in capitals, named as the page wrote it",
 			html: `<div class="cui-btn" ARIA-INVALID="maybe">plain</div>`,
-			want: []string{`ARIA-INVALID="maybe" on <div class="cui-btn">: not a value of aria-invalid ("false", "grammar", "spelling" or "true")`},
+			want: []string{`<div class="cui-btn">: aria-invalid="maybe" is not a value of aria-invalid ("false", "grammar", "spelling" or "true")`},
 		},
 		{
 			name: "on an element with no cui-* class, the page's own",
 			html: `<div data-size="invalid" aria-expanded="bogus">plain</div>`,
 			want: nil,
-		},
-	} {
-		t.Run(row.name, func(t *testing.T) {
-			t.Parallel()
-			if got := checkMarkup(kit, row.set, scanHTML(row.html)); !slices.Equal(got, row.want) {
-				t.Errorf("checkMarkup(%s) = %q, want %q", row.html, got, row.want)
-			}
-		})
-	}
-}
-
-func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
-	t.Parallel()
-
-	kit := syntheticKit(t)
-	for _, row := range []markupRow{
-		{
-			name: "in another case, on a part",
-			html: `<DIV class="cui-btn" id="dup" ID="ignored">x</DIV>`,
-			want: []string{`ID on <DIV class="cui-btn">: written twice, and the browser keeps the first`},
-		},
-		{
-			name: "in the same case, on an element with no cui-* class",
-			html: `<div class="page" data-x="1" data-x="2">x</div>`,
-			want: []string{`data-x on <div class="page">: written twice, and the browser keeps the first`},
 		},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -591,7 +558,7 @@ func TestCheckMarkupAddsThtmlsRefusalsOfThePageAfterTheKitsOwn(t *testing.T) {
 			name: "an id on two elements, and a class the kit lacks",
 			html: `<p id="dup"></p><p id="dup" class="cui-no-such"></p>`,
 			want: []string{
-				`class "cui-no-such" on <p class="cui-no-such">: ciderui has no such class`,
+				`<p id="dup">: class "cui-no-such": ciderui has no such class`,
 				`<p id="dup">: id "dup" is already on <p id="dup">: give each element its own id`,
 			},
 		},

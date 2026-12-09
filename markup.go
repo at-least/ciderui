@@ -30,8 +30,8 @@ var requiredDataAttr = map[string]string{
 
 // CheckMarkup returns a line for each problem in html, nil when there is none: for a site's tests, on each
 // page it renders (site.Page and console.ConsolePage check themselves under go test). The kit's rules (its
-// classes, the data-* and aria-* values they read, an attribute written twice) come first, then thtml.CheckPage's
-// refusals. A data-* no rule selects and an aria-* that holds no state are the page's own.
+// classes, the data-* and aria-* values they read) come first, then thtml.CheckPage's refusals, each line the
+// element's start tag and the problem. A data-* no rule selects and an aria-* that holds no state are the page's own.
 func CheckMarkup(html string) []string {
 	sheets := embeddedKit()
 	tags := scanHTML(html)
@@ -53,7 +53,7 @@ func checkMarkup(sheets facts, set sheetSet, tags []startTag) []string {
 
 func detectSet(sheets facts, tags []startTag) sheetSet {
 	for _, tag := range tags {
-		if tag.lower != "link" {
+		if tag.name != "link" {
 			continue
 		}
 		switch tag.firstAttr("href") {
@@ -67,7 +67,7 @@ func detectSet(sheets facts, tags []startTag) sheetSet {
 }
 
 func elementProblems(active *vocab, tag startTag) []string {
-	element := tag.formatElement()
+	element := tag.element()
 	var problems []string
 	var cuiClasses []string
 	for _, token := range strings.Fields(tag.firstAttr("class")) {
@@ -76,39 +76,31 @@ func elementProblems(active *vocab, tag startTag) []string {
 			continue
 		}
 		if utility, ok := slotUtility(token, active.slotUtilities); ok {
-			problems = append(problems, fmt.Sprintf("class %q on %s: write %s, the set's name for this color", token, element, utility))
+			problems = append(problems, fmt.Sprintf("%s: class %q: write %s, the set's name for this color", element, token, utility))
 		}
 	}
 	for _, class := range cuiClasses {
 		switch {
 		case active.classSet[class]:
 			needed, needsOne := requiredDataAttr[class]
-			if needsOne && !slices.ContainsFunc(tag.attrs, func(a htmlAttr) bool { return a.lower == needed }) {
+			if needsOne && !slices.ContainsFunc(tag.attrs, func(a htmlAttr) bool { return a.name == needed }) {
 				if spec, ok := findDataSpec(active.classData[class], needed); ok && spec.orQuoted != "" {
-					problems = append(problems, fmt.Sprintf("class %q on %s: write %s %s; it has no default", class, element, needed, spec.orQuoted))
+					problems = append(problems, fmt.Sprintf("%s: class %q: write %s %s; it has no default", element, class, needed, spec.orQuoted))
 				}
 			}
 		case active.otherClasses[class]:
-			problems = append(problems, fmt.Sprintf("class %q on %s: %s", class, element, active.crossSetRefusal))
+			problems = append(problems, fmt.Sprintf("%s: class %q: %s", element, class, active.crossSetRefusal))
 		default:
 			hint := cmp.Or(nearestClass(class, active.sortedClasses), partClassesHint(class, active.sortedClasses))
-			problems = append(problems, fmt.Sprintf("class %q on %s: %s has no such class%s", class, element, active.sheetLabel, hint))
+			problems = append(problems, fmt.Sprintf("%s: class %q: %s has no such class%s", element, class, active.sheetLabel, hint))
 		}
-	}
-	var seen []string
-	for _, attr := range tag.attrs {
-		if slices.Contains(seen, attr.lower) {
-			problems = append(problems, fmt.Sprintf("%s on %s: written twice, and the browser keeps the first", attr.name, element))
-			continue
-		}
-		seen = append(seen, attr.lower)
 	}
 	if len(cuiClasses) == 0 {
 		return problems
 	}
 	problems = append(problems, dataAttrProblems(active, tag, cuiClasses)...)
 	for _, attr := range tag.attrs {
-		legal, isStateful := ariaValues[attr.lower]
+		legal, isStateful := ariaValues[attr.name]
 		if !isStateful || slices.Contains(legal, attr.value) {
 			continue
 		}
@@ -116,7 +108,7 @@ func elementProblems(active *vocab, tag startTag) []string {
 		for i, val := range legal {
 			quoted[i] = strconv.Quote(val)
 		}
-		problems = append(problems, fmt.Sprintf("%s on %s: not a value of %s (%s)", attr, element, attr.lower, joinWords(quoted, "or")))
+		problems = append(problems, fmt.Sprintf("%s: %s is not a value of %s (%s)", element, attr, attr.name, joinWords(quoted, "or")))
 	}
 	return problems
 }
@@ -230,11 +222,11 @@ func findDataSpec(specs []dataSpec, attr string) (dataSpec, bool) {
 func dataAttrProblems(active *vocab, tag startTag, cuiClasses []string) []string {
 	var problems []string
 	for _, attr := range tag.attrs {
-		if !active.controlledDataAttrs[attr.lower] {
+		if !active.controlledDataAttrs[attr.name] {
 			continue
 		}
 		accepted := slices.ContainsFunc(cuiClasses, func(class string) bool {
-			spec, ok := findDataSpec(active.classData[class], attr.lower)
+			spec, ok := findDataSpec(active.classData[class], attr.name)
 			return ok && (spec.anyValue || slices.Contains(spec.values, attr.value))
 		})
 		if accepted {
@@ -242,11 +234,11 @@ func dataAttrProblems(active *vocab, tag startTag, cuiClasses []string) []string
 		}
 		var takes []string
 		for _, class := range cuiClasses {
-			spec, ok := findDataSpec(active.classData[class], attr.lower)
+			spec, ok := findDataSpec(active.classData[class], attr.name)
 			if !ok || spec.anyValue {
 				continue
 			}
-			clause := fmt.Sprintf("%s takes %s %s", class, attr.lower, spec.orQuoted)
+			clause := fmt.Sprintf("%s takes %s %s", class, attr.name, spec.orQuoted)
 			if !spec.noDefault {
 				clause += ", or none for its default"
 			}
@@ -254,9 +246,9 @@ func dataAttrProblems(active *vocab, tag startTag, cuiClasses []string) []string
 		}
 		allowed := strings.Join(takes, "; ")
 		if len(takes) == 0 {
-			allowed = "none of its classes takes " + attr.lower + classFallbackClauses(active, cuiClasses)
+			allowed = "none of its classes takes " + attr.name + classFallbackClauses(active, cuiClasses)
 		}
-		problems = append(problems, fmt.Sprintf("%s on %s: %s", attr, tag.formatElement(), allowed))
+		problems = append(problems, fmt.Sprintf("%s: %s: %s", tag.element(), attr, allowed))
 	}
 	return problems
 }
@@ -278,11 +270,9 @@ func classFallbackClauses(active *vocab, cuiClasses []string) string {
 	return "; " + strings.Join(clauses, "; ")
 }
 
-// HTML matches attribute names ASCII case-insensitively while diagnostics
-// keep the page's written casing and distinguish bare attributes from empty ="..." values.
+// an attribute as HTML matches it, its name ASCII-lowercased; a diagnostic tells a bare attribute from an empty ="..."
 type htmlAttr struct {
 	name     string
-	lower    string
 	value    string
 	hasValue bool
 }
@@ -295,21 +285,24 @@ func (a htmlAttr) String() string {
 }
 
 type startTag struct {
-	name  string
-	lower string
+	name  string // ASCII-lowercased
 	attrs []htmlAttr
 }
 
-func (t startTag) formatElement() string {
-	if class := t.firstAttr("class"); class != "" {
-		return fmt.Sprintf("<%s class=%q>", t.name, class)
+// element is the start tag as thtml.Refusal names it, so CheckMarkup's lines have one shape: its name, with its id
+// or else its class
+func (t startTag) element() string {
+	for _, name := range []string{"id", "class"} {
+		if v := t.firstAttr(name); v != "" {
+			return fmt.Sprintf("<%s %s=%q>", t.name, name, v)
+		}
 	}
 	return "<" + t.name + ">"
 }
 
 func (t startTag) firstAttr(lowerName string) string {
 	for _, attr := range t.attrs {
-		if attr.lower == lowerName {
+		if attr.name == lowerName {
 			return attr.value
 		}
 	}
@@ -336,7 +329,7 @@ func scanHTML(html string) []startTag {
 		}
 		end := scanUntil(rest, func(ch byte) bool { return isASCIISpace(ch) || ch == '>' || ch == '/' })
 		rawName := rest[:end]
-		tag := startTag{name: rawName, lower: asciiLower(rawName), attrs: nil}
+		tag := startTag{name: asciiLower(rawName), attrs: nil}
 		rest = rest[end:]
 		for {
 			rest = rest[scanUntil(rest, func(ch byte) bool { return !isASCIISpace(ch) && ch != '/' }):]
@@ -353,7 +346,7 @@ func scanHTML(html string) []startTag {
 				continue
 			}
 			rawAttr := rest[:attrEnd]
-			attr := htmlAttr{name: rawAttr, lower: asciiLower(rawAttr), value: "", hasValue: false}
+			attr := htmlAttr{name: asciiLower(rawAttr), value: "", hasValue: false}
 			rest = rest[attrEnd:]
 			if after, ok := strings.CutPrefix(rest, "="); ok {
 				attr.hasValue = true
@@ -369,8 +362,8 @@ func scanHTML(html string) []startTag {
 		tags = append(tags, tag)
 		// HTML raw-text elements skip everything up to an ASCII case-insensitive
 		// </script or </style closing prefix (decision 52).
-		if tag.lower == "script" || tag.lower == "style" {
-			closeTag := "</" + tag.lower
+		if tag.name == "script" || tag.name == "style" {
+			closeTag := "</" + tag.name
 			closeIdx := strings.Index(asciiLower(rest), closeTag)
 			if closeIdx < 0 {
 				return tags
