@@ -220,9 +220,7 @@ func TestPlainWritesAStringBareAndAnythingElseAsJSON(t *testing.T) {
 }
 
 func TestRunRefusesAnEXPECTThatIsNeitherSfNorInter(t *testing.T) {
-	t.Setenv("EXPECT", "arial")
-	t.Setenv("BROWSER", "")
-	passed, err := run(kit.Repo{})
+	passed, err := run(kit.Repo{}, "arial", "")
 	if err == nil || err.Error() != "EXPECT must be sf or inter, not arial" {
 		t.Errorf("run() with EXPECT=arial: error %v, want EXPECT must be sf or inter, not arial", err)
 	}
@@ -234,9 +232,7 @@ func TestRunRefusesAnEXPECTThatIsNeitherSfNorInter(t *testing.T) {
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	for _, expect := range []string{"sf", "inter"} {
 		t.Run(expect, func(t *testing.T) {
-			t.Setenv("EXPECT", expect)
-			t.Setenv("BROWSER", "")
-			passed, err := run(kit.Repo{})
+			passed, err := run(kit.Repo{}, expect, "")
 			if !errors.Is(err, probe.ErrNoBrowser) {
 				t.Errorf("run() with EXPECT=%s and BROWSER empty: error %v, want probe.ErrNoBrowser", expect, err)
 			}

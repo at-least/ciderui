@@ -20,7 +20,7 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(repo)
+	held, err := run(repo, os.Getenv("BROWSER"))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -33,6 +33,19 @@ func said(drive probe.Drive) string {
 	case probe.Playwright:
 	}
 	return ""
+}
+
+// tabKey is the key that moves the focus on drive, as pressed and as a claim names it; none on the simulator,
+// where nothing is pressed
+func tabKey(drive probe.Drive) (pressed, named string) {
+	switch drive {
+	case probe.Simulator:
+		return "", ""
+	case probe.Safari:
+		return "Alt+Tab", "Option-Tab"
+	case probe.Playwright:
+	}
+	return "Tab", "Tab"
 }
 
 // unheld holds where the root's overflow was read in state and is not hidden
@@ -91,11 +104,7 @@ func claimsOf(got ojson.Value, drive probe.Drive) []probecmd.Claim {
 		{Text: "the focus is on its close button", OK: ojson.Is(ojson.At(opened, "focus"), "close")},
 		{Text: "the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", OK: underOne && anX},
 	}
-	if drive != probe.Simulator {
-		key := "Tab"
-		if drive == probe.Safari {
-			key = "Option-Tab"
-		}
+	if _, key := tabKey(drive); key != "" {
 		claims = append(claims, probecmd.Claim{Text: key + " goes from the close button to the first link", OK: ojson.Is(ojson.At(tabbed, "focus"), "one")})
 	}
 	claims = append(claims, probecmd.Claim{Text: "the close button closes it at once", OK: ojson.At(again, "open") == ojson.Bool(false) && ojson.Is(ojson.At(again, "position"), "static") && ojson.Num(ojson.At(again, "height")) == 48 && ojson.Is(ojson.At(close1, "to"), "closed") && closedFlat})
@@ -107,8 +116,9 @@ func claimsOf(got ojson.Value, drive probe.Drive) []probecmd.Claim {
 	return claims
 }
 
-func run(repo kit.Repo) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+// browserName is BROWSER's value
+func run(repo kit.Repo, browserName string) (bool, error) {
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}
@@ -186,11 +196,7 @@ func steps(page probe.Page, drive probe.Drive, call func(string) string) (ojson.
 	if err := record("opened", call("state()")); err != nil {
 		return nil, err
 	}
-	if drive != probe.Simulator {
-		key := "Tab"
-		if drive == probe.Safari {
-			key = "Alt+Tab"
-		}
+	if key, _ := tabKey(drive); key != "" {
 		if err := page.Press(key); err != nil {
 			return nil, err
 		}

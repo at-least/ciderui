@@ -335,7 +335,15 @@ func analysis(m mode, label string, measured result, stack string, families []st
 }
 
 func main() {
-	steps := map[string]func(kit.Repo) (bool, error){"run": run, "analyze": func(repo kit.Repo) (bool, error) { return reanalyze(repo, repo.ResultsDir("tracking")) }, "derive": derive, "tables": tables}
+	browserName, mode := os.Getenv("BROWSER"), os.Getenv("MODE")
+	steps := map[string]func(kit.Repo) (bool, error){
+		"run": func(repo kit.Repo) (bool, error) { return run(repo, browserName, mode) },
+		"analyze": func(repo kit.Repo) (bool, error) {
+			return reanalyze(repo, repo.ResultsDir("tracking"), browserName, mode)
+		},
+		"derive": derive,
+		"tables": tables,
+	}
 	if len(os.Args) < 2 || steps[os.Args[1]] == nil {
 		fmt.Fprintln(os.Stderr, "usage: go run ./reference/tracking run|analyze|derive|tables")
 		os.Exit(2)
@@ -406,12 +414,13 @@ func scaleJSON() ojson.Object {
 	return obj
 }
 
-func run(repo kit.Repo) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+// browserName and mode are BROWSER's and MODE's values
+func run(repo kit.Repo, browserName, mode string) (bool, error) {
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}
-	runMode, err := modeOf(os.Getenv("MODE"))
+	runMode, err := modeOf(mode)
 	if err != nil {
 		return false, err
 	}
@@ -476,12 +485,13 @@ func run(repo kit.Repo) (bool, error) {
 	return pass, nil
 }
 
-func reanalyze(repo kit.Repo, results string) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+// browserName and mode are BROWSER's and MODE's values
+func reanalyze(repo kit.Repo, results, browserName, mode string) (bool, error) {
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}
-	runMode, err := modeOf(os.Getenv("MODE"))
+	runMode, err := modeOf(mode)
 	if err != nil {
 		return false, err
 	}

@@ -55,7 +55,7 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	held, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient), os.Getenv("BROWSER"), os.TempDir())
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -63,18 +63,19 @@ func contentWindow(id string) string {
 	return "document.getElementById(" + string(ojson.Marshal(ojson.String(id))) + ").contentWindow"
 }
 
-func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+// browserName is BROWSER's value; the site is written in a directory of its own under tmp
+func run(repo kit.Repo, tools *pinned.Cache, browserName, tmp string) (bool, error) {
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}
-	return inOwnDir(func(site string) (bool, error) { return probeSite(repo, tools, browser, site) })
+	return inOwnDir(tmp, func(site string) (bool, error) { return probeSite(repo, tools, browser, site) })
 }
 
-// inOwnDir gives use a new empty directory no other run has, and removes it
+// inOwnDir gives use a new empty directory under parent no other run has, and removes it
 // and what use left in it once use returns.
-func inOwnDir(use func(dir string) (bool, error)) (held bool, err error) {
-	dir, err := os.MkdirTemp("", "ciderui-console-")
+func inOwnDir(parent string, use func(dir string) (bool, error)) (held bool, err error) {
+	dir, err := os.MkdirTemp(parent, "ciderui-console-")
 	if err != nil {
 		return false, err
 	}

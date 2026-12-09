@@ -586,13 +586,20 @@ func (r *reading) probe(frame playwright.Frame, probeSpec pagespec.ResolvedProbe
 		r.taken[probeSpec.Name] = true
 	}
 	watched := act.first && probeSpec.Animations != ""
-	if err := r.perform(frame, probeSpec, act, width); err != nil {
+	if err = r.perform(frame, probeSpec, act, width); err != nil {
 		return nil, nil, err
 	}
 	if !slices.Contains(r.frames, frame) {
 		r.frames = append(r.frames, frame)
 	}
-	return r.read(frame, probeSpec.Probe, width, watched)
+	head, placed, err := placeProbe(frame, probeSpec.Probe)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !placed {
+		return ojson.Null{}, []null{{width: width, probe: probeSpec.Probe, keyframes: ""}}, nil
+	}
+	return r.read(frame, probeSpec.Probe, head, width, watched)
 }
 
 func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.ResolvedProbe, act probeAction, width int) error {
@@ -711,19 +718,27 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.ResolvedPro
 	return nil
 }
 
-func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, width int, watched bool) (ojson.Value, []null, error) {
+// placeProbe scrolls the page to the probe, sets what it sets, injects its markup and tags the element it reads
+// and the one its states are forced on; head is the element's opening markup, and placed is false where the page
+// has no element to tag
+func placeProbe(frame playwright.Frame, probeSpec pagespec.Probe) (head string, placed bool, err error) {
 	// what the page is handed of the probe: its data, not its points
 	html, err := call(frame, place, probeSpec)
 	if err != nil {
-		return nil, nil, err
+		return "", false, err
 	}
 	if html == (ojson.Null{}) {
-		return ojson.Null{}, []null{{width: width, probe: probeSpec, keyframes: ""}}, nil
+		return "", false, nil
 	}
-	head, ok := html.(ojson.String)
+	tagged, ok := html.(ojson.String)
 	if !ok {
-		return nil, nil, fmt.Errorf("%s: place gave %T", probeSpec.Name, html)
+		return "", false, fmt.Errorf("%s: place gave %T", probeSpec.Name, html)
 	}
+	return string(tagged), true, nil
+}
+
+// read reads the element placeProbe tagged, head its opening markup
+func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, head string, width int, watched bool) (ojson.Value, []null, error) {
 	values, err := call(frame, read, probeSpec)
 	if err != nil {
 		return nil, nil, err
@@ -732,7 +747,7 @@ func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, width i
 	if !ok {
 		return nil, nil, fmt.Errorf("%s: read gave %T", probeSpec.Name, values)
 	}
-	entry := ojson.Object{{Key: "html", Value: ojson.String(strip(string(head)))}}.With(valueObject...)
+	entry := ojson.Object{{Key: "html", Value: ojson.String(strip(head))}}.With(valueObject...)
 	var nulls []null
 	for _, rule := range keyframeNulls(entry) {
 		nulls = append(nulls, null{width: width, probe: probeSpec, keyframes: rule})

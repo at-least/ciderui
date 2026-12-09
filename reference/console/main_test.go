@@ -488,9 +488,8 @@ func TestCopyDirFailsOnATreeThatIsNotThere(t *testing.T) {
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
 	// no tools: the browser is refused before a tool is reached
-	held, err := run(kit.Repo{}, nil)
+	held, err := run(kit.Repo{}, nil, "", t.TempDir())
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}
@@ -499,12 +498,15 @@ func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	}
 }
 
-func TestInOwnDirGivesEachUseANewEmptyDirectoryAndRemovesItWithWhatWasLeftInIt(t *testing.T) {
-	t.Setenv("TMPDIR", t.TempDir())
+func TestInOwnDirGivesEachUseANewEmptyDirectoryUnderItsParentAndRemovesItWithWhatWasLeftInIt(t *testing.T) {
+	parent := t.TempDir()
 	var dirs []string
 	for range 2 {
-		held, err := inOwnDir(func(dir string) (bool, error) {
+		held, err := inOwnDir(parent, func(dir string) (bool, error) {
 			dirs = append(dirs, dir)
+			if filepath.Dir(dir) != parent {
+				t.Errorf("inOwnDir(%s) gave %s, want a directory in it", parent, dir)
+			}
 			entries, readErr := os.ReadDir(dir)
 			if readErr != nil || len(entries) != 0 {
 				t.Errorf("inOwnDir gave %s: entries %v, error %v, want an empty directory", dir, entries, readErr)
@@ -526,10 +528,9 @@ func TestInOwnDirGivesEachUseANewEmptyDirectoryAndRemovesItWithWhatWasLeftInIt(t
 }
 
 func TestInOwnDirRemovesItsDirectoryAndKeepsTheErrorOfAUseThatFails(t *testing.T) {
-	t.Setenv("TMPDIR", t.TempDir())
 	failure := errors.New("no browser answered")
 	var given string
-	held, err := inOwnDir(func(dir string) (bool, error) {
+	held, err := inOwnDir(t.TempDir(), func(dir string) (bool, error) {
 		given = dir
 		return false, failure
 	})
@@ -542,14 +543,13 @@ func TestInOwnDirRemovesItsDirectoryAndKeepsTheErrorOfAUseThatFails(t *testing.T
 }
 
 func TestInOwnDirFailsWhereNoDirectoryCanBeMade(t *testing.T) {
-	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "missing"))
 	called := false
-	held, err := inOwnDir(func(string) (bool, error) {
+	held, err := inOwnDir(filepath.Join(t.TempDir(), "missing"), func(string) (bool, error) {
 		called = true
 		return true, nil
 	})
 	if held || !errors.Is(err, os.ErrNotExist) || called {
-		t.Errorf("inOwnDir under a TMPDIR that is not there = (%t, %v), use called %t, want (false, os.ErrNotExist), not called", held, err, called)
+		t.Errorf("inOwnDir under a parent that is not there = (%t, %v), use called %t, want (false, os.ErrNotExist), not called", held, err, called)
 	}
 }
 

@@ -584,12 +584,22 @@ func TestStepsStopsAtTheCallThatFails(t *testing.T) {
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
-	held, err := run(kit.Repo{})
+	held, err := run(kit.Repo{}, "")
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}
 	if held {
 		t.Errorf("run() with BROWSER empty = true, want false")
+	}
+}
+
+func TestTabKeyIsPressedAsAltTabAndNamedOptionTabInSafariTabElsewhereAndNoneOnTheSimulator(t *testing.T) {
+	for _, tc := range []struct {
+		drive                  probe.Drive
+		wantPressed, wantNamed string
+	}{{probe.Playwright, "Tab", "Tab"}, {probe.Safari, "Alt+Tab", "Option-Tab"}, {probe.Simulator, "", ""}} {
+		if pressed, named := tabKey(tc.drive); pressed != tc.wantPressed || named != tc.wantNamed {
+			t.Errorf("tabKey(%d) = (%q, %q), want (%q, %q)", tc.drive, pressed, named, tc.wantPressed, tc.wantNamed)
+		}
 	}
 }

@@ -28,7 +28,7 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(repo)
+	held, err := run(repo, os.Getenv("BROWSER"))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -91,8 +91,9 @@ func claimsOf(reports ojson.Value) []probecmd.Claim {
 	}
 }
 
-func run(repo kit.Repo) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"), "chromium", "chrome", "firefox", "ios")
+// browserName is BROWSER's value
+func run(repo kit.Repo, browserName string) (bool, error) {
+	browser, err := probe.Browser(browserName, "chromium", "chrome", "firefox", "ios")
 	if err != nil {
 		return false, err
 	}

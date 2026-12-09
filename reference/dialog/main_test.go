@@ -494,8 +494,7 @@ func TestStepsStopsAtTheCallThatFails(t *testing.T) {
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
-	held, err := run(kit.Repo{})
+	held, err := run(kit.Repo{}, "")
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

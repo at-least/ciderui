@@ -367,9 +367,7 @@ func frontPage() *ringPage {
 	return &ringPage{Page: nil, behind: 0, tabsToFocus: 1, ringBehind: 0, failAt: 0, err: nil, log: nil, looks: 0, reads: 0, tabs: 0, ringReads: 0, closed: 0}
 }
 
-func target(drive probe.Drive) runTarget {
-	return runTarget{drive: drive, origin: "http://127.0.0.1:1", ringJS: "SRC"}
-}
+const testOrigin = "http://127.0.0.1:1"
 
 func ringCalls(selector string) []string {
 	quotedSelector := `"` + selector + `"`
@@ -405,7 +403,7 @@ func pointerCalls() []string {
 
 func TestStepsOpensTheItemThenReadsEachRingAtBothWidths(t *testing.T) {
 	page := frontPage()
-	got, err := steps(page, target(probe.Playwright))
+	got, err := steps(page, probe.Playwright, testOrigin, "SRC")
 	if err != nil {
 		t.Fatalf("steps(page, Playwright): %v", err)
 	}
@@ -422,7 +420,7 @@ func TestStepsOpensTheItemThenReadsEachRingAtBothWidths(t *testing.T) {
 
 func TestStepsOnTheSimulatorClicksByScriptAndReadsNoRing(t *testing.T) {
 	page := frontPage()
-	got, err := steps(page, target(probe.Simulator))
+	got, err := steps(page, probe.Simulator, testOrigin, "SRC")
 	if err != nil {
 		t.Fatalf("steps(page, Simulator): %v", err)
 	}
@@ -454,7 +452,7 @@ func TestStepsOnTheSimulatorClicksByScriptAndReadsNoRing(t *testing.T) {
 
 func TestStepsInSafariClicksTheQuestionByThePointerAndTabsWithOption(t *testing.T) {
 	page := frontPage()
-	if _, err := steps(page, target(probe.Safari)); err != nil {
+	if _, err := steps(page, probe.Safari, testOrigin, "SRC"); err != nil {
 		t.Fatalf("steps(page, Safari): %v", err)
 	}
 	var acted []string
@@ -485,7 +483,7 @@ func TestStepsWaitsForTheWindowToComeToTheFrontAndNamesHowLong(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			page := frontPage()
 			page.behind = tc.behind
-			got, err := steps(page, target(probe.Simulator))
+			got, err := steps(page, probe.Simulator, testOrigin, "SRC")
 			if err != nil {
 				t.Fatalf("steps(page behind for %d looks): %v", tc.behind, err)
 			}
@@ -511,7 +509,7 @@ func TestStepsWaitsForTheWindowToComeToTheFrontAndNamesHowLong(t *testing.T) {
 func TestStepsGivesUpATargetTwelveTabsDoNotReachAndTakesNoPictureOfIt(t *testing.T) {
 	page := frontPage()
 	page.tabsToFocus = 0
-	got, err := steps(page, target(probe.Playwright))
+	got, err := steps(page, probe.Playwright, testOrigin, "SRC")
 	if err != nil {
 		t.Fatalf("steps(page whose targets never take the focus): %v", err)
 	}
@@ -536,7 +534,7 @@ func TestStepsGivesUpATargetTwelveTabsDoNotReachAndTakesNoPictureOfIt(t *testing
 func TestStepsStopsTabbingAtTheTabThatReachesTheTarget(t *testing.T) {
 	page := frontPage()
 	page.tabsToFocus = 12
-	got, err := steps(page, target(probe.Playwright))
+	got, err := steps(page, probe.Playwright, testOrigin, "SRC")
 	if err != nil {
 		t.Fatalf("steps(page whose targets take the focus at the twelfth Tab): %v", err)
 	}
@@ -557,7 +555,7 @@ func TestStepsStopsTabbingAtTheTabThatReachesTheTarget(t *testing.T) {
 func TestStepsReadsARingAgainUpToThreeTimesWhileTheWindowWasBehind(t *testing.T) {
 	page := frontPage()
 	page.ringBehind = 5
-	got, err := steps(page, target(probe.Playwright))
+	got, err := steps(page, probe.Playwright, testOrigin, "SRC")
 	if err != nil {
 		t.Fatalf("steps(page whose first five ring reads were behind): %v", err)
 	}
@@ -588,7 +586,7 @@ func TestStepsStopsAtTheCallThatFails(t *testing.T) {
 		t.Run(fmt.Sprintf("call %d %s", failAt+1, strings.SplitN(line, "\n", 2)[0]), func(t *testing.T) {
 			page := frontPage()
 			page.failAt, page.err = failAt+1, errCall
-			got, err := steps(page, target(probe.Playwright))
+			got, err := steps(page, probe.Playwright, testOrigin, "SRC")
 			if !errors.Is(err, errCall) {
 				t.Errorf("steps(page failing call %d): error %v, want %v", failAt+1, err, errCall)
 			}
@@ -614,7 +612,6 @@ func TestSaidNamesWhatTheSimulatorLeavesOut(t *testing.T) {
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
 	repo, repoErr := kit.FindRepo(".")
 	if repoErr != nil {
 		t.Fatalf("kit.FindRepo(.): %v", repoErr)
@@ -628,7 +625,7 @@ func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 		pages = append(pages, page)
 	}
 	// no tools: the browser is refused before a page is built or written
-	held, err := run(repo, nil)
+	held, err := run(repo, nil, "")
 	for i, name := range []string{"page.html", "ring.html"} {
 		if page, readErr := os.ReadFile(filepath.Join(repo.ReferenceDir("details"), name)); readErr != nil || !bytes.Equal(page, pages[i]) {
 			t.Errorf("run() with BROWSER empty changed %s (read error %v)", name, readErr)
@@ -639,5 +636,16 @@ func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
 	}
 	if held {
 		t.Errorf("run() with BROWSER empty = true, want false")
+	}
+}
+
+func TestTabKeyIsAltTabInSafariTabElsewhereAndNoneOnTheSimulator(t *testing.T) {
+	for _, tc := range []struct {
+		drive probe.Drive
+		want  string
+	}{{probe.Playwright, "Tab"}, {probe.Safari, "Alt+Tab"}, {probe.Simulator, ""}} {
+		if got := tabKey(tc.drive); got != tc.want {
+			t.Errorf("tabKey(%d) = %q, want %q", tc.drive, got, tc.want)
+		}
 	}
 }

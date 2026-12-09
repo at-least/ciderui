@@ -19,7 +19,7 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(repo)
+	held, err := run(repo, os.Getenv("BROWSER"))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -86,8 +86,9 @@ func claimsOf(got ojson.Object, drive probe.Drive) ([]probecmd.Claim, error) {
 	return claims, nil
 }
 
-func run(repo kit.Repo) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+// browserName is BROWSER's value
+func run(repo kit.Repo, browserName string) (bool, error) {
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}

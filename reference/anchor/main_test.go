@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/internal/ojson"
@@ -110,7 +111,7 @@ func TestFormatSummaryWritesAPagesLandingInOneLine(t *testing.T) {
 		}},
 		{Key: "rootScrollPaddingTop", Value: ojson.String("auto")},
 	}
-	gotWithRules := formatSummary("iphone-18-pro", 1440, withRules)
+	gotWithRules := formatSummary("iphone-18-pro at 1440", withRules)
 	wantWithRules := "iphone-18-pro at 1440px (localnav, sticky, 72px): the note at the nav's foot, its top 72px, the nav's foot 72px; scroll-margin-top 0px before the click, 72px after (inline: 72px; set by .footnote { 72px }, #footnote-1 { 80px }; 2 sheets unreadable); the root's scroll-padding-top auto"
 	if gotWithRules != wantWithRules {
 		t.Errorf("formatSummary(withRules) =\n%q\nwant:\n%q", gotWithRules, wantWithRules)
@@ -134,7 +135,7 @@ func TestFormatSummaryWritesAPagesLandingInOneLine(t *testing.T) {
 		}},
 		{Key: "rootScrollPaddingTop", Value: ojson.String("0px")},
 	}
-	gotWithoutRules := formatSummary("macbook-air", 390, withoutRules)
+	gotWithoutRules := formatSummary("macbook-air at 390", withoutRules)
 	wantWithoutRules := "macbook-air at 390px (ac-localnav, fixed, 52px): the note under the nav, its top 0px, the nav's foot 96px; scroll-margin-top 0px before the click, 0px after (inline: none; set by no readable rule; 0 sheets unreadable); the root's scroll-padding-top 0px"
 	if gotWithoutRules != wantWithoutRules {
 		t.Errorf("formatSummary(withoutRules) =\n%q\nwant:\n%q", gotWithoutRules, wantWithoutRules)
@@ -173,5 +174,42 @@ func TestQuoteWritesTextAsAJavaScriptStringLiteral(t *testing.T) {
 		if got := quote(tc.raw); got != tc.want {
 			t.Errorf("quote(%q) = %s, want %s", tc.raw, got, tc.want)
 		}
+	}
+}
+
+func TestHeldOnlyWhereEveryPageHadAMarkANoteAndANavToRead(t *testing.T) {
+	label := ojson.Member{Key: "browser", Value: ojson.String("Chromium 140")}
+	landed := ojson.Member{Key: "macbook-air at 390", Value: ojson.Object{{Key: "lands", Value: ojson.String("under the nav")}}}
+	noMark := ojson.Member{Key: "airpods-pro at 1440", Value: ojson.Object{{Key: "mark", Value: ojson.Null{}}}}
+	noNav := ojson.Member{Key: "airpods-pro at 390", Value: ojson.Object{{Key: "note", Value: ojson.Bool(true)}, {Key: "nav", Value: ojson.Bool(false)}}}
+	for _, tc := range []struct {
+		name string
+		got  ojson.Object
+		want bool
+	}{
+		{name: "every landing read", got: ojson.Object{label, landed}, want: true},
+		{name: "a page with no mark", got: ojson.Object{label, landed, noMark}, want: false},
+		{name: "a page with no nav", got: ojson.Object{label, noNav, landed}, want: false},
+	} {
+		if got := held(tc.got); got != tc.want {
+			t.Errorf("held(%s) = %t, want %t", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestSummariesWriteALineForEachLandingReadInTheOrderRead(t *testing.T) {
+	entry := func(lands string) ojson.Object {
+		return ojson.Object{{Key: "nav", Value: ojson.Object{}}, {Key: "lands", Value: ojson.String(lands)}, {Key: "rules", Value: ojson.Object{}}}
+	}
+	got := ojson.Object{
+		{Key: "browser", Value: ojson.String("Chromium 140")},
+		{Key: "macbook-air at 390", Value: entry("under the nav")},
+		{Key: "airpods-pro at 1440", Value: ojson.Object{{Key: "mark", Value: ojson.Null{}}}},
+		{Key: "iphone-18-pro at 1440", Value: entry("below the nav")},
+	}
+	lines := summaries(got)
+	want := []string{formatSummary("macbook-air at 390", entry("under the nav")), formatSummary("iphone-18-pro at 1440", entry("below the nav"))}
+	if !slices.Equal(lines, want) {
+		t.Errorf("summaries =\n%q\nwant\n%q", lines, want)
 	}
 }

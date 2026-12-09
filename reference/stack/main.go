@@ -26,7 +26,7 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(repo)
+	held, err := run(repo, os.Getenv("EXPECT"), os.Getenv("BROWSER"))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -55,12 +55,12 @@ func checksOf(expect string, got reading) []probecmd.Claim {
 	}
 }
 
-func run(repo kit.Repo) (bool, error) {
-	expect := os.Getenv("EXPECT")
+// expect and browserName are EXPECT's and BROWSER's values
+func run(repo kit.Repo, expect, browserName string) (bool, error) {
 	if expect != "sf" && expect != "inter" {
 		return false, fmt.Errorf("EXPECT must be sf or inter, not %s", expect)
 	}
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}

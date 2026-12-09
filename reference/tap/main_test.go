@@ -334,8 +334,7 @@ func TestTakeGivesTheReportThatCameOrFailsNamingTheWaitAndTheTap(t *testing.T) {
 }
 
 func TestRunRefusesSafariNamingTheBrowsersItTakes(t *testing.T) {
-	t.Setenv("BROWSER", "safari")
-	held, err := run(kit.Repo{})
+	held, err := run(kit.Repo{}, "safari")
 	if want := "no browser safari: chromium, chrome, firefox or ios"; err == nil || err.Error() != want {
 		t.Errorf("run() with BROWSER=safari: error %v, want %s", err, want)
 	}
@@ -345,8 +344,7 @@ func TestRunRefusesSafariNamingTheBrowsersItTakes(t *testing.T) {
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
-	pass, err := run(kit.Repo{})
+	pass, err := run(kit.Repo{}, "")
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

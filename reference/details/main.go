@@ -26,7 +26,7 @@ func main() {
 	if err != nil {
 		os.Exit(probecmd.Finish(false, err))
 	}
-	held, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient))
+	held, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient), os.Getenv("BROWSER"))
 	os.Exit(probecmd.Finish(held, err))
 }
 
@@ -47,10 +47,23 @@ func quoted(text string) string {
 
 // on the simulator the question is clicked by script and nothing is pressed, so no ring is read
 func said(drive probe.Drive) string {
-	if drive == probe.Simulator {
+	if tabKey(drive) == "" {
 		return " (clicked by script; no Tab, no ring read)"
 	}
 	return ""
+}
+
+// tabKey is the key that moves the focus on drive; none on the simulator, where nothing is pressed and no ring
+// is read
+func tabKey(drive probe.Drive) string {
+	switch drive {
+	case probe.Simulator:
+		return ""
+	case probe.Safari:
+		return "Alt+Tab"
+	case probe.Playwright:
+	}
+	return "Tab"
 }
 
 // a side shown: at least a column of the screen's pixels the element's
@@ -81,8 +94,9 @@ func claimsOf(got ojson.Object) []probecmd.Claim {
 	return claims
 }
 
-func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
-	browser, err := probe.Browser(os.Getenv("BROWSER"))
+// browserName is BROWSER's value
+func run(repo kit.Repo, tools *pinned.Cache, browserName string) (bool, error) {
+	browser, err := probe.Browser(browserName)
 	if err != nil {
 		return false, err
 	}
@@ -111,7 +125,7 @@ func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
 		return false, err
 	}
 	drive := probe.DriveOf(browser)
-	got, err := steps(page, runTarget{drive: drive, origin: origin, ringJS: string(ringJS)})
+	got, err := steps(page, drive, origin, string(ringJS))
 	label := page.Label()
 	err = probecmd.CloseAfter(err, page)
 	if err != nil {
@@ -126,15 +140,8 @@ func run(repo kit.Repo, tools *pinned.Cache) (bool, error) {
 	return held, nil
 }
 
-type runTarget struct {
-	drive  probe.Drive
-	origin string
-	ringJS string
-}
-
-func steps(page probe.Page, target runTarget) (ojson.Object, error) {
-	ringJS := target.ringJS
-	drive, origin := target.drive, target.origin
+// origin serves ring.html; ringJS is ring.js's source
+func steps(page probe.Page, drive probe.Drive, origin, ringJS string) (ojson.Object, error) {
 	waited := ojson.Object{}
 	// Safari matches :focus and delivers clicks only when the window is in
 	// front, so what needs it waits up to 10s and names how long (null: never)
@@ -191,11 +198,7 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	var ringsGot ojson.Value
-	if drive != probe.Simulator {
-		tab := "Tab"
-		if drive == probe.Safari {
-			tab = "Alt+Tab"
-		}
+	if tab := tabKey(drive); tab != "" {
 		ringResults := ojson.Object{}
 		for _, width := range []int{1200, 390} {
 			if err := page.Size(width, 900); err != nil {

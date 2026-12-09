@@ -563,8 +563,7 @@ func TestInBrowserKeepsNoStateItCouldNotRead(t *testing.T) {
 }
 
 func TestRunRefusesToStartWithNoBrowserNamed(t *testing.T) {
-	t.Setenv("BROWSER", "")
-	passed, err := run(kit.Repo{})
+	passed, err := run(kit.Repo{}, "")
 	if !errors.Is(err, probe.ErrNoBrowser) {
 		t.Errorf("run() with BROWSER empty: error %v, want probe.ErrNoBrowser", err)
 	}

@@ -674,24 +674,22 @@ func TestThePagesArgumentsAreWrittenAsItsScriptsReadThem(t *testing.T) {
 func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 	steps := []struct {
 		name string
-		step func() (bool, error)
+		step func(browserName, mode string) (bool, error)
 	}{
-		{name: "run", step: func() (bool, error) { return run(kit.Repo{}) }},
-		{name: "reanalyze", step: func() (bool, error) { return reanalyze(kit.Repo{}, t.TempDir()) }},
+		{name: "run", step: func(browserName, mode string) (bool, error) { return run(kit.Repo{}, browserName, mode) }},
+		{name: "reanalyze", step: func(browserName, mode string) (bool, error) {
+			return reanalyze(kit.Repo{}, t.TempDir(), browserName, mode)
+		}},
 	}
 	for _, tc := range steps {
 		t.Run(tc.name+" with no browser", func(t *testing.T) {
-			t.Setenv("BROWSER", "")
-			t.Setenv("MODE", "measure")
-			pass, err := tc.step()
+			pass, err := tc.step("", "measure")
 			if !errors.Is(err, probe.ErrNoBrowser) || pass {
 				t.Errorf("%s() with BROWSER empty = (%v, %v), want (false, probe.ErrNoBrowser)", tc.name, pass, err)
 			}
 		})
 		t.Run(tc.name+" with no mode", func(t *testing.T) {
-			t.Setenv("BROWSER", "chromium")
-			t.Setenv("MODE", "")
-			pass, err := tc.step()
+			pass, err := tc.step("chromium", "")
 			if want := "MODE=: no such mode (measure, verify, inter)"; err == nil || err.Error() != want || pass {
 				t.Errorf("%s() with MODE empty = (%v, %v), want (false, %s)", tc.name, pass, err, want)
 			}
@@ -700,9 +698,7 @@ func TestRunAndReanalyzeRefuseToStartWithNoBrowserOrNoModeNamed(t *testing.T) {
 }
 
 func TestReanalyzeFailsOnABrowserWhoseResultWasNeverRecorded(t *testing.T) {
-	t.Setenv("BROWSER", "safari")
-	t.Setenv("MODE", "measure")
-	pass, err := reanalyze(kit.Repo{}, t.TempDir())
+	pass, err := reanalyze(kit.Repo{}, t.TempDir(), "safari", "measure")
 	if !errors.Is(err, os.ErrNotExist) || pass {
 		t.Errorf("reanalyze(an empty results directory) with BROWSER=safari MODE=measure = (%v, %v), want (false, os.ErrNotExist)", pass, err)
 	}
