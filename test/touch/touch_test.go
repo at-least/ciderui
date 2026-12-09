@@ -102,7 +102,7 @@ func TestEveryControlOfEveryExampleIsATargetOf44ptOnATouchScreen(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			v, err := page.Page.Evaluate(controls)
+			v, err := page.Evaluate(controls, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
