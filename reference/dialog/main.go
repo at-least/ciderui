@@ -35,8 +35,8 @@ type claim struct {
 	ok   bool
 }
 
-func said(d probe.Drive) string {
-	switch d {
+func said(drive probe.Drive) string {
+	switch drive {
 	case probe.Simulator:
 		return " (clicked by script; no Escape)"
 	case probe.Safari:
@@ -46,7 +46,7 @@ func said(d probe.Drive) string {
 	return ""
 }
 
-func claimsOf(got ojson.Object, d probe.Drive) ([]claim, error) {
+func claimsOf(got ojson.Object, drive probe.Drive) ([]claim, error) {
 	samples, _ := got.Get("samples").(ojson.Array)
 	if len(samples) == 0 {
 		return nil, fmt.Errorf("no samples: %v", got.Get("samples"))
@@ -79,7 +79,7 @@ func claimsOf(got ojson.Object, d probe.Drive) ([]claim, error) {
 		{"it fades in: an open frame under 1, then 1", someUnder1 && truthy(get(opened, "open")) && number(at(frames[len(frames)-1], 1)) == 1},
 		{"its close button closes it", get(closedAgain, "open") == ojson.Bool(false)},
 	}
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		claims = append(claims,
 			claim{"the focus is back on the button that opened it", is(get(closedAgain, "focus"), "button")},
 			claim{"Escape closes it, the focus back on the button", get(afterEscape, "open") == ojson.Bool(false) && is(get(afterEscape, "focus"), "button")},
@@ -114,25 +114,25 @@ func run() (bool, error) {
 		return false, err
 	}
 	call := func(fn string) string { return "(async () => {\n" + string(src) + "\nreturn " + fn + ";\n})()" }
-	d := probe.DriveOf(browser)
+	drive := probe.DriveOf(browser)
 	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
 	}
-	got, err := steps(page, d, call)
+	got, err := steps(page, drive, call)
 	label := page.Label()
 	err = closeAfter(page, err)
 	if err != nil {
 		return false, err
 	}
-	claims, err := claimsOf(got, d)
+	claims, err := claimsOf(got, drive)
 	if err != nil {
 		return false, err
 	}
 	if err := probe.Record(kit.ResultsDir("dialog"), browser+".json", ojson.Object{{Key: "browser", Value: ojson.String(label)}, {Key: "date", Value: probe.Date()}}.With(got...)); err != nil {
 		return false, err
 	}
-	fmt.Println(label + said(d))
+	fmt.Println(label + said(drive))
 	allHeld := true
 	for _, entry := range claims {
 		allHeld = allHeld && entry.ok
@@ -158,7 +158,7 @@ func run() (bool, error) {
 }
 
 // got's keys in the order the steps set them, as the record keeps them
-func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Object, error) {
+func steps(page probe.Page, drive probe.Drive, call func(string) string) (ojson.Object, error) {
 	var got ojson.Object
 	set := func(key, expr string) error {
 		value, err := page.Run(expr)
@@ -169,8 +169,8 @@ func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Obje
 		_, err := page.Run(probe.Wait(ms))
 		return err
 	}
-	click := func(selector string) error { return d.Click(page, selector) }
-	if d != probe.Simulator {
+	click := func(selector string) error { return drive.Click(page, selector) }
+	if drive != probe.Simulator {
 		if err := page.Size(1440, 900); err != nil {
 			return nil, err
 		}
@@ -202,7 +202,7 @@ func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Obje
 	if err := set("closedAgain", call("state()")); err != nil {
 		return nil, err
 	}
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		if err := click("#button"); err != nil {
 			return nil, err
 		}

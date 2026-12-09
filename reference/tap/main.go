@@ -200,22 +200,22 @@ func viaDevTools(browser, url string, reports *probe.Reports) (recorded ojson.Ar
 			err = cerr
 		}
 	}()
-	pw := page.Playwright()
-	if err = pw.SetViewportSize(390, 844); err != nil {
+	pwPage := page.Playwright()
+	if err = pwPage.SetViewportSize(390, 844); err != nil {
 		return nil, "", err
 	}
-	cdp, err := pw.Context().NewCDPSession(pw)
+	cdp, err := pwPage.Context().NewCDPSession(pwPage)
 	if err != nil {
 		return nil, "", err
 	}
 	if err = probe.TouchScreen(cdp); err != nil {
 		return nil, "", err
 	}
-	if _, err = pw.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad}); err != nil {
+	if _, err = pwPage.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad}); err != nil {
 		return nil, "", err
 	}
 	for _, step := range steps {
-		x, y, stepErr := center(pw, step.id)
+		x, y, stepErr := center(pwPage, step.id)
 		if stepErr != nil {
 			return nil, "", stepErr
 		}
@@ -243,14 +243,14 @@ func viaTouchscreen(browser, url string, reports *probe.Reports) (recorded ojson
 			err = cerr
 		}
 	}()
-	pw := page.Playwright()
+	pwPage := page.Playwright()
 	for _, step := range steps {
-		x, y, stepErr := center(pw, step.id)
+		x, y, stepErr := center(pwPage, step.id)
 		if stepErr != nil {
 			return nil, "", stepErr
 		}
 		// playwright-go's Touchscreen.Tap takes whole pixels
-		if stepErr = pw.Touchscreen().Tap(int(math.Round(x)), int(math.Round(y))); stepErr != nil {
+		if stepErr = pwPage.Touchscreen().Tap(int(math.Round(x)), int(math.Round(y))); stepErr != nil {
 			return nil, "", stepErr
 		}
 		report, stepErr := take(reports, reportWait, step.id)

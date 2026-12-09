@@ -223,7 +223,7 @@ func form() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	iconValue, err := page.Run(`(async () => {
+	icon, err := page.Run(`(async () => {
     const size = 400, ch = String.fromCodePoint(0xF312), font = size + 'px "SF Pro Icons"';
     if (!(await document.fonts.load(font, ch)).length) throw new Error('no SF Pro Icons face on the page');
     const W = size * 2, H = size * 2, X = size / 2, BASE = size * 1.4;
@@ -252,7 +252,7 @@ func form() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	result = result.With(ojson.Member{Key: "alert", Value: iconValue})
+	result = result.With(ojson.Member{Key: "alert", Value: icon})
 
 	scaled, err := probe.Open("chromium", "https://www.apple.com/shop/buy-giftcard/giftcard", &probe.Options{
 		Page: &playwright.BrowserNewPageOptions{
@@ -321,7 +321,7 @@ func form() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	iconValue, err = func() (ojson.Value, error) {
+	icon, err = func() (ojson.Value, error) {
 		page.Playwright().WaitForTimeout(2500)
 		apple, runErr := page.Run(`Promise.resolve((() => { const u = getComputedStyle(document.querySelector('.form-dropdown-chevron')).backgroundImage; return decodeURIComponent(u.slice(u.indexOf(',') + 1, -2)); })())`)
 		if runErr != nil {
@@ -337,7 +337,7 @@ func form() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	result = result.With(ojson.Member{Key: "dropdown", Value: iconValue})
+	result = result.With(ojson.Member{Key: "dropdown", Value: icon})
 
 	ours := ojson.Object{{Key: "alert", Value: ojson.String(alert)}, {Key: "dropdown", Value: ojson.String(dropdown)}}
 	if err := record(iconRecord{file: "form.json", label: label, ours: ours, result: result}); err != nil {
@@ -400,7 +400,7 @@ func lines() (bool, error) {
 		if err != nil {
 			return false, err
 		}
-		svgValue, err := func() (ojson.Value, error) {
+		svg, err := func() (ojson.Value, error) {
 			if setErr := page.Playwright().SetViewportSize(target.width, 900); setErr != nil {
 				return nil, setErr
 			}
@@ -411,7 +411,7 @@ func lines() (bool, error) {
 		if err != nil {
 			return false, err
 		}
-		apple = apple.With(ojson.Member{Key: target.key, Value: svgValue})
+		apple = apple.With(ojson.Member{Key: target.key, Value: svg})
 	}
 	page, err := probe.Open("chromium", "about:blank", nil)
 	if err != nil {

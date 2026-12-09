@@ -46,7 +46,7 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	d := probe.DriveOf(browser)
+	drive := probe.DriveOf(browser)
 	reports := &probe.Reports{}
 	raw, err := os.ReadFile(filepath.Join(kit.ReferenceDir("select"), "page.html"))
 	if err != nil {
@@ -83,7 +83,7 @@ func run() (bool, error) {
 
 	got := ojson.Object{}
 	var label, tip string
-	if d == probe.Simulator {
+	if drive == probe.Simulator {
 		onIOS := func(path string) (xcuitest.Result, ojson.Array, error) {
 			result, tapErr := xcuitest.Taps(os.Environ(), origin+path, simulatorSteps)
 			if tapErr != nil {
@@ -118,7 +118,7 @@ func run() (bool, error) {
 			return false, err
 		}
 		label = page.Label()
-		err = inBrowser(page, d, origin, &got)
+		err = inBrowser(page, drive, origin, &got)
 		if cerr := page.Close(); err == nil {
 			err = cerr
 		}
@@ -138,9 +138,9 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	claims := claimsOf(d, parsed)
+	claims := claimsOf(drive, parsed)
 	how := ""
-	if d == probe.Safari {
+	if drive == probe.Safari {
 		how = " (the search button by its keyboard: Return)"
 	}
 	fmt.Println(label + how)
@@ -178,8 +178,8 @@ func put(dst ojson.Object, keys []string, values ojson.Array) (ojson.Object, err
 	return out, nil
 }
 
-func claimsOf(d probe.Drive, parsed any) []claim {
-	if d == probe.Simulator {
+func claimsOf(drive probe.Drive, parsed any) []claim {
+	if drive == probe.Simulator {
 		moved := true
 		for _, row := range []any{at(parsed, "plainMore"), at(parsed, "more")} {
 			moved = moved && at(row, "open") == false && at(row, "moreOpen") == true && at(row, "focus") != "input"
@@ -232,7 +232,7 @@ type step struct {
 	ms  int
 }
 
-func recordStep(page probe.Page, out *ojson.Object, taken step) error {
+func recordStep(page probe.Page, got *ojson.Object, taken step) error {
 	if err := actAndWait(page, taken.act, taken.ms); err != nil {
 		return err
 	}
@@ -240,16 +240,16 @@ func recordStep(page probe.Page, out *ojson.Object, taken step) error {
 	if err != nil {
 		return err
 	}
-	*out = out.With(ojson.Member{Key: taken.key, Value: val})
+	*got = got.With(ojson.Member{Key: taken.key, Value: val})
 	return nil
 }
 
-func inBrowser(page probe.Page, d probe.Drive, origin string, got *ojson.Object) error {
+func inBrowser(page probe.Page, drive probe.Drive, origin string, got *ojson.Object) error {
 	if err := page.Size(1440, 900); err != nil {
 		return err
 	}
 	press := func(selector string) func() error {
-		return func() error { return d.Click(page, selector) }
+		return func() error { return drive.Click(page, selector) }
 	}
 	pressKey := func(chord string) func() error { return func() error { return page.Press(chord) } }
 	dblclick := func(selector string) func() error { return func() error { return page.Dblclick(selector) } }

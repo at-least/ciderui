@@ -146,8 +146,8 @@ type runTarget struct {
 }
 
 func steps(page probe.Page, target runTarget) (ojson.Object, error) {
-	src := target.ringJS
-	d, origin := target.drive, target.origin
+	ringJS := target.ringJS
+	drive, origin := target.drive, target.origin
 	waited := ojson.Object{}
 	// Safari matches :focus and delivers clicks only when the window is in
 	// front, so what needs it waits up to 10s and names how long (null: never)
@@ -179,8 +179,8 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	waited = waited.With(ojson.Member{Key: "click", Value: clickWait})
-	if d == probe.Simulator {
-		err = d.Click(page, item+" > summary")
+	if drive == probe.Simulator {
+		err = drive.Click(page, item+" > summary")
 	} else {
 		// the question is clicked by the pointer in Safari too, as Chrome's is (MEASURED.md), where
 		// that drive's Click would press it by its keyboard
@@ -204,9 +204,9 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 		return nil, err
 	}
 	var ringsGot ojson.Value
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		tab := "Tab"
-		if d == probe.Safari {
+		if drive == probe.Safari {
 			tab = "Alt+Tab"
 		}
 		ringResults := ojson.Object{}
@@ -247,7 +247,7 @@ func steps(page probe.Page, target runTarget) (ojson.Object, error) {
 					if err != nil {
 						return nil, err
 					}
-					if res, err = page.Run("(async () => {\n" + src + "\nreturn ring(" + quoted(ringCase.target) + ", " + quoted(shot) + ");\n})()"); err != nil {
+					if res, err = page.Run("(async () => {\n" + ringJS + "\nreturn ring(" + quoted(ringCase.target) + ", " + quoted(shot) + ");\n})()"); err != nil {
 						return nil, err
 					}
 				}

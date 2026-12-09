@@ -35,8 +35,8 @@ type claim struct {
 	ok   bool
 }
 
-func said(d probe.Drive) string {
-	switch d {
+func said(drive probe.Drive) string {
+	switch drive {
 	case probe.Simulator:
 		return " (clicked by script; no Tab, no Escape)"
 	case probe.Safari:
@@ -46,7 +46,7 @@ func said(d probe.Drive) string {
 	return ""
 }
 
-func claimsOf(parsed any, d probe.Drive) []claim {
+func claimsOf(parsed any, drive probe.Drive) []claim {
 	near := func(have any, want float64) bool { return math.Abs(number(have)-want) <= 0.05 }
 	wantLines := [][]float64{{3.5, 3.5, 11.5, 11.5}, {3.5, 3.5, 11.5, 11.5}}
 	open1, close1 := at(parsed, "samples", 0), at(parsed, "samples", 1)
@@ -92,15 +92,15 @@ func claimsOf(parsed any, d probe.Drive) []claim {
 		{"the focus is on its close button", at(opened, "focus") == "close"},
 		{"the close button's lines turn from two lines (a frame with a line under 1px tall) into an X, each 11.5 by 11.5 from 3.5, 3.5", underOne && anX},
 	}
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		key := "Tab"
-		if d == probe.Safari {
+		if drive == probe.Safari {
 			key = "Option-Tab"
 		}
 		claims = append(claims, claim{key + " goes from the close button to the first link", at(tabbed, "focus") == "one"})
 	}
 	claims = append(claims, claim{"the close button closes it at once", at(again, "open") == false && at(again, "position") == "static" && number(at(again, "height")) == 48 && at(close1, "to") == "closed" && closedFlat})
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		claims = append(claims,
 			claim{"the focus is back on the button", at(again, "focus") == "button"},
 			claim{"Escape closes it, the focus back on the button", at(escaped, "open") == false && at(escaped, "focus") == "button"})
@@ -130,12 +130,12 @@ func run() (bool, error) {
 		return false, err
 	}
 	call := func(fn string) string { return "(async () => {\n" + string(src) + "\nreturn " + fn + ";\n})()" }
-	d := probe.DriveOf(browser)
+	drive := probe.DriveOf(browser)
 	page, err := probe.Open(browser, origin+"/", nil)
 	if err != nil {
 		return false, err
 	}
-	got, err := steps(page, d, call)
+	got, err := steps(page, drive, call)
 	label := page.Label()
 	if cerr := page.Close(); err == nil {
 		err = cerr
@@ -151,8 +151,8 @@ func run() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	claims := claimsOf(parsed, d)
-	fmt.Println(label + said(d))
+	claims := claimsOf(parsed, drive)
+	fmt.Println(label + said(drive))
 	pass := true
 	for _, entry := range claims {
 		pass = pass && entry.ok
@@ -178,9 +178,9 @@ func run() (bool, error) {
 	return true, nil
 }
 
-func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Object, error) {
+func steps(page probe.Page, drive probe.Drive, call func(string) string) (ojson.Object, error) {
 	got := ojson.Object{}
-	click := func(selector string) error { return d.Click(page, selector) }
+	click := func(selector string) error { return drive.Click(page, selector) }
 	record := func(key, expr string) error {
 		value, err := page.Run(expr)
 		got = got.With(ojson.Member{Key: key, Value: value})
@@ -202,9 +202,9 @@ func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Obje
 	if err := record("opened", call("state()")); err != nil {
 		return nil, err
 	}
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		key := "Tab"
-		if d == probe.Safari {
+		if drive == probe.Safari {
 			key = "Alt+Tab"
 		}
 		if err := page.Press(key); err != nil {
@@ -223,7 +223,7 @@ func steps(page probe.Page, d probe.Drive, call func(string) string) (ojson.Obje
 	if err := record("closedAgain", call("state()")); err != nil {
 		return nil, err
 	}
-	if d != probe.Simulator {
+	if drive != probe.Simulator {
 		if err := wait(800); err != nil {
 			return nil, err
 		}
