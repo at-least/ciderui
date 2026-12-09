@@ -354,6 +354,11 @@ func TestCheckMarkupRefusesAClassNeitherSetHoldsNamingTheNearest(t *testing.T) {
 			set:  setConsole, html: `<div class="cui-console-box-wide"></div>`,
 			want: []string{`class "cui-console-box-wide" on <div class="cui-console-box-wide">: the console stylesheet this page links has no such class; the only cui-console-box class is cui-console-box`},
 		},
+		{
+			name: "a class within two edits of the kit's and with a part's name, named as the typo",
+			set:  setConsole, html: `<div class="cui-console-box-a"></div>`,
+			want: []string{`class "cui-console-box-a" on <div class="cui-console-box-a">: the console stylesheet this page links has no such class; did you mean cui-console-box`},
+		},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -418,6 +423,11 @@ func TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses(t *testing.T) {
 			name: "an attribute no class of the element's rule selects, naming what each takes",
 			html: `<div class="cui-console-box" data-color="error"></div>`,
 			want: []string{`data-color="error" on <div class="cui-console-box">: none of its classes takes data-color; cui-console-box takes data-flag; cui-console-box takes data-mode "compact"`},
+		},
+		{
+			name: "an attribute on an element whose classes take none",
+			html: `<a class="cui-console-plain" data-size="sm"></a>`,
+			want: []string{`data-size="sm" on <a class="cui-console-plain">: none of its classes takes data-size`},
 		},
 		{
 			name: "the left side of a child rule",

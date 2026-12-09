@@ -54,6 +54,24 @@ func TestDeriveFactsRefusesACSSFormItDoesNotRead(t *testing.T) {
 	}
 }
 
+func TestDeriveFactsReadsWhatIsQuotedOrEscapedAsText(t *testing.T) {
+	t.Parallel()
+
+	for _, row := range []struct{ name, consoleCSS string }{
+		{"a brace in a quoted value of a selector", `.cui-a[data-x="}"]{color:red}`},
+		{"a comment's opening in a string", `.cui-a{content:"/*"}`},
+		{"an escaped quote in a string", `.cui-a{content:"\""}`},
+		{"an escaped bracket in a class name of a selector list", `.cui-a,.w-\({color:red}`},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			t.Parallel()
+			if got := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: "", consoleCSS: row.consoleCSS + noDefaultRulesCSS, themeCSS: ""}); got != "" {
+				t.Errorf("deriveFacts with the console stylesheet %s refuses with %q, want no refusal", row.consoleCSS, got)
+			}
+		})
+	}
+}
+
 func TestDeriveFactsRefusesADataSelectorInsideNotOnAKitClassAndPassesItInsideHas(t *testing.T) {
 	t.Parallel()
 
@@ -87,11 +105,29 @@ func TestDeriveFactsRefusesAThemeColorASetDoesNotBind(t *testing.T) {
 		{"the site set binds it to no slot", `:root{--cui-set-text-secondary:var(--mine)}`, binding, `the site stylesheet: it binds no --cui-c-* slot to --cui-set-text-secondary, which theme.css's --text-color-secondary reads: bind one in that stylesheet, or take the variable out of theme.css`},
 		{"the site set binds it with a fallback", `:root{--cui-set-text-secondary:var(--cui-c-text-2, red)}`, binding, `the site stylesheet: it binds no --cui-c-* slot to --cui-set-text-secondary, which theme.css's --text-color-secondary reads: bind one in that stylesheet, or take the variable out of theme.css`},
 		{"each set binds it", binding, binding, ``},
+		{"each set binds it, a space before a declaration's colon", `:root{--cui-set-text-secondary :var(--cui-c-text-2)}`, binding, ``},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
 			if got := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: row.siteCSS, consoleCSS: row.consoleCSS + noDefaultRulesCSS, themeCSS: theme}); got != row.want {
 				t.Errorf("deriveFacts with the site stylesheet %s and the console's %s refuses with %q, want %q", row.siteCSS, row.consoleCSS, got, row.want)
+			}
+		})
+	}
+}
+
+func TestDeriveFactsTakesAThemeColorFromAnAtThemeRuleNamingASetVariableAlone(t *testing.T) {
+	t.Parallel()
+
+	for _, row := range []struct{ name, theme string }{
+		{"a color outside @theme", `:root{--color-a:var(--cui-set-a)}`},
+		{"a color that reads no --cui-set-* variable", `@theme inline{--color-b:var(--mine)}`},
+		{"a color namespace with no name after it", `@theme inline{--color-:var(--cui-set-c)}`},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			t.Parallel()
+			if got := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: "", consoleCSS: noDefaultRulesCSS, themeCSS: row.theme}); got != "" {
+				t.Errorf("deriveFacts with theme.css %s, which names no utility, refuses with %q, want no refusal", row.theme, got)
 			}
 		})
 	}

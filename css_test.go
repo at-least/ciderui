@@ -91,3 +91,43 @@ func TestReadSelectorTakesAValueOfADataAttributeAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestReadSelectorNamesTheKitsClassesAlone(t *testing.T) {
+	t.Parallel()
+
+	for _, row := range []struct {
+		selector string
+		want     []string
+	}{
+		{".cui-a .cui-b", []string{"cui-a", "cui-b"}},
+		{".cuix", nil},
+		{".cui-a_b", nil},
+		{`.cui-a\:hover`, nil},
+	} {
+		if got, _, err := readSelector(row.selector); err != nil || !slices.Equal(got, row.want) {
+			t.Errorf("readSelector(%s) names %q (%v), want %q: a kit class is cui- and a name of letters, digits and dashes", row.selector, got, err, row.want)
+		}
+	}
+}
+
+func TestReadSelectorTakesAnEscapedBracketInAValue(t *testing.T) {
+	t.Parallel()
+
+	const selector = `.cui-a[data-v=a\]b]`
+	want := []taking{{class: "cui-a", attr: "data-v", value: "a]b", anyValue: false}}
+	if _, got, err := readSelector(selector); err != nil || !slices.Equal(got, want) {
+		t.Errorf("readSelector(%s) takes %+v (%v), want %+v: an escaped ] is the value's, not the selector's end", selector, got, err, want)
+	}
+}
+
+func TestClipQuotesUpTo120BytesWhole(t *testing.T) {
+	t.Parallel()
+
+	whole := strings.Repeat("x", 120)
+	if got := clip(whole); got != whole {
+		t.Errorf("clip of 120 bytes = %q, want them whole", got)
+	}
+	if got, want := clip(whole+"y"), whole+"…"; got != want {
+		t.Errorf("clip of 121 bytes = %q, want the first 120 and …", got)
+	}
+}
