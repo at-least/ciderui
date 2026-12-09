@@ -174,9 +174,9 @@ func safariDrawn(t *testing.T, frames ojson.Value) {
 	}
 }
 
-func safariServe(t *testing.T) (string, string) {
+func safariServe(t *testing.T) (dir, origin string) {
 	t.Helper()
-	dir := t.TempDir()
+	dir = t.TempDir()
 	must(t, os.Symlink(filepath.Join(kit.Root, "fonts"), filepath.Join(dir, "fonts")))
 	server, origin, err := probe.Serve(dir)
 	must(t, err)
