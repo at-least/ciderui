@@ -172,3 +172,12 @@ func TestCideruiCommandCSSCompilesUtilitiesAndRefusesInvalidInputs(t *testing.T)
 		}
 	}
 }
+
+func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
+	bin := buildCLI(t)
+	dir := makeConsumerModule(t, `site.Btn{}.Render(os.Stdout); undefinedName()`)
+	code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "check", "./...")
+	if want := "exhaustruct: not checked: example.com/consumer\n"; code != 1 || stdout != "" || !strings.HasSuffix(stderr, want) {
+		t.Errorf("ciderui check(a package that does not compile) = (code %d, stdout %q, stderr %q), want (1, \"\", ending in %q)", code, stdout, stderr, want)
+	}
+}

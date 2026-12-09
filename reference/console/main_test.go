@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -591,5 +592,17 @@ func TestRunRefusesToBuildWithNoSITENamed(t *testing.T) {
 	}
 	if held {
 		t.Errorf("run() with SITE empty = true, want false")
+	}
+}
+
+func TestRecordOfHoldsTheBrowserTheDateEachClaimAndTheLabelAndFailedNamesTheClaimsThatFailed(t *testing.T) {
+	results := []claimResult{
+		{name: "1 one row", ok: true, value: ojson.Number("30")},
+		{name: "3 focus", ok: false, value: ojson.String("3.4px")},
+	}
+	record, fails := recordOf("chromium", "chromium 151 on linux", ojson.String("2026-12-09T00:00:00.000Z"), results), failed(results)
+	const want = `{"browser":"chromium","date":"2026-12-09T00:00:00.000Z","claims":{"1 one row":{"ok":true,"value":30},"3 focus":{"ok":false,"value":"3.4px"}},"label":"chromium 151 on linux"}`
+	if got := compact(record); got != want || !slices.Equal(fails, []string{"3 focus"}) {
+		t.Errorf("recordOf, failed(one claim held, one failed) = (%s, %q), want (%s, [\"3 focus\"])", got, fails, want)
 	}
 }

@@ -94,7 +94,25 @@ func check(stderr io.Writer, patterns []string) int {
 	if err := graph.PrintText(stderr, -1); err != nil {
 		return 1
 	}
+	if _, err := io.WriteString(stderr, notCheckedLine(exhaustruct.Name, graph)); err != nil {
+		return 1
+	}
 	return exitCode(loadErrors, graph)
+}
+
+// PrintText says "analysis skipped due to errors in package" once a package and names none
+func notCheckedLine(name string, graph *checker.Graph) string {
+	var paths []string
+	for act := range graph.All() {
+		if act.Err != nil {
+			paths = append(paths, act.Package.PkgPath)
+		}
+	}
+	if len(paths) == 0 {
+		return ""
+	}
+	slices.Sort(paths)
+	return fmt.Sprintf("%s: not checked: %s\n", name, strings.Join(slices.Compact(paths), " "))
 }
 
 // the codes go vet's drivers exit with, which a site's build reads

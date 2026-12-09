@@ -85,6 +85,8 @@ Every spec was read again in the same browsers. The results stay those of the da
 | `ricmodal-dark`, `localnav-dark` | the page's trigger (a timeout): the M5 modal's link, the local nav's menu button |
 | `store`, `touch-store` | the dark card with an orange tag at 390px, and the light one to 900px |
 
+`home-tw`'s result is of 2026-11-06 and holds `hero.callout` missing at each width.
+
 ## What it showed
 
 **The text's smoothing.** `home:page.body` reads `-webkit-font-smoothing: antialiased`; beside it apple.com declares Firefox's `-moz-osx-font-smoothing: grayscale`, which Chromium drops and so no probe here reads: `body,input,textarea,select,button{font-synthesis:none;-moz-font-feature-settings:"kern";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}` in the home page's `/v/homepage/a/styles/main.built.css` and `/autopush/us/fam-gallery/styles/home-gallery.built.css`, and under `#ac-globalfooter` in `/ac/globalfooter/8/en_US/styles/ac-globalfooter.built.css` (their text read 2026-10-21). Only Firefox on macOS knows the property (Firefox 153 on Linux: `CSS.supports` false).

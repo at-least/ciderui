@@ -119,7 +119,7 @@ func TestSummarizeBrowserDropsPassingAndNoTestLines(t *testing.T) {
 		func() error { return nil },
 		func() time.Duration { return 12 * time.Second },
 	)
-	wantStdout := "gate: 1 browser packages passed in 12s\n"
+	wantStdout := "gate: 1 browser packages passed in 12s; slowest: example.com/a 0.1s\n"
 	if code != 0 || streamed.String() != "" || stdout != wantStdout || stderr != "" {
 		t.Errorf("summarizeBrowser(passing) = code=%d streamed=%q stdout=%q stderr=%q, want code=0 streamed=%q stdout=%q stderr=%q",
 			code, streamed.String(), stdout, stderr, "", wantStdout, "")
@@ -286,5 +286,26 @@ func TestCheckStatementCoverageIgnoresSubpackageLines(t *testing.T) {
 	want := "a statement of go/site no test runs (go test -coverprofile): "
 	if err := checkStatementCoverage(subpkgOnly, []string{"go/site"}); err == nil || err.Error() != want {
 		t.Errorf("checkStatementCoverage(subpackage only) = %v, want %q", err, want)
+	}
+}
+
+func TestSummarizeBrowserNamesTheThreeSlowestPassedPackagesSlowestFirstWithoutTheModulesPath(t *testing.T) {
+	input := "ok  \tgithub.com/at-least/ciderui/test/rules\t9.200s\nok  \tgithub.com/at-least/ciderui/test/page\t0.380s\nok  \tgithub.com/at-least/ciderui/test/pictures\t11.000s\nok  \tgithub.com/at-least/ciderui/test/surfaces\t7.512s\n"
+	stdout, stderr, code := summarizeBrowser(
+		strings.NewReader(input),
+		func(string) {},
+		func() error { return nil },
+		func() time.Duration { return 72 * time.Second },
+	)
+	wantStdout := "gate: 4 browser packages passed in 72s; slowest: test/pictures 11.000s, test/rules 9.200s, test/surfaces 7.512s\n"
+	if code != 0 || stdout != wantStdout || stderr != "" {
+		t.Errorf("summarizeBrowser(four passed) = code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, "")
+	}
+}
+
+func TestHostSummaryEndsWithTheHostHalfsWholeSeconds(t *testing.T) {
+	want := "gate: dist written; lucide.go, golangci-lint, govulncheck, ciderui check and tests clean in 41s\n"
+	if got := hostSummary(41900 * time.Millisecond); got != want {
+		t.Errorf("hostSummary(41.9s) = %q, want %q", got, want)
 	}
 }

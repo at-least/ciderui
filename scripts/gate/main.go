@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"fmt"
 	"io"
 	"net/http"
@@ -10,6 +11,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -62,12 +65,17 @@ func main() {
 		os.Exit(1)
 	}
 	pinned.Tools = pinned.New(cacheDir, os.Environ(), http.DefaultClient)
+	hostStarted := time.Now()
 	if err := host(); err != nil {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
-	fmt.Println("gate: dist written; lucide.go, golangci-lint, govulncheck, ciderui check and tests clean")
+	fmt.Print(hostSummary(time.Since(hostStarted)))
 	os.Exit(browser())
+}
+
+func hostSummary(elapsed time.Duration) string {
+	return fmt.Sprintf("gate: dist written; lucide.go, golangci-lint, govulncheck, ciderui check and tests clean in %ds\n", int(elapsed.Seconds()))
 }
 
 func run(name string, args ...string) (string, error) {
@@ -162,7 +170,7 @@ func checkStatementCoverage(testOutput string, packages []string) error {
 	for _, pkg := range packages {
 		var line string
 		for candidate := range strings.SplitSeq(testOutput, "\n") {
-			if fields := strings.Split(candidate, "\t"); len(fields) > 1 && fields[1] == "github.com/at-least/ciderui/"+pkg {
+			if fields := strings.Split(candidate, "\t"); len(fields) > 1 && fields[1] == modulePrefix+pkg {
 				line = candidate
 			}
 		}
@@ -201,6 +209,7 @@ func browser() int {
 // package, the one a reader of the tail sees
 func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, elapsed func() time.Duration) (stdout, stderr string, code int) {
 	passed, failed := 0, []string{}
+	var timed []timedPackage
 	lines := bufio.NewScanner(pipe)
 	lines.Buffer(make([]byte, 1<<20), 1<<24)
 	for lines.Scan() {
@@ -208,6 +217,9 @@ func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, el
 		switch {
 		case strings.HasPrefix(line, "ok  \t"):
 			passed++
+			if each, ok := timedPackageOf(line); ok {
+				timed = append(timed, each)
+			}
 			continue
 		case strings.HasPrefix(line, "?   \t"):
 			continue
@@ -237,5 +249,40 @@ func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, el
 	if err != nil {
 		return "", fmt.Sprintf("gate: browser failed in %ds (%v)\n", seconds, err), 1
 	}
-	return fmt.Sprintf("gate: %d browser packages passed in %ds\n", passed, seconds), "", 0
+	return fmt.Sprintf("gate: %d browser packages passed in %ds%s\n", passed, seconds, slowest(timed)), "", 0
+}
+
+const (
+	modulePrefix = "github.com/at-least/ciderui/"
+	slowestShown = 3
+)
+
+// seconds as go test printed them ("7.512s"), and their number to sort by
+type timedPackage struct {
+	name, printed string
+	seconds       float64
+}
+
+func timedPackageOf(okLine string) (timedPackage, bool) {
+	fields := strings.Fields(okLine)
+	seconds, err := strconv.ParseFloat(strings.TrimSuffix(fields[2], "s"), 64)
+	if err != nil {
+		return timedPackage{name: "", printed: "", seconds: 0}, false
+	}
+	return timedPackage{name: strings.TrimPrefix(fields[1], modulePrefix), printed: fields[2], seconds: seconds}, true
+}
+
+func slowest(passed []timedPackage) string {
+	byTime := slices.SortedStableFunc(slices.Values(passed), func(a, b timedPackage) int { return cmp.Compare(b.seconds, a.seconds) })
+	if len(byTime) > slowestShown {
+		byTime = byTime[:slowestShown]
+	}
+	var named []string
+	for _, each := range byTime {
+		named = append(named, each.name+" "+each.printed)
+	}
+	if len(named) == 0 {
+		return ""
+	}
+	return "; slowest: " + strings.Join(named, ", ")
 }

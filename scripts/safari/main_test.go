@@ -6,9 +6,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 const runSafariMain = "CIDERUI_TEST_RUN_SAFARI_MAIN"
@@ -110,19 +112,24 @@ func physicalRoot(t *testing.T) string {
 	return root
 }
 
-func TestMainRunsTheRoundOnceInTheRootInSafariAndPassesGosOutputOn(t *testing.T) {
+// a pass's seconds are the clock's: each count is N in what the tests compare
+func withoutSeconds(stdout string) string {
+	return regexp.MustCompile(`passed in \d+s\n`).ReplaceAllString(stdout, "passed in Ns\n")
+}
+
+func TestMainRunsTheRoundOnceInTheRootInSafariPassesGosOutputOnAndSaysHowLongThePassTook(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, nil, "./components/site/btn", "./components/site/card")
-	wantStdout := "go test -count=1 -tags browser -p 1 -v ./components/site/btn ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
-	if wantStderr := "go's stderr\n"; code != 0 || stdout != wantStdout || stderr != wantStderr {
+	wantStdout := "go test -count=1 -tags browser -p 1 -v ./components/site/btn ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify passed in Ns\n"
+	if wantStderr := "go's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(two packages): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
 }
 
-func TestMainRecordsThenVerifiesNamingEachPassBeforeItRuns(t *testing.T) {
+func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *testing.T) {
 	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1"}, "./components/site/btn")
 	ran := "go test -count=1 -tags browser -p 1 -v ./components/site/btn\nin " + physicalRoot(t) + "\n"
-	wantStdout := "safari: record\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=1\nsafari: verify\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
-	if wantStderr := "go's stderr\ngo's stderr\n"; code != 0 || stdout != wantStdout || stderr != wantStderr {
+	wantStdout := "safari: record\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=1\nsafari: record passed in Ns\nsafari: verify\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify passed in Ns\n"
+	if wantStderr := "go's stderr\ngo's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(recording): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
 }
@@ -174,5 +181,11 @@ func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 		if code := cmd.ProcessState.ExitCode(); code != 2 || stdout.String() != "" || stderr.String() != want {
 			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout.String(), stderr.String(), "", want)
 		}
+	}
+}
+
+func TestPassedLineNamesThePassAndItsWholeSeconds(t *testing.T) {
+	if got, want := passedLine("verify", 130900*time.Millisecond), "safari: verify passed in 130s\n"; got != want {
+		t.Errorf("passedLine(verify, 130.9s) = %q, want %q", got, want)
 	}
 }

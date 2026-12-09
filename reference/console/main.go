@@ -105,29 +105,14 @@ func run() (bool, error) {
 		return false, err
 	}
 
-	claims := ojson.Object{}
-	var fails []string
 	for _, result := range results {
-		claims = claims.With(ojson.Member{
-			Key: result.name,
-			Value: ojson.Object{
-				{Key: "ok", Value: ojson.Bool(result.ok)},
-				{Key: "value", Value: result.value},
-			},
-		})
 		mark := "ok  "
 		if !result.ok {
 			mark = "FAIL"
-			fails = append(fails, result.name)
 		}
 		fmt.Printf("%s %s %s\n", mark, result.name, string(ojson.MarshalCompact(result.value)))
 	}
-
-	got := ojson.Object{
-		{Key: "browser", Value: ojson.String(browser)},
-		{Key: "claims", Value: claims},
-		{Key: "label", Value: ojson.String(label)},
-	}
+	got, fails := recordOf(browser, label, probe.Date(), results), failed(results)
 	if err := probe.Record(kit.ResultsDir("console"), browser+".json", got); err != nil {
 		return false, err
 	}
@@ -353,4 +338,33 @@ func truthy(value ojson.Value) bool {
 		return true
 	}
 	return false
+}
+
+func recordOf(browser, label string, date ojson.String, results []claimResult) ojson.Object {
+	claims := ojson.Object{}
+	for _, result := range results {
+		claims = claims.With(ojson.Member{
+			Key: result.name,
+			Value: ojson.Object{
+				{Key: "ok", Value: ojson.Bool(result.ok)},
+				{Key: "value", Value: result.value},
+			},
+		})
+	}
+	return ojson.Object{
+		{Key: "browser", Value: ojson.String(browser)},
+		{Key: "date", Value: date},
+		{Key: "claims", Value: claims},
+		{Key: "label", Value: ojson.String(label)},
+	}
+}
+
+func failed(results []claimResult) []string {
+	var names []string
+	for _, result := range results {
+		if !result.ok {
+			names = append(names, result.name)
+		}
+	}
+	return names
 }

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/records"
@@ -58,6 +59,7 @@ func main() {
 		if recording {
 			fmt.Println("safari:", each.name)
 		}
+		started := time.Now()
 		cmd := exec.Command(args[0], args[1:]...)
 		cmd.Dir = kit.Root
 		cmd.Env = each.env
@@ -72,5 +74,10 @@ func main() {
 			}
 			os.Exit(1)
 		}
+		fmt.Print(passedLine(each.name, time.Since(started)))
 	}
+}
+
+func passedLine(pass string, elapsed time.Duration) string {
+	return fmt.Sprintf("safari: %s passed in %ds\n", pass, int(elapsed.Seconds()))
 }

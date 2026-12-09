@@ -19,12 +19,13 @@ import (
 	analysischecker "golang.org/x/tools/go/analysis/checker"
 	"golang.org/x/tools/go/analysis/passes/inspect"
 	"golang.org/x/tools/go/ast/inspector"
+	"golang.org/x/tools/go/packages"
 )
 
 type memoryImporter map[string]*types.Package
 
-func (packages memoryImporter) Import(importPath string) (*types.Package, error) {
-	pkg, ok := packages[importPath]
+func (imports memoryImporter) Import(importPath string) (*types.Package, error) {
+	pkg, ok := imports[importPath]
 	if !ok {
 		return nil, fmt.Errorf("unknown import %q", importPath)
 	}
@@ -232,6 +233,24 @@ func TestExitCodeIsThreeForADiagnosticAndOneForAFailure(t *testing.T) {
 				t.Errorf("exitCode(%d, a graph of %s) = %d, want %d", row.loadErrors, row.name, got, row.want)
 			}
 		})
+	}
+}
+
+func TestNotCheckedLineNamesEachPackageTheAnalysisFailedOnOnceInOrderAndIsEmptyWhenEachWasChecked(t *testing.T) {
+	failed := errors.New("analysis skipped due to errors in package")
+	pages := &packages.Package{PkgPath: "example.com/site/pages"}
+	admin := &packages.Package{PkgPath: "example.com/site/admin"}
+	clean := &analysischecker.Action{IsRoot: true, Package: &packages.Package{PkgPath: "example.com/site/clean"}}
+	graph := &analysischecker.Graph{Roots: []*analysischecker.Action{
+		{IsRoot: true, Package: pages, Err: failed, Deps: []*analysischecker.Action{{Package: admin, Err: failed}}},
+		clean,
+		{IsRoot: true, Package: admin, Err: failed},
+	}}
+	if got, want := notCheckedLine("exhaustruct", graph), "exhaustruct: not checked: example.com/site/admin example.com/site/pages\n"; got != want {
+		t.Errorf("notCheckedLine(pages and admin failed, admin twice, clean checked) = %q, want %q", got, want)
+	}
+	if got := notCheckedLine("exhaustruct", &analysischecker.Graph{Roots: []*analysischecker.Action{clean}}); got != "" {
+		t.Errorf("notCheckedLine(each package checked) = %q, want no line", got)
 	}
 }
 
