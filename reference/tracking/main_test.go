@@ -176,7 +176,7 @@ func TestMEASUREDHoldsTheTablesOfTheRecordedResults(t *testing.T) {
 		}
 		loaded = append(loaded, one)
 	}
-	rendered, err := formatTables(loaded[0], loaded[1], loaded[2], loaded[3], table.CUITracking)
+	rendered, err := formatTables(tableRuns{safari: loaded[0], chrome: loaded[1], ios: loaded[2], inter: loaded[3]}, table.CUITracking)
 	if err != nil {
 		t.Fatalf("formatTables(the recorded results, table.CUITracking): %v", err)
 	}
@@ -219,7 +219,7 @@ func TestFormatTablesWritesEachSizesDeltasPerWeightAndBrowser(t *testing.T) {
 		tracking = append(tracking, reference.Tracking{Size: entry.size, Em: entry.letterSpacing + 0.001})
 	}
 
-	got, err := formatTables(safari, chrome, ios, inter, tracking)
+	got, err := formatTables(tableRuns{safari: safari, chrome: chrome, ios: ios, inter: inter}, tracking)
 	if err != nil {
 		t.Fatalf("formatTables(the browsers' results, the table): %v", err)
 	}
@@ -264,7 +264,7 @@ func TestFormatTablesFailsNamingWhatAResultOrTheTableLacks(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := formatTables(safari, chrome, ios, tc.inter, tc.tracking)
+			got, err := formatTables(tableRuns{safari: safari, chrome: chrome, ios: ios, inter: tc.inter}, tc.tracking)
 			if err == nil || err.Error() != tc.want {
 				t.Errorf("formatTables(%s): error %v, want %s", tc.name, err, tc.want)
 			}

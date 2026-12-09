@@ -576,7 +576,13 @@ func tableFile(rows []reference.Tracking) ([]byte, error) {
 	return format.Source(buf.Bytes())
 }
 
-func formatTables(safari, chrome, ios, inter result, tracking []reference.Tracking) (string, error) {
+// what MEASURED.md's tables are made from: Safari's, Chrome's and iOS's MODE=measure runs and Safari's
+// MODE=inter run
+type tableRuns struct {
+	safari, chrome, ios, inter result
+}
+
+func formatTables(runs tableRuns, tracking []reference.Tracking) (string, error) {
 	cui := make(map[int]float64, len(tracking))
 	for _, entry := range tracking {
 		cui[entry.Size] = entry.Em
@@ -587,7 +593,7 @@ func formatTables(safari, chrome, ios, inter result, tracking []reference.Tracki
 		}
 		return "−" + toFixed(math.Abs(value), 4)
 	}
-	measured := []result{safari, chrome, ios}
+	measured := []result{runs.safari, runs.chrome, runs.ios}
 	var out strings.Builder
 	out.WriteString("| size | apple.com cut | apple.com letter-spacing | Δ at 400 (Safari / Chrome / iOS) | Δ at 600 (Safari / Chrome / iOS) | ciderui letter-spacing |\n")
 	out.WriteString("| ---: | --- | ---: | ---: | ---: | ---: |\n")
@@ -617,7 +623,7 @@ func formatTables(safari, chrome, ios, inter result, tracking []reference.Tracki
 		size := float64(entry.size)
 		var deltas, alone []string
 		for _, weight := range weights {
-			found, err := inter.find(size, float64(weight))
+			found, err := runs.inter.find(size, float64(weight))
 			if err != nil {
 				return "", err
 			}
@@ -646,7 +652,7 @@ func tables() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	rendered, err := formatTables(safari, chrome, ios, inter, table.CUITracking)
+	rendered, err := formatTables(tableRuns{safari: safari, chrome: chrome, ios: ios, inter: inter}, table.CUITracking)
 	if err != nil {
 		return false, err
 	}
