@@ -195,8 +195,8 @@ const (
 	exitDiagnosed  = 3
 )
 
-func exitCode(loadErrors int, graph *checker.Graph) int {
-	failed := loadErrors > 0
+func exitCode(loadErrorCount int, graph *checker.Graph) int {
+	failed := loadErrorCount > 0
 	diagnosed := false
 	for act := range graph.All() {
 		failed = failed || act.Err != nil
