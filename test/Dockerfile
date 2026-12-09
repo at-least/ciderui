@@ -14,8 +14,4 @@ WORKDIR /src/ciderui
 COPY go.mod go.sum ./
 COPY internal/pinned internal/pinned
 COPY scripts/fetch scripts/fetch
-# a local replace (thtml's checkout, decision 72) is not in this context: the requirements are downloaded
-# without it, and scripts/docker copies the directory beside /src/ciderui for a run; this line goes with
-# scripts/docker's copyLocalReplaces, when github.com/newlix/thtml is published
-RUN for dir in $(sed -n 's|^replace \([^ ]*\) => \.\./.*|\1|p' go.mod); do go mod edit -dropreplace="$dir" -droprequire="$dir"; done \
-	&& go mod download && go run ./scripts/fetch && go build github.com/mxschmitt/playwright-go
+RUN go mod download && go run ./scripts/fetch && go build github.com/mxschmitt/playwright-go

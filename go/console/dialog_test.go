@@ -23,7 +23,7 @@ func ignoreDialog() console.ConsoleDialog {
 }
 
 func TestDialogRendersTheExample(t *testing.T) {
-	// command and commandfor: gomponents writes neither, so thtml has no field for them
+	// command and commandfor: thtml has no field for them, as gomponents had none, so they go through Attrs
 	open := console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Attrs: []thtml.Attr{{Name: "commandfor", Value: "ignore"}, {Name: "command", Value: "show-modal"}}}, Label: "Ignore…", Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}
 	example.Check(t, nodes{open, ignoreDialog()}, "../../components/console/console-dialog/examples/dialog.html")
 }

@@ -126,9 +126,6 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 	if err = copyTree(container, "/src/ciderui", &archive); err != nil {
 		return 0, err
 	}
-	if err = copyLocalReplaces(root, container); err != nil {
-		return 0, err
-	}
 	start := exec.Command("docker", "start", "-a", container)
 	start.Stdout, start.Stderr = os.Stdout, os.Stderr
 	status := 0
@@ -467,52 +464,6 @@ func copyTree(container, dir string, archive io.Reader) error {
 		return fmt.Errorf("docker cp to %s: %w", container, err)
 	}
 	return nil
-}
-
-// copyLocalReplaces copies each module go.mod replaces with a directory beside the repository (thtml's checkout,
-// decision 72) to the same place beside /src/ciderui, where the repository's go.mod finds it. It is for the thtml
-// branch alone, while thtml is unpublished: it goes, with test/Dockerfile's line dropping the replace before its
-// download, when github.com/newlix/thtml is published and go.mod's replace is removed.
-func copyLocalReplaces(root, container string) error {
-	for _, dir := range localReplaces(readGoMod(root)) {
-		local := filepath.Join(root, dir)
-		files, err := repositoryFiles(local)
-		if err != nil {
-			return err
-		}
-		// each path under the directory's name, so the archive lands beside /src/ciderui as the directory itself
-		named := make([]string, len(files))
-		for i, file := range files {
-			named[i] = filepath.Base(dir) + "/" + file
-		}
-		var archive bytes.Buffer
-		if err = writeRepositoryTar(&archive, filepath.Dir(local), named); err != nil {
-			return fmt.Errorf("archive %s: %w", dir, err)
-		}
-		if err = copyTree(container, "/src", &archive); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func readGoMod(root string) string {
-	data, err := os.ReadFile(filepath.Join(root, "go.mod"))
-	if err != nil {
-		return ""
-	}
-	return string(data)
-}
-
-var localReplace = regexp.MustCompile(`(?m)^replace \S+ => (\.\./[^\s/]+)\s*$`)
-
-// localReplaces is go.mod's replace directives to a directory beside the module's own, in their order.
-func localReplaces(goMod string) []string {
-	var dirs []string
-	for _, match := range localReplace.FindAllStringSubmatch(goMod, -1) {
-		dirs = append(dirs, match[1])
-	}
-	return dirs
 }
 
 func repositoryFiles(root string) ([]string, error) {

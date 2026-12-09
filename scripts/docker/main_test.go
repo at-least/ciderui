@@ -982,10 +982,3 @@ func readFile(t *testing.T, path string) []byte {
 	}
 	return data
 }
-
-func TestLocalReplacesNamesTheDirectoriesBesideTheModuleAlone(t *testing.T) {
-	goMod := "module m\n\nreplace github.com/newlix/thtml => ../thtml\n\nreplace example.com/far => ../../far\n\nreplace example.com/v => example.com/v2 v2.0.0\n"
-	if got, want := localReplaces(goMod), []string{"../thtml"}; !slices.Equal(got, want) {
-		t.Errorf("localReplaces(a replace beside, one two up, one to a version) = %q, want %q", got, want)
-	}
-}
