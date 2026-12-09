@@ -24,15 +24,14 @@ func (m ConsoleMessage[E]) HTML() []thtml.Flow {
 	if m.Error {
 		state, role = "error", thtml.RoleAlert
 	}
-	data := thtml.Dataset{"state": state}
 	if block, ok := any(m.Element).(thtml.Div); ok {
 		need.Unset("console.ConsoleMessage", "Element", "Role", block.Role)
-		block.Class, block.Role, block.Dataset = attr.Classes(block.Class, "cui-console-message"), role, attr.Dataset("console.ConsoleMessage", block.Dataset, data)
+		block.Class, block.Role, block.Dataset = attr.Classes(block.Class, "cui-console-message"), role, attr.Dataset("console.ConsoleMessage", block.Dataset, "state", state)
 		return []thtml.Flow{block}
 	}
 	line, _ := any(m.Element).(thtml.P)
 	need.Unset("console.ConsoleMessage", "Element", "Role", line.Role)
-	line.Class, line.Role, line.Dataset = attr.Classes(line.Class, "cui-console-message"), role, attr.Dataset("console.ConsoleMessage", line.Dataset, data)
+	line.Class, line.Role, line.Dataset = attr.Classes(line.Class, "cui-console-message"), role, attr.Dataset("console.ConsoleMessage", line.Dataset, "state", state)
 	return []thtml.Flow{line}
 }
 

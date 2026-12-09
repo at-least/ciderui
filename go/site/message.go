@@ -24,15 +24,14 @@ func (m Message[E]) HTML() []thtml.Flow {
 	if m.Error {
 		state, role = "error", thtml.RoleAlert
 	}
-	data := thtml.Dataset{"state": state}
 	if block, ok := any(m.Element).(thtml.Div); ok {
 		need.Unset("site.Message", "Element", "Role", block.Role)
-		block.Class, block.Role, block.Dataset = attr.Classes(block.Class, "cui-message"), role, attr.Dataset("site.Message", block.Dataset, data)
+		block.Class, block.Role, block.Dataset = attr.Classes(block.Class, "cui-message"), role, attr.Dataset("site.Message", block.Dataset, "state", state)
 		return []thtml.Flow{block}
 	}
 	line, _ := any(m.Element).(thtml.P)
 	need.Unset("site.Message", "Element", "Role", line.Role)
-	line.Class, line.Role, line.Dataset = attr.Classes(line.Class, "cui-message"), role, attr.Dataset("site.Message", line.Dataset, data)
+	line.Class, line.Role, line.Dataset = attr.Classes(line.Class, "cui-message"), role, attr.Dataset("site.Message", line.Dataset, "state", state)
 	return []thtml.Flow{line}
 }
 

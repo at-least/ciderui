@@ -46,14 +46,14 @@ func (b Btn[E]) HTML() []thtml.Phrasing {
 	if b.FullWidth {
 		class = append(class, "cui-btn-full-width")
 	}
-	data := thtml.Dataset{"variant": b.Variant.value, "size": b.Size.value}
+	data := []string{"variant", b.Variant.value, "size", b.Size.value}
 	content := []thtml.Phrasing{thtml.Text(b.Label)}
 	if b.Icon != nil {
 		content = append([]thtml.Phrasing{b.Icon}, content...)
 	}
 	if link, ok := any(b.Element).(thtml.A); ok {
 		need.Unset("site.Btn", "Element", "Children", link.Children)
-		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, class...), attr.Dataset("site.Btn", link.Dataset, data), content
+		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, class...), attr.Dataset("site.Btn", link.Dataset, data...), content
 		return []thtml.Phrasing{link}
 	}
 	button, _ := any(b.Element).(thtml.Button)
@@ -61,7 +61,7 @@ func (b Btn[E]) HTML() []thtml.Phrasing {
 	if button.Type == "" {
 		button.Type = thtml.ButtonTypeButton
 	}
-	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, class...), attr.Dataset("site.Btn", button.Dataset, data), content
+	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, class...), attr.Dataset("site.Btn", button.Dataset, data...), content
 	return []thtml.Phrasing{button}
 }
 

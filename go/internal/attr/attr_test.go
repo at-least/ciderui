@@ -38,30 +38,34 @@ func TestDataLeavesOutAnEmptyValue(t *testing.T) {
 
 func TestDatasetKeepsThePagesNamesBesideTheKitsSetOnes(t *testing.T) {
 	page := thtml.Dataset{"job": "7"}
-	got := attr.Dataset("site.Btn", page, thtml.Dataset{"variant": "secondary", "size": ""})
+	got := attr.Dataset("site.Btn", page, "variant", "secondary", "size", "")
 	if want := (thtml.Dataset{"job": "7", "variant": "secondary"}); !maps.Equal(got, want) {
 		t.Errorf("Dataset = %v, want %v", got, want)
 	}
 	if want := (thtml.Dataset{"job": "7"}); !maps.Equal(page, want) {
 		t.Errorf("Dataset changed the page's map to %v", page)
 	}
-	if got := attr.Dataset("site.Btn", nil, thtml.Dataset{"size": ""}); got != nil {
+	if got := attr.Dataset("site.Btn", nil, "size", ""); got != nil {
 		t.Errorf("Dataset of no page names and no kit value = %v, want nil", got)
 	}
 }
 
 func TestDatasetPanicsOnAPagesNameTheKitWrites(t *testing.T) {
-	for _, page := range []thtml.Dataset{{"variant": "x"}, {"size": ""}} {
+	for _, c := range []struct {
+		page thtml.Dataset
+		name string
+	}{
+		{thtml.Dataset{"variant": "x"}, "variant"},
+		{thtml.Dataset{"size": ""}, "size"},
+		{thtml.Dataset{"size": "", "variant": "x"}, "variant"},
+	} {
 		var got any
 		func() {
 			defer func() { got = recover() }()
-			attr.Dataset("site.Btn", page, thtml.Dataset{"variant": "", "size": "lg"})
+			attr.Dataset("site.Btn", c.page, "variant", "", "size", "lg")
 		}()
-		var name string
-		for name = range page {
-		}
-		if want := "site.Btn writes data-" + name + " itself: leave it out of Dataset"; fmt.Sprint(got) != want {
-			t.Errorf("Dataset with the page's %v panicked with %v, want %q", page, got, want)
+		if want := "site.Btn writes data-" + c.name + " itself: leave it out of Dataset"; fmt.Sprint(got) != want {
+			t.Errorf("Dataset with the page's %v panicked with %v, want %q", c.page, got, want)
 		}
 	}
 }

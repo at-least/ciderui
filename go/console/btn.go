@@ -57,14 +57,14 @@ func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
 	if b.Destructive {
 		color = "error"
 	}
-	data := thtml.Dataset{"variant": b.Variant.value, "color": color, "size": b.Size.value}
+	data := []string{"variant", b.Variant.value, "color", color, "size", b.Size.value}
 	content := text(b.Label)
 	if b.Icon != nil {
 		content = append([]thtml.Phrasing{b.Icon}, content...)
 	}
 	if link, ok := any(b.Element).(thtml.A); ok {
 		need.Unset("console.ConsoleBtn", "Element", "Children", link.Children)
-		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", link.Dataset, data), content
+		link.Class, link.Dataset, link.Children = attr.Classes(link.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", link.Dataset, data...), content
 		return []thtml.Phrasing{link}
 	}
 	button, _ := any(b.Element).(thtml.Button)
@@ -72,7 +72,7 @@ func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
 	if button.Type == "" {
 		button.Type = thtml.ButtonTypeButton
 	}
-	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", button.Dataset, data), content
+	button.Class, button.Dataset, button.Children = attr.Classes(button.Class, "cui-console-btn"), attr.Dataset("console.ConsoleBtn", button.Dataset, data...), content
 	return []thtml.Phrasing{button}
 }
 
