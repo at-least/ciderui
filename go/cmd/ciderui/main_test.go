@@ -391,3 +391,23 @@ func TestRunExitsOneWhenItCannotWriteStderr(t *testing.T) {
 type failingWriter struct{}
 
 func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("closed pipe") }
+
+func TestLoadErrorLinesGivesEachPackagesErrorsDependenciesFirstAndAModulesErrorOnce(t *testing.T) {
+	t.Parallel()
+	broken := &packages.Module{Path: "example.com/broken", Error: &packages.ModuleError{Err: "example.com/broken: no go.mod"}}
+	dependency := &packages.Package{PkgPath: "example.com/broken/dep", Module: broken, Errors: []packages.Error{{Pos: "dep.go:1:1", Msg: "undefined: x", Kind: packages.TypeError}}}
+	root := &packages.Package{
+		PkgPath: "example.com/broken/root",
+		Module:  broken,
+		Errors:  []packages.Error{{Pos: "root.go:2:1", Msg: "undefined: y", Kind: packages.TypeError}},
+		Imports: map[string]*packages.Package{"example.com/broken/dep": dependency},
+	}
+	got := loadErrorLines([]*packages.Package{root})
+	want := []string{"dep.go:1:1: undefined: x", "example.com/broken: no go.mod", "root.go:2:1: undefined: y"}
+	if !slices.Equal(got, want) {
+		t.Errorf("loadErrorLines(root importing dep, one broken module) = %q, want %q", got, want)
+	}
+	if got := loadErrorLines(nil); len(got) != 0 {
+		t.Errorf("loadErrorLines(nil) = %q, want none", got)
+	}
+}

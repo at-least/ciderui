@@ -97,7 +97,6 @@ func check(stderr io.Writer, patterns []string) int {
 		panic(err)
 	}
 	analyzers := []*analysis.Analyzer{exhaustruct}
-	// go list loads the packages and prints each one's errors to os.Stderr
 	loaded, err := packages.Load(&packages.Config{Mode: packages.LoadSyntax | packages.NeedModule, Tests: true}, patterns...)
 	if err == nil && len(loaded) == 0 {
 		err = fmt.Errorf("%s matched no packages", strings.Join(patterns, " "))
@@ -105,7 +104,12 @@ func check(stderr io.Writer, patterns []string) int {
 	if err != nil {
 		return writeStderr(stderr, 1, "ciderui check:", err)
 	}
-	loadErrors := packages.PrintErrors(loaded)
+	loadErrors := loadErrorLines(loaded)
+	for _, line := range loadErrors {
+		if _, writeErr := fmt.Fprintln(stderr, line); writeErr != nil {
+			return 1
+		}
+	}
 	graph, err := checker.Analyze(analyzers, loaded, nil)
 	if err != nil {
 		return writeStderr(stderr, 1, "ciderui check:", err)
@@ -116,7 +120,24 @@ func check(stderr io.Writer, patterns []string) int {
 	if _, err := io.WriteString(stderr, notCheckedLine(graph)); err != nil {
 		return 1
 	}
-	return exitCode(loadErrors, graph)
+	return exitCode(len(loadErrors), graph)
+}
+
+// the lines packages.PrintErrors writes, which writes them to os.Stderr alone: each package's errors, dependencies
+// first, and a module's error once
+func loadErrorLines(loaded []*packages.Package) []string {
+	var lines []string
+	modules := map[*packages.Module]bool{}
+	for pkg := range packages.Postorder(loaded) {
+		for _, err := range pkg.Errors {
+			lines = append(lines, err.Error())
+		}
+		if mod := pkg.Module; mod != nil && mod.Error != nil && !modules[mod] {
+			modules[mod] = true
+			lines = append(lines, mod.Error.Err)
+		}
+	}
+	return lines
 }
 
 // PrintText says "analysis skipped due to errors in package" once a package and names none

@@ -201,7 +201,7 @@ type selectorReader struct {
 
 func readSelector(list string) (named []string, takes []taking, err error) {
 	reader := selectorReader{named: nil, takes: nil, dataSelectors: 0}
-	subjects, err := reader.subjects(list)
+	subjects, err := reader.readList(list)
 	if err == nil {
 		err = reader.keep(subjects)
 	}
@@ -211,14 +211,16 @@ func readSelector(list string) (named []string, takes []taking, err error) {
 	return reader.named, reader.takes, nil
 }
 
-func (r *selectorReader) subjects(list string) ([]selectedElement, error) {
+// readList reads a selector list into r: each kit class it names joins r.named, and each element left of a
+// combinator is kept into r.takes. It returns the list's subjects, the elements the rule is on, for the caller to keep
+func (r *selectorReader) readList(list string) ([]selectedElement, error) {
 	selectors, err := splitCSS(list, ',')
 	if err != nil {
 		return nil, err
 	}
 	var subjects []selectedElement
 	for _, selector := range selectors {
-		ways, err := r.subject(selector)
+		ways, err := r.readOne(selector)
 		if err != nil {
 			return nil, err
 		}
@@ -227,7 +229,8 @@ func (r *selectorReader) subjects(list string) ([]selectedElement, error) {
 	return subjects, nil
 }
 
-func (r *selectorReader) subject(selector string) ([]selectedElement, error) {
+// readOne is readList for one selector of the list
+func (r *selectorReader) readOne(selector string) ([]selectedElement, error) {
 	if selector == "" {
 		return nil, errors.New("an empty selector")
 	}
@@ -306,7 +309,7 @@ func (r *selectorReader) subject(selector string) ([]selectedElement, error) {
 func (r *selectorReader) functionalPseudo(ways []selectedElement, pseudo, arguments string) ([]selectedElement, error) {
 	switch pseudo {
 	case "is", "where":
-		inside, err := r.subjects(arguments)
+		inside, err := r.readList(arguments)
 		if err != nil {
 			return nil, err
 		}
@@ -323,7 +326,7 @@ func (r *selectorReader) functionalPseudo(ways []selectedElement, pseudo, argume
 		return joined, nil
 	case "not", "has":
 		aside := selectorReader{named: nil, takes: nil, dataSelectors: 0}
-		inside, err := aside.subjects(arguments)
+		inside, err := aside.readList(arguments)
 		if err != nil {
 			return nil, err
 		}
