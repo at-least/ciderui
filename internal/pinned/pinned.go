@@ -191,21 +191,32 @@ func (c Cache) fetchEach(tools toolList) error {
 }
 
 // the host (a Mac) fetches the host's list, the image (Linux) the image's: no other system runs a check
-func toolsFor(goos string) toolList {
-	if goos == "darwin" {
+func toolsFor(platform string) toolList {
+	if goos, _, _ := strings.Cut(platform, "/"); goos == "darwin" {
 		return hostTools
 	}
 	return imageTools
 }
 
 // every tool this machine's checks read, so that no check downloads one in the middle of its run
-func (c Cache) Fetch() error { return c.fetchEach(toolsFor(runtime.GOOS)) }
+func (c Cache) Fetch() error { return c.fetchEach(toolsFor(c.platform)) }
 
-func (c Cache) RunTailwind(entryPath, outPath string) error {
+// Tailwind is the pinned Tailwind CLI, fetched; Run downloads nothing
+type Tailwind struct {
+	bin string
+	env []string
+}
+
+// FetchTailwind fetches the pinned Tailwind where the cache lacks it
+func (c Cache) FetchTailwind() (Tailwind, error) {
 	bin, err := c.fetchTailwind()
 	if err != nil {
-		return err
+		return Tailwind{}, err
 	}
+	return Tailwind{bin: bin, env: c.env}, nil
+}
+
+func (t Tailwind) Run(entryPath, outPath string) error {
 	// Tailwind's standalone Bun binary extracts .node addons into TMPDIR without
 	// O_EXCL, colliding when parallel processes share /tmp; progress prints on stderr
 	tmpDir, err := os.MkdirTemp("", "ciderui-tw-*")
@@ -214,8 +225,8 @@ func (c Cache) RunTailwind(entryPath, outPath string) error {
 	}
 	defer os.RemoveAll(tmpDir)
 
-	cmd := exec.Command(bin, "-i", entryPath, "-o", outPath, "--minify")
-	cmd.Env = withTMPDIR(c.env, tmpDir)
+	cmd := exec.Command(t.bin, "-i", entryPath, "-o", outPath, "--minify")
+	cmd.Env = withTMPDIR(t.env, tmpDir)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		if msg := strings.TrimSpace(string(out)); msg != "" {
 			return fmt.Errorf("tailwindcss: %w\n%s", err, msg)
@@ -225,20 +236,31 @@ func (c Cache) RunTailwind(entryPath, outPath string) error {
 	return nil
 }
 
-func (c Cache) RunNode(args ...string) ([]byte, error) {
-	bin, err := c.fetchNode()
-	if err != nil {
-		return nil, err
-	}
-	return exec.Command(bin, args...).CombinedOutput()
+// Program is a pinned binary, fetched, run in the cache's environment; Run downloads nothing
+type Program struct {
+	bin string
+	env []string
 }
 
-func (c Cache) RunZola(args ...string) ([]byte, error) {
-	bin, err := c.fetchZola()
+// FetchNode fetches the pinned Node where the cache lacks it
+func (c Cache) FetchNode() (Program, error) { return c.program(c.fetchNode) }
+
+// FetchZola fetches the pinned Zola where the cache lacks it
+func (c Cache) FetchZola() (Program, error) { return c.program(c.fetchZola) }
+
+func (c Cache) program(fetch func() (string, error)) (Program, error) {
+	bin, err := fetch()
 	if err != nil {
-		return nil, err
+		return Program{}, err
 	}
-	return exec.Command(bin, args...).CombinedOutput()
+	return Program{bin: bin, env: c.env}, nil
+}
+
+// Run returns what the program wrote to stdout and stderr together
+func (p Program) Run(args ...string) ([]byte, error) {
+	cmd := exec.Command(p.bin, args...)
+	cmd.Env = p.env
+	return cmd.CombinedOutput()
 }
 
 func UtilitiesEntry(utilities string, sources ...string) string {
@@ -385,7 +407,7 @@ func unpackFile(tarballPath, member, dest string, mode fs.FileMode) (string, err
 		if hdr.Typeflag != tar.TypeReg {
 			continue
 		}
-		if filepath.ToSlash(strings.TrimPrefix(hdr.Name, "./")) != member {
+		if memberName(hdr.Name) != member {
 			continue
 		}
 		if err = os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
@@ -461,9 +483,8 @@ func unpackDir(tarballPath, destDir string) (string, error) {
 		if hdr.Typeflag != tar.TypeReg {
 			continue
 		}
-		name := filepath.ToSlash(strings.TrimPrefix(hdr.Name, "./"))
-		first, rel, ok := strings.Cut(name, "/")
-		if !ok || first == "" || first == "." || first == ".." || !fs.ValidPath(rel) || rel == "." {
+		first, rel, ok := packagePath(hdr.Name)
+		if !ok {
 			return "", fmt.Errorf("pinned: unpack %s: invalid archive path %q", tarballPath, hdr.Name)
 		}
 		if topDir == "" {
@@ -496,6 +517,18 @@ func unpackDir(tarballPath, destDir string) (string, error) {
 		return "", fmt.Errorf("pinned: %w", err)
 	}
 	return destDir, nil
+}
+
+func memberName(name string) string { return filepath.ToSlash(strings.TrimPrefix(name, "./")) }
+
+// packagePath splits an archive member's name into its top directory and its path under it; not ok for a name
+// with no directory, or one that would leave it
+func packagePath(name string) (top, rel string, ok bool) {
+	top, rel, ok = strings.Cut(memberName(name), "/")
+	if !ok || top == "" || top == "." || top == ".." || !fs.ValidPath(rel) || rel == "." {
+		return "", "", false
+	}
+	return top, rel, true
 }
 
 func dirExists(dirPath string) bool {

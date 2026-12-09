@@ -38,7 +38,11 @@ func tryBuildSite(t *testing.T, extra map[string]string) (publicDir, buildLog st
 		}
 	}
 	publicDir = filepath.Join(root, "public")
-	msg, err := harness.Tools(t).RunZola("--root", root, "build", "--output-dir", publicDir)
+	zola, err := harness.Tools(t).FetchZola()
+	if err != nil {
+		return "", "", err
+	}
+	msg, err := zola.Run("--root", root, "build", "--output-dir", publicDir)
 	return publicDir, string(msg), err
 }
 

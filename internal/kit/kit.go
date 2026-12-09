@@ -100,7 +100,11 @@ func tailwind(tools *pinned.Cache, entry string) (string, error) {
 	}
 	defer os.RemoveAll(dir)
 	out := filepath.Join(dir, "out.css")
-	if err = tools.RunTailwind(entry, out); err != nil {
+	tailwind, err := tools.FetchTailwind()
+	if err != nil {
+		return "", fmt.Errorf("kit: %s: %w", entry, err)
+	}
+	if err = tailwind.Run(entry, out); err != nil {
 		return "", fmt.Errorf("kit: %s: %w", entry, err)
 	}
 	css, err := os.ReadFile(out)

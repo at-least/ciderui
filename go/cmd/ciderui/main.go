@@ -36,7 +36,11 @@ func compile(entry, out string) error {
 	if err != nil {
 		return fmt.Errorf("pinned: %w", err)
 	}
-	return pinned.New(cacheDir, os.Environ(), http.DefaultClient).RunTailwind(entry, out)
+	tailwind, err := pinned.New(cacheDir, os.Environ(), http.DefaultClient).FetchTailwind()
+	if err != nil {
+		return err
+	}
+	return tailwind.Run(entry, out)
 }
 
 func run(args []string, stderr io.Writer, check func(stderr io.Writer, patterns []string) int, compile func(entry, out string) error) int {

@@ -61,7 +61,11 @@ func TestEveryExamplesButtonsAndLinksHaveNamesAndItsARIAValuesAreValid(t *testin
 	}
 	outPath := filepath.Join(dir, "out.json")
 
-	logged, err := tools.RunNode(filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
+	node, err := tools.FetchNode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	logged, err := node.Run(filepath.Join(kit.Root, "test", "axe", "audit.mjs"), tree, filepath.Join(axeDir, "axe.min.js"), jobFile, outPath)
 	if err != nil {
 		t.Fatalf("the host axe audit failed:\n%s", logged)
 	}
