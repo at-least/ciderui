@@ -40,21 +40,28 @@ type checkResult struct {
 	ok   bool
 }
 
-func checksOf(expect string, stackWidth, systemWidth, interWidth float64, fetched, inter []string) []checkResult {
+// what stack.js read: the sample's width in the stack, in system-ui and in Inter, the
+// faces fetched by first paint and each Inter face's status then
+type reading struct {
+	stackWidth, systemWidth, interWidth float64
+	fetched, inter                      []string
+}
+
+func checksOf(expect string, got reading) []checkResult {
 	same := func(left, right float64) bool { return math.Abs(left-right) < 0.01 }
 	if expect == "sf" {
-		interFetched := slices.ContainsFunc(fetched, func(name string) bool { return strings.HasPrefix(name, "inter-") })
+		interFetched := slices.ContainsFunc(got.fetched, func(name string) bool { return strings.HasPrefix(name, "inter-") })
 		return []checkResult{
-			{name: "the stack draws the system font", ok: same(stackWidth, systemWidth)},
-			{name: "the system font is not Inter", ok: !same(systemWidth, interWidth)},
+			{name: "the stack draws the system font", ok: same(got.stackWidth, got.systemWidth)},
+			{name: "the system font is not Inter", ok: !same(got.systemWidth, got.interWidth)},
 			{name: "no Inter face fetched", ok: !interFetched},
-			{name: "every Inter face unloaded", ok: len(inter) > 0 && !slices.ContainsFunc(inter, func(status string) bool { return status != "unloaded" })},
+			{name: "every Inter face unloaded", ok: len(got.inter) > 0 && !slices.ContainsFunc(got.inter, func(status string) bool { return status != "unloaded" })},
 		}
 	}
 	return []checkResult{
-		{name: "the stack draws Inter", ok: same(stackWidth, interWidth)},
-		{name: "Inter is not the system font here", ok: !same(systemWidth, interWidth)},
-		{name: "Inter's Latin face fetched", ok: slices.Contains(fetched, "inter-roman-latin.woff2")},
+		{name: "the stack draws Inter", ok: same(got.stackWidth, got.interWidth)},
+		{name: "Inter is not the system font here", ok: !same(got.systemWidth, got.interWidth)},
+		{name: "Inter's Latin face fetched", ok: slices.Contains(got.fetched, "inter-roman-latin.woff2")},
 	}
 }
 
@@ -105,7 +112,7 @@ func run() (bool, error) {
 	fmt.Println("Inter's faces then:", string(ojson.MarshalCompact(before.Get("inter"))))
 	stackWidth, systemWidth, interWidth := number(result.Get("stackWidth")), number(result.Get("systemWidth")), number(result.Get("interWidth"))
 	fmt.Printf("width: stack %spx, system-ui %spx, Inter %spx\n", toFixed(stackWidth, 3), toFixed(systemWidth, 3), toFixed(interWidth, 3))
-	checks := checksOf(expect, stackWidth, systemWidth, interWidth, stringsOf(before.Get("fetched")), stringsOf(before.Get("inter")))
+	checks := checksOf(expect, reading{stackWidth: stackWidth, systemWidth: systemWidth, interWidth: interWidth, fetched: stringsOf(before.Get("fetched")), inter: stringsOf(before.Get("inter"))})
 	pass := true
 	for _, item := range checks {
 		pass = pass && item.ok

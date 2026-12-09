@@ -11,7 +11,7 @@ import (
 )
 
 func TestChecksOfSFHoldsTheStackToTheSystemFontWithNoInterFaceLoaded(t *testing.T) {
-	passing := checksOf("sf", 512.8125, 512.8125, 540.0, []string{"page.css"}, []string{"unloaded", "unloaded"})
+	passing := checksOf("sf", reading{stackWidth: 512.8125, systemWidth: 512.8125, interWidth: 540.0, fetched: []string{"page.css"}, inter: []string{"unloaded", "unloaded"}})
 	if got, want := len(passing), 4; got != want {
 		t.Fatalf("len(checksOf(sf, ...)) = %d, want %d", got, want)
 	}
@@ -91,7 +91,7 @@ func TestChecksOfSFHoldsTheStackToTheSystemFontWithNoInterFaceLoaded(t *testing.
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := checksOf("sf", tc.stackWidth, tc.systemWidth, tc.interWidth, tc.fetched, tc.inter)
+			got := checksOf("sf", reading{stackWidth: tc.stackWidth, systemWidth: tc.systemWidth, interWidth: tc.interWidth, fetched: tc.fetched, inter: tc.inter})
 			if len(got) != len(tc.wantOK) {
 				t.Fatalf("len(checksOf) = %d, want %d", len(got), len(tc.wantOK))
 			}
@@ -105,7 +105,7 @@ func TestChecksOfSFHoldsTheStackToTheSystemFontWithNoInterFaceLoaded(t *testing.
 }
 
 func TestChecksOfInterHoldsTheStackToInterWithItsLatinFaceFetched(t *testing.T) {
-	passing := checksOf("inter", 540.0, 512.8, 540.004, []string{"page.css", "inter-roman-latin.woff2"}, []string{"loaded"})
+	passing := checksOf("inter", reading{stackWidth: 540.0, systemWidth: 512.8, interWidth: 540.004, fetched: []string{"page.css", "inter-roman-latin.woff2"}, inter: []string{"loaded"}})
 	if got, want := len(passing), 3; got != want {
 		t.Fatalf("len(checksOf(inter, ...)) = %d, want %d", got, want)
 	}
@@ -154,7 +154,7 @@ func TestChecksOfInterHoldsTheStackToInterWithItsLatinFaceFetched(t *testing.T) 
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := checksOf("inter", tc.stackWidth, tc.systemWidth, tc.interWidth, tc.fetched, nil)
+			got := checksOf("inter", reading{stackWidth: tc.stackWidth, systemWidth: tc.systemWidth, interWidth: tc.interWidth, fetched: tc.fetched, inter: nil})
 			if len(got) != len(tc.wantOK) {
 				t.Fatalf("len(checksOf) = %d, want %d", len(got), len(tc.wantOK))
 			}
