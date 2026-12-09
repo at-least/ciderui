@@ -128,21 +128,21 @@ var fittedConsole = []fit{
 var named = regexp.MustCompile(`(?i)\b(aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)\b`)
 
 var (
-	varDecl     = regexp.MustCompile(`(?m)^\s*(--cui-[a-z0-9-]+):\s*([^;]+);`)
-	hexColor    = regexp.MustCompile(`(?i)^#([0-9a-f]{6})$`)
-	oklchColor  = regexp.MustCompile(`^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)(?: / ([\d.]+))?\)$`)
-	rgbColor    = regexp.MustCompile(`^rgb\((\d+) (\d+) (\d+) / ([\d.]+)\)$`)
-	rgbaIn      = regexp.MustCompile(`rgba?\([^)]*\)`)
-	zeroAlpha   = regexp.MustCompile(` 0\.0\)$`)
-	rampOf      = regexp.MustCompile(`-palette-(?:light|dark)-([a-zA-Z]+)-`)
-	comment     = regexp.MustCompile(`(?s)/\*.*?\*/`)
-	setSlot     = regexp.MustCompile(`--cui-set-[\w-]+`)
-	declValue   = regexp.MustCompile(`:\s*([^;{}]+)[;}]`)
-	customProp  = regexp.MustCompile(`--[\w-]+`)
-	colorFunc   = regexp.MustCompile(`(?i)#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(`)
-	important   = regexp.MustCompile(`(?i)!\s*important`)
-	reducedMove = regexp.MustCompile(`(?s)@media \(prefers-reduced-motion: reduce\) \{.*?\n\}`)
-	colorRead   = regexp.MustCompile(`var\((--cui-c-[\w-]+)`)
+	tokenDeclaration = regexp.MustCompile(`(?m)^\s*(--cui-[a-z0-9-]+):\s*([^;]+);`)
+	hexColor         = regexp.MustCompile(`(?i)^#([0-9a-f]{6})$`)
+	oklchColor       = regexp.MustCompile(`^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)(?: / ([\d.]+))?\)$`)
+	rgbColor         = regexp.MustCompile(`^rgb\((\d+) (\d+) (\d+) / ([\d.]+)\)$`)
+	rgbaIn           = regexp.MustCompile(`rgba?\([^)]*\)`)
+	zeroAlpha        = regexp.MustCompile(` 0\.0\)$`)
+	rampOf           = regexp.MustCompile(`-palette-(?:light|dark)-([a-zA-Z]+)-`)
+	comment          = regexp.MustCompile(`(?s)/\*.*?\*/`)
+	setSlot          = regexp.MustCompile(`--cui-set-[\w-]+`)
+	declarationValue = regexp.MustCompile(`:\s*([^;{}]+)[;}]`)
+	customProperty   = regexp.MustCompile(`--[\w-]+`)
+	colorLiteral     = regexp.MustCompile(`(?i)#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(`)
+	important        = regexp.MustCompile(`(?i)!\s*important`)
+	reducedMotion    = regexp.MustCompile(`(?s)@media \(prefers-reduced-motion: reduce\) \{.*?\n\}`)
+	colorRead        = regexp.MustCompile(`var\((--cui-c-[\w-]+)`)
 )
 
 func jsRound(x float64) float64 { return math.Floor(x + 0.5) }
@@ -157,7 +157,7 @@ func number(t *testing.T, s string) float64 {
 }
 
 // CSS Color 4's matrices (OKLab to linear sRGB)
-func oklchToSrgb(l, c, h float64) [3]float64 {
+func oklchToSRGB(l, c, h float64) [3]float64 {
 	a, b := c*math.Cos(h*math.Pi/180), c*math.Sin(h*math.Pi/180)
 	lmsL := math.Pow(l+0.3963377774*a+0.2158037573*b, 3)
 	lmsM := math.Pow(l-0.1055613458*a-0.0638541728*b, 3)
@@ -214,7 +214,7 @@ func readKitCSS(t *testing.T) kitCSS {
 	if end < 0 {
 		t.Fatal("tokens.css has no first block that closes")
 	}
-	for _, match := range varDecl.FindAllStringSubmatch(css.tokens[:end], -1) {
+	for _, match := range tokenDeclaration.FindAllStringSubmatch(css.tokens[:end], -1) {
 		if _, seen := css.vars[match[1]]; !seen {
 			css.names = append(css.names, match[1])
 		}
@@ -283,7 +283,7 @@ func channels(t *testing.T, value string) [4]float64 {
 		return [4]float64{float64(packed >> 16), float64((packed >> 8) & 255), float64(packed & 255), 1}
 	}
 	if oklchMatch := oklchColor.FindStringSubmatch(value); len(oklchMatch) > 0 {
-		rgb := oklchToSrgb(number(t, oklchMatch[1])/100, number(t, oklchMatch[2]), number(t, oklchMatch[3]))
+		rgb := oklchToSRGB(number(t, oklchMatch[1])/100, number(t, oklchMatch[2]), number(t, oklchMatch[3]))
 		alpha := 1.0
 		if oklchMatch[4] != "" {
 			alpha = number(t, oklchMatch[4])
@@ -297,7 +297,7 @@ func channels(t *testing.T, value string) [4]float64 {
 	return [4]float64{number(t, rgbMatch[1]), number(t, rgbMatch[2]), number(t, rgbMatch[3]), number(t, rgbMatch[4])}
 }
 
-func computedRgb(t *testing.T, value string) string {
+func computedRGB(t *testing.T, value string) string {
 	t.Helper()
 	rgba := channels(t, value)
 	if rgba[3] == 1 {
@@ -354,7 +354,7 @@ func TestEachSideOfASiteColorIsAppleComsOrItsFittedValue(t *testing.T) {
 			if src.state != "" {
 				state = ":" + src.state
 			}
-			check.Equal(t, fmt.Sprintf("%s %s is apple.com's %s:%s%s %s", entry.name, sideNames[side], src.page.Name, src.probe, state, src.prop), computedRgb(t, pair[side]), want)
+			check.Equal(t, fmt.Sprintf("%s %s is apple.com's %s:%s%s %s", entry.name, sideNames[side], src.page.Name, src.probe, state, src.prop), computedRGB(t, pair[side]), want)
 		}
 	}
 }
@@ -365,12 +365,12 @@ type toolkit struct {
 }
 
 func readToolkit() toolkit {
-	tb := toolkit{keys: make([]string, 0, len(asc.Tokens.Tokens)), values: make(map[string]string, len(asc.Tokens.Tokens))}
+	toolkitTokens := toolkit{keys: make([]string, 0, len(asc.Tokens.Tokens)), values: make(map[string]string, len(asc.Tokens.Tokens))}
 	for _, token := range asc.Tokens.Tokens {
-		tb.keys = append(tb.keys, token.Name)
-		tb.values[token.Name] = token.Value
+		toolkitTokens.keys = append(toolkitTokens.keys, token.Name)
+		toolkitTokens.values[token.Name] = token.Value
 	}
-	return tb
+	return toolkitTokens
 }
 
 func (tb toolkit) value(t *testing.T, key string) string {
@@ -516,29 +516,29 @@ func (tb toolkit) derivedDark(t *testing.T, name string) string {
 
 func TestEachConsoleColorIsAppStoreConnectsLightAndItsDerivedDarkOrItsFittedValue(t *testing.T) {
 	css := readKitCSS(t)
-	tb := readToolkit()
+	toolkitTokens := readToolkit()
 	fitOf := make(map[string]fit, len(fittedConsole))
 	for _, entry := range fittedConsole {
 		css.value(t, entry.name)
 		fitOf[entry.name] = entry
 	}
 	for _, name := range css.namesWith("--cui-c-console-") {
-		source := sourceOf(name)
-		light := tb.value(t, source)
+		sourceKey := sourceOf(name)
+		light := toolkitTokens.value(t, sourceKey)
 		pair := css.sides(t, name)
-		fitted := fitOf[name]
-		derived := tb.derivedDark(t, name)
-		if fitted.light != "" {
-			check.Equal(t, fmt.Sprintf("%s light, fitted (%s), is a step of %s's ramp", name, fitted.why, source), rampName(t, tb.stepOf(t, "light", fitted.light).key), rampName(t, tb.stepOf(t, "light", light).key))
-			check.Equal(t, name+" light is its fitted value", pair[lightSide], fitted.light)
+		fitting := fitOf[name]
+		derived := toolkitTokens.derivedDark(t, name)
+		if fitting.light != "" {
+			check.Equal(t, fmt.Sprintf("%s light, fitted (%s), is a step of %s's ramp", name, fitting.why, sourceKey), rampName(t, toolkitTokens.stepOf(t, "light", fitting.light).key), rampName(t, toolkitTokens.stepOf(t, "light", light).key))
+			check.Equal(t, name+" light is its fitted value", pair[lightSide], fitting.light)
 		} else {
-			check.Equal(t, fmt.Sprintf("%s light is App Store Connect's %s", name, source), pair[lightSide], light)
+			check.Equal(t, fmt.Sprintf("%s light is App Store Connect's %s", name, sourceKey), pair[lightSide], light)
 		}
-		if fitted.dark != "" {
-			check.Equal(t, fmt.Sprintf("%s dark, fitted (%s), is a step of its derived step's ramp", name, fitted.why), rampName(t, tb.stepOf(t, "dark", fitted.dark).key), rampName(t, tb.stepOf(t, "dark", derived).key))
-			check.Equal(t, name+" dark is its fitted value", pair[darkSide], fitted.dark)
+		if fitting.dark != "" {
+			check.Equal(t, fmt.Sprintf("%s dark, fitted (%s), is a step of its derived step's ramp", name, fitting.why), rampName(t, toolkitTokens.stepOf(t, "dark", fitting.dark).key), rampName(t, toolkitTokens.stepOf(t, "dark", derived).key))
+			check.Equal(t, name+" dark is its fitted value", pair[darkSide], fitting.dark)
 		} else {
-			check.Equal(t, fmt.Sprintf("%s dark is %s's step of the dark palette", name, source), pair[darkSide], derived)
+			check.Equal(t, fmt.Sprintf("%s dark is %s's step of the dark palette", name, sourceKey), pair[darkSide], derived)
 		}
 	}
 }
@@ -829,18 +829,18 @@ func TestTheFocusRingIsAppleComsWidthColorAndOffset(t *testing.T) {
 	}
 	check.Equal(t, "--cui-focus-ring", css.value(t, "--cui-focus-ring"), "2px solid var(--cui-c-accent)")
 	check.Equal(t, "the focus ring is apple.com's width", onFocus("outline-width"), "2px")
-	check.Equal(t, "the focus ring is apple.com's color", computedRgb(t, css.sides(t, "--cui-c-accent")[lightSide]), onFocus("outline-color"))
+	check.Equal(t, "the focus ring is apple.com's color", computedRGB(t, css.sides(t, "--cui-c-accent")[lightSide]), onFocus("outline-color"))
 	check.Equal(t, "--cui-focus-ring-offset is apple.com's", css.value(t, "--cui-focus-ring-offset"), onFocus("outline-offset"))
 }
 
 func TestTheConsolesShadowsAreAppStoreConnects(t *testing.T) {
 	css := readKitCSS(t)
-	tb := readToolkit()
+	toolkitTokens := readToolkit()
 	for _, shadow := range []struct{ name, source string }{
 		{"--cui-console-shadow-sidebar", "--tb-component-Sidebar-variant-variant-opaque-boxShadow"},
 		{"--cui-console-shadow-dialog", "--tb-component-Modal-variant-variant-modal-boxShadow"},
 	} {
-		check.Equal(t, fmt.Sprintf("%s is App Store Connect's %s", shadow.name, shadow.source), css.value(t, shadow.name), tb.value(t, shadow.source))
+		check.Equal(t, fmt.Sprintf("%s is App Store Connect's %s", shadow.name, shadow.source), css.value(t, shadow.name), toolkitTokens.value(t, shadow.source))
 	}
 }
 
@@ -848,11 +848,11 @@ func TestNoStylesheetWritesAColorOfItsOwn(t *testing.T) {
 	for _, sheet := range readKitCSS(t).sheets {
 		// a custom property's name is no color (--cui-c-console-gray-fill-hover)
 		var decls []string
-		for _, match := range declValue.FindAllStringSubmatch(sheet.text, -1) {
+		for _, match := range declarationValue.FindAllStringSubmatch(sheet.text, -1) {
 			decls = append(decls, match[1])
 		}
-		values := customProp.ReplaceAllString(strings.Join(decls, " ; "), "")
-		literal := colorFunc.FindString(values)
+		values := customProperty.ReplaceAllString(strings.Join(decls, " ; "), "")
+		literal := colorLiteral.FindString(values)
 		if literal == "" {
 			literal = named.FindString(values)
 		}
@@ -869,7 +869,7 @@ func TestNoStylesheetWritesImportantButBaseCSSUnderReducedMotion(t *testing.T) {
 	for _, sheet := range readKitCSS(t).sheets {
 		still := sheet.text
 		if sheet.path == "base.css" {
-			if loc := reducedMove.FindStringIndex(still); len(loc) > 0 {
+			if loc := reducedMotion.FindStringIndex(still); len(loc) > 0 {
 				still = still[:loc[0]] + still[loc[1]:]
 			}
 		}
