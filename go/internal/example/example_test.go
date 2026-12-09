@@ -92,17 +92,20 @@ func TestRenderWritesQuotesAsTheExamplesDo(t *testing.T) {
 }
 
 func TestRenderPanicsWithEachProblemCheckMarkupFinds(t *testing.T) {
-	for html, count := range map[string]int{
-		`<p class="cui-no-such"></p>`:                             1,
-		`<p class="cui-no-such"></p><p class="cui-nor-this"></p>`: 2,
+	for _, row := range []struct {
+		html     string
+		problems int
+	}{
+		{`<p class="cui-no-such"></p>`, 1},
+		{`<p class="cui-no-such"></p><p class="cui-nor-this"></p>`, 2},
 	} {
-		problems := ciderui.CheckMarkup(html)
-		if len(problems) != count {
-			t.Fatalf("CheckMarkup found %d problems in %s, want %d: %q", len(problems), html, count, problems)
+		problems := ciderui.CheckMarkup(row.html)
+		if len(problems) != row.problems {
+			t.Fatalf("CheckMarkup found %d problems in %s, want %d: %q", len(problems), row.html, row.problems, problems)
 		}
 		want := "example.Render, refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n")
-		if got, panicked := panicOf(func() { Render(g.Raw(html)) }); !panicked || got != want {
-			t.Errorf("Render of %s panicked with %q, want %q", html, got, want)
+		if got, panicked := panicOf(func() { Render(g.Raw(row.html)) }); !panicked || got != want {
+			t.Errorf("Render of %s panicked with %q, want %q", row.html, got, want)
 		}
 	}
 }
@@ -180,5 +183,17 @@ func TestPagesClassPanicsOnADirectoryThatIsNotThere(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "no-such")
 	if got, panicked := panicOf(func() { PagesClass(&rec, missing, nil) }); !panicked || !strings.Contains(got, missing) {
 		t.Errorf("PagesClass(%q) panicked with %q, want the missing directory named", missing, got)
+	}
+}
+
+func TestPagesClassPanicsOnAGoFileThatDoesNotParse(t *testing.T) {
+	dir := t.TempDir()
+	broken := filepath.Join(dir, "broken.go")
+	if err := os.WriteFile(broken, []byte("package p\n\ntype Classed struct{ Class string\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var rec recorder
+	if got, panicked := panicOf(func() { PagesClass(&rec, dir, nil) }); !panicked || !strings.Contains(got, broken) {
+		t.Errorf("PagesClass of a folder with a Go file that does not parse panicked with %q, want the file named", got)
 	}
 }
