@@ -11,7 +11,7 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
@@ -301,9 +301,8 @@ func TestReducedMotionStillsEveryTransitionAndEndsEveryAnimationAtOnce(t *testin
 }
 
 // a site's setup as README.md tells it
-func openSetPage(t *testing.T, b *browser.Browser, set, own, html string) page {
+func openSetPage(t *testing.T, b *browser.Browser, repo kit.Repo, set, own, html string) page {
 	t.Helper()
-	repo := harness.Repo(t)
 	shipped, err := repo.Shipped(set)
 	if err != nil {
 		t.Fatal(err)
@@ -347,12 +346,12 @@ func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
 			fmt.Fprintf(&html, `<p id="%s" class="%s">a</p><p id="%s-want" style="%s: var(%s); border-style: solid">a</p>`, c.id, c.classes, c.id, c.prop, c.token[set.Name])
 		}
 		html.WriteString(`<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`)
-		opened := openSetPage(t, b, set.Name, own, html.String())
 		drawn[set.Name] = map[string]string{}
-		// dark too: the console's link and accent share a light side
+		// dark too, on a page of its own: the console's link and accent share a light side
 		for _, scheme := range []string{"light", "dark"} {
+			opened := openSetPage(t, b, repo, set.Name, own, html.String())
 			if scheme == "dark" {
-				if _, err := opened.Page.Page.Evaluate(`() => document.documentElement.classList.add('cui-dark')`); err != nil {
+				if _, err := opened.Evaluate(`() => document.documentElement.classList.add('cui-dark')`, nil); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -360,7 +359,7 @@ func TestASitesOwnUtilitiesDrawTheColorsOfTheSetItsPageLinks(t *testing.T) {
 			for _, c := range setColors {
 				got := opened.element("#" + c.id).value(c.prop)
 				want[c.id] = opened.element("#" + c.id + "-want").value(c.prop)
-				if _, ok := drawn[set.Name][c.id]; !ok {
+				if scheme == "light" {
 					drawn[set.Name][c.id] = got
 				}
 				check.Equal(t, fmt.Sprintf("%s, %s: a site's own %s draws %s", set.Name, scheme, c.classes, c.token[set.Name]), got, want[c.id])
@@ -386,7 +385,7 @@ func TestUnderReducedMotionASpinnerStillTurnsAndAnotherAnimationEndsAtOnce(t *te
 <style>#mark::before { content: ""; animation: spin 1s infinite; }</style><span id="mark">a</span>`
 	turning := []string{"animation-duration", "animation-iteration-count"}
 	for _, set := range kit.Sets {
-		opened := openSetPage(t, b, set.Name, own, marks)
+		opened := openSetPage(t, b, repo, set.Name, own, marks)
 		spinner := opened.read("#spinner", turning, browser.ReadOptions{})
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, its own duration", spinner["animation-duration"], "1s")
 		check.Equal(t, set.Name+": under reduced motion animate-spin still turns, without end", spinner["animation-iteration-count"], "infinite")
