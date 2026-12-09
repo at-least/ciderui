@@ -66,7 +66,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
-	fmt.Println("gate: dist written; lucide.go, golangci-lint, ciderui check and tests clean")
+	fmt.Println("gate: dist written; lucide.go, golangci-lint, govulncheck, ciderui check and tests clean")
 	os.Exit(browser())
 }
 
@@ -106,6 +106,11 @@ func host() error {
 	}
 	if _, lintErr := run("go", "tool", "golangci-lint", "run", "./..."); lintErr != nil {
 		return lintErr
+	}
+	// a known vulnerability in a function the module reaches, the standard library's or a
+	// dependency's; it asks vuln.go.dev, so the gate needs the network
+	if _, vulnErr := run("go", "tool", "govulncheck", "./..."); vulnErr != nil {
+		return vulnErr
 	}
 	// a part's field left out of a struct literal is a default nobody chose
 	if _, checkErr := run("go", "run", "./go/cmd/ciderui", "check", "./..."); checkErr != nil {
