@@ -977,3 +977,26 @@ func TestPackagePathSplitsAMemberUnderOneDirectory(t *testing.T) {
 		}
 	}
 }
+
+func TestDirExistsTellsNothingThereFromACouldNotLook(t *testing.T) {
+	root := t.TempDir()
+	file := filepath.Join(root, "file")
+	if err := os.WriteFile(file, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name, path         string
+		wantFound, wantErr bool
+	}{
+		{name: "a directory", path: root, wantFound: true},
+		{name: "nothing there", path: filepath.Join(root, "none")},
+		{name: "a file", path: file, wantErr: true},
+		{name: "under a file, where stat fails with ENOTDIR", path: filepath.Join(file, "pkg"), wantErr: true},
+	}
+	for _, tc := range cases {
+		found, err := dirExists(tc.path)
+		if found != tc.wantFound || (err != nil) != tc.wantErr {
+			t.Errorf("%s: dirExists = (%t, %v), want found %t and an error %t", tc.name, found, err, tc.wantFound, tc.wantErr)
+		}
+	}
+}

@@ -317,7 +317,11 @@ func (c Cache) archivedBin(tool string, assets map[string]binAsset) (string, err
 }
 
 func (c Cache) ensurePkg(pkg npmPkg, destDir string) (string, error) {
-	if dirExists(destDir) {
+	exists, err := dirExists(destDir)
+	if err != nil {
+		return "", err
+	}
+	if exists {
 		return destDir, nil
 	}
 	tgz, err := c.fetch(npmURL(pkg.name, pkg.version), pkg.sha256, 0o644)
@@ -448,7 +452,11 @@ func publishFile(tmpName, dest string) error {
 }
 
 func unpackDir(tarballPath, destDir string) (string, error) {
-	if dirExists(destDir) {
+	exists, err := dirExists(destDir)
+	if err != nil {
+		return "", err
+	}
+	if exists {
 		return destDir, nil
 	}
 
@@ -513,8 +521,10 @@ func unpackDir(tarballPath, destDir string) (string, error) {
 	}
 	// POSIX rename onto a non-empty destDir placed by a concurrent process
 	// fails with ENOTEMPTY/EEXIST; destDir is complete whenever it exists
-	if err := os.Rename(filepath.Join(tmpRoot, topDir), destDir); err != nil && !dirExists(destDir) {
-		return "", fmt.Errorf("pinned: %w", err)
+	if err := os.Rename(filepath.Join(tmpRoot, topDir), destDir); err != nil {
+		if exists, statErr := dirExists(destDir); statErr != nil || !exists {
+			return "", errors.Join(fmt.Errorf("pinned: %w", err), statErr)
+		}
 	}
 	return destDir, nil
 }
@@ -531,7 +541,18 @@ func packagePath(name string) (top, rel string, ok bool) {
 	return top, rel, true
 }
 
-func dirExists(dirPath string) bool {
+// dirExists is false for a path with nothing there, and an error where it could not look or something other than a
+// directory is there
+func dirExists(dirPath string) (bool, error) {
 	info, err := os.Stat(dirPath)
-	return err == nil && info.IsDir()
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("pinned: %w", err)
+	}
+	if !info.IsDir() {
+		return false, fmt.Errorf("pinned: %s is no directory", dirPath)
+	}
+	return true, nil
 }
