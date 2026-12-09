@@ -15,13 +15,14 @@ import (
 
 	"github.com/at-least/ciderui/internal/browser"
 	"github.com/at-least/ciderui/internal/check"
-	harness "github.com/at-least/ciderui/internal/harness"
+	"github.com/at-least/ciderui/internal/harness"
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/mxschmitt/playwright-go"
 )
 
 type page struct {
-	t *testing.T
+	t    *testing.T
+	repo kit.Repo
 	*browser.Page
 }
 
@@ -29,9 +30,8 @@ type openSpec struct {
 	set, html string
 }
 
-func open(t *testing.T, b *browser.Browser, spec openSpec, o browser.Options) page {
+func open(t *testing.T, b *browser.Browser, repo kit.Repo, spec openSpec, o browser.Options) page {
 	t.Helper()
-	repo := harness.Repo(t)
 	css, err := repo.Shipped(spec.set)
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func open(t *testing.T, b *browser.Browser, spec openSpec, o browser.Options) pa
 	if err != nil {
 		t.Fatal(err)
 	}
-	return page{t: t, Page: p}
+	return page{t: t, repo: repo, Page: p}
 }
 
 func (p page) close() {
@@ -49,9 +49,9 @@ func (p page) close() {
 	}
 }
 
-func (p page) eval(js string, args ...any) any {
+func (p page) eval(js string, arg any) any {
 	p.t.Helper()
-	v, err := p.Page.Page.Evaluate(js, args...)
+	v, err := p.Evaluate(js, arg)
 	if err != nil {
 		p.t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func (p page) emulate(f mediaFeature) {
 
 func (p page) show(part kit.Part, file string) {
 	p.t.Helper()
-	html, err := harness.Repo(p.t).FramedExampleHTML(part, file)
+	html, err := p.repo.FramedExampleHTML(part, file)
 	if err != nil {
 		p.t.Fatal(err)
 	}
@@ -157,7 +157,7 @@ func TestNothingShowsThroughAnExampleUnderReduceTransparency(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, set := range kit.Sets {
-		opened := open(t, b, openSpec{set: set.Name, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+		opened := open(t, b, repo, openSpec{set: set.Name, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		opened.emulate(mediaFeature{name: "prefers-reduced-transparency", value: "reduce"})
 		field := opened.colorOf("var(" + fieldToken + ")")
 		read := 0
@@ -195,7 +195,7 @@ func TestSecondaryTextAndEdgesTakeTheTextsColorUnderIncreaseContrast(t *testing.
 	repo := harness.Repo(t)
 	b := browser.Launch(t, repo)
 	for _, c := range contrast {
-		p := open(t, b, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+		p := open(t, b, repo, openSpec{set: c.set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 		for _, s := range c.slots {
 			for _, name := range s.names {
 				atRest := p.colorOf("var(" + name + ")")
@@ -231,6 +231,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 	}
 	// enable Increase Contrast emulation on a reused page before swapping examples so no example triggers a contrast-change transition.
 	pages := map[string]page{}
+	read := 0
 	defer func() {
 		for _, p := range pages {
 			p.close()
@@ -244,7 +245,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 		for _, file := range files {
 			current, ok := pages[part.Set]
 			if !ok {
-				current = open(t, launched, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
+				current = open(t, launched, repo, openSpec{set: part.Set, html: ""}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight})
 				current.emulate(mediaFeature{name: "prefers-contrast", value: "more"})
 				if _, err := current.Page.Page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(string(axe))}); err != nil {
 					t.Fatal(err)
@@ -252,6 +253,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 				pages[part.Set] = current
 			}
 			current.show(part, file)
+			read++
 			var found []struct {
 				Target string `json:"target"`
 				FG     string `json:"fg"`
@@ -262,7 +264,7 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
   await Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished));
   const r = await axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast-enhanced'] }, resultTypes: ['violations'] });
   return r.violations.flatMap((v) => v.nodes.map((n) => ({ target: n.target.join(' '), fg: n.any[0].data.fgColor, bg: n.any[0].data.bgColor })));
-}`), &found); err != nil {
+}`, nil), &found); err != nil {
 				t.Fatal(err)
 			}
 			// axe's color-contrast-enhanced reports only AA-passing text below AAA (7:1), not failures below 4.5:1.
@@ -274,6 +276,10 @@ func TestEveryExamplesNeutralTextStandsSevenToOneUnderIncreaseContrast(t *testin
 			}
 			check.Equal(t, fmt.Sprintf("%s/%s: its neutral text 7:1 under Increase Contrast", part.Name, file), strings.Join(neutral, " | "), "")
 		}
+	}
+	// a check of no example would pass having held nothing
+	if read == 0 {
+		t.Error("no example read under Increase Contrast, want every one")
 	}
 }
 
@@ -293,7 +299,7 @@ func TestTheConsoleFollowsTheSystemsAppearanceTheSiteSetStaysLightAndAClassSetsE
 		{what: "the site set, the system dark: light", set: "site", rootClass: "", systemDark: true, want: lightGround},
 		{what: "the site set with cui-dark, the system light: dark", set: "site", rootClass: "cui-dark", systemDark: false, want: darkGround},
 	} {
-		p := open(t, b, openSpec{set: tc.set, html: "<i></i>"}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: tc.systemDark})
+		p := open(t, b, repo, openSpec{set: tc.set, html: "<i></i>"}, browser.Options{Width: browser.DefaultWidth, Height: browser.DefaultHeight, Dark: tc.systemDark})
 		p.eval(`(c) => { if (c) document.documentElement.classList.add(c); }`, tc.rootClass)
 		got, err := p.Read("body", []string{"background-color"}, browser.ReadOptions{})
 		if err != nil {
