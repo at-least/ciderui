@@ -66,7 +66,7 @@ func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t
 	complete := `site.Btn{Href: "", Label: "Buy", Icon: nil, Submit: false, Variant: site.BtnVariantPrimary, Size: site.BtnSizeMedium, FullWidth: false, Attrs: nil, Class: ""}.Render(os.Stdout)`
 	completeDir := makeConsumerModule(t, complete)
 
-	for _, row := range []struct {
+	for _, tc := range []struct {
 		args       []string
 		wantReason string
 	}{
@@ -76,8 +76,8 @@ func TestCideruiCommandRefusesACommandLineWithItsReasonAndChecksStructLiterals(t
 		{[]string{"css", "out.css"}, "ciderui css: needs <out.css> and a package directory\n"},
 		{[]string{"fmt", "./..."}, "ciderui: fmt: no such command\n"},
 	} {
-		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, row.args...); code != 2 || stdout != "" || stderr != row.wantReason+cideruiUsage {
-			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", %q then the usage)", row.args, code, stdout, stderr, row.wantReason)
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, tc.args...); code != 2 || stdout != "" || stderr != tc.wantReason+cideruiUsage {
+			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", %q then the usage)", tc.args, code, stdout, stderr, tc.wantReason)
 		}
 	}
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: completeDir}, "check", "./..."); code != 0 || stdout != "" || stderr != "" {
@@ -112,7 +112,7 @@ func TestCideruiCommandNeedsNoCacheDirectoryToCheckOrToSayItsUsage(t *testing.T)
 	if cacheErr == nil {
 		t.Fatal("os.UserCacheDir() with no HOME = nil, want the error css prints")
 	}
-	for _, row := range []struct {
+	for _, tc := range []struct {
 		name       string
 		args       []string
 		wantCode   int
@@ -122,8 +122,8 @@ func TestCideruiCommandNeedsNoCacheDirectoryToCheckOrToSayItsUsage(t *testing.T)
 		{"a check", []string{"check", "./..."}, 0, ""},
 		{"css", []string{"css", "out.css", "."}, 1, "ciderui css: pinned: " + cacheErr.Error() + "\n"},
 	} {
-		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, row.args...); code != row.wantCode || stdout != "" || stderr != row.wantStderr {
-			t.Errorf("ciderui %v with no cache directory (%s) = (code %d, stdout %q, stderr %q), want (%d, \"\", %q)", row.args, row.name, code, stdout, stderr, row.wantCode, row.wantStderr)
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, tc.args...); code != tc.wantCode || stdout != "" || stderr != tc.wantStderr {
+			t.Errorf("ciderui %v with no cache directory (%s) = (code %d, stdout %q, stderr %q), want (%d, \"\", %q)", tc.args, tc.name, code, stdout, stderr, tc.wantCode, tc.wantStderr)
 		}
 	}
 }
@@ -162,11 +162,11 @@ func TestCideruiCommandCSSCompilesUtilitiesAndRefusesInvalidInputs(t *testing.T)
 	if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, "css", "out.css", "pages", "admin"); code != 0 || stdout != "" || stderr != "" {
 		t.Fatalf("ciderui css pages admin = (code %d, stdout %q, stderr %q), want (0, \"\", \"\")", code, stdout, stderr)
 	}
-	cssBytes, err := os.ReadFile(filepath.Join(dir, "out.css"))
+	outCSS, err := os.ReadFile(filepath.Join(dir, "out.css"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	built := string(cssBytes)
+	built := string(outCSS)
 	for _, want := range []string{".px-8{", `.md\:px-8{`, ".py-7{"} {
 		if !strings.Contains(built, want) {
 			t.Errorf("ciderui css out.css = %.240q, missing %s", built, want)
@@ -191,15 +191,15 @@ func TestCideruiCommandNamesThePackageItCouldNotCheck(t *testing.T) {
 func TestCideruiCommandRefusesAFlagWhereverItIsWritten(t *testing.T) {
 	bin := buildCLI(t)
 	dir := t.TempDir()
-	for _, row := range []struct {
+	for _, tc := range []struct {
 		args       []string
 		wantReason string
 	}{
 		{[]string{"check", "./...", "-v"}, "ciderui: -v: ciderui takes no flags\n"},
 		{[]string{"css", "out.css", ".", "-h"}, "ciderui: -h: ciderui takes no flags\n"},
 	} {
-		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, row.args...); code != 2 || stdout != "" || stderr != row.wantReason+cideruiUsage {
-			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", %q then the usage)", row.args, code, stdout, stderr, row.wantReason)
+		if code, stdout, stderr := runCLI(t, cliEnv{bin: bin, dir: dir}, tc.args...); code != 2 || stdout != "" || stderr != tc.wantReason+cideruiUsage {
+			t.Errorf("ciderui %v = (code %d, stdout %q, stderr %q), want (2, \"\", %q then the usage)", tc.args, code, stdout, stderr, tc.wantReason)
 		}
 	}
 }

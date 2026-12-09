@@ -31,8 +31,8 @@ var markupCases = []struct{ example, tera string }{
 // one build for all, and a case's markup cut out exactly
 func TestComponentsWriteTheExamples(t *testing.T) {
 	var page strings.Builder
-	for _, c := range markupCases {
-		fmt.Fprintf(&page, "<!--begin %s-->\n%s\n<!--end %s-->\n", c.example, c.tera, c.example)
+	for _, tc := range markupCases {
+		fmt.Fprintf(&page, "<!--begin %s-->\n%s\n<!--end %s-->\n", tc.example, tc.tera, tc.example)
 	}
 	out := buildSite(t, map[string]string{
 		"content/parity/_index.md": "+++\ntitle = \"Parity\"\ntemplate = \"parity.html\"\n+++\n",
@@ -42,16 +42,16 @@ func TestComponentsWriteTheExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, row := range markupCases {
-		_, after, ok := strings.Cut(string(built), "<!--begin "+row.example+"-->")
+	for _, tc := range markupCases {
+		_, after, ok := strings.Cut(string(built), "<!--begin "+tc.example+"-->")
 		if !ok {
-			t.Fatalf("%s: no begin comment in the built page", row.example)
+			t.Fatalf("%s: no begin comment in the built page", tc.example)
 		}
-		markup, _, ok := strings.Cut(after, "<!--end "+row.example+"-->")
+		markup, _, ok := strings.Cut(after, "<!--end "+tc.example+"-->")
 		if !ok {
-			t.Fatalf("%s: no end comment in the built page", row.example)
+			t.Fatalf("%s: no end comment in the built page", tc.example)
 		}
-		part, file, _ := strings.Cut(row.example, "/")
+		part, file, _ := strings.Cut(tc.example, "/")
 		src, err := kit.ExampleHTML(kit.Part{Set: "site", Name: part, Dir: "components/site/" + part}, file+".html")
 		if err != nil {
 			t.Fatal(err)
@@ -61,7 +61,7 @@ func TestComponentsWriteTheExamples(t *testing.T) {
 			for at < min(len(got), len(want)) && got[at] == want[at] {
 				at++
 			}
-			t.Errorf("%s: first differs at byte %d:\n got: %q\nwant: %q", row.example, at, got[max(0, at-40):min(len(got), at+60)], want[max(0, at-40):min(len(want), at+60)])
+			t.Errorf("%s: first differs at byte %d:\n got: %q\nwant: %q", tc.example, at, got[max(0, at-40):min(len(got), at+60)], want[max(0, at-40):min(len(want), at+60)])
 		}
 	}
 }

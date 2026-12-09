@@ -320,7 +320,7 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 	for _, story := range []string{"1", "2", "3", "4", "5"} {
 		undated["content/news/story-"+story+".md"] = "+++\ntitle = \"Story " + story + "\"\n+++\n"
 	}
-	for _, row := range []struct {
+	for _, tc := range []struct {
 		extra map[string]string
 		want  string
 	}{
@@ -381,14 +381,14 @@ func TestComponentsThrowExactWordKeyAndIndex(t *testing.T) {
 			"content/paged/two.md":    "+++\ntitle = \"Two\"\n+++\n",
 		}, "ciderui-zola: no pager; remove paginate_by from paged/_index.md"},
 	} {
-		_, msg, err := tryBuildSite(t, row.extra)
+		_, msg, err := tryBuildSite(t, tc.extra)
 		if err == nil {
-			t.Errorf("%q: zola build succeeded", row.want)
+			t.Errorf("%q: zola build succeeded", tc.want)
 			continue
 		}
 		// the whole message: one that only starts with the words names another setting
-		if !strings.Contains(msg, "ERROR Reason: error: "+row.want+"\n") {
-			t.Errorf("zola build failed with:\n%s\nwant the reason %q", msg, row.want)
+		if !strings.Contains(msg, "ERROR Reason: error: "+tc.want+"\n") {
+			t.Errorf("zola build failed with:\n%s\nwant the reason %q", msg, tc.want)
 		}
 	}
 }
