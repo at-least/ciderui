@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/at-least/ciderui/internal/kit"
 )
 
 func TestSelectRuntimeGivesTheRuntimeOfTheVersionNamed(t *testing.T) {
@@ -240,5 +242,12 @@ func TestRunFailsNamingTheCommandItsExitCodeAndItsOutput(t *testing.T) {
 		t.Errorf("run(sh -c … exiting 3) error = %v, want one starting %q", err, want)
 	} else if output := strings.TrimPrefix(err.Error(), want); len(output) != 6000 || !strings.HasSuffix(output, strings.Repeat("x", 5991)+"the tail\n") {
 		t.Errorf("run(sh -c … writing 7000 characters and a tail) kept %d characters ending %q, want the last 6000", len(output), output[max(0, len(output)-12):])
+	}
+}
+
+func TestTapsRefusesANilEnvironmentBeforeItRunsAnything(t *testing.T) {
+	_, err := Taps(nil, kit.Repo{}, "http://localhost/", []string{"open"})
+	if err == nil || err.Error() != "xcuitest: Taps needs an environment, os.Environ() or one of its own" {
+		t.Errorf("Taps(nil, ...) = %v, want the refusal of a nil environment", err)
 	}
 }

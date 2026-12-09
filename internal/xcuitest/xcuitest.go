@@ -108,8 +108,13 @@ func tip(log string) (string, error) {
 	return "", fmt.Errorf("the tap test's log holds not one of %q and %q", tipClosed, tipNotShown)
 }
 
-// Taps runs repo's tap test (reference/xcuitest) on a simulator of its own, tapping steps on url
+// Taps runs repo's tap test (reference/xcuitest) on a simulator of its own, tapping steps on url. env is the
+// whole environment of each command it runs, PATH included: a nil env is refused, where exec would give simctl the
+// process's own environment and xcodebuild the two tap variables alone.
 func Taps(env []string, repo kit.Repo, url string, steps []string) (_ Result, err error) {
+	if env == nil {
+		return Result{}, errors.New("xcuitest: Taps needs an environment, os.Environ() or one of its own")
+	}
 	simctl := func(args ...string) (string, error) { return run(env, "xcrun", append([]string{"simctl"}, args...)...) }
 	out, err := simctl("list", "runtimes", "iOS", "-j")
 	if err != nil {
