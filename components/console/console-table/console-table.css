@@ -147,8 +147,11 @@
         font-weight: inherit;
       }
 
+      /* at the column's start, as wide as it is: a grid stretches its item, and a button stretched across the column
+         centers its words in it */
       :where(td) > * {
         grid-column: 2;
+        justify-self: start;
       }
 
       :where(td)::before {

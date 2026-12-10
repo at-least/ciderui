@@ -411,6 +411,27 @@ look(import.meta.dirname, [
     ],
   },
   {
+    name: "table stacked controls",
+    example: "linked",
+    widths: [390],
+    checks: [
+      {
+        target: "tbody button",
+        want: kit(
+          "a stacked row's control at its value column's start, as App Store Connect's value holds its contents at its start: a grid's stretched item would be the column's width, its words centered in it",
+          { "justify-self": "start" },
+        ),
+      },
+      {
+        target: "tbody button",
+        chromium: "a button as wide as its words, a text's box, which WebKit draws in Inter a fraction wider",
+        want: kit("a stacked row's control as wide as its words, as on a desktop: not the value column's width", {
+          "box-width": "35.421875px",
+        }),
+      },
+    ],
+  },
+  {
     name: "table stacked forced colors",
     example: "stack",
     forcedColors: true,
