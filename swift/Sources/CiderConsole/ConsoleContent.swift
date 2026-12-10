@@ -14,7 +14,7 @@ public struct ConsoleContent: FlowPart {
   /// `back`: the way back to the page this one is under, above the title. `detail`: the line under the title, what the
   /// page is for. `title` is data, written empty when empty.
   public init(
-    sidebar: ConsoleSidebar? = nil, back: ConsoleContentBack? = nil, title: String,
+    sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: String,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -31,12 +31,12 @@ public struct ConsoleContent: FlowPart {
       heading.append(
         A(
           href: back.href, class: [Kit.link, Kit.linkBack],
-          children: [Lucide.chevronLeft(fileID: fileID, line: line), Text(back.label)],
+          children: [Lucide.chevronLeft(fileID: fileID, line: line), back.label],
           fileID: back.site.fileID, line: back.site.line))
     }
     heading.append(
       H1(
-        class: [ConsoleTypeStyle.h2.class], children: [Text(title)], fileID: fileID, line: line))
+        class: [ConsoleTypeStyle.h2.class], children: [title], fileID: fileID, line: line))
     main.append(site.header(heading, detail: detail))
     outside.append(
       Main(
@@ -47,20 +47,19 @@ public struct ConsoleContent: FlowPart {
     pageTitle =
       if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else { title }
   }
-}
 
-/// The way back to the page a page is under, named by that page (iOS's back button).
-public struct ConsoleContentBack: Sendable {
-  let href: URLValue
-  let label: String
-  let site: CallSite
+  /// The way back to the page a page is under, named by that page (iOS's back button).
+  public struct Back: Sendable {
+    let href: URLValue
+    let label: String
+    let site: CallSite
 
-  public init(href: URLValue, label: String, fileID: StaticString = #fileID, line: UInt = #line) {
-    let site = CallSite(fileID: fileID, line: line)
-    site.requireURL(href, "ConsoleContentBack href", "the URL of the page this one is under")
-    site.requireWords(label, "ConsoleContentBack label", "the name of the page this one is under")
-    self.href = href
-    self.label = label
-    self.site = site
+    public init(href: URLValue, label: Words, fileID: StaticString = #fileID, line: UInt = #line) {
+      let site = CallSite(fileID: fileID, line: line)
+      site.requireURL(href, "ConsoleContent.Back href")
+      self.label = site.text(of: label, "ConsoleContent.Back label")
+      self.href = href
+      self.site = site
+    }
   }
 }

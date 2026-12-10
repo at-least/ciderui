@@ -5,40 +5,39 @@ import TypedHTML
 public struct ConsoleTabs: FlowPart {
   public let content: [any Flow]
 
-  /// `tab` and `otherTabs`: one at least, each of its own `href`. `current`: the shown tab's `href`; nil, or a URL no
-  /// tab has (the request's own, its query kept), marks none (ciderui decision 74).
+  /// `ariaLabel`: the tabs' accessible name ("Project"). `tab` and `otherTabs`: one at least, each of its own `href`,
+  /// as two of one would both be marked current: two trap here, naming both. `current`: the shown tab's `href`; nil,
+  /// or a URL no tab has (the request's own, its query kept), marks none (ciderui decision 74).
   public init(
-    ariaLabel: String, tab: ConsoleTab, otherTabs: [ConsoleTab] = [], current: URLValue? = nil,
+    ariaLabel: Words, tab: Tab, otherTabs: [Tab] = [], current: URLValue? = nil,
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireWords(
-      ariaLabel, "ConsoleTabs ariaLabel", "the tabs' accessible name, such as \"Project\"")
+    let ariaLabel = site.text(of: ariaLabel, "ConsoleTabs ariaLabel")
     let tabs = [tab] + otherTabs
     site.requireDistinct(tabs.map(\.href), "ConsoleTabs", "tabs")
     content = [
       Nav(
         class: [Kit.tabs], aria: ARIA(label: ariaLabel, fileID: fileID, line: line),
         children: tabs.map { tab in
-          tab.site.pageLink(Kit.tab, tab.href, current: tab.href == current, [Text(tab.label)])
+          tab.site.pageLink(Kit.tab, tab.href, current: tab.href == current, [tab.label])
         }, fileID: fileID, line: line)
     ]
   }
-}
 
-/// One tab: its words and its page.
-public struct ConsoleTab: Sendable {
-  let label: String
-  let href: URLValue
-  let site: CallSite
+  /// One tab: its words and its page.
+  public struct Tab: Sendable {
+    let label: String
+    let href: URLValue
+    let site: CallSite
 
-  public init(label: String, href: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
-    let site = CallSite(fileID: fileID, line: line)
-    site.requireWords(label, "ConsoleTab label", "the tab's words")
-    site.requireURL(href, "ConsoleTab href", "the URL of the tab's page")
-    self.label = label
-    self.href = href
-    self.site = site
+    public init(label: Words, href: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
+      let site = CallSite(fileID: fileID, line: line)
+      self.label = site.text(of: label, "ConsoleTabs.Tab label")
+      site.requireURL(href, "ConsoleTabs.Tab href")
+      self.href = href
+      self.site = site
+    }
   }
 }
 

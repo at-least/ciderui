@@ -1,32 +1,28 @@
 import CiderKit
 import TypedHTML
 
-/// A table whose rows stack on a phone, each cell after the first named by its column. Its rows are in the page's
-/// `<tbody>`, whose `id`, `class` and `hx` are the page's (a swap's target); `row(_:)` writes one row alone, for a
-/// response that swaps it.
-public struct ConsoleTable: FlowPart {
+/// A table of the page's records, `Row`, whose rows stack on a phone, each cell after the first named by its column.
+/// Each column writes its cell of a record (decision 21), so every row has a cell for each column. Its rows are in the
+/// page's `<tbody>`, whose `id`, `class` and `hx` are the page's (a swap's target); `row(_:)` writes one row alone,
+/// for a response that swaps it.
+public struct ConsoleTable<Row>: FlowPart {
   public let content: [any Flow]
-  let columns: [ConsoleTableColumn]
+  let columns: [ConsoleTableColumn<Row>]
 
-  /// `column` and `otherColumns`: one at least. Each row holds a cell for each column; a row of another number traps
-  /// on the row's own line.
+  /// `column` and `otherColumns`: one at least. `rows`: the records, one row each; none writes the body empty, its id
+  /// kept for a swap (ciderui decision 74).
   public init(
-    column: ConsoleTableColumn, otherColumns: [ConsoleTableColumn] = [], rows: [ConsoleTableRow],
+    column: ConsoleTableColumn<Row>, otherColumns: [ConsoleTableColumn<Row>] = [], rows: [Row],
     body: ConsoleTableBody = ConsoleTableBody(), fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let columns = [column] + otherColumns
-    for row in rows {
-      row.site.require(
-        row.cells.count == columns.count,
-        "ConsoleTableRow has \(row.cells.count) cells for \(columns.count) columns: give a cell for each column, nil for one that says nothing"
-      )
-    }
+    let site = CallSite(fileID: fileID, line: line)
     let head = Thead(
       rows: [
         Tr(
           cells: columns.map { column in
             Th(
-              scope: .col, class: column.figureClass, children: [Text(column.label)],
+              scope: .col, class: column.figureClass, children: [column.label],
               fileID: column.site.fileID, line: column.site.line)
           }, fileID: fileID, line: line)
       ], fileID: fileID, line: line)
@@ -38,73 +34,65 @@ public struct ConsoleTable: FlowPart {
         rows: .bodies([
           Tbody(
             id: body.id, class: body.class, hx: body.hx,
-            rows: rows.map { Self.row($0, columns) }, fileID: body.site.fileID,
+            rows: rows.map { Self.row($0, columns, site) }, fileID: body.site.fileID,
             line: body.site.line)
         ]), fileID: fileID, line: line)
     ]
     self.columns = columns
   }
 
-  /// One row as this table writes it.
-  public func row(_ row: ConsoleTableRow) -> Tr {
-    row.site.require(
-      row.cells.count == columns.count,
-      "ConsoleTableRow has \(row.cells.count) cells for \(columns.count) columns: give a cell for each column, nil for one that says nothing"
-    )
-    return Self.row(row, columns)
+  /// One row as this table writes it, its `<tr>` naming this call's line.
+  public func row(_ row: Row, fileID: StaticString = #fileID, line: UInt = #line) -> Tr {
+    Self.row(row, columns, CallSite(fileID: fileID, line: line))
   }
 
-  private static func row(_ row: ConsoleTableRow, _ columns: [ConsoleTableColumn]) -> Tr {
-    let site = row.site
-    return Tr(
-      cells: zip(row.cells, columns).enumerated().map { place, pair in
-        let (cell, column) = pair
+  private static func row(_ row: Row, _ columns: [ConsoleTableColumn<Row>], _ site: CallSite) -> Tr
+  {
+    Tr(
+      cells: columns.enumerated().map { place, column in
+        let cell = column.cell(row)
         var dataset: [DataAttribute] = []
         if cell == nil {
           dataset.append(
-            DataAttribute(name: "empty", value: "", fileID: site.fileID, line: site.line))
+            DataAttribute(
+              name: "empty", value: "", fileID: column.site.fileID, line: column.site.line))
         }
         if place > 0 {
           dataset.append(
-            DataAttribute(name: "label", value: column.label, fileID: site.fileID, line: site.line))
+            DataAttribute(
+              name: "label", value: column.label, fileID: column.site.fileID,
+              line: column.site.line))
         }
         return Td(
-          class: column.figureClass, dataset: dataset, children: [cell ?? Text("—")],
-          fileID: site.fileID, line: site.line)
+          class: column.figureClass, dataset: dataset, children: [cell ?? "—"],
+          fileID: column.site.fileID, line: column.site.line)
       }, fileID: site.fileID, line: site.line)
   }
 }
 
-/// A column: its header's words and whether it holds figures, set at the cell's end.
-public struct ConsoleTableColumn: Sendable {
+/// A column: its header's words, whether it holds figures (set at the cell's end), and the cell it writes of a
+/// record: nil for a cell that says nothing, which the table writes "—" and leaves out of its stacked row on a phone.
+/// A row is drawn selected while a cell's own `ConsoleCheckbox` is checked. Its cells' elements name this column's
+/// line.
+public struct ConsoleTableColumn<Row>: Sendable {
   let label: String
   let figure: Bool
+  let cell: @Sendable (Row) -> (any Flow)?
   let site: CallSite
 
   public init(
-    label: String, figure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line
+    label: Words, figure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line,
+    cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireWords(label, "ConsoleTableColumn label", "the column's header")
-    self.label = label
+    self.label = site.text(of: label, "ConsoleTableColumn label")
     self.figure = figure
+    self.cell = cell
     self.site = site
   }
 
   var figureClass: [Class] {
     figure ? [Kit.tableFigure] : []
-  }
-}
-
-/// A row's cells, one for each column: nil for a cell that says nothing, which the table writes "—" and leaves out of
-/// its stacked row on a phone. A row is drawn selected while a cell's own `ConsoleCheckbox` is checked.
-public struct ConsoleTableRow: Sendable {
-  let cells: [(any Flow)?]
-  let site: CallSite
-
-  public init(cells: [(any Flow)?], fileID: StaticString = #fileID, line: UInt = #line) {
-    self.cells = cells
-    self.site = CallSite(fileID: fileID, line: line)
   }
 }
 
@@ -142,11 +130,9 @@ public struct ConsoleTableCell: PhrasingPart {
     if !label.isEmpty {
       if let href {
         words.append(
-          A(
-            href: href, class: [Kit.tableLink], children: [Text(label)], fileID: fileID, line: line)
-        )
+          A(href: href, class: [Kit.tableLink], children: [label], fileID: fileID, line: line))
       } else {
-        words.append(Text(label))
+        words.append(label)
       }
     }
     content = words + site.optionalSpan(Kit.tableDetail, detail)

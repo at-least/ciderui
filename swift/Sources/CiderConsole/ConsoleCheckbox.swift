@@ -27,7 +27,7 @@ public struct ConsoleCheckbox: PhrasingPart {
             children: [
               Lucide.check(fileID: fileID, line: line), Lucide.minus(fileID: fileID, line: line),
             ], fileID: fileID, line: line),
-          Text(label),
+          label,
         ], fileID: fileID, line: line)
     ]
   }

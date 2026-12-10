@@ -1,4 +1,5 @@
 import CiderIcons
+import CiderKit
 import ExampleSupport
 import Foundation
 import Testing
@@ -29,14 +30,14 @@ private func div(_ classes: [Class], _ children: [any Flow]) -> Div {
 }
 
 private func p(_ words: String) -> P {
-  P(children: [Text(words)])
+  P(children: [words])
 }
 
 private func button(
-  _ label: String, _ variant: ConsoleBtnVariant? = nil, size: ConsoleBtnSize? = nil,
+  _ label: Words, _ variant: ConsoleButton.Variant? = nil, size: ConsoleButton.Size? = nil,
   destructive: Bool = false, disabled: Bool = false
-) -> ConsoleBtn {
-  ConsoleBtn(
+) -> ConsoleButton {
+  ConsoleButton(
     label: label, action: .button(disabled: disabled), variant: variant, size: size,
     destructive: destructive)
 }
@@ -46,21 +47,21 @@ private func row(_ children: [any Flow]) -> Div {
 }
 
 private func textLink(_ href: URLValue, _ words: String) -> ConsoleLink {
-  ConsoleLink(href: href, children: [Text(words)])
+  ConsoleLink(href: href, children: [words])
 }
 
-private func plot() -> ConsoleChartPlot {
-  ConsoleChartPlot(
+private func plot() -> ConsoleChart.Plot {
+  ConsoleChart.Plot(
     viewBox: ViewBox(minX: 0, minY: 0, width: 600, height: 140), height: .number(140))
 }
 
-private func bar(_ title: String, _ x: Double, _ y: Double, _ height: Double) -> ConsoleChartBar {
-  ConsoleChartBar(title: title, x: x, y: y, width: 80, height: height)
+private func bar(_ title: String, _ x: Double, _ y: Double, _ height: Double) -> ConsoleChart.Bar {
+  ConsoleChart.Bar(title: title, x: x, y: y, width: 80, height: height)
 }
 
 private func sidebar(
-  current: URLValue, footer: [any Flow], _ section: ConsoleMenuSection,
-  _ otherSections: [ConsoleMenuSection] = []
+  current: URLValue, footer: [any Flow], _ section: ConsoleSidebar.Section,
+  _ otherSections: [ConsoleSidebar.Section] = []
 ) -> ConsoleSidebar {
   ConsoleSidebar(
     ariaLabel: "CrashCart", home: "#home", wordmark: "CrashCart", skipLabel: "Skip to Content",
@@ -69,7 +70,7 @@ private func sidebar(
 }
 
 private func message(_ words: String, error: Bool = false) -> ConsoleMessage {
-  ConsoleMessage(content: .line(words.isEmpty ? [] : [Text(words)]), error: error)
+  ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), error: error)
 }
 
 private func status(_ label: String, _ color: ConsoleColor, detail: String? = nil) -> ConsoleStatus
@@ -128,10 +129,10 @@ let consoleExamples: [ConsoleExample] = [
       ConsoleBanner(
         color: .warning, title: "Symbols are missing",
         body: [
-          Text("Upload a dSYM in "), textLink("#settings", "Settings"),
-          Text(" to see function names in this crash."),
+          "Upload a dSYM in ", textLink("#settings", "Settings"),
+          " to see function names in this crash.",
         ],
-        actions: [ConsoleBtn(label: "Upload dSYM", action: .link("#upload"), size: .small)])
+        actions: [ConsoleButton(label: "Upload dSYM", action: .link("#upload"), size: .small)])
     ]
   },
   ConsoleExample(part: "banner", id: "colors") {
@@ -142,20 +143,20 @@ let consoleExamples: [ConsoleExample] = [
           ConsoleBanner(
             color: .info,
             body: [
-              Text("A new version of the SDK is out. Read the "),
-              textLink("#release-notes", "release notes"), Text("."),
+              "A new version of the SDK is out. Read the ",
+              textLink("#release-notes", "release notes"), ".",
             ]),
           ConsoleBanner(
             color: .success,
             body: [
-              Text("The alert channel works. See the "), textLink("#delivery-log", "delivery log"),
-              Text("."),
+              "The alert channel works. See the ", textLink("#delivery-log", "delivery log"),
+              ".",
             ]),
           ConsoleBanner(
             color: .error,
             body: [
-              Text("The upload failed. "), textLink("#retry", "Try again"),
-              Text(" or check your connection."),
+              "The upload failed. ", textLink("#retry", "Try again"),
+              " or check your connection.",
             ]),
         ])
     ]
@@ -193,19 +194,17 @@ let consoleExamples: [ConsoleExample] = [
   ConsoleExample(part: "card", id: "list") {
     [
       ConsoleCard(
-        title: [Text("Crashes by App Version")],
-        actions: [ConsoleBtn(label: "See All", action: .link("#all"), variant: .plain)],
+        title: ["Crashes by App Version"],
+        actions: [ConsoleButton(label: "See All", action: .link("#all"), variant: .plain)],
         children: [
           ConsoleTable(
-            column: ConsoleTableColumn(label: "Version"),
-            otherColumns: [ConsoleTableColumn(label: "Crashes", figure: true)],
+            column: ConsoleTableColumn(label: "Version") { (version: Version) in
+              ConsoleTableCell(href: version.href, label: version.name)
+            },
+            otherColumns: [ConsoleTableColumn(label: "Crashes", figure: true) { $0.crashes }],
             rows: [
-              ConsoleTableRow(cells: [
-                ConsoleTableCell(href: "#v1", label: "2025.10.16 (iOS)"), Text("86"),
-              ]),
-              ConsoleTableRow(cells: [
-                ConsoleTableCell(href: "#v2", label: "2026.04.24 (iOS)"), Text("18"),
-              ]),
+              Version(href: "#v1", name: "2025.10.16 (iOS)", crashes: "86"),
+              Version(href: "#v2", name: "2026.04.24 (iOS)", crashes: "18"),
             ])
         ])
     ]
@@ -217,8 +216,8 @@ let consoleExamples: [ConsoleExample] = [
         [
           ConsoleChart(
             ariaLabel: "Events: 46, peak 24 in one day",
-            scale: ConsoleChartScale(peak: "peak 24 · Oct 27", half: "12"),
-            axis: ConsoleChartAxis(start: "Oct 22", end: "Oct 28"), plot: plot(),
+            scale: ConsoleChart.Scale(peak: "peak 24 · Oct 27", half: "12"),
+            axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), plot: plot(),
             bars: [
               bar("Oct 22: 8", 3, 95, 45), bar("Oct 24: 14", 89, 61, 79),
               bar("Oct 27: 24", 175, 4, 136),
@@ -233,7 +232,7 @@ let consoleExamples: [ConsoleExample] = [
         [
           ConsoleChart(
             ariaLabel: "Events: 0", empty: "No unhandled errors in this window",
-            axis: ConsoleChartAxis(start: "Oct 22", end: "Oct 28"), plot: plot(), bars: [])
+            axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), plot: plot(), bars: [])
         ])
     ]
   },
@@ -253,9 +252,9 @@ let consoleExamples: [ConsoleExample] = [
       div(
         [Kit.page, "grid", "gap-3"],
         [
-          P(children: [Text("Type "), ConsoleCode(children: [Text("shop")]), Text(" to confirm.")]),
+          P(children: ["Type ", ConsoleCode(children: ["shop"]), " to confirm."]),
           P(children: [
-            ConsoleCode(class: ["break-all"], children: [Text("cc_pub_7f3a9e2b41d0c8e6")])
+            ConsoleCode(class: ["break-all"], children: ["cc_pub_7f3a9e2b41d0c8e6"])
           ]),
         ])
     ]
@@ -268,9 +267,9 @@ let consoleExamples: [ConsoleExample] = [
           ConsoleContent(
             sidebar: sidebar(
               current: "#projects", footer: [],
-              ConsoleMenuSection(
-                item: ConsoleMenuItem(href: "#projects", label: "All Projects"),
-                otherItems: [ConsoleMenuItem(href: "#issues", label: "All Issues")])),
+              ConsoleSidebar.Section(
+                item: ConsoleSidebar.Item(href: "#projects", label: "All Projects"),
+                otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues")])),
             title: "All Projects",
             detail: "Every project you can see, the ones that need you first.")
         ])
@@ -293,12 +292,12 @@ let consoleExamples: [ConsoleExample] = [
   },
   ConsoleExample(part: "dialog", id: "dialog") {
     [
-      ConsoleBtn(label: "Ignore…", action: .command("show-modal", for: "ignore")),
+      ConsoleButton(label: "Ignore…", action: .command("show-modal", for: "ignore")),
       ConsoleDialog(
         id: "ignore", title: "Ignore 3 issues?",
         children: [p("Ignored issues come back when the condition you choose is met.")],
-        action: ConsoleBtn(label: "Cancel", action: .submit()),
-        otherActions: [ConsoleBtn(label: "Ignore", action: .submit(), variant: .filled)]),
+        action: ConsoleButton(label: "Cancel", action: .submit()),
+        otherActions: [ConsoleButton(label: "Ignore", action: .submit(), variant: .filled)]),
     ]
   },
   ConsoleExample(part: "disclosure", id: "disclosure") {
@@ -314,23 +313,24 @@ let consoleExamples: [ConsoleExample] = [
   },
   ConsoleExample(part: "dl", id: "dl") {
     [
-      ConsoleDl(items: [
-        ConsoleDlItem(term: "Release", details: [Text("2.4.1")]),
-        ConsoleDlItem(term: "Environment", details: [Text("production")]),
-        ConsoleDlItem(term: "Device", details: [Text("iPhone 16 Pro")]),
-        ConsoleDlItem(term: "Event ID", details: [Text("9f3c2a1e6b7d4c8fa0e5d1b2c3a49f87")]),
+      ConsoleDescriptionList(items: [
+        ConsoleDescriptionList.Item(term: "Release", details: ["2.4.1"]),
+        ConsoleDescriptionList.Item(term: "Environment", details: ["production"]),
+        ConsoleDescriptionList.Item(term: "Device", details: ["iPhone 16 Pro"]),
+        ConsoleDescriptionList.Item(
+          term: "Event ID", details: ["9f3c2a1e6b7d4c8fa0e5d1b2c3a49f87"]),
       ])
     ]
   },
   ConsoleExample(part: "empty", id: "small") {
     [
-      ConsoleEmpty(
+      ConsoleEmptyState(
         size: .small, title: "No Data", detail: "Nothing was reported in this period.")
     ]
   },
   ConsoleExample(part: "empty", id: "large") {
     [
-      ConsoleEmpty(
+      ConsoleEmptyState(
         size: .large, title: "No Projects", detail: "Create a project to get a DSN for your app.")
     ]
   },
@@ -396,7 +396,7 @@ let consoleExamples: [ConsoleExample] = [
         [
           try headerOf(
             ConsoleContent(
-              back: ConsoleContentBack(href: "#needs-you", label: "Needs You"),
+              back: ConsoleContent.Back(href: "#needs-you", label: "Needs You"),
               title: "Checkout times out"), contentBefore, contentAfter)
         ])
     ]
@@ -410,9 +410,9 @@ let consoleExamples: [ConsoleExample] = [
         ["max-w-md"],
         [
           ConsoleList(rows: [
-            ConsoleListRow(title: "Shop App", detail: "8 open issues · crash-free 99.2%"),
-            ConsoleListRow(title: "Orders API", detail: "2 open issues"),
-            ConsoleListRow(title: "nightly-backup", detail: "Last run 4 hours ago"),
+            ConsoleList.Row(title: "Shop App", detail: "8 open issues · crash-free 99.2%"),
+            ConsoleList.Row(title: "Orders API", detail: "2 open issues"),
+            ConsoleList.Row(title: "nightly-backup", detail: "Last run 4 hours ago"),
           ])
         ])
     ]
@@ -423,7 +423,7 @@ let consoleExamples: [ConsoleExample] = [
         ["max-w-md"],
         [
           ConsoleList(rows: [
-            ConsoleListRow(
+            ConsoleList.Row(
               title: "nightly-backup", detail: "Last run 4 hours ago",
               children: [P(class: ["mt-2"], children: [button("Pause")])])
           ])
@@ -447,7 +447,7 @@ let consoleExamples: [ConsoleExample] = [
         ConsoleTypeStyle.allCases.map { rung in
           P(
             class: [rung.class],
-            children: [Text(String(rung.class.name.dropFirst("cui-console-".count)))])
+            children: [String(rung.class.name.dropFirst("cui-console-".count))])
         })
     ]
   },
@@ -471,17 +471,18 @@ let consoleExamples: [ConsoleExample] = [
         footer: [
           Form(
             action: "#sign-out", method: .post,
-            children: [ConsoleBtn(label: "Sign Out", action: .submit(), variant: .plain)])
+            children: [ConsoleButton(label: "Sign Out", action: .submit(), variant: .plain)])
         ],
-        ConsoleMenuSection(
-          item: ConsoleMenuItem(href: "#projects", label: "All Projects", icon: Lucide.layoutGrid),
-          otherItems: [ConsoleMenuItem(href: "#issues", label: "All Issues", icon: Lucide.bug)]),
+        ConsoleSidebar.Section(
+          item: ConsoleSidebar.Item(
+            href: "#projects", label: "All Projects", icon: Lucide.layoutGrid),
+          otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug)]),
         [
-          ConsoleMenuSection(
-            title: "Projects", item: ConsoleMenuItem(href: "#shop", label: "Shop"),
-            otherItems: [ConsoleMenuItem(href: "#demo", label: "Demo Shop")]),
-          ConsoleMenuSection(
-            item: ConsoleMenuItem(href: "#alerts", label: "Alerts", icon: Lucide.bell)),
+          ConsoleSidebar.Section(
+            title: "Projects", item: ConsoleSidebar.Item(href: "#shop", label: "Shop"),
+            otherItems: [ConsoleSidebar.Item(href: "#demo", label: "Demo Shop")]),
+          ConsoleSidebar.Section(
+            item: ConsoleSidebar.Item(href: "#alerts", label: "Alerts", icon: Lucide.bell)),
         ])
     ]
   },
@@ -505,31 +506,47 @@ let consoleExamples: [ConsoleExample] = [
   ConsoleExample(part: "tabs", id: "tabs") {
     [
       ConsoleTabs(
-        ariaLabel: "Project", tab: ConsoleTab(label: "Overview", href: "#overview"),
+        ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "#overview"),
         otherTabs: [
-          ConsoleTab(label: "Issues", href: "#issues"),
-          ConsoleTab(label: "Releases", href: "#releases"),
+          ConsoleTabs.Tab(label: "Issues", href: "#issues"),
+          ConsoleTabs.Tab(label: "Releases", href: "#releases"),
         ], current: "#overview")
     ]
   },
 ]
 
+/// A record of the card example's table: an app version and its crashes.
+struct Version {
+  let href: URLValue
+  let name: String
+  let crashes: String
+}
+
+/// A record of the table example: a job, its schedule, its runs and when its pause ends, nil when it is not paused.
+struct Job {
+  let href: URLValue
+  let name: String
+  let schedule: String
+  let runs: String
+  let pausedUntil: String?
+}
+
+let jobs = [
+  Job(
+    href: "#backup", name: "nightly-backup", schedule: "every 5 minutes", runs: "142",
+    pausedUntil: nil),
+  Job(
+    href: "#mailer", name: "report-mailer", schedule: "17 3 * * *", runs: "9", pausedUntil: "Nov 2"),
+]
+
 /// The table of jobs the table's example draws, its last cell of the first row saying nothing.
-func jobsTable() -> ConsoleTable {
+func jobsTable() -> ConsoleTable<Job> {
   ConsoleTable(
-    column: ConsoleTableColumn(label: "Job"),
+    column: ConsoleTableColumn(label: "Job") { ConsoleTableCell(href: $0.href, label: $0.name) },
     otherColumns: [
-      ConsoleTableColumn(label: "Schedule"), ConsoleTableColumn(label: "Runs", figure: true),
-      ConsoleTableColumn(label: "Paused until"),
+      ConsoleTableColumn(label: "Schedule") { $0.schedule },
+      ConsoleTableColumn(label: "Runs", figure: true) { $0.runs },
+      ConsoleTableColumn(label: "Paused until") { $0.pausedUntil },
     ],
-    rows: [
-      ConsoleTableRow(cells: [
-        ConsoleTableCell(href: "#backup", label: "nightly-backup"), Text("every 5 minutes"),
-        Text("142"), nil,
-      ]),
-      ConsoleTableRow(cells: [
-        ConsoleTableCell(href: "#mailer", label: "report-mailer"), Text("17 3 * * *"), Text("9"),
-        Text("Nov 2"),
-      ]),
-    ])
+    rows: jobs)
 }

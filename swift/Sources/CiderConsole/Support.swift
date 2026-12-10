@@ -8,13 +8,13 @@ extension CallSite {
   /// `words` in a `<p>` of `kit`, none when nil or empty: a line the data may leave out (a detail).
   func optionalP(_ kit: Class, _ words: String?) -> [any Flow] {
     guard let words, !words.isEmpty else { return [] }
-    return [P(class: [kit], children: [Text(words)], fileID: fileID, line: line)]
+    return [P(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 
   /// `words` in a `<span>` of `kit`, none when nil or empty.
   func optionalSpan(_ kit: Class, _ words: String?) -> [any Phrasing] {
     guard let words, !words.isEmpty else { return [] }
-    return [Span(class: [kit], children: [Text(words)], fileID: fileID, line: line)]
+    return [Span(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 
   /// A link to a page of the console, `aria-current="page"` when it is the page shown.

@@ -10,7 +10,7 @@ struct Skip: PhrasingPart {
   var content: [any Phrasing] {
     [
       A(
-        href: "#main", class: [Kit.btn, Kit.skip], children: [Text(label)], fileID: site.fileID,
+        href: "#main", class: [Kit.btn, Kit.skip], children: [label], fileID: site.fileID,
         line: site.line)
     ]
   }

@@ -1530,8 +1530,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 16, x2: 12.01, y2: 16, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(16), x2: .number(12.01), y2: .number(16), fileID: fileID, line: line),
       ])
   }
 
@@ -1608,8 +1608,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
-        Line(x1: 12, y1: 16, x2: 12, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12.01, y2: 8, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(16), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12.01), y2: .number(8), fileID: fileID, line: line),
       ])
   }
 
@@ -1636,7 +1636,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
-        Line(x1: 8, y1: 12, x2: 16, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(16), y2: .number(12), fileID: fileID, line: line),
       ])
   }
 
@@ -1662,8 +1662,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12, y2: 16, fileID: fileID, line: line),
-        Line(x1: 8, y1: 12, x2: 16, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12), y2: .number(16), fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(16), y2: .number(12), fileID: fileID, line: line),
       ])
   }
 
@@ -1690,7 +1690,7 @@ extension Lucide {
       shapes: [
         Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
         Path(d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", fileID: fileID, line: line),
-        Line(x1: 12, y1: 17, x2: 12.01, y2: 17, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(17), x2: .number(12.01), y2: .number(17), fileID: fileID, line: line),
       ])
   }
 
@@ -1742,8 +1742,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z", fileID: fileID, line: line),
-        Line(x1: 15, y1: 9, x2: 9, y2: 15, fileID: fileID, line: line),
-        Line(x1: 9, y1: 9, x2: 15, y2: 15, fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(9), x2: .number(9), y2: .number(15), fileID: fileID, line: line),
+        Line(x1: .number(9), y1: .number(9), x2: .number(15), y2: .number(15), fileID: fileID, line: line),
       ])
   }
 
@@ -2094,7 +2094,7 @@ extension Lucide {
         Path(d: "M9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22a13.96 13.96 0 0 0 9.9-4.1", fileID: fileID, line: line),
         Path(d: "M10.75 5.093A6 6 0 0 1 22 8c0 2.411-.61 4.68-1.683 6.66", fileID: fileID, line: line),
         Path(d: "M5.341 10.62a4 4 0 0 0 6.487 1.208M10.62 5.341a4.015 4.015 0 0 1 2.039 2.04", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -2574,8 +2574,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "m7 7 10 10-5 5V2l5 5L7 17", fileID: fileID, line: line),
-        Line(x1: 18, y1: 12, x2: 21, y2: 12, fileID: fileID, line: line),
-        Line(x1: 3, y1: 12, x2: 6, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(18), y1: .number(12), x2: .number(21), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(3), y1: .number(12), x2: .number(6), y2: .number(12), fileID: fileID, line: line),
       ])
   }
 
@@ -3813,8 +3813,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, fileID: fileID, line: line),
-        Line(x1: 8, y1: 6, x2: 16, y2: 6, fileID: fileID, line: line),
-        Line(x1: 16, y1: 14, x2: 16, y2: 18, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(6), x2: .number(16), y2: .number(6), fileID: fileID, line: line),
+        Line(x1: .number(16), y1: .number(14), x2: .number(16), y2: .number(18), fileID: fileID, line: line),
         Path(d: "M16 10h.01", fileID: fileID, line: line),
         Path(d: "M12 10h.01", fileID: fileID, line: line),
         Path(d: "M8 10h.01", fileID: fileID, line: line),
@@ -4577,7 +4577,7 @@ extension Lucide {
         Path(d: "M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6", fileID: fileID, line: line),
         Path(d: "M2 12a9 9 0 0 1 8 8", fileID: fileID, line: line),
         Path(d: "M2 16a5 5 0 0 1 4 4", fileID: fileID, line: line),
-        Line(x1: 2, y1: 20, x2: 2.01, y2: 20, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(20), x2: .number(2.01), y2: .number(20), fileID: fileID, line: line),
       ])
   }
 
@@ -5367,8 +5367,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 16, x2: 12.01, y2: 16, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(16), x2: .number(12.01), y2: .number(16), fileID: fileID, line: line),
       ])
   }
 
@@ -5645,9 +5645,9 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Line(x1: 8, y1: 12, x2: 16, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 16, x2: 12, y2: 16, fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12, y2: 8, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(16), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(16), x2: .number(12), y2: .number(16), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12), y2: .number(8), fileID: fileID, line: line),
       ])
   }
 
@@ -5859,8 +5859,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Line(x1: 10, y1: 15, x2: 10, y2: 9, fileID: fileID, line: line),
-        Line(x1: 14, y1: 15, x2: 14, y2: 9, fileID: fileID, line: line),
+        Line(x1: .number(10), y1: .number(15), x2: .number(10), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(14), y1: .number(15), x2: .number(14), y2: .number(9), fileID: fileID, line: line),
       ])
   }
 
@@ -5979,7 +5979,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Line(x1: 9, y1: 15, x2: 15, y2: 9, fileID: fileID, line: line),
+        Line(x1: .number(9), y1: .number(15), x2: .number(15), y2: .number(9), fileID: fileID, line: line),
       ])
   }
 
@@ -7285,7 +7285,7 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 12, y1: 15, x2: 18, y2: 15, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(15), x2: .number(18), y2: .number(15), fileID: fileID, line: line),
         Rect(x: 8, y: 8, width: 14, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
         Path(d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", fileID: fileID, line: line),
       ])
@@ -7298,8 +7298,8 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 15, y1: 12, x2: 15, y2: 18, fileID: fileID, line: line),
-        Line(x1: 12, y1: 15, x2: 18, y2: 15, fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(12), x2: .number(15), y2: .number(18), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(15), x2: .number(18), y2: .number(15), fileID: fileID, line: line),
         Rect(x: 8, y: 8, width: 14, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
         Path(d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", fileID: fileID, line: line),
       ])
@@ -7312,7 +7312,7 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 12, y1: 18, x2: 18, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(18), x2: .number(18), y2: .number(12), fileID: fileID, line: line),
         Rect(x: 8, y: 8, width: 14, height: 14, rx: 2, ry: 2, fileID: fileID, line: line),
         Path(d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", fileID: fileID, line: line),
       ])
@@ -7607,7 +7607,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 2, y: 5, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
-        Line(x1: 2, y1: 10, x2: 22, y2: 10, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(10), x2: .number(22), y2: .number(10), fileID: fileID, line: line),
         Path(d: "M6 14h2", fileID: fileID, line: line),
       ])
   }
@@ -7658,10 +7658,10 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 10, fileID: fileID, line: line),
-        Line(x1: 22, y1: 12, x2: 18, y2: 12, fileID: fileID, line: line),
-        Line(x1: 6, y1: 12, x2: 2, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 6, x2: 12, y2: 2, fileID: fileID, line: line),
-        Line(x1: 12, y1: 22, x2: 12, y2: 18, fileID: fileID, line: line),
+        Line(x1: .number(22), y1: .number(12), x2: .number(18), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(12), x2: .number(2), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(6), x2: .number(12), y2: .number(2), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(22), x2: .number(12), y2: .number(18), fileID: fileID, line: line),
       ])
   }
 
@@ -7729,10 +7729,10 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 8, fileID: fileID, line: line),
-        Line(x1: 3, y1: 3, x2: 6, y2: 6, fileID: fileID, line: line),
-        Line(x1: 21, y1: 3, x2: 18, y2: 6, fileID: fileID, line: line),
-        Line(x1: 3, y1: 21, x2: 6, y2: 18, fileID: fileID, line: line),
-        Line(x1: 21, y1: 21, x2: 18, y2: 18, fileID: fileID, line: line),
+        Line(x1: .number(3), y1: .number(3), x2: .number(6), y2: .number(6), fileID: fileID, line: line),
+        Line(x1: .number(21), y1: .number(3), x2: .number(18), y2: .number(6), fileID: fileID, line: line),
+        Line(x1: .number(3), y1: .number(21), x2: .number(6), y2: .number(18), fileID: fileID, line: line),
+        Line(x1: .number(21), y1: .number(21), x2: .number(18), y2: .number(18), fileID: fileID, line: line),
       ])
   }
 
@@ -8216,7 +8216,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 6, r: 1, fileID: fileID, line: line),
-        Line(x1: 5, y1: 12, x2: 19, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(12), x2: .number(19), y2: .number(12), fileID: fileID, line: line),
         Circle(cx: 12, cy: 18, r: 1, fileID: fileID, line: line),
       ])
   }
@@ -8297,7 +8297,7 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 12, y1: 2, x2: 12, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(2), x2: .number(12), y2: .number(22), fileID: fileID, line: line),
         Path(d: "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", fileID: fileID, line: line),
       ])
   }
@@ -8608,7 +8608,7 @@ extension Lucide {
         Path(d: "M6 8.5c0-.75.13-1.47.36-2.14", fileID: fileID, line: line),
         Path(d: "M8.8 3.15A6.5 6.5 0 0 1 19 8.5c0 1.63-.44 2.81-1.09 3.76", fileID: fileID, line: line),
         Path(d: "M12.5 6A2.5 2.5 0 0 1 15 8.5M10 13a2 2 0 0 0 1.82-1.18", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -8800,7 +8800,7 @@ extension Lucide {
       shapes: [
         Path(d: "M5 15a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0", fileID: fileID, line: line),
         Path(d: "M5 9a6.5 6.5 0 0 1 7 0 6.5 6.5 0 0 0 7 0", fileID: fileID, line: line),
-        Line(x1: 19, y1: 5, x2: 5, y2: 19, fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(5), x2: .number(5), y2: .number(19), fileID: fileID, line: line),
       ])
   }
 
@@ -8823,9 +8823,9 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 5, y1: 9, x2: 19, y2: 9, fileID: fileID, line: line),
-        Line(x1: 5, y1: 15, x2: 19, y2: 15, fileID: fileID, line: line),
-        Line(x1: 19, y1: 5, x2: 5, y2: 19, fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(9), x2: .number(19), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(15), x2: .number(19), y2: .number(15), fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(5), x2: .number(5), y2: .number(19), fileID: fileID, line: line),
       ])
   }
 
@@ -8836,8 +8836,8 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 5, y1: 9, x2: 19, y2: 9, fileID: fileID, line: line),
-        Line(x1: 5, y1: 15, x2: 19, y2: 15, fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(9), x2: .number(19), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(5), y1: .number(15), x2: .number(19), y2: .number(15), fileID: fileID, line: line),
       ])
   }
 
@@ -10840,10 +10840,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 22, y1: 6, x2: 2, y2: 6, fileID: fileID, line: line),
-        Line(x1: 22, y1: 18, x2: 2, y2: 18, fileID: fileID, line: line),
-        Line(x1: 6, y1: 2, x2: 6, y2: 22, fileID: fileID, line: line),
-        Line(x1: 18, y1: 2, x2: 18, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(22), y1: .number(6), x2: .number(2), y2: .number(6), fileID: fileID, line: line),
+        Line(x1: .number(22), y1: .number(18), x2: .number(2), y2: .number(18), fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(2), x2: .number(6), y2: .number(22), fileID: fileID, line: line),
+        Line(x1: .number(18), y1: .number(2), x2: .number(18), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -11002,10 +11002,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 6, y1: 11, x2: 10, y2: 11, fileID: fileID, line: line),
-        Line(x1: 8, y1: 9, x2: 8, y2: 13, fileID: fileID, line: line),
-        Line(x1: 15, y1: 12, x2: 15.01, y2: 12, fileID: fileID, line: line),
-        Line(x1: 18, y1: 10, x2: 18.01, y2: 10, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(11), x2: .number(10), y2: .number(11), fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(9), x2: .number(8), y2: .number(13), fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(12), x2: .number(15.01), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(18), y1: .number(10), x2: .number(18.01), y2: .number(10), fileID: fileID, line: line),
         Path(d: "M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z", fileID: fileID, line: line),
       ])
   }
@@ -11031,10 +11031,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 6, y1: 12, x2: 10, y2: 12, fileID: fileID, line: line),
-        Line(x1: 8, y1: 10, x2: 8, y2: 14, fileID: fileID, line: line),
-        Line(x1: 15, y1: 13, x2: 15.01, y2: 13, fileID: fileID, line: line),
-        Line(x1: 18, y1: 11, x2: 18.01, y2: 11, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(12), x2: .number(10), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(10), x2: .number(8), y2: .number(14), fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(13), x2: .number(15.01), y2: .number(13), fileID: fileID, line: line),
+        Line(x1: .number(18), y1: .number(11), x2: .number(18.01), y2: .number(11), fileID: fileID, line: line),
         Rect(x: 2, y: 6, width: 20, height: 12, rx: 2, fileID: fileID, line: line),
       ])
   }
@@ -11248,8 +11248,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 12, cy: 12, r: 3, fileID: fileID, line: line),
-        Line(x1: 3, y1: 12, x2: 9, y2: 12, fileID: fileID, line: line),
-        Line(x1: 15, y1: 12, x2: 21, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(3), y1: .number(12), x2: .number(9), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(12), x2: .number(21), y2: .number(12), fileID: fileID, line: line),
       ])
   }
 
@@ -11428,7 +11428,7 @@ extension Lucide {
         Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
         Path(d: "M18 6V5", fileID: fileID, line: line),
         Path(d: "M18 11v-1", fileID: fileID, line: line),
-        Line(x1: 6, y1: 9, x2: 6, y2: 21, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(9), x2: .number(6), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -11442,7 +11442,7 @@ extension Lucide {
         Circle(cx: 18, cy: 18, r: 3, fileID: fileID, line: line),
         Circle(cx: 6, cy: 6, r: 3, fileID: fileID, line: line),
         Path(d: "M13 6h3a2 2 0 0 1 2 2v7", fileID: fileID, line: line),
-        Line(x1: 6, y1: 9, x2: 6, y2: 21, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(9), x2: .number(6), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -12115,10 +12115,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 4, y1: 9, x2: 20, y2: 9, fileID: fileID, line: line),
-        Line(x1: 4, y1: 15, x2: 20, y2: 15, fileID: fileID, line: line),
-        Line(x1: 10, y1: 3, x2: 8, y2: 21, fileID: fileID, line: line),
-        Line(x1: 16, y1: 3, x2: 14, y2: 21, fileID: fileID, line: line),
+        Line(x1: .number(4), y1: .number(9), x2: .number(20), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(4), y1: .number(15), x2: .number(20), y2: .number(15), fileID: fileID, line: line),
+        Line(x1: .number(10), y1: .number(3), x2: .number(8), y2: .number(21), fileID: fileID, line: line),
+        Line(x1: .number(16), y1: .number(3), x2: .number(14), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -12779,7 +12779,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7", fileID: fileID, line: line),
-        Line(x1: 16, y1: 5, x2: 22, y2: 5, fileID: fileID, line: line),
+        Line(x1: .number(16), y1: .number(5), x2: .number(22), y2: .number(5), fileID: fileID, line: line),
         Circle(cx: 9, cy: 9, r: 2, fileID: fileID, line: line),
         Path(d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", fileID: fileID, line: line),
       ])
@@ -12792,10 +12792,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
         Path(d: "M10.41 10.41a2 2 0 1 1-2.83-2.83", fileID: fileID, line: line),
-        Line(x1: 13.5, y1: 13.5, x2: 6, y2: 21, fileID: fileID, line: line),
-        Line(x1: 18, y1: 12, x2: 21, y2: 15, fileID: fileID, line: line),
+        Line(x1: .number(13.5), y1: .number(13.5), x2: .number(6), y2: .number(21), fileID: fileID, line: line),
+        Line(x1: .number(18), y1: .number(12), x2: .number(21), y2: .number(15), fileID: fileID, line: line),
         Path(d: "M3.59 3.59A1.99 1.99 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59", fileID: fileID, line: line),
         Path(d: "M21 15V5a2 2 0 0 0-2-2H9", fileID: fileID, line: line),
       ])
@@ -12975,9 +12975,9 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 19, y1: 4, x2: 10, y2: 4, fileID: fileID, line: line),
-        Line(x1: 14, y1: 20, x2: 5, y2: 20, fileID: fileID, line: line),
-        Line(x1: 15, y1: 4, x2: 9, y2: 20, fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(4), x2: .number(10), y2: .number(4), fileID: fileID, line: line),
+        Line(x1: .number(14), y1: .number(20), x2: .number(5), y2: .number(20), fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(4), x2: .number(9), y2: .number(20), fileID: fileID, line: line),
       ])
   }
 
@@ -13339,7 +13339,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 4, width: 18, height: 12, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: 2, y1: 20, x2: 22, y2: 20, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(20), x2: .number(22), y2: .number(20), fileID: fileID, line: line),
       ])
   }
 
@@ -13939,8 +13939,8 @@ extension Lucide {
       shapes: [
         Path(d: "M9 17H7A5 5 0 0 1 7 7", fileID: fileID, line: line),
         Path(d: "M15 7h2a5 5 0 0 1 4 8", fileID: fileID, line: line),
-        Line(x1: 8, y1: 12, x2: 12, y2: 12, fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -13953,7 +13953,7 @@ extension Lucide {
       shapes: [
         Path(d: "M9 17H7A5 5 0 0 1 7 7h2", fileID: fileID, line: line),
         Path(d: "M15 7h2a5 5 0 1 1 0 10h-2", fileID: fileID, line: line),
-        Line(x1: 8, y1: 12, x2: 16, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(16), y2: .number(12), fileID: fileID, line: line),
       ])
   }
 
@@ -14370,10 +14370,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 2, y1: 12, x2: 5, y2: 12, fileID: fileID, line: line),
-        Line(x1: 19, y1: 12, x2: 22, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 2, x2: 12, y2: 5, fileID: fileID, line: line),
-        Line(x1: 12, y1: 19, x2: 12, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(12), x2: .number(5), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(12), x2: .number(22), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(2), x2: .number(12), y2: .number(5), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(19), x2: .number(12), y2: .number(22), fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 7, fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 3, fileID: fileID, line: line),
       ])
@@ -14403,10 +14403,10 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 2, y1: 12, x2: 5, y2: 12, fileID: fileID, line: line),
-        Line(x1: 19, y1: 12, x2: 22, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 2, x2: 12, y2: 5, fileID: fileID, line: line),
-        Line(x1: 12, y1: 19, x2: 12, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(12), x2: .number(5), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(12), x2: .number(22), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(2), x2: .number(12), y2: .number(5), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(19), x2: .number(12), y2: .number(22), fileID: fileID, line: line),
         Circle(cx: 12, cy: 12, r: 7, fileID: fileID, line: line),
       ])
   }
@@ -14733,7 +14733,7 @@ extension Lucide {
         Path(d: "M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8Z", fileID: fileID, line: line),
         Polyline(points: "15,9 18,9 18,11", fileID: fileID, line: line),
         Path(d: "M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2", fileID: fileID, line: line),
-        Line(x1: 6, y1: 10, x2: 7, y2: 10, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(10), x2: .number(7), y2: .number(10), fileID: fileID, line: line),
       ])
   }
 
@@ -15760,7 +15760,7 @@ extension Lucide {
         Path(d: "M8 2h8", fileID: fileID, line: line),
         Path(d: "M9 2v1.343M15 2v2.789a4 4 0 0 0 .672 2.219l.656.984a4 4 0 0 1 .672 2.22v1.131M7.8 7.8l-.128.192A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-3", fileID: fileID, line: line),
         Path(d: "M7 15a6.47 6.47 0 0 1 5 0 6.472 6.472 0 0 0 3.435.435", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -16065,8 +16065,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 2, y: 3, width: 20, height: 14, rx: 2, fileID: fileID, line: line),
-        Line(x1: 8, y1: 21, x2: 16, y2: 21, fileID: fileID, line: line),
-        Line(x1: 12, y1: 17, x2: 12, y2: 21, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(21), x2: .number(16), y2: .number(21), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(17), x2: .number(12), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -16511,7 +16511,7 @@ extension Lucide {
       shapes: [
         Path(d: "M9.31 9.31 5 21l7-4 7 4-1.17-3.17", fileID: fileID, line: line),
         Path(d: "M14.53 8.88 12 2l-1.17 3.17", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -16535,7 +16535,7 @@ extension Lucide {
       shapes: [
         Path(d: "M8.43 8.43 3 11l8 2 2 8 2.57-5.43", fileID: fileID, line: line),
         Path(d: "M17.39 11.73 22 2l-9.73 4.61", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -17663,7 +17663,7 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 19, y1: 5, x2: 5, y2: 19, fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(5), x2: .number(5), y2: .number(19), fileID: fileID, line: line),
         Circle(cx: 6.5, cy: 6.5, r: 2.5, fileID: fileID, line: line),
         Circle(cx: 17.5, cy: 17.5, r: 2.5, fileID: fileID, line: line),
       ])
@@ -17836,7 +17836,7 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 9, y1: 4, x2: 9, y2: 20, fileID: fileID, line: line),
+        Line(x1: .number(9), y1: .number(4), x2: .number(9), y2: .number(20), fileID: fileID, line: line),
         Path(d: "M4 7c0-1.7 1.3-3 3-3h13", fileID: fileID, line: line),
         Path(d: "M18 20c-1.7 0-3-1.3-3-3V4", fileID: fileID, line: line),
       ])
@@ -20331,8 +20331,8 @@ extension Lucide {
       shapes: [
         Rect(x: 2, y: 2, width: 20, height: 8, rx: 2, ry: 2, fileID: fileID, line: line),
         Rect(x: 2, y: 14, width: 20, height: 8, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: 6, y1: 6, x2: 6.01, y2: 6, fileID: fileID, line: line),
-        Line(x1: 6, y1: 18, x2: 6.01, y2: 18, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(6), x2: .number(6.01), y2: .number(6), fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(18), x2: .number(6.01), y2: .number(18), fileID: fileID, line: line),
       ])
   }
 
@@ -20385,8 +20385,8 @@ extension Lucide {
         Circle(cx: 18, cy: 5, r: 3, fileID: fileID, line: line),
         Circle(cx: 6, cy: 12, r: 3, fileID: fileID, line: line),
         Circle(cx: 18, cy: 19, r: 3, fileID: fileID, line: line),
-        Line(x1: 8.59, y1: 13.51, x2: 15.42, y2: 17.49, fileID: fileID, line: line),
-        Line(x1: 15.41, y1: 6.51, x2: 8.59, y2: 10.49, fileID: fileID, line: line),
+        Line(x1: .number(8.59), y1: .number(13.51), x2: .number(15.42), y2: .number(17.49), fileID: fileID, line: line),
+        Line(x1: .number(15.41), y1: .number(6.51), x2: .number(8.59), y2: .number(10.49), fileID: fileID, line: line),
       ])
   }
 
@@ -20411,10 +20411,10 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: 3, y1: 9, x2: 21, y2: 9, fileID: fileID, line: line),
-        Line(x1: 3, y1: 15, x2: 21, y2: 15, fileID: fileID, line: line),
-        Line(x1: 9, y1: 9, x2: 9, y2: 21, fileID: fileID, line: line),
-        Line(x1: 15, y1: 9, x2: 15, y2: 21, fileID: fileID, line: line),
+        Line(x1: .number(3), y1: .number(9), x2: .number(21), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(3), y1: .number(15), x2: .number(21), y2: .number(15), fileID: fileID, line: line),
+        Line(x1: .number(9), y1: .number(9), x2: .number(9), y2: .number(21), fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(9), x2: .number(15), y2: .number(21), fileID: fileID, line: line),
       ])
   }
 
@@ -22147,9 +22147,9 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: 8, y1: 12, x2: 16, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 16, x2: 12, y2: 16, fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12, y2: 8, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(12), x2: .number(16), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(16), x2: .number(12), y2: .number(16), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12), y2: .number(8), fileID: fileID, line: line),
       ])
   }
 
@@ -22186,8 +22186,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Line(x1: 12, y1: 8, x2: 12, y2: 12, fileID: fileID, line: line),
-        Line(x1: 12, y1: 16, x2: 12.01, y2: 16, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(8), x2: .number(12), y2: .number(12), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(16), x2: .number(12.01), y2: .number(16), fileID: fileID, line: line),
       ])
   }
 
@@ -22330,8 +22330,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Line(x1: 10, y1: 15, x2: 10, y2: 9, fileID: fileID, line: line),
-        Line(x1: 14, y1: 15, x2: 14, y2: 9, fileID: fileID, line: line),
+        Line(x1: .number(10), y1: .number(15), x2: .number(10), y2: .number(9), fileID: fileID, line: line),
+        Line(x1: .number(14), y1: .number(15), x2: .number(14), y2: .number(9), fileID: fileID, line: line),
       ])
   }
 
@@ -22487,7 +22487,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 3, y: 3, width: 18, height: 18, rx: 2, fileID: fileID, line: line),
-        Line(x1: 9, y1: 15, x2: 15, y2: 9, fileID: fileID, line: line),
+        Line(x1: .number(9), y1: .number(15), x2: .number(15), y2: .number(9), fileID: fileID, line: line),
       ])
   }
 
@@ -23065,7 +23065,7 @@ extension Lucide {
       shapes: [
         Path(d: "M16 4H9a3 3 0 0 0-2.83 4", fileID: fileID, line: line),
         Path(d: "M14 12a4 4 0 0 1 0 8H6", fileID: fileID, line: line),
-        Line(x1: 4, y1: 12, x2: 20, y2: 12, fileID: fileID, line: line),
+        Line(x1: .number(4), y1: .number(12), x2: .number(20), y2: .number(12), fileID: fileID, line: line),
       ])
   }
 
@@ -23478,7 +23478,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Rect(x: 4, y: 2, width: 16, height: 20, rx: 2, ry: 2, fileID: fileID, line: line),
-        Line(x1: 12, y1: 18, x2: 12.01, y2: 18, fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(18), x2: .number(12.01), y2: .number(18), fileID: fileID, line: line),
       ])
   }
 
@@ -24202,8 +24202,8 @@ extension Lucide {
     icon(
       class: `class`, fileID: fileID, line: line,
       shapes: [
-        Line(x1: 10, y1: 2, x2: 14, y2: 2, fileID: fileID, line: line),
-        Line(x1: 12, y1: 14, x2: 15, y2: 11, fileID: fileID, line: line),
+        Line(x1: .number(10), y1: .number(2), x2: .number(14), y2: .number(2), fileID: fileID, line: line),
+        Line(x1: .number(12), y1: .number(14), x2: .number(15), y2: .number(11), fileID: fileID, line: line),
         Circle(cx: 12, cy: 14, r: 8, fileID: fileID, line: line),
       ])
   }
@@ -24959,7 +24959,7 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Path(d: "M6 4v6a6 6 0 0 0 12 0V4", fileID: fileID, line: line),
-        Line(x1: 4, y1: 20, x2: 20, y2: 20, fileID: fileID, line: line),
+        Line(x1: .number(4), y1: .number(20), x2: .number(20), y2: .number(20), fileID: fileID, line: line),
       ])
   }
 
@@ -25085,10 +25085,10 @@ extension Lucide {
       shapes: [
         Path(d: "m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71", fileID: fileID, line: line),
         Path(d: "m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71", fileID: fileID, line: line),
-        Line(x1: 8, y1: 2, x2: 8, y2: 5, fileID: fileID, line: line),
-        Line(x1: 2, y1: 8, x2: 5, y2: 8, fileID: fileID, line: line),
-        Line(x1: 16, y1: 19, x2: 16, y2: 22, fileID: fileID, line: line),
-        Line(x1: 19, y1: 16, x2: 22, y2: 16, fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(2), x2: .number(8), y2: .number(5), fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(8), x2: .number(5), y2: .number(8), fileID: fileID, line: line),
+        Line(x1: .number(16), y1: .number(19), x2: .number(16), y2: .number(22), fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(16), x2: .number(22), y2: .number(16), fileID: fileID, line: line),
       ])
   }
 
@@ -25238,7 +25238,7 @@ extension Lucide {
       shapes: [
         Path(d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
         Circle(cx: 9, cy: 7, r: 4, fileID: fileID, line: line),
-        Line(x1: 22, y1: 11, x2: 16, y2: 11, fileID: fileID, line: line),
+        Line(x1: .number(22), y1: .number(11), x2: .number(16), y2: .number(11), fileID: fileID, line: line),
       ])
   }
 
@@ -25264,8 +25264,8 @@ extension Lucide {
       shapes: [
         Path(d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
         Circle(cx: 9, cy: 7, r: 4, fileID: fileID, line: line),
-        Line(x1: 19, y1: 8, x2: 19, y2: 14, fileID: fileID, line: line),
-        Line(x1: 22, y1: 11, x2: 16, y2: 11, fileID: fileID, line: line),
+        Line(x1: .number(19), y1: .number(8), x2: .number(19), y2: .number(14), fileID: fileID, line: line),
+        Line(x1: .number(22), y1: .number(11), x2: .number(16), y2: .number(11), fileID: fileID, line: line),
       ])
   }
 
@@ -25490,8 +25490,8 @@ extension Lucide {
       shapes: [
         Path(d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", fileID: fileID, line: line),
         Circle(cx: 9, cy: 7, r: 4, fileID: fileID, line: line),
-        Line(x1: 17, y1: 8, x2: 22, y2: 13, fileID: fileID, line: line),
-        Line(x1: 22, y1: 8, x2: 17, y2: 13, fileID: fileID, line: line),
+        Line(x1: .number(17), y1: .number(8), x2: .number(22), y2: .number(13), fileID: fileID, line: line),
+        Line(x1: .number(22), y1: .number(8), x2: .number(17), y2: .number(13), fileID: fileID, line: line),
       ])
   }
 
@@ -25634,8 +25634,8 @@ extension Lucide {
       shapes: [
         Path(d: "M8 21s-4-3-4-9 4-9 4-9", fileID: fileID, line: line),
         Path(d: "M16 3s4 3 4 9-4 9-4 9", fileID: fileID, line: line),
-        Line(x1: 15, y1: 9, x2: 9, y2: 15, fileID: fileID, line: line),
-        Line(x1: 9, y1: 9, x2: 15, y2: 15, fileID: fileID, line: line),
+        Line(x1: .number(15), y1: .number(9), x2: .number(9), y2: .number(15), fileID: fileID, line: line),
+        Line(x1: .number(9), y1: .number(9), x2: .number(15), y2: .number(15), fileID: fileID, line: line),
       ])
   }
 
@@ -25760,7 +25760,7 @@ extension Lucide {
         Path(d: "m22 8-2 2 2 2-2 2 2 2", fileID: fileID, line: line),
         Path(d: "M8 8v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2", fileID: fileID, line: line),
         Path(d: "M16 10.34V6c0-.55-.45-1-1-1h-4.34", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -25900,7 +25900,7 @@ extension Lucide {
       shapes: [
         Circle(cx: 6, cy: 12, r: 4, fileID: fileID, line: line),
         Circle(cx: 18, cy: 12, r: 4, fileID: fileID, line: line),
-        Line(x1: 6, y1: 16, x2: 18, y2: 16, fileID: fileID, line: line),
+        Line(x1: .number(6), y1: .number(16), x2: .number(18), y2: .number(16), fileID: fileID, line: line),
       ])
   }
 
@@ -26317,7 +26317,7 @@ extension Lucide {
         Path(d: "M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z", fileID: fileID, line: line),
         Path(d: "m16 16-.53.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.49 3.49 0 0 1 1.97-.98", fileID: fileID, line: line),
         Path(d: "M18.74 13.09c.26-.15.51-.34.73-.56L21 11l-1.53-1.53a3.5 3.5 0 0 0-4.62-.28", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -26553,7 +26553,7 @@ extension Lucide {
         Path(d: "M7 10h3m7 0h-1.343", fileID: fileID, line: line),
         Path(d: "M12 15v7", fileID: fileID, line: line),
         Path(d: "M7.307 7.307A12.33 12.33 0 0 0 7 10a5 5 0 0 0 7.391 4.391M8.638 2.981C8.75 2.668 8.872 2.34 9 2h6c1.5 4 2 6 2 8 0 .407-.05.809-.145 1.198", fileID: fileID, line: line),
-        Line(x1: 2, y1: 2, x2: 22, y2: 22, fileID: fileID, line: line),
+        Line(x1: .number(2), y1: .number(2), x2: .number(22), y2: .number(22), fileID: fileID, line: line),
       ])
   }
 
@@ -26846,9 +26846,9 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 11, cy: 11, r: 8, fileID: fileID, line: line),
-        Line(x1: 21, y1: 21, x2: 16.65, y2: 16.65, fileID: fileID, line: line),
-        Line(x1: 11, y1: 8, x2: 11, y2: 14, fileID: fileID, line: line),
-        Line(x1: 8, y1: 11, x2: 14, y2: 11, fileID: fileID, line: line),
+        Line(x1: .number(21), y1: .number(21), x2: .number(16.65), y2: .number(16.65), fileID: fileID, line: line),
+        Line(x1: .number(11), y1: .number(8), x2: .number(11), y2: .number(14), fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(11), x2: .number(14), y2: .number(11), fileID: fileID, line: line),
       ])
   }
 
@@ -26860,8 +26860,8 @@ extension Lucide {
       class: `class`, fileID: fileID, line: line,
       shapes: [
         Circle(cx: 11, cy: 11, r: 8, fileID: fileID, line: line),
-        Line(x1: 21, y1: 21, x2: 16.65, y2: 16.65, fileID: fileID, line: line),
-        Line(x1: 8, y1: 11, x2: 14, y2: 11, fileID: fileID, line: line),
+        Line(x1: .number(21), y1: .number(21), x2: .number(16.65), y2: .number(16.65), fileID: fileID, line: line),
+        Line(x1: .number(8), y1: .number(11), x2: .number(14), y2: .number(11), fileID: fileID, line: line),
       ])
   }
 }

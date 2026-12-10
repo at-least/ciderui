@@ -6,13 +6,13 @@ import TypedHTML
 /// otherwise `role="status"`, announced when a script writes it, so its content may be none. Its role and
 /// `data-state` are the part's; its `id` and `class` the page's.
 public struct Message: FlowPart {
-  let messageContent: MessageContent
+  let messageContent: Content
   let error: Bool
   let page: PageAttributes
   let site: CallSite
 
   public init(
-    content: MessageContent, error: Bool = false, id: ID? = nil, class: [Class] = [],
+    content: Content, error: Bool = false, id: ID? = nil, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
@@ -44,12 +44,12 @@ public struct Message: FlowPart {
       ]
     }
   }
-}
 
-/// What a message holds, which decides its element (decision 5).
-public enum MessageContent: Sendable {
-  /// A line of words, `<p>`.
-  case line([any Phrasing])
-  /// Blocks, `<div>`: a list, cards.
-  case blocks([any Flow])
+  /// What a message holds, which decides its element (decision 5).
+  public enum Content: Sendable {
+    /// A line of words, `<p>`.
+    case line([any Phrasing])
+    /// Blocks, `<div>`: a list, cards.
+    case blocks([any Flow])
+  }
 }

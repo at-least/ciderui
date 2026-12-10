@@ -102,12 +102,6 @@ enum Kit {
   /// A page has one sidebar, so its id is the kit's.
   static let sidebarID: ID = "cui-console-sidebar"
 
-  /// The chart's grid, two lines across its plot at its top and its middle: through `Raw`, as TypedHTML's `Line` takes
-  /// numbers and the grid's ends are `100%` and `50%` of a box with no viewBox (decision 16).
-  static let chartGridMarkup =
-    #"<svg class=""# + chartGrid.name
-    + #"" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"></line><line x1="0" y1="50%" x2="100%" y2="50%"></line></svg>"#
-
   /// Whether `name` is in the kit's namespace and not the type ladder a page may write.
   static func isKits(_ name: Class) -> Bool {
     name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.map(\.class).contains(name)

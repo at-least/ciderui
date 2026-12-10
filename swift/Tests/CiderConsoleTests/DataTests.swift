@@ -19,15 +19,16 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     want: "<p></p>"),
   ConsoleDataCase(
     testDescription: "a banner of nothing", node: ConsoleBanner(color: .error), want: ""),
-  ConsoleDataCase(testDescription: "a dl of no items", node: ConsoleDl(items: []), want: ""),
+  ConsoleDataCase(
+    testDescription: "a dl of no items", node: ConsoleDescriptionList(items: []), want: ""),
   ConsoleDataCase(
     testDescription: "a dl item of no term",
-    node: ConsoleDl(items: [ConsoleDlItem(term: "", details: [])]),
+    node: ConsoleDescriptionList(items: [ConsoleDescriptionList.Item(term: "", details: [])]),
     want: #"<dl class="cui-console-dl"><dt></dt><dd></dd></dl>"#),
   ConsoleDataCase(testDescription: "a list of no rows", node: ConsoleList(rows: []), want: ""),
   ConsoleDataCase(
     testDescription: "a list row of no title or detail",
-    node: ConsoleList(rows: [ConsoleListRow(title: "")]),
+    node: ConsoleList(rows: [ConsoleList.Row(title: "")]),
     want: #"<div class="cui-console-list"><div class="cui-console-list-row"></div></div>"#),
   ConsoleDataCase(
     testDescription: "a status of no label",
@@ -37,7 +38,8 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
   ),
   ConsoleDataCase(
     testDescription: "a table of no rows",
-    node: ConsoleTable(column: ConsoleTableColumn(label: "Job"), rows: []), want: "<tbody></tbody>"),
+    node: ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: [String]()),
+    want: "<tbody></tbody>"),
   ConsoleDataCase(
     testDescription: "a table cell of no label",
     node: P(children: [ConsoleTableCell(href: "/x", label: "")]),
@@ -47,7 +49,7 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     want: #"<h2 class="cui-console-h4-emph"></h2>"#),
   ConsoleDataCase(
     testDescription: "a dialog of no title, for a script to fill",
-    node: ConsoleDialog(id: "d", title: "", action: ConsoleBtn(label: "OK", action: .submit())),
+    node: ConsoleDialog(id: "d", title: "", action: ConsoleButton(label: "OK", action: .submit())),
     want: #"<h2 id="d-title" class="cui-console-dialog-title"></h2>"#),
   ConsoleDataCase(
     testDescription: "an empty message, for a script to fill",

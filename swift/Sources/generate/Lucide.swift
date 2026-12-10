@@ -77,9 +77,11 @@ let swiftKeywords: Set<String> = [
   "Self", "super", "throws", "true", "try",
 ]
 
-/// How an attribute's value is written: a number, a string (path data, a point list), or a paint.
+/// How an attribute's value is written: a number, a length (a `Line`'s ends, TypedHTML's `SVGLength`, a plain number
+/// written `.number(_:)`), a string (path data, a point list), or a paint.
 enum LucideValue {
   case number
+  case length
   case string
   case paint
 }
@@ -97,7 +99,7 @@ let lucideElements: [String: (type: String, attributes: [(String, LucideValue)])
       ("ry", .number),
     ]
   ),
-  "line": ("Line", [("x1", .number), ("y1", .number), ("x2", .number), ("y2", .number)]),
+  "line": ("Line", [("x1", .length), ("y1", .length), ("x2", .length), ("y2", .length)]),
   "polyline": ("Polyline", [("points", .string)]),
   "polygon": ("Polygon", [("points", .string)]),
 ]
@@ -189,6 +191,8 @@ func swiftValue(_ text: String, _ kind: LucideValue) -> String? {
     else { return nil }
     let whole = parts[0].isEmpty ? "0" : String(parts[0])
     return sign + whole + (parts.count == 2 ? ".\(parts[1])" : "")
+  case .length:
+    return swiftValue(text, .number).map { ".number(\($0))" }
   case .string:
     return text.contains(where: { "\"\\#".contains($0) }) ? nil : "\"\(text)\""
   case .paint:

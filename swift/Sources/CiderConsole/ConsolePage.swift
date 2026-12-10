@@ -18,8 +18,7 @@ public struct ConsolePage: Sendable {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireURL(
-      stylesheet, "ConsolePage stylesheet", "the URL the site serves ciderui's console.css at")
+    site.requireURL(stylesheet, "ConsolePage stylesheet")
     let kit: [any Metadata] = [
       Meta(
         name: "viewport", content: "width=device-width, initial-scale=1", fileID: fileID, line: line

@@ -82,8 +82,8 @@ func eachConsoleExampleIsCheckedAsAFragment(_ example: ConsoleExample) throws {
 }
 
 /// Why each differs, by decision 3: TypedHTML writes an element's `id` before its `class` and `tabindex` after it, an
-/// `<svg>`'s `xmlns` and its `width` and `height` before its `viewBox`, its `class` before its paint, and an SVG shape
-/// self-closed (`<path/>`); the chart's plot is TypedHTML's `<svg>` with `preserveAspectRatio` put first (decision 16).
+/// `<svg>`'s `xmlns` and its `width` and `height` before its `viewBox`, its `preserveAspectRatio` before its `height`,
+/// its `class` before its paint, and an SVG shape self-closed (`<path/>`, the chart's grid's `<line/>`).
 let consoleBytesDiffer = [
   "banner/banner", "banner/colors", "btn/icon", "chart/chart", "chart/empty", "checkbox/checkbox",
   "content/content", "content/rhythm", "dialog/dialog", "disclosure/disclosure", "empty/large",

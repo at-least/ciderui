@@ -2,4 +2,4 @@
 import CiderIcons
 import CiderSite
 
-let pill = Btn(label: "Added", action: .button(), icon: Lucide.check)
+let pill = PillButton(label: "Added", action: .button(), icon: Lucide.check)

@@ -17,7 +17,7 @@ private let pageClass: [Class] = ["page-class"]
 @Test(arguments: [
   ConsoleClassCase(
     testDescription: "a link button",
-    node: ConsoleBtn(label: "Open", action: .link("/open"), class: pageClass),
+    node: ConsoleButton(label: "Open", action: .link("/open"), class: pageClass),
     want: #"class="cui-console-btn page-class""#),
   ConsoleClassCase(
     testDescription: "a checkbox",
@@ -25,16 +25,16 @@ private let pageClass: [Class] = ["page-class"]
     want: #"class="cui-console-checkbox-input page-class""#),
   ConsoleClassCase(
     testDescription: "a code",
-    node: P(children: [ConsoleCode(class: pageClass, children: [Text("k")])]),
+    node: P(children: [ConsoleCode(class: pageClass, children: ["k"])]),
     want: #"class="cui-console-code page-class""#),
   ConsoleClassCase(
     testDescription: "a link",
-    node: P(children: [ConsoleLink(href: "/x", class: pageClass, children: [Text("x")])]),
+    node: P(children: [ConsoleLink(href: "/x", class: pageClass, children: ["x"])]),
     want: #"class="cui-console-link page-class""#),
   ConsoleClassCase(
     testDescription: "a dialog",
     node: ConsoleDialog(
-      id: "d", title: "T", action: ConsoleBtn(label: "OK", action: .submit()), class: pageClass),
+      id: "d", title: "T", action: ConsoleButton(label: "OK", action: .submit()), class: pageClass),
     want: #"class="cui-console-dialog page-class""#),
   ConsoleClassCase(
     testDescription: "a field",
@@ -46,17 +46,17 @@ private let pageClass: [Class] = ["page-class"]
   ConsoleClassCase(
     testDescription: "a table's body",
     node: ConsoleTable(
-      column: ConsoleTableColumn(label: "Job"), rows: [],
+      column: ConsoleTableColumn(label: "Job") { $0 }, rows: [String](),
       body: ConsoleTableBody(id: "jobs", class: pageClass)),
     want: #"<tbody id="jobs" class="page-class"></tbody>"#),
   ConsoleClassCase(
     testDescription: "a chart's plot and bar",
     node: ConsoleChart(
-      ariaLabel: "Events: 1", axis: ConsoleChartAxis(start: "a", end: "b"),
-      plot: ConsoleChartPlot(
+      ariaLabel: "Events: 1", axis: ConsoleChart.Axis(start: "a", end: "b"),
+      plot: ConsoleChart.Plot(
         viewBox: ViewBox(minX: 0, minY: 0, width: 1, height: 1), height: .number(1),
         class: pageClass),
-      bars: [ConsoleChartBar(title: "1", x: 0, y: 0, width: 1, height: 1, class: ["bar-class"])]),
+      bars: [ConsoleChart.Bar(title: "1", x: 0, y: 0, width: 1, height: 1, class: ["bar-class"])]),
     want:
       #"class="cui-console-chart-svg page-class"><g class="cui-console-chart-bar"><title>1</title><rect x="0" y="0" width="1" height="1" class="cui-console-chart-mark bar-class"/>"#
   ),
@@ -66,25 +66,25 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   #expect(got.contains(part.want), "got: \(got)")
 }
 
-@Test func aConsoleBtnKeepsThePagesIDARIAHtmxAndDataset() {
-  let button = ConsoleBtn(
-    label: "", action: .button(), variant: .filled, id: "confirm", aria: ARIA(expanded: false),
-    hx: Hx(request: .post("/save")), dataset: [DataAttribute(name: "job", value: "7")])
+/// A button whose words the page's script writes keeps the page's id, ARIA, htmx and its script's data, after the
+/// button's own `data-*` (ciderui's TestConsoleBtnKeepsThePagesDataBesideItsOwn; decision 20).
+@Test func aScriptedConsoleButtonKeepsThePagesIDARIAHtmxAndScriptData() {
+  let button = ConsoleButton(
+    action: .button(), variant: .filled, id: "confirm", aria: ARIA(expanded: false),
+    hx: Hx(request: .post("/save")),
+    scriptData: [ConsoleButton.ScriptData(name: "confirm-action", value: "Delete")])
   #expect(
     button.render()
-      == #"<button type="button" id="confirm" class="cui-console-btn" aria-expanded="false" hx-post="/save" data-variant="filled" data-job="7"></button>"#
+      == #"<button type="button" id="confirm" class="cui-console-btn" aria-expanded="false" hx-post="/save" data-variant="filled" data-confirm-action="Delete"></button>"#
   )
 }
 
-/// ciderui's TestConsoleFieldKeepsThePagesOtherARIA: the page's ARIA on the control is joined to the field's (its Go
-/// test's `aria-autocomplete="none"` is absence in TypedHTML, so this one gives `list`).
-@Test func aConsoleFieldKeepsThePagesOtherARIA() {
+/// Decision 19: a field wires `aria-describedby` and `aria-invalid` to its error line, and takes no ARIA of the page's.
+@Test func aConsoleFieldOfAnErrorWiresItsLine() {
   let field = ConsoleField(
-    label: "Invoice", error: "Too short.", id: "invoice", control: .input(),
-    aria: ARIA(autocomplete: .list))
+    label: "Invoice", error: "Too short.", id: "invoice", control: .input())
   #expect(
-    field.render().contains(
-      #"aria-autocomplete="list" aria-describedby="invoice-error" aria-invalid="true""#),
+    field.render().contains(#"aria-describedby="invoice-error" aria-invalid="true""#),
     "got: \(field.render())")
 }
 
@@ -104,21 +104,21 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(note.render())")
 }
 
-/// ciderui's TestDialogKeepsThePagesOtherARIA: the page's ARIA other than the dialog's own wiring is joined to it.
-@Test func aConsoleDialogKeepsThePagesOtherARIA() {
+/// A dialog's `aria-labelledby` and `aria-describedby` name its title and its body, the ids extending the page's.
+@Test func aConsoleDialogNamesItsTitleAndBody() {
   let dialog = ConsoleDialog(
-    id: "ignore", title: "Ignore 3 issues?", children: [P(children: [Text("They come back.")])],
-    action: ConsoleBtn(label: "OK", action: .submit()), aria: ARIA(roledescription: "confirmation"))
+    id: "ignore", title: "Ignore 3 issues?", children: [P(children: ["They come back."])],
+    action: ConsoleButton(label: "OK", action: .submit()))
   #expect(
     dialog.render().contains(
-      #"aria-describedby="ignore-body" aria-labelledby="ignore-title" aria-roledescription="confirmation""#
+      #"<dialog id="ignore" class="cui-console-dialog" aria-describedby="ignore-body" aria-labelledby="ignore-title">"#
     ),
     "got: \(dialog.render())")
 }
 
 /// ciderui's TestCardOfATitleAloneHeadsIt: an order's card headed by its code, a link to the order.
 @Test func aCardOfATitleAloneHeadsIt() {
-  let card = ConsoleCard(title: [ConsoleLink(href: "/orders/A1", children: [Text("A1")])])
+  let card = ConsoleCard(title: [ConsoleLink(href: "/orders/A1", children: ["A1"])])
   #expect(
     card.render()
       == #"<div class="cui-console-card"><div class="cui-console-card-header"><p class="cui-console-card-title"><a href="/orders/A1" class="cui-console-link">A1</a></p></div></div>"#
@@ -127,7 +127,7 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 
 /// The console's vocabulary a page puts on its own elements is not the kit's own classes (decision 7).
 @Test func aConsolePartTakesTheTypeLadderAsThePagesClass() {
-  let button = ConsoleBtn(
+  let button = ConsoleButton(
     label: "Open", action: .link("/open"), class: [ConsoleTypeStyle.small.class])
   #expect(
     button.render().contains(#"class="cui-console-btn cui-console-small""#),
@@ -137,9 +137,5 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
 /// A row written alone is the row the table writes, for a response that swaps it.
 @Test func aRowWrittenAloneIsTheTablesRow() {
   let table = jobsTable()
-  let row = ConsoleTableRow(cells: [
-    ConsoleTableCell(href: "#mailer", label: "report-mailer"), Text("17 3 * * *"), Text("9"),
-    Text("Nov 2"),
-  ])
-  #expect(table.render().contains(table.row(row).render()))
+  #expect(table.render().contains(table.row(jobs[1]).render()))
 }

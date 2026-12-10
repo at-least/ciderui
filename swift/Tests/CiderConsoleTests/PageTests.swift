@@ -1,16 +1,17 @@
 import CiderIcons
+import CiderKit
 import Testing
 import TypedHTML
 
 @testable import CiderConsole
 
-private func content(title: String, wordmark: String) -> ConsoleContent {
+private func content(title: String, wordmark: Words) -> ConsoleContent {
   ConsoleContent(
     sidebar: ConsoleSidebar(
       ariaLabel: "Console", home: "/", wordmark: wordmark, skipLabel: "Skip to Content",
       openAriaLabel: "Menu", closeAriaLabel: "Close",
-      section: ConsoleMenuSection(
-        item: ConsoleMenuItem(href: "/jobs", label: "Jobs", icon: Lucide.clock)),
+      section: ConsoleSidebar.Section(
+        item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs", icon: Lucide.clock)),
       current: "/jobs"),
     title: title)
 }
@@ -49,15 +50,17 @@ private func content(title: String, wordmark: String) -> ConsoleContent {
           title: "All",
           children: [
             ConsoleTable(
-              column: ConsoleTableColumn(label: "Job"),
-              rows: [ConsoleTableRow(cells: [ConsoleTableCell(href: "/jobs/7", label: "backup")])]),
-            ConsoleBtn(label: "Delete…", action: .command("show-modal", for: "delete")),
+              column: ConsoleTableColumn(label: "Job") {
+                ConsoleTableCell(href: "/jobs/7", label: $0)
+              },
+              rows: ["backup"]),
+            ConsoleButton(label: "Delete…", action: .command("show-modal", for: "delete")),
           ])
       ]),
     overlays: [
       ConsoleDialog(
         id: "delete", title: "Delete the job?",
-        action: ConsoleBtn(label: "Delete", action: .submit()))
+        action: ConsoleButton(label: "Delete", action: .submit()))
     ])
   #expect(page.document.render().hasPrefix(#"<!DOCTYPE html><html class="cui-light" lang="en">"#))
   #expect(page.document.check() == [])
@@ -67,7 +70,7 @@ private func content(title: String, wordmark: String) -> ConsoleContent {
 /// link's own value.
 @Test func aRefusalInsideAConsolePartNamesTheSitesLine() {
   let line = #line + 1
-  let back = ConsoleContentBack(href: "#nowhere", label: "Jobs")
+  let back = ConsoleContent.Back(href: "#nowhere", label: "Jobs")
   let content = ConsoleContent(back: back, title: "Job")
   let page = Document(lang: "en", head: Head(title: "x"), body: Body(children: [content]))
   #expect(

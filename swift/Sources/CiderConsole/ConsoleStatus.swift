@@ -14,7 +14,7 @@ public struct ConsoleStatus: PhrasingPart {
     let site = CallSite(fileID: fileID, line: line)
     var status: [any Phrasing] = [Span(class: [Kit.statusMark], fileID: fileID, line: line)]
     if !label.isEmpty {
-      status.append(Text(label))
+      status.append(label)
     }
     content =
       [

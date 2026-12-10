@@ -19,15 +19,19 @@ package struct CallSite: Sendable {
     precondition(condition, message(), file: fileID, line: line)
   }
 
-  /// Traps when `words` is empty: words only code writes (a label, an accessible name), which data never reaches
-  /// (decision 9). `what` names the parameter (`Btn label`), `fix` the words it wants.
-  package func requireWords(_ words: String, _ what: String, _ fix: String) {
-    require(!words.isEmpty, "\(what) is empty: give \(fix)")
+  /// The text of `words`, trapping when they are empty (decision 18): the one rule every `Words` parameter is held to.
+  /// `parameter` names it as the caller wrote it (`PillButton label`).
+  package func text(of words: Words, _ parameter: String) -> String {
+    require(
+      !words.text.isEmpty,
+      "\(parameter) is empty: Words are never empty; write the words, or leave the part out where there are none"
+    )
+    return words.text
   }
 
   /// Traps when `url` is empty: a link the kit draws needs somewhere to go.
-  package func requireURL(_ url: URLValue, _ what: String, _ fix: String) {
-    require(url != "", "\(what) is empty: give \(fix)")
+  package func requireURL(_ url: URLValue, _ parameter: String) {
+    require(url != "", "\(parameter) is empty: give the URL it links to")
   }
 
   /// Traps on a class of the kit's among the page's (ciderui's rule, which thtml's analyzer holds in Go): a part writes
@@ -43,31 +47,4 @@ package struct CallSite: Sendable {
       )
     }
   }
-
-  /// Traps on a page's `data-*` the part writes itself, whether or not it writes it this time (a gray button writes no
-  /// `data-variant`, and a page's would draw it otherwise). TypedHTML does not show a `DataAttribute`'s name, so it is
-  /// read from the dataset's markup, where a value's `"` is escaped and ` data-<name>="` stands only as an attribute.
-  package func requirePageData(_ dataset: [DataAttribute], _ part: String, kits names: [String]) {
-    guard !dataset.isEmpty else { return }
-    let written = Span(dataset: dataset).render()
-    for name in names {
-      require(
-        !written.contains(" data-\(name)=\""),
-        "\(part) writes data-\(name) itself: leave it out of dataset")
-    }
-  }
-
-  /// Traps when `name` is no id: empty or holding ASCII whitespace. A part makes its ids from the page's name
-  /// (decision 10), so the name is held to an id's rule where the page gives it. `what` names the parameter
-  /// (`Field name`), `ids` the ids the part makes of it.
-  package func requireIDName(_ name: String, _ what: String, _ ids: String) {
-    require(
-      !name.isEmpty && !name.utf8.contains(where: isASCIIWhitespace),
-      "\(what) \"\(name)\": \(ids), so one token without whitespace, such as \"email\""
-    )
-  }
-}
-
-private func isASCIIWhitespace(_ byte: UInt8) -> Bool {
-  byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }

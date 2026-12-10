@@ -17,29 +17,31 @@ private let pageClass: [Class] = ["page-class"]
 @Test(arguments: [
   ClassCase(
     testDescription: "a link pill",
-    node: Btn(label: "Buy", action: .link("/buy"), class: pageClass),
+    node: PillButton(label: "Buy", action: .link("/buy"), class: pageClass),
     want: #"class="cui-btn page-class""#),
   ClassCase(
     testDescription: "a full-width button pill",
-    node: Btn(label: "Buy", action: .button(), fullWidth: true, class: pageClass),
+    node: PillButton(label: "Buy", action: .button(), fullWidth: true, class: pageClass),
     want: #"class="cui-btn cui-btn-full-width page-class""#),
   ClassCase(
-    testDescription: "a field", node: Field(name: "x", type: .text, label: "X", class: pageClass),
+    testDescription: "a field",
+    node: TextField(name: "x", type: .text, label: "X", class: pageClass),
     want: #"class="cui-field-input page-class""#),
   ClassCase(
     testDescription: "an option group",
     node: OptionGroup(
-      name: "x", value: nil, options: [SiteOption(value: "1", title: "One")], class: pageClass),
+      name: "x", value: nil, options: [OptionGroup.Option(value: "1", title: "One")],
+      class: pageClass),
     want: #"class="cui-option-input page-class""#),
   ClassCase(
     testDescription: "a link",
-    node: P(children: [SiteLink(href: "/x", class: pageClass, children: [Text("x")])]),
+    node: P(children: [TextLink(href: "/x", class: pageClass, children: ["x"])]),
     want: #"class="cui-link page-class""#),
   ClassCase(
     testDescription: "a message", node: Message(content: .blocks([]), class: pageClass),
     want: #"<div class="cui-message page-class" role="status"></div>"#),
   ClassCase(
-    testDescription: "a dl", node: SiteDl(items: [], class: pageClass),
+    testDescription: "a dl", node: DescriptionList(items: [], class: pageClass),
     want: #"class="cui-dl page-class""#),
 ])
 func thePagesClassFollowsTheKits(_ part: ClassCase) {
@@ -48,7 +50,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
 }
 
 @Test func aPillKeepsThePagesIDARIAAndHtmx() {
-  let pill = Btn(
+  let pill = PillButton(
     label: "Save", action: .submit(), id: "save", aria: ARIA(expanded: false),
     hx: Hx(request: .post("/save")))
   #expect(
@@ -58,7 +60,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
 }
 
 @Test func aFieldKeepsThePagesInputAttributes() {
-  let field = Field(
+  let field = TextField(
     name: "zip", type: .text, label: "ZIP Code", value: "10001", required: true,
     pattern: "[0-9]{5}",
     inputmode: .numeric, hx: Hx(request: .get("/zip")))
@@ -68,28 +70,29 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     ), "got: \(field.render())")
 }
 
-/// ciderui's TestFieldKeepsThePagesOtherARIA: the page's ARIA on the input is joined to the field's. Its Go test writes
-/// `aria-autocomplete="none"`, which TypedHTML's ARIA writes as absence, WAI-ARIA's default (its decision 23), so this
-/// one gives `list`.
-@Test func aFieldKeepsThePagesOtherARIA() {
-  let field = Field(
+/// Decision 19: a field wires `aria-describedby` and `aria-invalid` to its lines, and takes no ARIA of the page's
+/// (ciderui's TestFieldKeepsThePagesOtherARIA keeps `aria-autocomplete="none"`, WAI-ARIA's default, which TypedHTML
+/// writes as absence, its decision 23: the one ARIA a consumer set on a field).
+@Test func aTextFieldWiresItsLines() {
+  let field = TextField(
     name: "invoice", type: .text, label: "Invoice", validity: .error("Too short."),
-    aria: ARIA(autocomplete: .list))
+    help: "On the receipt.")
   #expect(
     field.render().contains(
-      #"aria-autocomplete="list" aria-describedby="invoice-error" aria-invalid="true""#),
+      #"aria-describedby="invoice-help invoice-error" aria-invalid="true""#),
     "got: \(field.render())")
 }
 
 /// The vocabulary a page puts on its own elements is not the kit's own classes (decision 7), so a part takes it.
 @Test func aPartTakesTheTypeLadderAndASchemeAsThePagesClass() {
-  let pill = Btn(
+  let pill = PillButton(
     label: "Buy", action: .link("/buy"), class: [Scheme.dark.class, TypeStyle.caption.class])
   #expect(pill.render().contains(#"class="cui-btn cui-dark cui-caption""#), "got: \(pill.render())")
 }
 
 @Test func anOptionOfAnEmptyDetailWritesNone() {
   let group = OptionGroup(
-    name: "storage", value: nil, options: [SiteOption(value: "256", title: "256GB", detail: "")])
+    name: "storage", value: nil,
+    options: [OptionGroup.Option(value: "256", title: "256GB", detail: "")])
   #expect(!group.render().contains("cui-option-detail"))
 }

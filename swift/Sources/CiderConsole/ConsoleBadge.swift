@@ -20,7 +20,7 @@ public struct ConsoleBadge: PhrasingPart {
         dataset: color.map {
           [DataAttribute(name: "color", value: $0.value, fileID: fileID, line: line)]
         }
-          ?? [], children: [Text(label)], fileID: fileID, line: line)
+          ?? [], children: [label], fileID: fileID, line: line)
     ]
   }
 }

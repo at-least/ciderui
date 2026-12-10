@@ -18,7 +18,7 @@ let page = Page(
   lang: "en", title: "Sign In", stylesheet: "/ciderui/site.css",
   children: [
     GlobalNav(
-      wordmark: "Cider", home: "/", link: GlobalNavLink(label: "Store", action: .link("/store")),
+      wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
       ariaLabel: "Global", skipLabel: "Skip to Content", openAriaLabel: "Menu",
       closeAriaLabel: "Close"),
     Main(
@@ -27,10 +27,10 @@ let page = Page(
         Form(
           action: "/sign-in", method: .post,
           children: [
-            Field(
+            TextField(
               name: "email", type: .email, label: "Email", autocomplete: "email",
               validity: .error("Please enter a valid email address.")),
-            Btn(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
+            PillButton(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
           ])
       ]),
   ])
@@ -39,10 +39,12 @@ let html = page.document.render()
 ```
 
 A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its
-error line `id="email-error"`, wired by `aria-describedby`. A pill is a link or a button by its `action`, so
-`.link("/store", disabled: true)` does not compile; a nav with no link, a field given an `id:` or a `placeholder:` do
-not either. What no type holds traps where the part is written, naming that line: a pill of no words, a field whose name
-is no id.
+error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link
+or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, a field given an
+`id:` or a `placeholder:`, a table row of the wrong number of cells (a console table's columns each write their cell of
+a record) do not either. Words a part requires (a label, an accessible name) are `Words`, a literal: a `String`
+variable does not stand for one, and empty ones trap where the part is written, naming that line, as a field whose
+name is no id does.
 
 `DESIGN.md` holds the decisions and their reasons; `docs/comparison.md` each check of ciderui's Go parts and where it
 went.

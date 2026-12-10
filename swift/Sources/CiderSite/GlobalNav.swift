@@ -7,7 +7,7 @@ import TypedHTML
 public struct GlobalNav: FlowPart {
   let wordmark: String
   let home: URLValue
-  let links: [GlobalNavLink]
+  let links: [Link]
   let ariaLabel: String
   let skipLabel: String
   let openAriaLabel: String
@@ -16,32 +16,22 @@ public struct GlobalNav: FlowPart {
 
   /// `wordmark`: the site's name in the kit's type, the home link's words and so its accessible name. `link` and
   /// `otherLinks`: the links in order, one at least. `skipLabel`: the skip link's words, which lands on the page's own
-  /// `<main id="main" tabindex="-1">`.
+  /// `<main id="main" tabindex="-1">`. `ariaLabel`, `openAriaLabel` and `closeAriaLabel`: the accessible names of the
+  /// nav ("Global"), its menu button ("Menu") and its close button ("Close").
   public init(
-    wordmark: String, home: URLValue, link: GlobalNavLink, otherLinks: [GlobalNavLink] = [],
-    ariaLabel: String, skipLabel: String, openAriaLabel: String, closeAriaLabel: String,
+    wordmark: Words, home: URLValue, link: Link, otherLinks: [Link] = [], ariaLabel: Words,
+    skipLabel: Words, openAriaLabel: Words, closeAriaLabel: Words,
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireWords(wordmark, "GlobalNav wordmark", "the site's name")
-    site.requireURL(home, "GlobalNav home", "the URL of the site's home page")
-    site.requireWords(
-      ariaLabel, "GlobalNav ariaLabel", "the nav's accessible name, such as \"Global\"")
-    site.requireWords(
-      skipLabel, "GlobalNav skipLabel", "the skip link's words, such as \"Skip to Content\"")
-    site.requireWords(
-      openAriaLabel, "GlobalNav openAriaLabel",
-      "the menu button's accessible name, such as \"Menu\"")
-    site.requireWords(
-      closeAriaLabel, "GlobalNav closeAriaLabel",
-      "the close button's accessible name, such as \"Close\"")
-    self.wordmark = wordmark
+    self.wordmark = site.text(of: wordmark, "GlobalNav wordmark")
+    site.requireURL(home, "GlobalNav home")
+    self.ariaLabel = site.text(of: ariaLabel, "GlobalNav ariaLabel")
+    self.skipLabel = site.text(of: skipLabel, "GlobalNav skipLabel")
+    self.openAriaLabel = site.text(of: openAriaLabel, "GlobalNav openAriaLabel")
+    self.closeAriaLabel = site.text(of: closeAriaLabel, "GlobalNav closeAriaLabel")
     self.home = home
     self.links = [link] + otherLinks
-    self.ariaLabel = ariaLabel
-    self.skipLabel = skipLabel
-    self.openAriaLabel = openAriaLabel
-    self.closeAriaLabel = closeAriaLabel
     self.site = site
   }
 
@@ -51,7 +41,7 @@ public struct GlobalNav: FlowPart {
       Li(
         children: [
           A(
-            href: home, class: [Kit.globalNavWordmark], children: [Text(wordmark)],
+            href: home, class: [Kit.globalNavWordmark], children: [wordmark],
             fileID: site.fileID,
             line: site.line)
         ], fileID: site.fileID, line: site.line),
@@ -73,7 +63,7 @@ public struct GlobalNav: FlowPart {
           Li(
             children: [
               A(
-                href: href, class: [Kit.globalNavLink], children: [Text(link.label)],
+                href: href, class: [Kit.globalNavLink], children: [link.label],
                 fileID: link.site.fileID,
                 line: link.site.line)
             ], fileID: link.site.fileID, line: link.site.line))
@@ -85,7 +75,7 @@ public struct GlobalNav: FlowPart {
           Li(
             children: [
               Button(
-                form: form, type: .submit, class: [Kit.globalNavLink], children: [Text(link.label)],
+                form: form, type: .submit, class: [Kit.globalNavLink], children: [link.label],
                 fileID: link.site.fileID, line: link.site.line)
             ], fileID: link.site.fileID, line: link.site.line))
         postForms.append(
@@ -116,32 +106,29 @@ public struct GlobalNav: FlowPart {
         ], fileID: site.fileID, line: site.line),
     ]
   }
-}
 
-/// One link of the global nav: its words and where it goes.
-public struct GlobalNavLink: Sendable {
-  let label: String
-  let action: GlobalNavAction
-  let site: CallSite
+  /// One link of the global nav: its words and where it goes.
+  public struct Link: Sendable {
+    let label: String
+    let action: Action
+    let site: CallSite
 
-  public init(
-    label: String, action: GlobalNavAction, fileID: StaticString = #fileID, line: UInt = #line
-  ) {
-    let site = CallSite(fileID: fileID, line: line)
-    site.requireWords(label, "GlobalNavLink label", "the link's words")
-    switch action {
-    case .link(let href), .post(let href):
-      site.requireURL(href, "GlobalNavLink action's URL", "where the link goes")
+    public init(label: Words, action: Action, fileID: StaticString = #fileID, line: UInt = #line) {
+      let site = CallSite(fileID: fileID, line: line)
+      self.label = site.text(of: label, "GlobalNav.Link label")
+      switch action {
+      case .link(let href), .post(let href):
+        site.requireURL(href, "GlobalNav.Link action's URL")
+      }
+      self.action = action
+      self.site = site
     }
-    self.label = label
-    self.action = action
-    self.site = site
   }
-}
 
-/// Where a global nav link goes: a page, or a POST (sign out: a change a GET link must not make), which the nav writes
-/// as a submit button and a hidden form.
-public enum GlobalNavAction: Sendable {
-  case link(URLValue)
-  case post(URLValue)
+  /// Where a global nav link goes: a page, or a POST (sign out: a change a GET link must not make), which the nav
+  /// writes as a submit button and a hidden form.
+  public enum Action: Sendable {
+    case link(URLValue)
+    case post(URLValue)
+  }
 }
