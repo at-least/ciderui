@@ -9,7 +9,7 @@ import (
 )
 
 // ConsoleContentBack is the way back to the page a page is under, named by
-// that page (iOS's back button), over the page's title.
+// that page, over the page's title.
 type ConsoleContentBack struct {
 	Href  thtml.URL
 	Label string
