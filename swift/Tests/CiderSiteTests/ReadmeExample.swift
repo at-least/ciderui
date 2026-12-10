@@ -16,7 +16,7 @@ let page = Page(
           action: "/sign-in", method: .post,
           children: [
             TextField(
-              name: "email", type: .email, label: "Email", autocomplete: "email",
+              id: "email", type: .email, label: "Email", autocomplete: "email",
               validity: .error("Please enter a valid email address.")),
             PillButton(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
           ])

@@ -35,7 +35,7 @@ extension CallSite {
   /// A button of the sidebar's, an icon named by its accessible name (ciderui decision 55), which opens or closes the
   /// sidebar's sheet: `ConsoleContent`'s open button, the sidebar's close button.
   func sidebarButton(
-    _ icon: Lucide.Icon, ariaLabel: String, kit: Class,
+    _ icon: Lucide.Icon, ariaLabel: Words, kit: Class,
     popovertargetaction: Popovertargetaction? = nil,
     autofocus: Bool = false
   ) -> Button {

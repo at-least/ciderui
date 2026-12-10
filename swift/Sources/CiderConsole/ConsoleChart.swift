@@ -13,18 +13,18 @@ public struct ConsoleChart: FlowPart {
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let ariaLabel = site.text(of: ariaLabel, named: "ConsoleChart ariaLabel")
     let hidden = ARIA(hidden: true, fileID: fileID, line: line)
     var inside: [any Flow] = []
     if let scale {
       inside += [
         Self.grid(site),
         Span(
-          class: [Kit.chartScale], aria: hidden, children: [scale.peak], fileID: fileID, line: line),
+          class: [Kit.chartScale], aria: hidden, children: [scale.peak],
+          fileID: scale.site.fileID, line: scale.site.line),
         Span(
           class: [Kit.chartScale], aria: hidden,
           dataset: [DataAttribute(name: "at", value: "half", fileID: fileID, line: line)],
-          children: [scale.half], fileID: fileID, line: line),
+          children: [scale.half], fileID: scale.site.fileID, line: scale.site.line),
       ]
     }
     inside += site.optionalP(Kit.chartEmpty, empty)
@@ -51,8 +51,8 @@ public struct ConsoleChart: FlowPart {
           Div(
             class: [Kit.chartAxis], aria: hidden,
             children: [
-              Span(children: [axis.start], fileID: fileID, line: line),
-              Span(children: [axis.end], fileID: fileID, line: line),
+              Span(children: [axis.start], fileID: axis.site.fileID, line: axis.site.line),
+              Span(children: [axis.end], fileID: axis.site.fileID, line: axis.site.line),
             ], fileID: fileID, line: line),
         ], fileID: fileID, line: line)
     ]
@@ -73,27 +73,30 @@ public struct ConsoleChart: FlowPart {
       ], fileID: site.fileID, line: site.line)
   }
 
-  /// The scale's two labels, at the plot's top and its middle.
+  /// The scale's two labels, at the plot's top and its middle, checked where the chart writes them, naming this line.
   public struct Scale: Sendable {
-    let peak: String
-    let half: String
+    let peak: Words
+    let half: Words
+    let site: CallSite
 
     public init(peak: Words, half: Words, fileID: StaticString = #fileID, line: UInt = #line) {
-      let site = CallSite(fileID: fileID, line: line)
-      self.peak = site.text(of: peak, named: "ConsoleChart.Scale peak")
-      self.half = site.text(of: half, named: "ConsoleChart.Scale half")
+      self.peak = peak
+      self.half = half
+      site = CallSite(fileID: fileID, line: line)
     }
   }
 
-  /// The axis's labels at the plot's start and end (ciderui decision 55: required).
+  /// The axis's labels at the plot's start and end (ciderui decision 55: required), checked where the chart writes
+  /// them, naming this line.
   public struct Axis: Sendable {
-    let start: String
-    let end: String
+    let start: Words
+    let end: Words
+    let site: CallSite
 
     public init(start: Words, end: Words, fileID: StaticString = #fileID, line: UInt = #line) {
-      let site = CallSite(fileID: fileID, line: line)
-      self.start = site.text(of: start, named: "ConsoleChart.Axis start")
-      self.end = site.text(of: end, named: "ConsoleChart.Axis end")
+      self.start = start
+      self.end = end
+      site = CallSite(fileID: fileID, line: line)
     }
   }
 
@@ -121,7 +124,7 @@ public struct ConsoleChart: FlowPart {
   /// One bar: its `title` the tooltip naming its value, its geometry the page's `<rect>` in the plot's user space,
   /// and the page's classes; its paint is the chart's, which console-chart.css draws.
   public struct Bar: Sendable {
-    let title: String
+    let title: Words
     let x: Double
     let y: Double
     let width: Double
@@ -131,7 +134,7 @@ public struct ConsoleChart: FlowPart {
     let site: CallSite
 
     public init(
-      title: String, x: Double, y: Double, width: Double, height: Double, rx: Double? = nil,
+      title: Words, x: Double, y: Double, width: Double, height: Double, rx: Double? = nil,
       class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)

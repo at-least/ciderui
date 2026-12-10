@@ -14,15 +14,13 @@ let package = Package(
     .library(name: "CiderSite", targets: ["CiderSite"]),
     .library(name: "CiderConsole", targets: ["CiderConsole"]),
     .library(name: "CiderIcons", targets: ["CiderIcons"]),
-    // Decision 18: `Words`, which both sets take; the rest of CiderKit is `package`.
-    .library(name: "CiderKit", targets: ["CiderKit"]),
   ],
   dependencies: [
     // Decision 1: a local path until TypedHTML is pushed; then its URL and a version.
     .package(path: "../swift-typed-html")
   ],
   targets: [
-    // Decision 1: what the sets share, `package` to them, but `Words`.
+    // Decision 1: what the sets share, `package` to them; no product, so a site cannot import it.
     .target(name: "CiderKit", dependencies: [typedHTML], swiftSettings: library),
     .target(name: "CiderSite", dependencies: ["CiderKit", typedHTML], swiftSettings: library),
     .target(
@@ -40,7 +38,7 @@ let package = Package(
       swiftSettings: strict),
     .testTarget(
       name: "CiderConsoleTests",
-      dependencies: ["CiderConsole", "CiderKit", "CiderIcons", "ExampleSupport", typedHTML],
+      dependencies: ["CiderConsole", "CiderIcons", "ExampleSupport", typedHTML],
       swiftSettings: strict),
     .testTarget(
       name: "CiderIconsTests", dependencies: ["CiderIcons", "generate", typedHTML],

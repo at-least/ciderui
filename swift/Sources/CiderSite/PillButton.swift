@@ -15,9 +15,7 @@ public struct PillButton: PhrasingPart {
     size: Size? = nil, fullWidth: Bool = false, id: ID? = nil, class: [Class] = [],
     aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
-    let label = site.text(of: label, named: "PillButton label")
-    site.requirePageClasses(`class`, "PillButton")
+    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "PillButton")
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if let size {

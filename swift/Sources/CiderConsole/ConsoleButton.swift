@@ -17,11 +17,10 @@ public struct ConsoleButton: PhrasingPart {
     aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
     content = Self.content(
-      label: site.text(of: label, named: "ConsoleButton label"), action: action, icon: icon,
-      variant: variant, size: size, destructive: destructive, id: id, class: `class`, aria: aria,
-      hx: hx, scriptData: scriptData, site: site)
+      label: label, action: action, icon: icon, variant: variant, size: size,
+      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, scriptData: scriptData,
+      site: CallSite(fileID: fileID, line: line))
   }
 
   /// A button whose words the page's script writes, finding it by its `id`, so the id is required (a confirmation's
@@ -32,19 +31,19 @@ public struct ConsoleButton: PhrasingPart {
     scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     content = Self.content(
-      label: "", action: action, icon: icon, variant: variant, size: size,
+      label: nil, action: action, icon: icon, variant: variant, size: size,
       destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
 
   private static func content(
-    label: String, action: Action, icon: (any Phrasing)?, variant: Variant?, size: Size?,
+    label: Words?, action: Action, icon: (any Phrasing)?, variant: Variant?, size: Size?,
     destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, scriptData: [ScriptData],
     site: CallSite
   ) -> [any Phrasing] {
     site.requirePageClasses(`class`, "ConsoleButton")
     let (fileID, line) = (site.fileID, site.line)
-    let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
+    let children: [any Phrasing] = [icon, label].compactMap { $0 }
     var dataset: [DataAttribute] = []
     if destructive {
       dataset.append(DataAttribute(name: OwnData.color, value: "error", fileID: fileID, line: line))
@@ -66,11 +65,17 @@ public struct ConsoleButton: PhrasingPart {
           href: href, id: id, class: classes, aria: aria, hx: hx, dataset: dataset,
           children: children, fileID: fileID, line: line)
       ]
-    case .button(let disabled), .submit(let disabled):
+    case .button(let disabled):
       return [
         Button(
-          disabled: disabled, type: action.buttonType, id: id, class: classes, aria: aria, hx: hx,
+          disabled: disabled, type: .button, id: id, class: classes, aria: aria, hx: hx,
           dataset: dataset, children: children, fileID: fileID, line: line)
+      ]
+    case .submit(let disabled, let value):
+      return [
+        Button(
+          disabled: disabled, type: .submit, value: value, id: id, class: classes, aria: aria,
+          hx: hx, dataset: dataset, children: children, fileID: fileID, line: line)
       ]
     case .command(let command, let target, let disabled):
       return [
@@ -88,15 +93,12 @@ public struct ConsoleButton: PhrasingPart {
     case link(URLValue)
     /// `<button type="button">`: a script's or htmx's.
     case button(disabled: Bool = false)
-    /// `<button type="submit">`: it submits its form, or closes a dialog's (`ConsoleDialog`'s actions).
-    case submit(disabled: Bool = false)
+    /// `<button type="submit">`: it submits its form, or closes a dialog's (`ConsoleDialog`'s actions); `value` is
+    /// what it submits, a dialog's `returnValue` (a confirmation's `"ok"`, `"cancel"`).
+    case submit(disabled: Bool = false, value: String? = nil)
     /// `<button type="button" command commandfor>`: it sends `command` to the element of id `for`, as `"show-modal"`
     /// opens a `ConsoleDialog` with no script.
     case command(String, for: ID, disabled: Bool = false)
-
-    var buttonType: ButtonType {
-      if case .submit = self { .submit } else { .button }
-    }
   }
 
   /// The button's look: nil is the gray one, which writes no `data-variant`.

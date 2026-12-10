@@ -22,7 +22,7 @@ public struct ConsoleTable<Row>: FlowPart {
         Tr(
           cells: columns.map { column in
             Th(
-              scope: .col, class: column.figureClass, children: [column.label],
+              scope: .col, class: column.figureClass, children: ["\(column.label)" as Words],
               fileID: column.site.fileID, line: column.site.line)
           }, fileID: fileID, line: line)
       ], fileID: fileID, line: line)
@@ -75,17 +75,20 @@ public struct ConsoleTable<Row>: FlowPart {
 /// A row is drawn selected while a cell's own `ConsoleCheckbox` is checked. Its cells' elements name this column's
 /// line.
 public struct ConsoleTableColumn<Row>: Sendable {
+  /// The header's words, never empty: written as `Words`, they trap where the table writes them, naming this line; a
+  /// `String`, as each stacked cell repeats them in its `data-label` and TypedHTML's `Words` cannot be read (decision
+  /// 16).
   let label: String
   let figure: Bool
   let cell: @Sendable (Row) -> (any Flow)?
   let site: CallSite
 
   public init(
-    label: Words, figure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line,
+    label: String, figure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line,
     cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    self.label = site.text(of: label, named: "ConsoleTableColumn label")
+    self.label = label
     self.figure = figure
     self.cell = cell
     self.site = site

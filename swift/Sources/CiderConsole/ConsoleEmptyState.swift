@@ -12,7 +12,6 @@ public struct ConsoleEmptyState: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let title = site.text(of: title, named: "ConsoleEmptyState title")
     var inside: [any Flow] = []
     if size == .large {
       inside.append(Lucide.inbox(class: [Kit.emptyIcon], fileID: fileID, line: line))

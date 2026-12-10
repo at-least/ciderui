@@ -4,21 +4,20 @@ import TypedHTML
 
 /// A control under its label, and an error under it: an input, a textarea or a select, which its `control` decides
 /// (decision 5). Its `id` is the page's, required, as the label's `for` names it, and the error line's id extends it
-/// (`<id>-error`, by TypedHTML's `ID.extended(by:)`); the control's `name`, `disabled`, `required`, `class` and `hx`
-/// are the page's, its `aria-describedby` and `aria-invalid`, which wire the error, the field's: it takes no `aria:`,
-/// so a page's ARIA cannot set them (decision 19). A select is boxed, its chevron drawn after it.
+/// (`<id>-error`, by TypedHTML's `ID.extended(by:)`); the control's `name` (a `FormName`, as a field may submit none,
+/// decision 10), `disabled`, `required`, `class` and `hx` are the page's, its `aria-describedby` and `aria-invalid`,
+/// which wire the error, the field's: it takes no `aria:`, so a page's ARIA cannot set them (decision 19). A select is
+/// boxed, its chevron drawn after it.
 public struct ConsoleField: FlowPart {
   public let content: [any Flow]
 
   /// `error`: the line under the control that says what is wrong, which marks it invalid; nil for a valid one.
   public init(
-    label: Words, error: String? = nil, id: ID, control: Control, name: String? = nil,
+    label: Words, error: String? = nil, id: ID, control: Control, name: FormName? = nil,
     disabled: Bool = false, required: Bool = false, class: [Class] = [], hx: Hx? = nil,
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
-    let label = site.text(of: label, named: "ConsoleField label")
-    site.requirePageClasses(`class`, "ConsoleField")
+    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "ConsoleField")
     let error = error.map { (words: $0, id: id.extended(by: "-error", fileID: fileID, line: line)) }
     let aria = error.map {
       ARIA(describedby: [$0.id], invalid: .true, fileID: fileID, line: line)

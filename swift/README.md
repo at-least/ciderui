@@ -28,7 +28,7 @@ let page = Page(
           action: "/sign-in", method: .post,
           children: [
             TextField(
-              name: "email", type: .email, label: "Email", autocomplete: "email",
+              id: "email", type: .email, label: "Email", autocomplete: "email",
               validity: .error("Please enter a valid email address.")),
             PillButton(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
           ])
@@ -40,11 +40,11 @@ let html = page.document.render()
 
 A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its
 error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link
-or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link or a field given an
-`id:` or a `placeholder:` do not either, and a table row of the wrong number of cells cannot be written (a console
-table's columns each write their cell of a record). Words a part requires (a label, an accessible name) are `Words`, a literal: a `String`
-variable does not stand for one, and empty ones trap where the part is written, naming that line, as a field whose
-name is no id does.
+or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link or a field given a
+`name:` apart from its `id:`, or a `placeholder:`, do not either, and a table row of the wrong number of cells cannot be
+written (a console table's columns each write their cell of a record). Words a part requires (a label, an accessible
+name) are TypedHTML's `Words`, a literal: a `String` variable does not stand for one, and empty ones trap where the part
+is written, naming that line, as a field whose id is not one token does.
 
 `DESIGN.md` holds the decisions and their reasons; `docs/comparison.md` each check of ciderui's Go parts and where it
 went.

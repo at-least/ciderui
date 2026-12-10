@@ -2,13 +2,14 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// A checkbox and its words: its input's `name`, `value`, state, `id`, `class`, `aria` and `hx` are the page's; its
+/// A checkbox and its words: its input's `name` (a `FormName`, as checkboxes of one name are many, decision 10),
+/// `value`, state, `id`, `class`, `aria` and `hx` are the page's; its
 /// type and its drawn box are the part's. Its label is data, written empty when empty.
 public struct ConsoleCheckbox: PhrasingPart {
   public let content: [any Phrasing]
 
   public init(
-    label: String, name: String, value: String? = nil, checked: Bool = false,
+    label: String, name: FormName, value: String? = nil, checked: Bool = false,
     disabled: Bool = false, required: Bool = false, id: ID? = nil, class: [Class] = [],
     aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {

@@ -1,5 +1,4 @@
 import CiderIcons
-import CiderKit
 import ExampleSupport
 import Foundation
 import Testing
@@ -55,7 +54,7 @@ private func plot() -> ConsoleChart.Plot {
     viewBox: ViewBox(minX: 0, minY: 0, width: 600, height: 140), height: .number(140))
 }
 
-private func bar(_ title: String, _ x: Double, _ y: Double, _ height: Double) -> ConsoleChart.Bar {
+private func bar(_ title: Words, _ x: Double, _ y: Double, _ height: Double) -> ConsoleChart.Bar {
   ConsoleChart.Bar(title: title, x: x, y: y, width: 80, height: height)
 }
 

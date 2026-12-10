@@ -6,7 +6,7 @@ import TypedHTML
 struct Skip: PhrasingPart {
   let content: [any Phrasing]
 
-  init(label: String, site: CallSite) {
+  init(label: Words, site: CallSite) {
     content = [
       A(
         href: "#main", class: [Kit.btn, Kit.skip], children: [label], fileID: site.fileID,

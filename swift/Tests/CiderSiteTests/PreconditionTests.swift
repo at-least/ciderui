@@ -5,8 +5,8 @@ import TypedHTML
 
 // Decision 9: what no type holds traps where the part is written, the trap's line starting with the caller's place.
 // In an exit test the body runs in a function the macro writes, so the place is the `#expect`'s line. Empty Words are
-// one rule, `CallSite.text(of:named:)`, the only way a part reads Words (decision 18), so one test holds it here; each URL a
-// part checks has its own.
+// TypedHTML's rule, checked by the element a part builds with the part's line (decision 18), so one test holds it here;
+// each URL a part checks has its own.
 
 /// The trap's place is `line` of this file and its message holds `words`.
 private func expectTrap(
@@ -25,25 +25,30 @@ private func expectTrap(
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton(label: "", action: .button())
   }
-  expectTrap(
-    result, line: line,
-    "PillButton label is empty: Words are never empty; write the words it shows"
-  )
+  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
 }
 
-/// A field's name is its input's id, so TypedHTML's id rule holds it where the field builds the input.
-@Test func aTextFieldOfNoNameTraps() async {
+@Test func aPageOfNoTitleTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = TextField(name: "", type: .email, label: "Email")
+    _ = Page(lang: "en", title: " ", stylesheet: "/site.css", children: [])
   }
-  expectTrap(result, line: line, "ID \"\": an id is one token")
+  expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
 }
 
-@Test func aTextFieldNameWithASpaceTraps() async {
+/// A field's id is its input's id and name, so TypedHTML's rules for both hold it where the field builds the input.
+@Test func aTextFieldOfAnEmptyIDTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = TextField(name: "e mail", type: .email, label: "Email", help: "Once a month.")
+    _ = TextField(id: "", type: .email, label: "Email")
+  }
+  expectTrap(result, line: line, #"FormName "": a form control's name is not empty"#)
+}
+
+@Test func aTextFieldIDWithASpaceTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = TextField(id: "e mail", type: .email, label: "Email", help: "Once a month.")
   }
   expectTrap(result, line: line, "ID \"e mail\": an id is one token")
 }

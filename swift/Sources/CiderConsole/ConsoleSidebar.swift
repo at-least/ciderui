@@ -8,26 +8,24 @@ import TypedHTML
 public struct ConsoleSidebar: FlowPart {
   public let content: [any Flow]
   let wordmark: String
-  let openAriaLabel: String
+  let openAriaLabel: Words
 
-  /// `home`: the wordmark's link. `skipLabel`: the skip link's words, which lands on `ConsoleContent`'s
-  /// `<main id="main">`. `ariaLabel`, `openAriaLabel` and `closeAriaLabel`: the accessible names of the sidebar, its
-  /// open button ("Menu") and its close button ("Close"). `footer`: at the sidebar's foot (a sign-out form). `section`
-  /// and `otherSections`: one at least, each item of its own `href`, as two of one would both be marked current: two
-  /// trap here, naming both. `current`: the shown item's `href`; nil, or a URL no item has, marks none.
+  /// `wordmark`: the site's name, never empty: written as `Words`, it traps here when empty; a `String`, as
+  /// `ConsolePage` joins it to the content's title (decision 16). `home`: the wordmark's link. `skipLabel`: the skip
+  /// link's words, which lands on `ConsoleContent`'s `<main id="main">`. `ariaLabel`, `openAriaLabel` and
+  /// `closeAriaLabel`: the accessible names of the sidebar, its open button ("Menu") and its close button ("Close").
+  /// `footer`: at the sidebar's foot (a sign-out form). `section` and `otherSections`: one at least, each item of its
+  /// own `href`, as two of one would both be marked current: two trap here, naming both. `current`: the shown item's
+  /// `href`; nil, or a URL no item has, marks none.
   public init(
-    ariaLabel: Words, home: URLValue, wordmark: Words, skipLabel: Words, openAriaLabel: Words,
+    ariaLabel: Words, home: URLValue, wordmark: String, skipLabel: Words, openAriaLabel: Words,
     closeAriaLabel: Words, footer: [any Flow] = [], section: Section,
     otherSections: [Section] = [], current: URLValue? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let ariaLabel = site.text(of: ariaLabel, named: "ConsoleSidebar ariaLabel")
     site.requireURL(home, named: "ConsoleSidebar home")
-    let wordmark = site.text(of: wordmark, named: "ConsoleSidebar wordmark")
-    let skipLabel = site.text(of: skipLabel, named: "ConsoleSidebar skipLabel")
-    let openAriaLabel = site.text(of: openAriaLabel, named: "ConsoleSidebar openAriaLabel")
-    let closeAriaLabel = site.text(of: closeAriaLabel, named: "ConsoleSidebar closeAriaLabel")
+    let wordmarkWords: Words = "\(wordmark)"
     let sections = [section] + otherSections
     site.requireDistinct(sections.flatMap { $0.items.map(\.href) }, "ConsoleSidebar", "items")
     var menu: [any Flow] = []
@@ -64,7 +62,7 @@ public struct ConsoleSidebar: FlowPart {
             class: [Kit.sidebarHeader],
             children: [
               A(
-                href: home, class: [Kit.sidebarWordmark], children: [wordmark],
+                href: home, class: [Kit.sidebarWordmark], children: [wordmarkWords],
                 fileID: fileID, line: line),
               site.sidebarButton(
                 Lucide.x, ariaLabel: closeAriaLabel, kit: Kit.sidebarClose,
@@ -94,17 +92,18 @@ public struct ConsoleSidebar: FlowPart {
   /// which the menu draws in its own class.
   public struct Item: Sendable {
     let href: URLValue
-    let label: String
+    let label: Words
     let icon: Lucide.Icon?
     let site: CallSite
 
+    /// `label` is checked where the menu writes it, naming this line.
     public init(
       href: URLValue, label: Words, icon: Lucide.Icon? = nil, fileID: StaticString = #fileID,
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)
       site.requireURL(href, named: "ConsoleSidebar.Item href")
-      self.label = site.text(of: label, named: "ConsoleSidebar.Item label")
+      self.label = label
       self.href = href
       self.icon = icon
       self.site = site

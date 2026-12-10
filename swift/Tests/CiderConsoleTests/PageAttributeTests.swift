@@ -79,6 +79,19 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   )
 }
 
+/// A confirmation's buttons (totality's confirm dialog) submit the dialog's form with the value its script reads back
+/// as the dialog's `returnValue`.
+@Test func aConsoleSubmitButtonWritesItsValue() {
+  let dialog = ConsoleDialog(
+    id: "confirm", title: "",
+    action: ConsoleButton(label: "Cancel", action: .submit(value: "cancel")),
+    otherActions: [ConsoleButton(action: .submit(value: "ok"), variant: .filled, id: "confirm-ok")])
+  #expect(
+    dialog.render().contains(
+      #"<button type="submit" value="cancel" class="cui-console-btn">Cancel</button><button type="submit" value="ok" id="confirm-ok" class="cui-console-btn" data-variant="filled"></button>"#
+    ), "got: \(dialog.render())")
+}
+
 /// Decision 19: a field wires `aria-describedby` and `aria-invalid` to its error line, and takes no ARIA of the page's.
 @Test func aConsoleFieldOfAnErrorWiresItsLine() {
   let field = ConsoleField(

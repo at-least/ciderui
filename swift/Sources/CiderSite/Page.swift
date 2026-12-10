@@ -8,9 +8,9 @@ public struct Page: Sendable {
 
   /// `lang`: TypedHTML's `Document` takes it here, so a tag BCP 47 refuses, empty included, traps on this line.
   /// `stylesheet`: where the site serves ciderui's `dist/site.css`, which this package does not carry yet (decision
-  /// 14). `title` is the page's data, written empty when empty.
+  /// 14). `title` names the page.
   public init(
-    lang: LanguageTag, title: String, stylesheet: URLValue, head: [any Metadata] = [],
+    lang: LanguageTag, title: Words, stylesheet: URLValue, head: [any Metadata] = [],
     children: [any Flow], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)

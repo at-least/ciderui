@@ -11,8 +11,9 @@ Where a check went:
 - **by construction**: the wrong state has no spelling, so there is nothing to refuse (no parameter, no list to
   miscount).
 - **runtime**: the part's init traps on the site's line (decision 9); an exit test in
-  `Tests/Cider{Site,Console}Tests/PreconditionTests.swift` holds each rule. "Words" is one rule (decision 18), "URL"
-  one, "ID" and "lang" TypedHTML's own.
+  `Tests/Cider{Site,Console}Tests/PreconditionTests.swift` holds each rule. "Words", "ID" and "lang" are TypedHTML's
+  rules (`Words`; `ID` and `FormName`; `LanguageTag`), checked by the element a part builds, with the part's line
+  (decisions 10 and 18); "URL", "kit class", "two hrefs" and "script data" are the kit's.
 - **check()**: TypedHTML's page check, in a site's test.
 - **gone**: no longer a check, with why.
 
@@ -24,23 +25,29 @@ Where a check went:
 | console | 23 | 10 | 31 | 1 | 1 | 66 |
 | both | 39 | 11 | 47 | 2 | 2 | 101 |
 
-The 47 runtime rows by rule: Words 27 (an empty literal; a `String` variable does not compile), URL 8, TypedHTML's
-`ID` 4 (a name or id that is no one token), a page's class of the kit's 2, two items of one href 2, a button's script
-data of its own name 2, TypedHTML's `LanguageTag` 2.
+The runtime rows by rule (a test derives this table and the one above from the rows below, decision 24):
 
-Trap sites, the calls in the library's parts that can trap on the site's line:
-
-| rule | sites |
+| rule | rows |
 |---|---|
-| empty words | 28 `text(of:named:)`, one rule and one message |
-| empty URL | 8 |
-| a page's class of the kit's | 16 |
-| an id from a name | 7 TypedHTML `ID.extended(by:)` (TypedHTML's rule) |
-| a page's `data-*` of the kit's | 1, `ConsoleButton.ScriptData`'s init, reading the name it is given |
-| two items of one href | 2 |
-| all | 55 of the kit's and 7 of TypedHTML's |
+| Words | 27 |
+| URL | 8 |
+| ID | 4 |
+| kit class | 2 |
+| two hrefs | 2 |
+| script data | 2 |
+| lang | 2 |
 
-Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, script data).
+Trap sites, the parts' calls of each rule of the kit's (outside the support that defines it, `extension CallSite`,
+and the sets' Kit.swift), and of TypedHTML's `ID.extended(by:)`; TypedHTML's `Words`, `FormName` and `LanguageTag`
+trap in each element a part builds of them, not counted:
+
+| call | rule | sites |
+|---|---|---|
+| `requireURL` | an empty URL | 8 |
+| `requirePageClasses` | a page's class of the kit's | 16 |
+| `requireDistinct` | two items of one href | 2 |
+| `require` | a page's `data-*` of the button's own, in `ConsoleButton.ScriptData`'s init | 1 |
+| `extended` | TypedHTML's id rule, on an id a part derives | 7 |
 
 ## The site set's checks
 
@@ -51,10 +58,10 @@ Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, scri
 | 3 | `need.Unset` `Btn[thtml.Button]` `Element.Children` | the same for its `<button>` (`pill-button-children`) | compile |
 | 4 | `attr.Dataset("site.Btn", …)` on the page's `data-variant`, `data-size` | no `dataset:`; `PillButton.Variant?`, `.Size?` (`pill-dataset`, `pill-primary-variant`, `pill-medium-size`) | compile |
 | 5 | `need.Unset("site.Dl", "Element", "Children")` | `DescriptionList(items:)` builds its rows (`description-list-children`) | compile |
-| 6 | `need.Field("site.Field.Input", "a Name")` | `TextField(name:)` required; its id is the name, so `""` or whitespace traps in TypedHTML's `ID` rule where the input takes it | runtime (ID) |
+| 6 | `need.Field("site.Field.Input", "a Name")` | `TextField(id: ID)` required, the input's id and, as `FormName(id)`, its name; `""` traps in TypedHTML's `FormName` rule, whitespace in its `ID` rule, where the input takes it | runtime (ID) |
 | 7 | `need.Field("site.Field", "a Label")` | `label: Words` | runtime (Words) |
 | 8 | `need.Unset` Field `Input.Type` | `type: TextField.Kind` (`text-field-type`) | compile |
-| 9 | `need.Unset` Field `Input.ID` | no `id:` (`text-field-id`) | compile |
+| 9 | `need.Unset` Field `Input.ID` | the field's `id:` is the input's id and name, so no `name:` apart (`text-field-name`) | compile |
 | 10 | `need.Unset` Field `Input.Placeholder` | no `placeholder:` (`text-field-placeholder`) | compile |
 | 11 | `need.Unset` Field `Input.ARIA.Describedby` | no `aria:` (decision 19; `text-field-aria`) | compile |
 | 12 | `need.Unset` Field `Input.ARIA.Invalid` | the same; `validity: TextField.Validity?` writes it (`text-field-error-and-invalid`) | compile |
@@ -71,7 +78,7 @@ Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, scri
 | 23 | `need.Unset("site.Message", "Element", "Role")`, a line | no `role:`: `error:` decides it (`message-role`) | compile |
 | 24 | the same, blocks | the same init, `.blocks(_:)` | compile |
 | 25 | `attr.Dataset("site.Message", …)` on the page's `data-state` | no `dataset:` (`message-dataset`) | compile |
-| 26 | `need.Field("site.OptionGroup.Input", "a Name")` | `OptionGroup(name:)`; the radios' ids extend it by `ID.extended(by:)`, trapping on the group's line | runtime (ID) |
+| 26 | `need.Field("site.OptionGroup.Input", "a Name")` | `OptionGroup(name: ID)`; the radios' name is `FormName(name)` and their ids extend it by `ID.extended(by:)`, trapping on the group's line | runtime (ID) |
 | 27 | `need.Unset` OptionGroup `Input.Type` | no `type:` (`option-type`) | compile |
 | 28 | `need.Unset` OptionGroup `Input.ID` | no `id:` (`option-id`) | compile |
 | 29 | `need.Unset` OptionGroup `Input.Value` | a radio's value is its `OptionGroup.Option(value:)`; no parameter for the input's | by construction |
@@ -123,7 +130,7 @@ Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, scri
 | 41 | the same, a line | the same | compile |
 | 42 | `need.Field` Sidebar "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 43 | `need.Field` Sidebar "a Home" | `home: URLValue`; `""` traps | runtime (URL) |
-| 44 | `need.Field` Sidebar "a Wordmark" | `wordmark: Words` | runtime (Words) |
+| 44 | `need.Field` Sidebar "a Wordmark" | `wordmark: String`, written as `Words` as the page's title joins it (decision 16); `""` traps | runtime (Words) |
 | 45 | `need.Field` Sidebar "a SkipLabel" | `skipLabel: Words` | runtime (Words) |
 | 46 | `need.Field` Sidebar "an OpenAriaLabel" | `openAriaLabel: Words` | runtime (Words) |
 | 47 | `need.Field` Sidebar "a CloseAriaLabel" | `closeAriaLabel: Words` | runtime (Words) |
@@ -134,7 +141,7 @@ Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, scri
 | 52 | `ConsoleSidebar` panics on two items of one href | traps naming both places (a keyed shape weighed, decision 17) | runtime (two hrefs) |
 | 53 | `need.Some` Table `Columns` | `column:` required (`console-table-without-column`) | compile |
 | 54 | `need.Unset` Table `Body.Children` | `ConsoleTableBody` has no rows (`console-table-body-children`) | compile |
-| 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: Words)` | runtime (Words) |
+| 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: String)`, written as `Words` as each stacked cell's `data-label` repeats it (decision 16); `""` traps on the column's line | runtime (Words) |
 | 56 | `ConsoleTable` panics on a row of another number of cells | each column writes its cell of a record (decision 21): no row holds cells to miscount; a column of another record does not compile (`console-table-column-of-another-row`) | by construction |
 | 57 | `need.Field` Tabs "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 58 | `need.Some` Tabs `Tabs` | `tab:` required (`console-tabs-without-tab`) | compile |
@@ -154,7 +161,7 @@ Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, scri
 | `site.Accordion{Items}`, `AccordionItem` | `Accordion(items:)`, `Accordion.Item(title:children:)` |
 | `site.Btn[E]{Element, Label, Icon, Variant, Size, FullWidth}` | `PillButton(label:action:icon:variant:size:fullWidth:id:class:aria:hx:)`, `.Action`, `.Variant?`, `.Size?` |
 | `site.Dl{Element, Items}`, `DlItem` | `DescriptionList(items:id:class:)`, `DescriptionList.Item(term:details:)` |
-| `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `TextField(name:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:class:hx:)`, `.Kind`, `.Validity` |
+| `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `TextField(id:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:spellcheck:autocapitalize:class:hx:attributes:)`, `.Kind`, `.Validity` |
 | `site.Footer{Copyright, Href}` | `GlobalFooter(copyright:href:)` |
 | `site.GlobalNav{…}`, `GlobalNavLink` | `GlobalNav(wordmark:home:link:otherLinks:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:)`, `GlobalNav.Link(label:action:)`, `GlobalNav.Action` |
 | `site.Link{Element}` | `TextLink(href:id:class:children:)` |
@@ -180,12 +187,11 @@ Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, scri
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |
 | `ConsoleType…` | `ConsoleTypeStyle` |
 
-Every example ciderui's Go tests render is equal (27 site, 38 console; decision 3), none refused by the page check as a
-fragment.
+Every example ciderui's Go tests render is equal (decision 3), none refused by the page check as a fragment.
 
 ## What the Swift API says that the Go one cannot
 
-- **Which text must not be empty, in the signature.** `Words` against `String` marks a label apart from data; Go's
+- **Which text must not be empty, in the signature.** TypedHTML's `Words` against `String` marks a label apart from data; Go's
   `string` is both, so each required field needs its own `need.Field` and its own test.
 - **A choice as a sum type with payloads.** `PillButton.Action.link(_:)` / `.submit(disabled:)`, `Message.Content`,
   `ConsoleField.Control`, `TextField.Validity.error(_:)`: the element and what it needs are one value; Go spells
@@ -200,7 +206,7 @@ fragment.
   element and must refuse the fields it owns (`thtml:"owns=…"`, `need.Unset`, `attr.Dataset`).
 - **Unavailable members that name the fix** (`.primary`, `.medium`, `Words(_:)`), where Go's analyzer or a panic
   would.
-- **Literal-only values.** `ID`, `LanguageTag`, `Words` cannot be made from a `String` variable without saying so
+- **Literal-only values.** `ID`, `FormName`, `LanguageTag`, `Words` cannot be made from a `String` variable without saying so
   (`"\(x)"`).
 - **The caller's line in every element** by default arguments, where Go reads it only from a panic's stack.
 
@@ -215,6 +221,6 @@ fragment.
 - **Any key in a dataset.** Go's `thtml.Dataset` is a map a page fills; the Swift kit takes data only where a site
   needed it, through `ConsoleButton.ScriptData`.
 - **Checks over the whole markup.** `CheckMarkup` reads the rendered page's classes and `data-*`/`aria-*` values
-  against the stylesheets; TypedHTML's page check walks the typed tree and takes no kit rules (decision 16).
+  against the stylesheets; TypedHTML's page check walks the typed tree and takes no kit rules (TypedHTML decision 44).
 - **An empty string refused before run time where it is a literal**: neither does it, but Go's analyzer could; Swift
   would need a macro, which this package does not take (decision 18).

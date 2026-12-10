@@ -25,7 +25,7 @@ private let pageClass: [Class] = ["page-class"]
     want: #"class="cui-btn cui-btn-full-width page-class""#),
   ClassCase(
     testDescription: "a field",
-    node: TextField(name: "x", type: .text, label: "X", class: pageClass),
+    node: TextField(id: "x", type: .text, label: "X", class: pageClass),
     want: #"class="cui-field-input page-class""#),
   ClassCase(
     testDescription: "an option group",
@@ -61,7 +61,7 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
 
 @Test func aFieldKeepsThePagesInputAttributes() {
   let field = TextField(
-    name: "zip", type: .text, label: "ZIP Code", value: "10001", required: true,
+    id: "zip", type: .text, label: "ZIP Code", value: "10001", required: true,
     pattern: "[0-9]{5}",
     inputmode: .numeric, hx: Hx(request: .get("/zip")))
   #expect(
@@ -70,12 +70,25 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     ), "got: \(field.render())")
 }
 
+/// A serial number's field (totality's store page): no spelling help, and `autocorrect`, which TypedHTML does not type,
+/// through `attributes:`.
+@Test func aFieldKeepsThePagesSpellingAttributes() {
+  let field = TextField(
+    id: "sn", type: .text, label: "Serial Number", autocomplete: "off", required: true,
+    spellcheck: false, autocapitalize: .off,
+    attributes: [Attribute(name: "autocorrect", value: "off")])
+  #expect(
+    field.render().contains(
+      #"<input autocomplete="off" name="sn" placeholder=" " required type="text" id="sn" class="cui-field-input" autocapitalize="off" spellcheck="false" autocorrect="off">"#
+    ), "got: \(field.render())")
+}
+
 /// Decision 19: a field wires `aria-describedby` and `aria-invalid` to its lines, and takes no ARIA of the page's
 /// (ciderui's TestFieldKeepsThePagesOtherARIA keeps `aria-autocomplete="none"`, WAI-ARIA's default, which TypedHTML
 /// writes as absence, its decision 23: the one ARIA a consumer set on a field).
 @Test func aTextFieldWiresItsLines() {
   let field = TextField(
-    name: "invoice", type: .text, label: "Invoice", validity: .error("Too short."),
+    id: "invoice", type: .text, label: "Invoice", validity: .error("Too short."),
     help: "On the receipt.")
   #expect(
     field.render().contains(

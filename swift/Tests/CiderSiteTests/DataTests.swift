@@ -63,14 +63,9 @@ func dataRendersWhateverItIs(_ data: DataCase) {
   }
 }
 
-@Test func aPageOfNoTitleWritesItEmpty() {
-  let page = Page(lang: "en", title: "", stylesheet: "/site.css", children: [])
-  #expect(page.document.render().contains("<title></title>"))
-}
-
 /// `.invalid` is the red edge alone: `aria-invalid` and no error line, so no `aria-describedby` naming one.
 @Test func anInvalidTextFieldWritesNoErrorLine() {
-  let got = TextField(name: "email", type: .email, label: "Email", validity: .invalid).render()
+  let got = TextField(id: "email", type: .email, label: "Email", validity: .invalid).render()
   #expect(
     got
       == #"<div class="cui-field"><input name="email" placeholder=" " type="email" id="email" class="cui-field-input" aria-invalid="true"><label for="email" class="cui-field-label">Email</label></div>"#,

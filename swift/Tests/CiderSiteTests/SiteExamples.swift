@@ -91,34 +91,34 @@ let siteExamples: [SiteExample] = [
     ]
   },
   SiteExample(part: "field", id: "field") {
-    [TextField(name: "email", type: .email, label: "Email", autocomplete: "email")]
+    [TextField(id: "email", type: .email, label: "Email", autocomplete: "email")]
   },
   SiteExample(part: "field", id: "filled") {
     [
       TextField(
-        name: "zip", type: .text, label: "ZIP Code", value: "10001", autocomplete: "postal-code")
+        id: "zip", type: .text, label: "ZIP Code", value: "10001", autocomplete: "postal-code")
     ]
   },
   SiteExample(part: "field", id: "error") {
     [
       TextField(
-        name: "recipient", type: .email, label: "Recipient Email Address", autocomplete: "email",
+        id: "recipient", type: .email, label: "Recipient Email Address", autocomplete: "email",
         validity: .error("Please enter a valid email address."))
     ]
   },
   SiteExample(part: "field", id: "disabled") {
     [
       TextField(
-        name: "sender", type: .text, label: "Sender Name", autocomplete: "name", disabled: true)
+        id: "sender", type: .text, label: "Sender Name", autocomplete: "name", disabled: true)
     ]
   },
   SiteExample(part: "field", id: "prefix") {
-    [TextField(name: "amount", type: .text, label: "Other Amount", prefix: "$")]
+    [TextField(id: "amount", type: .text, label: "Other Amount", prefix: "$")]
   },
   SiteExample(part: "field", id: "help") {
     [
       TextField(
-        name: "account", type: .email, label: "Account Email", autocomplete: "email",
+        id: "account", type: .email, label: "Account Email", autocomplete: "email",
         help: "The same one you use in the app.")
     ]
   },

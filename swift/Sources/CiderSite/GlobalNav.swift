@@ -18,12 +18,7 @@ public struct GlobalNav: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let wordmark = site.text(of: wordmark, named: "GlobalNav wordmark")
     site.requireURL(home, named: "GlobalNav home")
-    let ariaLabel = site.text(of: ariaLabel, named: "GlobalNav ariaLabel")
-    let skipLabel = site.text(of: skipLabel, named: "GlobalNav skipLabel")
-    let openAriaLabel = site.text(of: openAriaLabel, named: "GlobalNav openAriaLabel")
-    let closeAriaLabel = site.text(of: closeAriaLabel, named: "GlobalNav closeAriaLabel")
     var items = [
       Li(
         children: [
@@ -97,13 +92,14 @@ public struct GlobalNav: FlowPart {
 
   /// One link of the global nav: its words and where it goes.
   public struct Link: Sendable {
-    let label: String
+    let label: Words
     let action: Action
     let site: CallSite
 
+    /// `label` is checked where the nav writes it, naming this line.
     public init(label: Words, action: Action, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      self.label = site.text(of: label, named: "GlobalNav.Link label")
+      self.label = label
       switch action {
       case .link(let href), .post(let href):
         site.requireURL(href, named: "GlobalNav.Link action's URL")

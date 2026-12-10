@@ -2,4 +2,4 @@
 import CiderSite
 import TypedHTML
 
-let field = TextField(name: "email", type: InputType.radio, label: "Email")
+let field = TextField(id: "email", type: InputType.radio, label: "Email")

@@ -9,16 +9,18 @@ public struct ConsoleContent: FlowPart {
   public let content: [any Flow]
   let sidebar: ConsoleSidebar?
   /// The words `ConsolePage` writes in `<title>` (ciderui decision 57).
-  let pageTitle: String
+  let pageTitle: Words
 
   /// `back`: the way back to the page this one is under, above the title. `detail`: the line under the title, what the
-  /// page is for. `title` is data, written empty when empty.
+  /// page is for. `title` names the page, never empty: written as `Words`, it traps here when empty; a `String`, as
+  /// `ConsolePage` joins it to the sidebar's wordmark and TypedHTML's `Words` cannot be read (decision 16).
   public init(
     sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: String,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    let heading: Words = "\(title)"
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
@@ -26,18 +28,17 @@ public struct ConsoleContent: FlowPart {
       main.append(
         site.sidebarButton(Lucide.menu, ariaLabel: sidebar.openAriaLabel, kit: Kit.sidebarOpen))
     }
-    var heading: [any Flow] = []
+    var header: [any Flow] = []
     if let back {
-      heading.append(
+      header.append(
         A(
           href: back.href, class: [Kit.link, Kit.linkBack],
           children: [Lucide.chevronLeft(fileID: fileID, line: line), back.label],
           fileID: back.site.fileID, line: back.site.line))
     }
-    heading.append(
-      H1(
-        class: [ConsoleTypeStyle.h2.class], children: [title], fileID: fileID, line: line))
-    main.append(site.header(heading, detail: detail))
+    header.append(
+      H1(class: [ConsoleTypeStyle.h2.class], children: [heading], fileID: fileID, line: line))
+    main.append(site.header(header, detail: detail))
     outside.append(
       Main(
         id: "main", class: [Kit.contentMain], tabindex: -1, children: main + children,
@@ -45,19 +46,22 @@ public struct ConsoleContent: FlowPart {
     content = [Div(class: [Kit.content], children: outside, fileID: fileID, line: line)]
     self.sidebar = sidebar
     pageTitle =
-      if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else { title }
+      if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else {
+        heading
+      }
   }
 
-  /// The way back to the page a page is under, named by that page (iOS's back button).
+  /// The way back to the page a page is under, named by that page; its `label` is checked where the content writes it,
+  /// naming this line.
   public struct Back: Sendable {
     let href: URLValue
-    let label: String
+    let label: Words
     let site: CallSite
 
     public init(href: URLValue, label: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
       site.requireURL(href, named: "ConsoleContent.Back href")
-      self.label = site.text(of: label, named: "ConsoleContent.Back label")
+      self.label = label
       self.href = href
       self.site = site
     }

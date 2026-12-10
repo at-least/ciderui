@@ -24,8 +24,7 @@ public struct ConsoleBanner: FlowPart {
     if !actions.isEmpty {
       words.append(P(class: [Kit.bannerActions], children: actions, fileID: fileID, line: line))
     }
-    // one glyph per color, so a reader learns it once: SF Symbols' info.circle, checkmark.circle,
-    // exclamationmark.triangle and exclamationmark.circle in Lucide
+    // one glyph per color, so a reader learns it once
     let icon: Lucide.Icon =
       switch color {
       case .info: Lucide.info

@@ -2,28 +2,27 @@ import CiderKit
 import TypedHTML
 
 /// apple.com's text field: its `<input>` and floating `<label>` in a `div.cui-field`, then its help and its error
-/// lines. The input's id is its `name`, and the lines' ids extend it (`<name>-help`, `<name>-error`, `<name>-prefix`,
-/// ciderui's id rule, by TypedHTML's `ID.extended(by:)`), wired to the input by `aria-describedby`, which with
-/// `aria-invalid`, `placeholder` and `type` is the field's: the field takes no `aria:`, so a page's ARIA cannot set what
-/// it wires (decision 19). The rest of the input's attributes are the page's.
+/// lines. The input's id is the page's `id` and its name `FormName(id)` (decision 10); the lines' ids extend it
+/// (`<id>-help`, `<id>-error`, `<id>-prefix`, ciderui's id rule, by TypedHTML's `ID.extended(by:)`), wired to the
+/// input by `aria-describedby`, which with `aria-invalid`, `placeholder` and `type` is the field's: the field takes no
+/// `aria:`, so a page's ARIA cannot set what it wires (decision 19). The rest of the input's attributes are the page's,
+/// `attributes:` those TypedHTML does not type (`autocorrect`, decision 16).
 public struct TextField: FlowPart {
   public let content: [any Flow]
 
-  /// `name`: the form's name for the value and the input's id, so one token (TypedHTML's id rule, trapping here).
   /// `validity`: nil for a valid field, `.invalid` for the red edge with no words (a value too short to judge),
   /// `.error(_:)` for the edge and the line under it. `help`: a line under the field that says what to write.
   /// `prefix`: a currency or a country code (`$`, `+1`).
   public init(
-    name: String, type: Kind, label: Words, value: String? = nil, autocomplete: String? = nil,
+    id: ID, type: Kind, label: Words, value: String? = nil, autocomplete: String? = nil,
     validity: Validity? = nil, help: String? = nil, prefix: String? = nil,
     disabled: Bool = false, required: Bool = false, pattern: String? = nil,
-    inputmode: Inputmode? = nil, class: [Class] = [], hx: Hx? = nil,
+    inputmode: Inputmode? = nil, spellcheck: Bool? = nil, autocapitalize: Autocapitalize? = nil,
+    class: [Class] = [], hx: Hx? = nil, attributes: [Attribute] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let label = site.text(of: label, named: "TextField label")
     site.requirePageClasses(`class`, "TextField")
-    let id: ID = "\(name)"
     let prefix = prefix.map {
       (words: $0, id: id.extended(by: "-prefix", fileID: fileID, line: line))
     }
@@ -34,15 +33,16 @@ public struct TextField: FlowPart {
     }
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
     let input = Input(
-      autocomplete: autocomplete, disabled: disabled, name: name, pattern: pattern,
+      autocomplete: autocomplete, disabled: disabled, name: FormName(id), pattern: pattern,
       placeholder: " ", required: required, type: type.inputType, value: value, id: id,
-      class: [Kit.fieldInput] + `class`, inputmode: inputmode,
+      class: [Kit.fieldInput] + `class`, autocapitalize: autocapitalize, inputmode: inputmode,
+      spellcheck: spellcheck,
       aria: prefix == nil && help == nil && validity == nil
         ? nil
         : ARIA(
           describedby: [prefix?.id, help?.id, error?.id].compactMap { $0 },
           invalid: validity == nil ? nil : .true, fileID: fileID, line: line),
-      hx: hx, fileID: fileID, line: line)
+      hx: hx, attributes: attributes, fileID: fileID, line: line)
     var field: [any Flow] = [
       input,
       Label(for: id, class: [Kit.fieldLabel], children: [label], fileID: fileID, line: line),

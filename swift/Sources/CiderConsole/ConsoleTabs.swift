@@ -13,7 +13,6 @@ public struct ConsoleTabs: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let ariaLabel = site.text(of: ariaLabel, named: "ConsoleTabs ariaLabel")
     let tabs = [tab] + otherTabs
     site.requireDistinct(tabs.map(\.href), "ConsoleTabs", "tabs")
     content = [
@@ -27,13 +26,14 @@ public struct ConsoleTabs: FlowPart {
 
   /// One tab: its words and its page.
   public struct Tab: Sendable {
-    let label: String
+    let label: Words
     let href: URLValue
     let site: CallSite
 
+    /// `label` is checked where the tabs write it, naming this line.
     public init(label: Words, href: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      self.label = site.text(of: label, named: "ConsoleTabs.Tab label")
+      self.label = label
       site.requireURL(href, named: "ConsoleTabs.Tab href")
       self.href = href
       self.site = site

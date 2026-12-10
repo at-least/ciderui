@@ -1,11 +1,10 @@
 import CiderIcons
-import CiderKit
 import Testing
 import TypedHTML
 
 @testable import CiderConsole
 
-private func content(title: String, wordmark: Words) -> ConsoleContent {
+private func content(title: String, wordmark: String) -> ConsoleContent {
   ConsoleContent(
     sidebar: ConsoleSidebar(
       ariaLabel: "Console", home: "/", wordmark: wordmark, skipLabel: "Skip to Content",
