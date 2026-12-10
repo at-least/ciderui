@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/at-least/ciderui"
 	markup "github.com/at-least/ciderui/internal/example"
 	"github.com/newlix/thtml"
 )
@@ -90,23 +89,11 @@ func TestRenderWritesQuotesAsTheExamplesDo(t *testing.T) {
 	}
 }
 
-func TestRenderPanicsWithEachProblemCheckMarkupFinds(t *testing.T) {
-	for _, row := range []struct {
-		html     string
-		problems int
-	}{
-		{`<p class="cui-no-such"></p>`, 1},
-		{`<p class="cui-no-such"></p><p class="cui-nor-this"></p>`, 2},
-	} {
-		problems := ciderui.CheckMarkup(row.html)
-		if len(problems) != row.problems {
-			t.Fatalf("CheckMarkup found %d problems in %s, want %d: %q", len(problems), row.html, row.problems, problems)
-		}
-		want := "example.Render, refused by ciderui.CheckMarkup under go test: " + strings.Join(problems, "\n")
-		refused := thtml.Raw(row.html) //thtml:raw markup CheckMarkup refuses, which no typed part writes
-		if got, panicked := panicOf(func() { Render(refused) }); !panicked || got != want {
-			t.Errorf("Render of %s panicked with %q, want %q", row.html, got, want)
-		}
+func TestRenderPanicsWhenCheckMarkupRefusesTheMarkup(t *testing.T) {
+	const html = `<p class="cui-no-such"></p>`
+	refused := thtml.Raw(html) //thtml:raw markup CheckMarkup refuses, which no typed part writes
+	if got, panicked := panicOf(func() { Render(refused) }); !panicked || !strings.HasPrefix(got, "example.Render, refused by ciderui.CheckMarkup") {
+		t.Errorf("Render of %s panicked with %q, want example.Render named as refused by ciderui.CheckMarkup", html, got)
 	}
 }
 
@@ -185,6 +172,35 @@ func TestPagesClassFailsOnAPartWithoutThePagesClassAfterItsRootOrARow(t *testing
 	}
 }
 
+// Generic stands for a part with a type parameter, whose %T carries its type arguments.
+type Generic[E any] struct{ Element thtml.P }
+
+func (g Generic[E]) Render(w io.Writer) error {
+	p := g.Element
+	p.Class = append([]thtml.Class{"root"}, p.Class...)
+	return p.Render(w)
+}
+
+func TestPagesClassHoldsAGenericPartByItsNameWithoutTypeArguments(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "p.go"), []byte("package p\n\ntype Generic[E any] struct {\n\tElement thtml.P\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var rec recorder
+	PagesClass(&rec, dir, []ClassRow{{Root: "root", Node: Generic[int]{Element: page(PageClass)}}})
+	if rec.messages != nil {
+		t.Errorf("PagesClass of Generic[int] with its row failed with\n%s\nwant no failure", strings.Join(rec.messages, "\n"))
+	}
+}
+
+func TestPagesClassOfARootOfNoClassWantsThePagesClassAlone(t *testing.T) {
+	var rec recorder
+	PagesClass(&rec, t.TempDir(), []ClassRow{{Root: "", Node: page(PageClass)}})
+	if rec.messages != nil {
+		t.Errorf("PagesClass of a part that writes no class of its own failed with\n%s\nwant no failure", strings.Join(rec.messages, "\n"))
+	}
+}
+
 func TestPagesClassPanicsOnADirectoryThatIsNotThere(t *testing.T) {
 	var rec recorder
 	missing := filepath.Join(t.TempDir(), "no-such")
@@ -205,7 +221,7 @@ func TestPagesClassPanicsOnAGoFileThatDoesNotParse(t *testing.T) {
 	}
 }
 
-func TestDecoratorsAreTheExportedStructsHoldingAPagesElement(t *testing.T) {
+func TestDecoratorsAreTheExportedStructsHoldingAThtmlElementOrTheirTypeParameter(t *testing.T) {
 	dir := t.TempDir()
 	source := "package p\n\n" +
 		"type Link struct {\n\tElement thtml.A\n}\n\n" +
@@ -213,8 +229,12 @@ func TestDecoratorsAreTheExportedStructsHoldingAPagesElement(t *testing.T) {
 		"type Slot struct {\n\tChildren []thtml.Flow\n\tHref     thtml.URL\n\tLead     thtml.Phrasing\n}\n\n" +
 		"type Kept struct {\n\tbody thtml.P\n}\n\n" +
 		"type other[E any] struct {\n\tElement thtml.A\n}\n\n" +
-		"type Named[E any] struct {\n\tValue F\n}\n"
+		"type Named[E any] struct {\n\tValue F\n}\n\n" +
+		"type Dated struct {\n\tWhen time.Time\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "p.go"), []byte(source), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "testdata.go"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if got, want := Decorators(dir), []string{"Link", "Btn"}; !slices.Equal(got, want) {

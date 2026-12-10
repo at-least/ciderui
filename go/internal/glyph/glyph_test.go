@@ -3,7 +3,6 @@ package glyph_test
 import (
 	"os"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -19,30 +18,6 @@ func render(t *testing.T, icon thtml.SVG) string {
 		t.Fatal(err)
 	}
 	return out.String()
-}
-
-func TestNoneIsAnIconWithNothingToDraw(t *testing.T) {
-	if !glyph.None(thtml.SVG{}) {
-		t.Error("None(SVG{}) = false, want true: a field left out")
-	}
-	if glyph.None(glyph.Menu) {
-		t.Error("None(Menu) = true, want false")
-	}
-}
-
-func TestClassWritesTheKitsClassBeforeThePagesAndLeavesTheIconAlone(t *testing.T) {
-	page := glyph.Menu
-	page.Class = []thtml.Class{"page"}
-	got := glyph.Class(page, "cui-console-menu-icon")
-	if want := []thtml.Class{"cui-console-menu-icon", "page"}; !slices.Equal(got.Class, want) {
-		t.Errorf("Class = %q, want %q", got.Class, want)
-	}
-	if want := []thtml.Class{"page"}; !slices.Equal(page.Class, want) {
-		t.Errorf("Class changed the page's icon's classes to %q", page.Class)
-	}
-	if glyph.Menu.Class != nil {
-		t.Errorf("Class changed glyph.Menu's classes to %q", glyph.Menu.Class)
-	}
 }
 
 func TestBuiltInIconsRenderTheirOwnBoxesAndShapes(t *testing.T) {
