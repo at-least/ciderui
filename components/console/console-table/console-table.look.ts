@@ -261,10 +261,17 @@ look(import.meta.dirname, [
       },
       {
         target: "tbody tr:first-child",
+        want: kit(
+          "below 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
+          { display: "grid" },
+        ),
+      },
+      {
+        target: "tbody tr:first-child",
         chromium: "the labels' column as wide as the widest label, which WebKit shapes in Inter a fraction wider",
         want: kit(
           "below 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
-          { display: "grid", "grid-template-columns": { 639: "87.625px 536.375px", 390: "87.625px 287.375px" } },
+          { "grid-template-columns": { 639: "87.625px 536.375px", 390: "87.625px 287.375px" } },
         ),
       },
       { target: "tbody tr:first-child", want: asc(testflightNarrow, "list", ["column-gap", "row-gap"]) },

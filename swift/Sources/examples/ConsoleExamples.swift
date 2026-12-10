@@ -724,8 +724,7 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  // a linked row's other controls take their own pointer: a button in one row, a link in the next, so the
-  // link's touch target, 44pt round its line, does not reach over the button of a stacked row
+  // a linked row's other controls take their own pointer
   Example(console: "table", id: "linked") {
     [
       ConsoleTable(
@@ -733,12 +732,12 @@ let consoleExamples: [Example] = [
           ConsoleTableCell(href: "#shop", label: "Shop App")
         },
         otherColumns: [
-          ConsoleTableColumn(label: "Actions") { row in
-            row == 0 ? ConsoleButton(label: "Edit…", action: .button(), variant: .plain) : nil
+          ConsoleTableColumn(label: "Actions") { _ in
+            ConsoleButton(label: "Edit…", action: .button(), variant: .plain)
           },
-          ConsoleTableColumn(label: "Docs") { row in row == 1 ? textLink("#docs", "Docs") : nil },
+          ConsoleTableColumn(label: "Docs") { _ in textLink("#docs", "Docs") },
         ],
-        rows: [0, 1])
+        rows: [0])
     ]
   },
 
