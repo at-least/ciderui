@@ -27,7 +27,7 @@ private func expectTrap(
 @Test func aPageOfNoTitleTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = Page(lang: "en", title: " ", stylesheet: "/site.css", children: [])
+    _ = Page(lang: "en", title: " ", children: [])
   }
   expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
 }
@@ -78,17 +78,9 @@ private func expectTrap(
 @Test func aPageOfNoLangTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = Page(lang: "", title: "x", stylesheet: "/site.css", children: [])
+    _ = Page(lang: "", title: "x", children: [])
   }
   expectTrap(result, line: line, #"LanguageTag "": a language tag is BCP 47's"#)
-}
-
-@Test func aPageOfNoStylesheetTraps() async {
-  let line = #line + 1
-  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = Page(lang: "en", title: "x", stylesheet: "", children: [])
-  }
-  expectTrap(result, line: line, "Page stylesheet is empty: give the URL it links to")
 }
 
 @Test func aPartGivenAKitClassTraps() async {

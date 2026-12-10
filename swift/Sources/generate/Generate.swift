@@ -7,6 +7,12 @@ enum Generate {
     try lucide.source.write(
       toFile: repositoryRoot + "/" + lucidePath, atomically: true, encoding: .utf8)
     print("wrote \(lucidePath): \(lucide.icons.count) icons of lucide-static \(lucide.version)")
+    for sheet in stylesheets {
+      let css = try String(contentsOfFile: repositoryRoot + "/" + sheet.distPath, encoding: .utf8)
+      try sheet.source(css: css).write(
+        toFile: repositoryRoot + "/" + sheet.generatedPath, atomically: true, encoding: .utf8)
+      print("wrote \(sheet.generatedPath) from \(sheet.distPath)")
+    }
   }
 }
 

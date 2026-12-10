@@ -5,12 +5,12 @@ import TypedHTML
 
 @Test func aPageWritesTheDocumentAroundItsParts() {
   let page = Page(
-    lang: "zh-Hant", title: "Store", stylesheet: "/ciderui/site.css",
+    lang: "zh-Hant", title: "Store",
     head: [Link(href: "/site.css", rel: "stylesheet")],
     children: [Main(id: "main", tabindex: -1, children: [Ribbon(children: ["Hi"])])])
   #expect(
     page.document.render()
-      == #"<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Store</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="/ciderui/site.css" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body><main id="main" tabindex="-1"><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Hi</p></div></div></main></body></html>"#
+      == #"<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Store</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="\#(SiteStylesheet.path)" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body><main id="main" tabindex="-1"><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Hi</p></div></div></main></body></html>"#
   )
   #expect(page.document.check() == [])
 }

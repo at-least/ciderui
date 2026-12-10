@@ -3,7 +3,7 @@ import CiderSite
 import TypedHTML
 
 let page = Page(
-  lang: "en", title: "Sign In", stylesheet: "/ciderui/site.css",
+  lang: "en", title: "Sign In",
   children: [
     GlobalNav(
       wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),

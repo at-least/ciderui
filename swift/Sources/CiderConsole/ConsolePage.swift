@@ -6,18 +6,16 @@ public struct ConsolePage: Sendable {
 
   /// `overlays` (its `ConsoleDialog`s) are written after the content, outside the `<main>` a page's script may swap.
   public init(
-    lang: LanguageTag, stylesheet: URLValue, head: [any Metadata] = [],
+    lang: LanguageTag, head: [any Metadata] = [],
     scheme: ConsoleScheme? = nil,
     content: ConsoleContent, overlays: [any Flow] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
-    site.requireURL(stylesheet, named: "ConsolePage stylesheet")
     let kit: [any Metadata] = [
       Meta(
         name: "viewport", content: "width=device-width, initial-scale=1", fileID: fileID, line: line
       ),
-      Link(href: stylesheet, rel: "stylesheet", fileID: fileID, line: line),
+      Link(href: URLValue(ConsoleStylesheet.path), rel: "stylesheet", fileID: fileID, line: line),
     ]
     document = Document(
       class: scheme.map { [$0.class] } ?? [], lang: lang,

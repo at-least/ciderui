@@ -20,16 +20,16 @@ Where a check went:
 
 | | compile | by construction | runtime | check() | gone | total |
 |---|---|---|---|---|---|---|
-| site | 16 | 1 | 16 | 1 | 1 | 35 |
-| console | 23 | 10 | 31 | 1 | 1 | 66 |
-| both | 39 | 11 | 47 | 2 | 2 | 101 |
+| site | 16 | 2 | 15 | 1 | 1 | 35 |
+| console | 23 | 11 | 30 | 1 | 1 | 66 |
+| both | 39 | 13 | 45 | 2 | 2 | 101 |
 
 The runtime rows by rule (a test derives this table and the one above from the rows below, decision 100):
 
 | rule | rows |
 |---|---|
 | Words | 27 |
-| URL | 8 |
+| URL | 6 |
 | ID | 4 |
 | kit class | 2 |
 | two hrefs | 2 |
@@ -42,7 +42,7 @@ trap in each element a part builds of them, not counted:
 
 | call | rule | sites |
 |---|---|---|
-| `requireURL` | an empty URL | 8 |
+| `requireURL` | an empty URL | 6 |
 | `requirePageClasses` | a page's class of the kit's | 16 |
 | `requireDistinct` | two items of one href | 2 |
 | `require` | a page's `data-*` of the button's own, in `ConsoleButton.ScriptData`'s init | 1 |
@@ -83,7 +83,7 @@ trap in each element a part builds of them, not counted:
 | 29 | `need.Unset` OptionGroup `Input.Value` | a radio's value is its `OptionGroup.Option(value:)`; no parameter for the input's | by construction |
 | 30 | `need.Unset` OptionGroup `Input.Checked` | no `checked:`: `value:` decides it (`option-checked`) | compile |
 | 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang: LanguageTag)`: a `String` does not compile (`page-lang-from-string`); `""` traps where `Document` takes it | runtime (lang) |
-| 32 | `need.Field(…, "a Stylesheet")` | `stylesheet: URLValue`; `""` traps | runtime (URL) |
+| 32 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `SiteStylesheet.path` (decision 90) | by construction |
 | 33 | `site.Page` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | a site's test calls `page.document.check()`; every example is checked as a fragment | check() |
 | 34 | the same on `CheckMarkup`'s kit rules | gone for a site's own markup: no part sees an element the site builds; the parts' own cannot break them (`Kit` internal, `kit-class`; its classes held to ciderui's stylesheets) | gone |
 | 35 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` holding the kit's class (but `TypeStyle`'s, `Scheme`'s) traps | runtime (kit class) |
@@ -148,7 +148,7 @@ trap in each element a part builds of them, not counted:
 | 60 | `need.Field` Tabs[i] "an Href" | `href: URLValue`; `""` traps on the tab's line | runtime (URL) |
 | 61 | `ConsoleTabs` panics on two tabs of one href | traps naming both places | runtime (two hrefs) |
 | 62 | `need.Field(document.Page Owner, "a Lang")` | `ConsolePage(lang: LanguageTag)` (`console-page-lang-from-string`); `""` traps | runtime (lang) |
-| 63 | `need.Field(…, "a Stylesheet")` | `stylesheet: URLValue`; `""` traps | runtime (URL) |
+| 63 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `ConsoleStylesheet.path` (decision 90) | by construction |
 | 64 | `ConsolePage` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | `page.document.check()`; every example checked as a fragment | check() |
 | 65 | the same on `CheckMarkup`'s kit rules | gone, as the site set's row 34 (`console-kit-class`, `console-scheme-class`) | gone |
 | 66 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` (a plot's, a bar's, a table body's) holding the kit's class (but `ConsoleTypeStyle`'s) traps | runtime (kit class) |
@@ -167,7 +167,7 @@ trap in each element a part builds of them, not counted:
 | `site.Message[E]{Element, Error}` | `Message(content:error:id:class:)`, `Message.Content` |
 | `site.OptionGroup{Input, Value, Options}`, `Option` | `OptionGroup(name:value:options:disabled:required:class:)`, `OptionGroup.Option(value:title:detail:)` |
 | `site.Prose`, `site.Ribbon` | `Prose(children:)`, `Ribbon(children:)` |
-| `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:stylesheet:head:children:)` |
+| `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:head:children:)` |
 | `site.Type…` | `TypeStyle`; none in Go: `Scheme` |
 | `ConsoleBadge`, `ConsoleBanner`, `ConsoleStatus` | `ConsoleBadge(label:color:)`, `ConsoleBanner(color:title:body:actions:)`, `ConsoleStatus(label:detail:color:)` |
 | `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:scriptData:)` and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Variant?`, `.Size?`, `.ScriptData` |
@@ -180,7 +180,7 @@ trap in each element a part builds of them, not counted:
 | `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:class:hx:)`, `.Control`, `.InputKind` |
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |
 | `ConsoleMessage[E]{Element, Error}` | `ConsoleMessage(content:error:id:class:)`, `.Content` |
-| `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:stylesheet:head:scheme:content:overlays:)` |
+| `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:head:scheme:content:overlays:)` |
 | `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:footer:section:otherSections:current:)`, `.Section(title:item:otherItems:)`, `.Item(href:label:icon:)` |
 | `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `ConsoleTableColumn<Row>(label:figure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(href:label:detail:)` |
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |

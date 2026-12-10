@@ -3,4 +3,4 @@ import CiderConsole
 
 let lang = "en"
 let page = ConsolePage(
-  lang: lang, stylesheet: "/console.css", content: ConsoleContent(title: "Jobs"))
+  lang: lang, content: ConsoleContent(title: "Jobs"))

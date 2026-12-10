@@ -148,18 +148,10 @@ private func tableOfAnEmptyColumn() {
   expectTrap(result, line: line, "ID \"\": an id is one token")
 }
 
-@Test func aPageOfNoStylesheetTraps() async {
-  let line = #line + 1
-  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsolePage(lang: "en", stylesheet: "", content: ConsoleContent(title: "Jobs"))
-  }
-  expectTrap(result, line: line, "ConsolePage stylesheet is empty")
-}
-
 @Test func aPageOfNoLangTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsolePage(lang: "", stylesheet: "/console.css", content: ConsoleContent(title: "Jobs"))
+    _ = ConsolePage(lang: "", content: ConsoleContent(title: "Jobs"))
   }
   expectTrap(result, line: line, "LanguageTag \"\": a language tag is BCP 47's")
 }

@@ -63,7 +63,7 @@ import CiderSite
 import TypedHTML
 
 let page = Page(
-  lang: "en", title: "Sign In", stylesheet: "/ciderui/site.css",
+  lang: "en", title: "Sign In",
   children: [
     GlobalNav(
       wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
@@ -86,7 +86,7 @@ let page = Page(
 let html = page.document.render()
 ```
 
-A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`.
+A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, as `text/css; charset=utf-8` with `Cache-Control: public, max-age=31536000, immutable`, and this repository's `fonts/` at `/ciderui/fonts/`.
 
 ### A Zola site
 

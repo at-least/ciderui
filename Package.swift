@@ -39,11 +39,13 @@ let package = Package(
       swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderSiteTests",
-      dependencies: ["CiderSite", "CiderKit", "CiderIcons", "ExampleSupport", typedHTML],
+      dependencies: [
+        "CiderSite", "CiderKit", "CiderIcons", "ExampleSupport", "generate", typedHTML,
+      ],
       path: "swift/Tests/CiderSiteTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderConsoleTests",
-      dependencies: ["CiderConsole", "CiderIcons", "ExampleSupport", typedHTML],
+      dependencies: ["CiderConsole", "CiderIcons", "ExampleSupport", "generate", typedHTML],
       path: "swift/Tests/CiderConsoleTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderIconsTests", dependencies: ["CiderIcons", "generate", typedHTML],

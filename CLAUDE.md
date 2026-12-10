@@ -25,7 +25,10 @@ is written for agents.
   added before the code that makes it); `swift/scripts/linux.sh`, the products cross-compiled with
   the Static Linux SDK and the tests in Docker's `swift:6.4.2` (decision 91: the swift.org toolchain
   and the SDK it names); `swift run generate` rewrites
-  `swift/Sources/CiderIcons/Lucide.generated.swift` from `swift/spec/lucide/` (never edited by hand).
+  `swift/Sources/CiderIcons/Lucide.generated.swift` from `swift/spec/lucide/` and
+  `swift/Sources/*/*Stylesheet.generated.swift` from `dist/` (never edited by hand): after a
+  change of the look, the Go gate (which writes `dist/`), then `swift run generate`, then the
+  Swift gate.
 - `go run ./scripts/docker go test -count=1 -tags browser ./test/probes` — runs `reference/`'s nine
   local-page probes again in the image; a failure is a claim about its Chromium that no longer
   holds, not a failing commit (decision 64). The probes that read a live site are run by hand.
