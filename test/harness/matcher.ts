@@ -1,6 +1,8 @@
 import { expect as base } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { same } from "./normalize.ts";
+import { playwrightDriver } from "./driver.ts";
+import type { Driver } from "./driver.ts";
 import { computeTokens, readValues } from "./read.ts";
 import type { Want } from "./want.ts";
 
@@ -53,26 +55,31 @@ export function verdict(look: Look, read: Readonly<Record<string, string>>): { p
   };
 }
 
+// a look read in the page through any driver: every property in one getComputedStyle, a token's want computed beside
+// the target, each side in one engine's spelling (normalize.ts)
+export async function judge(driver: Driver, look: Look): Promise<{ pass: boolean; message: string }> {
+  const read = await driver.evaluate(readValues, {
+    selector: look.target,
+    pseudo: look.pseudo,
+    props: [...look.wants.keys()],
+  });
+  const tokens = [...look.wants].flatMap(([prop, want]) =>
+    want.computed === undefined ? [] : [{ prop, want, pair: [want.computed, want.value] as const }],
+  );
+  const computed =
+    tokens.length === 0
+      ? []
+      : await driver.evaluate(computeTokens, { selector: look.target, pairs: tokens.map((token) => token.pair) });
+  const wants = new Map(look.wants);
+  tokens.forEach(({ prop, want }, i) => {
+    wants.set(prop, { value: computed[i] ?? "", source: want.source });
+  });
+  return verdict({ ...look, wants }, read);
+}
+
 export const expect = base.extend({
-  // every property of the look in one getComputedStyle, each side in one engine's spelling (normalize.ts)
   async toMatchLook(page: Page, look: Look) {
-    const read = await page.evaluate(readValues, {
-      selector: look.target,
-      pseudo: look.pseudo,
-      props: [...look.wants.keys()],
-    });
-    const tokens = [...look.wants].flatMap(([prop, want]) =>
-      want.computed === undefined ? [] : [{ prop, want, pair: [want.computed, want.value] as const }],
-    );
-    const computed =
-      tokens.length === 0
-        ? []
-        : await page.evaluate(computeTokens, { selector: look.target, pairs: tokens.map((token) => token.pair) });
-    const wants = new Map(look.wants);
-    tokens.forEach(({ prop, want }, i) => {
-      wants.set(prop, { value: computed[i] ?? "", source: want.source });
-    });
-    const { pass, message } = verdict({ ...look, wants }, read);
+    const { pass, message } = await judge(playwrightDriver(page), look);
     return { pass, name: "toMatchLook", message: () => message };
   },
 });

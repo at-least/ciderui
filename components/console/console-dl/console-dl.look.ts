@@ -42,6 +42,7 @@ look(import.meta.dirname, [
       },
       {
         target: ".cui-console-dl",
+        safari: "the labels' column as wide as the longest label, a text's width, which Safari draws in SF",
         want: kit("a label column as wide as its longest label, the values in the rest", {
           "grid-template-columns": { 1200: "76.8281px 1115.17px", 640: "76.8281px 555.172px" },
         }),

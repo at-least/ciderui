@@ -11,18 +11,22 @@
     "prettier": "3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.75.0",
+    "webdriverio": "10.2.0"
   },
   "scripts": {
     "dist": "node scripts/dist.ts",
     "gate": "node scripts/gate.ts",
-    "pw": "node scripts/pw.ts"
+    "pw": "node scripts/pw.ts",
+    "safari": "node scripts/safari.ts"
   },
   "engines": {
     "node": ">=24.18.1"
   },
   "allowScripts": {
     "@parcel/watcher": false,
-    "fsevents": false
+    "fsevents": false,
+    "edgedriver": false,
+    "geckodriver": false
   }
 }

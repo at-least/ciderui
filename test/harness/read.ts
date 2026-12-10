@@ -7,11 +7,12 @@
 // - a content of attr(<name>) is the attribute's value as CSS writes a string, which Firefox draws and reports unresolved;
 // - a user-select of auto is its nearest ancestor's not auto, inherited as Chromium and WebKit compute it, where Firefox
 //   reports auto (and selects as they do).
-export interface ReadArgs {
+// a type, not an interface: an interface is no Json (driver.ts), having no index signature
+export type ReadArgs = {
   readonly selector: string;
   readonly pseudo: string | null;
   readonly props: readonly string[];
-}
+};
 
 // every function it calls is inside it: page.evaluate sends its source alone
 export function readValues({ selector, pseudo, props }: ReadArgs): Record<string, string> {
@@ -139,10 +140,11 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
   return Object.fromEntries(props.map((prop) => [prop, read(prop)]));
 }
 
-export interface ComputeArgs {
+// a type, not an interface: an interface is no Json (driver.ts), having no index signature
+export type ComputeArgs = {
   readonly selector: string;
   readonly pairs: readonly (readonly [prop: string, value: string])[];
-}
+};
 
 // each token's value as the engine computes it on a block beside the target (a custom element, which no part's
 // `> div` rule selects), so an em is the target's parent's
@@ -151,15 +153,18 @@ export function computeTokens({ selector, pairs }: ComputeArgs): string[] {
   if (el?.parentElement == null) {
     throw new Error(`no element with a parent for ${selector}`);
   }
-  const probe = document.createElement("cui-tb-probe");
-  el.parentElement.append(probe);
-  try {
-    return pairs.map(([prop, value]) => {
-      probe.style.cssText = "display: block";
-      probe.style.setProperty(prop, value);
+  const parent = el.parentElement;
+  // a block of its own for each token: Safari 27.2 reads a block restyled in place at its first style (15px read 16px),
+  // which WebKit on Linux does not, so npm run safari is its test (console-table's "table phone")
+  return pairs.map(([prop, value]) => {
+    const probe = document.createElement("cui-tb-probe");
+    probe.style.cssText = "display: block";
+    probe.style.setProperty(prop, value);
+    parent.append(probe);
+    try {
       return getComputedStyle(probe).getPropertyValue(prop);
-    });
-  } finally {
-    probe.remove();
-  }
+    } finally {
+      probe.remove();
+    }
+  });
 }

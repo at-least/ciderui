@@ -1,15 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { failedFaces, listenForCancelledClicks, matchesMedia, playwrightDriver } from "./driver.ts";
+import type { Driver } from "./driver.ts";
+import { settle } from "./input.ts";
 
 export const root = join(import.meta.dirname, "..", "..");
-
-declare global {
-  interface Window {
-    // while true, a click is cancelled before the page sees it: look.ts's release of a press
-    cuiCancelClicks: boolean;
-  }
-}
 
 export type Set = "site" | "console";
 
@@ -17,24 +13,25 @@ export type Set = "site" | "console";
 // taken with it (reference/tracking/)
 export const chromiumArgs: readonly string[] = ["--font-render-hinting=none"];
 
-// the fonts come from an origin the context answers while the page stays about:blank, so (0, 0) hovers nothing and a
-// #fragment link stays on the page
+// Playwright's fonts come from an origin the context answers while the page stays about:blank, so (0, 0) hovers
+// nothing and a #fragment link stays on the page; Safari's from the run's own server (test/safari/)
 const fontsOrigin = "http://ciderui.test/fonts/";
 
-const sheets = new Map<Set, string>();
+const sheets = new Map<string, string>();
 
-// dist/<set>.css as it ships, its fonts' urls moved to fontsOrigin; a form left unmoved would load from about:blank and
-// fail with no error, the text drawn in a fallback face
-function sheet(set: Set): string {
-  const cached = sheets.get(set);
+// dist/<set>.css as it ships, its fonts' urls moved to fonts; a form left unmoved would load from the page's own
+// address and fail with no error, the text drawn in a fallback face
+function sheet(set: Set, fonts: string): string {
+  const key = `${set} ${fonts}`;
+  const cached = sheets.get(key);
   if (cached !== undefined) {
     return cached;
   }
-  const css = readFileSync(join(root, "dist", `${set}.css`), "utf8").replaceAll("url(fonts/", `url(${fontsOrigin}`);
+  const css = readFileSync(join(root, "dist", `${set}.css`), "utf8").replaceAll("url(fonts/", `url(${fonts}`);
   if (/url\(["']?(\.\.\/)*fonts\//.test(css)) {
-    throw new Error(`dist/${set}.css names its fonts in a form page.ts does not move to ${fontsOrigin}`);
+    throw new Error(`dist/${set}.css names its fonts in a form page.ts does not move to ${fonts}`);
   }
-  sheets.set(set, css);
+  sheets.set(key, css);
   return css;
 }
 
@@ -50,10 +47,11 @@ export interface Body {
 }
 
 // the document of an example: a dark one inside a cui-dark section (a dark part of a light page, where a part is read
-// in one), in the page's language
-export function html(set: Set, body: Body): string {
+// in one), in the page's language, the window's width its layout's as a page's viewport sets it (a phone's Safari lays
+// out 980px without it), its fonts from fonts
+export function html(set: Set, body: Body, fonts: string = fontsOrigin): string {
   const shown = body.dark ? `<section class="cui-dark">${body.example}</section>` : body.example;
-  return `<!doctype html><html lang="${body.lang}"><head><meta charset="utf-8"><style>${sheet(set)}</style></head><body>${shown}</body></html>`;
+  return `<!doctype html><html lang="${body.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${sheet(set, fonts)}</style></head><body>${shown}</body></html>`;
 }
 
 export interface PageOptions {
@@ -62,34 +60,6 @@ export interface PageOptions {
   readonly touch: boolean;
   readonly forcedColors: boolean;
   readonly reducedMotion: boolean;
-}
-
-// waits two frames, then for every finite animation and transition running, then two frames more
-export async function settle(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    const frames = (): Promise<void> =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        });
-      });
-    await frames();
-    const running = document
-      .getAnimations()
-      .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.all(
-      running.map((a) =>
-        a.finished.catch((error: unknown) => {
-          if (!(error instanceof DOMException && error.name === "AbortError")) {
-            throw error;
-          }
-        }),
-      ),
-    );
-    await frames();
-  });
 }
 
 async function routeFonts(context: BrowserContext): Promise<void> {
@@ -113,37 +83,25 @@ export async function open(browser: Browser, set: Set, body: Body, options: Page
   await routeFonts(context);
   const page = await context.newPage();
   await page.setContent(html(set, body));
-  await page.evaluate(() => {
-    window.cuiCancelClicks = false;
-    addEventListener(
-      "click",
-      (event) => {
-        if (window.cuiCancelClicks) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        }
-      },
-      { capture: true },
-    );
-  });
-  const failed = await page.evaluate(() =>
-    document.fonts.ready.then((faces) =>
-      [...faces]
-        .filter((face) => face.status === "error")
-        .map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(" ")),
-    ),
-  );
+  await ready(playwrightDriver(page), options);
+  return page;
+}
+
+// a page loaded made ready for a case: clicks cancellable, every face loaded, the emulated media what the case asked,
+// settled
+export async function ready(driver: Driver, options: Pick<PageOptions, "touch" | "forcedColors">): Promise<void> {
+  await driver.evaluate(listenForCancelledClicks, undefined);
+  const failed = await driver.evaluate(failedFaces, undefined);
   if (failed.length > 0) {
     throw new Error(`font faces did not load: ${failed.join("; ")}`);
   }
-  const hover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+  const hover = await driver.evaluate(matchesMedia, "(hover: hover)");
   if (hover === options.touch) {
     throw new Error(`(hover: hover) is ${String(hover)} on a page of touch ${String(options.touch)}`);
   }
-  const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+  const forced = await driver.evaluate(matchesMedia, "(forced-colors: active)");
   if (forced !== options.forcedColors) {
     throw new Error(`(forced-colors: active) is ${String(forced)} on a page asked for ${String(options.forcedColors)}`);
   }
-  await settle(page);
-  return page;
+  await settle(driver);
 }

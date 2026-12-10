@@ -12,7 +12,9 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { chromiumArgs, settle } from "../../test/harness/page.ts";
+import { playwrightDriver } from "../../test/harness/driver.ts";
+import { settle } from "../../test/harness/input.ts";
+import { chromiumArgs } from "../../test/harness/page.ts";
 
 interface Target {
   readonly probe: string;
@@ -120,13 +122,13 @@ async function readTarget(page: Page, select: string): Promise<Read> {
   const { x, y } = await center(page, select);
   // the rest is read with the pointer in the window's corner, off every button
   await page.mouse.move(1, height - 1);
-  await settle(page);
+  await settle(playwrightDriver(page));
   const rest = await styles(page, select, false, false);
   await page.mouse.move(x, y);
-  await settle(page);
+  await settle(playwrightDriver(page));
   const hover = await styles(page, select, true, false);
   await page.mouse.down();
-  await settle(page);
+  await settle(playwrightDriver(page));
   const press = await styles(page, select, true, true);
   await page.mouse.up();
   await page.mouse.move(1, height - 1);
@@ -161,7 +163,7 @@ async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<s
     const probes: Record<string, Record<number, Read>> = {};
     for (const width of widths) {
       await page.setViewportSize({ width, height });
-      await settle(page);
+      await settle(playwrightDriver(page));
       for (const { probe, select } of spec.targets) {
         (probes[probe] ??= {})[width] = await readTarget(page, select);
       }

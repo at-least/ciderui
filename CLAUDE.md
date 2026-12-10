@@ -18,6 +18,9 @@ is written for agents.
   every look table and sweep in Playwright's image, Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install` first in a new
   checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`, seconds, in a
   container kept for the checkout; `CIDERUI_FIREFOX=1` adds Firefox, at integration.
+- `npm run safari -- [--ios] [<part>...]` — the look tables in real Safari on this Mac's host, or with
+  `--ios` on the iOS simulator's iPhone (the checkout's own device), at integration on `main`. The
+  screen must be unlocked and shown; the run sets the Mac's appearance light and gives it back.
 - `go run ./scripts/port-records` — writes the records the look tables read from the Go records:
   `reference/apple.com/records/` (the probes of `record(...)` calls of a page imported from there),
   `reference/asc/records/` (of `asc(...)` calls) and its `tokens.ts` (the toolkit tokens a table

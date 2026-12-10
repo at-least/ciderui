@@ -1,10 +1,15 @@
 import { readFileSync } from "node:fs";
 import { test } from "@playwright/test";
+import { playwrightDriver } from "./driver.ts";
+import type { Driver } from "./driver.ts";
 import { expect } from "./matcher.ts";
-import { give, put, release } from "./input.ts";
-import { open, settle } from "./page.ts";
+import type { Look } from "./matcher.ts";
+import { give, put, release, settle } from "./input.ts";
+import { open } from "./page.ts";
+import type { Body } from "./page.ts";
 import { plan } from "./plan.ts";
-import type { Case, PlannedCase } from "./plan.ts";
+import type { Case, Check, PlannedCase, PlannedLook } from "./plan.ts";
+import type { Width } from "./want.ts";
 
 // a look table imports from here alone
 export { asc, kit, record, tb } from "./want.ts";
@@ -19,48 +24,106 @@ export function skipped(testCase: Pick<PlannedCase, "forcedColors">, browserName
   return undefined;
 }
 
+// why a check is not read in an engine, or undefined where it is
+export function checkSkipped(check: Check, browserName: string): string | undefined {
+  return check.chromium !== undefined && browserName !== "chromium" ? check.chromium : undefined;
+}
+
+// the example's document, as a case shows it
+export function body(testCase: PlannedCase): Body {
+  return { example: readFileSync(testCase.example, "utf8").trim(), dark: testCase.dark, lang: testCase.lang };
+}
+
+export interface Run {
+  readonly driver: Driver;
+  // the widths the browser reads the case at: its own, or those of them a fixed window can take
+  readonly widths: readonly Width[];
+  // why a check is not read here, or undefined where it is
+  readonly skip: (check: Check) => string | undefined;
+  // a check's look, judged as the run reports it
+  readonly judge: (look: Look) => Promise<void>;
+  readonly note: (target: string, reason: string) => void;
+}
+
+// a case on a page loaded at its first width: its inputs, then at each width each check, its state put on by real
+// input and taken off again
+export async function runCase(part: string, css: string, testCase: PlannedCase, run: Run): Promise<void> {
+  const { driver } = run;
+  await give(driver, testCase.inputs, testCase.firstFrame);
+  for (const [width, checks] of testCase.steps) {
+    if (!run.widths.includes(width)) {
+      continue;
+    }
+    if (width !== testCase.first) {
+      await driver.resize(width, testCase.height);
+      await settle(driver);
+    }
+    for (const { check, wants } of checks) {
+      const reason = run.skip(check);
+      if (reason !== undefined) {
+        run.note(check.target, reason);
+        continue;
+      }
+      await put(driver, check.on ?? check.target, check.state);
+      const state =
+        check.state === undefined
+          ? ""
+          : ` ${check.state === "focus" ? "focused" : `${check.state}ed`}${check.on === undefined ? "" : ` on ${check.on}`}`;
+      await run.judge({
+        label: `${part} ${testCase.name} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`,
+        target: check.target,
+        pseudo: check.pseudo ?? null,
+        wants,
+        css,
+      });
+      await release(driver, check.state);
+    }
+  }
+}
+
+// while a run collects (test/safari/), look() hands it each table instead of declaring Playwright's tests
+let collecting: PlannedLook[] | undefined;
+
+// the planned tables of the look files load() imports, as look() declares them
+export async function collect(load: () => Promise<void>): Promise<readonly PlannedLook[]> {
+  collecting = [];
+  try {
+    await load();
+    return collecting;
+  } finally {
+    collecting = undefined;
+  }
+}
+
 // look declares a part's cases, a test each: dir is the part's directory (import.meta.dirname), its examples the
 // committed ones, its stylesheet dist/<set>.css as it ships
 export function look(dir: string, cases: readonly Case[]): void {
-  const { set, part, css, cases: planned } = plan(dir, cases);
-  for (const testCase of planned) {
+  const planned = plan(dir, cases);
+  if (collecting !== undefined) {
+    collecting.push(planned);
+    return;
+  }
+  const { set, part, css } = planned;
+  for (const testCase of planned.cases) {
     test(`${part} ${testCase.name}`, async ({ browser, browserName }) => {
       const skip = skipped(testCase, browserName);
       test.skip(skip !== undefined, skip);
-      const body = { example: readFileSync(testCase.example, "utf8").trim(), dark: testCase.dark, lang: testCase.lang };
-      const page = await open(browser, set, body, {
+      const page = await open(browser, set, body(testCase), {
         width: testCase.first,
         height: testCase.height,
         touch: testCase.touch,
         forcedColors: testCase.forcedColors,
         reducedMotion: testCase.reducedMotion,
       });
-      await give(page, testCase.inputs, testCase.firstFrame);
-      for (const [width, checks] of testCase.steps) {
-        if (width !== testCase.first) {
-          await page.setViewportSize({ width, height: testCase.height });
-          await settle(page);
-        }
-        for (const { check, wants } of checks) {
-          if (check.chromium !== undefined && browserName !== "chromium") {
-            test.info().annotations.push({ type: "chromium alone", description: `${check.target}: ${check.chromium}` });
-            continue;
-          }
-          await put(page, check.on ?? check.target, check.state);
-          const state =
-            check.state === undefined
-              ? ""
-              : ` ${check.state === "focus" ? "focused" : `${check.state}ed`}${check.on === undefined ? "" : ` on ${check.on}`}`;
-          await expect.soft(page).toMatchLook({
-            label: `${part} ${testCase.name} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`,
-            target: check.target,
-            pseudo: check.pseudo ?? null,
-            wants,
-            css,
-          });
-          await release(page, check.state);
-        }
-      }
+      await runCase(part, css, testCase, {
+        driver: playwrightDriver(page),
+        widths: [...testCase.steps.keys()],
+        skip: (check) => checkSkipped(check, browserName),
+        judge: (look) => expect.soft(page).toMatchLook(look),
+        note: (target, reason) => {
+          test.info().annotations.push({ type: "chromium alone", description: `${target}: ${reason}` });
+        },
+      });
       await page.context().close();
     });
   }

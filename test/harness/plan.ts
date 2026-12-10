@@ -17,8 +17,11 @@ export interface Check {
   // where the state is put on, where it is not the target: a label read while its input has the focus
   readonly on?: string;
   // why the check is read in Chromium alone: a value of a text's box (its width, its line's height, a measure in
-  // ch), which WebKit draws in Inter a fraction wider
+  // ch), which WebKit on Linux draws in Inter a fraction wider and Safari in SF
   readonly chromium?: string;
+  // why the check is not read in Safari, where WebKit on Linux reads it: a text's box, which Safari draws in the
+  // system's font (SF) and every engine of the image in Inter
+  readonly safari?: string;
   readonly want: Wanted;
 }
 

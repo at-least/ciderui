@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
+import { playwrightDriver } from "./driver.ts";
 import { focus, give, rest } from "./input.ts";
 import { defaultHeight as height, open, root } from "./page.ts";
 import type { Set } from "./page.ts";
@@ -23,14 +24,14 @@ test("focus presses Tab from the page's start, wherever the focus was, and draws
 }) => {
   const page = await example(browser, "console", "console-tabs", "tabs");
   await page.locator('[href="#releases"]').focus();
-  expect(await focus(page, '[href="#issues"]')).toBe(2);
+  expect(await focus(playwrightDriver(page), '[href="#issues"]')).toBe(2);
   const read = await page.evaluate(() => ({
     focused: document.activeElement?.getAttribute("href"),
     visible: document.activeElement?.matches(":focus-visible"),
     mark: document.getElementById("cui-tab-start"),
   }));
   expect(read).toEqual({ focused: "#issues", visible: true, mark: null });
-  await expect(focus(page, ".cui-console-tabs")).rejects.toThrow(
+  await expect(focus(playwrightDriver(page), ".cui-console-tabs")).rejects.toThrow(
     ".cui-console-tabs took no focus in 60 presses of Tab: is it a control the keyboard reaches?",
   );
   await page.context().close();
@@ -38,7 +39,7 @@ test("focus presses Tab from the page's start, wherever the focus was, and draws
 
 test("a click input opens what it clicks, and the pointer then rests on nothing", async ({ browser }) => {
   const page = await example(browser, "console", "console-disclosure", "disclosure");
-  await give(page, [{ click: ".cui-console-disclosure:last-child > summary" }], false);
+  await give(playwrightDriver(page), [{ click: ".cui-console-disclosure:last-child > summary" }], false);
   const read = await page.evaluate(() => ({
     open: document.querySelector(".cui-console-disclosure:last-child")?.hasAttribute("open"),
     hovered: [...document.querySelectorAll(":hover")].filter(
@@ -71,7 +72,11 @@ test("a click held at its first frame reads what it started at its start, settle
   const chevron = ".cui-accordion-item:nth-child(2) svg";
   const turn = async (firstFrame: boolean): Promise<string> => {
     const page = await example(browser, "site", "accordion", "accordion");
-    await give(page, [{ click: ".cui-accordion-item:nth-child(2) > .cui-accordion-title" }], firstFrame);
+    await give(
+      playwrightDriver(page),
+      [{ click: ".cui-accordion-item:nth-child(2) > .cui-accordion-title" }],
+      firstFrame,
+    );
     const transform = await page.evaluate((selector) => {
       const el = document.querySelector(selector);
       return el === null ? "no chevron" : getComputedStyle(el).transform;
@@ -85,7 +90,7 @@ test("a click held at its first frame reads what it started at its start, settle
 
 test("a key input presses it on the page as it is: Tab reaches the first stop", async ({ browser }) => {
   const page = await example(browser, "console", "console-tabs", "tabs");
-  await give(page, [{ key: "Tab" }], false);
+  await give(playwrightDriver(page), [{ key: "Tab" }], false);
   expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe("#overview");
   await page.context().close();
 });
@@ -94,7 +99,7 @@ test("the pointer rests on a bare corner where the footer fills the bottom one, 
   browser,
 }) => {
   const page = await example(browser, "site", "footer", "footer");
-  await rest(page);
+  await rest(playwrightDriver(page));
   const hovered = await page.evaluate(
     () =>
       [...document.querySelectorAll(":hover")].filter((el) => el !== document.documentElement && el !== document.body)
@@ -106,7 +111,7 @@ test("the pointer rests on a bare corner where the footer fills the bottom one, 
 
 test("an open modal's backdrop under the resting pointer is no hover a check would read", async ({ browser }) => {
   const page = await example(browser, "console", "console-dialog", "dialog");
-  await give(page, [{ click: '[command="show-modal"]' }], false);
+  await give(playwrightDriver(page), [{ click: '[command="show-modal"]' }], false);
   expect(await page.evaluate(() => document.querySelector("dialog")?.matches(":modal"))).toBe(true);
   await page.context().close();
 });
@@ -119,7 +124,7 @@ test("a click on a selector of many lands on the first it finds, as a check read
     { example: markup, dark: false, lang: "en" },
     { width: 390, height, touch: false, forcedColors: false, reducedMotion: false },
   );
-  await give(page, [{ click: ".cui-footer-title label" }], false);
+  await give(playwrightDriver(page), [{ click: ".cui-footer-title label" }], false);
   const checked = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLInputElement>(".cui-footer-toggle")].map((toggle) => toggle.checked),
   );
@@ -146,7 +151,7 @@ test("a case's height and reduced motion reach the page", async ({ browser }) =>
 test("an Escape input closes what it closes: the global nav's opened menu", async ({ browser }) => {
   const page = await example(browser, "site", "globalnav", "globalnav");
   await page.setViewportSize({ width: 390, height });
-  await give(page, [{ click: ".cui-globalnav-open" }, { key: "Escape" }], false);
+  await give(playwrightDriver(page), [{ click: ".cui-globalnav-open" }, { key: "Escape" }], false);
   expect(await page.evaluate(() => document.querySelector(".cui-globalnav-list")?.matches(":popover-open"))).toBe(
     false,
   );
@@ -155,7 +160,7 @@ test("an Escape input closes what it closes: the global nav's opened menu", asyn
 
 test("at rest the pointer may lie on the page's own block, which no kit rule reads", async ({ browser }) => {
   const page = await example(browser, "site", "globalnav", "scrolled");
-  await give(page, [{ click: ".to" }], false);
+  await give(playwrightDriver(page), [{ click: ".to" }], false);
   const under = await page.evaluate(() => [...document.querySelectorAll(":hover")].map((el) => el.className).join(" "));
   expect(under).toContain("h-[2000px]");
   await page.context().close();
@@ -165,15 +170,27 @@ test("an indeterminate input sets the property on the first checkbox its selecto
   browser,
 }) => {
   const page = await example(browser, "console", "console-checkbox", "checkbox");
-  await give(page, [{ indeterminate: ".cui-console-checkbox-input" }], false);
+  await give(playwrightDriver(page), [{ indeterminate: ".cui-console-checkbox-input" }], false);
   const read = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLInputElement>(".cui-console-checkbox-input")].map((input) =>
       input.matches(":indeterminate"),
     ),
   );
   expect(read).toEqual([true, false, false]);
-  await expect(give(page, [{ indeterminate: ".cui-console-checkbox" }], false)).rejects.toThrow(
+  await expect(give(playwrightDriver(page), [{ indeterminate: ".cui-console-checkbox" }], false)).rejects.toThrow(
     "indeterminate is a checkbox's: the selector found another element",
   );
+  await page.context().close();
+});
+
+test("the pointer at rest may hover no kit part, but where a finger's hover sticks, as on the iPhone", async ({
+  browser,
+}) => {
+  const page = await example(browser, "site", "btn", "default");
+  // a pointer that stays where it hovered: the corner it is sent to never reached
+  const stays = { ...playwrightDriver(page), move: () => Promise.resolve() };
+  await page.locator(".cui-btn").first().hover();
+  await expect(rest(stays)).rejects.toThrow(/hovers a\.cui-btn: a later check would read it hovered/);
+  await rest({ ...stays, stickyHover: true });
   await page.context().close();
 });

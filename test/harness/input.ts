@@ -1,26 +1,36 @@
-// The real input a look puts a state on with: the pointer, its button, the keyboard's Tab.
-import type { Page } from "@playwright/test";
-import { settle } from "./page.ts";
+// The real input a look puts a state on with: the pointer, its button, the keyboard's Tab, through a Driver.
+import {
+  bareCorner,
+  blurFocus,
+  cancelClicks,
+  dropTabMark,
+  focused,
+  holdAnimations,
+  hoveredParts,
+  markTabStart,
+  setIndeterminate,
+  settleFrames,
+} from "./driver.ts";
+import type { Driver } from "./driver.ts";
 import type { Input, State } from "./plan.ts";
 
 // Tab presses from the page's start before a focus is refused: more than any example's controls
 const tabLimit = 60;
 
+// waits two frames, then for every finite animation and transition running, then two frames more
+export async function settle(driver: Driver): Promise<void> {
+  await driver.evaluate(settleFrames, undefined);
+}
+
 // the keyboard's focus: Tab pressed from the page's start (a mark focused there, in no tab order, then gone) until the
 // target has it, so a check reads what the keyboard reaches and :focus-visible as the keyboard draws it; the presses it
 // took
-export async function focus(page: Page, target: string): Promise<number> {
-  await page.evaluate(() => {
-    const mark = document.createElement("span");
-    mark.id = "cui-tab-start";
-    mark.tabIndex = -1;
-    document.body.prepend(mark);
-    mark.focus();
-  });
+export async function focus(driver: Driver, target: string): Promise<number> {
+  await driver.evaluate(markTabStart, undefined);
   for (let presses = 1; presses <= tabLimit; presses++) {
-    await page.keyboard.press("Tab");
-    await page.evaluate(() => document.getElementById("cui-tab-start")?.remove());
-    if (await page.evaluate((selector) => document.activeElement === document.querySelector(selector), target)) {
+    await driver.key("Tab");
+    await driver.evaluate(dropTabMark, undefined);
+    if (await driver.evaluate(focused, target)) {
       return presses;
     }
   }
@@ -29,81 +39,53 @@ export async function focus(page: Page, target: string): Promise<number> {
   );
 }
 
-export async function put(page: Page, target: string, state: State | undefined): Promise<void> {
+export async function put(driver: Driver, target: string, state: State | undefined): Promise<void> {
   if (state === undefined) {
     return;
   }
   if (state === "focus") {
-    await focus(page, target);
+    await focus(driver, target);
   } else {
-    await page.locator(target).first().hover();
+    await driver.hover(target);
     if (state === "press") {
-      await page.mouse.down();
+      await driver.down();
     }
   }
-  await settle(page);
+  await settle(driver);
 }
 
-// a press is released where it was held, its click cancelled (page.ts) and its focus dropped, so it changes nothing a
-// later check reads; moving off with the button held would drag a link, after which WebKit keeps the link's :active.
+// a press is released where it was held, its click cancelled (driver.ts) and its focus dropped, so it changes nothing
+// a later check reads; moving off with the button held would drag a link, after which WebKit keeps the link's :active.
 // The pointer then rests where it hovers nothing but the page.
-export async function release(page: Page, state: State | undefined): Promise<void> {
+export async function release(driver: Driver, state: State | undefined): Promise<void> {
   if (state === undefined) {
     return;
   }
   if (state === "focus") {
-    await page.evaluate(() => {
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
-    await settle(page);
+    await driver.evaluate(blurFocus, undefined);
+    await settle(driver);
     return;
   }
   if (state === "press") {
-    await page.evaluate(() => {
-      window.cuiCancelClicks = true;
-    });
-    await page.mouse.up();
-    await page.evaluate(() => {
-      window.cuiCancelClicks = false;
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
+    await driver.evaluate(cancelClicks, true);
+    await driver.up();
+    await driver.evaluate(cancelClicks, false);
+    await driver.evaluate(blurFocus, undefined);
   }
-  await rest(page);
+  await rest(driver);
 }
 
-// the pointer moved off to a corner of the window, where it must hover nothing but the page
-export async function rest(page: Page): Promise<void> {
-  const [x, y] = await page.evaluate(() => {
-    // a corner of the window where the page alone is: a footer or a sidebar may fill another, a sheet in the top
-    // layer every one
-    const corners: [number, number][] = [
-      [0, innerHeight - 1],
-      [innerWidth - 1, innerHeight - 1],
-      [innerWidth - 1, 0],
-      [0, 0],
-    ];
-    const bare = corners.find(([cx, cy]) => {
-      const found = document.elementFromPoint(cx, cy);
-      return found === null || found === document.documentElement || found === document.body;
-    });
-    return bare ?? corners[0] ?? [0, 0];
-  });
-  await page.mouse.move(x, y);
-  await settle(page);
-  // a sheet in the top layer (a modal dialog's backdrop, an open popover the window's size) fills every corner, so
-  // the pointer hovers it and what holds it wherever it rests, as a user's would: those are not counted
-  const hovered = await page.evaluate(() =>
-    [...document.querySelectorAll(":hover")]
-      .filter((el) => el !== document.documentElement && el !== document.body)
-      .filter((el) => !el.matches(":modal, :popover-open") && el.querySelector(":modal, :popover-open") === null)
-      // the page's own blocks hover nothing a kit rule reads: a part is an element of a cui- class
-      .filter((el) => [...el.classList].some((name) => name.startsWith("cui-")))
-      .map((el) => [el.tagName.toLowerCase(), ...el.classList].join(".")),
-  );
+// the pointer moved off to a corner of the window, where it must hover nothing but the page. Safari on the iPhone keeps
+// :hover on the element a finger last tapped, as a user's would, so where the driver's hover sticks it is not counted:
+// no kit rule reads :hover on a touch screen (rule 5 puts each behind (hover: hover))
+export async function rest(driver: Driver): Promise<void> {
+  const [x, y] = await driver.evaluate(bareCorner, undefined);
+  await driver.move(x, y);
+  await settle(driver);
+  if (driver.stickyHover) {
+    return;
+  }
+  const hovered = await driver.evaluate(hoveredParts, undefined);
   if (hovered.length > 0) {
     throw new Error(
       `the pointer at rest (${String(x)}, ${String(y)}) hovers ${hovered.join(" > ")}: a later check would read it hovered`,
@@ -113,45 +95,22 @@ export async function rest(page: Page): Promise<void> {
 
 // an input lands on the page settled; after a click the pointer moves off, so a hover is drawn only where a check puts
 // it on. At the first frame, what the last input started is held at its start instead of settled.
-export async function give(page: Page, inputs: readonly Input[], firstFrame: boolean): Promise<void> {
+export async function give(driver: Driver, inputs: readonly Input[], firstFrame: boolean): Promise<void> {
   for (const [i, input] of inputs.entries()) {
     if ("click" in input) {
-      await page.locator(input.click).first().click();
+      await driver.click(input.click);
     } else if ("key" in input) {
-      await page.keyboard.press(input.key);
+      await driver.key(input.key);
     } else {
-      await indeterminate(page, input.indeterminate);
+      await driver.evaluate(setIndeterminate, input.indeterminate);
     }
     if (firstFrame && i === inputs.length - 1) {
-      await hold(page);
+      await driver.evaluate(holdAnimations, undefined);
     }
     if ("click" in input) {
-      await rest(page);
+      await rest(driver);
     } else {
-      await settle(page);
+      await settle(driver);
     }
   }
-}
-
-// a checkbox's indeterminate, a property only a page's script sets
-async function indeterminate(page: Page, selector: string): Promise<void> {
-  await page
-    .locator(selector)
-    .first()
-    .evaluate((el) => {
-      if (!(el instanceof HTMLInputElement && el.type === "checkbox")) {
-        throw new Error("indeterminate is a checkbox's: the selector found another element");
-      }
-      el.indeterminate = true;
-    });
-}
-
-// every animation running held at its start, so the reads after cannot see a later frame
-async function hold(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    for (const animation of document.getAnimations()) {
-      animation.pause();
-      animation.currentTime = 0;
-    }
-  });
 }
