@@ -1,0 +1,75 @@
+import Testing
+import TypedHTML
+
+@testable import CiderSite
+
+// Decision 4: the page's attributes a part takes reach the element it builds, the page's classes after the kit's, as
+// ciderui's `example.PagesClass` holds for each part that decorates the page's element.
+
+struct ClassCase: Sendable, CustomTestStringConvertible {
+  let testDescription: String
+  let node: any Flow
+  let want: String
+}
+
+private let pageClass: [Class] = ["page-class"]
+
+@Test(arguments: [
+  ClassCase(
+    testDescription: "a link pill",
+    node: Btn(label: "Buy", action: .link("/buy"), class: pageClass),
+    want: #"class="cui-btn page-class""#),
+  ClassCase(
+    testDescription: "a full-width button pill",
+    node: Btn(label: "Buy", action: .button(), fullWidth: true, class: pageClass),
+    want: #"class="cui-btn cui-btn-full-width page-class""#),
+  ClassCase(
+    testDescription: "a field", node: Field(name: "x", type: .text, label: "X", class: pageClass),
+    want: #"class="cui-field-input page-class""#),
+  ClassCase(
+    testDescription: "an option group",
+    node: OptionGroup(
+      name: "x", value: nil, options: [SiteOption(value: "1", title: "One")], class: pageClass),
+    want: #"class="cui-option-input page-class""#),
+  ClassCase(
+    testDescription: "a link",
+    node: P(children: [SiteLink(href: "/x", class: pageClass, children: [Text("x")])]),
+    want: #"class="cui-link page-class""#),
+  ClassCase(
+    testDescription: "a message", node: Message(content: .blocks([]), class: pageClass),
+    want: #"<div class="cui-message page-class" role="status"></div>"#),
+  ClassCase(
+    testDescription: "a dl", node: SiteDl(items: [], class: pageClass),
+    want: #"class="cui-dl page-class""#),
+])
+func thePagesClassFollowsTheKits(_ part: ClassCase) {
+  let got = part.node.render()
+  #expect(got.contains(part.want), "got: \(got)")
+}
+
+@Test func aPillKeepsThePagesIDARIAAndHtmx() {
+  let pill = Btn(
+    label: "Save", action: .submit(), id: "save", aria: ARIA(expanded: false),
+    hx: Hx(request: .post("/save")))
+  #expect(
+    pill.render()
+      == #"<button type="submit" id="save" class="cui-btn" aria-expanded="false" hx-post="/save">Save</button>"#
+  )
+}
+
+@Test func aFieldKeepsThePagesInputAttributes() {
+  let field = Field(
+    name: "zip", type: .text, label: "ZIP Code", value: "10001", required: true,
+    pattern: "[0-9]{5}",
+    inputmode: .numeric, hx: Hx(request: .get("/zip")))
+  #expect(
+    field.render().contains(
+      #"<input name="zip" pattern="[0-9]{5}" placeholder=" " required type="text" value="10001" id="zip" class="cui-field-input" inputmode="numeric" hx-get="/zip">"#
+    ), "got: \(field.render())")
+}
+
+@Test func anOptionOfAnEmptyDetailWritesNone() {
+  let group = OptionGroup(
+    name: "storage", value: nil, options: [SiteOption(value: "256", title: "256GB", detail: "")])
+  #expect(!group.render().contains("cui-option-detail"))
+}
