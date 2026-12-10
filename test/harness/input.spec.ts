@@ -160,3 +160,20 @@ test("at rest the pointer may lie on the page's own block, which no kit rule rea
   expect(under).toContain("h-[2000px]");
   await page.context().close();
 });
+
+test("an indeterminate input sets the property on the first checkbox its selector finds, and refuses another element", async ({
+  browser,
+}) => {
+  const page = await example(browser, "console", "console-checkbox", "checkbox");
+  await give(page, [{ indeterminate: ".cui-console-checkbox-input" }], false);
+  const read = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLInputElement>(".cui-console-checkbox-input")].map((input) =>
+      input.matches(":indeterminate"),
+    ),
+  );
+  expect(read).toEqual([true, false, false]);
+  await expect(give(page, [{ indeterminate: ".cui-console-checkbox" }], false)).rejects.toThrow(
+    "indeterminate is a checkbox's: the selector found another element",
+  );
+  await page.context().close();
+});

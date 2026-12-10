@@ -83,6 +83,42 @@ look(import.meta.dirname, [
     ],
   },
   {
+    name: "checkbox indeterminate",
+    example: "checkbox",
+    widths: [1200],
+    inputs: [
+      { indeterminate: `${off} .cui-console-checkbox-input` },
+      { indeterminate: `${on} .cui-console-checkbox-input` },
+    ],
+    checks: [
+      {
+        target: `${off} ${box}`,
+        want: kit(
+          "indeterminate (a select-all over a selection in part, set by the page's script), the brand's flat blue as checked, its edge gone",
+          { "background-color": "oklch(0.542 0.162 251.9)", "border-top-color": "rgba(0, 0, 0, 0)" },
+        ),
+      },
+      {
+        target: `${off} ${box} svg:last-child`,
+        want: kit("indeterminate, Lucide's minus, white, which ConsoleCheckbox writes for it", {
+          visibility: "visible",
+          color: "oklch(1 0 0 / 0.95)",
+        }),
+      },
+      { target: `${off} ${box} svg:first-child`, want: kit("indeterminate, no check", { visibility: "hidden" }) },
+      {
+        target: `${on} ${box} svg:first-child`,
+        want: kit("checked and indeterminate, the minus and not the check: the state is in part", {
+          visibility: "hidden",
+        }),
+      },
+      {
+        target: `${on} ${box} svg:last-child`,
+        want: kit("checked and indeterminate, the minus", { visibility: "visible" }),
+      },
+    ],
+  },
+  {
     name: "checkbox focus",
     example: "checkbox",
     widths: [1200],

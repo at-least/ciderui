@@ -117,8 +117,10 @@ export async function give(page: Page, inputs: readonly Input[], firstFrame: boo
   for (const [i, input] of inputs.entries()) {
     if ("click" in input) {
       await page.locator(input.click).first().click();
-    } else {
+    } else if ("key" in input) {
       await page.keyboard.press(input.key);
+    } else {
+      await indeterminate(page, input.indeterminate);
     }
     if (firstFrame && i === inputs.length - 1) {
       await hold(page);
@@ -129,6 +131,19 @@ export async function give(page: Page, inputs: readonly Input[], firstFrame: boo
       await settle(page);
     }
   }
+}
+
+// a checkbox's indeterminate, a property only a page's script sets
+async function indeterminate(page: Page, selector: string): Promise<void> {
+  await page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      if (!(el instanceof HTMLInputElement && el.type === "checkbox")) {
+        throw new Error("indeterminate is a checkbox's: the selector found another element");
+      }
+      el.indeterminate = true;
+    });
 }
 
 // every animation running held at its start, so the reads after cannot see a later frame

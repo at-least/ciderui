@@ -23,8 +23,10 @@ export interface Check {
 }
 
 // what the page is given before its checks, in order: a click on the first element its selector finds (the pointer
-// then moved off), or a key pressed on the page as it is (on a page loaded, Tab reaches the first stop)
-export type Input = { readonly click: string } | { readonly key: "Tab" | "Escape" };
+// then moved off), a key pressed on the page as it is (on a page loaded, Tab reaches the first stop), or a checkbox's
+// indeterminate set on the first its selector finds, as a page's script sets it (no input or markup can)
+export type Input =
+  { readonly click: string } | { readonly key: "Tab" | "Escape" } | { readonly indeterminate: string };
 
 export interface Case {
   readonly name: string;

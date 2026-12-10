@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { verdict } from "./matcher.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createContext, runInContext } from "node:vm";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
 import config from "../../playwright.config.ts";
@@ -225,25 +226,151 @@ test("the run's line names its counts, a skip only where one was, and its three 
   assert.match(summary({ ...tally, skipped: 2 }), /^\npw: 3 passed, 1 failed, 2 skipped in/);
 });
 
-test("a property the engine knows only by its -webkit- name is read under it, and one it knows by neither refused", () => {
-  const values: Record<string, string> = { "-webkit-user-select": "none", color: "rgb(0, 0, 0)" };
-  const el = { getBoundingClientRect: () => ({ height: 0, width: 0, top: 0, left: 0, right: 0 }), parentElement: null };
-  Object.assign(globalThis, {
-    document: { querySelector: () => el, activeElement: null },
-    getComputedStyle: () => ({ getPropertyValue: (prop: string) => values[prop] ?? "" }),
-    CSS: { supports: (prop: string) => prop in values },
-  });
-  try {
-    assert.deepEqual(readValues({ selector: "p", pseudo: null, props: ["user-select", "color"] }), {
-      "user-select": "none",
-      color: "rgb(0, 0, 0)",
-    });
-    assert.throws(() => readValues({ selector: "p", pseudo: null, props: ["colr"] }), /unknown property colr/);
-  } finally {
-    for (const name of ["document", "getComputedStyle", "CSS"]) {
-      Reflect.deleteProperty(globalThis, name);
-    }
+interface Rect {
+  readonly height: number;
+  readonly width: number;
+  readonly top: number;
+  readonly left: number;
+}
+
+interface FakeElement {
+  readonly styles: Readonly<Record<string, string>>;
+  readonly parentElement: FakeElement | null;
+  getBoundingClientRect(): Rect & { readonly right: number };
+  getAttribute(name: string): string | null;
+}
+
+// an SVG shape or group: readValues knows one as an SVGGraphicsElement not an SVGSVGElement, which readFake names it
+class FakeShape {
+  readonly styles: Readonly<Record<string, string>> = {};
+  readonly parentElement: FakeElement | FakeShape;
+  readonly bbox: Rect & { readonly x: number; readonly y: number };
+  readonly ctm: Readonly<Record<"a" | "b" | "c" | "d" | "e" | "f", number>>;
+  readonly drawn: boolean;
+  constructor(
+    bbox: FakeShape["bbox"],
+    ctm: FakeShape["ctm"],
+    parentElement: FakeElement | FakeShape = fake({}),
+    drawn = true,
+  ) {
+    this.bbox = bbox;
+    this.ctm = ctm;
+    this.parentElement = parentElement;
+    this.drawn = drawn;
   }
+  getBBox(): FakeShape["bbox"] {
+    if (!this.drawn) {
+      throw new Error("getBBox of a shape not drawn, as Firefox refuses it");
+    }
+    return this.bbox;
+  }
+  getScreenCTM(): FakeShape["ctm"] {
+    return this.ctm;
+  }
+  getClientRects(): readonly unknown[] {
+    return this.drawn ? [{}] : [];
+  }
+  // the box a stroke widens, which a drawn shape's read must not take
+  getBoundingClientRect(): Rect & { readonly right: number } {
+    return { top: -99, left: -99, width: 999, height: 999, right: 900 };
+  }
+}
+
+// an <svg>, a CSS box: readValues reads its getBoundingClientRect
+class FakeSvg {
+  readonly svg = true;
+}
+
+// readValues run as page.evaluate sends it, its source alone, in a context of a fake page: target is what the selector
+// finds, each element's computed style its styles; the engine knows user-select by its -webkit- name alone
+function readFake(target: FakeElement | FakeShape, props: readonly string[], pseudo: string | null = null): unknown {
+  const known = new Set(["-webkit-user-select", "color", "content"]);
+  const page = createContext({
+    document: { querySelector: () => target, activeElement: null },
+    getComputedStyle: (el: FakeElement) => ({ getPropertyValue: (prop: string) => el.styles[prop] ?? "" }),
+    CSS: { supports: (prop: string) => known.has(prop) },
+    SVGGraphicsElement: FakeShape,
+    SVGSVGElement: FakeSvg,
+    args: { selector: "p", pseudo, props },
+  });
+  return runInContext(`(${readValues.toString()})(args)`, page);
+}
+
+function fake(
+  styles: Readonly<Record<string, string>>,
+  parentElement: FakeElement | null = null,
+  attributes: Readonly<Record<string, string>> = {},
+): FakeElement {
+  return {
+    styles,
+    parentElement,
+    getBoundingClientRect: () => ({ height: 0, width: 0, top: 0, left: 0, right: 0 }),
+    getAttribute: (name) => attributes[name] ?? null,
+  };
+}
+
+// a value made in the context is of its realm: compared as plain data
+function plain(value: unknown): unknown {
+  return JSON.parse(JSON.stringify(value));
+}
+
+test("a property the engine knows only by its -webkit- name is read under it, and one it knows by neither refused", () => {
+  const el = fake({ "-webkit-user-select": "none", color: "rgb(0, 0, 0)" });
+  assert.deepEqual(plain(readFake(el, ["user-select", "color"])), { "user-select": "none", color: "rgb(0, 0, 0)" });
+  assert.throws(() => readFake(el, ["colr"]), /unknown property colr/);
+});
+
+test("a content of attr() is the attribute's value as CSS writes a string, and an attribute missing refused", () => {
+  const read = (label: string): unknown =>
+    plain(readFake(fake({ content: "attr(data-label)" }, null, { "data-label": label }), ["content"], "::before"));
+  assert.deepEqual(read("Schedule"), { content: '"Schedule"' });
+  assert.deepEqual(read('a "b" \\ c\nd'), { content: '"a \\"b\\" \\\\ c\\a d"' });
+  assert.deepEqual(plain(readFake(fake({ content: "none" }), ["content"], "::before")), { content: "none" });
+  assert.throws(
+    () => readFake(fake({ content: "attr(data-label)" }), ["content"], "::before"),
+    /p has no data-label for its content's attr\(data-label\)/,
+  );
+});
+
+test("a user-select of auto is its nearest ancestor's not auto, as Chromium and WebKit compute it", () => {
+  const read = (grandparent: string): unknown => {
+    const auto = { "-webkit-user-select": "auto" };
+    return plain(readFake(fake(auto, fake(auto, fake({ "-webkit-user-select": grandparent }))), ["user-select"]));
+  };
+  assert.deepEqual(read("none"), { "user-select": "none" });
+  assert.deepEqual(read("text"), { "user-select": "text" });
+  assert.deepEqual(read("auto"), { "user-select": "auto" });
+});
+
+test("an SVG shape's box is its geometry's through its transforms, not a box holding its stroke", () => {
+  // a 1px gridline at y 70, 576 long, in an svg at (0, 0); its stroke's box would be 69.5px down and 1px tall
+  const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const line = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity);
+  assert.deepEqual(plain(readFake(line, ["box-y", "box-height", "box-width"])), {
+    "box-y": "70px",
+    "box-height": "0px",
+    "box-width": "576px",
+  });
+  // a line 14 long turned 45 degrees and moved to (10, 20): its box 14 / sqrt(2) square, from (10, 20)
+  const half = Math.SQRT1_2;
+  const turned = new FakeShape(
+    { x: 0, y: 0, width: 14, height: 0, top: 0, left: 0 },
+    { a: half, b: half, c: -half, d: half, e: 10, f: 20 },
+  );
+  const side = `${String(10 + 14 * half - 10)}px`;
+  assert.deepEqual(plain(readFake(turned, ["box-left", "box-top", "box-width", "box-height"])), {
+    "box-left": "10px",
+    "box-top": "20px",
+    "box-width": side,
+    "box-height": side,
+  });
+  // in a group whose geometry starts at y 60: placed in the group's geometry, not in a box holding its strokes
+  const group = new FakeShape({ x: 0, y: 60, width: 576, height: 10, top: 60, left: 0 }, identity);
+  const grouped = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity, group);
+  assert.deepEqual(plain(readFake(grouped, ["box-y"])), { "box-y": "10px" });
+  // a shape not drawn (under display: none) reads its box as any element's, as Firefox refuses its getBBox
+  const hidden = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity, fake({}), false);
+  assert.deepEqual(plain(readFake(hidden, ["box-height"])), { "box-height": "999px" });
 });
 
 // the live probe read the elements the Go records read: at rest and hovered, each value it shares with them is theirs
