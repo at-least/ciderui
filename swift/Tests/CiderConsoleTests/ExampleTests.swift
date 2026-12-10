@@ -53,10 +53,7 @@ func eachConsoleExampleIsCheckedAsAFragment(_ example: ConsoleExample) throws {
   }
   let held = Set(consoleExamples.map(\.testDescription))
   #expect(
-    files.filter { !held.contains($0) }.sorted() == [
-      "menu/menu", "page/page", "sidebar/open",
-      "skip/skip", "table/selected", "table/table", "tabs/many",
-    ])
+    files.filter { !held.contains($0) }.sorted() == ["table/selected", "table/table"])
   #expect(held.count == consoleExamples.count, "an example is listed twice")
 }
 
@@ -72,19 +69,40 @@ func eachConsoleExampleIsCheckedAsAFragment(_ example: ConsoleExample) throws {
 let consoleBytesDiffer = [
   "banner/banner", "banner/colors", "btn/icon", "chart/chart", "chart/empty", "checkbox/checkbox",
   "content/content", "content/rhythm", "dialog/dialog", "disclosure/disclosure", "empty/large",
-  "field/fields", "field/select", "header/back", "sidebar/sidebar",
+  "field/fields", "field/select", "header/back", "menu/menu", "sidebar/open", "sidebar/sidebar",
+  "skip/skip", "tabs/many",
 ]
 
-/// table.html, which no Go test renders whole (ciderui's TestTableCellIsTheExamplesCell).
+/// table.html and selected.html, tables no part writes whole: `ConsoleTable` writes `data-stack` on the table and
+/// `data-label` on each cell after the first, which neither has; selected.html's checkboxes are a nameless `<span>`
+/// labeled by `aria-label`, where `ConsoleCheckbox` writes a `<label>` with a name and visible words, and no
+/// column's header holds a checkbox. Their link cells are the part's.
 @Test func aTableCellIsTheTableExamplesCell() throws {
-  let table = canonical(
-    trimmed(try repositoryFile("components/console/console-table/examples/table.html")))
-  for cell in [
-    ConsoleTableCell(href: "#v1", label: "2025.10.16", detail: "iOS"),
-    ConsoleTableCell(label: "2.12", detail: "iOS"),
+  for (example, cells) in [
+    (
+      "table",
+      [
+        ConsoleTableCell(href: "#v1", label: "2025.10.16", detail: "iOS"),
+        ConsoleTableCell(label: "2.12", detail: "iOS"),
+      ]
+    ),
+    (
+      "selected",
+      [
+        ConsoleTableCell(
+          href: "#npe", label: "NullPointerException", detail: "CartFragment in renderItems"),
+        ConsoleTableCell(
+          href: "#abrt", label: "SIGABRT", detail: "CheckoutViewController.total.getter"),
+      ]
+    ),
   ] {
-    let got = canonical(
-      "<td>" + P(children: [cell]).render().dropFirst("<p>".count).dropLast("</p>".count) + "</td>")
-    #expect(table.contains(got), "got: \(got)")
+    let table = canonical(
+      trimmed(try repositoryFile("components/console/console-table/examples/\(example).html")))
+    for cell in cells {
+      let got = canonical(
+        "<td>" + P(children: [cell]).render().dropFirst("<p>".count).dropLast("</p>".count)
+          + "</td>")
+      #expect(table.contains(got), "\(example).html holds no <td> of \(got)")
+    }
   }
 }

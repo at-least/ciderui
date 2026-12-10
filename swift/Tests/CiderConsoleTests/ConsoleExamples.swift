@@ -88,6 +88,57 @@ private struct HeaderNotFound: Error {
   let got: String
 }
 
+/// The examples that show a piece of what a part writes (the sidebar's menu, its skip link, the content's open
+/// button): the `tag` element whose start tag holds `marker`, or what is inside it.
+private func piece(of part: any Flow, tag: String, holding marker: String, inside: Bool = false)
+  throws -> Raw
+{
+  let got = part.render()
+  let notFound = PieceNotFound(tag: tag, marker: marker, got: got)
+  guard let at = got.range(of: marker),
+    let start = got.range(
+      of: "<\(tag) ", options: .backwards, range: got.startIndex..<at.lowerBound),
+    !got[start.upperBound..<at.lowerBound].contains(">"),
+    let startTagEnd = got.range(of: ">", range: at.upperBound..<got.endIndex),
+    let end = got.range(of: "</\(tag)>", range: startTagEnd.upperBound..<got.endIndex)
+  else {
+    throw notFound
+  }
+  // the first end tag closes this element only when none of its kind opens inside it
+  let content = got[startTagEnd.upperBound..<end.lowerBound]
+  guard !content.contains("<\(tag) "), !content.contains("<\(tag)>") else { throw notFound }
+  let html = inside ? content : got[start.lowerBound..<end.upperBound]
+  return Raw(
+    reason: "markup the part rendered, cut to the piece the example shows", html: String(html))
+}
+
+private struct PieceNotFound: Error {
+  let tag: String
+  let marker: String
+  let got: String
+}
+
+/// The sidebar the sidebar's examples draw.
+private func crashCartSidebar() -> ConsoleSidebar {
+  sidebar(
+    current: "#issues",
+    footer: [
+      Form(
+        action: "#sign-out", method: .post,
+        children: [ConsoleButton(label: "Sign Out", action: .submit(), variant: .plain)])
+    ],
+    ConsoleSidebar.Section(
+      item: ConsoleSidebar.Item(href: "#projects", label: "All Projects", icon: Lucide.layoutGrid),
+      otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug)]),
+    [
+      ConsoleSidebar.Section(
+        title: "Projects", item: ConsoleSidebar.Item(href: "#shop", label: "Shop"),
+        otherItems: [ConsoleSidebar.Item(href: "#demo", label: "Demo Shop")]),
+      ConsoleSidebar.Section(
+        item: ConsoleSidebar.Item(href: "#alerts", label: "Alerts", icon: Lucide.bell)),
+    ])
+}
+
 private let contentBefore =
   #"<div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1">"#
 private let contentAfter = "</main></div>"
@@ -423,6 +474,17 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
+  ConsoleExample(part: "menu", id: "menu") {
+    [
+      div(
+        [Kit.menu],
+        [
+          try piece(
+            of: crashCartSidebar(), tag: "div", holding: "cui-console-sidebar-body", inside: true)
+        ]
+      )
+    ]
+  },
   ConsoleExample(part: "message", id: "message") {
     [
       div(
@@ -430,6 +492,16 @@ let consoleExamples: [ConsoleExample] = [
         [
           message("Saved."), message("The batch could not be saved. Try again.", error: true),
           message(""),
+        ])
+    ]
+  },
+  ConsoleExample(part: "page", id: "page") {
+    [
+      div(
+        [Kit.page, "grid", "gap-2", "p-6"],
+        [
+          H2(class: [ConsoleTypeStyle.h4Emph.class], children: ["Acquisition"]),
+          p("First-time downloads fell 44% over the last 90 days."),
         ])
     ]
   },
@@ -457,26 +529,19 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "sidebar", id: "sidebar") {
+  ConsoleExample(part: "sidebar", id: "open") {
     [
-      sidebar(
-        current: "#issues",
-        footer: [
-          Form(
-            action: "#sign-out", method: .post,
-            children: [ConsoleButton(label: "Sign Out", action: .submit(), variant: .plain)])
-        ],
-        ConsoleSidebar.Section(
-          item: ConsoleSidebar.Item(
-            href: "#projects", label: "All Projects", icon: Lucide.layoutGrid),
-          otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug)]),
-        [
-          ConsoleSidebar.Section(
-            title: "Projects", item: ConsoleSidebar.Item(href: "#shop", label: "Shop"),
-            otherItems: [ConsoleSidebar.Item(href: "#demo", label: "Demo Shop")]),
-          ConsoleSidebar.Section(
-            item: ConsoleSidebar.Item(href: "#alerts", label: "Alerts", icon: Lucide.bell)),
-        ])
+      try piece(
+        of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
+        holding: "cui-console-sidebar-open"),
+      crashCartSidebar(),
+    ]
+  },
+  ConsoleExample(part: "sidebar", id: "sidebar") { [crashCartSidebar()] },
+  ConsoleExample(part: "skip", id: "skip") {
+    [
+      try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-skip"),
+      div([Kit.page], [Main(id: "main", tabindex: -1, children: ["The page"])]),
     ]
   },
   ConsoleExample(part: "status", id: "status") {
@@ -496,6 +561,19 @@ let consoleExamples: [ConsoleExample] = [
     ]
   },
   ConsoleExample(part: "table", id: "stack") { [jobsTable()] },
+  ConsoleExample(part: "tabs", id: "many") {
+    [
+      ConsoleTabs(
+        ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "#overview"),
+        otherTabs: [
+          ConsoleTabs.Tab(label: "Issues", href: "#issues"),
+          ConsoleTabs.Tab(label: "Timeline", href: "#timeline"),
+          ConsoleTabs.Tab(label: "Releases", href: "#releases"),
+          ConsoleTabs.Tab(label: "Jobs", href: "#jobs"),
+          ConsoleTabs.Tab(label: "Settings", href: "#settings"),
+        ], current: "#overview")
+    ]
+  },
   ConsoleExample(part: "tabs", id: "tabs") {
     [
       ConsoleTabs(

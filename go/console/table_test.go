@@ -41,14 +41,24 @@ func TestTableNamesTheRowWithACellTooFew(t *testing.T) {
 	}
 }
 
+// table.html and selected.html are tables no part writes whole (no data-stack; selected.html's checkboxes no
+// ConsoleCheckbox): their link cells are the part's
 func TestTableCellIsTheExamplesCell(t *testing.T) {
-	table := readRaw(t, "console/console-table/examples/table.html")
-	for _, cell := range []console.ConsoleTableCell{
-		{Href: "#v1", Label: "2025.10.16", Detail: "iOS"},
-		{Href: "", Label: "2.12", Detail: "iOS"},
+	for file, cells := range map[string][]console.ConsoleTableCell{
+		"table.html": {
+			{Href: "#v1", Label: "2025.10.16", Detail: "iOS"},
+			{Href: "", Label: "2.12", Detail: "iOS"},
+		},
+		"selected.html": {
+			{Href: "#npe", Label: "NullPointerException", Detail: "CartFragment in renderItems"},
+			{Href: "#abrt", Label: "SIGABRT", Detail: "CheckoutViewController.total.getter"},
+		},
 	} {
-		if got := example.Render(cell); !strings.Contains(table, "<td>"+got+"</td>") {
-			t.Errorf("the cell %+v wrote %s, which table.html holds in no <td>", cell, got)
+		table := readRaw(t, "console/console-table/examples/"+file)
+		for _, cell := range cells {
+			if got := example.Render(cell); !strings.Contains(table, "<td>"+got+"</td>") {
+				t.Errorf("the cell %+v wrote %s, which %s holds in no <td>", cell, got, file)
+			}
 		}
 	}
 }
