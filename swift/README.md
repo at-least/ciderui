@@ -3,7 +3,8 @@
 Agents write swift-ciderui entirely; it is fully optimized for agent vibe coding, debugging, and RSI (recursive
 self-improvement).
 
-swift-ciderui is ciderui's component kit, apple.com's look for websites, rebuilt in Swift on TypedHTML: each part a
+swift-ciderui is ciderui's component kit, apple.com's look for websites (`CiderSite`) and App Store Connect's for
+consoles (`CiderConsole`), rebuilt in Swift on TypedHTML: each part a
 typed value that writes the markup ciderui's stylesheets and its browser tests in Chromium, Firefox and Safari were
 measured on, held equal to ciderui's examples by its tests. It needs Swift 6.2, TypedHTML and the standard library, on
 macOS and Linux.

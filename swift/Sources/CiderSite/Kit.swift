@@ -1,3 +1,4 @@
+import CiderKit
 import TypedHTML
 
 // Decision 7: every class and id the kit writes itself, the one file a `cui-` literal may stand in
@@ -100,16 +101,9 @@ enum Kit {
 }
 
 extension CallSite {
-  /// Traps on a class of the kit's among the page's (ciderui's rule, which thtml's analyzer holds in Go): a part writes
-  /// its own classes, so a page's `cui-` class would be a second way, or one no stylesheet defines. The public
-  /// vocabulary a page puts on its own elements, `TypeStyle` and `Scheme`, passes (decision 7).
+  /// Traps on a page's class of the kit's own (decision 4).
   func requirePageClasses(_ classes: [Class], _ part: String) {
-    for name in classes {
-      require(
-        !Kit.isKits(name),
-        "\(part) class \"\(name.name)\": a cui- class is the kit's, written by its parts: give a class of the page's own, or TypeStyle's or Scheme's"
-      )
-    }
+    requirePageClasses(classes, part, isKits: Kit.isKits, vocabulary: "TypeStyle's or Scheme")
   }
 }
 

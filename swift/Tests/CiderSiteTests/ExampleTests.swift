@@ -1,3 +1,4 @@
+import ExampleSupport
 import Foundation
 import Testing
 import TypedHTML
@@ -49,15 +50,9 @@ let bytesDiffer = [
   #expect(held.count == siteExamples.count, "an example is listed twice")
 }
 
-/// An example's nodes as one fragment of a page, which is what an example is: TypedHTML's check judges among them all
-/// but a reference to an id outside the fragment (its decision 33), such as the `#main` a page's `<main>` supplies.
-private struct Fragment: FlowPart {
-  let content: [any Flow]
-}
-
 /// No example is refused by TypedHTML's page check.
 @Test(arguments: siteExamples)
 func eachExampleIsCheckedAsAFragment(_ example: SiteExample) throws {
-  let got = Fragment(content: try example.nodes()).check().map { "\($0.path): \($0.rule)" }
+  let got = Fragment(try example.nodes()).check().map { "\($0.path): \($0.rule)" }
   #expect(got == [])
 }

@@ -1,14 +1,14 @@
 import Foundation
 import TypedHTML
 
-// What the tests read from ciderui (decision 2) and the equality they hold a part's markup to (decision 3).
+// What the sets' tests read from ciderui (decision 2) and the equality they hold a part's markup to (decision 3).
 
-/// The package's root, from this file's place in it.
-let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+/// The package's root, from this file's place in it (Tests/ExampleSupport).
+public let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   .deletingLastPathComponent().deletingLastPathComponent()
 
 /// ciderui's checkout beside this package, whose examples are the contract (decision 2).
-func ciderui() throws -> URL {
+public func ciderui() throws -> URL {
   let root = packageRoot.deletingLastPathComponent().appendingPathComponent("ciderui")
   guard FileManager.default.fileExists(atPath: root.appendingPathComponent("components/site").path)
   else {
@@ -26,20 +26,20 @@ struct MissingCiderUI: Error, CustomStringConvertible {
 }
 
 /// A file of ciderui's, read as text.
-func ciderUIFile(_ path: String) throws -> String {
+public func ciderUIFile(_ path: String) throws -> String {
   try String(contentsOf: try ciderui().appendingPathComponent(path), encoding: .utf8)
 }
 
 /// An example file under ciderui's markup normalization (its internal/example's `Trimmed`): each line's leading and
 /// trailing whitespace dropped, the lines joined with nothing between.
-func trimmed(_ html: String) -> String {
+public func trimmed(_ html: String) -> String {
   html.split(separator: "\n", omittingEmptySubsequences: false)
     .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
     .joined()
 }
 
 /// The markup of `nodes` written one after another, as a page writes them side by side.
-func render(_ nodes: [any Flow]) -> String {
+public func render(_ nodes: [any Flow]) -> String {
   nodes.map { $0.render() }.joined()
 }
 
@@ -60,7 +60,7 @@ let voidElements: Set<String> = [
 /// The markup as the HTML parser reads it, one token a line (decision 3): a start tag with its attributes in name
 /// order, a boolean attribute bare, `xmlns` of the SVG namespace on an `<svg>` dropped (the parser puts an `<svg>` in
 /// that namespace either way), a self-closed `<path/>` as its start and end tags, character references decoded.
-func canonical(_ html: String) -> [String] {
+public func canonical(_ html: String) -> [String] {
   var tokens: [String] = []
   var text = ""
   var index = html.startIndex
@@ -157,4 +157,14 @@ private func decoded(_ text: String) -> String {
     index = text.index(after: index)
   }
   return out
+}
+
+/// An example's nodes as one fragment of a page, which is what an example is: TypedHTML's check judges among them all
+/// but a reference to an id outside the fragment (its decision 33), such as the `#main` a page's `<main>` supplies.
+public struct Fragment: FlowPart {
+  public let content: [any Flow]
+
+  public init(_ content: [any Flow]) {
+    self.content = content
+  }
 }

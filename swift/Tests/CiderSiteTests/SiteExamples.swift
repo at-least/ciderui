@@ -1,4 +1,6 @@
 import CiderIcons
+import CiderKit
+import ExampleSupport
 import Foundation
 import Testing
 @_spi(Raw) import TypedHTML

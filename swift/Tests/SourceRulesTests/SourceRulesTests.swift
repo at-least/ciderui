@@ -4,7 +4,7 @@ import Testing
 // Decision 13. Each rule is seen refusing a planted line, and each shape it must leave alone is seen passing.
 
 /// The library modules the rules read.
-let libraryModules = ["CiderSite", "CiderIcons"]
+let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons"]
 
 @Test(arguments: libraryModules)
 func theLibraryBreaksNoSourceRule(module: String) throws {
@@ -14,7 +14,7 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
   let files = try FileManager.default.contentsOfDirectory(atPath: sources.path).filter {
     $0.hasSuffix(".swift")
   }
-  #expect(files.count > 1)
+  #expect(!files.isEmpty, "no Swift file in Sources/\(module)")
   var findings: [String] = []
   for file in files.sorted() {
     let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)

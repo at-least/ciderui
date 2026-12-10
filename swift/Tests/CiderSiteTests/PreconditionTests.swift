@@ -212,7 +212,7 @@ private func nav(
   #expect(stderr.contains("CiderSiteTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
-      #"Btn class "cui-btn-full-width": a cui- class is the kit's, written by its parts"#),
+      #"Btn class "cui-btn-full-width": the class is the kit's, written by its parts"#),
     "stderr: \(stderr)")
 }
 

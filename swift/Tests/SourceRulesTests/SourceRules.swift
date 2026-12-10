@@ -46,8 +46,8 @@ struct Finding: Equatable, CustomStringConvertible {
   }
 }
 
-/// The modules the library may import: TypedHTML alone (decision 13).
-let allowedImports: Set<String> = ["TypedHTML"]
+/// The modules the library may import: TypedHTML and the package's own (decision 13).
+let allowedImports: Set<String> = ["TypedHTML", "CiderKit", "CiderIcons"]
 
 /// Every source rule `source` breaks, in the order of its lines. `isKitFile`: the file is a module's Kit.swift, where a
 /// `cui-` class or id is written (decision 7).
@@ -119,7 +119,9 @@ func sourceFindings(_ source: String, isKitFile: Bool = false) -> [Finding] {
       findings.append(
         Finding(
           line: token.line, problem: "import \(next?.text ?? "")",
-          fix: "the library uses the standard library and TypedHTML alone (decision 13)"))
+          fix:
+            "the library uses the standard library, TypedHTML and its own modules alone (decision 13)"
+        ))
     default:
       // A declaration of the name is not a use of it: Lucide has an icon named shuffle.
       guard token.kind == .word, let what = impureNames[token.text],

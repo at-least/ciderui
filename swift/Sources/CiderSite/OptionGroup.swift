@@ -1,3 +1,4 @@
+import CiderKit
 import TypedHTML
 
 /// apple.com's buy-page choice: one form field's radios drawn as tiles. It writes no element of its own, its options
@@ -20,7 +21,7 @@ public struct OptionGroup: FlowPart {
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireIDName(name, "OptionGroup")
+    site.requireIDName(name, "OptionGroup name", "the name is its control's id too")
     site.requirePageClasses(`class`, "OptionGroup")
     self.name = name
     self.value = value

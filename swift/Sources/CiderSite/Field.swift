@@ -1,3 +1,4 @@
+import CiderKit
 import TypedHTML
 
 /// apple.com's text field: its `<input>` and floating `<label>` in a `div.cui-field`, then its help and its error
@@ -35,7 +36,7 @@ public struct Field: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireIDName(name, "Field")
+    site.requireIDName(name, "Field name", "the name is its control's id too")
     site.requireWords(label, "Field label", "the words the field's label shows")
     site.requirePageClasses(`class`, "Field")
     self.name = name

@@ -7,6 +7,10 @@ import TypedHTML
 /// name what it means. In a line of text a page adds `class: ["inline"]`, as Tailwind's preflight makes an `<svg>` a
 /// block; a size or a stroke utility goes there too.
 public enum Lucide: Sendable {
+  /// An icon as a value, uncalled (`Lucide.bell`), for a part that calls it with its own class: a console sidebar item's
+  /// icon.
+  public typealias Icon = @Sendable (_ class: [Class], _ fileID: StaticString, _ line: UInt) -> SVG
+
   /// The `<svg>` every Lucide icon's file carries (`spec/README.md`), sized in em and hidden from assistive technology
   /// as ciderui's are, around the icon's shapes.
   static func icon(

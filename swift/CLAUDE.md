@@ -19,5 +19,6 @@ Decisions and their reasons are in `DESIGN.md` (numbered and cited; a new one ta
 ## Working here
 
 - A part's markup is ciderui's example (`../ciderui/components/<set>/<name>/examples/<id>.html`): a change of markup
-  starts in ciderui, and a part here follows it, its inputs in `Tests/CiderSiteTests/SiteExamples.swift`.
+  starts in ciderui, and a part here follows it, its inputs in `Tests/CiderSiteTests/SiteExamples.swift` or
+  `Tests/CiderConsoleTests/ConsoleExamples.swift`.
 - A `cui-` class or id is written only in a module's `Kit.swift` (decision 7).

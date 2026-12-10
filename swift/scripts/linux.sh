@@ -19,11 +19,11 @@ grep -qx "$sdk" <<<"$("$swift" sdk list)" || {
   exit 1
 }
 for arch in x86_64 aarch64; do
-  for product in CiderSite CiderIcons; do
+  for product in CiderSite CiderConsole CiderIcons; do
     # Apart from .build, which holds the Xcode toolchain's macOS build.
     "$swift" build --swift-sdk $arch-swift-linux-musl --scratch-path .build/static-linux --product $product --quiet
   done
-  echo "linux: CiderSite and CiderIcons build for $arch-swift-linux-musl"
+  echo "linux: CiderSite, CiderConsole and CiderIcons build for $arch-swift-linux-musl"
 done
 # The checkouts are mounted read-only; this one and TypedHTML's are copied, but their .build, into the container,
 # which builds there and is removed. The container's .build is a named volume, kept between runs so the Linux build is

@@ -17,11 +17,14 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
 
 ## Decisions
 
-1. **Modules.** `CiderSite`, the site set (apple.com's parts, ciderui's `go/site`); `CiderIcons`, Lucide (decision
-   12); `CiderConsole`, the console set, at a later stage. Each depends on TypedHTML alone, by the local path
-   `../swift-typed-html` until TypedHTML is pushed, then by its URL and a version. `CiderSite` does not depend on
-   `CiderIcons`: its own glyphs are ciderui's `go/internal/glyph`, and a page passes a Lucide icon where a part takes
-   one.
+1. **Modules.** `CiderSite`, the site set (apple.com's parts, ciderui's `go/site`); `CiderConsole`, the console set
+   (App Store Connect's, ciderui's `go/console`, decision 17); `CiderIcons`, Lucide (decision 12); `CiderKit`, no
+   product, what the sets share: `CallSite` and its traps (decision 9), `package` access, so the sets read it and a
+   site cannot. TypedHTML is the one outside dependency, by the local path `../swift-typed-html` until TypedHTML is
+   pushed, then by its URL and a version. `CiderSite` does not depend on `CiderIcons`: its own glyphs are ciderui's
+   `go/internal/glyph`, and a page passes a Lucide icon where a part takes one. `CiderConsole` does, as ciderui's
+   console draws Lucide's glyphs (a banner's, a checkbox's, the sidebar's buttons). The example tests' shared reading
+   of ciderui's files and the equality of decision 3 are `Tests/ExampleSupport`, a target of the tests alone.
 
 2. **ciderui's examples are the contract.** For every example ciderui's Go tests render (`example.Check` in
    `go/site/*_test.go`), the Swift part given the same inputs writes that file's markup (decision 3). The examples are
@@ -29,7 +32,11 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    verification. The tests read the files from the checkout beside this package (`../ciderui`), failing with a message
    that says so when it is absent; they were checked against ciderui commit `5639a1f8` (2026-12-10). The site set's
    27 examples are held; its other two, the footer's directory and the list, are written by ciderui's Zola theme alone,
-   no Go part (ciderui decisions 47 and 76), and a test fails when a new example appears unheld.
+   no Go part (ciderui decisions 47 and 76). The console set's 38 its Go tests render are held (the header's three cut
+   from the content's and the section's markup, as ciderui's test cuts them); its other seven (the menu, the page,
+   the sidebar's open button, the skip link, the table's selected row and its table, whose cells are held, and the
+   many tabs) are read by ciderui's browser tests alone. A test of each set fails when a new example
+   appears unheld.
 
 3. **Equal is the same markup as the HTML parser reads it.** Each file is first normalized as ciderui's
    `internal/example.Trimmed` does (each line's leading and trailing whitespace dropped, the lines joined); ciderui's Go
@@ -45,7 +52,10 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    tags, character references decoded. A test pins which 12 differ in bytes, so one that drifts further, or one that
    becomes equal, is seen. TypedHTML's page check reads each example as what it is, a fragment of a page (its
    decision 33): ids written twice among its nodes are judged, a link to an id the page supplies (`#main`, `#buy`) is
-   not; none of the 27 is refused (`eachExampleIsCheckedAsAFragment`).
+   not; none of the 27 is refused (`eachExampleIsCheckedAsAFragment`). The console's 38 are held the same way: 23
+   equal byte for byte, 15 by the same equivalences (`theConsoleExamplesWrittenOtherwiseByteForByte`), none refused by
+   the check; `empty/large` is equal once Lucide's `<polyline>`, which CiderIcons keeps, is read as the path ciderui
+   draws for it (decision 12), and a test of its own does that reading, so the shared normalization stays the parser's.
 
 4. **A part builds its element; what the page decides is a parameter.** ciderui's Go parts take the page's element and
    add the kit's classes to it (ciderui decision 72). A TypedHTML element is opaque outside TypedHTML (its storage is
@@ -77,8 +87,9 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    fragment (its decision 8), so `Field`, `GlobalNav` and `SiteDl` were nodes of their own writing in a `render` the
    check did not see into, and the tests checked their pieces apart.
 
-7. **The kit's names are in one file.** Every class the site set writes and the ids it names by itself (`cui-` on both,
-   ciderui's rule) are internal constants in `Sources/CiderSite/Kit.swift`, so a site cannot name one; the source rules
+7. **The kit's names are in one file of each set.** Every class a set writes and the ids it names by itself (`cui-` on
+   both, ciderui's rule) are internal constants in its `Kit.swift` (`Sources/CiderSite/`, `Sources/CiderConsole/`), so
+   a site cannot name one; the source rules
    (decision 13) refuse a string holding `cui-` in any other file of a library module. Two lists are vocabulary a page
    puts on its own elements, public: `TypeStyle`, the type ladder, a rung on any element (ciderui decision 72: its
    number is a size, not a heading's level), and `Scheme`, `cui-dark` and `cui-light` on any element (ciderui rule 11),
@@ -86,7 +97,9 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    literal outside ciderui. Tests hold `TypeStyle` to type.css's `@utility` rungs in order and each class of `Kit` and
    `Scheme` to a selector of ciderui's stylesheets. What the kit cannot hold, unlike ciderui's analyzer: a site writing a
    `cui-` literal into a TypedHTML element of its own (`Div(class: ["cui-btn"])`), which no part sees; a source rule of
-   the site's own would. A `cui-` class given to a part traps (decision 4).
+   the site's own would. A `cui-` class given to a part traps (decision 4). The console's vocabulary is
+   `ConsoleTypeStyle`, held to console-page.css's `@utility` rungs; its `ConsoleScheme` (`.light`) is the page's
+   `scheme:` alone, its class internal, as ciderui's console writes it only on `<html>`.
 
 8. **A choice is a type, and the default writes nothing.** A variant is an enum of the values that write an attribute,
    `nil` the default the stylesheet draws without one: `BtnVariant?` (`.secondary`, `.secondaryNeutral`; nil the
@@ -152,7 +165,7 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     copied, reads every file of the library modules and refuses a stored `var`, `@unchecked`, `nonisolated(unsafe)`, a
     public class, an impure name (a clock, randomness, the file system, the network, the environment; a declaration of
     the name, Lucide's `shuffle`, is not a use), a parameter defaulted to `.none` (TypedHTML decision 37), an import
-    but TypedHTML (no Foundation), and decision 7's `cui-` outside Kit.swift. Its lexer now keeps a string literal's
+    but TypedHTML, CiderKit and CiderIcons (no Foundation), and decision 7's `cui-` outside Kit.swift. Its lexer now keeps a string literal's
     text, which decision 7's rule reads. Each rule is seen refusing a planted line.
 
 14. **The page.** `Page(lang:title:stylesheet:head:children:)` is ciderui's `site.Page`: its `document` is a TypedHTML
@@ -162,8 +175,8 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     serves `dist/site.css` at. ciderui's page runs its `CheckMarkup` on itself under `go test`; a Swift library cannot
     tell a test run without reading the environment (decision 13), so a site's test calls `document.check()`.
 
-15. **Linux is proven by the gate** (TypedHTML decision 34): `scripts/linux.sh` cross-compiles `CiderSite` and
-    `CiderIcons` for `x86_64` and `aarch64` with the Static Linux SDK, then runs the suite in `swift:6.4.2`, with this
+15. **Linux is proven by the gate** (TypedHTML decision 34): `scripts/linux.sh` cross-compiles `CiderSite`,
+    `CiderConsole` and `CiderIcons` for `x86_64` and `aarch64` with the Static Linux SDK, then runs the suite in `swift:6.4.2`, with this
     checkout and TypedHTML's copied in and ciderui's mounted read-only.
 
 16. **What TypedHTML lacked**, each listed with its need, not added there (TypedHTML decision 38), and each answered
@@ -182,16 +195,47 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
       still compared with `""` only;
     - a `Document` refusing an empty `lang`: `LanguageTag` traps where `Document` takes it, so `Page` dropped its own
       trap (decision 14).
-    `Raw` is left in no library file; the tests pass two prose examples' markdown HTML through it, as a site passes its
-    markdown's (ciderui decision 48). Every element and attribute the site set writes TypedHTML has (`details`,
-    `summary`, `dl`, `nav`, `popover`, `popovertarget`, `popovertargetaction`, a button's `form`, `autofocus`, …).
+    Every element and attribute the site set writes TypedHTML has (`details`, `summary`, `dl`, `nav`, `popover`,
+    `popovertarget`, `popovertargetaction`, a button's `form`, `autofocus`, …); the tests pass two prose examples'
+    markdown HTML through `Raw`, as a site passes its markdown's (ciderui decision 48). The console set found these,
+    listed here, not added there:
+    - an SVG `preserveAspectRatio`: `SVG` has none, and `attributes:` refuses a name with a capital, so the chart's
+      plot is TypedHTML's `<svg>` rendered, its bars typed, and the attribute put after its tag name through `Raw`;
+    - a `Line`'s coordinate as a percentage (`x2="100%"`): it takes a `Double`, so the chart's grid, two lines across a
+      box of no viewBox, is one `Raw` constant in `Kit.swift`;
+    - reading an `ID`'s value: a part cannot extend the page's id, so `ConsoleDialog` and `ConsoleField` take a
+      `String` held to an id's rule, as `Field` and `OptionGroup` do (decision 10);
+    - reading a `DataAttribute`'s name: a part refuses a page's `data-*` of the kit's (`ConsoleBtn`'s `data-variant`,
+      `ConsoleMessage`'s `data-state`) by rendering the page's dataset and finding ` data-<name>="`, which a value
+      cannot hold, its `"` escaped (`CallSite.requirePageData`).
+    `Raw` is in two places of the library, both `ConsoleChart`'s, each with its reason: the grid and the plot's
+    `preserveAspectRatio`. The bars are typed, each element naming the bar's line, but inside that `Raw` the page
+    check does not walk them.
+
+17. **The console set.** ciderui's `go/console`, each part a value as the site set's (decisions 4–11), and Swift's
+    choice where Go checks at run time: a role's color is `ConsoleColor`, optional where neutral is one (a badge),
+    required where it is not (a banner, a status: ciderui's panic on none does not compile); what a button does is
+    `ConsoleBtnAction`, `.command(_:for:)` the `command`/`commandfor` that opens a dialog with no script; a field's
+    control is `ConsoleControl` (`.input`, `.textarea`, `.select`), so no element brings an id or a type the field
+    writes; an empty state's size is `ConsoleEmptySize`, required. "One at least" is a first and the rest (`action:`,
+    `section:`, `item:`, `column:`, `tab:`); an accessible name is a required `String` that traps when empty. Two
+    sidebar items or two tabs of one href trap naming both places, as both would be marked current. A table's rows are
+    `ConsoleTableRow(cells:)`, `nil` a cell of nothing (ciderui's `—`, `data-empty`), and a row of another number of
+    cells than columns traps on the row's own line; `row(_:)` writes one row as the table does, for a swap. A
+    sidebar item's icon is a Lucide function uncalled (`Lucide.bell`, `Lucide.Icon`), which the menu calls with its
+    own class. The sidebar's id is the kit's (`cui-console-sidebar`), as a page has one; a dialog's and a field's ids
+    extend the page's name. `ConsoleContent` keeps its sidebar, from which `ConsolePage` writes the title ciderui
+    decision 57 asks ("Jobs - Acme"). The chart's plot and bars are values a page describes (`ConsoleChartPlot`,
+    `ConsoleChartBar`: their geometry and classes, no paint), so ciderui's nine unset `Mark` fields are no parameters.
 
 ## Built so far
 
-The site set and Lucide: `CiderSite`'s 13 parts (ciderui's `go/site`, `Skip` internal as ciderui's skip link is the
-global nav's) and `Page`; `CiderIcons`' 1,903 icons. Every example ciderui's Go tests render (27) is equal by
-decision 3, 15 byte for byte, and passes the page check as a fragment. Each Go runtime check has its row in
-`docs/comparison.md`: 15 held at compile time (22 snippets in `Tests/CompileFail`), 18 by a trap where the part is
-written (19 exit tests), 1 by the page check, 1 gone. Not built: the console set; the stylesheets and fonts ciderui's
-module serves; ciderui's `CheckMarkup` kit rules over a site's own markup (its classes, the `data-*` and `aria-*`
-values they read), which the parts' own markup cannot break.
+The site set, the console set and Lucide: `CiderSite`'s 13 parts (ciderui's `go/site`, `Skip` internal as ciderui's
+skip link is the global nav's) and `Page`; `CiderConsole`'s 23 parts and `ConsolePage` (ciderui's `go/console`, its
+skip link and icon buttons internal); `CiderIcons`' 1,903 icons. Every example ciderui's Go tests render (27 site, 38
+console) is equal by decision 3 (`empty/large` by its polyline's reading), 15 and 23 byte for byte, and passes the
+page check as a fragment. Each Go runtime check has its row in `docs/comparison.md`: the site's 35, 15 held at compile
+time, 18 by a trap, 1 by the page check, 1 gone; the console's 66, 25 at compile time, 39 by a trap, 1 by the page
+check, 1 gone (49 snippets in `Tests/CompileFail`). Not built: the stylesheets and fonts ciderui's module serves;
+ciderui's `CheckMarkup` kit rules over a site's own markup (its classes, the `data-*` and `aria-*` values they read),
+which the parts' own markup cannot break.
