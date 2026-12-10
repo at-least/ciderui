@@ -3,13 +3,9 @@ import TypedHTML
 
 @testable import CiderConsole
 
-// ciderui decision 74 for the console set: data never traps a page; a value a site reads from its records renders
-// whatever it is, empty included, and a collection of none writes nothing.
-
 struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
   let node: any Flow
-  /// What the markup holds; "" for markup of nothing.
   let want: String
 }
 
@@ -65,7 +61,6 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
   }
 }
 
-/// A dialog of no children writes no body `<div>` and so no `aria-describedby` naming one.
 @Test func aDialogOfNoChildrenWritesNoBody() {
   let got = ConsoleDialog(
     id: "d", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit())
@@ -75,4 +70,21 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
     got
       == #"<dialog id="d" class="cui-console-dialog" aria-labelledby="d-title"><h2 id="d-title" class="cui-console-dialog-title">Delete?</h2><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-btn">OK</button></form></dialog>"#,
     "got: \(got)")
+}
+
+@Test func tabsAndASidebarMarkNoneCurrentForAURLNoneLinksTo() {
+  let tabs = ConsoleTabs(
+    ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Issues", href: "/issues"),
+    current: "/issues?page=2"
+  )
+  .render()
+  let sidebar = ConsoleSidebar(
+    ariaLabel: "Acme", home: "/", wordmark: "Acme", skipLabel: "Skip to Content",
+    openAriaLabel: "Menu", closeAriaLabel: "Close",
+    section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+    current: "/jobs/1"
+  )
+  .render()
+  #expect(!tabs.contains("aria-current"), "got: \(tabs)")
+  #expect(!sidebar.contains("aria-current"), "got: \(sidebar)")
 }
