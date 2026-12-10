@@ -30,7 +30,7 @@ const (
 // -count=1: go test's cache knows nothing of the browser. The test directories are named one by one: test/probes
 // runs reference/'s local-page probes again, whose waits a slow machine can fail, and no commit's gate fails on
 // that (decision 64)
-var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
+var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 
 // the files the image's build reads: test/Dockerfile.dockerignore admits these
 // alone, and their bytes name the image
@@ -44,7 +44,7 @@ func chromeBaseTag(id string) string {
 }
 
 func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
-	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" <package>"); err != nil {
+	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" ./test/pictures"); err != nil {
 		return false, false, err
 	}
 	withChrome, err = records.Switch(records.ChromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+records.ChromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")

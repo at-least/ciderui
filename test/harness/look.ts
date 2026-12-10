@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test } from "@playwright/test";
 import { expect } from "./matcher.ts";
-import { give, height, put, release } from "./input.ts";
+import { give, put, release } from "./input.ts";
 import { open, settle } from "./page.ts";
 import { plan } from "./plan.ts";
 import type { Case, PlannedCase } from "./plan.ts";
@@ -30,14 +30,15 @@ export function look(dir: string, cases: readonly Case[]): void {
       const body = { example: readFileSync(testCase.example, "utf8").trim(), dark: testCase.dark, lang: testCase.lang };
       const page = await open(browser, set, body, {
         width: testCase.first,
-        height,
+        height: testCase.height,
         touch: testCase.touch,
         forcedColors: testCase.forcedColors,
+        reducedMotion: testCase.reducedMotion,
       });
       await give(page, testCase.inputs, testCase.firstFrame);
       for (const [width, checks] of testCase.steps) {
         if (width !== testCase.first) {
-          await page.setViewportSize({ width, height });
+          await page.setViewportSize({ width, height: testCase.height });
           await settle(page);
         }
         for (const { check, wants } of checks) {

@@ -49,8 +49,8 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
-		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./components/site/globalnav")
-		if want := "docker: UPDATE_GOLDEN=" + value + " is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser <package>\n"; code != 2 || stdout != "" || stderr != want {
+		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./test/rules")
+		if want := "docker: UPDATE_GOLDEN=" + value + " is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures\n"; code != 2 || stdout != "" || stderr != want {
 			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
 		}
 	}
@@ -146,13 +146,13 @@ func writtenTarFile(t *testing.T, entries []tarEntrySpec) string {
 func TestCopyBackWritesWhatTheContainersWrittenTarHolds(t *testing.T) {
 	root := t.TempDir()
 	log := fakeDocker(t, map[string]string{"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{
-		{name: "./components/site/globalnav/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+		{name: "./dist/site.css", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
 	})})
 	if err := copyBack("container", root); err != nil {
 		t.Errorf("copyBack(one entry) = %v, want nil", err)
 	}
-	if copied, readErr := os.ReadFile(filepath.Join(root, "components", "site", "globalnav", "golden.json")); readErr != nil || string(copied) != "{\"a\": 1}\n" {
-		t.Errorf("golden.json copied back = (%q, %v), want the entry's bytes", copied, readErr)
+	if copied, readErr := os.ReadFile(filepath.Join(root, "dist", "site.css")); readErr != nil || string(copied) != "{\"a\": 1}\n" {
+		t.Errorf("site.css copied back = (%q, %v), want the entry's bytes", copied, readErr)
 	}
 	if got, want := string(readFile(t, log)), "cp container:/tmp/written.tar -\n"; got != want {
 		t.Errorf("copyBack(container) called docker with %q, want %q", got, want)
@@ -175,7 +175,7 @@ func TestCopyBackFailsWhenDockerCpDid(t *testing.T) {
 func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 	root := t.TempDir()
 	fakeDocker(t, map[string]string{"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{
-		{name: "./components/site/globalnav/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+		{name: "./dist/site.css", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
 		{name: "./.git/config", typeflag: tar.TypeReg, mode: 0o644, body: "bad", linkname: ""},
 	})})
 	err := copyBack("container", root)
@@ -183,8 +183,8 @@ func TestCopyBackSaysHowManyFilesPrecedeARefusedEntry(t *testing.T) {
 	if err == nil || err.Error() != want {
 		t.Errorf("copyBack(refused entry) = %v, want %q", err, want)
 	}
-	if copied, readErr := os.ReadFile(filepath.Join(root, "components", "site", "globalnav", "golden.json")); readErr != nil || string(copied) != "{\"a\": 1}\n" {
-		t.Errorf("golden.json copied before the refusal = (%q, %v), want the entry's bytes", copied, readErr)
+	if copied, readErr := os.ReadFile(filepath.Join(root, "dist", "site.css")); readErr != nil || string(copied) != "{\"a\": 1}\n" {
+		t.Errorf("site.css copied before the refusal = (%q, %v), want the entry's bytes", copied, readErr)
 	}
 }
 
@@ -200,13 +200,13 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 			want:    true,
 		},
 		{
-			name:    "aPartCompilesItsSheet",
-			command: []string{"go", "test", "-tags", "browser", "./components/site/globalnav"},
+			name:    "aPackageThatReadsNoDist",
+			command: []string{"go", "test", "-tags", "browser", "./internal/browser"},
 			want:    false,
 		},
 		{
 			name:    "aPartBesideAReader",
-			command: []string{"go", "test", "-tags", "browser", "./components/site/globalnav", "./test/pictures"},
+			command: []string{"go", "test", "-tags", "browser", "./test/rules", "./test/pictures"},
 			want:    true,
 		},
 		{
@@ -323,7 +323,7 @@ func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
 }
 
 func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
-	want := []string{"go", "test", "-count=1", "-tags", "browser", "./components/...", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
+	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/touch", "./test/type", "./zola"}
 	if !slices.Equal(browserHalf, want) {
 		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
 	}
@@ -334,13 +334,13 @@ func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
 
 func TestExtractWrittenTarWritesAnEntryOfNoModeAs0644(t *testing.T) {
 	dstRoot := t.TempDir()
-	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "./components/site/globalnav/golden.json", typeflag: tar.TypeReg, mode: 0, body: "{\"a\": 1}\n", linkname: ""}})
+	stream := buildOuterWrittenTar(t, []tarEntrySpec{{name: "./dist/site.css", typeflag: tar.TypeReg, mode: 0, body: "{\"a\": 1}\n", linkname: ""}})
 	if count, err := extractWrittenTar(stream, dstRoot); err != nil || count != 1 {
 		t.Fatalf("extractWrittenTar(an entry of mode 0) = (%d, %v), want (1, nil)", count, err)
 	}
-	info, err := os.Stat(filepath.Join(dstRoot, "components", "site", "globalnav", "golden.json"))
+	info, err := os.Stat(filepath.Join(dstRoot, "dist", "site.css"))
 	if err != nil {
-		t.Fatalf("Stat(golden.json): %v", err)
+		t.Fatalf("Stat(site.css): %v", err)
 	}
 	if got := info.Mode().Perm(); got != 0o644 {
 		t.Errorf("the entry's mode on disk = %#o, want 0644", got)
@@ -875,7 +875,7 @@ func TestWriteRepositoryTarRefusesAPathOutOfTheRoot(t *testing.T) {
 func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	dstRoot := t.TempDir()
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{
-		{name: "./components/site/globalnav/golden.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
+		{name: "./dist/site.css", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
 		{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
 		{name: "test/pictures-changed/btn-default-390.png", typeflag: tar.TypeReg, mode: 0o644, body: "PNGDATA", linkname: ""},
 	})
@@ -887,8 +887,8 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 		t.Errorf("extractWrittenTar() count = %d, want 3", count)
 	}
 	wantFiles := map[string]string{
-		"components/site/globalnav/golden.json":     "{\"a\": 1}\n",
-		"test/pictures.json":                        "{\"btn/default.html at 390\": \"abc\"}\n",
+		"dist/site.css":      "{\"a\": 1}\n",
+		"test/pictures.json": "{\"btn/default.html at 390\": \"abc\"}\n",
 		"test/pictures-changed/btn-default-390.png": "PNGDATA",
 	}
 	for relPath, wantBody := range wantFiles {
@@ -939,7 +939,7 @@ func TestCleanArchivePathGivesThePathUnderTheRootAndRefusesTheRootGitsAndWhatLea
 		want    string
 		wantErr string
 	}{
-		{entry: "./components/site/globalnav/golden.json", want: "components/site/globalnav/golden.json", wantErr: ""},
+		{entry: "./dist/site.css", want: "dist/site.css", wantErr: ""},
 		{entry: "test/pictures.json", want: "test/pictures.json", wantErr: ""},
 		{entry: ".gitignore", want: ".gitignore", wantErr: ""},
 		{entry: "./.github/workflows/gate.yml", want: ".github/workflows/gate.yml", wantErr: ""},

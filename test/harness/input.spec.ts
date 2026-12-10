@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { focus, give, height, rest } from "./input.ts";
-import { open, root } from "./page.ts";
+import { focus, give, rest } from "./input.ts";
+import { defaultHeight as height, open, root } from "./page.ts";
 import type { Set } from "./page.ts";
 import { computeTokens } from "./read.ts";
 
@@ -14,7 +14,7 @@ async function example(browser: Browser, set: Set, part: string, id: string): Pr
     browser,
     set,
     { example: markup, dark: false, lang: "en" },
-    { width: 1200, height, touch: false, forcedColors: false },
+    { width: 1200, height, touch: false, forcedColors: false, reducedMotion: false },
   );
 }
 
@@ -117,7 +117,7 @@ test("a click on a selector of many lands on the first it finds, as a check read
     browser,
     "site",
     { example: markup, dark: false, lang: "en" },
-    { width: 390, height, touch: false, forcedColors: false },
+    { width: 390, height, touch: false, forcedColors: false, reducedMotion: false },
   );
   await give(page, [{ click: ".cui-footer-title label" }], false);
   const checked = await page.evaluate(() =>
@@ -125,5 +125,38 @@ test("a click on a selector of many lands on the first it finds, as a check read
   );
   expect(checked[0]).toBe(true);
   expect(checked.slice(1).every((one) => !one)).toBe(true);
+  await page.context().close();
+});
+
+test("a case's height and reduced motion reach the page", async ({ browser }) => {
+  const markup = readFileSync(join(root, "components", "site", "btn", "examples", "default.html"), "utf8");
+  const page = await open(
+    browser,
+    "site",
+    { example: markup, dark: false, lang: "en" },
+    { width: 390, height: 1400, touch: false, forcedColors: false, reducedMotion: true },
+  );
+  expect(await page.evaluate(() => [innerHeight, matchMedia("(prefers-reduced-motion: reduce)").matches])).toEqual([
+    1400,
+    true,
+  ]);
+  await page.context().close();
+});
+
+test("an Escape input closes what it closes: the global nav's opened menu", async ({ browser }) => {
+  const page = await example(browser, "site", "globalnav", "globalnav");
+  await page.setViewportSize({ width: 390, height });
+  await give(page, [{ click: ".cui-globalnav-open" }, { key: "Escape" }], false);
+  expect(await page.evaluate(() => document.querySelector(".cui-globalnav-list")?.matches(":popover-open"))).toBe(
+    false,
+  );
+  await page.context().close();
+});
+
+test("at rest the pointer may lie on the page's own block, which no kit rule reads", async ({ browser }) => {
+  const page = await example(browser, "site", "globalnav", "scrolled");
+  await give(page, [{ click: ".to" }], false);
+  const under = await page.evaluate(() => [...document.querySelectorAll(":hover")].map((el) => el.className).join(" "));
+  expect(under).toContain("h-[2000px]");
   await page.context().close();
 });

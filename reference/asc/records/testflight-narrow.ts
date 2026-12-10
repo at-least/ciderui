@@ -1,0 +1,91 @@
+// Ported by go run ./scripts/port-records from reference/asc/results/testflight-narrow.go: the probes a look table reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const testflightNarrow = {
+  file: "reference/asc/records/testflight-narrow.ts",
+  name: "testflight-narrow",
+  path: "/teams/<team>/apps/<app>/testflight/ios",
+  browser: "Chrome/158.0.0.0",
+  date: "2026-12-10T21:54:46.555Z",
+  width: 390,
+  probes: {
+    label: {
+      styles: {
+        "font-family": '"SF Pro Text", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "12px",
+        "line-height": "16px",
+        "font-weight": "500",
+        "letter-spacing": "normal",
+        color: "rgb(102, 102, 102)",
+        "text-transform": "none",
+        "text-align": "start",
+        "margin-top": "-3px",
+      },
+      box: { width: 71.484, height: 16 },
+    },
+    list: {
+      styles: {
+        display: "grid",
+        "grid-template-columns": "71.4844px 271.516px",
+        "column-gap": "15px",
+        "row-gap": "15px",
+        "align-items": "normal",
+      },
+      box: { width: 358, height: 243 },
+    },
+    row: {
+      styles: {
+        display: "block",
+        "padding-top": "30px",
+        "padding-right": "16px",
+        "padding-bottom": "30px",
+        "padding-left": "16px",
+        "background-color": "rgb(255, 255, 255)",
+        "border-top-width": "20px",
+        "border-top-style": "solid",
+        "border-top-color": "rgb(242, 242, 242)",
+        "border-bottom-width": "20px",
+        "border-bottom-style": "solid",
+        "border-bottom-color": "rgb(242, 242, 242)",
+      },
+      box: { width: 390, height: 400 },
+    },
+    title: {
+      styles: {
+        "font-family": '"SF Pro Text", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "15px",
+        "line-height": "20px",
+        "font-weight": "500",
+        "letter-spacing": "-0.24px",
+        color: "rgb(51, 51, 51)",
+        "margin-bottom": "20px",
+      },
+      box: { width: 373, height: 37 },
+    },
+    value: {
+      styles: {
+        "font-family": '"SF Pro Text", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "15px",
+        "line-height": "20px",
+        "font-weight": "400",
+        "letter-spacing": "-0.24px",
+        color: "rgb(51, 51, 51)",
+        "text-align": "start",
+        "margin-top": "-4px",
+      },
+      box: { width: 271.516, height: 17 },
+    },
+    "value.text": {
+      styles: {
+        "font-family": '"SF Pro Text", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "12px",
+        "line-height": "16px",
+        "font-weight": "400",
+        "letter-spacing": "normal",
+        color: "rgb(51, 51, 51)",
+        "text-align": "start",
+      },
+      box: { width: 271.516, height: 16 },
+    },
+  },
+} as const satisfies AscPage;

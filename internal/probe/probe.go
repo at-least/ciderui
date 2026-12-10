@@ -95,23 +95,7 @@ type Options struct {
 	Page         *playwright.BrowserNewPageOptions
 	ForcedColors bool
 	Dark         bool
-	Safari       SafariSession
 }
-
-// SafariSession is what a session in Safari on the Mac does with a Safari already running. Its zero value is no
-// choice, and Open refuses it for safari: a session quits the user's Safari only where its caller says so.
-type SafariSession uint8
-
-const (
-	_ SafariSession = iota
-	// FreshSafari quits a running Safari before the session, so a probe measures in a fresh one, and quits the one
-	// it launched on Close. Stated for any browser, it applies where the browser is safari.
-	FreshSafari
-	// ReuseSafari uses a Safari already running, or the one safaridriver launches where none runs, and leaves it
-	// running after Close: a session in a running Safari takes 0.3 s, in one launched again 7 to 10 s (measured).
-	// A running Safari that refuses the session is quit, and the session asked once more of one launched for it.
-	ReuseSafari
-)
 
 func hasPlaywrightOptions(options *Options) bool {
 	return options != nil && (options.Page != nil || options.ForcedColors || options.Dark)
@@ -152,11 +136,7 @@ func Open(name, url string, options *Options) (Page, error) {
 	}
 	switch drive := DriveOf(name); drive {
 	case Safari, Simulator:
-		var session SafariSession
-		if options != nil {
-			session = options.Safari
-		}
-		return viaSafariDriver(safariTargetOf(drive), safariLock, url, session)
+		return viaSafariDriver(safariTargetOf(drive), safariLock, url)
 	case Playwright:
 		return viaPlaywright(name, url, options)
 	}
@@ -170,12 +150,6 @@ func refused(name string, options *Options) error {
 	}
 	if hasPlaywrightOptions(&opts) && (name == "safari" || name == "ios") {
 		return fmt.Errorf("no Playwright options in %s", name)
-	}
-	if opts.Safari == 0 && name == "safari" {
-		return errors.New("safari takes Options.Safari: FreshSafari or ReuseSafari")
-	}
-	if opts.Safari == ReuseSafari && name != "safari" {
-		return fmt.Errorf("ReuseSafari applies only to safari, not %s", name)
 	}
 	return nil
 }
@@ -617,16 +591,9 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 	return out.Value, nil
 }
 
-type safariPlan struct {
-	quitFirst, retry bool
-}
-
-func planSafari(simulator bool, session SafariSession) safariPlan {
-	reuse := session == ReuseSafari
-	return safariPlan{quitFirst: !simulator && !reuse, retry: reuse}
-}
-
-func viaSafariDriver(target safariTarget, lockDir, url string, session SafariSession) (Page, error) {
+// a session in Safari on the Mac quits a running Safari first, so a probe measures in a fresh one, and quits the one
+// it launched on Close; the simulator's Safari is the simulator's
+func viaSafariDriver(target safariTarget, lockDir, url string) (Page, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return nil, err
@@ -635,8 +602,8 @@ func viaSafariDriver(target safariTarget, lockDir, url string, session SafariSes
 	if err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
 	}
-	plan := planSafari(target.simulator, session)
-	if plan.quitFirst {
+	quitFirst := !target.simulator
+	if quitFirst {
 		if quitErr := quitSafari(); quitErr != nil {
 			return nil, errors.Join(quitErr, unlock())
 		}
@@ -646,29 +613,13 @@ func viaSafariDriver(target safariTarget, lockDir, url string, session SafariSes
 		return nil, errors.Join(err, unlock())
 	}
 	// quit launched Safari on close so macOS automatic termination does not leave safaridriver hanging on RWIApplication.
-	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: plan.quitFirst, unlock: unlock, driver: driver}
+	opened := &safariPage{base: "http://localhost:" + strconv.Itoa(safariPort), client: http.DefaultClient, simulator: target.simulator, launched: quitFirst, unlock: unlock, driver: driver}
 	capabilities := target.capabilities()
 	err = opened.open(capabilities, url)
 	if err == nil {
 		return opened, nil
 	}
-	if !plan.retry {
-		return nil, errors.Join(err, opened.Close())
-	}
-	// a Safari left by an earlier session can refuse a new one (measured on the mini: one that lived through its
-	// screen going unseen answered "The session timed out while connecting to a Safari instance"): it is quit, and the
-	// session asked once more
-	first := errors.Join(err, opened.stop())
-	if quitErr := quitSafari(); quitErr != nil {
-		return nil, errors.Join(first, quitErr, opened.Close())
-	}
-	if opened.driver, err = startSafariDriver(); err != nil {
-		return nil, errors.Join(first, err, opened.Close())
-	}
-	if err = opened.open(capabilities, url); err != nil {
-		return nil, errors.Join(first, err, opened.Close())
-	}
-	return opened, nil
+	return nil, errors.Join(err, opened.Close())
 }
 
 const safariPort = 4473

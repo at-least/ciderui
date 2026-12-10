@@ -504,7 +504,7 @@ func TestViaSafariDriverRefusedWhileLocked(t *testing.T) {
 			t.Errorf("unlock() error = %v, want nil", unlockErr)
 		}
 	})
-	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/", FreshSafari)
+	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/")
 	if err == nil || !strings.HasPrefix(err.Error(), "probe: ") || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+dir) {
 		t.Errorf("viaSafariDriver under a held lock error = %v, want probe's error naming the holder and rm -r %s", err, dir)
 	}
@@ -513,27 +513,6 @@ func TestViaSafariDriverRefusedWhileLocked(t *testing.T) {
 func TestOpenRefusesABrowserItHasNoneFor(t *testing.T) {
 	if _, err := Open("unknown", "http://127.0.0.1:1/", nil); err == nil || err.Error() != "no browser unknown: safari, ios, chrome, chromium or firefox" {
 		t.Errorf("Open(unknown) error = %v, want the browsers Open has", err)
-	}
-}
-
-func TestPlanSafari(t *testing.T) {
-	cases := []struct {
-		name      string
-		simulator bool
-		session   SafariSession
-		want      safariPlan
-	}{
-		{name: "fresh", session: FreshSafari, want: safariPlan{quitFirst: true, retry: false}},
-		{name: "reuse", session: ReuseSafari, want: safariPlan{quitFirst: false, retry: true}},
-		{name: "simulator", simulator: true, want: safariPlan{quitFirst: false, retry: false}},
-		{name: "simulator stated fresh", simulator: true, session: FreshSafari, want: safariPlan{quitFirst: false, retry: false}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := planSafari(tc.simulator, tc.session); got != tc.want {
-				t.Errorf("planSafari(simulator=%v, session=%v) = %+v, want %+v", tc.simulator, tc.session, got, tc.want)
-			}
-		})
 	}
 }
 
@@ -594,14 +573,7 @@ func TestRefused(t *testing.T) {
 		{name: "safari with ForcedColors", browser: "safari", options: &Options{ForcedColors: true}, want: "no Playwright options in safari"},
 		{name: "ios with ForcedColors", browser: "ios", options: &Options{ForcedColors: true}, want: "no Playwright options in ios"},
 		{name: "safari with Dark", browser: "safari", options: &Options{Dark: true}, want: "no Playwright options in safari"},
-		{name: "safari with ReuseSafari", browser: "safari", options: &Options{Safari: ReuseSafari}, want: ""},
-		{name: "safari with FreshSafari", browser: "safari", options: &Options{Safari: FreshSafari}, want: ""},
-		{name: "safari with no options", browser: "safari", options: nil, want: "safari takes Options.Safari: FreshSafari or ReuseSafari"},
-		{name: "safari with no Safari choice", browser: "safari", options: &Options{}, want: "safari takes Options.Safari: FreshSafari or ReuseSafari"},
-		{name: "ios with ReuseSafari", browser: "ios", options: &Options{Safari: ReuseSafari}, want: "ReuseSafari applies only to safari, not ios"},
-		{name: "firefox with ReuseSafari", browser: "firefox", options: &Options{Safari: ReuseSafari}, want: "ReuseSafari applies only to safari, not firefox"},
-		{name: "ios with FreshSafari", browser: "ios", options: &Options{Safari: FreshSafari}, want: ""},
-		{name: "firefox with FreshSafari", browser: "firefox", options: &Options{Safari: FreshSafari}, want: ""},
+		{name: "safari with no options", browser: "safari", options: nil, want: ""},
 		{name: "chromium with everything Playwright's", browser: "chromium", options: &Options{Page: &playwright.BrowserNewPageOptions{}, ForcedColors: true, Dark: true}, want: ""},
 		{name: "ios with no options", browser: "ios", options: nil, want: ""},
 		{name: "chromium with no options", browser: "chromium", options: nil, want: ""},

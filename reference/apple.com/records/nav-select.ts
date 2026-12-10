@@ -1,0 +1,62 @@
+// Ported by go run ./scripts/port-records from reference/apple.com/results/nav-select.go: the probes a look table reads.
+import type { ApplePage } from "../../../test/harness/record.ts";
+
+export const navSelect = {
+  file: "reference/apple.com/records/nav-select.ts",
+  name: "nav-select",
+  url: "https://www.apple.com/",
+  browser: "chromium 151.0.7922.34 on linux",
+  date: "2026-10-21T19:09:57.621Z",
+  probes: {
+    list: {
+      390: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+    },
+    logo: {
+      390: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+    },
+    menutrigger: {
+      390: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+    },
+    nav: {
+      390: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "user-select": "none",
+        },
+        states: {},
+      },
+    },
+  },
+} as const satisfies ApplePage;

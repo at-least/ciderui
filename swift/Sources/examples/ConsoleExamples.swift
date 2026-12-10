@@ -134,6 +134,12 @@ private func prose(_ markdown: String) -> [any Flow] {
   ]
 }
 
+private struct ControlRow: Sendable {
+  let id: String
+  let name: String
+  let own: Bool
+}
+
 let consoleExamples: [Example] = [
   Example(console: "badge", id: "badges") {
     [
@@ -579,6 +585,37 @@ let consoleExamples: [Example] = [
         })
     ]
   },
+  Example(console: "prose", id: "long") {
+    [
+      div(
+        [Kit.page, "w-[200px]"],
+        [
+          ConsoleProse(children: [
+            Raw(
+              reason: "a markdown renderer's HTML",
+              html:
+                "<ul><li>claude: at com.example.store.backup.BackupScheduler$RetryingUploader.uploadSnapshotToColdStorage(BackupScheduler.kt:412)</li></ul>"
+            )
+          ])
+        ])
+    ]
+  },
+  Example(console: "prose", id: "card") {
+    [
+      div(
+        [Kit.page],
+        [
+          ConsoleCard(children: [
+            ConsoleProse(children: [
+              Raw(reason: "a markdown renderer's HTML", html: "<pre><code>x</code></pre>")
+            ])
+          ])
+        ])
+    ]
+  },
+  Example(console: "prose", id: "part") {
+    [div([Kit.page], [ConsoleProse(children: [P(children: [textLink("#", "Open")])])])]
+  },
   Example(console: "prose", id: "prose") {
     prose(
       """
@@ -617,13 +654,17 @@ let consoleExamples: [Example] = [
   },
   Example(console: "sidebar", id: "open") {
     [
-      try piece(
-        of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
-        holding: "cui-console-sidebar-open"),
-      crashCartSidebar(),
+      div(
+        [Kit.page],
+        [
+          try piece(
+            of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
+            holding: "cui-console-sidebar-open"),
+          crashCartSidebar(),
+        ])
     ]
   },
-  Example(console: "sidebar", id: "sidebar") { [crashCartSidebar()] },
+  Example(console: "sidebar", id: "sidebar") { [div([Kit.page], [crashCartSidebar()])] },
   Example(console: "skip", id: "skip") {
     [
       try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-skip"),
@@ -646,6 +687,61 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
+  // a checkbox that is a cell's own control selects its row; one inside a cell's dialog is that control's
+  Example(console: "table", id: "controls") {
+    [
+      div(
+        [Kit.page],
+        [
+          ConsoleTable(
+            column: ConsoleTableColumn(label: "Select") { (row: ControlRow) in
+              row.own
+                ? ConsoleCheckbox(
+                  label: "", name: "project", value: row.id, checked: true,
+                  aria: ARIA(label: "Select \(row.name)")) : nil
+            },
+            otherColumns: [
+              ConsoleTableColumn(label: "Project") { $0.name },
+              ConsoleTableColumn(label: "Actions") { (row: ControlRow) in
+                row.own
+                  ? nil
+                  : Div(children: [
+                    ConsoleButton(
+                      label: "Edit…", action: .command("show-modal", for: "edit-\(row.id)"),
+                      variant: .plain),
+                    ConsoleDialog(
+                      id: "edit-\(row.id)", title: "Edit \(row.name)",
+                      children: [
+                        ConsoleCheckbox(label: "ops", name: "team", value: "ops", checked: true)
+                      ], action: ConsoleButton(label: "Save", action: .submit(), variant: .filled)),
+                  ])
+              },
+            ],
+            rows: [
+              ControlRow(id: "shop", name: "Shop App", own: false),
+              ControlRow(id: "orders", name: "Orders API", own: true),
+            ])
+        ])
+    ]
+  },
+  // a linked row's other controls take their own pointer: a button in one row, a link in the next, so the
+  // link's touch target, 44pt round its line, does not reach over the button of a stacked row
+  Example(console: "table", id: "linked") {
+    [
+      ConsoleTable(
+        column: ConsoleTableColumn(label: "Project") { (_: Int) in
+          ConsoleTableCell(href: "#shop", label: "Shop App")
+        },
+        otherColumns: [
+          ConsoleTableColumn(label: "Actions") { row in
+            row == 0 ? ConsoleButton(label: "Edit…", action: .button(), variant: .plain) : nil
+          },
+          ConsoleTableColumn(label: "Docs") { row in row == 1 ? textLink("#docs", "Docs") : nil },
+        ],
+        rows: [0, 1])
+    ]
+  },
+
   Example(console: "table", id: "stack") { [jobsTable()] },
   Example(console: "table", id: "table") {
     [

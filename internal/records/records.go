@@ -5,9 +5,6 @@ import "fmt"
 
 const UpdateEnv = "UPDATE_GOLDEN"
 
-// with SafariEnv at 1 harness.Run drives Safari on the Mac's host in place of the image's Chromium (decision 66)
-const SafariEnv = "CIDERUI_SAFARI"
-
 // with ChromeEnv at 1 scripts/docker builds the image with Google Chrome too (reference/chrome.Dockerfile), for a
 // probe of a page Playwright's Chromium cannot play
 const ChromeEnv = "CIDERUI_CHROME"
@@ -30,10 +27,7 @@ func Switch(name, value, use string) (bool, error) {
 // -count=1: go test's cache knows nothing of the browser
 const ImageTest = "go run ./scripts/docker go test -count=1 -tags browser"
 
-const (
-	ChromiumRecord = UpdateEnv + "=1 " + ImageTest
-	SafariRecord   = UpdateEnv + "=1 go run ./scripts/safari"
-)
+const ChromiumRecord = UpdateEnv + "=1 " + ImageTest
 
 const ChangedPicturesDir = "test/pictures-changed"
 

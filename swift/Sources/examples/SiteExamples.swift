@@ -117,6 +117,21 @@ let siteExamples: [Example] = [
   Example(site: "globalnav", id: "post") {
     [nav(GlobalNav.Link(label: "Sign Out", action: .post("/signout")))]
   },
+  Example(site: "globalnav", id: "after") {
+    [
+      nav(GlobalNav.Link(label: "Support", action: .link("/support"))),
+      A(href: "#after", class: ["after"], children: ["After"]),
+    ]
+  },
+  Example(site: "globalnav", id: "scrolled") {
+    [
+      nav(GlobalNav.Link(label: "Support", action: .link("/support"))),
+      Div(class: ["h-[2000px]"], children: []),
+      P(id: "target", children: ["Target"]),
+      Div(class: ["h-[2000px]"], children: []),
+      A(href: "#target", class: ["to"], children: ["To"]),
+    ]
+  },
   Example(site: "option", id: "option") {
     [
       OptionGroup(

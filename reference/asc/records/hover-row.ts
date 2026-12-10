@@ -1,0 +1,21 @@
+// Ported by go run ./scripts/port-records from reference/asc/results/hover-row.go: the probes a look table reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const hoverRow = {
+  file: "reference/asc/records/hover-row.ts",
+  name: "hover-row",
+  path: "/apps/<app>/analytics/overview",
+  browser: "Chrome/154.0.0.0",
+  date: "2026-10-24T03:29:38.136Z",
+  width: 1920,
+  probes: {
+    "table.row": {
+      styles: {
+        "background-color": "oklch(0.575 0.012 286 / 0.03)",
+        "border-bottom-color": "oklch(0 0 0 / 0.85)",
+        cursor: "pointer",
+      },
+      box: { width: 500.5, height: 57 },
+    },
+  },
+} as const satisfies AscPage;

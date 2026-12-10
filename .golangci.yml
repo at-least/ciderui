@@ -107,7 +107,6 @@ linters:
             - "!$test"
             - "!**/scripts/docker/*.go"
             - "!**/scripts/gate/*.go"
-            - "!**/scripts/safari/*.go"
             - "!**/scripts/port-records/*.go"
             - "!**/internal/pinned/*.go"
             - "!**/internal/probe/*.go"
@@ -177,11 +176,11 @@ linters:
       - path: ^internal/(probe|signedin)/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
-      # internal/harness is the test binary's own harness (CIDERUI_CONTAINER, CIDERUI_SAFARI, UPDATE_GOLDEN, -test.run; Tools builds the pinned tools a test reads)
+      # internal/harness is the sweeps' own harness (CIDERUI_CONTAINER; Tools builds the pinned tools a test reads)
       - path: ^internal/harness/[^/]+\.go$
         linters: [forbidigo]
         text: package main alone
-      # tests read the environment for subprocess setup and golden recording
+      # tests read the environment for subprocess setup and picture recording
       - path: _test\.go$
         linters: [forbidigo]
         text: package main alone

@@ -29,5 +29,5 @@ func sidebarNodes() console.ConsoleSidebar {
 }
 
 func TestSidebarRendersTheExample(t *testing.T) {
-	example.Check(t, sidebarNodes(), "../../components/console/console-sidebar/examples/sidebar.html")
+	example.Check(t, div("cui-console-page", sidebarNodes()), "../../components/console/console-sidebar/examples/sidebar.html")
 }

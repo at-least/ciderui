@@ -1,0 +1,239 @@
+// Ported by go run ./scripts/port-records from reference/apple.com/results/newsroom.go: the probes a look table reads.
+import type { ApplePage } from "../../../test/harness/record.ts";
+
+export const newsroom = {
+  file: "reference/apple.com/records/newsroom.ts",
+  name: "newsroom",
+  url: "https://www.apple.com/newsroom/",
+  browser: "chromium 151.0.7922.34 on linux",
+  date: "2026-10-19T05:11:29.724Z",
+  probes: {
+    "menu.content": {
+      390: {
+        styles: {
+          "background-color": "rgb(22, 22, 23)",
+          "backdrop-filter": "none",
+          "-webkit-backdrop-filter": "",
+        },
+        states: {},
+      },
+    },
+    "menu.link": {
+      390: {
+        styles: {
+          "font-family": '"SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "28px",
+          "line-height": "28px",
+          "font-weight": "600",
+          "letter-spacing": "0.196px",
+          color: "rgb(232, 232, 237)",
+        },
+        states: {
+          hover: {
+            "font-family": '"SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "28px",
+            "line-height": "28px",
+            "font-weight": "600",
+            "letter-spacing": "0.196px",
+            color: "rgb(255, 255, 255)",
+          },
+        },
+      },
+    },
+    "menu.trigger": {
+      390: {
+        styles: {
+          color: "rgb(255, 255, 255)",
+          opacity: "0.8",
+        },
+        states: {},
+      },
+    },
+    nav: {
+      390: {
+        styles: {
+          height: "48px",
+          position: "absolute",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "backdrop-filter": "saturate(1.8) blur(20px)",
+          "-webkit-backdrop-filter": "",
+          "--globalnav-background": "rgba(0, 0, 0, .8)",
+          "--globalnav-backdrop-filter": "saturate(180%) blur(20px)",
+        },
+        states: {},
+        box: { width: 390, height: 48 },
+      },
+      900: {
+        styles: {
+          height: "44px",
+          position: "absolute",
+          "background-color": "rgba(0, 0, 0, 0.8)",
+          "backdrop-filter": "saturate(1.8) blur(20px)",
+          "-webkit-backdrop-filter": "",
+          "--globalnav-background": "rgba(0, 0, 0, .8)",
+          "--globalnav-backdrop-filter": "saturate(180%) blur(20px)",
+        },
+        states: {},
+        box: { width: 900, height: 44 },
+      },
+      1200: {
+        styles: {
+          height: "44px",
+          position: "absolute",
+          "background-color": "rgba(0, 0, 0, 0.8)",
+          "backdrop-filter": "saturate(1.8) blur(20px)",
+          "-webkit-backdrop-filter": "",
+          "--globalnav-background": "rgba(0, 0, 0, .8)",
+          "--globalnav-backdrop-filter": "saturate(180%) blur(20px)",
+        },
+        states: {},
+        box: { width: 1200, height: 44 },
+      },
+      1600: {
+        styles: {
+          height: "44px",
+          position: "absolute",
+          "background-color": "rgba(0, 0, 0, 0.8)",
+          "backdrop-filter": "saturate(1.8) blur(20px)",
+          "-webkit-backdrop-filter": "",
+          "--globalnav-background": "rgba(0, 0, 0, .8)",
+          "--globalnav-backdrop-filter": "saturate(180%) blur(20px)",
+        },
+        states: {},
+        box: { width: 1600, height: 44 },
+      },
+    },
+    "nav.link": {
+      390: {
+        styles: {
+          "font-family": '"SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "28px",
+          "line-height": "28px",
+          "font-weight": "600",
+          "letter-spacing": "0.196px",
+          color: "rgb(232, 232, 237)",
+          "transition-property": "color",
+          "transition-duration": "0.32s",
+          "transition-timing-function": "cubic-bezier(0.4, 0, 0.6, 1)",
+        },
+        states: {
+          hover: {
+            "font-family": '"SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "28px",
+            "line-height": "28px",
+            "font-weight": "600",
+            "letter-spacing": "0.196px",
+            color: "rgb(255, 255, 255)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+      },
+      900: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "12px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(255, 255, 255, 0.8)",
+          "transition-property": "color",
+          "transition-duration": "0.32s",
+          "transition-timing-function": "cubic-bezier(0.4, 0, 0.6, 1)",
+        },
+        states: {
+          hover: {
+            "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "12px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgb(255, 255, 255)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+      },
+      1200: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "12px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(255, 255, 255, 0.8)",
+          "transition-property": "color",
+          "transition-duration": "0.32s",
+          "transition-timing-function": "cubic-bezier(0.4, 0, 0.6, 1)",
+        },
+        states: {
+          hover: {
+            "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "12px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgb(255, 255, 255)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+      },
+      1600: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "12px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(255, 255, 255, 0.8)",
+          "transition-property": "color",
+          "transition-duration": "0.32s",
+          "transition-timing-function": "cubic-bezier(0.4, 0, 0.6, 1)",
+        },
+        states: {
+          hover: {
+            "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "12px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgb(255, 255, 255)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+      },
+    },
+    "nav.menutrigger": {
+      390: {
+        styles: {
+          color: "rgb(255, 255, 255)",
+          opacity: "0.8",
+        },
+        states: {
+          hover: {
+            color: "rgb(255, 255, 255)",
+            opacity: "1",
+          },
+        },
+      },
+      900: {
+        styles: {
+          color: "rgb(255, 255, 255)",
+          opacity: "0.8",
+        },
+        states: {
+          hover: {
+            color: "rgb(255, 255, 255)",
+            opacity: "1",
+          },
+        },
+      },
+    },
+  },
+} as const satisfies ApplePage;

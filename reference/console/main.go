@@ -1,5 +1,5 @@
 // Command console: BROWSER=safari|ios|chrome|chromium|firefox go run ./reference/console
-// Do the console parts their tests (internal/harness) hold in Chromium do the same in
+// Do the console parts their look tables (*.look.ts) hold in Chromium do the same in
 // this browser? The claims, MEASURED.md's columns:
 //  1. the tabs' phone row (320: six tabs overflow it in every font) is one
 //     row that scrolls sideways, none of its height a scrollbar's;
@@ -88,7 +88,7 @@ func probeSite(repo kit.Repo, tools *pinned.Cache, browser, site string) (bool, 
 	}
 	defer server.Close()
 
-	page, err := probe.Open(browser, origin+"/index.html", &probe.Options{Safari: probe.FreshSafari})
+	page, err := probe.Open(browser, origin+"/index.html", nil)
 	if err != nil {
 		return false, err
 	}

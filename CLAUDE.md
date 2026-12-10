@@ -8,14 +8,11 @@ is written for agents.
 
 - `go run ./scripts/gate` — the gate: host-only checks, then the browser half in one Docker image.
   Run once before a commit. The host half needs the network: the pinned tools on a first run,
-  `govulncheck` on every run. Iterate narrow before it: `go test ./go/console`, or a part's
-  browser cases `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`.
-- `UPDATE_GOLDEN=1` re-records: a part's `golden.json` by that docker command on the part with no
-  `-run`, the pictures by it on `./test/pictures` (each picture unlike its record is left under
-  `test/pictures-changed`, untracked: look before keeping), a part's Safari record by
-  `go run ./scripts/safari ./components/<set>/<name>`.
-- `go run ./scripts/safari [<package>...]` — the parts' cases in Safari, on this Mac's host, once at
-  integration on `main`. The screen must be unlocked and shown.
+  `govulncheck` on every run. Iterate narrow before it: `go test ./go/console`, or a sweep
+  `go run ./scripts/docker go test -count=1 -tags browser ./test/<sweep>`.
+- `UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures` re-records
+  the pictures (each picture unlike its record is left under `test/pictures-changed`, untracked:
+  look before keeping).
 - `npm run gate` — the TypeScript half's gate (decision 102): tsc, eslint, prettier, the harness's
   unit tests, the records' port, `dist/` (`npm run dist`, Tailwind), `swift/scripts/gate.sh`, then
   every look table and sweep in Playwright's image, Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install` first in a new

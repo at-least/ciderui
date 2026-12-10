@@ -49,9 +49,9 @@ func main() {
 		os.Exit(2)
 	}
 	// scripts/docker forwards UPDATE_GOLDEN into the container, where a gate run
-	// would overwrite every golden.json and pictures.json instead of checking them
+	// would overwrite pictures.json instead of checking it
 	if os.Getenv(records.UpdateEnv) != "" {
-		fmt.Fprintln(os.Stderr, "gate: "+records.UpdateEnv+" is refused: gate verifies records; re-record a package with "+records.ChromiumRecord+" <package>")
+		fmt.Fprintln(os.Stderr, "gate: "+records.UpdateEnv+" is refused: gate verifies records; re-record the pictures with "+records.ChromiumRecord+" ./test/pictures")
 		os.Exit(2)
 	}
 	if os.Getenv(records.ChromeEnv) != "" {

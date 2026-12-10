@@ -88,7 +88,7 @@ func run(repo kit.Repo, browserName string) (bool, error) {
 		}
 	} else {
 		var page probe.Page
-		page, err = probe.Open(browser, origin+"/?plain", &probe.Options{Safari: probe.FreshSafari})
+		page, err = probe.Open(browser, origin+"/?plain", nil)
 		if err != nil {
 			return false, err
 		}

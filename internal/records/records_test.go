@@ -27,7 +27,7 @@ func TestSwitchRefusesAValueThatIsNeitherEmptyNorOne(t *testing.T) {
 
 func TestRecordingRefusesAValueButOneWithTheCommandThatRecords(t *testing.T) {
 	t.Parallel()
-	command := ChromiumRecord + " ./components/site/btn"
+	command := ChromiumRecord + " ./test/pictures"
 	for _, tc := range []struct {
 		value   string
 		want    bool
@@ -35,7 +35,7 @@ func TestRecordingRefusesAValueButOneWithTheCommandThatRecords(t *testing.T) {
 	}{
 		{value: "", want: false, wantErr: ""},
 		{value: "1", want: true, wantErr: ""},
-		{value: "true", want: false, wantErr: "UPDATE_GOLDEN=true is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./components/site/btn"},
+		{value: "true", want: false, wantErr: "UPDATE_GOLDEN=true is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures"},
 	} {
 		got, err := Recording(tc.value, command)
 		if gotErr := errText(err); got != tc.want || gotErr != tc.wantErr {
@@ -51,12 +51,12 @@ func errText(err error) string {
 	return err.Error()
 }
 
-func TestTheSwitchesTheSafariCommandAndTheDirectoryKeepTheirSpelling(t *testing.T) {
+func TestTheSwitchesTheRecordCommandAndTheDirectoryKeepTheirSpelling(t *testing.T) {
 	t.Parallel()
-	got := []string{ChromeEnv, SafariEnv, ContainerEnv, SafariRecord, ChangedPicturesDir}
-	want := []string{"CIDERUI_CHROME", "CIDERUI_SAFARI", "CIDERUI_CONTAINER", "UPDATE_GOLDEN=1 go run ./scripts/safari", "test/pictures-changed"}
+	got := []string{ChromeEnv, ContainerEnv, ChromiumRecord, ChangedPicturesDir}
+	want := []string{"CIDERUI_CHROME", "CIDERUI_CONTAINER", "UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser", "test/pictures-changed"}
 	if !slices.Equal(got, want) {
-		t.Errorf("ChromeEnv, SafariEnv, ContainerEnv, SafariRecord and ChangedPicturesDir are %q, want %q", got, want)
+		t.Errorf("ChromeEnv, ContainerEnv, ChromiumRecord and ChangedPicturesDir are %q, want %q", got, want)
 	}
 }
 

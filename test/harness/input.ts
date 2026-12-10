@@ -3,8 +3,6 @@ import type { Page } from "@playwright/test";
 import { settle } from "./page.ts";
 import type { Input, State } from "./plan.ts";
 
-export const height = 800;
-
 // Tab presses from the page's start before a focus is refused: more than any example's controls
 const tabLimit = 60;
 
@@ -80,8 +78,8 @@ export async function release(page: Page, state: State | undefined): Promise<voi
 // the pointer moved off to a corner of the window, where it must hover nothing but the page
 export async function rest(page: Page): Promise<void> {
   const [x, y] = await page.evaluate(() => {
-    // a corner of the window where the page alone is: a footer or a sidebar may fill another, a modal's backdrop
-    // every one
+    // a corner of the window where the page alone is: a footer or a sidebar may fill another, a sheet in the top
+    // layer every one
     const corners: [number, number][] = [
       [0, innerHeight - 1],
       [innerWidth - 1, innerHeight - 1],
@@ -96,12 +94,14 @@ export async function rest(page: Page): Promise<void> {
   });
   await page.mouse.move(x, y);
   await settle(page);
-  // a modal dialog's backdrop fills the window, so every point hovers the dialog and what holds it, as a user's pointer
-  // would: those are not counted
+  // a sheet in the top layer (a modal dialog's backdrop, an open popover the window's size) fills every corner, so
+  // the pointer hovers it and what holds it wherever it rests, as a user's would: those are not counted
   const hovered = await page.evaluate(() =>
     [...document.querySelectorAll(":hover")]
       .filter((el) => el !== document.documentElement && el !== document.body)
-      .filter((el) => !el.matches(":modal") && el.querySelector(":modal") === null)
+      .filter((el) => !el.matches(":modal, :popover-open") && el.querySelector(":modal, :popover-open") === null)
+      // the page's own blocks hover nothing a kit rule reads: a part is an element of a cui- class
+      .filter((el) => [...el.classList].some((name) => name.startsWith("cui-")))
       .map((el) => [el.tagName.toLowerCase(), ...el.classList].join(".")),
   );
   if (hovered.length > 0) {

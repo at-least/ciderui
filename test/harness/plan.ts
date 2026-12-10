@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { root } from "./page.ts";
+import { defaultHeight, root } from "./page.ts";
 import type { Lang, Set } from "./page.ts";
 import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
@@ -24,7 +24,7 @@ export interface Check {
 
 // what the page is given before its checks, in order: a click on the first element its selector finds (the pointer
 // then moved off), or a key pressed on the page as it is (on a page loaded, Tab reaches the first stop)
-export type Input = { readonly click: string } | { readonly key: "Tab" };
+export type Input = { readonly click: string } | { readonly key: "Tab" | "Escape" };
 
 export interface Case {
   readonly name: string;
@@ -37,6 +37,10 @@ export interface Case {
   readonly lang?: Lang;
   // forced colors, a system setting: Chromium's emulation alone
   readonly forcedColors?: boolean;
+  // the window's height, where a part's place reads it (page.ts's defaultHeight otherwise)
+  readonly height?: number;
+  // the system's setting that stills motion, which base.css answers
+  readonly reducedMotion?: boolean;
   readonly inputs?: readonly Input[];
   // read at the first frame of what the inputs started: every animation held at its start
   readonly firstFrame?: boolean;
@@ -52,6 +56,8 @@ export interface PlannedCase {
   readonly name: string;
   readonly example: string;
   readonly forcedColors: boolean;
+  readonly height: number;
+  readonly reducedMotion: boolean;
   readonly inputs: readonly Input[];
   readonly firstFrame: boolean;
   readonly touch: boolean;
@@ -121,6 +127,8 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
       name: testCase.name,
       example,
       forcedColors: testCase.forcedColors ?? false,
+      height: testCase.height ?? defaultHeight,
+      reducedMotion: testCase.reducedMotion ?? false,
       inputs: testCase.inputs ?? [],
       firstFrame: testCase.firstFrame ?? false,
       touch: testCase.touch ?? false,

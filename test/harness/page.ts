@@ -38,6 +38,9 @@ function sheet(set: Set): string {
   return css;
 }
 
+// the window's height where a case names none
+export const defaultHeight = 800;
+
 export type Lang = "en" | "zh-Hant";
 
 export interface Body {
@@ -58,6 +61,7 @@ export interface PageOptions {
   readonly height: number;
   readonly touch: boolean;
   readonly forcedColors: boolean;
+  readonly reducedMotion: boolean;
 }
 
 // waits two frames, then for every finite animation and transition running, then two frames more
@@ -104,6 +108,7 @@ export async function open(browser: Browser, set: Set, body: Body, options: Page
     viewport: { width: options.width, height: options.height },
     hasTouch: options.touch,
     forcedColors: options.forcedColors ? "active" : "none",
+    reducedMotion: options.reducedMotion ? "reduce" : "no-preference",
   });
   await routeFonts(context);
   const page = await context.newPage();

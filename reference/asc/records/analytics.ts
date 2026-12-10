@@ -72,5 +72,32 @@ export const analytics = {
       },
       box: { width: 350.344, height: 57 },
     },
+    "table.figure": {
+      styles: {
+        color: "oklch(0 0 0 / 0.85)",
+        "font-family":
+          '-system-ui, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro", "SF Pro Icons", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "13px",
+        "font-variant-numeric": "normal",
+        "font-weight": "500",
+        "letter-spacing": "normal",
+        "line-height": "18px",
+        "text-align": "right",
+      },
+      box: { width: 142.156, height: 18 },
+    },
+    "table.text": {
+      styles: {
+        color: "oklch(0 0 0 / 0.85)",
+        "font-family":
+          '-system-ui, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro", "SF Pro Icons", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "13px",
+        "font-weight": "400",
+        "letter-spacing": "normal",
+        "line-height": "18px",
+        "text-align": "left",
+      },
+      box: { width: 342.344, height: 18 },
+    },
   },
 } as const satisfies AscPage;

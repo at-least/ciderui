@@ -1,6 +1,6 @@
 # The console parts in each browser
 
-Do the console parts crashcart draws (the tabs' phone row, the page column) do in each browser what their tests (`internal/harness`) hold them to in Chromium? Each part's example is read in a frame of a set width, so its media queries read the frame's width in every browser, a phone's too in Safari, whose window is wider. The claims are `main.go`'s header's.
+Do the console parts crashcart draws (the tabs' phone row, the page column) do in each browser what their look tables (`components/console/console-tabs/console-tabs.look.ts`, `components/console/console-content/console-content.look.ts`) hold them to in Chromium? Each part's example is read in a frame of a set width, so its media queries read the frame's width in every browser, a phone's too in Safari, whose window is wider. The claims are `main.go`'s header's.
 
 | browser | 1 one row, scrolling | 2 fade: start, end, between | 3 focused tab brought in whole, its ring inside | 4 page column (900, 1200, 1920) |
 | --- | --- | --- | --- | --- |

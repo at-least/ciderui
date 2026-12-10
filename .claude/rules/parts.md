@@ -24,10 +24,7 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 - `<name>.look.ts` — the cases, each check's wants a `record` (apple.com's, `reference/apple.com/records/`, or a
   live TypeScript probe's, `reference/<probe>/records.ts`), an `asc` (App Store Connect's,
   `reference/asc/records/`), a `tb` (its toolkit's tokens, `reference/asc/records/tokens.ts`) or a `kit`
-  value with its reason (decision 102). A part not yet ported has `<name>_test.go` (build tag
-  `browser`) and `golden.json` (Chromium's record; the Safari round, decision 66, records
-  golden.safari.json beside it): porting it writes its look table, compares once what both read, and
-  deletes the Go test and its records in the same commit.
+  value with its reason (decision 102).
 
 ## Changing a part, in order
 
@@ -39,15 +36,11 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 3. The Go type, until the Go kit goes (`go/site/<name>.go` or `go/console/<part>.go`, a thtml
    part, decision 72): its test's `example.Check` compares it to the example as the parser reads
    both (decision 79). `go test ./go/<set>`.
-4. The part's browser cases: `npm run pw -- components/<set>/<name> --project=chromium` (a Go test's,
-   `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`). A failure's
+4. The part's browser cases: `npm run pw -- components/<set>/<name> --project=chromium`. A failure's
    table names the stylesheet to mend, or the want's source when the look moved on purpose.
-5. A new or changed example has no record yet: a look table's value is written in it, with its
-   reason; a Go test's is re-recorded with `UPDATE_GOLDEN=1` (the part's `golden.json` by step 4's
-   command; every picture by `CLAUDE.md`'s command, which leaves the new pngs under
-   `test/pictures-changed`; the part's Safari record by
-   `go run ./scripts/safari ./components/<set>/<name>`, which records then verifies) and look at
-   the new pngs and at what differs from `golden.json`.
+5. A new or changed example has no value yet: its look table's is written in it, with its reason
+   or its record; its pictures are re-recorded by `CLAUDE.md`'s command, which leaves the new pngs
+   under `test/pictures-changed`: look at them.
 6. `go run ./scripts/gate` and `npm run gate`, then one commit for the step (rule 14).
 
 ## Pitfalls

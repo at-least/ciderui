@@ -178,19 +178,16 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
   );
 });
 
-test("a part has one proof: its look table, or, not yet ported, its Go test", () => {
+test("a part's proof is its look table, and no part keeps a Go test or a golden record", () => {
   for (const set of ["site", "console"]) {
     const dirs = readdirSync(join(root, "components", set), { withFileTypes: true }).filter((entry) =>
       entry.isDirectory(),
     );
     for (const { name: part } of dirs) {
       const dir = join(root, "components", set, part);
-      const proofs = [`${part}.look.ts`, `${part}_test.go`].filter((file) => existsSync(join(dir, file)));
-      assert.equal(
-        proofs.length,
-        1,
-        `components/${set}/${part} has ${proofs.length === 0 ? "no proof" : proofs.join(" and ")}`,
-      );
+      assert.ok(existsSync(join(dir, `${part}.look.ts`)), `components/${set}/${part} has no ${part}.look.ts`);
+      const stale = readdirSync(dir).filter((file) => file.endsWith("_test.go") || file.startsWith("golden"));
+      assert.deepEqual(stale, [], `components/${set}/${part} keeps ${stale.join(", ")}: decision 102 deleted them`);
     }
   }
 });
@@ -327,6 +324,16 @@ test("a token's want is computed in the page on its property, a box's on height 
   });
   assert.equal(wants.get("padding-top")?.computed, "padding-top");
   assert.equal(wants.get("box-shadow")?.computed, "box-shadow");
+});
+
+test("a case's window height and reduced motion are its own, else 800px and the system's default", () => {
+  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
+  const [plain, own] = plan(btn, [
+    { name: "plain", example: "default", checks: [check] },
+    { name: "own", example: "default", height: 1400, reducedMotion: true, checks: [check] },
+  ]).cases;
+  assert.deepEqual([plain?.height, plain?.reducedMotion], [800, false]);
+  assert.deepEqual([own?.height, own?.reducedMotion], [1400, true]);
 });
 
 test("a first frame needs an input to start it", () => {
