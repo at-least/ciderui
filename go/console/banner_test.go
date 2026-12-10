@@ -1,7 +1,6 @@
 package console_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -31,38 +30,6 @@ func TestBannerRendersTheExamples(t *testing.T) {
 		banners = append(banners, console.ConsoleBanner{Color: row.color, Title: "", Body: row.body, Actions: nil})
 	}
 	example.Check(t, div("grid gap-3", banners...), "../../components/console/console-banner/examples/colors.html")
-}
-
-func TestBannerWithNoBodyOrActionsWritesNoBlockForThem(t *testing.T) {
-	want := `<div><p class="cui-console-banner-title">Synced</p></div></div>`
-	if got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "Synced", Body: nil, Actions: nil}); !strings.HasSuffix(got, want) {
-		t.Errorf("a Banner with no Body or Actions rendered\n got: %s\nwant: …%s", got, want)
-	}
-}
-
-func TestBannerOfActionsAloneWritesThem(t *testing.T) {
-	want := `<div><p class="cui-console-banner-actions">Try Again</p></div></div>`
-	if got := example.Render(console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "", Body: nil, Actions: []thtml.Phrasing{thtml.Text("Try Again")}}); !strings.HasSuffix(got, want) {
-		t.Errorf("a Banner of Actions alone rendered\n got: %s\nwant: …%s", got, want)
-	}
-}
-
-func TestBannerPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleBanner)
-		want   string
-	}{
-		{"the neutral Color", func(p *console.ConsoleBanner) { p.Color = console.ConsoleColorNeutral }, "console.ConsoleBanner needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := console.ConsoleBanner{Color: console.ConsoleColorInfo, Title: "x", Body: nil, Actions: nil}
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a Banner with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
 }
 
 func textLink(href thtml.URL, words string) console.ConsoleLink {

@@ -19,7 +19,7 @@ func TestProseRendersTheExamples(t *testing.T) {
 		inner, ok := strings.CutPrefix(trimmed, open)
 		inner, closed := strings.CutSuffix(inner, close)
 		if !ok || !closed {
-			t.Fatalf("%s is not markdown's HTML in the prose's block: %s", path, trimmed)
+			t.Fatalf("%s is\n%s\nwant markdown's HTML between %s and %s", path, trimmed, open, close)
 		}
 		prose := console.ConsoleProse{Children: []thtml.Flow{thtml.Raw(inner)}} //thtml:raw markdown's HTML, as a page gives it
 		example.Check(t, div("cui-console-page max-w-xl", prose), "../../components/"+path)

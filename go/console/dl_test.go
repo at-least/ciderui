@@ -21,17 +21,3 @@ func TestDlRendersTheExample(t *testing.T) {
 	}}
 	example.Check(t, dl, "../../components/console/console-dl/examples/dl.html")
 }
-
-func TestDlPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		dl   console.ConsoleDl
-		want string
-	}{} {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := panicOf(tc.dl); got != tc.want {
-				t.Errorf("a Dl with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}

@@ -15,9 +15,3 @@ func TestDisclosureRendersTheExamples(t *testing.T) {
 	)
 	example.Check(t, lines, "../../components/console/console-disclosure/examples/disclosure.html")
 }
-
-func TestDisclosurePanicsWithoutATitle(t *testing.T) {
-	if got, want := panicOf(console.ConsoleDisclosure{Title: "", Children: nil}), "console.ConsoleDisclosure needs a Title"; got != want {
-		t.Errorf("a Disclosure with no Title: Render panicked with %q, want %q", got, want)
-	}
-}

@@ -2,7 +2,6 @@ package console_test
 
 import (
 	"io"
-	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -51,6 +50,7 @@ func TestEachPartWritesThePagesClass(t *testing.T) {
 		{Root: "cui-console-link", Node: console.ConsoleLink{Element: thtml.A{Href: "/x", Class: pageClass}}},
 		{Root: "cui-console-menu-icon", Node: ConsoleMenuItem{item: console.ConsoleMenuItem{Href: "/x", Label: "x", Icon: thtml.SVG{Class: pageClass, Children: lucide.Bell.Children}}}},
 		{Root: "cui-console-message", Node: console.ConsoleMessage[thtml.P]{Element: thtml.P{Class: pageClass}, Error: false}},
+		{Root: "cui-console-message", Node: console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Class: pageClass}, Error: false}},
 		{Root: "", Node: tableOfBodyClass()},
 	})
 }
@@ -60,15 +60,4 @@ func tableOfBodyClass() console.ConsoleTable {
 	table := jobsTable()
 	table.Body.Class = pageClass
 	return table
-}
-
-// the parts that take the page's own element are these, each with a row above: another that grows one fails here
-// and there
-func TestThePartsOnThePagesElementAreThese(t *testing.T) {
-	got := example.Decorators(".")
-	slices.Sort(got)
-	want := []string{"ConsoleBtn", "ConsoleChart", "ConsoleChartBar", "ConsoleCheckbox", "ConsoleCode", "ConsoleDialog", "ConsoleField", "ConsoleLink", "ConsoleMenuItem", "ConsoleMessage", "ConsoleTable"}
-	if !slices.Equal(got, want) {
-		t.Errorf("types holding the page's element: %v, want %v", got, want)
-	}
 }

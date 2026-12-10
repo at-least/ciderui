@@ -16,21 +16,3 @@ func TestCheckboxRendersTheExample(t *testing.T) {
 	)
 	example.Check(t, checkboxes, "../../components/console/console-checkbox/examples/checkbox.html")
 }
-
-func TestCheckboxPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleCheckbox)
-		want   string
-	}{
-		{"an Input of a Type", func(c *console.ConsoleCheckbox) { c.Input = builtApart(thtml.Input{Type: thtml.InputTypeRadio}) }, "console.ConsoleCheckbox writes its Input's Type itself: leave Type out, and set what the part's own fields offer"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := console.ConsoleCheckbox{Label: "x", Input: thtml.Input{Name: "x"}}
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a Checkbox with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}

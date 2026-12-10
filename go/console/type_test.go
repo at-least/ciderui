@@ -25,7 +25,7 @@ func TestTypeConstantsAreTheStylesheetsLadder(t *testing.T) {
 		rungs = append(rungs, thtml.Class(match[1]))
 	}
 	if !slices.Equal(ladder, rungs) {
-		t.Errorf("type.go's constants are\n%v\nthe stylesheet's rungs\n%v", ladder, rungs)
+		t.Errorf("type.go's constants are\n%v\nwant the stylesheet's rungs\n%v", ladder, rungs)
 	}
 }
 

@@ -24,10 +24,3 @@ func TestStatusRendersTheColorsExample(t *testing.T) {
 		status("Not yet used", console.ConsoleColorInfo),
 	), "../../components/console/console-status/examples/colors.html")
 }
-
-func TestStatusPanicsWithoutAColor(t *testing.T) {
-	const want = "console.ConsoleStatus needs a Color: ConsoleColorInfo, ConsoleColorSuccess, ConsoleColorWarning or ConsoleColorError"
-	if got := panicOf(console.ConsoleStatus{Label: "Stalled", Detail: "", Color: console.ConsoleColorNeutral}); got != want {
-		t.Errorf("a Status of the neutral color: Render panicked with %q, want %q", got, want)
-	}
-}

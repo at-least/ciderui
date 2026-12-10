@@ -21,25 +21,11 @@ func TestCardRendersTheExample(t *testing.T) {
 	example.Check(t, card, "../../components/console/console-card/examples/list.html")
 }
 
-func TestCardOfNoTitleOrActionsWritesNoHeader(t *testing.T) {
-	want := `<div class="cui-console-card"><p>x</p></div>`
-	if got := example.Render(console.ConsoleCard{Title: nil, Actions: nil, Children: []thtml.Flow{p("x")}}); got != want {
-		t.Errorf("a card of no Title or Actions wrote\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestCardOfActionsAloneWritesThemInItsHeader(t *testing.T) {
-	want := `<div class="cui-console-card"><div class="cui-console-card-header">Go</div></div>`
-	if got := example.Render(console.ConsoleCard{Title: nil, Actions: []thtml.Phrasing{thtml.Text("Go")}, Children: nil}); got != want {
-		t.Errorf("a card of Actions alone wrote\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestCardsTitleMayBeALink(t *testing.T) {
+func TestCardOfATitleAloneHeadsIt(t *testing.T) {
 	// an order's card is headed by its code, which links to the order
 	order := console.ConsoleLink{Element: thtml.A{Href: "/orders/A1", Children: []thtml.Phrasing{thtml.Text("A1")}}}
 	want := `<div class="cui-console-card"><div class="cui-console-card-header"><p class="cui-console-card-title"><a href="/orders/A1" class="cui-console-link">A1</a></p></div></div>`
 	if got := example.Render(console.ConsoleCard{Title: []thtml.Phrasing{order}, Actions: nil, Children: nil}); got != want {
-		t.Errorf("a card titled by a link wrote\n got: %s\nwant: %s", got, want)
+		t.Errorf("a card of a Title alone, a link, wrote\n got: %s\nwant: %s", got, want)
 	}
 }

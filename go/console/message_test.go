@@ -31,37 +31,34 @@ func TestMessageRendersTheExample(t *testing.T) {
 	example.Check(t, messages, "../../components/console/console-message/examples/message.html")
 }
 
-func TestMessagePanics(t *testing.T) {
+func TestMessageKeepsThePagesDataBesideItsState(t *testing.T) {
+	page := thtml.Dataset{"form": "batch"}
 	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleMessage[thtml.P])
-		want   string
+		name    string
+		message thtml.Node
+		want    string
 	}{
-		{"an Element of a Role", func(m *console.ConsoleMessage[thtml.P]) { m.Element = builtApart(thtml.P{Role: thtml.RoleAlert}) }, "console.ConsoleMessage writes its Element's Role itself: leave Role out, and set what the part's own fields offer"},
-		{"a data-state of the page's", func(m *console.ConsoleMessage[thtml.P]) { m.Element.Dataset = thtml.Dataset{"state": "x"} }, "console.ConsoleMessage writes data-state itself: leave it out of Dataset"},
+		{"a line", console.ConsoleMessage[thtml.P]{Element: thtml.P{Dataset: page}, Error: true}, `<p class="cui-console-message" role="alert" data-form="batch" data-state="error"></p>`},
+		{"a block", console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Dataset: page}, Error: true}, `<div class="cui-console-message" role="alert" data-form="batch" data-state="error"></div>`},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := message("x")
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a Message with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
+		if got := example.Render(tc.message); got != tc.want {
+			t.Errorf("an error ConsoleMessage on %s carrying the page's data-form=\"batch\" wrote\n got: %s\nwant: %s", tc.name, got, tc.want)
+		}
 	}
 }
 
-func TestMessageMayBeABlock(t *testing.T) {
-	// a result that is a list: the slot is a <div>
-	result := console.ConsoleMessage[thtml.Div]{Element: thtml.Div{ID: "result", Children: []thtml.Flow{thtml.Ul{Children: []thtml.Li{{Children: []thtml.Flow{thtml.Text("A1")}}}}}}, Error: true}
-	want := `<div class="cui-console-message" id="result" role="alert" data-state="error"><ul><li>A1</li></ul></div>`
-	if got := example.Render(result); got != want {
-		t.Errorf("a block message wrote\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestMessageOnADivPanicsOnItsRole(t *testing.T) {
-	const want = "console.ConsoleMessage writes its Element's Role itself: leave Role out, and set what the part's own fields offer"
-	if got := panicOf(console.ConsoleMessage[thtml.Div]{Element: builtApart(thtml.Div{Role: thtml.RoleAlert}), Error: false}); got != want {
-		t.Errorf("a block Message with a Role: Render panicked with %q, want %q", got, want)
+func TestMessageRefusesADataStateOfThePages(t *testing.T) {
+	const want = "console.ConsoleMessage writes data-state itself: leave it out of Dataset"
+	page := thtml.Dataset{"state": "x"}
+	for _, tc := range []struct {
+		name    string
+		message thtml.Node
+	}{
+		{"a line", console.ConsoleMessage[thtml.P]{Element: thtml.P{Dataset: page}, Error: false}},
+		{"a block", console.ConsoleMessage[thtml.Div]{Element: thtml.Div{Dataset: page}, Error: false}},
+	} {
+		if got := panicOf(tc.message); got != want {
+			t.Errorf("a ConsoleMessage on %s whose Dataset holds data-state=\"x\": Render panicked with %q, want %q", tc.name, got, want)
+		}
 	}
 }

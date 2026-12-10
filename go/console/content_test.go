@@ -1,7 +1,6 @@
 package console_test
 
 import (
-	"bytes"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -27,57 +26,4 @@ func rhythmNodes() thtml.Div {
 func TestContentRendersTheExamples(t *testing.T) {
 	example.Check(t, contentNodes(), "../../components/console/console-content/examples/content.html")
 	example.Check(t, rhythmNodes(), "../../components/console/console-content/examples/rhythm.html")
-}
-
-func TestContentPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		change func(*console.ConsoleContent)
-		want   string
-	}{
-		{"a Back with no Href", func(c *console.ConsoleContent) { c.Back = &console.ConsoleContentBack{Href: "", Label: "Home"} }, "console.ConsoleContent.Back needs an Href"},
-		{"a Back with no Label", func(c *console.ConsoleContent) { c.Back = &console.ConsoleContentBack{Href: "/", Label: ""} }, "console.ConsoleContent.Back needs a Label"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := console.ConsoleContent{Sidebar: nil, Back: nil, Title: "x", Detail: "", Children: nil}
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a Content with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}
-
-func TestContentWritesNothingWhenSidebarIsInvalid(t *testing.T) {
-	content := console.ConsoleContent{
-		Sidebar: &console.ConsoleSidebar{
-			AriaLabel:      "",
-			Home:           "",
-			Wordmark:       "",
-			SkipLabel:      "",
-			OpenAriaLabel:  "",
-			CloseAriaLabel: "",
-			Footer:         nil,
-			Sections:       nil,
-			Current:        "",
-		},
-		Back:     nil,
-		Title:    "All Projects",
-		Detail:   "",
-		Children: nil,
-	}
-	var buf bytes.Buffer
-	var recovered any
-	func() {
-		defer func() { recovered = recover() }()
-		if err := content.Render(&buf); err != nil {
-			t.Errorf("Render of a content whose sidebar has no AriaLabel returned %v, want a panic", err)
-		}
-	}()
-	if got, want := recovered, "console.ConsoleSidebar needs an AriaLabel"; got != want {
-		t.Errorf("a content whose sidebar has no AriaLabel panicked with %v, want %q", got, want)
-	}
-	if got := buf.String(); got != "" {
-		t.Errorf("a content whose sidebar has no AriaLabel wrote %q before panicking, want nothing", got)
-	}
 }

@@ -17,7 +17,7 @@ func headerOf(t *testing.T, part thtml.Node, before, after string) thtml.Raw {
 	inner, foundBefore := strings.CutPrefix(got, before)
 	inner, foundAfter := strings.CutSuffix(inner, after)
 	if !foundBefore || !foundAfter {
-		t.Fatalf("part rendered %s, want only the header between %s and %s", got, before, after)
+		t.Fatalf("%T rendered %s, want only the header between %s and %s", part, got, before, after)
 	}
 	return thtml.Raw(inner) //thtml:raw markup the part rendered, cut to the header the example shows
 }

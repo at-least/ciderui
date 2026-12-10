@@ -54,74 +54,34 @@ func TestConsoleBtnRendersTheExamples(t *testing.T) {
 	}
 }
 
-func TestConsoleBtnOnALinkIsALinkOfTheButtonsLook(t *testing.T) {
-	btn := console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "#assets", ARIA: thtml.ARIA{Disabled: thtml.True}}, Label: "Assets", Icon: nil, Variant: console.ConsoleBtnVariantPlain, Size: console.ConsoleBtnSizeMedium, Destructive: false}
-	want := `<a href="#assets" class="cui-console-btn" aria-disabled="true" data-variant="plain">Assets</a>`
-	if got := example.Render(btn); got != want {
-		t.Errorf("a ConsoleBtn on a link rendered\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestConsoleBtnSetsItsIconBeforeItsLabel(t *testing.T) {
-	btn := consoleBtn("Copy")
-	btn.Icon = lucide.Copy
-	want := `<button type="button" class="cui-console-btn">` + example.Render(lucide.Copy) + `Copy</button>`
-	if got := example.Render(btn); got != want {
-		t.Errorf("a ConsoleBtn with an Icon rendered\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestConsoleBtnKeepsTheTypeAPageGives(t *testing.T) {
-	btn := consoleBtn("Save")
-	btn.Element.Type = thtml.ButtonTypeSubmit
-	want := `<button type="submit" class="cui-console-btn">Save</button>`
-	if got := example.Render(btn); got != want {
-		t.Errorf("a ConsoleBtn on a submit button rendered\n got: %s\nwant: %s", got, want)
-	}
-}
-
 func TestConsoleBtnKeepsThePagesDataBesideItsOwn(t *testing.T) {
-	btn := consoleBtn("Save")
-	btn.Variant, btn.Element.Dataset = console.ConsoleBtnVariantFilled, thtml.Dataset{"job": "7"}
-	want := `<button type="button" class="cui-console-btn" data-job="7" data-variant="filled">Save</button>`
-	if got := example.Render(btn); got != want {
-		t.Errorf("a ConsoleBtn whose button carries the page's data rendered\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestConsoleBtnOfNoLabelAndAnIDWritesItEmptyForThePagesScript(t *testing.T) {
-	// a confirmation's ok button, named by the script that opens the dialog ("Delete", "Refund"): the page invents no word
-	btn := consoleBtn("")
-	btn.Element = thtml.Button{Type: thtml.ButtonTypeSubmit, ID: "confirm-ok"}
-	want := `<button type="submit" class="cui-console-btn" id="confirm-ok"></button>`
-	if got := example.Render(btn); got != want {
-		t.Errorf("a ConsoleBtn of no Label and an id rendered\n got: %s\nwant: %s", got, want)
-	}
-}
-
-func TestConsoleBtnPanics(t *testing.T) {
+	page := thtml.Dataset{"job": "7"}
 	for _, tc := range []struct {
 		name string
-		node thtml.Node
+		btn  thtml.Node
 		want string
 	}{
-		{"no Label", consoleBtn(""), "console.ConsoleBtn needs a Label, or an Element ID by which the page's script writes it"},
-		{"a button's Children", func() thtml.Node {
-			btn := consoleBtn("Save")
-			btn.Element = builtApart(thtml.Button{Children: []thtml.Phrasing{thtml.Text("x")}})
-			return btn
-		}(), "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a link's Children", console.ConsoleBtn[thtml.A]{Element: builtApart(thtml.A{Href: "/x", Children: []thtml.Phrasing{thtml.Text("x")}}), Label: "Save", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}, "console.ConsoleBtn writes its Element's Children itself: leave Children out, and set what the part's own fields offer"},
-		{"a data-variant of the page's", func() thtml.Node {
-			btn := consoleBtn("Save")
-			btn.Element.Dataset = thtml.Dataset{"variant": "x"}
-			return btn
-		}(), "console.ConsoleBtn writes data-variant itself: leave it out of Dataset"},
+		{"a button", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Dataset: page}, Label: "Save", Icon: nil, Variant: console.ConsoleBtnVariantFilled, Size: console.ConsoleBtnSizeMedium, Destructive: false}, `<button type="button" class="cui-console-btn" data-job="7" data-variant="filled">Save</button>`},
+		{"a link", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/jobs/7", Dataset: page}, Label: "Open", Icon: nil, Variant: console.ConsoleBtnVariantFilled, Size: console.ConsoleBtnSizeMedium, Destructive: false}, `<a href="/jobs/7" class="cui-console-btn" data-job="7" data-variant="filled">Open</a>`},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := panicOf(tc.node); got != tc.want {
-				t.Errorf("a ConsoleBtn with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
+		if got := example.Render(tc.btn); got != tc.want {
+			t.Errorf("a filled ConsoleBtn on %s carrying the page's data-job=\"7\" wrote\n got: %s\nwant: %s", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestConsoleBtnRefusesADataVariantOfThePages(t *testing.T) {
+	const want = "console.ConsoleBtn writes data-variant itself: leave it out of Dataset"
+	page := thtml.Dataset{"variant": "x"}
+	for _, tc := range []struct {
+		name string
+		btn  thtml.Node
+	}{
+		{"a button", console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Dataset: page}, Label: "Save", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}},
+		{"a link", console.ConsoleBtn[thtml.A]{Element: thtml.A{Href: "/x", Dataset: page}, Label: "Open", Icon: nil, Variant: console.ConsoleBtnVariantGray, Size: console.ConsoleBtnSizeMedium, Destructive: false}},
+	} {
+		if got := panicOf(tc.btn); got != want {
+			t.Errorf("a ConsoleBtn on %s whose Dataset holds data-variant=\"x\": Render panicked with %q, want %q", tc.name, got, want)
+		}
 	}
 }

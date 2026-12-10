@@ -55,7 +55,3 @@ func p(words string) thtml.P {
 type flows []thtml.Flow
 
 func (f flows) Render(w io.Writer) error { return thtml.RenderAll(w, f) }
-
-// builtApart is a value built away from the literal that uses it, which thtml's analyzer cannot follow: the case a
-// part's render-time check is for
-func builtApart[T any](value T) T { return value }

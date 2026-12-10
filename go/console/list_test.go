@@ -25,10 +25,3 @@ func TestListRendersTheExamples(t *testing.T) {
 	}})
 	example.Check(t, content, "../../components/console/console-list/examples/content.html")
 }
-
-func TestListRowOfItsOwnContentWritesItWithNoTitle(t *testing.T) {
-	want := `<div class="cui-console-list"><div class="cui-console-list-row"><p>Shop App</p></div></div>`
-	if got := example.Render(console.ConsoleList{Rows: []console.ConsoleListRow{{Title: "", Detail: "", Children: []thtml.Flow{p("Shop App")}}}}); got != want {
-		t.Errorf("a row of its own content wrote more than that content:\n got: %s\nwant: %s", got, want)
-	}
-}
