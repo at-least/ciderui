@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -259,17 +260,18 @@ func holdUntil(pool *Pool, hold chan struct{}, done chan<- error) {
 func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		launched := 0
+		// two takers launch at once, as the pool lets them
+		var launched atomic.Int32
 		pool := newPool(2, func() (*Browser, error) {
-			launched++
+			launched.Add(1)
 			return &Browser{}, nil
 		})
 		hold, done := make(chan struct{}), make(chan error, 3)
 		go holdUntil(pool, hold, done)
 		go holdUntil(pool, hold, done)
 		synctest.Wait()
-		if launched != 2 {
-			t.Errorf("two uses of a pool of 2 launched %d browsers, want 2", launched)
+		if launched.Load() != 2 {
+			t.Errorf("two uses of a pool of 2 launched %d browsers, want 2", launched.Load())
 		}
 		go holdUntil(pool, hold, done)
 		synctest.Wait()
@@ -289,8 +291,8 @@ func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
 				t.Fatalf("after every holder gave its browser back %d of 3 uses are still waiting, want none", waiting)
 			}
 		}
-		if launched != 2 {
-			t.Errorf("three uses of a pool of 2, two at a time, launched %d browsers, want 2", launched)
+		if launched.Load() != 2 {
+			t.Errorf("three uses of a pool of 2, two at a time, launched %d browsers, want 2", launched.Load())
 		}
 	})
 }
@@ -298,9 +300,10 @@ func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
 func TestPoolUseKeepsEveryBrowserGivenBackForTheNextTaker(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		launched := 0
+		// two takers launch at once, as the pool lets them
+		var launched atomic.Int32
 		pool := newPool(2, func() (*Browser, error) {
-			launched++
+			launched.Add(1)
 			return &Browser{}, nil
 		})
 		hold, done := make(chan struct{}), make(chan error, 2)
@@ -323,8 +326,8 @@ func TestPoolUseKeepsEveryBrowserGivenBackForTheNextTaker(t *testing.T) {
 				t.Fatalf("a use after two browsers were given back = %v, want nil", err)
 			}
 		}
-		if launched != 2 {
-			t.Errorf("two uses after two browsers were given back launched %d in all, want the 2 already launched", launched)
+		if launched.Load() != 2 {
+			t.Errorf("two uses after two browsers were given back launched %d in all, want the 2 already launched", launched.Load())
 		}
 	})
 }

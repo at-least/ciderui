@@ -185,7 +185,7 @@ func testWithCoverage(root string) (err error) {
 	for i, pkg := range statementsOf {
 		coverPkg[i] = modulePrefix + pkg
 	}
-	if _, testErr := run(root, "go", "test", "-count=1", "./..."); testErr != nil {
+	if _, testErr := run(root, "go", "test", "-race", "-count=1", "./..."); testErr != nil {
 		return testErr
 	}
 	// measured again over the packages whose tests can run them: a package main whose test runs its
