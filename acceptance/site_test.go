@@ -299,8 +299,8 @@ func TestSitePartsRefuseABlankRequiredField(t *testing.T) {
 
 func TestPagesPanicWithEveryProblemCheckMarkupReports(t *testing.T) {
 	cases := []refused{
-		{"a site page with two links to no id", site.Page{Lang: "en", Title: "Broken", Head: nil, Children: flow(thtml.A{Href: "#missing", Children: words("Jump")}, thtml.A{Href: "#other", Children: words("Jump")})}, "site.Page, refused by ciderui.CheckMarkup under go test: " + noID("<a>", "href", "missing") + "\n" + noID("<a>", "href", "other")},
-		{"a console page with a link to no id", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Broken", Detail: "", Children: flow(thtml.A{Href: "#missing", Children: words("Jump")})}, Overlays: nil}, "console.ConsolePage, refused by ciderui.CheckMarkup under go test: " + noID("<a>", "href", "missing")},
+		{"a site page with two classes the kit lacks", site.Page{Lang: "en", Title: "Broken", Head: nil, Children: flow(thtml.A{Href: "/a", Class: []thtml.Class{"cui-bnt"}, Children: words("Jump")}, thtml.A{Href: "/b", Class: []thtml.Class{"cui-lsit"}, Children: words("Jump")})}, "site.Page, refused by ciderui.CheckMarkup under go test: " + `<a class="cui-bnt">: class "cui-bnt": the site stylesheet this page links has no such class; did you mean cui-btn` + "\n" + `<a class="cui-lsit">: class "cui-lsit": the site stylesheet this page links has no such class; did you mean cui-list`},
+		{"a console page with a class the kit lacks", console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Broken", Detail: "", Children: flow(thtml.A{Href: "/a", Class: []thtml.Class{"cui-bnt"}, Children: words("Jump")})}, Overlays: nil}, "console.ConsolePage, refused by ciderui.CheckMarkup under go test: " + `<a class="cui-bnt">: class "cui-bnt": the console stylesheet this page links has no such class`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

@@ -1,13 +1,13 @@
 package acceptance
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/at-least/ciderui"
+	"github.com/newlix/thtml"
 )
 
 type markupCase struct {
@@ -213,6 +213,7 @@ func TestCheckMarkupReadsHTMLAsABrowserDoes(t *testing.T) {
 		{"an = at the end", `<b class=`, nil},
 		{"an attribute of no value before the class", `<button disabled class="cui-console-badg">a</button>`, noClass(`<button class="cui-console-badg">`)},
 		{"slashes between attributes", `<img/hidden/class="cui-console-badg">`, noClass(`<img class="cui-console-badg">`)},
+		{"a stray = between attributes", `<img/= /class="cui-console-badg">`, noClass(`<img class="cui-console-badg">`)},
 		{"tabs between attributes", "<b\tid=\"x\"\tclass=\"cui-console-badg\">a</b>", noClass(`<b id="x">`)},
 		{"lines between attributes", "<b\nid=\"x\"\nclass=\"cui-console-badg\">a</b>", noClass(`<b id="x">`)},
 		{"carriage returns between attributes", "<b\rid=\"x\"\rclass=\"cui-console-badg\">a</b>", noClass(`<b id="x">`)},
@@ -257,77 +258,32 @@ func TestCheckMarkupReadsThePagesStylesheet(t *testing.T) {
 	}
 }
 
-// the browser keeps an attribute's first copy and drops the rest with no error; thtml.CheckPage's rule, which
-// CheckMarkup carries
-func TestCheckMarkupRefusesAnAttributeWrittenTwice(t *testing.T) {
-	cases := []markupCase{
-		{"each copy in another case", `<b CLASS="cui-body" id="a" Class="x">a</b>`, []string{`<b id="a">: class is written twice, and the browser keeps the first: write it once`}},
-		{"a third copy is a second line", `<b class="cui-body" id="a" id="b" id="c">a</b>`, []string{`<b id="a">: id is written twice, and the browser keeps the first: write it once`, `<b id="a">: id is written twice, and the browser keeps the first: write it once`}},
+// HTML's own rules are thtml.CheckPage's (an attribute written once, a reference to an id the page has, an id on one
+// element and not empty): CheckMarkup carries each of its lines, in its order, after the kit's own
+func TestCheckMarkupCarriesThtmlsRefusalsAfterTheKitsOwn(t *testing.T) {
+	cases := []struct {
+		name, html string
+		own        []string
+		refusals   int // thtml.CheckPage's lines on html
+	}{
+		{"an attribute written twice", `<b class="cui-bnt" id="a" ID="b">a</b>`, []string{`<b id="a">: class "cui-bnt": ciderui has no such class; did you mean cui-btn`}, 1},
+		{"a reference to no id on a page", sitePage(`<label class="cui-bnt" for="name">Name</label>`), []string{`<label class="cui-bnt">: class "cui-bnt": the site stylesheet this page links has no such class; did you mean cui-btn`}, 1},
+		{"a reference to no id in a fragment, which may name the page around it", `<label class="cui-bnt" for="name">Name</label>`, []string{`<label class="cui-bnt">: class "cui-bnt": ciderui has no such class; did you mean cui-btn`}, 0},
+		{"an id on two elements", `<p id="a" class="cui-bnt">a</p><p id="a">b</p>`, []string{`<p id="a">: class "cui-bnt": ciderui has no such class; did you mean cui-btn`}, 1},
+		{"an empty id", `<div id="" class="cui-bnt">a</div>`, []string{`<div class="cui-bnt">: class "cui-bnt": ciderui has no such class; did you mean cui-btn`}, 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
-				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			refusals := thtml.CheckPage(tc.html)
+			if len(refusals) != tc.refusals {
+				t.Fatalf("thtml.CheckPage(%s) = %q, want %d lines", tc.html, refusals, tc.refusals)
 			}
-		})
-	}
-}
-
-// thtml.CheckPage's lines for an id, which CheckMarkup carries
-func noID(element, attr, id string) string {
-	return fmt.Sprintf("%s: %s names id %q, which no element of the page has: give the element it means that id, or name one that has it", element, attr, id)
-}
-
-func takenID(element, id, first string) string {
-	return fmt.Sprintf("%s: id %q is already on %s: give each element its own id", element, id, first)
-}
-
-const emptyID = "an id is empty: leave it out, or give it a name"
-
-func TestCheckMarkupRefusesAReferenceToNoIDOnAPage(t *testing.T) {
-	cases := []markupCase{
-		{"a link to the top", sitePage(`<a href="#">Top</a>`), nil},
-		{"a link to #top, which scrolls to the top with no id", sitePage(`<a href="#top">Top</a>`), nil},
-		{"markup after a doctype is a whole page", `<!doctype html><label for="name">Name</label>`, []string{noID("<label>", "for", "name")}},
-		{"a link to another page", sitePage(`<a href="/a#b">a</a>`), nil},
-		{"a value that begins with #", sitePage(`<input value="#ffffff">`), nil},
-		{"each id of a list", sitePage(`<input id="a" aria-describedby="a-help a-error"><p id="a-help">h</p>`), []string{noID(`<input id="a">`, "aria-describedby", "a-error")}},
-		{"a popover's button with no popover", sitePage(`<button popovertarget="menu">a</button>`), []string{noID("<button>", "popovertarget", "menu")}},
-		{"a command's button", sitePage(`<button commandfor="dialog" command="show-modal">a</button>`), []string{noID("<button>", "commandfor", "dialog")}},
-		{"a button's form on the page", sitePage(`<button type="submit" form="f1">Sign Out</button><form id="f1" action="/signout" method="post" hidden></form>`), nil},
-		{"a button's form with no form", sitePage(`<button type="submit" form="missing">Sign Out</button>`), []string{noID("<button>", "form", "missing")}},
-		{"a button's form is one id, not a list", sitePage(`<button type="submit" form="a b">Sign Out</button><form id="a"></form><form id="b"></form>`), []string{noID("<button>", "form", "a b")}},
-		{"a label's for is one id, not a list", sitePage(`<label for="a b">Name</label><input id="a"><input id="b">`), []string{noID("<label>", "for", "a b")}},
-		{"an output's for is a list of ids", sitePage(`<output for="a b"></output><input id="a"><input id="b">`), nil},
-		{"a section labelled by no heading", sitePage(`<section aria-labelledby="t"><h2>a</h2></section>`), []string{noID("<section>", "aria-labelledby", "t")}},
-		{"a controlled element", sitePage(`<button aria-controls="p">a</button>`), []string{noID("<button>", "aria-controls", "p")}},
-		{"a skip link in capitals", sitePage(`<A HREF="#main">Skip</A>`), []string{noID("<a>", "href", "main")}},
-		{"a page in capitals", `<!DOCTYPE html><HTML><BODY><LABEL FOR="name">Name</LABEL></BODY></HTML>`, []string{noID("<label>", "for", "name")}},
-		{"an ID in capitals", sitePage(`<label for="name">Name</label><input ID="name">`), nil},
-		{"a fragment's may be on the page around it", `<button popovertarget="menu">a</button><label for="name">Name</label>`, nil},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
-				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			want := tc.own
+			for _, refusal := range refusals {
+				want = append(want, refusal.String())
 			}
-		})
-	}
-}
-
-func TestCheckMarkupRefusesAnIDTwiceOrEmptyOnAPageOrAFragment(t *testing.T) {
-	cases := []markupCase{
-		{"an id on two elements", sitePage(`<main id="main">a</main><section id="main">b</section>`), []string{takenID(`<section id="main">`, "main", `<main id="main">`)}},
-		{"a third copy in capitals still names the first", sitePage(`<h2 class="cui-headline" id="a">1</h2><p id="a">2</p><DIV ID="a">3</DIV>`), []string{takenID(`<p id="a">`, "a", `<h2 id="a">`), takenID(`<div id="a">`, "a", `<h2 id="a">`)}},
-		{"a reference to a duplicate id is not also reported missing", sitePage(`<a href="#main">Skip</a><main id="main">a</main><div id="main">b</div>`), []string{takenID(`<div id="main">`, "main", `<main id="main">`)}},
-		{"an empty id is refused, not taken as a duplicate", sitePage(`<div id="">a</div><p id="">b</p>`), []string{"<div>: " + emptyID, "<p>: " + emptyID}},
-		{"id written twice on one element is reported once", sitePage(`<div id="a" id="a">a</div>`), []string{`<div id="a">: id is written twice, and the browser keeps the first: write it once`}},
-		{"a fragment holds an id once too", `<input id="a"><input id="a">`, []string{takenID(`<input id="a">`, "a", `<input id="a">`)}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, tc.want) {
-				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q", tc.html, got, tc.want)
+			if got := ciderui.CheckMarkup(tc.html); !slices.Equal(got, want) {
+				t.Errorf("CheckMarkup(%s)\nreported %q\nwant     %q, the kit's lines then thtml.CheckPage's", tc.html, got, want)
 			}
 		})
 	}
