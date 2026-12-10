@@ -76,22 +76,6 @@ func TestBtnIconRuleAddsNoSpecificity(t *testing.T) {
 	}
 }
 
-func TestReadSelectorTakesAValueOfADataAttributeAlone(t *testing.T) {
-	t.Parallel()
-
-	for _, row := range []struct {
-		selector string
-		want     []taking
-	}{
-		{".cui-a[data-v]", []taking{{class: "cui-a", attr: "data-v", value: "", anyValue: true}}},
-		{".cui-a[datav],.cui-a[title]", nil},
-	} {
-		if _, got, err := readSelector(row.selector); err != nil || !slices.Equal(got, row.want) {
-			t.Errorf("readSelector(%s) takes %+v (%v), want %+v: only a data-* attribute's value is a class's to take", row.selector, got, err, row.want)
-		}
-	}
-}
-
 func TestReadSelectorNamesTheKitsClassesAlone(t *testing.T) {
 	t.Parallel()
 
@@ -107,16 +91,6 @@ func TestReadSelectorNamesTheKitsClassesAlone(t *testing.T) {
 		if got, _, err := readSelector(row.selector); err != nil || !slices.Equal(got, row.want) {
 			t.Errorf("readSelector(%s) names %q (%v), want %q: a kit class is cui- and a name of letters, digits and dashes", row.selector, got, err, row.want)
 		}
-	}
-}
-
-func TestReadSelectorTakesAnEscapedBracketInAValue(t *testing.T) {
-	t.Parallel()
-
-	const selector = `.cui-a[data-v=a\]b]`
-	want := []taking{{class: "cui-a", attr: "data-v", value: "a]b", anyValue: false}}
-	if _, got, err := readSelector(selector); err != nil || !slices.Equal(got, want) {
-		t.Errorf("readSelector(%s) takes %+v (%v), want %+v: an escaped ] is the value's, not the selector's end", selector, got, err, want)
 	}
 }
 

@@ -82,6 +82,7 @@ func TestDeriveFactsRefusesADataSelectorInsideNotOnAKitClassAndPassesItInsideHas
 		{"inside :not() before the kit class", `:not([data-x=b]).cui-a>p{color:red}`, `the console stylesheet: the selector :not([data-x=b]).cui-a>p: a data-* selector inside :not() on an element with the class cui-a`},
 		{"inside :not() in a :where() that stands on a kit class", `.cui-a:where(td:not([data-x])){color:red}`, `the console stylesheet: the selector .cui-a:where(td:not([data-x])): a data-* selector inside :not() on an element with the class cui-a`},
 		{"inside :not() on an element with no kit class, which is the page's own", `.cui-a td:not([data-x]),p:not(.cui-b){color:red}`, ``},
+		{"inside a :not() within a :not() on a kit class", `.cui-a:not(:not([data-x])){color:red}`, `the console stylesheet: the selector .cui-a:not(:not([data-x])): a data-* selector inside :not() on an element with the class cui-a`},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -94,6 +95,22 @@ func TestDeriveFactsRefusesADataSelectorInsideNotOnAKitClassAndPassesItInsideHas
 
 // the least a stylesheet holds for deriveFacts to refuse nothing: a value on each class with no default
 const noDefaultRulesCSS = `.cui-console-banner[data-color=info],.cui-console-empty[data-size=sm]{display:flex}`
+
+// a pseudo-class whose arguments are no element of the rule, read past where the checker reads no other
+func TestDeriveFactsReadsAPseudoClassOfALanguageADirectionOrAPosition(t *testing.T) {
+	t.Parallel()
+
+	for _, consoleCSS := range []string{
+		`.cui-a:lang(zh){color:red}`,
+		`.cui-a:dir(rtl){color:red}`,
+		`.cui-a:nth-child(2n+1){color:red}`,
+		`.cui-a:nth-last-child(2){color:red}`,
+	} {
+		if got := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: "", consoleCSS: consoleCSS + noDefaultRulesCSS, themeCSS: ""}); got != "" {
+			t.Errorf("deriveFacts with the console stylesheet %s refuses with %q, want no refusal", consoleCSS, got)
+		}
+	}
+}
 
 func TestDeriveFactsRefusesAThemeColorASetDoesNotBind(t *testing.T) {
 	t.Parallel()
@@ -165,8 +182,11 @@ func TestDeriveFactsRefusesAClassWithNoDefaultNoRuleSelectsAValueOn(t *testing.T
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
-			if got := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: "", consoleCSS: row.consoleCSS, themeCSS: ""}); got != row.want {
-				t.Errorf("deriveFacts with the console stylesheet %s refuses with %q, want %q", row.consoleCSS, got, row.want)
+			// requiredDataAttr is a map, whose order differs between calls: one call alone names them in order half the time
+			for range 20 {
+				if got := refusalOf(kitSources{siteHref: "/s.css", consoleHref: "/c.css", siteCSS: "", consoleCSS: row.consoleCSS, themeCSS: ""}); got != row.want {
+					t.Fatalf("deriveFacts with the console stylesheet %s refuses with %q, want %q", row.consoleCSS, got, row.want)
+				}
 			}
 		})
 	}
