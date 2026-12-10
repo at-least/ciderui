@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { focus, give, height } from "./input.ts";
+import { focus, give, height, rest } from "./input.ts";
 import { open, root } from "./page.ts";
 import type { Set } from "./page.ts";
 import { computeTokens } from "./read.ts";
@@ -38,7 +38,7 @@ test("focus presses Tab from the page's start, wherever the focus was, and draws
 
 test("a click input opens what it clicks, and the pointer then rests on nothing", async ({ browser }) => {
   const page = await example(browser, "console", "console-disclosure", "disclosure");
-  await give(page, [{ click: ".cui-console-disclosure:last-child > summary" }]);
+  await give(page, [{ click: ".cui-console-disclosure:last-child > summary" }], false);
   const read = await page.evaluate(() => ({
     open: document.querySelector(".cui-console-disclosure:last-child")?.hasAttribute("open"),
     hovered: [...document.querySelectorAll(":hover")].filter(
@@ -64,5 +64,66 @@ test("a token is computed beside the target, an em its parent's", async ({ brows
   expect(width).toBe("80px");
   expect(color).toBe("oklch(0 0 0 / 0.85)");
   expect(await page.evaluate(() => document.querySelector("cui-tb-probe"))).toBeNull();
+  await page.context().close();
+});
+
+test("a click held at its first frame reads what it started at its start, settled at its end", async ({ browser }) => {
+  const chevron = ".cui-accordion-item:nth-child(2) svg";
+  const turn = async (firstFrame: boolean): Promise<string> => {
+    const page = await example(browser, "site", "accordion", "accordion");
+    await give(page, [{ click: ".cui-accordion-item:nth-child(2) > .cui-accordion-title" }], firstFrame);
+    const transform = await page.evaluate((selector) => {
+      const el = document.querySelector(selector);
+      return el === null ? "no chevron" : getComputedStyle(el).transform;
+    }, chevron);
+    await page.context().close();
+    return transform;
+  };
+  expect(await turn(true)).toBe("matrix(1, 0, 0, 1, 0, 0)");
+  expect(await turn(false)).toBe("matrix(1, 0, 0, -1, 0, 0)");
+});
+
+test("a key input presses it on the page as it is: Tab reaches the first stop", async ({ browser }) => {
+  const page = await example(browser, "console", "console-tabs", "tabs");
+  await give(page, [{ key: "Tab" }], false);
+  expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe("#overview");
+  await page.context().close();
+});
+
+test("the pointer rests on a bare corner where the footer fills the bottom one, hovering nothing", async ({
+  browser,
+}) => {
+  const page = await example(browser, "site", "footer", "footer");
+  await rest(page);
+  const hovered = await page.evaluate(
+    () =>
+      [...document.querySelectorAll(":hover")].filter((el) => el !== document.documentElement && el !== document.body)
+        .length,
+  );
+  expect(hovered).toBe(0);
+  await page.context().close();
+});
+
+test("an open modal's backdrop under the resting pointer is no hover a check would read", async ({ browser }) => {
+  const page = await example(browser, "console", "console-dialog", "dialog");
+  await give(page, [{ click: '[command="show-modal"]' }], false);
+  expect(await page.evaluate(() => document.querySelector("dialog")?.matches(":modal"))).toBe(true);
+  await page.context().close();
+});
+
+test("a click on a selector of many lands on the first it finds, as a check reads it", async ({ browser }) => {
+  const markup = readFileSync(join(root, "components", "site", "footer", "examples", "directory.html"), "utf8");
+  const page = await open(
+    browser,
+    "site",
+    { example: markup, dark: false, lang: "en" },
+    { width: 390, height, touch: false, forcedColors: false },
+  );
+  await give(page, [{ click: ".cui-footer-title label" }], false);
+  const checked = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLInputElement>(".cui-footer-toggle")].map((toggle) => toggle.checked),
+  );
+  expect(checked[0]).toBe(true);
+  expect(checked.slice(1).every((one) => !one)).toBe(true);
   await page.context().close();
 });

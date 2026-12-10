@@ -160,12 +160,14 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
   };
 }
 
-// a box length is read as a token on a block's height or width
+// a box length (read.ts's box-*) is read as a token on a block's height or width; box-shadow is a property
+const boxLengths = new Set(["box-width", "box-top", "box-left", "box-right", "box-x", "box-y"]);
+
 function tokenProperty(prop: string): string {
   if (prop === "box-height") {
     return "height";
   }
-  return prop.startsWith("box-") ? "width" : prop;
+  return boxLengths.has(prop) ? "width" : prop;
 }
 
 // App Store Connect's token for each property, its value computed in the page beside the target (a length in em or a

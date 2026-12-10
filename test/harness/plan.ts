@@ -12,7 +12,7 @@ export type State = "hover" | "press" | "focus";
 
 export interface Check {
   readonly target: string;
-  readonly pseudo?: "::before" | "::after" | "::placeholder" | "::details-content";
+  readonly pseudo?: "::before" | "::after" | "::placeholder" | "::details-content" | "::backdrop";
   readonly state?: State;
   // where the state is put on, where it is not the target: a label read while its input has the focus
   readonly on?: string;
@@ -22,10 +22,9 @@ export interface Check {
   readonly want: Wanted;
 }
 
-// what the page is given before its checks, in order: a click on an element, the pointer then moved off
-export interface Input {
-  readonly click: string;
-}
+// what the page is given before its checks, in order: a click on the first element its selector finds (the pointer
+// then moved off), or a key pressed on the page as it is (on a page loaded, Tab reaches the first stop)
+export type Input = { readonly click: string } | { readonly key: "Tab" };
 
 export interface Case {
   readonly name: string;
@@ -39,6 +38,8 @@ export interface Case {
   // forced colors, a system setting: Chromium's emulation alone
   readonly forcedColors?: boolean;
   readonly inputs?: readonly Input[];
+  // read at the first frame of what the inputs started: every animation held at its start
+  readonly firstFrame?: boolean;
   readonly checks: readonly [Check, ...Check[]];
 }
 
@@ -52,6 +53,7 @@ export interface PlannedCase {
   readonly example: string;
   readonly forcedColors: boolean;
   readonly inputs: readonly Input[];
+  readonly firstFrame: boolean;
   readonly touch: boolean;
   readonly dark: boolean;
   readonly lang: Lang;
@@ -86,6 +88,9 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
     }
     const caseWidths = testCase.widths ?? widths;
     for (const check of testCase.checks) {
+      if (testCase.firstFrame === true && (testCase.inputs ?? []).length === 0) {
+        throw new Error(`${part} ${testCase.name}: a first frame is what an input started, and the case gives none`);
+      }
       if (check.on !== undefined && check.state === undefined) {
         throw new Error(`${part} ${testCase.name}: ${check.target} names where its state goes (on) and no state`);
       }
@@ -117,6 +122,7 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
       example,
       forcedColors: testCase.forcedColors ?? false,
       inputs: testCase.inputs ?? [],
+      firstFrame: testCase.firstFrame ?? false,
       touch: testCase.touch ?? false,
       dark: testCase.dark ?? false,
       lang: testCase.lang ?? "en",

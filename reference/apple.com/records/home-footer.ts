@@ -1,0 +1,68 @@
+// Ported by go run ./scripts/port-records from reference/apple.com/results/home-footer.go: the probes a look table reads.
+import type { ApplePage } from "../../../test/harness/record.ts";
+
+export const homeFooter = {
+  file: "reference/apple.com/records/home-footer.ts",
+  name: "home-footer",
+  url: "https://www.apple.com/",
+  browser: "chromium 151.0.7922.34 on linux",
+  date: "2026-10-19T09:06:23.006Z",
+  probes: {
+    "icon.open": {
+      390: {
+        styles: {
+          color: "rgba(0, 0, 0, 0.88)",
+          transform: "none",
+        },
+        states: {},
+      },
+    },
+    "item.open": {
+      390: {
+        styles: {
+          "margin-bottom": "0px",
+          "padding-top": "0px",
+        },
+        states: {},
+        box: { width: 358, height: 28 },
+      },
+    },
+    "link.open": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+          display: "block",
+          "padding-top": "6px",
+          "padding-right": "14px",
+          "padding-bottom": "6px",
+          "padding-left": "14px",
+        },
+        states: {},
+        box: { width: 358, height: 28 },
+      },
+    },
+    "list.open": {
+      390: {
+        styles: {
+          visibility: "visible",
+          "padding-top": "5px",
+          "padding-bottom": "16px",
+          "transition-property": "transform",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease",
+        },
+        states: {},
+        box: { width: 358, height: 329 },
+      },
+    },
+  },
+} as const satisfies ApplePage;

@@ -58,6 +58,20 @@ export const analyticsPage = {
       },
       box: { width: 225, height: 468.5 },
     },
+    "section.heading": {
+      styles: {
+        "font-family":
+          '-system-ui, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro", "SF Pro Icons", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "18px",
+        "line-height": "22px",
+        "font-weight": "600",
+        "letter-spacing": "normal",
+        color: "oklch(0 0 0 / 0.85)",
+        "margin-top": "-4px",
+        "margin-bottom": "-5px",
+      },
+      box: { width: 945.086, height: 22 },
+    },
     "section.link": {
       styles: {
         "font-family":

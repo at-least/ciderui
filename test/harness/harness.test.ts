@@ -309,13 +309,26 @@ test("an App Store Connect want names its page, probe and window, at every width
 });
 
 test("a token's want is computed in the page on its property, a box's on height or width", () => {
-  const wants = tb(ascTokens, { "box-top": "space-pageMarginSm", "padding-top": "space-pageMarginSm" }).at(1200);
+  const wants = tb(ascTokens, {
+    "box-top": "space-pageMarginSm",
+    "padding-top": "space-pageMarginSm",
+    "box-shadow": "space-pageMarginSm",
+  }).at(1200);
   assert.deepEqual(wants.get("box-top"), {
     value: "1rem",
     source: "tokens.ts --tb-space-pageMarginSm: 1rem (Chrome/154.0.0.0, 2026-10-24)",
     computed: "width",
   });
   assert.equal(wants.get("padding-top")?.computed, "padding-top");
+  assert.equal(wants.get("box-shadow")?.computed, "box-shadow");
+});
+
+test("a first frame needs an input to start it", () => {
+  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
+  assert.throws(
+    () => plan(btn, [{ name: "a", example: "default", firstFrame: true, checks: [check] }]),
+    /btn a: a first frame is what an input started, and the case gives none/,
+  );
 });
 
 test("a check that names where its state goes needs a state", () => {

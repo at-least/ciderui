@@ -71,6 +71,14 @@ let siteExamples: [Example] = [
   Example(site: "field", id: "field") {
     [TextField(id: "email", type: .email, label: "Email", autocomplete: "email")]
   },
+  Example(site: "field", id: "long") {
+    [
+      TextField(
+        id: "email", type: .email,
+        label: "A label far longer than the field it names on a phone, and longer still",
+        autocomplete: "email")
+    ]
+  },
   Example(site: "field", id: "filled") {
     [
       TextField(
@@ -206,6 +214,40 @@ let siteExamples: [Example] = [
       <p>The end.<sup class="footnote-reference" id="fr-1-1"><a href="#fn-1">[1]</a></sup></p>
       <section class="footnotes"><ol class="footnotes-list"><li id="fn-1"><p>A footnote. <a href="#fr-1-1">↩</a></p></li><li id="fn-2"><p>Another. <a href="#fr-2-1">↩</a></p></li></ol></section>
       """)
+  },
+  Example(site: "prose", id: "part") {
+    [
+      Prose(children: [
+        P(children: ["Ready?"]), P(children: [PillButton(label: "Buy", action: .link("#buy"))]),
+      ])
+    ]
+  },
+  Example(site: "prose", id: "picture") {
+    [
+      Div(
+        class: ["w-[300px]"],
+        children: prose(
+          """
+          <p>Step one.</p>
+          <img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22320%22/%3E" alt="">
+          <p>Step two.</p>
+          """))
+    ]
+  },
+  Example(site: "prose", id: "headings") {
+    prose("<p>Intro.</p>\n<h1>Heading</h1>\n<p>Body.</p>\n<h4>Subhead</h4>")
+  },
+  Example(site: "prose", id: "zh") {
+    prose("<h2>標題</h2>\n<h3>小標</h3>")
+  },
+  Example(site: "prose", id: "long") {
+    [
+      Div(
+        class: ["w-[200px]"],
+        children: prose(
+          "<p>https://totality-of-life.com/very/long/unspaced/article/path/that/would/overflow/a/phone</p>"
+        ))
+    ]
   },
   Example(site: "skip", id: "skip") {
     [

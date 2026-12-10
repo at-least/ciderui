@@ -38,7 +38,7 @@ export async function put(page: Page, target: string, state: State | undefined):
   if (state === "focus") {
     await focus(page, target);
   } else {
-    await page.locator(target).hover();
+    await page.locator(target).first().hover();
     if (state === "press") {
       await page.mouse.down();
     }
@@ -77,26 +77,66 @@ export async function release(page: Page, state: State | undefined): Promise<voi
   await rest(page);
 }
 
-// the pointer moved off to the window's bottom left, where it must hover nothing but the page
+// the pointer moved off to a corner of the window, where it must hover nothing but the page
 export async function rest(page: Page): Promise<void> {
-  await page.mouse.move(0, height - 1);
+  const [x, y] = await page.evaluate(() => {
+    // a corner of the window where the page alone is: a footer or a sidebar may fill another, a modal's backdrop
+    // every one
+    const corners: [number, number][] = [
+      [0, innerHeight - 1],
+      [innerWidth - 1, innerHeight - 1],
+      [innerWidth - 1, 0],
+      [0, 0],
+    ];
+    const bare = corners.find(([cx, cy]) => {
+      const found = document.elementFromPoint(cx, cy);
+      return found === null || found === document.documentElement || found === document.body;
+    });
+    return bare ?? corners[0] ?? [0, 0];
+  });
+  await page.mouse.move(x, y);
   await settle(page);
+  // a modal dialog's backdrop fills the window, so every point hovers the dialog and what holds it, as a user's pointer
+  // would: those are not counted
   const hovered = await page.evaluate(() =>
     [...document.querySelectorAll(":hover")]
       .filter((el) => el !== document.documentElement && el !== document.body)
+      .filter((el) => !el.matches(":modal") && el.querySelector(":modal") === null)
       .map((el) => [el.tagName.toLowerCase(), ...el.classList].join(".")),
   );
   if (hovered.length > 0) {
     throw new Error(
-      `the pointer at rest (0, ${String(height - 1)}) hovers ${hovered.join(" > ")}: a later check would read it hovered`,
+      `the pointer at rest (${String(x)}, ${String(y)}) hovers ${hovered.join(" > ")}: a later check would read it hovered`,
     );
   }
 }
 
-// a click lands on the page settled, the pointer then moved off, so a hover is drawn only where a check puts it on
-export async function give(page: Page, inputs: readonly Input[]): Promise<void> {
-  for (const input of inputs) {
-    await page.locator(input.click).click();
-    await rest(page);
+// an input lands on the page settled; after a click the pointer moves off, so a hover is drawn only where a check puts
+// it on. At the first frame, what the last input started is held at its start instead of settled.
+export async function give(page: Page, inputs: readonly Input[], firstFrame: boolean): Promise<void> {
+  for (const [i, input] of inputs.entries()) {
+    if ("click" in input) {
+      await page.locator(input.click).first().click();
+    } else {
+      await page.keyboard.press(input.key);
+    }
+    if (firstFrame && i === inputs.length - 1) {
+      await hold(page);
+    }
+    if ("click" in input) {
+      await rest(page);
+    } else {
+      await settle(page);
+    }
   }
+}
+
+// every animation running held at its start, so the reads after cannot see a later frame
+async function hold(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+  });
 }

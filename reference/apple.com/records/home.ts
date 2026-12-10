@@ -8,6 +8,762 @@ export const home = {
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-10-19T09:05:25.153Z",
   probes: {
+    footer: {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "background-color": "rgb(245, 245, 247)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "background-color": "rgb(245, 245, 247)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "background-color": "rgb(245, 245, 247)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "background-color": "rgb(245, 245, 247)",
+        },
+        states: {},
+      },
+    },
+    "footer.column": {
+      390: {
+        styles: {
+          "flex-grow": "0",
+          "flex-shrink": "1",
+          "flex-basis": "auto",
+        },
+        states: {},
+        box: { width: 358, height: 74 },
+      },
+      900: {
+        styles: {
+          "flex-grow": "0",
+          "flex-shrink": "1",
+          "flex-basis": "25%",
+        },
+        states: {},
+        box: { width: 171.203125, height: 439.9375 },
+      },
+      1200: {
+        styles: {
+          "flex-grow": "0",
+          "flex-shrink": "1",
+          "flex-basis": "25%",
+        },
+        states: {},
+        box: { width: 196, height: 439.90625 },
+      },
+      1600: {
+        styles: {
+          "flex-grow": "0",
+          "flex-shrink": "1",
+          "flex-basis": "25%",
+        },
+        states: {},
+        box: { width: 196, height: 439.90625 },
+      },
+    },
+    "footer.content": {
+      390: {
+        styles: {
+          "max-width": "980px",
+          "padding-left": "16px",
+          "padding-right": "16px",
+          "margin-left": "0px",
+          "margin-right": "0px",
+        },
+        states: {},
+        box: { width: 390, height: 22239.21875 },
+      },
+      900: {
+        styles: {
+          "max-width": "980px",
+          "padding-left": "22px",
+          "padding-right": "22px",
+          "margin-left": "0px",
+          "margin-right": "0px",
+        },
+        states: {},
+        box: { width: 900, height: 9460.15625 },
+      },
+      1200: {
+        styles: {
+          "max-width": "980px",
+          "padding-left": "22px",
+          "padding-right": "22px",
+          "margin-left": "88px",
+          "margin-right": "88px",
+        },
+        states: {},
+        box: { width: 1024, height: 8512.125 },
+      },
+      1600: {
+        styles: {
+          "max-width": "980px",
+          "padding-left": "22px",
+          "padding-right": "22px",
+          "margin-left": "288px",
+          "margin-right": "288px",
+        },
+        states: {},
+        box: { width: 1024, height: 8512.125 },
+      },
+    },
+    "footer.copyright": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "margin-top": "5px",
+          "margin-right": "0px",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "margin-top": "5px",
+          "margin-right": "0px",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "margin-top": "5px",
+          "margin-right": "30px",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.56)",
+          "margin-top": "5px",
+          "margin-right": "30px",
+        },
+        states: {},
+      },
+    },
+    "footer.directory": {
+      390: {
+        styles: {
+          display: "flex",
+          "flex-direction": "column",
+          "flex-wrap": "nowrap",
+          "align-items": "normal",
+          "justify-content": "normal",
+          "row-gap": "normal",
+          "column-gap": "normal",
+          "padding-top": "20px",
+        },
+        states: {},
+        box: { width: 358, height: 427 },
+      },
+      900: {
+        styles: {
+          display: "flex",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "align-items": "normal",
+          "justify-content": "normal",
+          "row-gap": "normal",
+          "column-gap": "normal",
+          "padding-top": "20px",
+        },
+        states: {},
+        box: { width: 856, height: 459.9375 },
+      },
+      1200: {
+        styles: {
+          display: "flex",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "align-items": "normal",
+          "justify-content": "normal",
+          "row-gap": "normal",
+          "column-gap": "normal",
+          "padding-top": "20px",
+        },
+        states: {},
+        box: { width: 980, height: 459.90625 },
+      },
+      1600: {
+        styles: {
+          display: "flex",
+          "flex-direction": "row",
+          "flex-wrap": "nowrap",
+          "align-items": "normal",
+          "justify-content": "normal",
+          "row-gap": "normal",
+          "column-gap": "normal",
+          "padding-top": "20px",
+        },
+        states: {},
+        box: { width: 980, height: 459.90625 },
+      },
+    },
+    "footer.footer": {
+      390: {
+        styles: {
+          "padding-top": "17px",
+          "padding-bottom": "9px",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "padding-top": "37px",
+          "padding-bottom": "11px",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "padding-top": "37px",
+          "padding-bottom": "11px",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "padding-top": "37px",
+          "padding-bottom": "11px",
+        },
+        states: {},
+      },
+    },
+    "footer.item": {
+      900: {
+        styles: {
+          "margin-bottom": "9.6px",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "margin-bottom": "9.6px",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "margin-bottom": "9.6px",
+        },
+        states: {},
+      },
+    },
+    "footer.item-last": {
+      900: {
+        styles: {
+          "margin-bottom": "0px",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "margin-bottom": "0px",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "margin-bottom": "0px",
+        },
+        states: {},
+      },
+    },
+    "footer.legal-link": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+          "border-right-color": "rgba(0, 0, 0, 0.72)",
+          "border-right-width": "0px",
+          "padding-right": "9px",
+          "margin-right": "0px",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+            "border-right-color": "rgba(0, 0, 0, 0.72)",
+            "border-right-width": "0px",
+            "padding-right": "9px",
+            "margin-right": "0px",
+          },
+        },
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+          "border-right-color": "rgba(0, 0, 0, 0.72)",
+          "border-right-width": "0px",
+          "padding-right": "9px",
+          "margin-right": "0px",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+            "border-right-color": "rgba(0, 0, 0, 0.72)",
+            "border-right-width": "0px",
+            "padding-right": "9px",
+            "margin-right": "0px",
+          },
+        },
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+          "border-right-color": "rgba(0, 0, 0, 0.72)",
+          "border-right-width": "0px",
+          "padding-right": "9px",
+          "margin-right": "0px",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+            "border-right-color": "rgba(0, 0, 0, 0.72)",
+            "border-right-width": "0px",
+            "padding-right": "9px",
+            "margin-right": "0px",
+          },
+        },
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+          "border-right-color": "rgba(0, 0, 0, 0.72)",
+          "border-right-width": "0px",
+          "padding-right": "9px",
+          "margin-right": "0px",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+            "border-right-color": "rgba(0, 0, 0, 0.72)",
+            "border-right-width": "0px",
+            "padding-right": "9px",
+            "margin-right": "0px",
+          },
+        },
+      },
+    },
+    "footer.link": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+          },
+        },
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+          },
+        },
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+          },
+        },
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.72)",
+          "text-decoration-line": "none",
+          "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+          "text-underline-offset": "auto",
+        },
+        states: {
+          hover: {
+            "font-family":
+              '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+            "font-size": "12px",
+            "line-height": "16.0005px",
+            "font-weight": "400",
+            "letter-spacing": "-0.12px",
+            color: "rgba(0, 0, 0, 0.72)",
+            "text-decoration-line": "underline",
+            "text-decoration-color": "rgba(0, 0, 0, 0.72)",
+            "text-underline-offset": "auto",
+          },
+        },
+      },
+    },
+    "footer.list": {
+      900: {
+        styles: {
+          "margin-right": "20px",
+          "padding-top": "0px",
+          "padding-bottom": "0px",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "margin-right": "20px",
+          "padding-top": "0px",
+          "padding-bottom": "0px",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "margin-right": "20px",
+          "padding-top": "0px",
+          "padding-bottom": "0px",
+        },
+        states: {},
+      },
+    },
+    "footer.section-phone": {
+      390: {
+        styles: {
+          "padding-left": "4px",
+          "padding-right": "4px",
+          "padding-bottom": "1px",
+          "margin-left": "-4px",
+          position: "relative",
+        },
+        states: {},
+        box: { width: 366, height: 37 },
+      },
+    },
+    "footer.section-rule": {
+      390: {
+        styles: {
+          content: '""',
+          position: "absolute",
+          bottom: "0px",
+          left: "4px",
+          right: "4px",
+          height: "1px",
+          "background-color": "rgba(0, 0, 0, 0.16)",
+        },
+        states: {},
+      },
+    },
+    "footer.title": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "600",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.88)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "600",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.88)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "600",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.88)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "600",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.88)",
+        },
+        states: {},
+      },
+    },
+    "footer.title-button": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro Text", "Myriad Set Pro", "SF Pro Icons", "Apple Legacy Chevron", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "-0.12px",
+          color: "rgba(0, 0, 0, 0.88)",
+          display: "block",
+          "padding-top": "10px",
+          "padding-bottom": "10px",
+          width: "358px",
+          "text-align": "start",
+          cursor: "pointer",
+        },
+        states: {},
+        box: { width: 358, height: 36 },
+      },
+    },
+    "footer.title-icon": {
+      390: {
+        styles: {
+          color: "rgba(0, 0, 0, 0.88)",
+          "margin-top": "5px",
+          display: "flex",
+          position: "static",
+          right: "auto",
+          top: "auto",
+        },
+        states: {},
+        box: { width: 11, height: 6 },
+      },
+    },
+    "footer.title-text": {
+      390: {
+        styles: {
+          "margin-right": "20px",
+          "margin-bottom": "9.6px",
+          display: "none",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "margin-right": "20px",
+          "margin-bottom": "9.6px",
+          display: "block",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "margin-right": "20px",
+          "margin-bottom": "9.6px",
+          display: "block",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "margin-right": "20px",
+          "margin-bottom": "9.6px",
+          display: "block",
+        },
+        states: {},
+      },
+    },
     "tile.dark-button": {
       390: {
         styles: {

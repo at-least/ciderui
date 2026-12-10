@@ -34,7 +34,7 @@ export function look(dir: string, cases: readonly Case[]): void {
         touch: testCase.touch,
         forcedColors: testCase.forcedColors,
       });
-      await give(page, testCase.inputs);
+      await give(page, testCase.inputs, testCase.firstFrame);
       for (const [width, checks] of testCase.steps) {
         if (width !== testCase.first) {
           await page.setViewportSize({ width, height });

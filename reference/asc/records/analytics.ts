@@ -21,6 +21,43 @@ export const analytics = {
       },
       box: { width: 162.492, height: 18 },
     },
+    "chart.grid": {
+      styles: {
+        opacity: "1",
+        stroke: "rgb(214, 214, 214)",
+        "stroke-dasharray": "0px",
+        "stroke-width": "1px",
+      },
+      box: { width: 501, height: 0 },
+    },
+    "chart.x": {
+      styles: {
+        color: "oklch(0.359 0.012 285.8 / 0.48)",
+        fill: "rgb(136, 136, 136)",
+        "font-family":
+          '-system-ui, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro", "SF Pro Icons", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "13px",
+        "font-weight": "400",
+        "letter-spacing": "normal",
+        "line-height": "13px",
+        "text-anchor": "middle",
+      },
+      box: { width: 33.961, height: 15 },
+    },
+    "chart.y": {
+      styles: {
+        color: "oklch(0.359 0.012 285.8 / 0.48)",
+        fill: "rgb(136, 136, 136)",
+        "font-family":
+          '-system-ui, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "SF Pro", "SF Pro Icons", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "11px",
+        "font-weight": "600",
+        "letter-spacing": "normal",
+        "line-height": "11px",
+        "text-anchor": "start",
+      },
+      box: { width: 15.898, height: 12.5 },
+    },
     "table.cell": {
       styles: {
         "border-bottom-color": "oklch(0.359 0.012 285.8 / 0.13)",

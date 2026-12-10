@@ -29,8 +29,8 @@ func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamed
 		packages []string
 		want     []string
 	}{
-		{name: "one part", packages: []string{"./components/site/field"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/field"}},
-		{name: "two parts", packages: []string{"./components/site/field", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/field", "./components/console/console-btn"}},
+		{name: "one part", packages: []string{"./components/site/globalnav"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/globalnav"}},
+		{name: "two parts", packages: []string{"./components/site/globalnav", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/globalnav", "./components/console/console-btn"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -117,8 +117,8 @@ func withoutSeconds(stdout string) string {
 }
 
 func TestMainRunsTheRoundOnceInTheRootInSafariPassesGosOutputOnAndSaysHowLongThePassTook(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, nil, "./components/site/field", "./components/site/card")
-	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/field ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
+	code, stdout, stderr := runMainWithFakeGo(t, nil, "./components/site/globalnav", "./components/site/card")
+	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/globalnav ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(two packages): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
@@ -132,8 +132,8 @@ func TestMainRunsEveryPartWhenNoPackageIsNamed(t *testing.T) {
 }
 
 func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1"}, "./components/site/field")
-	ran := "go test -count=1 -tags browser -p 1 -json ./components/site/field\nin " + physicalRoot(t) + "\n"
+	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1"}, "./components/site/globalnav")
+	ran := "go test -count=1 -tags browser -p 1 -json ./components/site/globalnav\nin " + physicalRoot(t) + "\n"
 	wantStdout := "safari: record\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=1\nsafari: record: 0 packages passed in Ns\nsafari: verify\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\ngo's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(recording): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
@@ -141,16 +141,16 @@ func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *
 }
 
 func TestMainStopsAtARecordingPassThatFailedNamingItAndExitsOne(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1", "FAKE_GO_EXIT=3"}, "./components/site/field")
-	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -json ./components/site/field\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
+	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1", "FAKE_GO_EXIT=3"}, "./components/site/globalnav")
+	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -json ./components/site/globalnav\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
 	if wantStderr := "go's stderr\nsafari: record: 0 packages passed in Ns\n"; code != 1 || stdout != wantStdout || withoutSeconds(stderr) != wantStderr {
 		t.Errorf("main(recording, go exits 3): got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
 }
 
 func TestMainExitsOneWithThePassesLineOnStderrWhenAVerifyingRoundFails(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, []string{"FAKE_GO_EXIT=3"}, "./components/site/field")
-	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/field\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
+	code, stdout, stderr := runMainWithFakeGo(t, []string{"FAKE_GO_EXIT=3"}, "./components/site/globalnav")
+	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/globalnav\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
 	if wantStderr := "go's stderr\nsafari: verify: 0 packages passed in Ns\n"; code != 1 || stdout != wantStdout || withoutSeconds(stderr) != wantStderr {
 		t.Errorf("main(go exits 3): got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
@@ -158,7 +158,7 @@ func TestMainExitsOneWithThePassesLineOnStderrWhenAVerifyingRoundFails(t *testin
 
 // go test prints its own diagnostics; a go that does not start prints none, so main says the error
 func TestMainPrintsTheErrorWhenGoDoesNotStartAndExitsOne(t *testing.T) {
-	cmd := exec.Command(os.Args[0], "./components/site/field")
+	cmd := exec.Command(os.Args[0], "./components/site/globalnav")
 	cmd.Env = append(os.Environ(), runSafariMain+"=1", "PATH="+t.TempDir())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -174,7 +174,7 @@ func TestMainPrintsTheErrorWhenGoDoesNotStartAndExitsOne(t *testing.T) {
 
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
-		cmd := exec.Command(os.Args[0], "./components/site/field")
+		cmd := exec.Command(os.Args[0], "./components/site/globalnav")
 		// no go on the subprocess's PATH: were the refusal dropped, no Safari could start
 		cmd.Env = append(os.Environ(), runSafariMain+"=1", "UPDATE_GOLDEN="+value, "PATH="+t.TempDir())
 		var stdout, stderr bytes.Buffer
@@ -199,18 +199,18 @@ func TestSummarizePrintsAFailedCasesOutputTheRoundsOwnLinesAndWhatIsNoEventAndCo
 		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/btn","Test":"TestCases","Output":"safari: btn: 2 state left to Chromium\n"}`,
 		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/btn","Output":"ok  \tgithub.com/at-least/ciderui/components/site/btn\t3.1s\n"}`,
 		`{"Action":"pass","Package":"github.com/at-least/ciderui/components/site/btn"}`,
-		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/field","Test":"TestCases/focused","Output":"    harness.go:1: field | focused | 390 | color = red, want blue\n"}`,
-		`{"Action":"fail","Package":"github.com/at-least/ciderui/components/site/field","Test":"TestCases/focused"}`,
-		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/field","Output":"FAIL\tgithub.com/at-least/ciderui/components/site/field\t2.0s\n"}`,
-		`{"Action":"fail","Package":"github.com/at-least/ciderui/components/site/field"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/globalnav","Test":"TestCases/focused","Output":"    harness.go:1: globalnav | focused | 390 | color = red, want blue\n"}`,
+		`{"Action":"fail","Package":"github.com/at-least/ciderui/components/site/globalnav","Test":"TestCases/focused"}`,
+		`{"Action":"output","Package":"github.com/at-least/ciderui/components/site/globalnav","Output":"FAIL\tgithub.com/at-least/ciderui/components/site/globalnav\t2.0s\n"}`,
+		`{"Action":"fail","Package":"github.com/at-least/ciderui/components/site/globalnav"}`,
 		`go: a line that is no event`,
 		``,
 	}, "\n")
 	var out strings.Builder
 	passed, failed, err := summarize(strings.NewReader(events), &out)
-	wantOut := "safari: btn: 2 state left to Chromium\n    harness.go:1: field | focused | 390 | color = red, want blue\nFAIL\tgithub.com/at-least/ciderui/components/site/field\t2.0s\ngo: a line that is no event\n"
-	if err != nil || passed != 1 || !slices.Equal(failed, []string{"components/site/field"}) || out.String() != wantOut {
-		t.Errorf("summarize(btn passed, field failed) = (%d, %q, %v) printing %q, want (1, [components/site/field], nil) printing %q", passed, failed, err, out.String(), wantOut)
+	wantOut := "safari: btn: 2 state left to Chromium\n    harness.go:1: globalnav | focused | 390 | color = red, want blue\nFAIL\tgithub.com/at-least/ciderui/components/site/globalnav\t2.0s\ngo: a line that is no event\n"
+	if err != nil || passed != 1 || !slices.Equal(failed, []string{"components/site/globalnav"}) || out.String() != wantOut {
+		t.Errorf("summarize(btn passed, field failed) = (%d, %q, %v) printing %q, want (1, [components/site/globalnav], nil) printing %q", passed, failed, err, out.String(), wantOut)
 	}
 }
 
@@ -218,7 +218,7 @@ func TestPassLineCountsThePassedPackagesNamesTheFailedOnesAndEndsWithWholeSecond
 	if got, want := passLine("verify", 39, nil, 130900*time.Millisecond), "safari: verify: 39 packages passed in 130s\n"; got != want {
 		t.Errorf("passLine(verify, 39 passed, 130.9s) = %q, want %q", got, want)
 	}
-	if got, want := passLine("record", 37, []string{"components/site/btn", "components/site/field"}, 95*time.Second), "safari: record: 37 packages passed, failed: components/site/btn components/site/field, in 95s\n"; got != want {
+	if got, want := passLine("record", 37, []string{"components/site/btn", "components/site/globalnav"}, 95*time.Second), "safari: record: 37 packages passed, failed: components/site/btn components/site/globalnav, in 95s\n"; got != want {
 		t.Errorf("passLine(record, 37 passed, two failed, 95s) = %q, want %q", got, want)
 	}
 }

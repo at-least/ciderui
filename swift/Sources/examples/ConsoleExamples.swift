@@ -214,6 +214,39 @@ let consoleExamples: [Example] = [
         children: [Lucide.copy()])
     ]
   },
+  Example(console: "btn", id: "alone") {
+    [P(children: [button("Compare")])]
+  },
+  Example(console: "btn", id: "row") {
+    [
+      div(
+        ["flex", "w-[300px]"],
+        [
+          Input(type: .text, class: ["flex-1"], aria: ARIA(label: "Prompt")),
+          button("Generate Again"),
+        ])
+    ]
+  },
+  Example(console: "btn", id: "aria-disabled") {
+    [
+      ConsoleButton(
+        label: "See All", action: .link("#all"), aria: ARIA(disabled: true))
+    ]
+  },
+  Example(console: "btn", id: "icon-sizes") {
+    [
+      div(
+        ["flex", "gap-3"],
+        [
+          Button(
+            type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
+            dataset: [DataAttribute(name: "size", value: "sm")], children: [Lucide.copy()]),
+          Button(
+            type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
+            dataset: [DataAttribute(name: "size", value: "lg")], children: [Lucide.copy()]),
+        ])
+    ]
+  },
   Example(console: "card", id: "list") {
     [
       ConsoleCard(
@@ -245,6 +278,24 @@ let consoleExamples: [Example] = [
               bar("Oct 22: 8", 3, 95, 45), bar("Oct 24: 14", 89, 61, 79),
               bar("Oct 27: 24", 175, 4, 136),
             ])
+        ])
+    ]
+  },
+  Example(console: "chart", id: "card") {
+    [
+      div(
+        [Kit.page, "max-w-xl"],
+        [
+          ConsoleCard(children: [
+            ConsoleChart(
+              ariaLabel: "Events: 46, peak 24 in one day",
+              scale: ConsoleChart.Scale(peak: "peak 24 · Oct 27", half: "12"),
+              axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), plot: plot(),
+              bars: [
+                bar("Oct 22: 8", 3, 95, 45), bar("Oct 24: 14", 89, 61, 79),
+                bar("Oct 27: 24", 175, 4, 136),
+              ])
+          ])
         ])
     ]
   },
@@ -501,6 +552,19 @@ let consoleExamples: [Example] = [
         [
           H2(class: [ConsoleTypeStyle.h4Emph.class], children: ["Acquisition"]),
           p("First-time downloads fell 44% over the last 90 days."),
+        ])
+    ]
+  },
+  // a type rung is a utility: a variant composes with one, and a plain utility wins over one (type.css)
+  Example(console: "page", id: "composes") {
+    [
+      div(
+        [Kit.page],
+        [
+          P(
+            id: "variant", class: [ConsoleTypeStyle.body.class, "md:cui-console-h1"],
+            children: ["v"]),
+          P(id: "plain", class: [ConsoleTypeStyle.h1.class, "text-[20px]"], children: ["p"]),
         ])
     ]
   },
