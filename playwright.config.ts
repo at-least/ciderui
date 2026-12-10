@@ -13,6 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   reporter: [["./test/harness/reporter.ts"]],
-  use: { trace: "retain-on-failure" },
+  // a hover waits for its target to take the pointer: one covered fails in seconds, not at the test's timeout
+  use: { trace: "retain-on-failure", actionTimeout: 5000 },
   projects: engines.map((browserName) => ({ name: browserName, use: { browserName } })),
 });

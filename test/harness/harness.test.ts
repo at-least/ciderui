@@ -173,7 +173,10 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
 
 test("a part has one proof: its look table, or, not yet ported, its Go test", () => {
   for (const set of ["site", "console"]) {
-    for (const part of readdirSync(join(root, "components", set))) {
+    const dirs = readdirSync(join(root, "components", set), { withFileTypes: true }).filter((entry) =>
+      entry.isDirectory(),
+    );
+    for (const { name: part } of dirs) {
       const dir = join(root, "components", set, part);
       const proofs = [`${part}.look.ts`, `${part}_test.go`].filter((file) => existsSync(join(dir, file)));
       assert.equal(
