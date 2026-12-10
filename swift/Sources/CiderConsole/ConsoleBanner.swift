@@ -1,0 +1,42 @@
+import CiderIcons
+import CiderKit
+import TypedHTML
+
+/// `role="alert"` for `.error`, announced when it appears; `role="status"` for the other colors.
+public struct ConsoleBanner: FlowPart {
+  public let content: [any Flow]
+
+  public init(
+    color: ConsoleColor, title: String? = nil, body: [any Flow] = [], actions: [any Phrasing] = [],
+    fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    let site = CallSite(fileID: fileID, line: line)
+    guard !(title ?? "").isEmpty || !body.isEmpty || !actions.isEmpty else {
+      content = []
+      return
+    }
+    var words = site.optionalP(Kit.bannerTitle, title)
+    if !body.isEmpty {
+      words.append(Div(class: [Kit.bannerBody], children: body, fileID: fileID, line: line))
+    }
+    if !actions.isEmpty {
+      words.append(P(class: [Kit.bannerActions], children: actions, fileID: fileID, line: line))
+    }
+    // one glyph per color, so a reader learns it once
+    let icon: Lucide.Icon =
+      switch color {
+      case .info: Lucide.info
+      case .success: Lucide.circleCheck
+      case .warning: Lucide.triangleAlert
+      case .error: Lucide.circleAlert
+      }
+    content = [
+      Div(
+        class: [Kit.banner], role: color == .error ? .alert : .status,
+        dataset: [DataAttribute(name: "color", value: color.value, fileID: fileID, line: line)],
+        children: [
+          icon([Kit.bannerIcon], fileID, line), Div(children: words, fileID: fileID, line: line),
+        ], fileID: fileID, line: line)
+    ]
+  }
+}

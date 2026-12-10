@@ -4,7 +4,7 @@ Agents write ciderui entirely, and it is fully optimized for agent vibe coding, 
 
 ## What it is
 
-apple.com's look for websites, as one dependency: a small contract of CSS variables (`--cui-*`) — the colors, the type, the focus ring, the shadows —, the type as classes, apple.com's parts as classes (`cui-btn`, `cui-globalnav`, `cui-field`, …), Inter where the system font is not SF, and a Go module that writes the parts' markup as [thtml](https://github.com/newlix/thtml) parts (one typed struct per element, so a part goes only where HTML lets its element go and every branch of it compiles to valid content), serves the stylesheets and fonts, and draws every [Lucide](https://lucide.dev) icon. It has no JavaScript: behavior comes from HTML's own elements. Its values are measured on Apple's own pages; where one departs, its test says why.
+apple.com's look for websites, as one dependency: a small contract of CSS variables (`--cui-*`) — the colors, the type, the focus ring, the shadows —, the type as classes, apple.com's parts as classes (`cui-btn`, `cui-globalnav`, `cui-field`, …), Inter where the system font is not SF, and a Go module that writes the parts' markup as [thtml](https://github.com/newlix/thtml) parts (one typed struct per element, so a part goes only where HTML lets its element go and every branch of it compiles to valid content), serves the stylesheets and fonts, and draws every [Lucide](https://lucide.dev) icon; and a Swift package that writes the same markup, each part a typed value on TypedHTML, held equal to the same examples. It has no JavaScript: behavior comes from HTML's own elements. Its values are measured on Apple's own pages; where one departs, its test says why.
 
 ## How it fits together
 
@@ -20,10 +20,11 @@ dist/site.css, dist/console.css — embedded in the Go module
         │  ciderui.Assets serves; site.Page, console.ConsolePage link;
         │  site.*, console.* write the markup; lucide.* the icons
         ▼
-a site: its pages in Go, one dependency, no JavaScript of ciderui's
+a site: its pages in Go, or in Swift (swift/: CiderSite, CiderConsole, CiderIcons), no JavaScript of ciderui's
         │
         ▼
 go run ./scripts/gate: every part, in headless Chromium, against reference/'s values
+swift/scripts/gate.sh: the Swift parts against the same examples, on the Mac and in Linux
 ```
 
 ## Use it
@@ -52,6 +53,41 @@ A set's stylesheet ships the utilities its examples write and no other: any othe
 go tool ciderui css public/utilities.css ./pages ./layout
 ```
 
+### In Swift
+
+The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, on [TypedHTML](https://github.com/newlix/swift-typed-html), with Swift 6.2 and the standard library alone, on macOS and Linux. TypedHTML is taken by its local path while the two are developed together, so a site takes both checkouts side by side: `.package(path: "../ciderui")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`.
+
+```swift
+import CiderIcons
+import CiderSite
+import TypedHTML
+
+let page = Page(
+  lang: "en", title: "Sign In", stylesheet: "/ciderui/site.css",
+  children: [
+    GlobalNav(
+      wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
+      ariaLabel: "Global", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+      closeAriaLabel: "Close"),
+    Main(
+      id: "main", tabindex: -1,
+      children: [
+        Form(
+          action: "/sign-in", method: .post,
+          children: [
+            TextField(
+              id: "email", type: .email, label: "Email", autocomplete: "email",
+              validity: .error("Please enter a valid email address.")),
+            PillButton(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
+          ])
+      ]),
+  ])
+
+let html = page.document.render()
+```
+
+A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`.
+
 ### A Zola site
 
 The theme in `zola/` draws a [Zola](https://www.getzola.org) site (0.23.6 or later) in the same look: the global nav, the footer, its pages as a list, the markdown in apple.com's article type. It needs nothing but Zola. Add ciderui as a submodule and name the theme:
@@ -79,7 +115,7 @@ copyright = { label = "Copyright © 2026 Example Inc.", href = "/about/" }
 
 ## Developing
 
-Go and Docker are the only tools to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme. The checks on the host need the network (the pinned tools on a first run, and Go's vulnerability database on every run). The browser's tests run in one arm64 Docker image and read this tree alone. The probes of how a browser behaves (`reference/`'s local pages) run again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; apple.com's pages are read again by hand, `go run ./reference/apple.com`. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
+Go, Docker, and on the Mac Xcode with the swift.org 6.4.2 toolchain and its Static Linux SDK are the tools to install. `go run ./scripts/gate`: it checks each part in headless Chromium against apple.com's measured values, takes a picture of every example at every width, and tests the Go module and the Zola theme; `swift/scripts/gate.sh`, after it, tests the Swift package on the Mac and in Linux. The checks on the host need the network (the pinned tools on a first run, and Go's vulnerability database on every run). The browser's tests run in one arm64 Docker image and read this tree alone. The probes of how a browser behaves (`reference/`'s local pages) run again apart from the gate, by `go run ./scripts/docker go test -count=1 -tags browser ./test/probes`; apple.com's pages are read again by hand, `go run ./reference/apple.com`. The parts' cases run once more in Safari, on the Mac itself, by `go run ./scripts/safari`.
 
 ## License
 

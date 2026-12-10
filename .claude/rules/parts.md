@@ -3,9 +3,11 @@ paths:
   - "components/**"
   - "go/site/**"
   - "go/console/**"
+  - "swift/Sources/CiderSite/**"
+  - "swift/Sources/CiderConsole/**"
 ---
 
-# A part: its CSS, its examples, its Go type
+# A part: its CSS, its examples, its Go type, its Swift type
 
 Read first: `DESIGN.md`'s "What a component is", rules 1–14, and the decisions the part's files
 cite.
@@ -30,13 +32,18 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    (`need.Field`, `need.Some`, `need.At`, `need.Unset`). Its test file follows: every
    literal writes every field, the cases render equal to the examples, and each panic's exact
    words are a table row's want, the row named by its input (`panicOf`).
-3. `go test ./go/<set>`, then the part's browser cases
+3. The Swift part (`swift/Sources/CiderSite/<Part>.swift` or
+   `swift/Sources/CiderConsole/Console<Part>.swift`, named by decision 98): the same markup from the
+   same inputs, given in `swift/Tests/CiderSiteTests/SiteExamples.swift` or
+   `swift/Tests/CiderConsoleTests/ConsoleExamples.swift`; a `cui-` class or id written only in its
+   module's `Kit.swift` (decision 83). `swift test --filter Example`.
+4. `go test ./go/<set>`, then the part's browser cases
    (`go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`).
-4. A new example has no record yet: re-record each with `UPDATE_GOLDEN=1` (the part's
-   `golden.json` by step 3's command; every picture by `CLAUDE.md`'s command, which leaves the new
+5. A new example has no record yet: re-record each with `UPDATE_GOLDEN=1` (the part's
+   `golden.json` by step 4's command; every picture by `CLAUDE.md`'s command, which leaves the new
    pngs under `test/pictures-changed`; the part's Safari record by
    `go run ./scripts/safari ./components/<set>/<name>`, which records then verifies) and look at the new pngs and at what differs from `golden.json`.
-5. `go run ./scripts/gate`, then one commit for the step (rule 14).
+6. `go run ./scripts/gate` and `swift/scripts/gate.sh`, then one commit for the step (rule 14).
 
 ## Pitfalls
 

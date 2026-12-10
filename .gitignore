@@ -6,3 +6,5 @@ test/pictures-changed/
 /ciderui
 /build-lucide
 /fetch
+.build/
+.swiftpm/

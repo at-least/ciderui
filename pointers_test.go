@@ -16,8 +16,8 @@ const pathExtension = `\.(?:md|css|go|mjs|js|json|html|swift|yml)`
 
 var (
 	backtickedPath = regexp.MustCompile("`([\\w./@*-]+(?:" + pathExtension + `|/))` + "`")
-	repositoryPath = regexp.MustCompile(`(?:^|[^\w./-])((?:components|reference|scripts|test|go)/[\w./-]*` + pathExtension + `)\b`)
-	designCite     = regexp.MustCompile(`\b([Dd]ecision|[Rr]ule)s? (\d{1,2}(?:(?:, | and )\d{1,2}\b)*)`)
+	repositoryPath = regexp.MustCompile(`(?:^|[^\w./-])((?:components|reference|scripts|test|go|swift)/[\w./-]*` + pathExtension + `)\b`)
+	designCite     = regexp.MustCompile(`(TypedHTML(?:'s)? )?\b([Dd]ecision|[Rr]ule)s? (\d{1,3}(?:(?:, | and )\d{1,3}\b)*)`)
 	namedClass     = regexp.MustCompile(`(?:^|[^\w/-])(cui-[a-z][\w-]*)(\*?)`)
 	citedNumber    = regexp.MustCompile(`\d+`)
 	numberedItem   = regexp.MustCompile(`(?m)^(\d+)\. \*\*(Withdrawn)?`)
@@ -97,12 +97,19 @@ func staleCites(text string, counts designCounts) []string {
 	for line := range strings.Lines(text) {
 		saysWithdrawn := strings.Contains(strings.ToLower(line), "withdrawn")
 		for _, m := range designCite.FindAllStringSubmatch(line, -1) {
-			isDecision := strings.EqualFold(m[1], "decision")
+			// swift-typed-html's DESIGN.md, not this one, cited in one form so that none is read as this one's
+			if m[1] == "TypedHTML's " {
+				stale = append(stale, m[0]+` (write "TypedHTML decision")`)
+			}
+			if m[1] != "" {
+				continue
+			}
+			isDecision := strings.EqualFold(m[2], "decision")
 			limit := counts.rules
 			if isDecision {
 				limit = counts.decisions
 			}
-			for _, digits := range citedNumber.FindAllString(m[2], -1) {
+			for _, digits := range citedNumber.FindAllString(m[3], -1) {
 				n := number(digits)
 				gone := isDecision && slices.Contains(counts.withdrawn, n) && !saysWithdrawn
 				if n < 1 || n > limit || gone {
@@ -143,8 +150,8 @@ func TestStalePathsAndCitesFail(t *testing.T) {
 	if got = stalePaths("a/code.go", "`gone.css`", names, exists); got != nil {
 		t.Errorf("stalePaths outside a document reads a backticked name: %q", got)
 	}
-	got = staleCites("decision 3\nrule 2\ndecision 25, 2026-11-06\nrule 15\nsee decision 7\ndecisions 7 and 8 withdrawn\n", designCounts{decisions: 25, rules: 14, withdrawn: []int{7}})
-	if want := []string{"rule 15", "decision 7"}; !slices.Equal(got, want) {
+	got = staleCites("decision 3\nrule 2\ndecision 25, 2026-11-06\nrule 15\nsee decision 7\ndecisions 7 and 8 withdrawn\nTypedHTML decision 40\ndecision 100\nTypedHTML's decision 3\n", designCounts{decisions: 25, rules: 14, withdrawn: []int{7}})
+	if want := []string{"rule 15", "decision 7", "decision 100", `TypedHTML's decision 3 (write "TypedHTML decision")`}; !slices.Equal(got, want) {
 		t.Errorf("staleCites: %q, want %q", got, want)
 	}
 	got = staleClasses("`cui-btn` `cui-btn-*` `--cui-gone` `cui-tile` `cui-docs-*`\n`cui-gone` withdrawn\n", map[string]bool{"cui-btn": true, "cui-btn-icon": true})
@@ -200,7 +207,7 @@ func TestPathsAndCitesResolve(t *testing.T) {
 		switch {
 		case file == "pointers_test.go", strings.HasPrefix(file, "dist/"), strings.Contains(file, "/results/"):
 			continue
-		case !slices.Contains([]string{".md", ".go", ".css", ".js"}, path.Ext(file)):
+		case !slices.Contains([]string{".md", ".go", ".css", ".js", ".swift", ".sh"}, path.Ext(file)):
 			continue
 		}
 		raw, err := os.ReadFile(file)

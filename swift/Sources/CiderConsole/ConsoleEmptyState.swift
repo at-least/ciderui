@@ -1,0 +1,38 @@
+import CiderIcons
+import CiderKit
+import TypedHTML
+
+public struct ConsoleEmptyState: FlowPart {
+  public let content: [any Flow]
+
+  public init(
+    size: Size, title: Words, detail: String? = nil, fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    let site = CallSite(fileID: fileID, line: line)
+    var inside: [any Flow] = []
+    if size == .large {
+      inside.append(Lucide.inbox(class: [Kit.emptyIcon], fileID: fileID, line: line))
+    }
+    inside.append(P(class: [Kit.emptyTitle], children: [title], fileID: fileID, line: line))
+    inside += site.optionalP(Kit.emptyDetail, detail)
+    content = [
+      Div(
+        class: [Kit.empty],
+        dataset: [DataAttribute(name: "size", value: size.value, fileID: fileID, line: line)],
+        children: inside, fileID: fileID, line: line)
+    ]
+  }
+
+  public enum Size: Sendable {
+    case small
+    case large
+
+    var value: String {
+      switch self {
+      case .small: "sm"
+      case .large: "lg"
+      }
+    }
+  }
+}

@@ -16,6 +16,16 @@ is written for agents.
   `go run ./scripts/safari ./components/<set>/<name>`.
 - `go run ./scripts/safari [<package>...]` — the parts' cases in Safari, on this Mac's host, once at
   integration on `main`. The screen must be unlocked and shown.
+- `swift/scripts/gate.sh` — the Swift kit's gate, its own beside the Go one, run from any directory;
+  it prints `GATE PASS`. Run once before a commit that touches the look or `swift/`.
+- The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML's checkout beside this one,
+  `../swift-typed-html`): `swift build`, `swift test` (iterate with `--filter`);
+  `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh`, the refusals, each
+  `swift/Tests/CompileFail/*.swift` failing with the error its first line names (a new refusal is
+  added before the code that makes it); `swift/scripts/linux.sh`, the products cross-compiled with
+  the Static Linux SDK and the tests in Docker's `swift:6.4.2` (decision 91: the swift.org toolchain
+  and the SDK it names); `swift run generate` rewrites
+  `swift/Sources/CiderIcons/Lucide.generated.swift` from `swift/spec/lucide/` (never edited by hand).
 - `go run ./scripts/docker go test -count=1 -tags browser ./test/probes` — runs `reference/`'s nine
   local-page probes again in the image; a failure is a claim about its Chromium that no longer
   holds, not a failing commit (decision 64). The probes that read a live site are run by hand.
@@ -23,7 +33,8 @@ is written for agents.
 ## Working here
 
 - An intermittent browser test failure is traced to its root cause; never rerun until it passes.
-- Parallel agents get a worktree each (`git worktree add --detach <dir> main`) and iterate
+- Parallel agents get a worktree each (`git worktree add --detach ../ciderui-<task> main`: beside
+  this checkout, as the Swift kit finds TypedHTML at `../swift-typed-html`) and iterate
   host-only; the full gate runs once, at integration, because the browser half contends for one
   Docker. Remove a worktree only after its commits are on `main`.
 - `go/internal/…` is importable only from under `go/`.
