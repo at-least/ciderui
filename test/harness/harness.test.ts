@@ -5,7 +5,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
-import { html, root } from "./page.ts";
+import config from "../../playwright.config.ts";
+import { skipped } from "./look.ts";
+import { chromiumArgs, html, root } from "./page.ts";
 import { plan } from "./plan.ts";
 import { readValues } from "./read.ts";
 import { summary } from "./reporter.ts";
@@ -14,8 +16,8 @@ import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
 import { switchOn } from "./switch.ts";
-import type { ApplePage } from "./record.ts";
-import { kit, record } from "./want.ts";
+import type { ApplePage, AscPage, AscTokens } from "./record.ts";
+import { asc, kit, record, tb } from "./want.ts";
 
 const page = {
   file: "fixture.ts",
@@ -50,7 +52,6 @@ test("a length is its want within a thirty-second of a pixel, and nothing else i
   assert.ok(same("margin-top", "-0.01px", "0.01px"));
   assert.ok(!same("line-height", "18.0625px", "18px"));
   assert.ok(!same("opacity", "0.42", "0.4201"));
-  assert.ok(!same("padding", "8px 16px", "8px 16.01px"));
 });
 
 test("a record's want names its file, probe, state, width, browser and day", () => {
@@ -269,4 +270,79 @@ function sameRestAndHover(live: ApplePage, recorded: ApplePage): void {
 test("the press record's rest and hover are the 2026-10-19 records'", () => {
   sameRestAndHover(storePress, store);
   sameRestAndHover(homePress, home);
+});
+
+test("a list of lengths is its want length by length, within a thirty-second of a pixel", () => {
+  assert.ok(same("grid-template-columns", "76.828125px 1115.171875px", "76.8281px 1115.17px"));
+  assert.ok(!same("grid-template-columns", "77px 1115px", "76.8281px 1115.17px"));
+  assert.ok(!same("grid-template-columns", "76.8281px", "76.8281px 1115.17px"));
+  assert.ok(same("padding", "8px 16px", "8px 16.01px"));
+  assert.ok(!same("padding", "8px 16px", "8px 16.1px"));
+  assert.ok(!same("transform", "matrix(1, 0, 0, 1, -25.5, -22)", "matrix(1, 0, 0, 1, -25.875, -22)"));
+});
+
+const ascPage = {
+  file: "asc.ts",
+  name: "button",
+  path: "/apps/<app>",
+  browser: "Chrome/154.0.0.0",
+  date: "2026-10-24T03:56:03.339Z",
+  width: 1920,
+  probes: { button: { styles: { color: "oklch(0 0 0 / 0.85)" }, box: { width: 60, height: 28 } } },
+} as const satisfies AscPage;
+
+const ascTokens = {
+  file: "tokens.ts",
+  browser: "Chrome/154.0.0.0",
+  date: "2026-10-24T09:08:51.595Z",
+  tokens: { "space-pageMarginSm": "1rem" },
+} as const satisfies AscTokens;
+
+test("an App Store Connect want names its page, probe and window, at every width alike, and reads no width", () => {
+  const wants = asc(ascPage, "button", ["color", "box-height"]);
+  assert.deepEqual(wants.at(390), wants.at(1200));
+  assert.deepEqual(wants.at(390).get("box-height"), {
+    value: "28px",
+    source: "asc.ts button:button box-height at 1920px (Chrome/154.0.0.0, 2026-10-24)",
+  });
+  assert.throws(() => asc(ascPage, "button", ["box-width"]), /reads no width/);
+});
+
+test("a token's want is computed in the page on its property, a box's on height or width", () => {
+  const wants = tb(ascTokens, { "box-top": "space-pageMarginSm", "padding-top": "space-pageMarginSm" }).at(1200);
+  assert.deepEqual(wants.get("box-top"), {
+    value: "1rem",
+    source: "tokens.ts --tb-space-pageMarginSm: 1rem (Chrome/154.0.0.0, 2026-10-24)",
+    computed: "width",
+  });
+  assert.equal(wants.get("padding-top")?.computed, "padding-top");
+});
+
+test("a check that names where its state goes needs a state", () => {
+  assert.throws(
+    () =>
+      plan(btn, [
+        {
+          name: "a",
+          example: "default",
+          checks: [{ target: ".cui-btn", on: "a", want: kit("why", { color: "red" }) }],
+        },
+      ]),
+    /btn a: \.cui-btn names where its state goes \(on\) and no state/,
+  );
+});
+
+test("a forced-colors case is read in Chromium alone, any other case in every engine", () => {
+  assert.equal(skipped({ forcedColors: false }, "webkit"), undefined);
+  assert.equal(skipped({ forcedColors: true }, "chromium"), undefined);
+  assert.match(skipped({ forcedColors: true }, "webkit") ?? "", /Chromium's emulation alone/);
+  assert.match(skipped({ forcedColors: true }, "firefox") ?? "", /Chromium's emulation alone/);
+});
+
+test("Chromium runs with the records' font rendering, and the other engines as they come", () => {
+  const projects = config.projects ?? [];
+  const chromium = projects.find((project) => project.name === "chromium");
+  assert.deepEqual(chromium?.use?.launchOptions?.args, chromiumArgs);
+  assert.deepEqual(chromiumArgs, ["--font-render-hinting=none"]);
+  assert.equal(projects.find((project) => project.name === "webkit")?.use?.launchOptions, undefined);
 });

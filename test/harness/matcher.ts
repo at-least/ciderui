@@ -1,7 +1,7 @@
 import { expect as base } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { same } from "./normalize.ts";
-import { readValues } from "./read.ts";
+import { computeTokens, readValues } from "./read.ts";
 import type { Want } from "./want.ts";
 
 export interface Look {
@@ -61,7 +61,18 @@ export const expect = base.extend({
       pseudo: look.pseudo,
       props: [...look.wants.keys()],
     });
-    const { pass, message } = verdict(look, read);
+    const tokens = [...look.wants].flatMap(([prop, want]) =>
+      want.computed === undefined ? [] : [{ prop, want, pair: [want.computed, want.value] as const }],
+    );
+    const computed =
+      tokens.length === 0
+        ? []
+        : await page.evaluate(computeTokens, { selector: look.target, pairs: tokens.map((token) => token.pair) });
+    const wants = new Map(look.wants);
+    tokens.forEach(({ prop, want }, i) => {
+      wants.set(prop, { value: computed[i] ?? "", source: want.source });
+    });
+    const { pass, message } = verdict({ ...look, wants }, read);
     return { pass, name: "toMatchLook", message: () => message };
   },
 });

@@ -31,14 +31,24 @@ const pixels = /^(-?[\d.]+)px$/;
 // for the kit's 18px)
 const lengthTolerance = 1 / 32;
 
-export function same(prop: string, read: string, want: string): boolean {
-  const [a, b] = [normalize(prop, read), normalize(prop, want)];
-  if (a === b) {
-    return true;
-  }
+function nearLength(a: string, b: string): boolean {
   const [readPx, wantPx] = [pixels.exec(a)?.[1], pixels.exec(b)?.[1]];
   if (readPx === undefined || wantPx === undefined) {
     return false;
   }
   return Math.abs(Number(readPx) - Number(wantPx)) <= lengthTolerance;
+}
+
+// a list of lengths (a grid's tracks) is its want length by length: WebKit prints 76.828125px where Chromium prints
+// 76.8281px
+export function same(prop: string, read: string, want: string): boolean {
+  const [a, b] = [normalize(prop, read), normalize(prop, want)];
+  if (a === b) {
+    return true;
+  }
+  const [readParts, wantParts] = [a.split(" "), b.split(" ")];
+  return (
+    readParts.length === wantParts.length &&
+    readParts.every((part, i) => part === wantParts[i] || nearLength(part, wantParts[i] ?? ""))
+  );
 }

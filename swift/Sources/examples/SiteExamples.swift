@@ -142,6 +142,17 @@ let siteExamples: [Example] = [
         ])
     ]
   },
+  Example(site: "message", id: "gap") {
+    [
+      Div(
+        class: ["flex", "flex-col", "gap-4"],
+        children: [
+          P(children: ["We sent a code."]),
+          Message(content: .line([]), class: ["mt-4"]),
+          P(children: ["Enter it below."]),
+        ])
+    ]
+  },
   Example(site: "dl", id: "dl") {
     [
       DescriptionList(

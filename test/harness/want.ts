@@ -1,17 +1,20 @@
-import type { ApplePage, ProbeAt } from "./record.ts";
+import type { ApplePage, AscPage, AscTokens, ProbeAt } from "./record.ts";
 
 export interface Want {
   readonly value: string;
   readonly source: string;
+  // a token's value, computed in the page on this property of an element beside the target before it is compared
+  readonly computed?: string;
 }
 
-// a window width in CSS pixels: apple.com's (1600, 1200, 900, 390) or one each side of the 735px breakpoint
-export type Width = 1600 | 1200 | 900 | 390 | 735 | 734;
+// a window width in CSS pixels: apple.com's (1600, 1200, 900, 390), one each side of a breakpoint (735, 834, 1069; the console's 640 and 1024), and
+// App Store Connect's windows (1920, 1440) and a small phone's (375)
+export type Width = 1920 | 1600 | 1440 | 1200 | 1024 | 1023 | 900 | 834 | 833 | 735 | 734 | 640 | 639 | 390 | 375;
 
 // apple.com's widths but its 1600, which a case names where the window's max-width reads otherwise there
 export const widths: readonly Width[] = [1200, 900, 390];
 
-// only record() and kit() write one, so every value a table wants has its source
+// only record(), asc(), tb() and kit() write one, so every value a table wants has its source
 const sourced: unique symbol = Symbol("sourced");
 
 export interface Wanted {
@@ -32,6 +35,15 @@ export interface RecordOptions {
 
 const textWidths = new Set(["width", "box-width"]);
 
+// a record of a page that drew SF, where the image draws Inter: a width is the text's and is no record's
+function refuseWidths(call: string, props: readonly string[]): void {
+  for (const prop of props) {
+    if (textWidths.has(prop)) {
+      throw new Error(`${call}: a record reads no width (${prop}): it is the text's`);
+    }
+  }
+}
+
 // a probe of a ported page, its name written as a literal: scripts/port-records ports the probes it finds so; apple.com
 // drew SF where the image draws Inter, so a width is the text's and is no record's
 export function record<P extends ApplePage>(
@@ -40,11 +52,7 @@ export function record<P extends ApplePage>(
   props: readonly string[],
   options: RecordOptions = {},
 ): Wanted {
-  for (const prop of props) {
-    if (textWidths.has(prop)) {
-      throw new Error(`record(${page.name}, "${probe}"): a record reads no width (${prop}): it is the text's`);
-    }
-  }
+  refuseWidths(`record(${page.name}, "${probe}")`, props);
   return {
     [sourced]: true,
     props,
@@ -91,7 +99,7 @@ function boxValue(box: ProbeAt["box"], prop: string, state: string | undefined):
   return length === undefined ? undefined : `${String(length)}px`;
 }
 
-const allWidths: readonly Width[] = [1600, 1200, 900, 390, 735, 734];
+const allWidths: readonly Width[] = [1920, 1600, 1440, 1200, 1024, 1023, 900, 834, 833, 735, 734, 640, 639, 390, 375];
 
 function widthKeys(byWidth: Readonly<Partial<Record<Width, unknown>>>): Width[] {
   return allWidths.filter((width) => width in byWidth);
@@ -118,6 +126,66 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
           throw new Error(`kit("${reason}"): ${prop} has no value at ${String(width)}px`);
         }
         wants.set(prop, { value: at, source: `kit: ${reason}` });
+      }
+      return wants;
+    },
+  };
+}
+
+// a probe of App Store Connect's page, read at its one window's width: a value that does not move with the window's
+// (a console part's own sizes); its text was SF, so a width is no record's
+export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & string, props: readonly string[]): Wanted {
+  refuseWidths(`asc(${page.name}, "${probe}")`, props);
+  return {
+    [sourced]: true,
+    props,
+    widths: [],
+    at() {
+      const read = page.probes[probe];
+      if (read === undefined) {
+        throw new Error(`${page.file} has no ${probe}`);
+      }
+      const wants = new Map<string, Want>();
+      for (const prop of props) {
+        const box = prop === "box-height" ? read.box?.height : undefined;
+        const value = box === undefined ? read.styles[prop] : `${String(box)}px`;
+        if (value === undefined) {
+          throw new Error(`${page.file} has no ${prop} in ${page.name}:${probe}`);
+        }
+        const source = `${page.file} ${page.name}:${probe} ${prop} at ${String(page.width)}px (${page.browser}, ${page.date.slice(0, 10)})`;
+        wants.set(prop, { value, source });
+      }
+      return wants;
+    },
+  };
+}
+
+// a box length is read as a token on a block's height or width
+function tokenProperty(prop: string): string {
+  if (prop === "box-height") {
+    return "height";
+  }
+  return prop.startsWith("box-") ? "width" : prop;
+}
+
+// App Store Connect's token for each property, its value computed in the page beside the target (a length in em or a
+// color as the engine spells it): the one want resolved in the page, not when the table loads
+export function tb<T extends AscTokens>(page: T, byProp: Readonly<Record<string, keyof T["tokens"] & string>>): Wanted {
+  const props = Object.keys(byProp);
+  return {
+    [sourced]: true,
+    props,
+    widths: [],
+    at() {
+      const wants = new Map<string, Want>();
+      for (const prop of props) {
+        const name = byProp[prop] ?? "";
+        const value = page.tokens[name];
+        if (value === undefined) {
+          throw new Error(`${page.file} has no --tb-${name}`);
+        }
+        const source = `${page.file} --tb-${name}: ${value} (${page.browser}, ${page.date.slice(0, 10)})`;
+        wants.set(prop, { value, source, computed: tokenProperty(prop) });
       }
       return wants;
     },

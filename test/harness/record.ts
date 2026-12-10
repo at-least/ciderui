@@ -15,3 +15,27 @@ export interface ApplePage {
   readonly date: string;
   readonly probes: Readonly<Record<string, Readonly<Partial<Record<number, ProbeAt>>>>>;
 }
+
+// a page of App Store Connect as reference/asc's probe read it, signed in, in one window (its width)
+export interface AscPage {
+  readonly file: string;
+  readonly name: string;
+  readonly path: string;
+  readonly browser: string;
+  readonly date: string;
+  readonly width: number;
+  readonly probes: Readonly<Record<string, { readonly styles: Styles; readonly box?: Box }>>;
+}
+
+export interface Box {
+  readonly width: number;
+  readonly height: number;
+}
+
+// App Store Connect's toolkit's tokens (--tb-<name>) as its page declares them, each a value its page computes
+export interface AscTokens {
+  readonly file: string;
+  readonly browser: string;
+  readonly date: string;
+  readonly tokens: Readonly<Record<string, string>>;
+}

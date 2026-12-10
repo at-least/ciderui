@@ -63,3 +63,28 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
   };
   return Object.fromEntries(props.map((prop) => [prop, read(prop)]));
 }
+
+export interface ComputeArgs {
+  readonly selector: string;
+  readonly pairs: readonly (readonly [prop: string, value: string])[];
+}
+
+// each token's value as the engine computes it on a block beside the target (a custom element, which no part's
+// `> div` rule selects), so an em is the target's parent's
+export function computeTokens({ selector, pairs }: ComputeArgs): string[] {
+  const el = document.querySelector(selector);
+  if (el?.parentElement == null) {
+    throw new Error(`no element with a parent for ${selector}`);
+  }
+  const probe = document.createElement("cui-tb-probe");
+  el.parentElement.append(probe);
+  try {
+    return pairs.map(([prop, value]) => {
+      probe.style.cssText = "display: block";
+      probe.style.setProperty(prop, value);
+      return getComputedStyle(probe).getPropertyValue(prop);
+    });
+  } finally {
+    probe.remove();
+  }
+}

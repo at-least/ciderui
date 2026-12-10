@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { chromiumArgs } from "./test/harness/page.ts";
 import { switchOn } from "./test/harness/switch.ts";
 
 // Chromium and WebKit in every gate; Firefox at integration
@@ -15,5 +16,8 @@ export default defineConfig({
   reporter: [["./test/harness/reporter.ts"]],
   // a hover waits for its target to take the pointer: one covered fails in seconds, not at the test's timeout
   use: { trace: "retain-on-failure", actionTimeout: 5000 },
-  projects: engines.map((browserName) => ({ name: browserName, use: { browserName } })),
+  projects: engines.map((browserName) => ({
+    name: browserName,
+    use: browserName === "chromium" ? { browserName, launchOptions: { args: [...chromiumArgs] } } : { browserName },
+  })),
 });

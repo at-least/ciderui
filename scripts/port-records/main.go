@@ -1,8 +1,9 @@
-// Command port-records writes reference/apple.com/records/<page>.ts: each apple.com probe a look table reads from those
-// records (record(<page>, "<probe>", …) in components/*/*/*.look.ts, <page> imported from them), ported from the Go
-// records under
-// reference/apple.com/results, whole and at every width it was read at. It goes with the Go records (stage 5), after
-// which the TypeScript records are the records.
+// Command port-records writes the records the look tables read, ported from the Go records while those last (stage 5,
+// after which the TypeScript records are the records): reference/apple.com/records/<page>.ts, each apple.com probe a
+// look reads (record(<page>, "<probe>", …), <page> imported from there) from reference/apple.com/results, whole and at
+// every width it was read at; reference/asc/records/<page>.ts, each App Store Connect probe (asc(<page>, "<probe>"))
+// from reference/asc/results; and reference/asc/records/tokens.ts, each toolkit token a look names in a string
+// literal, where it imports tokens from there.
 package main
 
 import (
@@ -21,14 +22,19 @@ import (
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
+	asc "github.com/at-least/ciderui/reference/asc/results"
 )
 
 var (
 	recordCall = regexp.MustCompile(`record\(\s*(\w+),\s*"([^"]+)"`)
-	// what a look imports, and from where: a page of the ported records, or a record read live in TypeScript
-	// (reference/press/), which is its own
+	ascCall    = regexp.MustCompile(`asc\(\s*(\w+),\s*"([^"]+)"`)
+	literal    = regexp.MustCompile(`"([A-Za-z][\w-]*)"`)
+	// what a look imports, and from where: a page of the ported records, the toolkit's tokens, or a record read live
+	// in TypeScript (reference/press/), which is its own
 	importLine = regexp.MustCompile(`import \{([^}]*)\} from "([^"]*)"`)
-	portedPath = regexp.MustCompile(`/reference/apple\.com/records/[\w-]+\.ts$`)
+	applePath  = regexp.MustCompile(`/reference/apple\.com/records/[\w-]+\.ts$`)
+	tokensPath = regexp.MustCompile(`/reference/asc/records/tokens\.ts$`)
+	ascPath    = regexp.MustCompile(`/reference/asc/records/[\w-]+\.ts$`)
 	livePath   = regexp.MustCompile(`/reference/[\w-]+/records\.ts$`)
 )
 
@@ -48,26 +54,53 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	byIdent := map[string]reference.Page{}
-	for name, page := range apple.Pages {
+	appleTexts, err := ported("record", apple.Pages, func(page reference.Page) string { return page.Name }, read.apple, pageTS)
+	if err != nil {
+		return err
+	}
+	ascTexts, err := ported("asc", asc.Pages, func(page reference.SignedInPage) string { return page.Name }, read.asc, ascTS)
+	if err != nil {
+		return err
+	}
+	if text, ok := tokensTS(read.tokens); ok {
+		ascTexts["tokens"] = text
+	}
+	for dir, texts := range map[string]map[string]string{"apple.com": appleTexts, "asc": ascTexts} {
+		if err := write(repo.Root, filepath.Join(repo.Root, "reference", dir, "records"), texts); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// each page read, by the name a look imports it under, as its record's text: pages holds them by their records' name
+func ported[P any](call string, pages map[string]P, nameOf func(P) string, read map[string]map[string]bool, text func(id string, page P, probes map[string]bool) (string, error)) (map[string]string, error) {
+	byIdent := map[string]P{}
+	for name, page := range pages {
 		byIdent[ident(name)] = page
 	}
-	// every page is written out before the directory is replaced, so a probe no record holds leaves it as it was
 	texts := map[string]string{}
 	for _, id := range slices.Sorted(maps.Keys(read)) {
 		page, ok := byIdent[id]
 		if !ok {
-			return fmt.Errorf("record(%s, …): reference/apple.com/results holds no page of that name", id)
+			return nil, fmt.Errorf("%s(%s, …): the Go records hold no page of that name", call, id)
 		}
-		text, err := pageTS(id, page, read[id])
+		got, err := text(id, page, read[id])
 		if err != nil {
-			return err
+			return nil, err
 		}
-		texts[page.Name] = text
+		texts[nameOf(page)] = got
 	}
-	dir := filepath.Join(repo.Root, "reference", "apple.com", "records")
+	return texts, nil
+}
+
+// every page is written out before the directory is replaced, so a probe no record holds leaves it as it was
+func write(root, dir string, texts map[string]string) error {
 	if err := os.RemoveAll(dir); err != nil {
 		return err
+	}
+	if len(texts) == 0 {
+		return nil
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -79,12 +112,22 @@ func run() error {
 	}
 	// the records are TypeScript the gate's prettier holds
 	prettier := exec.Command("npx", "prettier", "--log-level=warn", "--write", dir)
-	prettier.Dir, prettier.Stdout, prettier.Stderr = repo.Root, os.Stdout, os.Stderr
+	prettier.Dir, prettier.Stdout, prettier.Stderr = root, os.Stdout, os.Stderr
 	return prettier.Run()
 }
 
-func readCalls(root string) (map[string]map[string]bool, error) {
-	read := map[string]map[string]bool{}
+// what the looks read: each page's probes by the name a look imports it under, and the tokens they name
+type reads struct {
+	apple, asc map[string]map[string]bool
+	tokens     map[string]bool
+}
+
+func newReads() reads {
+	return reads{apple: map[string]map[string]bool{}, asc: map[string]map[string]bool{}, tokens: map[string]bool{}}
+}
+
+func readCalls(root string) (reads, error) {
+	read := newReads()
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".look.ts") {
 			return err
@@ -93,33 +136,51 @@ func readCalls(root string) (map[string]map[string]bool, error) {
 		if err != nil {
 			return err
 		}
-		ported, live := map[string]bool{}, map[string]bool{}
-		for _, match := range importLine.FindAllStringSubmatch(string(raw), -1) {
-			for name := range strings.SplitSeq(match[1], ",") {
-				name = strings.TrimSpace(name)
-				switch {
-				case portedPath.MatchString(match[2]):
-					ported[name] = true
-				case livePath.MatchString(match[2]):
-					live[name] = true
+		return read.add(path, string(raw))
+	})
+	return read, err
+}
+
+func (r reads) add(path, look string) error {
+	imported := map[*regexp.Regexp]map[string]bool{applePath: {}, tokensPath: {}, ascPath: {}, livePath: {}}
+	for _, match := range importLine.FindAllStringSubmatch(look, -1) {
+		for name := range strings.SplitSeq(match[1], ",") {
+			for _, from := range []*regexp.Regexp{applePath, tokensPath, ascPath, livePath} {
+				if from.MatchString(match[2]) {
+					imported[from][strings.TrimSpace(name)] = true
+					break
 				}
 			}
 		}
-		for _, match := range recordCall.FindAllStringSubmatch(string(raw), -1) {
-			if live[match[1]] {
-				continue
-			}
-			if !ported[match[1]] {
-				return fmt.Errorf("%s: record(%s, …): import %s by its own name from reference/apple.com/records/<page>.ts, or from a live probe's reference/<probe>/records.ts", path, match[1], match[1])
-			}
-			if read[match[1]] == nil {
-				read[match[1]] = map[string]bool{}
-			}
-			read[match[1]][match[2]] = true
+	}
+	for _, match := range recordCall.FindAllStringSubmatch(look, -1) {
+		if imported[livePath][match[1]] {
+			continue
 		}
-		return nil
-	})
-	return read, err
+		if !imported[applePath][match[1]] {
+			return fmt.Errorf("%s: record(%s, …): import %s by its own name from reference/apple.com/records/<page>.ts, or from a live probe's reference/<probe>/records.ts", path, match[1], match[1])
+		}
+		addProbe(r.apple, match[1], match[2])
+	}
+	for _, match := range ascCall.FindAllStringSubmatch(look, -1) {
+		if !imported[ascPath][match[1]] {
+			return fmt.Errorf("%s: asc(%s, …): import %s by its own name from reference/asc/records/<page>.ts", path, match[1], match[1])
+		}
+		addProbe(r.asc, match[1], match[2])
+	}
+	if len(imported[tokensPath]) > 0 {
+		for _, match := range literal.FindAllStringSubmatch(look, -1) {
+			r.tokens[match[1]] = true
+		}
+	}
+	return nil
+}
+
+func addProbe(read map[string]map[string]bool, page, probe string) {
+	if read[page] == nil {
+		read[page] = map[string]bool{}
+	}
+	read[page][probe] = true
 }
 
 // a page's name as a TypeScript identifier: buy-tw is buyTw
@@ -131,13 +192,15 @@ func ident(name string) string {
 	return strings.Join(parts, "")
 }
 
-// a JSON string is a JavaScript string; strconv.Quote's \a and \v are not JavaScript's
+// a JSON string is a JavaScript string (strconv.Quote's \a and \v are not JavaScript's), its < and > as they are
 func q(s string) string {
-	quoted, err := json.Marshal(s)
-	if err != nil {
+	var b strings.Builder
+	encoder := json.NewEncoder(&b)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(s); err != nil {
 		panic(err)
 	}
-	return string(quoted)
+	return strings.TrimSuffix(b.String(), "\n")
 }
 
 func num(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
@@ -196,4 +259,56 @@ func pageTS(id string, page reference.Page, probes map[string]bool) (string, err
 	}
 	b.WriteString("  },\n} as const satisfies ApplePage;\n")
 	return b.String(), nil
+}
+
+func ascTS(id string, page reference.SignedInPage, probes map[string]bool) (string, error) {
+	var b strings.Builder
+	fmt.Fprintf(&b, "// Ported by go run ./scripts/port-records from reference/asc/results/%s.go: the probes a look table reads.\n", page.Name)
+	b.WriteString("import type { AscPage } from \"../../../test/harness/record.ts\";\n\n")
+	fmt.Fprintf(&b, "export const %s = {\n", id)
+	fmt.Fprintf(&b, "  file: %s,\n  name: %s,\n  path: %s,\n  browser: %s,\n  date: %s,\n  width: %s,\n  probes: {\n",
+		q("reference/asc/records/"+page.Name+".ts"), q(page.Name), q(page.Path), q(page.Browser), q(page.Date), num(page.Window.Width))
+	for _, name := range slices.Sorted(maps.Keys(probes)) {
+		i := slices.IndexFunc(page.Probes, func(probe reference.SignedInProbe) bool { return probe.Name == name })
+		if i < 0 {
+			return "", fmt.Errorf("asc(%s, %q): reference/asc/results/%s.go has no such probe", id, name, page.Name)
+		}
+		probe := page.Probes[i]
+		fmt.Fprintf(&b, "    %s: {\n      styles: ", q(name))
+		styles(&b, "      ", probe.Styles)
+		b.WriteString(",\n")
+		if box := probe.Box; box != nil {
+			fmt.Fprintf(&b, "      box: { width: %s, height: %s },\n", num(box.Width), num(box.Height))
+		}
+		b.WriteString("    },\n")
+	}
+	b.WriteString("  },\n} as const satisfies AscPage;\n")
+	return b.String(), nil
+}
+
+// the toolkit's tokens of those named (a look's string literals, a token's name its own without --tb-)
+func tokensTS(literals map[string]bool) (string, bool) {
+	named := map[string]string{}
+	for _, token := range asc.Tokens.Tokens {
+		named[strings.TrimPrefix(token.Name, "--tb-")] = token.Value
+	}
+	read := map[string]bool{}
+	for name := range literals {
+		if _, ok := named[name]; ok {
+			read[name] = true
+		}
+	}
+	if len(read) == 0 {
+		return "", false
+	}
+	var b strings.Builder
+	b.WriteString("// Ported by go run ./scripts/port-records from reference/asc/results/tokens.go: the tokens a look table names.\n")
+	b.WriteString("import type { AscTokens } from \"../../../test/harness/record.ts\";\n\n")
+	fmt.Fprintf(&b, "export const tokens = {\n  file: %s,\n  browser: %s,\n  date: %s,\n  tokens: {\n",
+		q("reference/asc/records/tokens.ts"), q(asc.Tokens.Browser), q(asc.Tokens.Date))
+	for _, name := range slices.Sorted(maps.Keys(read)) {
+		fmt.Fprintf(&b, "    %s: %s,\n", q(name), q(named[name]))
+	}
+	b.WriteString("  },\n} as const satisfies AscTokens;\n")
+	return b.String(), true
 }

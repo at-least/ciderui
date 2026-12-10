@@ -1,5 +1,0 @@
-{
- "link | .cui-console-link::after | 1200 | content": "none",
- "link | .cui-console-link::after | 390 | content": "none",
- "link dark | .cui-console-link | 1200 | color": "oklch(0.683 0.167 256.600006)"
-}

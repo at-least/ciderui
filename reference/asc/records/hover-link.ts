@@ -1,0 +1,24 @@
+// Ported by go run ./scripts/port-records from reference/asc/results/hover-link.go: the probes a look table reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const hoverLink = {
+  file: "reference/asc/records/hover-link.ts",
+  name: "hover-link",
+  path: "/apps/<app>/analytics/overview",
+  browser: "Chrome/154.0.0.0",
+  date: "2026-10-24T03:29:41.580Z",
+  width: 1920,
+  probes: {
+    "section.link": {
+      styles: {
+        color: "oklch(0.542 0.162 251.9)",
+        "text-decoration-line": "underline",
+        "text-decoration-color": "oklch(0.542 0.162 251.9)",
+        "text-underline-offset": "auto",
+        opacity: "1",
+        cursor: "pointer",
+      },
+      box: { width: 40.477, height: 18 },
+    },
+  },
+} as const satisfies AscPage;

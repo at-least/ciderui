@@ -12,7 +12,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { settle } from "../../test/harness/page.ts";
+import { chromiumArgs, settle } from "../../test/harness/page.ts";
 
 interface Target {
   readonly probe: string;
@@ -134,7 +134,7 @@ async function readTarget(page: Page, select: string): Promise<Read> {
 }
 
 async function readSpec(spec: Spec): Promise<{ browser: string; probes: Record<string, Record<number, Read>> }> {
-  const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
+  const browser = await chromium.launch({ args: [...chromiumArgs] });
   try {
     const page = await browser.newPage({ viewport: { width: widths[0], height } });
     await page.goto(spec.url, { waitUntil: "load", timeout: 120_000 });

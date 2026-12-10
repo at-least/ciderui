@@ -13,6 +13,10 @@ declare global {
 
 export type Set = "site" | "console";
 
+// Chromium on Linux hints each glyph to a whole pixel without it; apple.com's records and the Go tests' reads were
+// taken with it (reference/tracking/)
+export const chromiumArgs: readonly string[] = ["--font-render-hinting=none"];
+
 // the fonts come from an origin the context answers while the page stays about:blank, so (0, 0) hovers nothing and a
 // #fragment link stays on the page
 const fontsOrigin = "http://ciderui.test/fonts/";
@@ -53,6 +57,7 @@ export interface PageOptions {
   readonly width: number;
   readonly height: number;
   readonly touch: boolean;
+  readonly forcedColors: boolean;
 }
 
 // waits two frames, then for every finite animation and transition running, then two frames more
@@ -98,6 +103,7 @@ export async function open(browser: Browser, set: Set, body: Body, options: Page
   const context = await browser.newContext({
     viewport: { width: options.width, height: options.height },
     hasTouch: options.touch,
+    forcedColors: options.forcedColors ? "active" : "none",
   });
   await routeFonts(context);
   const page = await context.newPage();
@@ -128,6 +134,10 @@ export async function open(browser: Browser, set: Set, body: Body, options: Page
   const hover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
   if (hover === options.touch) {
     throw new Error(`(hover: hover) is ${String(hover)} on a page of touch ${String(options.touch)}`);
+  }
+  const forced = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+  if (forced !== options.forcedColors) {
+    throw new Error(`(forced-colors: active) is ${String(forced)} on a page asked for ${String(options.forcedColors)}`);
   }
   await settle(page);
   return page;

@@ -10,7 +10,7 @@ test("every face of fonts/ loads from the kit's fonts, through page.ts's route",
     browser,
     "site",
     { example, dark: false, lang: "en" },
-    { width: 390, height: 800, touch: false },
+    { width: 390, height: 800, touch: false, forcedColors: false },
   );
   const faces = await page.evaluate(async () => {
     const all = [...document.fonts];

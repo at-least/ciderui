@@ -6,14 +6,24 @@ import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
 
 // a state is put on by real input: hover moves the pointer onto the target, press moves it there and holds the
-// button down, so a pressed target is hovered too
-export type State = "hover" | "press";
+// button down, so a pressed target is hovered too (on a touch screen, a finger's press: no hover rule applies); focus
+// presses Tab from the page's start until the target has it, as the keyboard focuses
+export type State = "hover" | "press" | "focus";
 
 export interface Check {
   readonly target: string;
   readonly pseudo?: "::before" | "::after";
   readonly state?: State;
+  // where the state is put on, where it is not the target: a label read while its input has the focus
+  readonly on?: string;
+  // why the check is read in Chromium alone: a value of a text's width, which WebKit shapes in Inter a fraction wider
+  readonly chromium?: string;
   readonly want: Wanted;
+}
+
+// what the page is given before its checks, in order: a click on an element, the pointer then moved off
+export interface Input {
+  readonly click: string;
 }
 
 export interface Case {
@@ -25,6 +35,9 @@ export interface Case {
   readonly dark?: boolean;
   // the page's language, which a part's :lang(zh) rules and tokens.css's [lang|="zh"] read
   readonly lang?: Lang;
+  // forced colors, a system setting: Chromium's emulation alone
+  readonly forcedColors?: boolean;
+  readonly inputs?: readonly Input[];
   readonly checks: readonly [Check, ...Check[]];
 }
 
@@ -36,6 +49,8 @@ export interface Planned {
 export interface PlannedCase {
   readonly name: string;
   readonly example: string;
+  readonly forcedColors: boolean;
+  readonly inputs: readonly Input[];
   readonly touch: boolean;
   readonly dark: boolean;
   readonly lang: Lang;
@@ -70,6 +85,9 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
     }
     const caseWidths = testCase.widths ?? widths;
     for (const check of testCase.checks) {
+      if (check.on !== undefined && check.state === undefined) {
+        throw new Error(`${part} ${testCase.name}: ${check.target} names where its state goes (on) and no state`);
+      }
       const unread = check.want.widths.filter((width) => !caseWidths.includes(width));
       if (unread.length > 0) {
         throw new Error(
@@ -96,6 +114,8 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
     return {
       name: testCase.name,
       example,
+      forcedColors: testCase.forcedColors ?? false,
+      inputs: testCase.inputs ?? [],
       touch: testCase.touch ?? false,
       dark: testCase.dark ?? false,
       lang: testCase.lang ?? "en",

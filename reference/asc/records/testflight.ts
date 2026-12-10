@@ -1,0 +1,49 @@
+// Ported by go run ./scripts/port-records from reference/asc/results/testflight.go: the probes a look table reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const testflight = {
+  file: "reference/asc/records/testflight.ts",
+  name: "testflight",
+  path: "/teams/<team>/apps/<app>/testflight/ios",
+  browser: "Chrome/154.0.0.0",
+  date: "2026-10-22T17:04:28.742Z",
+  width: 1920,
+  probes: {
+    "status.icon": {
+      styles: {
+        color: "rgb(0, 125, 27)",
+        fill: "rgb(0, 125, 27)",
+        height: "12px",
+        "margin-right": "6px",
+        "vertical-align": "middle",
+        width: "12px",
+      },
+      box: { width: 12, height: 12 },
+    },
+    "status.line": {
+      styles: {
+        color: "rgb(136, 136, 136)",
+        display: "block",
+        "font-family": '"SF Pro Text", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "11px",
+        "font-weight": "400",
+        "letter-spacing": "0.066px",
+        "line-height": "13px",
+        "margin-top": "5px",
+      },
+      box: { width: 95.563, height: 13 },
+    },
+    "status.word": {
+      styles: {
+        color: "rgb(51, 51, 51)",
+        "font-family": '"SF Pro Text", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "13px",
+        "font-weight": "400",
+        "letter-spacing": "-0.078px",
+        "line-height": "18px",
+        "margin-left": "0px",
+      },
+      box: { width: 44.023, height: 15.5 },
+    },
+  },
+} as const satisfies AscPage;

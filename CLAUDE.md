@@ -21,9 +21,10 @@ is written for agents.
   every look table and sweep in Playwright's image, Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install` first in a new
   checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`, seconds, in a
   container kept for the checkout; `CIDERUI_FIREFOX=1` adds Firefox, at integration.
-- `go run ./scripts/port-records` — writes `reference/apple.com/records/` from the Go records: the
-  probes the look tables' `record(...)` calls name of a page imported from there. Run after a table names a
-  new probe.
+- `go run ./scripts/port-records` — writes the records the look tables read from the Go records:
+  `reference/apple.com/records/` (the probes of `record(...)` calls of a page imported from there),
+  `reference/asc/records/` (of `asc(...)` calls) and its `tokens.ts` (the toolkit tokens a table
+  names in `tb(...)`). Run after a table names a new probe or token.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML's checkout beside this one,

@@ -25,7 +25,7 @@ const steps: readonly Step[] = [
   },
   {
     name: "records ported",
-    command: ["git", "status", "--porcelain", "--", "reference/apple.com/records"],
+    command: ["git", "status", "--porcelain", "--", "reference/apple.com/records", "reference/asc/records"],
     // a record staged is a record kept: the gate runs before its commit
     passes: (stdout) => stdout.split("\n").every((line) => line === "" || line[1] === " "),
     mend: "go run ./scripts/port-records wrote the records above anew: look at the change and git add it with the look table that reads it",
