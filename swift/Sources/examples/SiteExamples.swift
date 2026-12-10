@@ -65,6 +65,9 @@ let siteExamples: [Example] = [
         ])
     ]
   },
+  Example(site: "btn", id: "dark-neutral") {
+    [Section(class: [Scheme.dark.class], children: [buy(variant: .secondaryNeutral)])]
+  },
   Example(site: "field", id: "field") {
     [TextField(id: "email", type: .email, label: "Email", autocomplete: "email")]
   },

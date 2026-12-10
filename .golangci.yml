@@ -108,12 +108,13 @@ linters:
             - "!**/scripts/docker/*.go"
             - "!**/scripts/gate/*.go"
             - "!**/scripts/safari/*.go"
+            - "!**/scripts/port-records/*.go"
             - "!**/internal/pinned/*.go"
             - "!**/internal/probe/*.go"
             - "!**/internal/xcuitest/*.go"
           deny:
             - pkg: os/exec
-              desc: run outside programs only in package main (scripts/{docker,gate,safari}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
+              desc: run outside programs only in package main (scripts/{docker,gate,safari,port-records}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
         log:
           files:
             - $all

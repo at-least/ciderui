@@ -1,0 +1,11 @@
+*
+!*.ts
+!*/
+!package.json
+!tsconfig.json
+!.prettierrc.json
+!eslint.config.js
+node_modules/
+swift/
+.build/
+test-results/

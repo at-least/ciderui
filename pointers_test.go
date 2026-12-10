@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const pathExtension = `\.(?:md|css|go|mjs|js|json|html|swift|yml)`
+const pathExtension = `\.(?:md|css|go|mjs|js|json|html|swift|yml|ts)`
 
 var (
 	backtickedPath = regexp.MustCompile("`([\\w./@*-]+(?:" + pathExtension + `|/))` + "`")
@@ -205,9 +205,9 @@ func TestPathsAndCitesResolve(t *testing.T) {
 	classes := embeddedKit().sets[setBoth].classSet
 	for _, file := range files {
 		switch {
-		case file == "pointers_test.go", strings.HasPrefix(file, "dist/"), strings.Contains(file, "/results/"):
+		case file == "pointers_test.go", strings.HasPrefix(file, "dist/"), strings.Contains(file, "/results/"), strings.Contains(file, "/records/"):
 			continue
-		case !slices.Contains([]string{".md", ".go", ".css", ".js", ".swift", ".sh"}, path.Ext(file)):
+		case !slices.Contains([]string{".md", ".go", ".css", ".js", ".swift", ".sh", ".ts"}, path.Ext(file)):
 			continue
 		}
 		raw, err := os.ReadFile(file)

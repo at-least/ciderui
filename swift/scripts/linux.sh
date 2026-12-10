@@ -29,7 +29,7 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro -v "$PWD/../swift-typed-html":/s
   set -euo pipefail
   for checkout in ciderui swift-typed-html; do
     mkdir -p /work/$checkout
-    tar -C /src/$checkout --exclude=./.build --exclude=./.git --exclude=./.claude -cf - . | tar -C /work/$checkout -xf -
+    tar -C /src/$checkout --exclude=./.build --exclude=./.git --exclude=./.claude --exclude=./node_modules -cf - . | tar -C /work/$checkout -xf -
   done
   cd /work/ciderui
   swift test 2>&1' 2>&1) || {

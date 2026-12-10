@@ -70,7 +70,7 @@ func (r partRound) end(tb testing.TB, ran []casePlan, failed int, readings []rea
 	case holdRecord:
 		tb.Errorf("components: %s not written: %d case(s) failed", r.file, failed)
 	case writeRecord:
-		// golden.json keeps the shape the Node probes wrote, JSON.stringify(values, null, 1) plus a newline, so a record is rewritten byte for byte (decision 53).
+		// golden.json keeps the shape the Node probes wrote, JSON.stringify(values, null, 1) plus a newline, so a record is rewritten byte for byte.
 		must(tb, os.WriteFile(r.path, append(ojson.Marshal(record), '\n'), 0o644))
 	case readStale:
 		for _, line := range staleLines(r.part, r.file, r.hint, r.recorded, record) {

@@ -29,8 +29,8 @@ func TestRoundIsGoTestOnceWithTheBrowserTagOnePackageAtATimeOverThePackagesNamed
 		packages []string
 		want     []string
 	}{
-		{name: "one part", packages: []string{"./components/site/btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/btn"}},
-		{name: "two parts", packages: []string{"./components/site/btn", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/btn", "./components/console/console-btn"}},
+		{name: "one part", packages: []string{"./components/site/field"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/field"}},
+		{name: "two parts", packages: []string{"./components/site/field", "./components/console/console-btn"}, want: []string{"go", "test", "-count=1", "-tags", "browser", "-p", "1", "-json", "./components/site/field", "./components/console/console-btn"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -117,8 +117,8 @@ func withoutSeconds(stdout string) string {
 }
 
 func TestMainRunsTheRoundOnceInTheRootInSafariPassesGosOutputOnAndSaysHowLongThePassTook(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, nil, "./components/site/btn", "./components/site/card")
-	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/btn ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
+	code, stdout, stderr := runMainWithFakeGo(t, nil, "./components/site/field", "./components/site/card")
+	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/field ./components/site/card\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(two packages): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
@@ -132,8 +132,8 @@ func TestMainRunsEveryPartWhenNoPackageIsNamed(t *testing.T) {
 }
 
 func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1"}, "./components/site/btn")
-	ran := "go test -count=1 -tags browser -p 1 -json ./components/site/btn\nin " + physicalRoot(t) + "\n"
+	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1"}, "./components/site/field")
+	ran := "go test -count=1 -tags browser -p 1 -json ./components/site/field\nin " + physicalRoot(t) + "\n"
 	wantStdout := "safari: record\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=1\nsafari: record: 0 packages passed in Ns\nsafari: verify\n" + ran + "CIDERUI_SAFARI=1 UPDATE_GOLDEN=\nsafari: verify: 0 packages passed in Ns\n"
 	if wantStderr := "go's stderr\ngo's stderr\n"; code != 0 || withoutSeconds(stdout) != wantStdout || stderr != wantStderr {
 		t.Errorf("main(recording): got code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
@@ -141,16 +141,16 @@ func TestMainRecordsThenVerifiesNamingEachPassBeforeItRunsAndItsSecondsAfter(t *
 }
 
 func TestMainStopsAtARecordingPassThatFailedNamingItAndExitsOne(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1", "FAKE_GO_EXIT=3"}, "./components/site/btn")
-	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -json ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
+	code, stdout, stderr := runMainWithFakeGo(t, []string{"UPDATE_GOLDEN=1", "FAKE_GO_EXIT=3"}, "./components/site/field")
+	wantStdout := "safari: record\ngo test -count=1 -tags browser -p 1 -json ./components/site/field\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=1\n"
 	if wantStderr := "go's stderr\nsafari: record: 0 packages passed in Ns\n"; code != 1 || stdout != wantStdout || withoutSeconds(stderr) != wantStderr {
 		t.Errorf("main(recording, go exits 3): got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
 }
 
 func TestMainExitsOneWithThePassesLineOnStderrWhenAVerifyingRoundFails(t *testing.T) {
-	code, stdout, stderr := runMainWithFakeGo(t, []string{"FAKE_GO_EXIT=3"}, "./components/site/btn")
-	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/btn\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
+	code, stdout, stderr := runMainWithFakeGo(t, []string{"FAKE_GO_EXIT=3"}, "./components/site/field")
+	wantStdout := "go test -count=1 -tags browser -p 1 -json ./components/site/field\nin " + physicalRoot(t) + "\nCIDERUI_SAFARI=1 UPDATE_GOLDEN=\n"
 	if wantStderr := "go's stderr\nsafari: verify: 0 packages passed in Ns\n"; code != 1 || stdout != wantStdout || withoutSeconds(stderr) != wantStderr {
 		t.Errorf("main(go exits 3): got code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, wantStderr)
 	}
@@ -158,7 +158,7 @@ func TestMainExitsOneWithThePassesLineOnStderrWhenAVerifyingRoundFails(t *testin
 
 // go test prints its own diagnostics; a go that does not start prints none, so main says the error
 func TestMainPrintsTheErrorWhenGoDoesNotStartAndExitsOne(t *testing.T) {
-	cmd := exec.Command(os.Args[0], "./components/site/btn")
+	cmd := exec.Command(os.Args[0], "./components/site/field")
 	cmd.Env = append(os.Environ(), runSafariMain+"=1", "PATH="+t.TempDir())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -174,7 +174,7 @@ func TestMainPrintsTheErrorWhenGoDoesNotStartAndExitsOne(t *testing.T) {
 
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
-		cmd := exec.Command(os.Args[0], "./components/site/btn")
+		cmd := exec.Command(os.Args[0], "./components/site/field")
 		// no go on the subprocess's PATH: were the refusal dropped, no Safari could start
 		cmd.Env = append(os.Environ(), runSafariMain+"=1", "UPDATE_GOLDEN="+value, "PATH="+t.TempDir())
 		var stdout, stderr bytes.Buffer

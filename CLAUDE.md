@@ -16,8 +16,15 @@ is written for agents.
   `go run ./scripts/safari ./components/<set>/<name>`.
 - `go run ./scripts/safari [<package>...]` — the parts' cases in Safari, on this Mac's host, once at
   integration on `main`. The screen must be unlocked and shown.
-- `swift/scripts/gate.sh` — the Swift kit's gate, its own beside the Go one, run from any directory;
-  it prints `GATE PASS`. Run once before a commit that touches the look or `swift/`.
+- `npm run gate` — the TypeScript half's gate (decision 102): tsc, eslint, prettier, the harness's
+  unit tests, the records' port, `dist/` (`npm run dist`, Tailwind), `swift/scripts/gate.sh`, then
+  every look table and sweep in Playwright's image, Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install` first in a new
+  checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`, seconds, in a
+  container kept for the checkout; `CIDERUI_FIREFOX=1` adds Firefox, at integration.
+- `go run ./scripts/port-records` — writes `reference/apple.com/records/` from the Go records: the
+  probes the look tables' `record(...)` calls name. Run after a table names a new probe.
+- `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
+  it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML's checkout beside this one,
   `../swift-typed-html`): `swift build`, `swift test` (iterate with `--filter`);
   `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh`, the refusals, each

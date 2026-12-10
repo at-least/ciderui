@@ -1,0 +1,28 @@
+{
+  "name": "ciderui",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/cli": "4.3.3",
+    "@types/node": "24.19.5",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  },
+  "scripts": {
+    "dist": "node scripts/dist.ts",
+    "gate": "node scripts/gate.ts",
+    "pw": "node scripts/pw.ts"
+  },
+  "engines": {
+    "node": ">=24.18.1"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "fsevents": false
+  }
+}

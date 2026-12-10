@@ -8,3 +8,5 @@ test/pictures-changed/
 /fetch
 .build/
 .swiftpm/
+/node_modules/
+/test-results/
