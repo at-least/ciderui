@@ -35,8 +35,8 @@
       }
     }
 
-    /* pressed keeps its edge, as apple.com's does; hovered and pressed, the
-       hover's rule has cleared it */
+    /* a finger's press keeps the edge, as apple.com's :active does; a mouse's
+       is hovered too, the hover's rule clearing it, as apple.com's does */
     &:not(:disabled):active {
       background-color: var(--cui-btn-bg-active);
       color: var(--cui-btn-color-hover);

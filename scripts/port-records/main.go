@@ -1,5 +1,6 @@
-// Command port-records writes reference/apple.com/records/<page>.ts: each apple.com probe a look table reads
-// (record(<page>, "<probe>", …) in components/*/*/*.look.ts), ported from the Go records under
+// Command port-records writes reference/apple.com/records/<page>.ts: each apple.com probe a look table reads from those
+// records (record(<page>, "<probe>", …) in components/*/*/*.look.ts, <page> imported from them), ported from the Go
+// records under
 // reference/apple.com/results, whole and at every width it was read at. It goes with the Go records (stage 5), after
 // which the TypeScript records are the records.
 package main
@@ -22,7 +23,14 @@ import (
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
 )
 
-var recordCall = regexp.MustCompile(`record\(\s*(\w+),\s*"([^"]+)"`)
+var (
+	recordCall = regexp.MustCompile(`record\(\s*(\w+),\s*"([^"]+)"`)
+	// what a look imports, and from where: a page of the ported records, or a record read live in TypeScript
+	// (reference/press/), which is its own
+	importLine = regexp.MustCompile(`import \{([^}]*)\} from "([^"]*)"`)
+	portedPath = regexp.MustCompile(`/reference/apple\.com/records/[\w-]+\.ts$`)
+	livePath   = regexp.MustCompile(`/reference/[\w-]+/records\.ts$`)
+)
 
 func main() {
 	if err := run(); err != nil {
@@ -85,7 +93,25 @@ func readCalls(root string) (map[string]map[string]bool, error) {
 		if err != nil {
 			return err
 		}
+		ported, live := map[string]bool{}, map[string]bool{}
+		for _, match := range importLine.FindAllStringSubmatch(string(raw), -1) {
+			for name := range strings.SplitSeq(match[1], ",") {
+				name = strings.TrimSpace(name)
+				switch {
+				case portedPath.MatchString(match[2]):
+					ported[name] = true
+				case livePath.MatchString(match[2]):
+					live[name] = true
+				}
+			}
+		}
 		for _, match := range recordCall.FindAllStringSubmatch(string(raw), -1) {
+			if live[match[1]] {
+				continue
+			}
+			if !ported[match[1]] {
+				return fmt.Errorf("%s: record(%s, …): import %s by its own name from reference/apple.com/records/<page>.ts, or from a live probe's reference/<probe>/records.ts", path, match[1], match[1])
+			}
 			if read[match[1]] == nil {
 				read[match[1]] = map[string]bool{}
 			}

@@ -22,7 +22,8 @@ is written for agents.
   checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`, seconds, in a
   container kept for the checkout; `CIDERUI_FIREFOX=1` adds Firefox, at integration.
 - `go run ./scripts/port-records` — writes `reference/apple.com/records/` from the Go records: the
-  probes the look tables' `record(...)` calls name. Run after a table names a new probe.
+  probes the look tables' `record(...)` calls name of a page imported from there. Run after a table names a
+  new probe.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML's checkout beside this one,

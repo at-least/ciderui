@@ -11,6 +11,27 @@ function fileOf(test: TestCase): string {
   return suite?.title ?? test.location.file;
 }
 
+export interface Tally {
+  readonly passed: number;
+  readonly failed: number;
+  readonly skipped: number;
+  // each file's tests' time, in ms
+  readonly files: ReadonlyMap<string, number>;
+  readonly ms: number;
+  readonly status: FullResult["status"];
+}
+
+// the run's one line: its counts, a skip only where there was one, its time and its slowest files
+export function summary(tally: Tally): string {
+  const slowest = [...tally.files]
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, slowestShown)
+    .map(([file, ms]) => `${file} ${(ms / 1000).toFixed(1)}s`)
+    .join(", ");
+  const skipped = tally.skipped > 0 ? `, ${String(tally.skipped)} skipped` : "";
+  return `\npw: ${String(tally.passed)} passed, ${String(tally.failed)} failed${skipped} in ${(tally.ms / 1000).toFixed(1)}s (${tally.status}); slowest: ${slowest}`;
+}
+
 // a failure as it comes, then one line: the counts, the time and the slowest files
 export default class Quiet implements Reporter {
   private passed = 0;
@@ -43,14 +64,15 @@ export default class Quiet implements Reporter {
   }
 
   onEnd(result: FullResult): void {
-    const slowest = [...this.files]
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, slowestShown)
-      .map(([file, ms]) => `${file} ${(ms / 1000).toFixed(1)}s`)
-      .join(", ");
-    const skipped = this.skipped > 0 ? `, ${String(this.skipped)} skipped` : "";
     console.log(
-      `\npw: ${String(this.passed)} passed, ${String(this.failed)} failed${skipped} in ${(result.duration / 1000).toFixed(1)}s (${result.status}); slowest: ${slowest}`,
+      summary({
+        passed: this.passed,
+        failed: this.failed,
+        skipped: this.skipped,
+        files: this.files,
+        ms: result.duration,
+        status: result.status,
+      }),
     );
   }
 }

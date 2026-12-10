@@ -21,5 +21,12 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["*.ts", "components/*/*/*.ts", "test/**/*.ts", "reference/*/records/*.ts", "scripts/**/*.ts"]
+  "include": [
+    "*.ts",
+    "components/*/*/*.ts",
+    "test/**/*.ts",
+    "reference/*/records/*.ts",
+    "reference/*/*.ts",
+    "scripts/**/*.ts"
+  ]
 }

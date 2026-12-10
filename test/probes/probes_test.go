@@ -44,6 +44,7 @@ var notRun = map[string]string{
 	"developer-account":  "reads the developer account live, signed in",
 	"feedback-assistant": "reads Feedback Assistant live, signed in",
 	"icons":              "reads apple.com live",
+	"press":              "reads apple.com live, in TypeScript",
 	"tracking":           "reads apple.com live (derive and tables read what it wrote)",
 }
 
@@ -62,7 +63,9 @@ func TestProbes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(gos) > 0 {
+		// a probe in TypeScript is its probe.ts
+		_, statErr := os.Stat(filepath.Join(repo.Root, "reference", e.Name(), "probe.ts"))
+		if len(gos) > 0 || statErr == nil {
 			commands = append(commands, e.Name())
 		}
 	}

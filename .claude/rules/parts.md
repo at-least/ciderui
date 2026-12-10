@@ -21,7 +21,8 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 - `examples/<id>.html` — the **one copy** of the markup, written by `swift run examples` from the
   fixtures in `swift/Sources/examples` (decision 78); never edited by hand but the two
   `handWritten` names.
-- `<name>.look.ts` — the cases, each check's wants a `record` (apple.com's, `reference/apple.com/records/`)
+- `<name>.look.ts` — the cases, each check's wants a `record` (apple.com's, `reference/apple.com/records/`, or a
+  live TypeScript probe's, `reference/<probe>/records.ts`)
   or a `kit` value with its reason (decision 102). A part not yet ported has `<name>_test.go` (build tag
   `browser`) and `golden.json` (Chromium's record; the Safari round, decision 66, records
   golden.safari.json beside it): porting it writes its look table, compares once what both read, and

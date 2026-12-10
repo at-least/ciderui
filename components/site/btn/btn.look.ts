@@ -2,13 +2,13 @@ import { kit, look, record } from "../../../test/harness/look.ts";
 import type { Wanted } from "../../../test/harness/look.ts";
 import { home } from "../../../reference/apple.com/records/home.ts";
 import { store } from "../../../reference/apple.com/records/store.ts";
+import { homePress, storePress } from "../../../reference/press/records.ts";
 
 const size = ["font-size", "line-height", "font-weight"];
 const padding = ["padding-top", "padding-right", "padding-bottom", "padding-left"];
 const border = ["border-top-width", "border-top-style", "border-bottom-width", "border-bottom-style"];
 const text = ["text-align", "white-space", "text-decoration-line", "cursor", "vertical-align", "opacity"];
 const colors = ["color", "background-color", "border-top-color", "border-bottom-color"];
-const ground = ["color", "background-color"];
 const shape = [...size, ...padding, ...border, "border-top-left-radius", "min-width", "box-height", ...text];
 const tile = [...size, ...padding, "border-top-left-radius", "min-width"];
 
@@ -29,11 +29,6 @@ function flex(gap: string): Wanted {
   });
 }
 
-const pressedEdge = kit("a press is hovered too: the hover's rule clears the edge", {
-  "border-top-color": "rgba(0, 0, 0, 0)",
-  "border-bottom-color": "rgba(0, 0, 0, 0)",
-});
-
 const secondary = '.cui-btn[data-variant="secondary"]';
 const neutral = '.cui-btn[data-variant="secondary-neutral"]';
 
@@ -53,7 +48,7 @@ look(import.meta.dirname, [
     checks: [
       { target: ".cui-btn", want: record(store, "button", [...shape, ...colors]) },
       { target: ".cui-btn", state: "hover", want: record(store, "button", colors, { state: "hover" }) },
-      { target: ".cui-btn", state: "press", want: record(store, "button", colors, { state: "active" }) },
+      { target: ".cui-btn", state: "press", want: record(storePress, "button", colors, { state: "press" }) },
       { target: ".cui-btn", want: stack },
       { target: ".cui-btn", want: flex("7px") },
     ],
@@ -74,12 +69,48 @@ look(import.meta.dirname, [
     checks: [
       { target: secondary, want: record(store, "button.secondary", [...shape, ...colors]) },
       { target: secondary, state: "hover", want: record(store, "button.secondary", colors, { state: "hover" }) },
-      { target: secondary, state: "press", want: record(store, "button.secondary", ground, { state: "active" }) },
-      { target: secondary, state: "press", want: pressedEdge },
+      { target: secondary, state: "press", want: record(storePress, "button.secondary", colors, { state: "press" }) },
       { target: neutral, want: record(store, "button.secondary-neutral", [...shape, ...colors]) },
       { target: neutral, state: "hover", want: record(store, "button.secondary-neutral", colors, { state: "hover" }) },
-      { target: neutral, state: "press", want: record(store, "button.secondary-neutral", ground, { state: "active" }) },
-      { target: neutral, state: "press", want: pressedEdge },
+      {
+        target: neutral,
+        state: "press",
+        want: record(storePress, "button.secondary-neutral", colors, { state: "press" }),
+      },
+    ],
+  },
+  {
+    // a finger's press: no hover rule applies under (hover: none), so the press's own rule alone, apple.com's :active
+    name: "touch press",
+    example: "variants",
+    touch: true,
+    widths: [390],
+    checks: [
+      {
+        target: ".cui-btn:not([data-variant])",
+        state: "press",
+        want: record(store, "button", colors, { state: "active" }),
+      },
+      { target: secondary, state: "press", want: record(store, "button.secondary", colors, { state: "active" }) },
+      { target: neutral, state: "press", want: record(store, "button.secondary-neutral", colors, { state: "active" }) },
+    ],
+  },
+  {
+    name: "dark touch press",
+    example: "dark",
+    touch: true,
+    widths: [900],
+    checks: [
+      {
+        target: ".cui-btn:not([data-variant])",
+        state: "press",
+        want: record(home, "tile.dark-button", colors, { state: "active" }),
+      },
+      {
+        target: '.cui-btn[data-variant="secondary"]',
+        state: "press",
+        want: record(home, "tile.dark-button-secondary", colors, { state: "active" }),
+      },
     ],
   },
   {
@@ -122,7 +153,7 @@ look(import.meta.dirname, [
       {
         target: ".cui-btn:not([data-variant])",
         state: "press",
-        want: record(home, "tile.dark-button", colors, { state: "active" }),
+        want: record(homePress, "tile.dark-button", colors, { state: "press" }),
       },
       {
         target: '.cui-btn[data-variant="secondary"]',
@@ -136,9 +167,8 @@ look(import.meta.dirname, [
       {
         target: '.cui-btn[data-variant="secondary"]',
         state: "press",
-        want: record(home, "tile.dark-button-secondary", ground, { state: "active" }),
+        want: record(homePress, "tile.dark-button-secondary", colors, { state: "press" }),
       },
-      { target: '.cui-btn[data-variant="secondary"]', state: "press", want: pressedEdge },
     ],
   },
   {

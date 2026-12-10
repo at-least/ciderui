@@ -7,6 +7,12 @@ import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
 import { html, root } from "./page.ts";
 import { plan } from "./plan.ts";
+import { readValues } from "./read.ts";
+import { summary } from "./reporter.ts";
+import type { Tally } from "./reporter.ts";
+import { home } from "../../reference/apple.com/records/home.ts";
+import { store } from "../../reference/apple.com/records/store.ts";
+import { homePress, storePress } from "../../reference/press/records.ts";
 import { switchOn } from "./switch.ts";
 import type { ApplePage } from "./record.ts";
 import { kit, record } from "./want.ts";
@@ -204,4 +210,63 @@ test("a value named at a width the case does not read is refused", () => {
     () => plan(btn, [{ name: "a", example: "default", widths: [1200], checks: [check] }]),
     /btn a: \.cui-btn names a value at 1600px, a width the case does not read \(1200\)/,
   );
+});
+
+test("the run's line names its counts, a skip only where one was, and its three slowest files", () => {
+  const files = new Map([
+    ["a.look.ts", 1000],
+    ["b.look.ts", 4000],
+    ["c.look.ts", 2000],
+    ["d.look.ts", 3000],
+  ]);
+  const tally: Tally = { passed: 3, failed: 1, skipped: 0, files, ms: 5400, status: "failed" };
+  assert.equal(
+    summary(tally),
+    "\npw: 3 passed, 1 failed in 5.4s (failed); slowest: b.look.ts 4.0s, d.look.ts 3.0s, c.look.ts 2.0s",
+  );
+  assert.match(summary({ ...tally, skipped: 2 }), /^\npw: 3 passed, 1 failed, 2 skipped in/);
+});
+
+test("a property the engine knows only by its -webkit- name is read under it, and one it knows by neither refused", () => {
+  const values: Record<string, string> = { "-webkit-user-select": "none", color: "rgb(0, 0, 0)" };
+  const el = { getBoundingClientRect: () => ({ height: 0, width: 0, top: 0, left: 0, right: 0 }), parentElement: null };
+  Object.assign(globalThis, {
+    document: { querySelector: () => el, activeElement: null },
+    getComputedStyle: () => ({ getPropertyValue: (prop: string) => values[prop] ?? "" }),
+    CSS: { supports: (prop: string) => prop in values },
+  });
+  try {
+    assert.deepEqual(readValues({ selector: "p", pseudo: null, props: ["user-select", "color"] }), {
+      "user-select": "none",
+      color: "rgb(0, 0, 0)",
+    });
+    assert.throws(() => readValues({ selector: "p", pseudo: null, props: ["colr"] }), /unknown property colr/);
+  } finally {
+    for (const name of ["document", "getComputedStyle", "CSS"]) {
+      Reflect.deleteProperty(globalThis, name);
+    }
+  }
+});
+
+// the live probe read the elements the Go records read: at rest and hovered, each value it shares with them is theirs
+function sameRestAndHover(live: ApplePage, recorded: ApplePage): void {
+  for (const [probe, byWidth] of Object.entries(live.probes)) {
+    for (const [width, read] of Object.entries(byWidth)) {
+      const old = recorded.probes[probe]?.[Number(width)];
+      if (old === undefined || read === undefined) {
+        continue;
+      }
+      for (const [state, styles] of [["rest", read.styles] as const, ["hover", read.states["hover"] ?? {}] as const]) {
+        const theirs: Readonly<Record<string, string>> = state === "rest" ? old.styles : (old.states["hover"] ?? {});
+        for (const [prop, value] of Object.entries(styles)) {
+          assert.equal(value, theirs[prop] ?? value, `${live.name}:${probe} ${state} ${prop} at ${width}px`);
+        }
+      }
+    }
+  }
+}
+
+test("the press record's rest and hover are the 2026-10-19 records'", () => {
+  sameRestAndHover(storePress, store);
+  sameRestAndHover(homePress, home);
 });
