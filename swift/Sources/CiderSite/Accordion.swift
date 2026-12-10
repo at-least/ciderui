@@ -11,7 +11,7 @@ public struct Accordion: FlowPart {
     self.site = CallSite(fileID: fileID, line: line)
   }
 
-  public var content: [Details] {
+  public var content: [any Flow] {
     items.map { item in
       Details(
         class: [Kit.accordionItem],

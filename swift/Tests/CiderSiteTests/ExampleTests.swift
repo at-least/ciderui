@@ -27,7 +27,7 @@ func eachExampleIsWhatItsPartWrites(_ example: SiteExample) throws {
 /// own order (`autofocus` after `class`), a bare boolean (`hidden`), an `<svg>`'s `xmlns` and its `width` and `height`
 /// before its `viewBox`, and an SVG shape self-closed (`<path/>`).
 let bytesDiffer = [
-  "accordion/accordion", "field/field", "field/filled", "field/error", "field/disabled",
+  "accordion/accordion", "btn/icon", "field/field", "field/filled", "field/error", "field/disabled",
   "field/prefix",
   "field/help", "globalnav/globalnav", "globalnav/post", "option/option", "option/checked",
 ]
@@ -49,36 +49,15 @@ let bytesDiffer = [
   #expect(held.count == siteExamples.count, "an example is listed twice")
 }
 
-/// Each example as a whole page, `Document` around it, refused by TypedHTML's page check only where this list says
-/// (principle 7 of the stage, reported): a link to an id the example's page lacks.
-@Test(arguments: siteExamples)
-func eachExamplePageIsCheckedWhole(_ example: SiteExample) throws {
-  let page = Document(
-    lang: "en", head: Head(title: "Example"), body: Body(children: walkable(try example.nodes())))
-  let got = page.check().map { "\($0.path): \($0.rule)" }
-  #expect(got == (checkRefusals[example.testDescription] ?? []))
+/// An example's nodes as one fragment of a page, which is what an example is: TypedHTML's check judges among them all
+/// but a reference to an id outside the fragment (its decision 33), such as the `#main` a page's `<main>` supplies.
+private struct Fragment: FlowPart {
+  let content: [any Flow]
 }
 
-let checkRefusals: [String: [String]] = [
-  "btn/default": [##"body > a: href "#buy" names an id no element has"##],
-  "btn/full-width": [##"body > a: href "#buy" names an id no element has"##],
-  "btn/sizes": [
-    ##"body > a:nth-of-type(1): href "#buy" names an id no element has"##,
-    ##"body > a:nth-of-type(2): href "#buy" names an id no element has"##,
-  ],
-  "btn/variants": [
-    ##"body > a:nth-of-type(1): href "#buy" names an id no element has"##,
-    ##"body > a:nth-of-type(2): href "#buy" names an id no element has"##,
-    ##"body > a:nth-of-type(3): href "#buy" names an id no element has"##,
-  ],
-  "btn/dark": [
-    ##"body > section > a:nth-of-type(1): href "#learn" names an id no element has"##,
-    ##"body > section > a:nth-of-type(2): href "#buy" names an id no element has"##,
-  ],
-  "link/inline": [##"body > p > a: href "#guide" names an id no element has"##],
-  "ribbon/ribbon": [##"body > div > div > p > a: href "#checkout" names an id no element has"##],
-  // The global nav's skip link lands on the page's own <main id="main">, which its example has none of: the part's
-  // contract with its page, which the skip example holds.
-  "globalnav/globalnav": [##"body > a: href "#main" names an id no element has"##],
-  "globalnav/post": [##"body > a: href "#main" names an id no element has"##],
-]
+/// No example is refused by TypedHTML's page check.
+@Test(arguments: siteExamples)
+func eachExampleIsCheckedAsAFragment(_ example: SiteExample) throws {
+  let got = Fragment(content: try example.nodes()).check().map { "\($0.path): \($0.rule)" }
+  #expect(got == [])
+}

@@ -80,7 +80,7 @@ func eachImpureNameIsRefused(name: String) {
     "/// writes `cui-btn` itself\nlet x = 0",
     "// cui-dl\nlet x = \"dl\"",
     "let x = Kit.btn",
-    "extension Lucide {\n  public static let shuffle = Icon(name: \"shuffle\", shapes: #\"\"#)\n}",
+    "extension Lucide {\n  public static func shuffle(class: [Class] = []) -> SVG {\n    icon(class: `class`)\n  }\n}",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(sourceFindings(source).map(\.description) == [])

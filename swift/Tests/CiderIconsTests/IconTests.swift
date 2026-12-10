@@ -20,25 +20,32 @@ import TypedHTML
 
 @Test func anIconIsLucidesShapesInCiderUIsSVG() {
   #expect(
-    Lucide.check.render()
-      == #"<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>"#
+    Lucide.check().render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>"#
   )
-  #expect("\(Lucide.check.name)" == "check")
+}
+
+/// A page's class reaches the `<svg>` (ciderui decision 17's `inline`, a size utility).
+@Test func anIconTakesThePagesClass() {
+  let icon = Lucide.circle(class: ["inline", "size-4"])
+  #expect(icon.render().contains(#" class="inline size-4" "#), "got: \(icon.render())")
 }
 
 @Test func anIconNamedForAKeywordIsInBackquotes() {
-  #expect("\(Lucide.`repeat`.name)" == "repeat")
-  #expect(Lucide.`repeat`.render().hasPrefix("<svg"))
+  #expect(Lucide.`repeat`().render().hasPrefix("<svg"))
 }
 
-/// Lucide's own polyline, polygon and ellipse are kept, as TypedHTML's SVG subset has them.
+/// Lucide's own polyline, polygon and ellipse are kept, as TypedHTML's SVG subset has them, and its `.5` is the number
+/// `0.5`.
 @Test func anIconKeepsLucidesElements() throws {
   let icons = try lucideIcons(
-    #"{"x-shape": [["polyline", {"points": "1 2 3 4"}], ["ellipse", {"cx": "1", "cy": "2", "rx": "3", "ry": "4"}]]}"#
+    #"{"x-shape": [["polyline", {"points": "1 2 3 4"}], ["ellipse", {"ry": "4", "cx": ".5", "cy": "-2", "rx": "3"}], ["circle", {"cx": "1", "cy": "1", "r": "1", "fill": "currentColor"}]]}"#
   )
   #expect(
-    icons.map(\.shapes) == [
-      #"<polyline points="1 2 3 4"></polyline><ellipse cx="1" cy="2" rx="3" ry="4"></ellipse>"#
+    icons.flatMap(\.shapes).map(\.swift) == [
+      #"Polyline(points: "1 2 3 4", fileID: fileID, line: line)"#,
+      "Ellipse(cx: 0.5, cy: -2, rx: 3, ry: 4, fileID: fileID, line: line)",
+      "Circle(cx: 1, cy: 1, r: 1, fill: .currentColor, fileID: fileID, line: line)",
     ])
   #expect(icons.map(\.swiftName) == ["xShape"])
 }
@@ -47,7 +54,19 @@ import TypedHTML
   (#"{"Bad": [["path", {"d": "M0"}]]}"#, "Bad: not a Lucide name a Swift identifier can carry"),
   (#"{"2x": [["path", {"d": "M0"}]]}"#, "2x: not a Lucide name a Swift identifier can carry"),
   (#"{"a": [["text", {"x": "0"}]]}"#, "a: <text> is no element of TypedHTML's SVG subset"),
-  (##"{"a": [["path", {"d": "M0\"#"}]]}"##, "a: <path>'s d is not a value written as it is"),
+  (
+    ##"{"a": [["path", {"d": "M0\"#"}]]}"##,
+    ##"a: <path>'s d "M0"#" is not a value its type takes"##
+  ),
+  (#"{"a": [["circle", {"r": "1e3"}]]}"#, #"a: <circle>'s r "1e3" is not a value its type takes"#),
+  (
+    #"{"a": [["circle", {"r": "1", "fill": "red"}]]}"#,
+    #"a: <circle>'s fill "red" is not a value its type takes"#
+  ),
+  (
+    #"{"a": [["path", {"d": "M0", "stroke": "red"}]]}"#,
+    "a: <path>'s stroke is not an attribute it types"
+  ),
   (#"{"a": []}"#, "a: no elements"),
 ])
 func theGeneratorRefusesWhatItCannotWrite(json: String, want: String) {

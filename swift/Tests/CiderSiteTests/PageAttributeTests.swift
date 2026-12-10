@@ -68,6 +68,26 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     ), "got: \(field.render())")
 }
 
+/// ciderui's TestFieldKeepsThePagesOtherARIA: the page's ARIA on the input is joined to the field's. Its Go test writes
+/// `aria-autocomplete="none"`, which TypedHTML's ARIA writes as absence, WAI-ARIA's default (its decision 23), so this
+/// one gives `list`.
+@Test func aFieldKeepsThePagesOtherARIA() {
+  let field = Field(
+    name: "invoice", type: .text, label: "Invoice", validity: .error("Too short."),
+    aria: ARIA(autocomplete: .list))
+  #expect(
+    field.render().contains(
+      #"aria-autocomplete="list" aria-describedby="invoice-error" aria-invalid="true""#),
+    "got: \(field.render())")
+}
+
+/// The vocabulary a page puts on its own elements is not the kit's own classes (decision 7), so a part takes it.
+@Test func aPartTakesTheTypeLadderAndASchemeAsThePagesClass() {
+  let pill = Btn(
+    label: "Buy", action: .link("/buy"), class: [Scheme.dark.class, TypeStyle.caption.class])
+  #expect(pill.render().contains(#"class="cui-btn cui-dark cui-caption""#), "got: \(pill.render())")
+}
+
 @Test func anOptionOfAnEmptyDetailWritesNone() {
   let group = OptionGroup(
     name: "storage", value: nil, options: [SiteOption(value: "256", title: "256GB", detail: "")])

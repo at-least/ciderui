@@ -1,12 +1,12 @@
 # ciderui's Go site set and the Swift parts
 
 For agents. One row per runtime check of ciderui's `go/site` (each `need.*`, `attr.Dataset` panic and
-`ciderui.CheckMarkup` run, at ciderui `5639a1f8`) and what the Swift part does with it: **compile** (the type or the
-missing parameter that refuses it, and the `Tests/CompileFail` snippet), **runtime** (the trap where the part is
-written, DESIGN.md decision 9, and its exit test in `Tests/CiderSiteTests/PreconditionTests.swift`), **check()**
-(TypedHTML's page check), or **gone** (why). Then each part's Swift API and the examples held equal (decision 3).
+`ciderui.CheckMarkup` run, and `ciderui check`'s `cui-` rule, at ciderui `5639a1f8`) and what the Swift part does with
+it: **compile** (the type or the missing parameter that refuses it, and the `Tests/CompileFail` snippet), **runtime**
+(the trap where the part is written, DESIGN.md decision 9, and its exit test in
+`Tests/CiderSiteTests/PreconditionTests.swift`), **check()** (TypedHTML's page check), or **gone** (why). Then each part's Swift API and the examples held equal (decision 3).
 
-Counts: 34 checks; compile 17, runtime 15, check() 1, gone 1.
+Counts: 35 checks; compile 15, runtime 18, check() 1, gone 1.
 
 ## The checks
 
@@ -22,8 +22,8 @@ Counts: 34 checks; compile 17, runtime 15, check() 1, gone 1.
 | 8 | `need.Unset` Field `Input.Type` | `type: FieldType` (`.text`, `.email`, `.tel`), not an `InputType` | compile | `field-type` |
 | 9 | `need.Unset` Field `Input.ID` | no `id:`: the id is the name | compile | `field-id` |
 | 10 | `need.Unset` Field `Input.Placeholder` | no `placeholder:` (the field writes `" "`) | compile | `field-placeholder` |
-| 11 | `need.Unset` Field `Input.ARIA.Describedby` | no `aria:` | compile | `field-aria` |
-| 12 | `need.Unset` Field `Input.ARIA.Invalid` | no `aria:`; `validity: FieldValidity?` (`.invalid`, `.error(_:)`, which implies it) | compile | `field-aria`, `field-error-and-invalid` |
+| 11 | `need.Unset` Field `Input.ARIA.Describedby` | `aria:` joined to the field's by TypedHTML's `ARIA.joined(with:)` in the init: the page's `describedby` traps where the field sets one (a prefix, a help or an error line); with none, the page's stands | runtime | `aFieldGivenItsOwnDescribedbyTraps` |
+| 12 | `need.Unset` Field `Input.ARIA.Invalid` | the same for `invalid`, set by `validity: FieldValidity?` (`.invalid`, `.error(_:)`, which implies it); a separate `invalid:` does not compile | runtime | `aFieldGivenItsOwnInvalidTraps`; `field-error-and-invalid` |
 | 13 | `need.Field("site.Footer", "a Copyright")` | `SiteFooter(copyright:)` required; `""` traps | runtime | `aFooterOfNoCopyrightTraps` |
 | 14 | `need.Field("site.GlobalNav", "a Home")` | `home:` required; `""` traps | runtime | `aGlobalNavOfNoHomeTraps` |
 | 15 | `need.Field("site.GlobalNav", "a Wordmark")` | `wordmark:` required; `""` traps | runtime | `aGlobalNavOfNoWordmarkTraps` |
@@ -42,13 +42,15 @@ Counts: 34 checks; compile 17, runtime 15, check() 1, gone 1.
 | 28 | `need.Unset` OptionGroup `Input.ID` | no `id:` (`<name>-<place>`) | compile | `option-id` |
 | 29 | `need.Unset` OptionGroup `Input.Value` | a radio's value is its `SiteOption(value:)`; the group's `value:` is the checked one's | compile | none: no parameter to misuse |
 | 30 | `need.Unset` OptionGroup `Input.Checked` | no `checked:`: `value:` decides it | compile | `option-checked` |
-| 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang:)` required; `""` traps (TypedHTML's `Document` takes one) | runtime | `aPageOfNoLangTraps` |
+| 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang:)` required, a TypedHTML `LanguageTag`: a `String` variable does not compile; `""` or a malformed tag traps where `Document` takes it, on the page's line | runtime | `aPageOfNoLangTraps`; `page-lang-from-string` |
 | 32 | `need.Field(…, "a Stylesheet")` | `stylesheet:` required (decision 14); `""` traps | runtime | `aPageOfNoStylesheetTraps` |
-| 33 | `site.Page` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | a site's test calls `page.document.check()`; this kit's tests check every example page whole | check() | `eachExamplePageIsCheckedWhole`, `aPageWritesTheDocumentAroundItsParts` |
-| 34 | the same on `CheckMarkup`'s kit rules: a `cui-` class the stylesheets lack, a `data-*` or `aria-*` value they do not read, a slot's color for the set's utility | gone for a site's own markup: Swift has no analyzer and a `Class`'s value is TypedHTML's to read (decision 7). The parts' own markup cannot break them: `Kit` is internal (`kit-class`), its classes held to ciderui's stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`), the values enums | gone | — |
+| 33 | `site.Page` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | a site's test calls `page.document.check()`; this kit's tests check every example as a fragment, every part walked | check() | `eachExampleIsCheckedAsAFragment`, `aPageWritesTheDocumentAroundItsParts` |
+| 34 | the same on `CheckMarkup`'s kit rules: a `cui-` class the stylesheets lack, a `data-*` or `aria-*` value they do not read, a slot's color for the set's utility | gone for a site's own markup: Swift has no analyzer, and no part sees an element the site builds itself (decision 7). The parts' own markup cannot break them: `Kit` is internal (`kit-class`), its classes held to ciderui's stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`), the values enums | gone | — |
+| 35 | `ciderui check` (thtml's analyzer) refuses a `cui-` literal outside ciderui, so a site's `Class: "cui-btn"` on a part | a part's `class:` holding a `cui-` class but `TypeStyle`'s and `Scheme`'s traps, read through `Class.name` (decision 4) | runtime | `aPartGivenAKitClassTraps`, `aPartTakesTheTypeLadderAndASchemeAsThePagesClass` |
 
-Not ported, no check: ciderui's `TestFieldKeepsThePagesOtherARIA` (a field keeping the page's `aria-autocomplete`),
-as TypedHTML's `ARIA` cannot be added to (DESIGN.md decision 16).
+ciderui's `TestFieldKeepsThePagesOtherARIA` (a field keeping the page's `aria-autocomplete="none"`) is
+`aFieldKeepsThePagesOtherARIA`, with `list`: TypedHTML's ARIA writes `none`, WAI-ARIA's default, as absence (its
+decision 23).
 
 ## The parts
 
@@ -58,13 +60,13 @@ gives.
 | Go | Swift | Examples |
 |---|---|---|
 | `site.Accordion{Items}`, `AccordionItem{Title, Children}` | `Accordion(items:)`, `AccordionItem(title:children:)` | accordion/accordion |
-| `site.Btn[E]{Element, Label, Icon, Variant, Size, FullWidth}` | `Btn(label:action:icon:variant:size:fullWidth:id:class:aria:hx:)`, `BtnAction` `.link(_:)`, `.button(disabled:)`, `.submit(disabled:)`; `BtnVariant?`, `BtnSize?` | btn/default, full-width, full-width-button, icon, sizes, variants, disabled, dark |
+| `site.Btn[E]{Element, Label, Icon, Variant, Size, FullWidth}` | `Btn(label:action:icon:variant:size:fullWidth:id:class:aria:hx:)`, `BtnAction` `.link(_:)`, `.button(disabled:)`, `.submit(disabled:)`, the element chosen at run time; `BtnVariant?`, `BtnSize?` | btn/default, full-width, full-width-button, icon, sizes, variants, disabled, dark |
 | `site.Dl{Element, Items}`, `DlItem{Term, Details}` | `SiteDl(items:id:class:)`, `DlItem(term:details:)` | dl/dl |
-| `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `Field(name:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:class:hx:)` | field/field, filled, error, disabled, prefix, help |
+| `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `Field(name:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:class:aria:hx:)` | field/field, filled, error, disabled, prefix, help |
 | `site.Footer{Copyright, Href}` | `SiteFooter(copyright:href:)` | footer/footer |
 | `site.GlobalNav{…}`, `GlobalNavLink{Label, Href, Post}` | `GlobalNav(wordmark:home:link:otherLinks:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:)`, `GlobalNavLink(label:action:)`, `GlobalNavAction` `.link`, `.post` | globalnav/globalnav, post |
 | `site.Link{Element}` | `SiteLink(href:id:class:children:)` | link/inline, ribbon/ribbon |
-| `site.Message[E]{Element, Error}` | `Message(content:error:id:class:)`, `MessageContent` `.line(_:)`, `.blocks(_:)` | message/message |
+| `site.Message[E]{Element, Error}` | `Message(content:error:id:class:)`, `MessageContent` `.line(_:)` (`<p>`), `.blocks(_:)` (`<div>`) | message/message |
 | `site.OptionGroup{Input, Value, Options}`, `Option{Value, Title, Detail}` | `OptionGroup(name:value:options:disabled:required:class:)`, `SiteOption(value:title:detail:)` | option/option, checked |
 | `site.Prose{Children}` | `Prose(children:)` | prose/prose, code |
 | `site.Ribbon{Children}` | `Ribbon(children:)` | ribbon/ribbon |
@@ -72,6 +74,7 @@ gives.
 | `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:stylesheet:head:children:)`, `.document` | none (`PageTests`) |
 | `site.Type…` constants | `TypeStyle`, `.class` | none (`theTypeLadderIsTypeCSS`) |
 | none | `Scheme` `.dark`, `.light`, `.class` | btn/dark |
-| `lucide.<Name>` | `Lucide.<name>`, an `Icon` (CiderIcons) | btn/icon |
+| `lucide.<Name>` | `Lucide.<name>(class:)`, a typed `SVG` (CiderIcons) | btn/icon |
 
-27 of 27 examples equal; 16 byte for byte (`theExamplesWrittenOtherwiseByteForByte` names the 11 others).
+27 of 27 examples equal; 15 byte for byte (`theExamplesWrittenOtherwiseByteForByte` names the 12 others); none
+refused by the page check as a fragment.

@@ -187,7 +187,8 @@ private func nav(
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("CiderSiteTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)")
-  #expect(stderr.contains("Page lang is empty: give the page's language"), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"LanguageTag "": a language tag is BCP 47's"#), "stderr: \(stderr)")
 }
 
 @Test func aPageOfNoStylesheetTraps() async {
@@ -200,4 +201,41 @@ private func nav(
   #expect(
     stderr.contains("Page stylesheet is empty: give the URL the site serves ciderui's site.css at"),
     "stderr: \(stderr)")
+}
+
+@Test func aPartGivenAKitClassTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Btn(label: "Buy", action: .button(), class: ["cui-btn-full-width"])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("CiderSiteTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"Btn class "cui-btn-full-width": a cui- class is the kit's, written by its parts"#),
+    "stderr: \(stderr)")
+}
+
+@Test func aFieldGivenItsOwnDescribedbyTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Field(
+      name: "email", type: .email, label: "Email", help: "Once a month.",
+      aria: ARIA(describedby: ["note"]))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("CiderSiteTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("aria-describedby is set by both ARIA values joined"), "stderr: \(stderr)")
+}
+
+@Test func aFieldGivenItsOwnInvalidTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Field(
+      name: "email", type: .email, label: "Email", validity: .invalid, aria: ARIA(invalid: .true))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("CiderSiteTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("aria-invalid is set by both ARIA values joined"), "stderr: \(stderr)")
 }

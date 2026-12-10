@@ -18,7 +18,7 @@ let page = Page(
             Field(
               name: "email", type: .email, label: "Email", autocomplete: "email",
               validity: .error("Please enter a valid email address.")),
-            Btn(label: "Continue", action: .submit(), icon: Lucide.arrowRight),
+            Btn(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
           ])
       ]),
   ])

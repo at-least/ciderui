@@ -17,7 +17,7 @@ public struct SiteFooter: FlowPart {
     self.site = site
   }
 
-  public var content: Footer {
+  public var content: [any Flow] {
     let words: [any Phrasing] = [Text(copyright)]
     let line: [any Phrasing] =
       if let href {
@@ -25,20 +25,23 @@ public struct SiteFooter: FlowPart {
       } else {
         words
       }
-    return Footer(
-      class: [Kit.footer],
-      children: [
-        Div(
-          class: [Kit.footerContent],
-          children: [
-            Div(
-              class: [Kit.footerLegal],
-              children: [
-                P(
-                  class: [Kit.footerCopyright], children: line, fileID: site.fileID, line: site.line
-                )
-              ], fileID: site.fileID, line: site.line)
-          ], fileID: site.fileID, line: site.line)
-      ], fileID: site.fileID, line: site.line)
+    return [
+      Footer(
+        class: [Kit.footer],
+        children: [
+          Div(
+            class: [Kit.footerContent],
+            children: [
+              Div(
+                class: [Kit.footerLegal],
+                children: [
+                  P(
+                    class: [Kit.footerCopyright], children: line, fileID: site.fileID,
+                    line: site.line
+                  )
+                ], fileID: site.fileID, line: site.line)
+            ], fileID: site.fileID, line: site.line)
+        ], fileID: site.fileID, line: site.line)
+    ]
   }
 }

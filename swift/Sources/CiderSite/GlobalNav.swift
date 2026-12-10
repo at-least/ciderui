@@ -2,9 +2,8 @@ import TypedHTML
 
 /// apple.com's global nav: the skip link before it, the wordmark linking home, the links, and the menu that holds them
 /// on a phone (a `popover`). Its words are the page's, each required; its classes, ids and the menu's wiring are the
-/// kit's (the menu's id `cui-globalnav-menu`, as a page has one nav). It writes siblings of different elements, so it is
-/// a node whose inside the page check does not see (decision 6).
-public struct GlobalNav: Flow {
+/// kit's (the menu's id `cui-globalnav-menu`, as a page has one nav).
+public struct GlobalNav: FlowPart {
   let wordmark: String
   let home: URLValue
   let links: [GlobalNavLink]
@@ -45,14 +44,8 @@ public struct GlobalNav: Flow {
     self.site = site
   }
 
-  public func render(into writer: inout HTMLWriter) {
-    for piece in pieces {
-      piece.render(into: &writer)
-    }
-  }
-
-  /// What the nav writes, in order: the skip link, then the nav.
-  var pieces: [any Flow] {
+  /// The skip link, then the nav.
+  public var content: [any Flow] {
     var items = [
       Li(
         children: [

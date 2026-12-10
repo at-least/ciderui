@@ -12,16 +12,20 @@ public struct SiteLink: PhrasingPart {
     href: URLValue, id: ID? = nil, class: [Class] = [], children: [any Phrasing],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    let site = CallSite(fileID: fileID, line: line)
+    site.requirePageClasses(`class`, "SiteLink")
     self.href = href
     self.children = children
     self.page = PageAttributes(id: id, class: `class`, aria: nil, hx: nil)
-    self.site = CallSite(fileID: fileID, line: line)
+    self.site = site
   }
 
-  public var content: A {
-    A(
-      href: href, id: page.id, class: [Kit.link] + page.class, children: children,
-      fileID: site.fileID,
-      line: site.line)
+  public var content: [any Phrasing] {
+    [
+      A(
+        href: href, id: page.id, class: [Kit.link] + page.class, children: children,
+        fileID: site.fileID,
+        line: site.line)
+    ]
   }
 }

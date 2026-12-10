@@ -22,18 +22,7 @@ struct SiteExample: Sendable, CustomTestStringConvertible {
   }
 }
 
-/// The nodes with each part the page check cannot see inside (decision 6) replaced by what it writes, so a test checks
-/// all of an example's markup.
-func walkable(_ nodes: [any Flow]) -> [any Flow] {
-  nodes.flatMap { node -> [any Flow] in
-    if let field = node as? Field { return field.pieces }
-    if let nav = node as? GlobalNav { return nav.pieces }
-    if let list = node as? SiteDl { return list.pieces }
-    return [node]
-  }
-}
-
-private func buy(variant: BtnVariant? = nil, size: BtnSize? = nil) -> Btn<A> {
+private func buy(variant: BtnVariant? = nil, size: BtnSize? = nil) -> Btn {
   Btn(label: "Buy", action: .link("#buy"), variant: variant, size: size)
 }
 
@@ -77,7 +66,7 @@ let siteExamples: [SiteExample] = [
     [Btn(label: "Buy", action: .button(), fullWidth: true)]
   },
   SiteExample(part: "btn", id: "icon") {
-    [Btn(label: "Added", action: .button(), icon: Lucide.check)]
+    [Btn(label: "Added", action: .button(), icon: Lucide.check())]
   },
   SiteExample(part: "btn", id: "sizes") { [buy(), buy(size: .large)] },
   SiteExample(part: "btn", id: "variants") {

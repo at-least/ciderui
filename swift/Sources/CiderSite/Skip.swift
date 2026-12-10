@@ -6,9 +6,11 @@ struct Skip: PhrasingPart {
   let label: String
   let site: CallSite
 
-  var content: A {
-    A(
-      href: "#main", class: [Kit.btn, Kit.skip], children: [Text(label)], fileID: site.fileID,
-      line: site.line)
+  var content: [any Phrasing] {
+    [
+      A(
+        href: "#main", class: [Kit.btn, Kit.skip], children: [Text(label)], fileID: site.fileID,
+        line: site.line)
+    ]
   }
 }

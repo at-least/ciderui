@@ -21,6 +21,7 @@ public struct OptionGroup: FlowPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     site.requireIDName(name, "OptionGroup")
+    site.requirePageClasses(`class`, "OptionGroup")
     self.name = name
     self.value = value
     self.options = options
@@ -30,7 +31,7 @@ public struct OptionGroup: FlowPart {
     self.site = site
   }
 
-  public var content: [Div] {
+  public var content: [any Flow] {
     options.enumerated().map { place, option in
       let id: ID = "\(name)-\(place)"
       var title: [any Phrasing] = [Text(option.title)]

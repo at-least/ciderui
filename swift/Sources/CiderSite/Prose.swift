@@ -11,7 +11,7 @@ public struct Prose: FlowPart {
     self.site = CallSite(fileID: fileID, line: line)
   }
 
-  public var content: Div {
-    Div(class: [Kit.prose], children: children, fileID: site.fileID, line: site.line)
+  public var content: [any Flow] {
+    [Div(class: [Kit.prose], children: children, fileID: site.fileID, line: site.line)]
   }
 }

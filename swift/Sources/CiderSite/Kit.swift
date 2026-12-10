@@ -53,6 +53,12 @@ enum Kit {
     ribbonContent, skip,
   ]
 
+  /// Whether `name` is in the kit's namespace and not the vocabulary a page may write (`TypeStyle`, `Scheme`).
+  static func isKits(_ name: Class) -> Bool {
+    name.name.hasPrefix("cui-") && !TypeStyle.allCases.map(\.class).contains(name)
+      && !Scheme.allCases.map(\.class).contains(name)
+  }
+
   /// A page has one global nav, so its menu's id is the kit's.
   static let globalNavMenu: ID = "cui-globalnav-menu"
 
@@ -89,6 +95,20 @@ enum Kit {
     switch scheme {
     case .dark: "cui-dark"
     case .light: "cui-light"
+    }
+  }
+}
+
+extension CallSite {
+  /// Traps on a class of the kit's among the page's (ciderui's rule, which thtml's analyzer holds in Go): a part writes
+  /// its own classes, so a page's `cui-` class would be a second way, or one no stylesheet defines. The public
+  /// vocabulary a page puts on its own elements, `TypeStyle` and `Scheme`, passes (decision 7).
+  func requirePageClasses(_ classes: [Class], _ part: String) {
+    for name in classes {
+      require(
+        !Kit.isKits(name),
+        "\(part) class \"\(name.name)\": a cui- class is the kit's, written by its parts: give a class of the page's own, or TypeStyle's or Scheme's"
+      )
     }
   }
 }
