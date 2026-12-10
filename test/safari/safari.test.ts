@@ -1,10 +1,21 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
-import { chooseDevice, deviceName, lockSafari, parseSimctl, safariLock } from "../../scripts/safari.ts";
+import {
+  chooseDevice,
+  deviceName,
+  holdLight,
+  holdLock,
+  parseSimctl,
+  restoreLeft,
+  screenLockPath,
+} from "../../scripts/safari.ts";
+import type { Appearance } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
 import { collect, kit } from "../harness/look.ts";
 import { root } from "../harness/page.ts";
@@ -156,18 +167,163 @@ test("the checkout's device is the newest iOS runtime's of its name, available, 
   assert.throws(() => chooseDevice(parseSimctl({ devices: {}, runtimes: [] }), "a"), /no iOS simulator runtime/);
 });
 
-test("Safari's lock refuses a second run, naming its holder, and is taken again once released", () => {
-  const dir = join(mkdtempSync(join(tmpdir(), "ciderui-lock-")), "safari.lock");
-  const release = lockSafari(dir, "run one");
-  assert.throws(() => lockSafari(dir, "run two"), /held by another Safari run \(run one\); .* rm -r /);
-  release();
-  lockSafari(dir, "run two")();
+// an appearance a file holds, so no test switches the Mac's own
+function fileAppearance(path: string): Appearance {
+  return {
+    dark: () => readFileSync(path, "utf8") === "dark",
+    setDark: (dark) => {
+      writeFileSync(path, dark ? "dark" : "light");
+    },
+  };
+}
+
+function free(lock: string): boolean {
+  return spawnSync("/usr/bin/lockf", ["-k", "-t", "0", lock, "/usr/bin/true"]).status === 0;
+}
+
+// lockf's holder ends once the pipe of the process it holds for closes, a moment after
+async function freed(lock: string): Promise<boolean> {
+  for (let tries = 0; tries < 50; tries += 1) {
+    if (free(lock)) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return false;
+}
+
+const scratch = (): string => mkdtempSync(join(tmpdir(), "ciderui-safari-"));
+
+test("the screen's lock holds off another holder until released, saying it waits while another holds it", async () => {
+  const lock = join(scratch(), "ui.lock");
+  const waited: string[] = [];
+  const release = await holdLock(lock, (line) => waited.push(line));
+  assert.equal(waited.length, 0, "a run waited on a free lock");
+  assert.equal(free(lock), false, "lockf took the lock a run holds");
+  let settled = false;
+  const second = holdLock(lock, (line) => waited.push(line)).then((releaseSecond) => {
+    settled = true;
+    return releaseSecond;
+  });
+  assert.match(waited.join(), /waiting for another run on this Mac's screen/);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.equal(settled, false, "a second holder took the lock the first holds");
+  await release();
+  await (
+    await second
+  )();
+  assert.ok(free(lock), "the lock is still held once each holder released it");
 });
 
-test("the lock is internal/probe's, which the Go probes of Safari take", () => {
+test("a dark Mac is held light and given back, and a light one is not switched", () => {
+  const dir = scratch();
+  const marker = join(dir, "marker");
+  const mac = join(dir, "appearance");
+  writeFileSync(mac, "dark");
+  const giveBack = holdLight(marker, fileAppearance(mac), "run one");
+  assert.equal(readFileSync(mac, "utf8"), "light");
+  assert.ok(existsSync(marker), "no marker while the Mac is held light");
+  giveBack();
+  assert.equal(readFileSync(mac, "utf8"), "dark");
+  assert.equal(existsSync(marker), false, "the marker outlives the appearance given back");
+  writeFileSync(mac, "light");
+  holdLight(marker, fileAppearance(mac), "run two")();
+  assert.equal(readFileSync(mac, "utf8"), "light");
+  assert.equal(existsSync(marker), false);
+});
+
+test("a run killed outright releases the screen's lock, and the next run gives back the dark it left light", async (context) => {
+  const dir = scratch();
+  const lock = join(dir, "ui.lock");
+  const marker = join(dir, "marker");
+  const mac = join(dir, "appearance");
+  writeFileSync(mac, "dark");
+  const module = pathToFileURL(join(root, "scripts", "safari.ts")).href;
+  const run = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { readFileSync, writeFileSync } from "node:fs";
+      import { holdLight, holdLock } from ${JSON.stringify(module)};
+      const { LOCK, MARKER, MAC } = process.env;
+      await holdLock(LOCK, () => {});
+      holdLight(MARKER, { dark: () => readFileSync(MAC, "utf8") === "dark", setDark: (dark) => writeFileSync(MAC, dark ? "dark" : "light") }, "killed");
+      console.log("switched");
+      setInterval(() => {}, 1000);`,
+    ],
+    { env: { ...process.env, LOCK: lock, MARKER: marker, MAC: mac }, stdio: ["ignore", "pipe", "inherit"] },
+  );
+  // a run a failed assertion leaves running would hold the test run open
+  context.after(() => run.kill("SIGKILL"));
+  await new Promise<void>((resolve, reject) => {
+    run.stdout.once("data", () => {
+      resolve();
+    });
+    run.once("exit", (code) => {
+      reject(new Error(`the run exited ${String(code)} before it switched`));
+    });
+  });
+  run.kill("SIGKILL");
+  assert.ok(await freed(lock), "the lock is held after its run was killed");
+  assert.equal(readFileSync(mac, "utf8"), "light");
+  assert.ok(existsSync(marker), "a run killed left no marker");
+  const giveBack = holdLight(marker, fileAppearance(mac), "the next run");
+  assert.equal(readFileSync(mac, "utf8"), "light", "the next run holds the Mac light");
+  giveBack();
+  assert.equal(readFileSync(mac, "utf8"), "dark", "the dark the killed run took is not given back");
+  writeFileSync(marker, "an iPhone run's start");
+  assert.ok(restoreLeft(marker, fileAppearance(mac)));
+  assert.equal(existsSync(marker), false);
+});
+
+test("a run stopped by a signal gives the Mac's dark back and releases the screen's lock", async (context) => {
+  const dir = scratch();
+  const lock = join(dir, "ui.lock");
+  const marker = join(dir, "marker");
+  const mac = join(dir, "appearance");
+  writeFileSync(mac, "dark");
+  const module = pathToFileURL(join(root, "scripts", "safari.ts")).href;
+  const run = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import { readFileSync, writeFileSync } from "node:fs";
+      import { onScreen } from ${JSON.stringify(module)};
+      const { LOCK, MARKER, MAC } = process.env;
+      const appearance = { dark: () => readFileSync(MAC, "utf8") === "dark", setDark: (dark) => writeFileSync(MAC, dark ? "dark" : "light") };
+      await onScreen({ lock: LOCK, marker: MARKER, appearance, light: true, owner: "stopped" }, () => {
+        console.log("switched");
+        return new Promise(() => setInterval(() => {}, 1000));
+      });`,
+    ],
+    { env: { ...process.env, LOCK: lock, MARKER: marker, MAC: mac }, stdio: ["ignore", "pipe", "inherit"] },
+  );
+  // a run a failed assertion leaves running would hold the test run open
+  context.after(() => run.kill("SIGKILL"));
+  const exited = new Promise<number | null>((resolve) => {
+    run.once("exit", resolve);
+  });
+  await new Promise<void>((resolve) => {
+    run.stdout.once("data", () => {
+      resolve();
+    });
+  });
+  assert.equal(readFileSync(mac, "utf8"), "light", "the run did not hold the Mac light");
+  assert.equal(free(lock), false, "the run did not hold the screen's lock");
+  run.kill("SIGTERM");
+  assert.equal(await exited, 1);
+  assert.equal(readFileSync(mac, "utf8"), "dark", "the stopped run did not give the dark back");
+  assert.equal(existsSync(marker), false, "the stopped run left its marker");
+  assert.ok(await freed(lock), "the stopped run left the lock held");
+});
+
+test("the screen's lock is the one internal/probe's Safari probes take, and the mini's xcodebuild", () => {
+  assert.equal(screenLockPath, join(homedir(), "Library", "Caches", "macos-ui-tests.lock"));
   const probe = readFileSync(join(root, "internal", "probe", "probe.go"), "utf8");
   assert.ok(
-    probe.includes(`const safariLock = "${safariLock}"`),
-    `internal/probe names another lock than ${safariLock}`,
+    probe.includes(`filepath.Join(home, "Library", "Caches", "macos-ui-tests.lock")`),
+    `internal/probe names another lock than ${screenLockPath}`,
   );
 });

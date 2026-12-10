@@ -14,13 +14,14 @@ is written for agents.
   the pictures (each picture unlike its record is left under `test/pictures-changed`, untracked:
   look before keeping).
 - `npm run gate` — the TypeScript half's gate (decision 102): tsc, eslint, prettier, the harness's
-  unit tests, the records' port, `dist/` (`npm run dist`, Tailwind), `swift/scripts/gate.sh`, then
+  unit tests, `npm audit` (it needs the network), the records' port, `dist/` (`npm run dist`, Tailwind), `swift/scripts/gate.sh`, then
   every look table and sweep in Playwright's image, Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install` first in a new
   checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`, seconds, in a
   container kept for the checkout; `CIDERUI_FIREFOX=1` adds Firefox, at integration.
 - `npm run safari -- [--ios] [<part>...]` — the look tables in real Safari on this Mac's host, or with
   `--ios` on the iOS simulator's iPhone (the checkout's own device), at integration on `main`. The
-  screen must be unlocked and shown; the run sets the Mac's appearance light and gives it back.
+  screen must be unlocked and shown; the run waits on the macOS UI tests' lock
+  (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
 - `go run ./scripts/port-records` — writes the records the look tables read from the Go records:
   `reference/apple.com/records/` (the probes of `record(...)` calls of a page imported from there),
   `reference/asc/records/` (of `asc(...)` calls) and its `tokens.ts` (the toolkit tokens a table

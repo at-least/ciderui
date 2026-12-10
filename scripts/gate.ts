@@ -1,5 +1,5 @@
 // npm run gate: the TypeScript half's gate, in order, each step's output shown only when it fails: tsc, eslint,
-// prettier, the harness's unit tests, the records ported from the Go records (until the Go records go), dist/ (the
+// prettier, the harness's unit tests, npm audit, the records ported from the Go records (until the Go records go), dist/ (the
 // Swift kit's tests read it), the Swift kit's gate, then the looks and sweeps in Playwright's image, Chromium and WebKit.
 import { spawnSync } from "node:child_process";
 import { playwright, root } from "./pw.ts";
@@ -18,6 +18,11 @@ const steps: readonly Step[] = [
   { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names" },
   { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write ." },
   { name: "unit", command: ["node", "--test", "test/**/*.test.ts"], mend: "fix what the failing test names" },
+  {
+    name: "audit",
+    command: ["npm", "audit"],
+    mend: "an advisory in a package the lockfile pins: a fixed version (package.json's overrides, tried with what needs it) or the reason it stays",
+  },
   {
     name: "records",
     command: ["go", "run", "./scripts/port-records"],

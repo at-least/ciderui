@@ -1,8 +1,9 @@
 // npm run safari -- [--ios] [<part>...]: the parts' look tables in real Safari on this Mac's host, at integration
 // (decision 66); --ios in Safari on the iOS simulator's iPhone, a device of this checkout's own. The screen must be
 // unlocked and shown: a locked screen's Safari draws no frame and takes no input.
-import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { buildDist } from "./dist.ts";
 import { root } from "../test/harness/page.ts";
@@ -139,45 +140,125 @@ function device(): string {
   return udid;
 }
 
-const appearance = 'tell application "System Events" to tell appearance preferences to';
+const appearanceScript = 'tell application "System Events" to tell appearance preferences to';
 
-// the Mac's appearance, dark or light: the console follows it (decision 35), and a case reads a light page, as
-// Playwright's are, so a run sets it light and gives it back after
-function darkMode(): boolean {
-  return run("osascript", ["-e", `${appearance} get dark mode`]).trim() === "true";
+// the Mac's appearance, dark or not: the console follows it (decision 35), and a case reads a light page, as
+// Playwright's are
+export interface Appearance {
+  dark(): boolean;
+  setDark(dark: boolean): void;
 }
 
-function setDarkMode(dark: boolean): void {
-  run("osascript", ["-e", `${appearance} set dark mode to ${String(dark)}`]);
-}
+const macAppearance: Appearance = {
+  dark: () => run("osascript", ["-e", `${appearanceScript} get dark mode`]).trim() === "true",
+  setDark: (dark) => {
+    run("osascript", ["-e", `${appearanceScript} set dark mode to ${String(dark)}`]);
+  },
+};
 
-// one Safari WebDriver session at a time on the Mac, and one run setting its appearance: the lock internal/probe's
-// Safari probes take (a directory, its owner file naming the holder), as a session quits a Safari another runs; a lock
-// left by a run cut off is removed by hand, as the probes' is
-export const safariLock = "/tmp/ciderui-safari.lock";
+// written while a run holds a dark Mac light, removed once it gives the dark back: a run killed before it could
+// (SIGKILL, a crash of node itself) leaves it, and the next run gives the dark back first. One per Mac, as the
+// appearance is
+export const appearanceMarker = join(homedir(), "Library", "Caches", "ciderui-safari-dark-mode");
 
-export function lockSafari(dir: string, owner: string): () => void {
-  try {
-    mkdirSync(dir);
-  } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
-      throw error;
-    }
-    let holder = "its owner file unreadable";
-    try {
-      holder = readFileSync(join(dir, "owner"), "utf8").trim();
-    } catch {
-      // the holder is named where its file reads
-    }
-    throw new Error(
-      `safari: ${dir} is held by another Safari run (${holder}); a lock left by a run cut off is removed with rm -r ${dir}`,
-      { cause: error },
-    );
+// gives back the dark a run cut off left light, if a marker says one did; true where it did
+export function restoreLeft(marker: string, appearance: Appearance): boolean {
+  if (!existsSync(marker)) {
+    return false;
   }
-  writeFileSync(join(dir, "owner"), owner);
+  appearance.setDark(true);
+  rmSync(marker);
+  return true;
+}
+
+// the appearance light while work runs, and given back however it ends: done, thrown, or a signal (whose handler
+// calls the returned give-back); an appearance a run killed outright left is given back first
+export function holdLight(marker: string, appearance: Appearance, owner: string): () => void {
+  restoreLeft(marker, appearance);
+  if (!appearance.dark()) {
+    return () => undefined;
+  }
+  writeFileSync(marker, `${owner}\n`);
+  appearance.setDark(false);
   return () => {
-    rmSync(dir, { recursive: true, force: true });
+    restoreLeft(marker, appearance);
   };
+}
+
+// one run on the Mac's screen at a time: the lock every project's macOS UI tests take (the mini's xcodebuild, by
+// /usr/bin/lockf, which is flock(2)), and internal/probe's Safari probes, as XCUITest clicks the one screen, a run
+// switches the Mac's appearance and a Safari session quits a Safari another runs
+export const screenLockPath = join(homedir(), "Library", "Caches", "macos-ui-tests.lock");
+
+// holds the lock at path until the returned release, saying so through waiting while another holds it. A child lockf
+// holds it until this process's pipe to it closes, so the lock is released however this process ends, a SIGKILL too;
+// in a process group of its own, so a ^C does not end it before this run's handler has given the appearance back,
+// which another run would find half switched
+export async function holdLock(path: string, waiting: (line: string) => void): Promise<() => Promise<void>> {
+  if (spawnSync("/usr/bin/lockf", ["-k", "-t", "0", path, "/usr/bin/true"]).status !== 0) {
+    waiting(`safari: waiting for another run on this Mac's screen to finish (${path}: macOS UI tests share it)`);
+  }
+  const holder = spawn("/usr/bin/lockf", ["-k", path, "/bin/sh", "-c", "echo held; exec cat >/dev/null"], {
+    detached: true,
+    stdio: ["pipe", "pipe", "inherit"],
+  });
+  const exited = new Promise<void>((resolve) => {
+    holder.once("exit", () => {
+      resolve();
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    holder.stdout.once("data", () => {
+      resolve();
+    });
+    holder.once("error", reject);
+    holder.once("exit", (code) => {
+      reject(new Error(`safari: lockf ${path} exited ${String(code)} before it held the lock`));
+    });
+  });
+  return async () => {
+    holder.stdin.end();
+    await exited;
+  };
+}
+
+export interface Screen {
+  readonly lock: string;
+  readonly marker: string;
+  readonly appearance: Appearance;
+  // whether the run holds the Mac light: the Mac's run does, the iPhone's does not
+  readonly light: boolean;
+  readonly owner: string;
+}
+
+// work run holding the screen's lock and, for the Mac's run, the Mac light; the appearance given back and the lock
+// released however it ends: done, thrown, or stopped by SIGINT or SIGTERM. A dark Mac a run killed outright left light
+// is given back first, by an iPhone run too
+export async function onScreen<T>(screen: Screen, work: () => Promise<T>): Promise<T> {
+  const release = await holdLock(screen.lock, (line) => {
+    console.error(line);
+  });
+  let giveBack = (): void => undefined;
+  // exiting closes the pipe to the lock's holder, which releases it
+  const stop = (): void => {
+    giveBack();
+    process.exit(1);
+  };
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
+  try {
+    if (screen.light) {
+      giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
+    } else {
+      restoreLeft(screen.marker, screen.appearance);
+    }
+    return await work();
+  } finally {
+    giveBack();
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
+    await release();
+  }
 }
 
 function report(target: Target, tally: Tally): void {
@@ -197,37 +278,25 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const target: Target = args.includes("--ios") ? "ios" : "mac";
   const parts = args.filter((arg) => arg !== "--ios");
-  if (screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]))) {
+  const files = lookFiles(parts);
+  buildDist();
+  const screen: Screen = {
+    lock: screenLockPath,
+    marker: appearanceMarker,
+    appearance: macAppearance,
+    light: target === "mac",
+    owner: `npm run safari in ${root}, pid ${String(process.pid)}`,
+  };
+  const tally = await onScreen(screen, async () =>
+    screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]))
+      ? undefined
+      : runSafari(target === "mac" ? { target } : { target, device: device() }, files),
+  );
+  if (tally === undefined) {
     console.error(
       "safari: the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown",
     );
     process.exit(1);
-  }
-  const files = lookFiles(parts);
-  buildDist();
-  const unlock = lockSafari(safariLock, `npm run safari in ${root}, pid ${String(process.pid)}`);
-  const dark = target === "mac" && darkMode();
-  // the Mac's appearance and the lock given back however the run ends: done, failed, or stopped by a signal
-  const giveBack = (): void => {
-    if (dark) {
-      setDarkMode(true);
-    }
-    unlock();
-  };
-  for (const signal of ["SIGINT", "SIGTERM"] as const) {
-    process.once(signal, () => {
-      giveBack();
-      process.exit(1);
-    });
-  }
-  let tally: Tally;
-  try {
-    if (dark) {
-      setDarkMode(false);
-    }
-    tally = await runSafari(target === "mac" ? { target } : { target, device: device() }, files);
-  } finally {
-    giveBack();
   }
   report(target, tally);
   process.exit(tally.failed === 0 ? 0 : 1);

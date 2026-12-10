@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"math"
 	"net"
 	"net/http"
@@ -21,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/at-least/ciderui/internal/ojson"
@@ -136,7 +136,11 @@ func Open(name, url string, options *Options) (Page, error) {
 	}
 	switch drive := DriveOf(name); drive {
 	case Safari, Simulator:
-		return viaSafariDriver(safariTargetOf(drive), safariLock, url)
+		lock, err := screenLockPath()
+		if err != nil {
+			return nil, err
+		}
+		return viaSafariDriver(safariTargetOf(drive), lock, url)
 	case Playwright:
 		return viaPlaywright(name, url, options)
 	}
@@ -514,25 +518,42 @@ func pgrepFound(err error) (bool, error) {
 	return false, fmt.Errorf("pgrep Safari: %w", err)
 }
 
-// one Safari probe at a time on a host agents share: safaridriver listens on one port, and a run quits Safari
-// first, which would end another run's session
-const safariLock = "/tmp/ciderui-safari.lock"
+// screenLockPath is the one lock of runs on the Mac's screen: every project's macOS UI tests take it (the mini's
+// xcodebuild, by /usr/bin/lockf, which is flock(2)), and npm run safari, as XCUITest clicks the one screen,
+// safaridriver listens on one port and a run quits Safari first, which would end another run's session
+func screenLockPath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, "Library", "Caches", "macos-ui-tests.lock"), nil
+}
 
-func lockSafari(dir, owner string) (func() error, error) {
-	if err := os.Mkdir(dir, 0o755); err != nil {
-		if !errors.Is(err, fs.ErrExist) {
-			return nil, err
-		}
-		holder := "its owner file unreadable"
-		if who, err := os.ReadFile(filepath.Join(dir, "owner")); err == nil {
-			holder = string(bytes.TrimSpace(who))
-		}
-		return nil, fmt.Errorf("%s is held by another Safari probe (%s); a lock left by a run cut off is removed with rm -r %s", dir, holder, dir)
+// holdLock holds the lock at path until the returned unlock, saying on waiting that it waits while another run
+// holds it; the lock is released however the process ends, as the file closes
+func holdLock(path string, waiting io.Writer) (func() error, error) {
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o644)
+	if err != nil {
+		return nil, err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "owner"), []byte(owner), 0o644); err != nil {
-		return nil, errors.Join(err, os.Remove(dir))
+	fd := int(file.Fd()) //nolint:gosec // a descriptor os.OpenFile returned fits an int
+	if err := syscall.Flock(fd, syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		if !errors.Is(err, syscall.EWOULDBLOCK) {
+			return nil, errors.Join(err, file.Close())
+		}
+		if _, err = fmt.Fprintf(waiting, "probe: waiting for another run on this Mac's screen to finish (%s: macOS UI tests share it)\n", path); err != nil {
+			return nil, errors.Join(err, file.Close())
+		}
+		// a wait of minutes meets the runtime's own signals: an interrupted wait waits again
+		err = syscall.Flock(fd, syscall.LOCK_EX)
+		for errors.Is(err, syscall.EINTR) {
+			err = syscall.Flock(fd, syscall.LOCK_EX)
+		}
+		if err != nil {
+			return nil, errors.Join(err, file.Close())
+		}
 	}
-	return func() error { return os.RemoveAll(dir) }, nil
+	return file.Close, nil
 }
 
 // Safari 27 takes no session in a Safari it did not launch ("Safari was not launched for
@@ -593,12 +614,8 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 
 // a session in Safari on the Mac quits a running Safari first, so a probe measures in a fresh one, and quits the one
 // it launched on Close; the simulator's Safari is the simulator's
-func viaSafariDriver(target safariTarget, lockDir, url string) (Page, error) {
-	cwd, err := os.Getwd()
-	if err != nil {
-		return nil, err
-	}
-	unlock, err := lockSafari(lockDir, fmt.Sprintf("pid %d %s", os.Getpid(), cwd))
+func viaSafariDriver(target safariTarget, lock, url string) (Page, error) {
+	unlock, err := holdLock(lock, os.Stderr)
 	if err != nil {
 		return nil, fmt.Errorf("probe: %w", err)
 	}

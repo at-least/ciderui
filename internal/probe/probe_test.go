@@ -1,13 +1,13 @@
 package probe
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -438,75 +438,68 @@ func TestReportsKeepTheJSONAPagePostsAndRefuseWhatIsNot(t *testing.T) {
 	}
 }
 
-func TestLockSafariRefusedWhileHeldNamingTheHolder(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "safari.lock")
-	if err := os.Mkdir(dir, 0o755); err != nil {
-		t.Fatalf("mkdir %s: %v", dir, err)
+func lockfFree(t *testing.T, path string) bool {
+	t.Helper()
+	err := exec.Command("/usr/bin/lockf", "-k", "-t", "0", path, "/usr/bin/true").Run()
+	var exit *exec.ExitError
+	if err != nil && !errors.As(err, &exit) {
+		t.Fatalf("lockf %s: %v", path, err)
 	}
-	owner := "pid 42 /src/ciderui/reference/scheme"
-	if err := os.WriteFile(filepath.Join(dir, "owner"), []byte(owner+"\n"), 0o644); err != nil {
-		t.Fatalf("write %s/owner: %v", dir, err)
-	}
-	_, err := lockSafari(dir, "pid 43 /src/ciderui/reference/console")
-	if err == nil || !strings.Contains(err.Error(), owner+")") {
-		t.Errorf("lockSafari(%s) under a held lock error = %v, want one naming %q", dir, err, owner)
-	}
+	return err == nil
 }
 
-func TestLockSafariRefusalNamesTheHolderAndItsRemoval(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "safari.lock")
-	unlock, err := lockSafari(dir, "pid 42 /src/ciderui/reference/scheme")
+func TestHoldLockHoldsOffLockfUntilUnlocked(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ui.lock")
+	unlock, err := holdLock(path, io.Discard)
 	if err != nil {
-		t.Fatalf("lockSafari(%s) error = %v, want nil", dir, err)
+		t.Fatalf("holdLock(%s) error = %v, want nil", path, err)
 	}
-	t.Cleanup(func() {
-		if unlockErr := unlock(); unlockErr != nil {
-			t.Errorf("unlock() error = %v, want nil", unlockErr)
-		}
-	})
-	_, second := lockSafari(dir, "pid 43 /src/ciderui/reference/console")
-	if second == nil || !strings.Contains(second.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(second.Error(), "rm -r "+dir) {
-		t.Errorf("a second lockSafari(%s) error = %v, want one naming the holder and rm -r %s", dir, second, dir)
+	if lockfFree(t, path) {
+		t.Errorf("lockf took %s while holdLock holds it", path)
 	}
-}
-
-func TestUnlockRemovesTheLock(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "safari.lock")
-	unlock, err := lockSafari(dir, "pid 42")
-	if err != nil {
-		t.Fatalf("lockSafari(%s) error = %v, want nil", dir, err)
-	}
-	if err = unlock(); err != nil {
+	if err := unlock(); err != nil {
 		t.Fatalf("unlock() error = %v, want nil", err)
 	}
-	if _, statErr := os.Stat(dir); !errors.Is(statErr, fs.ErrNotExist) {
-		t.Errorf("after unlock %s is still there (Stat error = %v)", dir, statErr)
-	}
-	if _, err = lockSafari(dir, "pid 43"); err != nil {
-		t.Errorf("lockSafari(%s) after its unlock error = %v, want nil: the lock is free", dir, err)
+	if !lockfFree(t, path) {
+		t.Errorf("lockf could not take %s after its unlock", path)
 	}
 }
 
-func TestLockSafariRefusedUnderAMissingDirectory(t *testing.T) {
-	if _, err := lockSafari(filepath.Join(t.TempDir(), "under", "it"), "x"); err == nil {
-		t.Errorf("lockSafari under a missing directory error = nil, want an error")
-	}
-}
-
-func TestViaSafariDriverRefusedWhileLocked(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "safari.lock")
-	unlock, err := lockSafari(dir, "pid 42 /src/ciderui/reference/scheme")
+func TestHoldLockWaitsSayingSoWhileAnotherHoldsIt(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ui.lock")
+	first, err := holdLock(path, io.Discard)
 	if err != nil {
-		t.Fatalf("lockSafari(%s) error = %v, want nil", dir, err)
+		t.Fatalf("holdLock(%s) error = %v, want nil", path, err)
 	}
-	t.Cleanup(func() {
-		if unlockErr := unlock(); unlockErr != nil {
-			t.Errorf("unlock() error = %v, want nil", unlockErr)
+	waiting, said := io.Pipe()
+	taken := make(chan error, 1)
+	go func() {
+		second, lockErr := holdLock(path, said)
+		if lockErr == nil {
+			lockErr = second()
 		}
-	})
-	_, err = viaSafariDriver(safariTarget{}, dir, "http://127.0.0.1:1/")
-	if err == nil || !strings.HasPrefix(err.Error(), "probe: ") || !strings.Contains(err.Error(), "pid 42 /src/ciderui/reference/scheme") || !strings.Contains(err.Error(), "rm -r "+dir) {
-		t.Errorf("viaSafariDriver under a held lock error = %v, want probe's error naming the holder and rm -r %s", err, dir)
+		taken <- lockErr
+	}()
+	line, err := bufio.NewReader(waiting).ReadString('\n')
+	if err != nil || !strings.Contains(line, "waiting for another run on this Mac's screen") {
+		t.Fatalf("a second holdLock said %q (%v), want that it waits", line, err)
+	}
+	select {
+	case lockErr := <-taken:
+		t.Fatalf("a second holdLock took %s while the first holds it (%v)", path, lockErr)
+	case <-time.After(200 * time.Millisecond):
+	}
+	if err := first(); err != nil {
+		t.Fatalf("unlock() error = %v, want nil", err)
+	}
+	if err := <-taken; err != nil {
+		t.Errorf("the second holdLock after the first's unlock error = %v, want nil", err)
+	}
+}
+
+func TestHoldLockRefusedUnderAMissingDirectory(t *testing.T) {
+	if _, err := holdLock(filepath.Join(t.TempDir(), "under", "it"), io.Discard); err == nil {
+		t.Errorf("holdLock under a missing directory error = nil, want an error")
 	}
 }
 
@@ -1290,7 +1283,7 @@ func TestSafariCloseDeletesTheSessionEndsTheDriverAndUnlocks(t *testing.T) {
 		t.Errorf("Close sent %+v, want %+v", driver.requests, want)
 	}
 	if !unlocked {
-		t.Error("Close left the Safari lock held, want it given up")
+		t.Error("Close left the screen's lock held, want it given up")
 	}
 }
 
