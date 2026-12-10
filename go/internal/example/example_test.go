@@ -44,7 +44,7 @@ func TestCheckFailsWhereThePartDoesNotRenderAsTheExampleAtPath(t *testing.T) {
 		{"the example's markup with blank lines around it", example + "\n\n", 1},
 	} {
 		var rec recorder
-		Check(&rec, thtml.Raw(row.got), path) //thtml:raw the markup Check is held to, byte for byte
+		Check(&rec, thtml.Raw(row.got), path) //thtml:raw the markup Check is held to
 		if len(rec.messages) != row.failures {
 			t.Errorf("Check of %s failed %d times, want %d", row.name, len(rec.messages), row.failures)
 		}
@@ -239,5 +239,25 @@ func TestDecoratorsAreTheExportedStructsHoldingAThtmlElementOrTheirTypeParameter
 	}
 	if got, want := Decorators(dir), []string{"Link", "Btn"}; !slices.Equal(got, want) {
 		t.Errorf("Decorators = %q, want %q", got, want)
+	}
+}
+
+func TestNormalizedReadsTwoSpellingsOfOneMarkupAsOneAndAnotherValueAsAnother(t *testing.T) {
+	const thtmlWrites = `<form action="/out" hidden="hidden" id="post"></form><svg viewBox="0 0 1 1" width="1"><path d="M0 0"></path></svg>`
+	for _, row := range []struct {
+		name, html string
+		same       bool
+	}{
+		{"TypedHTML's order, a bare boolean, xmlns and a self-closed shape", `<form id="post" action="/out" hidden></form><svg xmlns="http://www.w3.org/2000/svg" width="1" viewBox="0 0 1 1"><path d="M0 0"/></svg>`, true},
+		{"an attribute of another value", `<form action="/in" hidden="hidden" id="post"></form><svg viewBox="0 0 1 1" width="1"><path d="M0 0"></path></svg>`, false},
+		{"text where there was none", thtmlWrites + " ", false},
+	} {
+		if got := Normalized(row.html) == Normalized(thtmlWrites); got != row.same {
+			t.Errorf("Normalized(%s) == Normalized(%s) is %v, want %v (%s)", row.html, thtmlWrites, got, row.same, row.name)
+		}
+	}
+	// only a boolean attribute is the same bare: an input's value of its own name is not its empty value
+	if Normalized(`<input value="value">`) == Normalized(`<input value="">`) {
+		t.Errorf(`Normalized reads <input value="value"> as <input value="">`)
 	}
 }

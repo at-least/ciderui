@@ -2,6 +2,7 @@ import Testing
 import TypedHTML
 
 @testable import CiderConsole
+@testable import examples
 
 struct ConsoleClassCase: Sendable, CustomTestStringConvertible {
   let testDescription: String

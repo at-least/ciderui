@@ -16,6 +16,7 @@ let package = Package(
     .library(name: "CiderSite", targets: ["CiderSite"]),
     .library(name: "CiderConsole", targets: ["CiderConsole"]),
     .library(name: "CiderIcons", targets: ["CiderIcons"]),
+    .library(name: "CiderFonts", targets: ["CiderFonts"]),
   ],
   dependencies: [
     .package(path: "../swift-typed-html")
@@ -33,19 +34,22 @@ let package = Package(
     .target(
       name: "CiderIcons", dependencies: [typedHTML], path: "swift/Sources/CiderIcons",
       swiftSettings: library, plugins: lint),
-    .executableTarget(name: "generate", path: "swift/Sources/generate", swiftSettings: gated),
     .target(
-      name: "ExampleSupport", dependencies: [typedHTML], path: "swift/Tests/ExampleSupport",
-      swiftSettings: gated, plugins: lint),
+      name: "CiderFonts", path: "swift/Sources/CiderFonts", swiftSettings: library, plugins: lint),
+    .executableTarget(name: "generate", path: "swift/Sources/generate", swiftSettings: gated),
+    .executableTarget(
+      name: "examples",
+      dependencies: ["CiderSite", "CiderConsole", "CiderIcons", "CiderKit", typedHTML],
+      path: "swift/Sources/examples", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderSiteTests",
       dependencies: [
-        "CiderSite", "CiderKit", "CiderIcons", "ExampleSupport", "generate", typedHTML,
+        "CiderSite", "CiderKit", "CiderIcons", "CiderFonts", "examples", "generate", typedHTML,
       ],
       path: "swift/Tests/CiderSiteTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderConsoleTests",
-      dependencies: ["CiderConsole", "CiderIcons", "ExampleSupport", "generate", typedHTML],
+      dependencies: ["CiderConsole", "CiderIcons", "examples", "generate", typedHTML],
       path: "swift/Tests/CiderConsoleTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderIconsTests", dependencies: ["CiderIcons", "generate", typedHTML],

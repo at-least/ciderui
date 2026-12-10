@@ -60,7 +60,7 @@ func TestCases(t *testing.T) {
 		},
 		{
 			Name:   "sidebar opened focus",
-			HTML:   h.Replace(h.ReadExample("sidebar"), `<nav class="cui-console-sidebar"`, `<button id="open" popovertarget="cui-console-sidebar">Open</button><nav class="cui-console-sidebar"`),
+			HTML:   h.Replace(h.ReadExample("sidebar"), `<nav id="cui-console-sidebar"`, `<button id="open" popovertarget="cui-console-sidebar">Open</button><nav id="cui-console-sidebar"`),
 			Click:  []string{"#open"},
 			Widths: []int{390},
 			Checks: []h.Check{

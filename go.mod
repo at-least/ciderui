@@ -11,7 +11,7 @@ require (
 	honnef.co/go/tools v0.8.2
 )
 
-require golang.org/x/net v0.64.0 // indirect
+require golang.org/x/net v0.64.0
 
 require (
 	4d63.com/gocheckcompilerdirectives v1.4.0 // indirect

@@ -55,7 +55,7 @@ go tool ciderui css public/utilities.css ./pages ./layout
 
 ### In Swift
 
-The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, on [TypedHTML](https://github.com/newlix/swift-typed-html), with Swift 6.2 and the standard library alone, on macOS and Linux. TypedHTML is taken by its local path while the two are developed together, so a site takes both checkouts side by side: `.package(path: "../ciderui")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`.
+The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on [TypedHTML](https://github.com/newlix/swift-typed-html), with Swift 6.2 and the standard library alone, on macOS and Linux. TypedHTML is taken by its local path while the two are developed together, so a site takes both checkouts side by side: `.package(path: "../ciderui")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`.
 
 ```swift
 import CiderIcons
@@ -86,7 +86,7 @@ let page = Page(
 let html = page.document.render()
 ```
 
-A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, as `text/css; charset=utf-8` with `Cache-Control: public, max-age=31536000, immutable`, and this repository's `fonts/` at `/ciderui/fonts/`.
+A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, as `text/css; charset=utf-8` with `Cache-Control: public, max-age=31536000, immutable`, and each of `CiderFonts`'s `Font.all`, the faces the stylesheets name, its `bytes` at its `path` as `font/woff2` with `Cache-Control: public, max-age=86400` (its name carries no hash).
 
 ### A Zola site
 

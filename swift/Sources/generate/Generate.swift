@@ -13,6 +13,9 @@ enum Generate {
         toFile: repositoryRoot + "/" + sheet.generatedPath, atomically: true, encoding: .utf8)
       print("wrote \(sheet.generatedPath) from \(sheet.distPath)")
     }
+    try fontsSource(root: repositoryRoot).write(
+      toFile: repositoryRoot + "/" + fontsPath, atomically: true, encoding: .utf8)
+    print("wrote \(fontsPath) from fonts/")
   }
 }
 

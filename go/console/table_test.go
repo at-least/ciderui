@@ -1,7 +1,6 @@
 package console_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/console"
@@ -41,24 +40,30 @@ func TestTableNamesTheRowWithACellTooFew(t *testing.T) {
 	}
 }
 
-// table.html and selected.html are tables no part writes whole (no data-stack; selected.html's checkboxes no
-// ConsoleCheckbox): their link cells are the part's
-func TestTableCellIsTheExamplesCell(t *testing.T) {
-	for file, cells := range map[string][]console.ConsoleTableCell{
-		"table.html": {
-			{Href: "#v1", Label: "2025.10.16", Detail: "iOS"},
-			{Href: "", Label: "2.12", Detail: "iOS"},
-		},
-		"selected.html": {
-			{Href: "#npe", Label: "NullPointerException", Detail: "CartFragment in renderItems"},
-			{Href: "#abrt", Label: "SIGABRT", Detail: "CheckoutViewController.total.getter"},
-		},
-	} {
-		table := readRaw(t, "console/console-table/examples/"+file)
-		for _, cell := range cells {
-			if got := example.Render(cell); !strings.Contains(table, "<td>"+got+"</td>") {
-				t.Errorf("the cell %+v wrote %s, which %s holds in no <td>", cell, got, file)
-			}
-		}
+func TestTableRendersTheReleasesAndTheSelectedIssues(t *testing.T) {
+	cell := func(href thtml.URL, label, detail string) console.ConsoleTableCell {
+		return console.ConsoleTableCell{Href: href, Label: label, Detail: detail}
 	}
+	releases := console.ConsoleTable{
+		Columns: []console.ConsoleTableColumn{{Label: "Version", Figure: false}, {Label: "Released", Figure: false}, {Label: "Crashes", Figure: true}},
+		Rows: []console.ConsoleTableRow{
+			{Cells: []thtml.Flow{cell("#v1", "2025.10.16", "iOS"), thtml.Text("Oct 16"), thtml.Text("86")}},
+			{Cells: []thtml.Flow{cell("#v2", "2026.04.24", "iOS"), thtml.Text("Apr 24"), thtml.Text("18")}},
+			{Cells: []thtml.Flow{cell("", "2.12", "iOS"), thtml.Text("Jan 3"), thtml.Text("11")}},
+		},
+		Body: thtml.Tbody{},
+	}
+	example.Check(t, releases, "../../components/console/console-table/examples/table.html")
+	pick := func(value, name string, checked bool) console.ConsoleCheckbox {
+		return console.ConsoleCheckbox{Label: "", Input: thtml.Input{Name: "issue", Value: new(value), Checked: checked, ARIA: thtml.ARIA{Label: "Select " + name}}}
+	}
+	issues := console.ConsoleTable{
+		Columns: []console.ConsoleTableColumn{{Label: "Select", Figure: false}, {Label: "Issue", Figure: false}, {Label: "Events", Figure: true}, {Label: "Last Seen", Figure: true}},
+		Rows: []console.ConsoleTableRow{
+			{Cells: []thtml.Flow{pick("npe", "NullPointerException", true), cell("#npe", "NullPointerException", "CartFragment in renderItems"), thtml.Text("348"), thtml.Text("3h ago")}},
+			{Cells: []thtml.Flow{pick("abrt", "SIGABRT", false), cell("#abrt", "SIGABRT", "CheckoutViewController.total.getter"), thtml.Text("281"), thtml.Text("3h ago")}},
+		},
+		Body: thtml.Tbody{},
+	}
+	example.Check(t, issues, "../../components/console/console-table/examples/selected.html")
 }

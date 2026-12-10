@@ -1,9 +1,9 @@
-import ExampleSupport
 import Foundation
 import Testing
 import TypedHTML
 
 @testable import CiderSite
+@testable import examples
 
 @Test func theTypeLadderIsTypeCSS() throws {
   let css = try repositoryFile("type.css")

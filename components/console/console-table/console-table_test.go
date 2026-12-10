@@ -106,6 +106,24 @@ func TestCases(t *testing.T) {
 			},
 		},
 		{
+			Name:   "table stacked details",
+			HTML:   h.ReadExample("selected"),
+			Widths: []int{390},
+			Checks: []h.Check{
+				{Target: "tbody tr:first-child td:nth-child(2)", Props: []string{"display", "flex-wrap", "row-gap"}, Golden: "a labeled cell holding a detail wraps: its label and its value a line, the detail a line of its own right under them"},
+				{Target: "tbody tr:first-child td:nth-child(2) .cui-console-table-detail", Props: []string{"flex-basis", "text-align"}, Golden: "the detail the line's whole width, at its end under the value"},
+			},
+		},
+		{
+			Name:   "table stacked title",
+			HTML:   h.ReadExample("table"),
+			Widths: []int{390},
+			Checks: []h.Check{
+				{Target: "tbody tr:first-child td:first-child", Props: []string{"display"}, Golden: "a cell with no label is the row's title, a block: its detail under it, as on a desktop"},
+				{Target: "tbody tr:first-child td:first-child .cui-console-table-detail", Props: []string{"text-align"}, Golden: "the title's detail at its start, as on a desktop"},
+			},
+		},
+		{
 			Name:   "table stacked desktop",
 			HTML:   h.ReadExample("stack"),
 			Widths: []int{1200},

@@ -2,7 +2,7 @@ import Foundation
 import SourceRules
 import Testing
 
-let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons"]
+let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts"]
 
 @Test(arguments: libraryModules)
 func theLibraryBreaksNoSourceRule(module: String) throws {
@@ -69,7 +69,7 @@ let unlintedTargets = [
     Set(targets.map(\.name))
       == Set(
         libraryModules + [
-          "ExampleSupport", "CiderSiteTests", "CiderConsoleTests", "CiderIconsTests",
+          "examples", "CiderSiteTests", "CiderConsoleTests", "CiderIconsTests",
         ] + unlintedTargets.keys))
   let lintValue = tokens.drop { $0.text != "lint" }.prefix(20).map(\.text).joined(separator: " ")
   #expect(lintValue.contains("plugin ( name : TypedHTMLLint"), "let lint: \(lintValue)")

@@ -9,6 +9,6 @@ import (
 
 func TestEmptyRendersTheExamples(t *testing.T) {
 	example.Check(t, console.ConsoleEmpty{Size: console.ConsoleEmptySizeSmall, Title: "No Data", Detail: "Nothing was reported in this period."}, "../../components/console/console-empty/examples/small.html")
-
-	example.Check(t, console.ConsoleEmpty{Size: console.ConsoleEmptySizeLarge, Title: "No Projects", Detail: "Create a project to get a DSN for your app."}, "../../components/console/console-empty/examples/large.html")
+	// large.html is not checked: the Swift kit, which writes it, keeps Lucide's <polyline>, which go/lucide draws as a
+	// path (decision 88), and the Go kit goes before it learns the polyline
 }

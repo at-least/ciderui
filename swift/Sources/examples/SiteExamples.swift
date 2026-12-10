@@ -1,25 +1,7 @@
 import CiderIcons
 import CiderKit
-import ExampleSupport
-import Foundation
-import Testing
+import CiderSite
 @_spi(Raw) import TypedHTML
-
-@testable import CiderSite
-
-struct SiteExample: Sendable, CustomTestStringConvertible {
-  let part: String
-  let id: String
-  let nodes: @Sendable () throws -> [any Flow]
-
-  var path: String {
-    "components/site/\(part)/examples/\(id).html"
-  }
-
-  var testDescription: String {
-    "\(part)/\(id)"
-  }
-}
 
 private func buy(variant: PillButton.Variant? = nil, size: PillButton.Size? = nil) -> PillButton {
   PillButton(label: "Buy", action: .link("#buy"), variant: variant, size: size)
@@ -35,14 +17,13 @@ private func nav(_ last: GlobalNav.Link) -> GlobalNav {
     closeAriaLabel: "Close")
 }
 
-private func proseInside(_ example: String) throws -> [any Flow] {
-  let file = trimmed(try repositoryFile("components/site/prose/examples/\(example).html"))
-  let inner = String(file.dropFirst(#"<div class="cui-prose">"#.count).dropLast("</div>".count))
-  return [Prose(children: [Raw(reason: "markdown's HTML, the example's own", html: inner)])]
+/// What a markdown renderer writes, a `<pre>`'s lines kept.
+private func prose(_ markdown: String) -> [any Flow] {
+  [Prose(children: [Raw(reason: "a markdown renderer's HTML", html: markdown)])]
 }
 
-let siteExamples: [SiteExample] = [
-  SiteExample(part: "accordion", id: "accordion") {
+let siteExamples: [Example] = [
+  Example(site: "accordion", id: "accordion") {
     [
       Accordion(items: [
         Accordion.Item(
@@ -54,84 +35,84 @@ let siteExamples: [SiteExample] = [
       ])
     ]
   },
-  SiteExample(part: "btn", id: "default") { [buy()] },
-  SiteExample(part: "btn", id: "full-width") {
+  Example(site: "btn", id: "default") { [buy()] },
+  Example(site: "btn", id: "full-width") {
     [PillButton(label: "Buy", action: .link("#buy"), fullWidth: true)]
   },
-  SiteExample(part: "btn", id: "full-width-button") {
+  Example(site: "btn", id: "full-width-button") {
     [PillButton(label: "Buy", action: .button(), fullWidth: true)]
   },
-  SiteExample(part: "btn", id: "icon") {
+  Example(site: "btn", id: "icon") {
     [PillButton(label: "Added", action: .button(), icon: Lucide.check())]
   },
-  SiteExample(part: "btn", id: "sizes") { [buy(), buy(size: .large)] },
-  SiteExample(part: "btn", id: "variants") {
+  Example(site: "btn", id: "sizes") { [buy(), buy(size: .large)] },
+  Example(site: "btn", id: "variants") {
     [buy(), buy(variant: .secondary), buy(variant: .secondaryNeutral)]
   },
-  SiteExample(part: "btn", id: "disabled") {
+  Example(site: "btn", id: "disabled") {
     [
       PillButton(label: "Buy", action: .button(disabled: true)),
       PillButton(label: "Buy", action: .button(disabled: true), variant: .secondary),
     ]
   },
-  SiteExample(part: "btn", id: "dark") {
+  Example(site: "btn", id: "dark") {
     [
       Section(
         class: [Scheme.dark.class],
         children: [
-          PillButton(label: "Learn more", action: .link("#learn"), size: .large),
+          PillButton(label: "Learn more", action: .link("#learn"), size: .large), " ",
           buy(variant: .secondary, size: .large),
         ])
     ]
   },
-  SiteExample(part: "field", id: "field") {
+  Example(site: "field", id: "field") {
     [TextField(id: "email", type: .email, label: "Email", autocomplete: "email")]
   },
-  SiteExample(part: "field", id: "filled") {
+  Example(site: "field", id: "filled") {
     [
       TextField(
         id: "zip", type: .text, label: "ZIP Code", value: "10001", autocomplete: "postal-code")
     ]
   },
-  SiteExample(part: "field", id: "error") {
+  Example(site: "field", id: "error") {
     [
       TextField(
         id: "recipient", type: .email, label: "Recipient Email Address", autocomplete: "email",
         validity: .error("Please enter a valid email address."))
     ]
   },
-  SiteExample(part: "field", id: "disabled") {
+  Example(site: "field", id: "disabled") {
     [
       TextField(
         id: "sender", type: .text, label: "Sender Name", autocomplete: "name", disabled: true)
     ]
   },
-  SiteExample(part: "field", id: "prefix") {
+  Example(site: "field", id: "prefix") {
     [TextField(id: "amount", type: .text, label: "Other Amount", prefix: "$")]
   },
-  SiteExample(part: "field", id: "help") {
+  Example(site: "field", id: "help") {
     [
       TextField(
         id: "account", type: .email, label: "Account Email", autocomplete: "email",
         help: "The same one you use in the app.")
     ]
   },
-  SiteExample(part: "footer", id: "footer") {
+  Example(site: "footer", id: "footer") {
     [GlobalFooter(copyright: "Example Inc.", href: "/company/")]
   },
-  SiteExample(part: "globalnav", id: "globalnav") {
+  Example(site: "globalnav", id: "globalnav") {
     [nav(GlobalNav.Link(label: "Support", action: .link("/support")))]
   },
-  SiteExample(part: "globalnav", id: "post") {
+  Example(site: "globalnav", id: "post") {
     [nav(GlobalNav.Link(label: "Sign Out", action: .post("/signout")))]
   },
-  SiteExample(part: "option", id: "option") {
+  Example(site: "option", id: "option") {
     [
       OptionGroup(
         name: "storage", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")])
     ]
   },
-  SiteExample(part: "option", id: "checked") {
+  Example(site: "option", id: "checked") {
     [
       OptionGroup(
         name: "model", value: "pro",
@@ -140,14 +121,14 @@ let siteExamples: [SiteExample] = [
         ])
     ]
   },
-  SiteExample(part: "link", id: "inline") {
+  Example(site: "link", id: "inline") {
     [
       P(children: [
         "Read the ", TextLink(href: "#guide", children: ["guide"]), " first.",
       ])
     ]
   },
-  SiteExample(part: "message", id: "message") {
+  Example(site: "message", id: "message") {
     [
       Div(
         class: ["max-w-[460px]"],
@@ -158,7 +139,7 @@ let siteExamples: [SiteExample] = [
         ])
     ]
   },
-  SiteExample(part: "dl", id: "dl") {
+  Example(site: "dl", id: "dl") {
     [
       DescriptionList(
         items: [
@@ -169,15 +150,40 @@ let siteExamples: [SiteExample] = [
         ], class: ["max-w-[692px]"])
     ]
   },
-  SiteExample(part: "prose", id: "prose") { try proseInside("prose") },
-  SiteExample(part: "prose", id: "code") { try proseInside("code") },
-  SiteExample(part: "skip", id: "skip") {
+  Example(site: "prose", id: "prose") {
+    prose(
+      """
+      <p>Choose a <b>Legacy Contact</b> to access your account after you die. <a href="#">Learn more</a>.</p>
+      <p>A Legacy Contact needs the access key you share with them.</p>
+      <h2>Add a Legacy Contact</h2>
+      <p>You can add more than one Legacy Contact.</p>
+      <ol><li>Open Settings.</li><li>Tap your name, then tap Sign-In &amp; Security.</li><li>Tap Legacy Contact.</li></ol>
+      <h3>What they can see</h3>
+      <ul><li>Photos</li><li>Notes</li></ul>
+      <p>Your passwords and payment information are not shared.</p>
+      <table><thead><tr><th>Data</th><th>Shared</th></tr></thead><tbody><tr><td>Photos</td><td>Yes</td></tr><tr><td>Keychain</td><td>No</td></tr></tbody></table>
+      """)
+  },
+  Example(site: "prose", id: "code") {
+    prose(
+      """
+      <p>Run <code>go test ./...</code> before you push.</p>
+      <pre><code>func main() {
+      \tfmt.Println("hello")
+      }</code></pre>
+      <blockquote><p>Build it once, ship it everywhere.</p><p>Then measure.</p></blockquote>
+      <hr>
+      <p>The end.<sup class="footnote-reference" id="fr-1-1"><a href="#fn-1">[1]</a></sup></p>
+      <section class="footnotes"><ol class="footnotes-list"><li id="fn-1"><p>A footnote. <a href="#fr-1-1">↩</a></p></li><li id="fn-2"><p>Another. <a href="#fr-2-1">↩</a></p></li></ol></section>
+      """)
+  },
+  Example(site: "skip", id: "skip") {
     [
       Skip(label: "Skip to Content", site: CallSite(fileID: #fileID, line: #line)),
       Main(id: "main", tabindex: -1, children: ["The page"]),
     ]
   },
-  SiteExample(part: "ribbon", id: "ribbon") {
+  Example(site: "ribbon", id: "ribbon") {
     [
       Ribbon(children: [
         "Pre-order Cider Phone Fold now. Already have one saved for pre-order? ",

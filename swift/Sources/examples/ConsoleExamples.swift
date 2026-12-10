@@ -1,24 +1,6 @@
+import CiderConsole
 import CiderIcons
-import ExampleSupport
-import Foundation
-import Testing
 @_spi(Raw) import TypedHTML
-
-@testable import CiderConsole
-
-struct ConsoleExample: Sendable, CustomTestStringConvertible {
-  let part: String
-  let id: String
-  let nodes: @Sendable () throws -> [any Flow]
-
-  var path: String {
-    "components/console/console-\(part)/examples/\(id).html"
-  }
-
-  var testDescription: String {
-    "\(part)/\(id)"
-  }
-}
 
 private func div(_ classes: [Class], _ children: [any Flow]) -> Div {
   Div(class: classes, children: children)
@@ -143,20 +125,17 @@ private let contentBefore =
   #"<div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1">"#
 private let contentAfter = "</main></div>"
 
-private func proseInside(_ example: String) throws -> [any Flow] {
-  let file = trimmed(
-    try repositoryFile("components/console/console-prose/examples/\(example).html"))
-  let open = #"<div class="cui-console-page max-w-xl"><div class="cui-console-prose">"#
-  let inner = String(file.dropFirst(open.count).dropLast("</div></div>".count))
-  return [
+/// What a markdown renderer writes, a `<pre>`'s lines kept.
+private func prose(_ markdown: String) -> [any Flow] {
+  [
     div(
       [Kit.page, "max-w-xl"],
-      [ConsoleProse(children: [Raw(reason: "markdown's HTML, the example's own", html: inner)])])
+      [ConsoleProse(children: [Raw(reason: "a markdown renderer's HTML", html: markdown)])])
   ]
 }
 
-let consoleExamples: [ConsoleExample] = [
-  ConsoleExample(part: "badge", id: "badges") {
+let consoleExamples: [Example] = [
+  Example(console: "badge", id: "badges") {
     [
       P(
         class: ["flex", "flex-wrap", "gap-2"],
@@ -168,7 +147,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "banner", id: "banner") {
+  Example(console: "banner", id: "banner") {
     [
       ConsoleBanner(
         color: .warning, title: "Symbols are missing",
@@ -179,7 +158,7 @@ let consoleExamples: [ConsoleExample] = [
         actions: [ConsoleButton(label: "Upload dSYM", action: .link("#upload"), size: .small)])
     ]
   },
-  ConsoleExample(part: "banner", id: "colors") {
+  Example(console: "banner", id: "colors") {
     [
       div(
         ["grid", "gap-3"],
@@ -205,7 +184,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "btn", id: "variants") {
+  Example(console: "btn", id: "variants") {
     [
       row([
         button("Compare"), button("Resolve", .filled), button("See All", .plain),
@@ -214,10 +193,10 @@ let consoleExamples: [ConsoleExample] = [
       ])
     ]
   },
-  ConsoleExample(part: "btn", id: "sizes") {
+  Example(console: "btn", id: "sizes") {
     [row([button("Small", size: .small), button("Medium"), button("Large", size: .large)])]
   },
-  ConsoleExample(part: "btn", id: "disabled") {
+  Example(console: "btn", id: "disabled") {
     [
       row([
         button("Compare", disabled: true), button("Resolve", .filled, disabled: true),
@@ -228,14 +207,14 @@ let consoleExamples: [ConsoleExample] = [
   },
   // an icon button is the kit's classes on a button (decision 55), which only the kit can write, as ciderui's
   // own test writes it: Kit is internal here as there
-  ConsoleExample(part: "btn", id: "icon") {
+  Example(console: "btn", id: "icon") {
     [
       Button(
         type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
         children: [Lucide.copy()])
     ]
   },
-  ConsoleExample(part: "card", id: "list") {
+  Example(console: "card", id: "list") {
     [
       ConsoleCard(
         title: ["Crashes by App Version"],
@@ -253,7 +232,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "chart", id: "chart") {
+  Example(console: "chart", id: "chart") {
     [
       div(
         [Kit.page, "max-w-xl"],
@@ -269,7 +248,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "chart", id: "empty") {
+  Example(console: "chart", id: "empty") {
     [
       div(
         [Kit.page, "max-w-xl"],
@@ -280,7 +259,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "checkbox", id: "checkbox") {
+  Example(console: "checkbox", id: "checkbox") {
     [
       div(
         ["grid", "gap-3"],
@@ -291,7 +270,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "code", id: "code") {
+  Example(console: "code", id: "code") {
     [
       div(
         [Kit.page, "grid", "gap-3"],
@@ -303,7 +282,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "content", id: "content") {
+  Example(console: "content", id: "content") {
     [
       div(
         [Kit.page],
@@ -319,7 +298,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "content", id: "rhythm") {
+  Example(console: "content", id: "rhythm") {
     [
       div(
         [Kit.page],
@@ -334,7 +313,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "dialog", id: "dialog") {
+  Example(console: "dialog", id: "dialog") {
     [
       ConsoleButton(label: "Ignore…", action: .command("show-modal", for: "ignore")),
       ConsoleDialog(
@@ -344,7 +323,7 @@ let consoleExamples: [ConsoleExample] = [
         otherActions: [ConsoleButton(label: "Ignore", action: .submit(), variant: .filled)]),
     ]
   },
-  ConsoleExample(part: "disclosure", id: "disclosure") {
+  Example(console: "disclosure", id: "disclosure") {
     [
       div(
         [Kit.page, "grid", "gap-3"],
@@ -355,7 +334,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "dl", id: "dl") {
+  Example(console: "dl", id: "dl") {
     [
       ConsoleDescriptionList(items: [
         ConsoleDescriptionList.Item(term: "Release", details: ["2.4.1"]),
@@ -366,19 +345,19 @@ let consoleExamples: [ConsoleExample] = [
       ])
     ]
   },
-  ConsoleExample(part: "empty", id: "small") {
+  Example(console: "empty", id: "small") {
     [
       ConsoleEmptyState(
         size: .small, title: "No Data", detail: "Nothing was reported in this period.")
     ]
   },
-  ConsoleExample(part: "empty", id: "large") {
+  Example(console: "empty", id: "large") {
     [
       ConsoleEmptyState(
         size: .large, title: "No Projects", detail: "Create a project to get a DSN for your app.")
     ]
   },
-  ConsoleExample(part: "field", id: "fields") {
+  Example(console: "field", id: "fields") {
     [
       div(
         ["grid", "max-w-80", "gap-4"],
@@ -399,7 +378,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "field", id: "select") {
+  Example(console: "field", id: "select") {
     [
       ConsoleField(
         label: "Level", id: "level",
@@ -408,7 +387,7 @@ let consoleExamples: [ConsoleExample] = [
         ]), name: "level")
     ]
   },
-  ConsoleExample(part: "header", id: "page") {
+  Example(console: "header", id: "page") {
     [
       div(
         [Kit.page, "max-w-4xl"],
@@ -420,7 +399,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "header", id: "section") {
+  Example(console: "header", id: "section") {
     [
       div(
         [Kit.page, "max-w-4xl"],
@@ -433,7 +412,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "header", id: "back") {
+  Example(console: "header", id: "back") {
     [
       div(
         [Kit.page, "max-w-4xl"],
@@ -445,10 +424,10 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "link", id: "link") {
+  Example(console: "link", id: "link") {
     [div([Kit.page], [P(children: [textLink("#all", "See All")])])]
   },
-  ConsoleExample(part: "list", id: "list") {
+  Example(console: "list", id: "list") {
     [
       div(
         ["max-w-md"],
@@ -461,7 +440,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "list", id: "content") {
+  Example(console: "list", id: "content") {
     [
       div(
         ["max-w-md"],
@@ -474,7 +453,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "menu", id: "menu") {
+  Example(console: "menu", id: "menu") {
     [
       div(
         [Kit.menu],
@@ -485,7 +464,7 @@ let consoleExamples: [ConsoleExample] = [
       )
     ]
   },
-  ConsoleExample(part: "message", id: "message") {
+  Example(console: "message", id: "message") {
     [
       div(
         [Kit.page, "max-w-md"],
@@ -495,7 +474,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "page", id: "page") {
+  Example(console: "page", id: "page") {
     [
       div(
         [Kit.page, "grid", "gap-2", "p-6"],
@@ -505,7 +484,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "page", id: "type") {
+  Example(console: "page", id: "type") {
     [
       div(
         [Kit.page],
@@ -516,9 +495,32 @@ let consoleExamples: [ConsoleExample] = [
         })
     ]
   },
-  ConsoleExample(part: "prose", id: "prose") { try proseInside("prose") },
-  ConsoleExample(part: "prose", id: "code") { try proseInside("code") },
-  ConsoleExample(part: "section", id: "section") {
+  Example(console: "prose", id: "prose") {
+    prose(
+      """
+      <p>Deploy 41 of <b>shop</b> 2.4.0 (commit 9f3c2a1) at 2026-11-16 09:12 UTC. <a href="#">Open the deploy</a>.</p>
+      <p>Compared with the previous release 2.3.2 over the hour before the deploy.</p>
+      <h2>Verdict</h2>
+      <p>The crash in <code>Cart.total()</code> started with this release.</p>
+      <ul><li>412 users met it.</li><li>iOS 18.2 holds most of it.</li></ul>
+      <h3>Operations judged together</h3>
+      <ol><li>Open the cart.</li><li>Check out.</li></ol>
+      <table><thead><tr><th>Operation</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>GET /cart</td><td>120 ms</td><td>480 ms</td></tr><tr><td>POST /checkout</td><td>210 ms</td><td>230 ms</td></tr></tbody></table>
+      """)
+  },
+  Example(console: "prose", id: "code") {
+    prose(
+      """
+      <p>The deploy brought <code>git log 4e1a0b2..9f3c2a1</code>.</p>
+      <pre><code>Thread 0 Crashed:
+      0   Shop                 0x0000000100a4c2f8 Cart.total() + 120 (Cart.swift:42)
+      1   Shop                 0x0000000100a4b1d0 CheckoutView.body.getter + 88 (CheckoutView.swift:17)</code></pre>
+      <blockquote><p>Text a client sent, as it came.</p><p>Read it as data.</p></blockquote>
+      <hr>
+      <p>The rest is left out.</p>
+      """)
+  },
+  Example(console: "section", id: "section") {
     [
       div(
         [Kit.page, "max-w-4xl"],
@@ -529,7 +531,7 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "sidebar", id: "open") {
+  Example(console: "sidebar", id: "open") {
     [
       try piece(
         of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
@@ -537,20 +539,20 @@ let consoleExamples: [ConsoleExample] = [
       crashCartSidebar(),
     ]
   },
-  ConsoleExample(part: "sidebar", id: "sidebar") { [crashCartSidebar()] },
-  ConsoleExample(part: "skip", id: "skip") {
+  Example(console: "sidebar", id: "sidebar") { [crashCartSidebar()] },
+  Example(console: "skip", id: "skip") {
     [
       try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-skip"),
       div([Kit.page], [Main(id: "main", tabindex: -1, children: ["The page"])]),
     ]
   },
-  ConsoleExample(part: "status", id: "status") {
+  Example(console: "status", id: "status") {
     [div([Kit.page], [status("No response", .warning)])]
   },
-  ConsoleExample(part: "status", id: "detail") {
+  Example(console: "status", id: "detail") {
     [div([Kit.page], [status("No response", .warning, detail: "Timed out · 10 s")])]
   },
-  ConsoleExample(part: "status", id: "colors") {
+  Example(console: "status", id: "colors") {
     [
       div(
         [Kit.page, "flex", "flex-col", "gap-3"],
@@ -560,8 +562,54 @@ let consoleExamples: [ConsoleExample] = [
         ])
     ]
   },
-  ConsoleExample(part: "table", id: "stack") { [jobsTable()] },
-  ConsoleExample(part: "tabs", id: "many") {
+  Example(console: "table", id: "stack") { [jobsTable()] },
+  Example(console: "table", id: "table") {
+    [
+      ConsoleTable(
+        column: ConsoleTableColumn(label: "Version") { (release: Release) in
+          ConsoleTableCell(href: release.href, label: release.version, detail: release.platform)
+        },
+        otherColumns: [
+          ConsoleTableColumn(label: "Released") { $0.released },
+          ConsoleTableColumn(label: "Crashes", figure: true) { $0.crashes },
+        ],
+        rows: [
+          Release(
+            href: "#v1", version: "2025.10.16", platform: "iOS", released: "Oct 16", crashes: "86"),
+          Release(
+            href: "#v2", version: "2026.04.24", platform: "iOS", released: "Apr 24", crashes: "18"),
+          Release(href: nil, version: "2.12", platform: "iOS", released: "Jan 3", crashes: "11"),
+        ])
+    ]
+  },
+  Example(console: "table", id: "selected") {
+    [
+      ConsoleTable(
+        column: ConsoleTableColumn(label: "Select") { (issue: Issue) in
+          ConsoleCheckbox(
+            label: "", name: "issue", value: issue.value, checked: issue.selected,
+            aria: ARIA(label: "Select \(issue.name)"))
+        },
+        otherColumns: [
+          ConsoleTableColumn(label: "Issue") {
+            ConsoleTableCell(href: $0.href, label: $0.name, detail: $0.place)
+          },
+          ConsoleTableColumn(label: "Events", figure: true) { $0.events },
+          ConsoleTableColumn(label: "Last Seen", figure: true) { $0.lastSeen },
+        ],
+        rows: [
+          Issue(
+            value: "npe", href: "#npe", name: "NullPointerException",
+            place: "CartFragment in renderItems", events: "348", lastSeen: "3h ago",
+            selected: true),
+          Issue(
+            value: "abrt", href: "#abrt", name: "SIGABRT",
+            place: "CheckoutViewController.total.getter", events: "281", lastSeen: "3h ago",
+            selected: false),
+        ])
+    ]
+  },
+  Example(console: "tabs", id: "many") {
     [
       ConsoleTabs(
         ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "#overview"),
@@ -574,7 +622,7 @@ let consoleExamples: [ConsoleExample] = [
         ], current: "#overview")
     ]
   },
-  ConsoleExample(part: "tabs", id: "tabs") {
+  Example(console: "tabs", id: "tabs") {
     [
       ConsoleTabs(
         ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "#overview"),
@@ -590,6 +638,24 @@ struct Version {
   let href: URLValue
   let name: String
   let crashes: String
+}
+
+struct Release {
+  let href: URLValue?
+  let version: String
+  let platform: String
+  let released: String
+  let crashes: String
+}
+
+struct Issue {
+  let value: String
+  let href: URLValue
+  let name: String
+  let place: String
+  let events: String
+  let lastSeen: String
+  let selected: Bool
 }
 
 struct Job {

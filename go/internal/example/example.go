@@ -11,12 +11,14 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/at-least/ciderui/go/internal/document"
 	markup "github.com/at-least/ciderui/internal/example"
 	"github.com/newlix/thtml"
+	"golang.org/x/net/html"
 )
 
 // Render returns node's HTML with ' and &quot; matching example files, panicking when ciderui.CheckMarkup refuses it.
@@ -25,22 +27,67 @@ func Render(node thtml.Node) string {
 	if err := node.Render(&buf); err != nil {
 		panic(err)
 	}
-	html := strings.NewReplacer("&#39;", "'", "&#34;", "&quot;").Replace(buf.String())
-	document.PanicIfRefused("example.Render", html)
-	return html
+	written := strings.NewReplacer("&#39;", "'", "&#34;", "&quot;").Replace(buf.String())
+	document.PanicIfRefused("example.Render", written)
+	return written
 }
 
-// Check fails when node does not render as the example at path, relative to the calling test's directory.
+// Check fails when node does not render as the example at path, relative to the calling test's directory. The
+// examples are the Swift kit's writing (decisions 78, 79), so the two are compared as the parser reads them, Normalized.
 func Check(tb testing.TB, node thtml.Node, path string) {
 	tb.Helper()
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		panic(err)
 	}
-	if message := difference(path, Render(node), markup.Trimmed(string(raw))); message != "" {
+	if message := difference(path, Normalized(Render(node)), Normalized(markup.Trimmed(string(raw)))); message != "" {
 		tb.Errorf("%s", message)
 	}
 }
+
+// Normalized writes html again as the HTML parser reads it, so thtml's and TypedHTML's spellings of one markup are
+// equal: a start tag's attributes in name order, a boolean attribute whose value is empty or its name bare (`hidden`
+// for `hidden="hidden"`), an <svg>'s xmlns dropped (the parser puts it in that namespace either way), a self-closed
+// element as its start and end tags, character references decoded.
+func Normalized(text string) string {
+	var out strings.Builder
+	tokens := html.NewTokenizer(strings.NewReader(text))
+	for {
+		kind := tokens.Next()
+		read := tokens.Token()
+		switch kind {
+		case html.ErrorToken:
+			return out.String()
+		case html.StartTagToken, html.SelfClosingTagToken:
+			attrs := slices.DeleteFunc(read.Attr, func(a html.Attribute) bool { return read.Data == "svg" && a.Key == "xmlns" })
+			slices.SortFunc(attrs, func(a, b html.Attribute) int { return strings.Compare(a.Key, b.Key) })
+			out.WriteString("<" + read.Data)
+			for _, attr := range attrs {
+				if booleanAttributes[attr.Key] && (attr.Val == "" || attr.Val == attr.Key) {
+					out.WriteString(" " + attr.Key)
+				} else {
+					out.WriteString(" " + attr.Key + "=" + strconv.Quote(attr.Val))
+				}
+			}
+			out.WriteString(">")
+			if kind == html.SelfClosingTagToken && !voidElements[read.Data] {
+				out.WriteString("</" + read.Data + ">")
+			}
+		case html.EndTagToken:
+			out.WriteString("</" + read.Data + ">")
+		case html.TextToken:
+			out.WriteString(read.Data)
+		case html.CommentToken, html.DoctypeToken:
+			out.WriteString(read.String())
+		}
+	}
+}
+
+// the boolean attributes the examples write (common-microsyntaxes.html: the empty string or the name)
+var booleanAttributes = map[string]bool{"autofocus": true, "checked": true, "disabled": true, "formnovalidate": true, "hidden": true, "inert": true, "multiple": true, "novalidate": true, "open": true, "readonly": true, "required": true, "selected": true}
+
+// syntax.html's void elements
+var voidElements = map[string]bool{"area": true, "base": true, "br": true, "col": true, "embed": true, "hr": true, "img": true, "input": true, "link": true, "meta": true, "source": true, "track": true, "wbr": true}
 
 func difference(path, got, want string) string {
 	if got == want {

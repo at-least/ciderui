@@ -1,7 +1,8 @@
-import ExampleSupport
 import Foundation
 import Testing
 import TypedHTML
+
+@testable import examples
 
 @Test func readmesExampleIsReadmeExampleSwift() throws {
   let readme = try repositoryFile("README.md")

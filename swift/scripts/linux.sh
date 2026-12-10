@@ -15,11 +15,11 @@ grep -qx "$sdk" <<<"$("$swift" sdk list)" || {
   exit 1
 }
 for arch in x86_64 aarch64; do
-  for product in CiderSite CiderConsole CiderIcons; do
+  for product in CiderSite CiderConsole CiderIcons CiderFonts; do
     # Apart from .build, which holds the Xcode toolchain's macOS build.
     "$swift" build --swift-sdk $arch-swift-linux-musl --scratch-path .build/static-linux --product $product --quiet
   done
-  echo "linux: CiderSite, CiderConsole and CiderIcons build for $arch-swift-linux-musl"
+  echo "linux: CiderSite, CiderConsole, CiderIcons and CiderFonts build for $arch-swift-linux-musl"
 done
 # The container's .build is a named volume, so the Linux build is incremental; one per checkout, so two worktrees'
 # runs do not build into one.

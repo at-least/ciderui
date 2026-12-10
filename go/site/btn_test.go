@@ -45,7 +45,7 @@ func TestBtnRendersTheExamples(t *testing.T) {
 		{"sizes", flows{buyLink(primary, medium), buyLink(primary, large)}},
 		{"variants", flows{buyLink(primary, medium), buyLink(secondary, medium), buyLink(site.BtnVariantSecondaryNeutral, medium)}},
 		{"disabled", flows{disabled(primary), disabled(secondary)}},
-		{"dark", thtml.Section{Class: []thtml.Class{"cui-dark"}, Children: []thtml.Flow{learn, buyLink(secondary, large)}}},
+		{"dark", thtml.Section{Class: []thtml.Class{"cui-dark"}, Children: []thtml.Flow{learn, thtml.Text(" "), buyLink(secondary, large)}}},
 	} {
 		example.Check(t, tc.node, "../../components/site/btn/examples/"+tc.path+".html")
 	}

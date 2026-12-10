@@ -1,9 +1,9 @@
-import ExampleSupport
 import Foundation
 import Testing
 import TypedHTML
 
 @testable import CiderConsole
+@testable import examples
 
 @Test func theConsoleTypeLadderIsConsolePageCSS() throws {
   let css = try repositoryFile("components/console/console-page/console-page.css")

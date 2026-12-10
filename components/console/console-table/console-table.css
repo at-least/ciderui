@@ -52,14 +52,14 @@
        colors drop a shadow. Before the checkbox cell's touch padding, which
        keeps its room */
     @media (forced-colors: active) {
-      :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
+      :where(tbody tr:has(> td > .cui-console-checkbox > .cui-console-checkbox-input:checked)) > :first-child {
         padding-inline-start: 5px;
         border-inline-start: 3px solid Highlight;
       }
     }
 
     @media (pointer: coarse) {
-      :where(th, td):has(> .cui-console-checkbox) {
+      :where(td):has(> .cui-console-checkbox) {
         padding-inline: 14.5px;
       }
     }
@@ -80,7 +80,7 @@
       }
     }
 
-    :where(tbody tr:has(> :is(td, th) > .cui-console-checkbox > .cui-console-checkbox-input:checked)) {
+    :where(tbody tr:has(> td > .cui-console-checkbox > .cui-console-checkbox-input:checked)) {
       background-color: var(--cui-c-console-brand-fill-quaternary);
     }
 
@@ -148,6 +148,30 @@
 
       :where(td:not([data-label]), td[data-label=""])::before {
         content: none;
+      }
+
+      /* guessed, no reference stacks a table: a cell with no label is its row's title, its detail under it as on a
+         desktop; a labeled cell's detail is a line of its own at the end. After :where(td)'s display: same
+         specificity */
+      :where(td:not([data-label])) {
+        display: block;
+      }
+
+      :where(td[data-label]:has(> .cui-console-table-detail)) {
+        flex-wrap: wrap;
+        row-gap: 0;
+      }
+
+      :where(td[data-label] > .cui-console-table-detail) {
+        flex-basis: 100%;
+        text-align: end;
+      }
+
+      /* more specific than :where(td)'s padding: the checkbox keeps its room on a touch screen */
+      @media (pointer: coarse) {
+        :where(td):has(> .cui-console-checkbox) {
+          padding-inline: 14.5px;
+        }
       }
 
       /* after :where(td)'s display: same specificity */

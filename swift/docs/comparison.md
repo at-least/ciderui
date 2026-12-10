@@ -85,7 +85,7 @@ trap in each element a part builds of them, not counted:
 | 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang: LanguageTag)`: a `String` does not compile (`page-lang-from-string`); `""` traps where `Document` takes it | runtime (lang) |
 | 32 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `SiteStylesheet.path` (decision 90) | by construction |
 | 33 | `site.Page` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | a site's test calls `page.document.check()`; every example is checked as a fragment | check() |
-| 34 | the same on `CheckMarkup`'s kit rules | gone for a site's own markup: no part sees an element the site builds; the parts' own cannot break them (`Kit` internal, `kit-class`; its classes held to ciderui's stylesheets) | gone |
+| 34 | the same on `CheckMarkup`'s kit rules | gone for a site's own markup: no part sees an element the site builds; the parts' own cannot break them (`Kit` `package`, `kit-class`; its classes held to ciderui's stylesheets) | gone |
 | 35 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` holding the kit's class (but `TypeStyle`'s, `Scheme`'s) traps | runtime (kit class) |
 
 ## The console set's checks
