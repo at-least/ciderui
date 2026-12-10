@@ -3,6 +3,7 @@
 import TypedHTML
 
 extension Lucide {
+  @_alwaysEmitIntoClient
   public static func aArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16,6 +17,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func aArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -29,6 +31,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func aLargeSmall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -42,6 +45,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func accessibility(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -56,6 +60,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func activity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -66,6 +71,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -79,6 +85,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func airVent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -92,6 +99,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func airplay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -103,6 +111,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alarmClockCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -118,6 +127,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alarmClockMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -133,6 +143,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alarmClockOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -148,6 +159,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alarmClockPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -164,6 +176,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alarmClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -179,6 +192,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alarmSmoke(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -193,6 +207,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignCenterHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -207,6 +222,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignCenterVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -221,6 +237,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignEndHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -233,6 +250,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignEndVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -245,6 +263,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalDistributeCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -260,6 +279,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalDistributeEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -273,6 +293,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalDistributeStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -286,6 +307,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -298,6 +320,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalJustifyEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -310,6 +333,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalJustifyStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -322,6 +346,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalSpaceAround(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -334,6 +359,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignHorizontalSpaceBetween(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -347,6 +373,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignStartHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -359,6 +386,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignStartVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -371,6 +399,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalDistributeCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -386,6 +415,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalDistributeEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -399,6 +429,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalDistributeStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -412,6 +443,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -424,6 +456,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalJustifyEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -436,6 +469,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalJustifyStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -448,6 +482,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalSpaceAround(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -460,6 +495,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func alignVerticalSpaceBetween(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -473,6 +509,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ambulance(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -489,6 +526,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ampersand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -500,6 +538,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ampersands(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -511,6 +550,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func amphora(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -526,6 +566,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func anchor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -539,6 +580,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func angle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -550,6 +592,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func antenna(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -565,6 +608,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func anvil(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -579,6 +623,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func aperture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -595,6 +640,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func appWindowMac(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -608,6 +654,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func appWindow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -621,6 +668,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func apple(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -632,6 +680,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func archiveRestore(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -646,6 +695,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func archiveX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -659,6 +709,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func archive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -671,6 +722,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func armchair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -684,6 +736,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func armenianDram(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -696,6 +749,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigDownDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -707,6 +761,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -717,6 +772,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigLeftDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -728,6 +784,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -738,6 +795,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigRightDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -749,6 +807,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -759,6 +818,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigUpDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -770,6 +830,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowBigUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -780,6 +841,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDown01(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -794,6 +856,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDown10(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -808,6 +871,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownAZ(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -822,6 +886,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -834,6 +899,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -845,6 +911,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownNarrowWide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -859,6 +926,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -870,6 +938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownToDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -882,6 +951,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -894,6 +964,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -907,6 +978,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownWideNarrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -921,6 +993,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDownZA(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -935,6 +1008,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -946,6 +1020,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowLeftFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -958,6 +1033,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowLeftRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -971,6 +1047,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowLeftToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -983,6 +1060,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -994,6 +1072,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowRightFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1006,6 +1085,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowRightLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1019,6 +1099,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowRightToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1031,6 +1112,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1042,6 +1124,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUp01(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1056,6 +1139,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUp10(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1070,6 +1154,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpAZ(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1084,6 +1169,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1097,6 +1183,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpFromDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1109,6 +1196,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1121,6 +1209,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1132,6 +1221,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpNarrowWide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1146,6 +1236,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1157,6 +1248,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1169,6 +1261,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpWideNarrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1183,6 +1276,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUpZA(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1197,6 +1291,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1208,6 +1303,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func arrowsUpFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1222,6 +1318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func asterisk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1234,6 +1331,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func astroid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1244,6 +1342,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func atSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1255,6 +1354,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func atom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1267,6 +1367,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func audioLinesOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1285,6 +1386,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func audioLinesX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1302,6 +1404,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func audioLines(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1317,6 +1420,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func audioWaveform(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1327,6 +1431,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func avocado(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1338,6 +1443,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func award(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1349,6 +1455,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func axe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1360,6 +1467,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func axis3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1373,6 +1481,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func baby(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1386,6 +1495,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func backpack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1400,6 +1510,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bacon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1411,6 +1522,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1423,6 +1535,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeCent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1435,6 +1548,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1446,6 +1560,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeDollarSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1458,6 +1573,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeEuro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1470,6 +1586,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeIndianRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1483,6 +1600,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeInfo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1495,6 +1613,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeJapaneseYen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1509,6 +1628,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1520,6 +1640,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgePercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1533,6 +1654,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1545,6 +1667,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgePoundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1558,6 +1681,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1570,6 +1694,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeRussianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1582,6 +1707,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeSwissFranc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1595,6 +1721,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeTurkishLira(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1607,6 +1734,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badgeX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1619,6 +1747,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func badge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1629,6 +1758,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func baggageClaim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1643,6 +1773,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func balloon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1655,6 +1786,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1666,6 +1798,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func banana(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1677,6 +1810,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bandage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1693,6 +1827,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bangladeshiTaka(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1704,6 +1839,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func banknoteArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1719,6 +1855,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func banknoteArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1734,6 +1871,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func banknoteCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1748,6 +1886,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func banknoteX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1763,6 +1902,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func banknote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1775,6 +1915,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func barcode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1789,6 +1930,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func barrel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1803,6 +1945,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func baseline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1815,6 +1958,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bath(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1829,6 +1973,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func batteryCharging(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1842,6 +1987,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func batteryFull(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1856,6 +2002,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func batteryLow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1868,6 +2015,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func batteryMedium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1881,6 +2029,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func batteryPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1895,6 +2044,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func batteryWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1909,6 +2059,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func battery(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1920,6 +2071,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func beaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1932,6 +2084,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func beanOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1945,6 +2098,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bean(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1956,6 +2110,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bedDouble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1969,6 +2124,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bedSingle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1981,6 +2137,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1994,6 +2151,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func beefOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2009,6 +2167,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func beef(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2021,6 +2180,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func beerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2038,6 +2198,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func beer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2052,6 +2213,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func belarusianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2063,6 +2225,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2076,6 +2239,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2088,6 +2252,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2103,6 +2268,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2115,6 +2281,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2128,6 +2295,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2141,6 +2309,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bellRing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2154,6 +2323,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2165,6 +2335,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func betweenHorizontalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2177,6 +2348,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func betweenHorizontalStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2189,6 +2361,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func betweenVerticalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2201,6 +2374,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func betweenVerticalStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2213,6 +2387,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bicepsFlexed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2225,6 +2400,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bike(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2238,6 +2414,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func binary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2253,6 +2430,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func binoculars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2268,6 +2446,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func biohazard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2287,6 +2466,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bird(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2302,6 +2482,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func birdhouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2317,6 +2498,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bitcoin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2327,6 +2509,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func blend(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2338,6 +2521,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func blender(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2353,6 +2537,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func blinds(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2369,6 +2554,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func blocks(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2380,6 +2566,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bluetoothConnected(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2392,6 +2579,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bluetoothOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2404,6 +2592,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bluetoothSearching(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2416,6 +2605,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bluetooth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2426,6 +2616,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bold(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2436,6 +2627,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bolt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2447,6 +2639,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bomb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2459,6 +2652,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func boneFracture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2474,6 +2668,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2484,6 +2679,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookA(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2496,6 +2692,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2508,6 +2705,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookAudio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2521,6 +2719,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookBookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2532,6 +2731,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2543,6 +2743,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookCopy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2555,6 +2756,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2575,6 +2777,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2587,6 +2790,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookHeadphones(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2600,6 +2804,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2611,6 +2816,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookImage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2623,6 +2829,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2637,6 +2844,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2650,6 +2858,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2661,6 +2870,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookOpenCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2673,6 +2883,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookOpenText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2688,6 +2899,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2699,6 +2911,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2711,6 +2924,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2724,6 +2938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2736,6 +2951,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2749,6 +2965,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookUp2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2763,6 +2980,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2775,6 +2993,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2787,6 +3006,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2799,6 +3019,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func book(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2809,6 +3030,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookmarkCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2820,6 +3042,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookmarkMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2831,6 +3054,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookmarkOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2843,6 +3067,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookmarkPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2855,6 +3080,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookmarkX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2867,6 +3093,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2877,6 +3104,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func boomBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2893,6 +3121,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func botMessageSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2908,6 +3137,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func botOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2924,6 +3154,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2939,6 +3170,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bottleWine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2950,6 +3182,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bowArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2964,6 +3197,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func box(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2976,6 +3210,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func boxes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2997,6 +3232,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func braces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3008,6 +3244,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brackets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3019,6 +3256,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brainCircuit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3040,6 +3278,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brainCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3064,6 +3303,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brainOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3083,6 +3323,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3100,6 +3341,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brickWallFire(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3116,6 +3358,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brickWallShield(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3133,6 +3376,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brickWall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3150,6 +3394,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bridge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3165,6 +3410,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func briefcaseBusiness(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3178,6 +3424,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func briefcaseConveyorBelt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3194,6 +3441,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func briefcaseMedical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3209,6 +3457,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func briefcasePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3222,6 +3471,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func briefcase(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3233,6 +3483,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bringToFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3245,6 +3496,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func broccoli(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3258,6 +3510,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func broomSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3277,6 +3530,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func broom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3290,6 +3544,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brushCleaning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3303,6 +3558,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func brush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3315,6 +3571,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bubbles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3328,6 +3585,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bugOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3349,6 +3607,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bugPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3367,6 +3626,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3387,6 +3647,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func buildingComplexPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3404,6 +3665,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func buildingComplex(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3418,6 +3680,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func building(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3438,6 +3701,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func busFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3456,6 +3720,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func bus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3472,6 +3737,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cableCar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3489,6 +3755,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3505,6 +3772,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cakeSlice(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3518,6 +3786,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3536,6 +3805,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calculator(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3555,6 +3825,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendar1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3569,6 +3840,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3584,6 +3856,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3599,6 +3872,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarCheck2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3619,6 +3893,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3633,6 +3908,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarChevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3648,6 +3924,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarChevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3663,6 +3940,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3678,6 +3956,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3700,6 +3979,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarDays(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3719,6 +3999,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarFold(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3732,6 +4013,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3746,6 +4028,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarMinus2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3760,6 +4043,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3774,6 +4058,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3789,6 +4074,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarPlus2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3804,6 +4090,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3819,6 +4106,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarRange(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3836,6 +4124,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3851,6 +4140,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3868,6 +4158,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarX2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3883,6 +4174,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendarX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3898,6 +4190,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3911,6 +4204,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func calendars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3926,6 +4220,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cameraOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3939,6 +4234,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func camera(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3950,6 +4246,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func canSoda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3965,6 +4262,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func can(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3978,6 +4276,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func candyCane(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3992,6 +4291,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func candyOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4008,6 +4308,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func candy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4022,6 +4323,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cannabisOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4037,6 +4339,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cannabis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4048,6 +4351,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func captionsOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4063,6 +4367,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func captions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4074,6 +4379,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func carBattery(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4089,6 +4395,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func carFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4104,6 +4411,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func carTaxiFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4120,6 +4428,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func car(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4133,6 +4442,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func caravan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4146,6 +4456,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cardSim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4159,6 +4470,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func carrot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4171,6 +4483,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cartonOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4186,6 +4499,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func carton(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4197,6 +4511,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func caseLower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4210,6 +4525,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func caseSensitive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4223,6 +4539,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func caseUpper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4235,6 +4552,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cassetteTape(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4249,6 +4567,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cast(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4262,6 +4581,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func castle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4279,6 +4599,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4292,6 +4613,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cctvOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4307,6 +4629,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cctv(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4321,6 +4644,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func certificate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4335,6 +4659,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartArea(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4346,6 +4671,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartBarBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4358,6 +4684,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartBarDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4371,6 +4698,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartBarIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4384,6 +4712,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartBarStacked(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4398,6 +4727,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartBar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4411,6 +4741,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartCandlestick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4427,6 +4758,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartColumnBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4439,6 +4771,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartColumnDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4452,6 +4785,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartColumnIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4465,6 +4799,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartColumnStacked(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4479,6 +4814,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartColumn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4492,6 +4828,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4505,6 +4842,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4516,6 +4854,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartNetwork(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4532,6 +4871,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartNoAxesColumnDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4544,6 +4884,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartNoAxesColumnIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4556,6 +4897,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartNoAxesColumn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4568,6 +4910,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartNoAxesCombined(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4583,6 +4926,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartNoAxesGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4595,6 +4939,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartPie(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4606,6 +4951,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartScatter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4621,6 +4967,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chartSpline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4632,6 +4979,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func checkCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4643,6 +4991,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func checkLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4655,6 +5004,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func check(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4665,6 +5015,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chefHat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4676,6 +5027,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cherry(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4689,6 +5041,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chessBishop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4702,6 +5055,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chessKing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4715,6 +5069,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chessKnight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4729,6 +5084,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chessPawn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4743,6 +5099,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chessQueen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4760,6 +5117,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chessRook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4776,6 +5134,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4786,6 +5145,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronFirst(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4797,6 +5157,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronLast(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4808,6 +5169,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4818,6 +5180,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4828,6 +5191,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4838,6 +5202,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4849,6 +5214,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4860,6 +5226,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsLeftRightEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4874,6 +5241,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsLeftRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4885,6 +5253,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4896,6 +5265,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsRightLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4907,6 +5277,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4918,6 +5289,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4929,6 +5301,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func chevronsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4940,6 +5313,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func church(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4954,6 +5328,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cigaretteOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4969,6 +5344,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cigarette(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4983,6 +5359,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4995,6 +5372,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5007,6 +5385,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5019,6 +5398,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowOutDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5031,6 +5411,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowOutDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5043,6 +5424,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowOutUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5055,6 +5437,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowOutUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5067,6 +5450,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5079,6 +5463,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5091,6 +5476,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleCheckBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5102,6 +5488,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5113,6 +5500,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5124,6 +5512,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5135,6 +5524,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5146,6 +5536,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5157,6 +5548,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronsDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5169,6 +5561,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5181,6 +5574,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5193,6 +5587,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleChevronsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5205,6 +5600,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleDashedCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5223,6 +5619,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5240,6 +5637,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleDivide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5253,6 +5651,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleDollarSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5265,6 +5664,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleDotDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5283,6 +5683,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5294,6 +5695,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5307,6 +5709,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleEqual(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5319,6 +5722,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleEuro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5331,6 +5735,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleFadingArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5347,6 +5752,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleFadingPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5362,6 +5768,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleFadingPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5378,6 +5785,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleGauge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5390,6 +5798,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5401,6 +5810,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5413,6 +5823,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleParkingOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5428,6 +5839,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleParking(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5439,6 +5851,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5451,6 +5864,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5464,6 +5878,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePile(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5479,6 +5894,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5490,6 +5906,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5502,6 +5919,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePoundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5515,6 +5933,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circlePower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5527,6 +5946,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5539,6 +5959,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleSlash2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5550,6 +5971,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5561,6 +5983,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleSmall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5571,6 +5994,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5582,6 +6006,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleStop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5593,6 +6018,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleUserRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5605,6 +6031,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5617,6 +6044,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circleX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5629,6 +6057,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5639,6 +6068,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func circuitBoard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5653,6 +6083,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func citrus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5666,6 +6097,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clapperboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5679,6 +6111,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clefAlto(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5691,6 +6124,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clefBass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5704,6 +6138,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clefTreble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5714,6 +6149,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5726,6 +6162,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5740,6 +6177,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardCopy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5754,6 +6192,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardList(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5769,6 +6208,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5781,6 +6221,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardPaste(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5795,6 +6236,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardPenLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5809,6 +6251,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5822,6 +6265,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5835,6 +6279,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5849,6 +6294,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboardX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5862,6 +6308,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clipboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5873,6 +6320,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5884,6 +6332,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock10(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5895,6 +6344,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock11(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5906,6 +6356,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock12(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5917,6 +6368,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5928,6 +6380,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5939,6 +6392,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5950,6 +6404,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5961,6 +6416,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock6(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5972,6 +6428,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock7(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5983,6 +6440,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock8(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5994,6 +6452,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock9(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6005,6 +6464,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6018,6 +6478,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6031,6 +6492,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6044,6 +6506,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6057,6 +6520,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6070,6 +6534,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6082,6 +6547,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockFading(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6097,6 +6563,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clockPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6110,6 +6577,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6121,6 +6589,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func closedCaption(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6133,6 +6602,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6145,6 +6615,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudBackup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6157,6 +6628,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6168,6 +6640,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6186,6 +6659,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudDownload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6198,6 +6672,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudDrizzle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6214,6 +6689,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudFog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6226,6 +6702,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudHail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6242,6 +6719,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudLightning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6253,6 +6731,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudMoonRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6266,6 +6745,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudMoon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6277,6 +6757,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6289,6 +6770,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudRainWind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6302,6 +6784,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6315,6 +6798,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6331,6 +6815,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudSunRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6348,6 +6833,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudSun(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6363,6 +6849,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6377,6 +6864,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudUpload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6389,6 +6877,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloud(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6399,6 +6888,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cloudy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6410,6 +6900,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func clover(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6422,6 +6913,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func club(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6433,6 +6925,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func codeXml(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6445,6 +6938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func code(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6456,6 +6950,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func coffee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6469,6 +6964,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6492,6 +6988,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func coins(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6505,6 +7002,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func columns2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6516,6 +7014,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func columns3Cog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6537,6 +7036,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func columns3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6549,6 +7049,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func columns4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6562,6 +7063,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func combine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6577,6 +7079,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func command(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6587,6 +7090,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func compass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6598,6 +7102,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func component(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6611,6 +7116,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func computer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6625,6 +7131,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func conciergeBell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6638,6 +7145,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6649,6 +7157,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func construction(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6666,6 +7175,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func contactRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6680,6 +7190,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func contact(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6694,6 +7205,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func container(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6708,6 +7220,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func contrast(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6719,6 +7232,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cookie(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6737,6 +7251,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cookingPot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6750,6 +7265,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copyCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6762,6 +7278,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copyMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6774,6 +7291,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copyPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6787,6 +7305,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copySlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6799,6 +7318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copyX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6812,6 +7332,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6823,6 +7344,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copyleft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6834,6 +7356,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func copyright(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6845,6 +7368,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6856,6 +7380,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6867,6 +7392,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerLeftDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6878,6 +7404,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerLeftUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6889,6 +7416,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerRightDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6900,6 +7428,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerRightUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6911,6 +7440,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6922,6 +7452,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cornerUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6933,6 +7464,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cpuAi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6958,6 +7490,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cpu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6981,6 +7514,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creativeCommons(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6993,6 +7527,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creditCardCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7006,6 +7541,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creditCardMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7019,6 +7555,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creditCardPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7033,6 +7570,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creditCardReader(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7046,6 +7584,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creditCardX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7060,6 +7599,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func creditCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7072,6 +7612,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func croissant(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7086,6 +7627,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func crop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7097,6 +7639,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cross(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7107,6 +7650,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func crosshair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7121,6 +7665,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func crown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7132,6 +7677,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cuboid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7144,6 +7690,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cupSoda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7157,6 +7704,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cupcake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7173,6 +7721,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func currency(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7187,6 +7736,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func cylinder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7198,6 +7748,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dam(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7214,6 +7765,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7229,6 +7781,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7244,6 +7797,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseBackup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7259,6 +7813,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7273,6 +7828,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7287,6 +7843,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databasePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7302,6 +7859,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7317,6 +7875,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7333,6 +7892,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func databaseZap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7347,6 +7907,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func database(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7359,6 +7920,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func decimalsArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7372,6 +7934,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func decimalsArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7386,6 +7949,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func delete(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7398,6 +7962,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dessert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7410,6 +7975,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func diameter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7424,6 +7990,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func diamondMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7435,6 +8002,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func diamondPercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7448,6 +8016,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func diamondPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7460,6 +8029,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func diamond(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7470,6 +8040,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dice1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7481,6 +8052,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dice2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7493,6 +8065,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dice3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7506,6 +8079,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dice4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7520,6 +8094,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dice5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7535,6 +8110,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dice6(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7551,6 +8127,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dices(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7566,6 +8143,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func diff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7578,6 +8156,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func disc2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7590,6 +8169,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func disc3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7603,6 +8183,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func discAlbum(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7615,6 +8196,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func disc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7626,6 +8208,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func divide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7638,6 +8221,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dnaOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7657,6 +8241,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dna(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7677,6 +8262,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7689,6 +8275,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7703,6 +8290,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dollarSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7714,6 +8302,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dome(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7729,6 +8318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func donut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7740,6 +8330,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func doorClosedCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7761,6 +8352,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func doorClosedLocked(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7775,6 +8367,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func doorClosedPackage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7789,6 +8382,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func doorClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7801,6 +8395,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func doorOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7815,6 +8410,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func doorStairwell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7829,6 +8425,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7839,6 +8436,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func download(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7851,6 +8449,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func draftingCompass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7865,6 +8464,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func drama(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7882,6 +8482,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func drill(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7897,6 +8498,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func drone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7915,6 +8517,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dropletOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7927,6 +8530,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func droplet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7937,6 +8541,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func droplets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7948,6 +8553,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func drum(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7964,6 +8570,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func drumstick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7975,6 +8582,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func dumbbell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7989,6 +8597,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func earOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8003,6 +8612,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ear(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8014,6 +8624,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func earthLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8029,6 +8640,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func earth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8042,6 +8654,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eclipse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8053,6 +8666,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eggFried(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8064,6 +8678,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eggOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8076,6 +8691,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func egg(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8086,6 +8702,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eighthNote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8097,6 +8714,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eighthNotes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8109,6 +8727,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eject(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8120,6 +8739,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ellipse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8130,6 +8750,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ellipsisVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8142,6 +8763,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ellipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8154,6 +8776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func engine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8168,6 +8791,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func equalApproximatelyNot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8180,6 +8804,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func equalApproximately(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8191,6 +8816,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func equalNot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8203,6 +8829,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func equal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8214,6 +8841,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eraser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8225,6 +8853,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ethernetPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8239,6 +8868,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func euro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8251,6 +8881,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func evCharger(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8265,6 +8896,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func expand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8282,6 +8914,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func externalLink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8294,6 +8927,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eyeClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8308,6 +8942,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eyeDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8326,6 +8961,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eyeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8339,6 +8975,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func eye(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8350,6 +8987,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceAngry(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8365,6 +9003,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceExpressionless(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8378,6 +9017,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceGrinning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8391,6 +9031,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceNeutral(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8404,6 +9045,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceSlightlyFrowning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8417,6 +9059,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceSlightlySmilingPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8432,6 +9075,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faceSlightlySmiling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8445,6 +9089,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func factory(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8458,6 +9103,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8469,6 +9115,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fastForward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8480,6 +9127,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func faucet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8496,6 +9144,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func feather(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8508,6 +9157,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fence(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8524,6 +9174,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ferrisWheel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8542,6 +9193,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileArchive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8557,6 +9209,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileAxis3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8570,6 +9223,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileBadge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8583,6 +9237,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8597,6 +9252,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileBracesCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8610,6 +9266,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileBraces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8623,6 +9280,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileChartColumnIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8637,6 +9295,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileChartColumn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8651,6 +9310,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileChartLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8663,6 +9323,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileChartPie(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8676,6 +9337,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileCheckCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8688,6 +9350,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8700,6 +9363,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8713,6 +9377,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileCodeCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8726,6 +9391,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8739,6 +9405,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8760,6 +9427,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileDiff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8773,6 +9441,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileDigit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8787,6 +9456,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8800,6 +9470,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileExclamationPoint(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8812,6 +9483,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileHeadphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8824,6 +9496,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8836,6 +9509,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileImage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8849,6 +9523,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileInput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8862,6 +9537,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8876,6 +9552,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8889,6 +9566,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileMinusCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8901,6 +9579,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8913,6 +9592,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileMusic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8926,6 +9606,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileOutput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8939,6 +9620,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func filePenLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8952,6 +9634,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func filePen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8964,6 +9647,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func filePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8976,6 +9660,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func filePlusCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8989,6 +9674,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func filePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9002,6 +9688,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9014,6 +9701,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileScan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9029,6 +9717,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileSearchCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9042,6 +9731,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9055,6 +9745,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileSignal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9069,6 +9760,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileSliders(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9084,6 +9776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileSpreadsheet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9099,6 +9792,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileStack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9111,6 +9805,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileSymlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9123,6 +9818,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileTerminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9136,6 +9832,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9150,6 +9847,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileTypeCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9164,6 +9862,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9178,6 +9877,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9191,6 +9891,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9204,6 +9905,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileVideoCamera(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9217,6 +9919,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileVolume(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9230,6 +9933,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileXCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9243,6 +9947,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fileX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9256,6 +9961,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func file(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9267,6 +9973,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func files(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9279,6 +9986,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func film(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9296,6 +10004,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fingerprintPattern(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9314,6 +10023,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fireExtinguisher(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9329,6 +10039,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fishOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9341,6 +10052,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fishSymbol(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9351,6 +10063,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fish(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9366,6 +10079,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fishingHook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9378,6 +10092,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fishingRod(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9390,6 +10105,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flagOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9403,6 +10119,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flagTriangleLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9413,6 +10130,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flagTriangleRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9423,6 +10141,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9433,6 +10152,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flameKindling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9445,6 +10165,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flame(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9455,6 +10176,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flashlightOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9469,6 +10191,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flashlight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9481,6 +10204,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flaskConicalOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9496,6 +10220,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flaskConical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9508,6 +10233,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flaskRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9520,6 +10246,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flower2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9534,6 +10261,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func flower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9553,6 +10281,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func focus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9567,6 +10296,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func foldHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9584,6 +10314,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func foldVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9601,6 +10332,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderArchive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9614,6 +10346,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderBookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9625,6 +10358,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9636,6 +10370,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9648,6 +10383,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9659,6 +10395,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9671,6 +10408,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9690,6 +10428,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9701,6 +10440,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9713,6 +10453,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderGit2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9726,6 +10467,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderGit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9739,6 +10481,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9750,6 +10493,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderInput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9762,6 +10506,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderKanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9775,6 +10520,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9788,6 +10534,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9800,6 +10547,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9811,6 +10559,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderOpenDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9822,6 +10571,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9832,6 +10582,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderOutput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9844,6 +10595,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9855,6 +10607,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9867,6 +10620,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderRoot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9879,6 +10633,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderSearch2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9891,6 +10646,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9903,6 +10659,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderSymlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9914,6 +10671,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9928,6 +10686,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9941,6 +10700,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9953,6 +10713,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9965,6 +10726,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderUsers(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9978,6 +10740,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folderX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9990,6 +10753,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10000,6 +10764,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func folders(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10011,6 +10776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func footprints(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10024,6 +10790,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func forklift(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10040,6 +10807,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func form(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10053,6 +10821,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func forward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10064,6 +10833,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func frame(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10077,6 +10847,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fuel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10090,6 +10861,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func fullscreen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10104,6 +10876,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func funnelPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10116,6 +10889,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func funnelX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10128,6 +10902,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func funnel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10138,6 +10913,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func galaxy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10152,6 +10928,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func galleryHorizontalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10164,6 +10941,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func galleryHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10176,6 +10954,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func galleryThumbnails(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10190,6 +10969,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func galleryVerticalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10202,6 +10982,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func galleryVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10214,6 +10995,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gamepad2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10228,6 +11010,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gamepadDirectional(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10241,6 +11024,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gamepad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10255,6 +11039,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gapHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10270,6 +11055,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gapVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10285,6 +11071,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gauge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10296,6 +11083,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gavel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10310,6 +11098,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gem(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10322,6 +11111,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func georgianLari(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10335,6 +11125,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func germOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10357,6 +11148,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func germ(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10378,6 +11170,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ghost(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10390,6 +11183,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gift(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10403,6 +11197,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitBranchMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10416,6 +11211,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitBranchPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10431,6 +11227,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitBranch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10443,6 +11240,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitCommitHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10455,6 +11253,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitCommitVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10467,6 +11266,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitCompareArrows(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10482,6 +11282,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitCompare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10495,6 +11296,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitFork(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10509,6 +11311,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitGraph(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10524,6 +11327,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitMergeConflict(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10538,6 +11342,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitMerge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10550,6 +11355,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitPullRequestArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10564,6 +11370,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitPullRequestClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10579,6 +11386,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitPullRequestCreateArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10594,6 +11402,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitPullRequestCreate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10608,6 +11417,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitPullRequestDraft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10622,6 +11432,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gitPullRequest(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10635,6 +11446,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func glassWater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10646,6 +11458,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func glasses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10660,6 +11473,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func globeCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10671,6 +11485,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func globeCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10684,6 +11499,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func globeLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10697,6 +11513,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func globeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10713,6 +11530,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func globeX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10725,6 +11543,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func globe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10737,6 +11556,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func goal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10749,6 +11569,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gpu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10763,6 +11584,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func graduationCap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10775,6 +11597,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grape(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10793,6 +11616,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func graphHub(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10809,6 +11633,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func graphStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10829,6 +11654,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grid2x2Check(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10840,6 +11666,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grid2x2Plus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10852,6 +11679,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grid2x2X(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10864,6 +11692,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grid2x2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10876,6 +11705,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grid3x2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10889,6 +11719,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grid3x3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10903,6 +11734,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gripHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10918,6 +11750,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func gripVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10933,6 +11766,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func grip(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10951,6 +11785,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func groceries(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10964,6 +11799,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func group(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10979,6 +11815,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func guitarElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10992,6 +11829,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func guitar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11005,6 +11843,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func halfNote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11016,6 +11855,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ham(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11029,6 +11869,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hamburger(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11042,6 +11883,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hammer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11054,6 +11896,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handCoins(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11068,6 +11911,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handFist(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11081,6 +11925,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handGrab(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11095,6 +11940,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11108,6 +11954,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handHelping(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11120,6 +11967,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handMetal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11133,6 +11981,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handPlatter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11148,6 +11997,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11161,6 +12011,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handbag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11172,6 +12023,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handleBottomRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11183,6 +12035,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func handshake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11197,6 +12050,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hardDriveDownload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11211,6 +12065,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hardDriveUpload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11225,6 +12080,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hardDrive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11238,6 +12094,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hardHat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11251,6 +12108,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11264,6 +12122,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hatGlasses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11278,6 +12137,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func haze(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11295,6 +12155,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11309,6 +12170,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hdmiPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11320,6 +12182,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11333,6 +12196,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11346,6 +12210,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11360,6 +12225,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11374,6 +12240,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11388,6 +12255,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading6(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11402,6 +12270,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heading(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11414,6 +12283,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func headphoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11428,6 +12298,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func headphones(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11438,6 +12309,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func headset(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11449,6 +12321,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartCrack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11460,6 +12333,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartHandshake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11470,6 +12344,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11481,6 +12356,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11493,6 +12369,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11505,6 +12382,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartPulse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11516,6 +12394,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heartX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11528,6 +12407,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11538,6 +12418,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func heater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11557,6 +12438,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func helicopter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11574,6 +12456,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hexagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11584,6 +12467,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func highlighter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11595,6 +12479,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hikingStick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11607,6 +12492,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hopOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11625,6 +12511,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11642,6 +12529,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hospital(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11656,6 +12544,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hotel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11675,6 +12564,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hourglassCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11697,6 +12587,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func hourglass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11710,6 +12601,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func houseCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11730,6 +12622,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func houseHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11741,6 +12634,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func housePlug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11754,6 +12648,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func housePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11767,6 +12662,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func houseWifi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11780,6 +12676,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func house(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11791,6 +12688,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func houses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11803,6 +12701,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func iceCreamBowl(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11815,6 +12714,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func iceCreamCone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11827,6 +12727,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func idCardLanyard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11841,6 +12742,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func idCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11855,6 +12757,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imageDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11868,6 +12771,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imageMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11881,6 +12785,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imageOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11896,6 +12801,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imagePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11909,6 +12815,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imagePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11923,6 +12830,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imageUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11936,6 +12844,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func imageUpscale(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11953,6 +12862,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func image(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11965,6 +12875,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func images(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11978,6 +12889,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func `import`(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11990,6 +12902,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func inbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12001,6 +12914,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func indianRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12015,6 +12929,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func infinity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12025,6 +12940,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func info(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12037,6 +12953,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func inspectionPanel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12051,6 +12968,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func italic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12063,6 +12981,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func iterationCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12074,6 +12993,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func iterationCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12085,6 +13005,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ivBag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12097,6 +13018,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func japaneseYen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12109,6 +13031,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func joystick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12122,6 +13045,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func kanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12134,6 +13058,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func kayak(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12147,6 +13072,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func kazakhTenge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12159,6 +13085,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func keyRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12170,6 +13097,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func keySquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12182,6 +13110,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func key(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12194,6 +13123,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func keyboardMusic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12212,6 +13142,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func keyboardOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12231,6 +13162,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func keyboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12249,6 +13181,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lambda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12260,6 +13193,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lampCeiling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12272,6 +13206,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lampDesk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12285,6 +13220,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lampFloor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12297,6 +13233,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lampWallDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12309,6 +13246,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lampWallUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12321,6 +13259,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lamp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12333,6 +13272,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func landPlot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12346,6 +13286,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func landmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12361,6 +13302,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func languages(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12376,6 +13318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func laptopMinimalCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12388,6 +13331,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func laptopMinimal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12399,6 +13343,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func laptop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12410,6 +13355,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lassoSelect(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12424,6 +13370,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lasso(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12436,6 +13383,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layerArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12449,6 +13397,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layerArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12461,6 +13410,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layers2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12472,6 +13422,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layersArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12486,6 +13437,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layersArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12499,6 +13451,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layersMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12513,6 +13466,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layersPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12527,6 +13481,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layers(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12539,6 +13494,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12552,6 +13508,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12565,6 +13522,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutDashboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12578,6 +13536,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutFreeform(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12590,6 +13549,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutGridCircles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12603,6 +13563,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutGrid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12616,6 +13577,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutList(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12631,6 +13593,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutPanelLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12643,6 +13606,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutPanelTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12655,6 +13619,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func layoutTemplate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12667,6 +13632,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func leaf(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12678,6 +13644,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func leafyGreen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12689,6 +13656,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lectern(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12702,6 +13670,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lensConcave(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12712,6 +13681,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lensConvex(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12722,6 +13692,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lens(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12734,6 +13705,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func letterSpacing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12747,6 +13719,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func letters(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12760,6 +13733,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func libraryBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12772,6 +13746,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func library(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12785,6 +13760,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lifeBuoy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12800,6 +13776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ligature(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12814,6 +13791,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lightbulbOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12828,6 +13806,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lightbulb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12840,6 +13819,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lighthouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12861,6 +13841,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineDotBottomVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12872,6 +13853,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineDotLeftHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12883,6 +13865,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineDotRightHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12894,6 +13877,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineDotTopVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12905,6 +13889,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineHeight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12918,6 +13903,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineSquiggle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12928,6 +13914,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lineStyle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12943,6 +13930,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func link2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12956,6 +13944,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func link2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12968,6 +13957,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func link(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12979,6 +13969,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12992,6 +13983,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listChecks(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13006,6 +13998,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listChevronsDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13020,6 +14013,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listChevronsUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13034,6 +14028,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13048,6 +14043,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listCollapse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13062,6 +14058,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13076,6 +14073,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listFilterPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13090,6 +14088,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listFilter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13102,6 +14101,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listIndentDecrease(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13115,6 +14115,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listIndentIncrease(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13128,6 +14129,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13141,6 +14143,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listMusic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13155,6 +14158,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listOrdered(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13170,6 +14174,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13184,6 +14189,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listRestart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13198,6 +14204,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listSortAscending(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13210,6 +14217,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listSortDescending(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13222,6 +14230,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13236,6 +14245,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listTodo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13250,6 +14260,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13264,6 +14275,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listVideo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13277,6 +14289,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func listX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13291,6 +14304,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func list(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13306,6 +14320,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func loaderCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13316,6 +14331,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func loaderPinwheel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13329,6 +14345,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func loader(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13346,6 +14363,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func locateFixed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13361,6 +14379,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func locateOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13377,6 +14396,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func locate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13391,6 +14411,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lockKeyholeOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13403,6 +14424,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lockKeyhole(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13415,6 +14437,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lockOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13426,6 +14449,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13437,6 +14461,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func logIn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13449,6 +14474,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func logOut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13461,6 +14487,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func logs(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13479,6 +14506,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func lollipop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13491,6 +14519,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func luggage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13505,6 +14534,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func magnet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13517,6 +14547,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailBadge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13530,6 +14561,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13542,6 +14574,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13556,6 +14589,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13568,6 +14602,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13580,6 +14615,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13591,6 +14627,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13603,6 +14640,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13616,6 +14654,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13629,6 +14668,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13643,6 +14683,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13656,6 +14697,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13669,6 +14711,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13680,6 +14723,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mailbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13693,6 +14737,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mails(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13705,6 +14750,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13718,6 +14764,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinCheckInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13729,6 +14776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13741,6 +14789,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinHouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13754,6 +14803,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinMinusInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13765,6 +14815,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13777,6 +14828,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13791,6 +14843,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13803,6 +14856,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinPlusInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13815,6 +14869,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13828,6 +14883,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13841,6 +14897,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinXInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13853,6 +14910,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13866,6 +14924,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13877,6 +14936,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPinned(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13889,6 +14949,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mapPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13903,6 +14964,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func map(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13915,6 +14977,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func marsStroke(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13928,6 +14991,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13940,6 +15004,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func martini(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13952,6 +15017,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func maximize2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13965,6 +15031,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func maximize(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13978,6 +15045,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func medal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13993,6 +15061,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func megaphoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14007,6 +15076,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func megaphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14019,6 +15089,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func memoryStick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14039,6 +15110,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func menu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14051,6 +15123,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func merge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14063,6 +15136,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14074,6 +15148,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14086,6 +15161,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleDashedCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14104,6 +15180,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14121,6 +15198,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14132,6 +15210,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleMore(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14145,6 +15224,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14157,6 +15237,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCirclePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14169,6 +15250,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14181,6 +15263,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleReply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14193,6 +15276,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14206,6 +15290,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14218,6 +15303,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircleX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14230,6 +15316,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14240,6 +15327,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14251,6 +15339,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14263,6 +15352,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14282,6 +15372,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareDiff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14295,6 +15386,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14306,6 +15398,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14317,6 +15410,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14329,6 +15423,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareMore(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14342,6 +15437,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14354,6 +15450,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquarePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14366,6 +15463,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareQuote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14378,6 +15476,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareReply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14390,6 +15489,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareShare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14402,6 +15502,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14415,6 +15516,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14427,6 +15529,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquareX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14439,6 +15542,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messageSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14449,6 +15553,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messagesCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14460,6 +15565,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func messagesSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14471,6 +15577,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func metronome(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14484,6 +15591,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func micAudioLines(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14502,6 +15610,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func micOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14517,6 +15626,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func micSignal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14533,6 +15643,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func micVocal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14545,6 +15656,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14557,6 +15669,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func microchip(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14576,6 +15689,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func microscope(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14591,6 +15705,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func microwave(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14605,6 +15720,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func midiPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14621,6 +15737,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func milestone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14633,6 +15750,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func milkOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14646,6 +15764,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func milk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14658,6 +15777,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func minimize2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14671,6 +15791,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func minimize(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14684,6 +15805,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func minus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14694,6 +15816,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mirrorRectangular(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14706,6 +15829,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mirrorRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14720,6 +15844,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14733,6 +15858,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorCloud(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14746,6 +15872,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14767,6 +15894,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14780,6 +15908,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14794,6 +15923,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14808,6 +15938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorPause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14822,6 +15953,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorPc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14838,6 +15970,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14851,6 +15984,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorSmartphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14864,6 +15998,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorSpeaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14878,6 +16013,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorStop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14891,6 +16027,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14905,6 +16042,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitorX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14919,6 +16057,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func monitor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14931,6 +16070,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moonStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14943,6 +16083,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14953,6 +16094,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mopSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14972,6 +16114,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14984,6 +16127,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mosque(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14999,6 +16143,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func motorbike(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15013,6 +16158,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mountainSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15024,6 +16170,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mountain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15034,6 +16181,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mouseLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15046,6 +16194,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mouseOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15059,6 +16208,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mousePointer2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15071,6 +16221,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mousePointer2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15081,6 +16232,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mousePointerBan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15093,6 +16245,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mousePointerClick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15107,6 +16260,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15118,6 +16272,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mouseRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15130,6 +16285,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15141,6 +16297,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mouthOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15155,6 +16312,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func mouth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15166,6 +16324,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func move3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15179,6 +16338,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveDiagonal2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15191,6 +16351,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveDiagonal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15203,6 +16364,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15214,6 +16376,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15225,6 +16388,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15236,6 +16400,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15248,6 +16413,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15259,6 +16425,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15270,6 +16437,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15281,6 +16449,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15292,6 +16461,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15303,6 +16473,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func moveVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15315,6 +16486,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func move(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15330,6 +16502,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func navigation2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15342,6 +16515,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func navigation2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15352,6 +16526,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func navigationOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15364,6 +16539,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func navigation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15374,6 +16550,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func nepaliRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15388,6 +16565,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func network(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15402,6 +16580,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func newspaper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15415,6 +16594,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func nfc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15428,6 +16608,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func nonBinary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15441,6 +16622,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notebookDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15457,6 +16639,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notebookPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15472,6 +16655,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notebookTabs(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15490,6 +16674,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notebookText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15507,6 +16692,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notebook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15522,6 +16708,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notepadTextDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15544,6 +16731,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func notepadText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15560,6 +16748,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func nutOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15574,6 +16763,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func nut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15586,6 +16776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func octagonAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15598,6 +16789,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func octagonMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15609,6 +16801,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func octagonPause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15621,6 +16814,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func octagonX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15633,6 +16827,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func octagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15643,6 +16838,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func omega(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15653,6 +16849,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func option(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15664,6 +16861,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func orbit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15678,6 +16876,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func origami(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15690,6 +16889,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func package2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15702,6 +16902,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func packageCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15716,6 +16917,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func packageMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15730,6 +16932,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func packageOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15743,6 +16946,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func packagePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15758,6 +16962,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func packageSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15773,6 +16978,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func packageX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15788,6 +16994,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func package(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15801,6 +17008,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func paintBucket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15814,6 +17022,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func paintRoller(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15826,6 +17035,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func paintbrushVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15839,6 +17049,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func paintbrush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15851,6 +17062,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func palette(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15865,6 +17077,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15880,6 +17093,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelBottomClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15892,6 +17106,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelBottomDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15906,6 +17121,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelBottomOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15918,6 +17134,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15929,6 +17146,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelLeftClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15941,6 +17159,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelLeftDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15955,6 +17174,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelLeftOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15967,6 +17187,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelLeftRightDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15985,6 +17206,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15996,6 +17218,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelRightClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16008,6 +17231,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelRightDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16022,6 +17246,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelRightOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16034,6 +17259,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16045,6 +17271,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelTopBottomDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16063,6 +17290,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelTopClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16075,6 +17303,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelTopDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16089,6 +17318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelTopOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16101,6 +17331,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16112,6 +17343,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelsLeftBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16124,6 +17356,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelsRightBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16136,6 +17369,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func panelsTopLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16148,6 +17382,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func paperBag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16159,6 +17394,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func paperclip(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16169,6 +17405,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func parasol(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16181,6 +17418,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func parentheses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16192,6 +17430,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func park(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16209,6 +17448,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func parkingMeter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16223,6 +17463,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func partyPopper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16241,6 +17482,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16252,6 +17494,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pawPrint(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16265,6 +17508,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pcCase(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16278,6 +17522,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func penLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16289,6 +17534,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func penOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16301,6 +17547,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func penTool(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16314,6 +17561,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16324,6 +17572,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pencilLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16336,6 +17585,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pencilOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16349,6 +17599,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pencilRuler(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16364,6 +17615,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pencilSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16381,6 +17633,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pencil(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16392,6 +17645,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pentagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16402,6 +17656,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func percent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16414,6 +17669,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func perfumeBottle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16432,6 +17688,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func personStanding(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16445,6 +17702,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16456,6 +17714,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func philippinePeso(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16468,6 +17727,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneCall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16480,6 +17740,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneForwarded(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16492,6 +17753,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneIncoming(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16504,6 +17766,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneLog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16516,6 +17779,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneMissed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16528,6 +17792,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16540,6 +17805,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phoneOutgoing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16552,6 +17818,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func phone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16562,6 +17829,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16574,6 +17842,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func piano(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16589,6 +17858,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pickaxe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16602,6 +17872,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pictureInPicture2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16613,6 +17884,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pictureInPicture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16627,6 +17899,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func piggyBank(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16639,6 +17912,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pilcrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16653,6 +17927,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pilcrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16667,6 +17942,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pilcrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16679,6 +17955,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pillBottle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16691,6 +17968,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pill(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16702,6 +17980,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pinOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16715,6 +17994,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16726,6 +18006,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pipette(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16738,6 +18019,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pizza(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16752,6 +18034,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func planeLanding(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16763,6 +18046,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func planeTakeoff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16774,6 +18058,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func plane(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16784,6 +18069,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func plantPot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16796,6 +18082,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func playOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16808,6 +18095,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func play(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16818,6 +18106,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func playingCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16829,6 +18118,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func playingCardsFan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16841,6 +18131,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func playingCards(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16853,6 +18144,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func plug2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16867,6 +18159,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func plugZap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16881,6 +18174,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func plug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16894,6 +18188,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func plus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16905,6 +18200,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pocketKnife(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16919,6 +18215,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func podium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16931,6 +18228,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pointerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16946,6 +18244,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16960,6 +18259,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func popcorn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16973,6 +18273,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func popsicle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16984,6 +18285,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func poundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16997,6 +18299,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func powerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17010,6 +18313,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func power(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17021,6 +18325,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func presentation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17033,6 +18338,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func printer3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17049,6 +18355,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func printerCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17062,6 +18369,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func printerX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17076,6 +18384,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func printer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17088,6 +18397,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func projector(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17103,6 +18413,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func proportions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17115,6 +18426,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func puzzle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17125,6 +18437,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func pyramid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17136,6 +18449,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func qrCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17157,6 +18471,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func quote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17168,6 +18483,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rabbit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17182,6 +18498,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17199,6 +18516,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radiation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17212,6 +18530,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17222,6 +18541,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radioOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17237,6 +18557,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radioReceiver(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17250,6 +18571,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radioTower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17266,6 +18588,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17280,6 +18603,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func radius(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17293,6 +18617,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rainbow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17305,6 +18630,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17319,6 +18645,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ratio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17330,6 +18657,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptCent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17342,6 +18670,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptEuro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17354,6 +18683,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptIndianRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17367,6 +18697,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptJapaneseYen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17381,6 +18712,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptPoundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17394,6 +18726,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptRussianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17406,6 +18739,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptSwissFranc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17419,6 +18753,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17432,6 +18767,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receiptTurkishLira(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17444,6 +18780,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func receipt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17456,6 +18793,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rectangleCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17467,6 +18805,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rectangleEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17480,6 +18819,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rectangleGoggles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17490,6 +18830,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rectangleHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17500,6 +18841,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rectangleVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17510,6 +18852,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func recycle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17525,6 +18868,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func redo2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17536,6 +18880,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func redoDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17548,6 +18893,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func redo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17559,6 +18905,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func refreshCcwDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17573,6 +18920,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func refreshCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17586,6 +18934,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func refreshCwOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17602,6 +18951,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func refreshCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17615,6 +18965,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func refrigerator(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17627,6 +18978,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func regex(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17640,6 +18992,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func removeFormatting(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17654,6 +19007,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func repeat1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17668,6 +19022,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func repeat2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17681,6 +19036,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func repeatOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17697,6 +19053,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func `repeat`(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17710,6 +19067,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func replaceAll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17728,6 +19086,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func replace(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17744,6 +19103,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func replyAll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17756,6 +19116,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func reply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17767,6 +19128,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rewind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17778,6 +19140,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ribbon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17792,6 +19155,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func road(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17805,6 +19169,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func robotArm(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17820,6 +19185,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func robotVacuum(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17837,6 +19203,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rocket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17850,6 +19217,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rockingChair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17863,6 +19231,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rollerCoaster(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17879,6 +19248,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17893,6 +19263,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotate3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17905,6 +19276,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCcwClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17917,6 +19289,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCcwKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17931,6 +19304,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCcwSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17943,6 +19317,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17954,6 +19329,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCwClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17966,6 +19342,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCwFadingClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17985,6 +19362,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCwSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17997,6 +19375,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rotateCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18008,6 +19387,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func routeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18024,6 +19404,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func route(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18036,6 +19417,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func router(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18051,6 +19433,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rows2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18062,6 +19445,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rows3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18074,6 +19458,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rows4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18087,6 +19472,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rss(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18099,6 +19485,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rugbyBall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18113,6 +19500,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func rulerDimensionLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18130,6 +19518,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ruler(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18144,6 +19533,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func russianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18155,6 +19545,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sailboat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18167,6 +19558,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func salad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18180,6 +19572,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sandwich(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18194,6 +19587,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func satelliteDish(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18207,6 +19601,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func satellite(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18221,6 +19616,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func saudiRiyal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18234,6 +19630,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func saveAll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18247,6 +19644,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func saveCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18260,6 +19658,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func saveOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18275,6 +19674,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func savePen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18288,6 +19688,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func savePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18302,6 +19703,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func save(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18314,6 +19716,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scale3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18327,6 +19730,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scale(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18341,6 +19745,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scaling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18354,6 +19759,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanBarcode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18370,6 +19776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18386,6 +19793,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanEye(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18401,6 +19809,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanFace(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18417,6 +19826,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18431,6 +19841,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18445,6 +19856,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanQrCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18462,6 +19874,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18477,6 +19890,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18491,6 +19905,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scanText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18507,6 +19922,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18520,6 +19936,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func school(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18535,6 +19952,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scissorsLineDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18551,6 +19969,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scissors(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18565,6 +19984,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scooter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18578,6 +19998,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scratchBlocks(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18589,6 +20010,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func screenShareOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18603,6 +20025,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func screenShare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18617,6 +20040,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func screw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18631,6 +20055,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scrollText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18644,6 +20069,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func scroll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18655,6 +20081,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func searchAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18668,6 +20095,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func searchCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18680,6 +20108,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func searchCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18693,6 +20122,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func searchSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18705,6 +20135,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func searchX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18718,6 +20149,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func search(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18729,6 +20161,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func section(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18740,6 +20173,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sendHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18751,6 +20185,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sendToBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18764,6 +20199,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func send(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18775,6 +20211,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func separatorHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18787,6 +20224,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func separatorVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18799,6 +20237,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func serverCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18820,6 +20259,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func serverCrash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18834,6 +20274,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func serverNas(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18849,6 +20290,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func serverOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18864,6 +20306,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func serverPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18879,6 +20322,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func server(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18892,6 +20336,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func settings2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18905,6 +20350,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func settings(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18916,6 +20362,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shapes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18928,6 +20375,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func share2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18942,6 +20390,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func share(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18954,6 +20403,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sheet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18968,6 +20418,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18978,6 +20429,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shelvingUnit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18994,6 +20446,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19006,6 +20459,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldBan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19017,6 +20471,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19028,6 +20483,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldCogCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19047,6 +20503,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19066,6 +20523,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19079,6 +20537,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldHalf(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19090,6 +20549,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldHouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19102,6 +20562,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldKeyhole(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19114,6 +20575,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19126,6 +20588,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19137,6 +20600,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19149,6 +20613,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19161,6 +20626,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19173,6 +20639,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19185,6 +20652,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shieldX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19197,6 +20665,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shield(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19207,6 +20676,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shipCargo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19221,6 +20691,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shipWheel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19240,6 +20711,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ship(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19254,6 +20726,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shirt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19264,6 +20737,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shoppingBag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19276,6 +20750,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shoppingBasket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19292,6 +20767,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shoppingCartMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19307,6 +20783,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shoppingCartPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19323,6 +20800,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shoppingCart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19336,6 +20814,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shovel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19348,6 +20827,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func showerHead(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19367,6 +20847,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shredder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19383,6 +20864,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shrimpOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19399,6 +20881,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shrimp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19413,6 +20896,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shrink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19426,6 +20910,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shrub(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19438,6 +20923,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func shuffle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19452,6 +20938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sigma(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19462,6 +20949,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signalHigh(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19475,6 +20963,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signalLow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19486,6 +20975,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signalMedium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19498,6 +20988,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signalZero(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19508,6 +20999,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19522,6 +21014,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signature(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19533,6 +21026,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signpostBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19546,6 +21040,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func signpost(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19558,6 +21053,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func siren(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19575,6 +21071,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sixteenthNotes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19588,6 +21085,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func skipBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19599,6 +21097,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func skipForward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19610,6 +21109,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func skull(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19623,6 +21123,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func slash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19633,6 +21134,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func slice(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19643,6 +21145,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func slidersHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19661,6 +21164,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func slidersVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19679,6 +21183,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func smartphoneCharging(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19690,6 +21195,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func smartphoneNfc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19703,6 +21209,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func smartphoneUserRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19716,6 +21223,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func smartphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19727,6 +21235,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func snail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19741,6 +21250,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func snowflake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19762,6 +21272,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func soapDispenserDroplet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19775,6 +21286,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sofa(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19789,6 +21301,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func solarPanel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19805,6 +21318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func soup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19820,6 +21334,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func space(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19830,6 +21345,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func spade(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19841,6 +21357,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sparkle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19851,6 +21368,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19864,6 +21382,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func speaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19877,6 +21396,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func speech(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19889,6 +21409,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func spellCheck2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19901,6 +21422,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func spellCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19913,6 +21435,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func splinePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19926,6 +21449,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func spline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19938,6 +21462,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func split(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19951,6 +21476,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func spool(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19962,6 +21488,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sportShoe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19974,6 +21501,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func spotlight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19988,6 +21516,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sprayCan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20007,6 +21536,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sprout(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20019,6 +21549,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareActivity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20030,6 +21561,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20042,6 +21574,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20054,6 +21587,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20066,6 +21600,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20078,6 +21613,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowOutDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20090,6 +21626,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowOutDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20102,6 +21639,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowOutUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20114,6 +21652,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowOutUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20126,6 +21665,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowRightEnter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20138,6 +21678,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowRightExit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20150,6 +21691,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20162,6 +21704,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20174,6 +21717,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20186,6 +21730,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20198,6 +21743,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareAsterisk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20211,6 +21757,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareBookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20222,6 +21769,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareBottomDashedScissors(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20239,6 +21787,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareCenterlineDashedHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20254,6 +21803,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareCenterlineDashedVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20269,6 +21819,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareChartGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20282,6 +21833,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareCheckBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20293,6 +21845,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20304,6 +21857,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareChevronDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20315,6 +21869,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareChevronLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20326,6 +21881,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareChevronRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20337,6 +21893,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareChevronUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20348,6 +21905,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20360,6 +21918,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedBottomCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20374,6 +21933,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20386,6 +21946,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedKanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20410,6 +21971,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedMousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20429,6 +21991,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20452,6 +22015,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20476,6 +22040,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedTopSolid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20494,6 +22059,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedXCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20514,6 +22080,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashedX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20537,6 +22104,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20558,6 +22126,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDimensions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20570,6 +22139,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDivide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20583,6 +22153,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20594,6 +22165,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareEqual(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20606,6 +22178,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareExclamationPoint(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20618,6 +22191,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareFunction(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20630,6 +22204,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareKanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20643,6 +22218,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareLibrary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20656,6 +22232,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareM(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20667,6 +22244,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareMenu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20680,6 +22258,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20691,6 +22270,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareMousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20702,6 +22282,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20714,6 +22295,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareParkingOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20728,6 +22310,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareParking(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20739,6 +22322,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20751,6 +22335,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20762,6 +22347,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20775,6 +22361,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20788,6 +22375,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePilcrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20801,6 +22389,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20812,6 +22401,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20824,6 +22414,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squarePower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20836,6 +22427,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareRadical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20847,6 +22439,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareRoundCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20858,6 +22451,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareScissors(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20873,6 +22467,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareSigma(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20884,6 +22479,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20895,6 +22491,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20908,6 +22505,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareSplitHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20920,6 +22518,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareSplitVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20932,6 +22531,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20943,6 +22543,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareStack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20955,6 +22556,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20966,6 +22568,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareStop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20977,6 +22580,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareTerminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20989,6 +22593,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21002,6 +22607,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareUserRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21014,6 +22620,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21026,6 +22633,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squareX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21038,6 +22646,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func square(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21048,6 +22657,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squaresExclude(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21059,6 +22669,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squaresIntersect(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21079,6 +22690,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squaresSubtract(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21094,6 +22706,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squaresUnite(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21104,6 +22717,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squircleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21121,6 +22735,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21131,6 +22746,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func squirrel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21144,6 +22760,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stamp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21156,6 +22773,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func starCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21167,6 +22785,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func starHalf(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21177,6 +22796,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func starMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21188,6 +22808,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func starOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21200,6 +22821,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func starPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21212,6 +22834,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func starX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21224,6 +22847,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func star(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21234,6 +22858,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stepBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21245,6 +22870,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stepForward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21256,6 +22882,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stethoscope(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21270,6 +22897,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sticker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21284,6 +22912,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNoteCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21296,6 +22925,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNoteMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21308,6 +22938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNoteOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21321,6 +22952,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNotePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21334,6 +22966,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNoteX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21347,6 +22980,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21358,6 +22992,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stickyNotes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21371,6 +23006,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21383,6 +23019,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func store(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21395,6 +23032,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stretchHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21406,6 +23044,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func stretchVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21417,6 +23056,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func strikethrough(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21429,6 +23069,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func `subscript`(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21441,6 +23082,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func summary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21455,6 +23097,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sunDim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21473,6 +23116,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sunMedium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21491,6 +23135,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sunMoon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21505,6 +23150,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sunSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21525,6 +23171,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sun(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21543,6 +23190,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sunrise(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21560,6 +23208,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sunset(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21577,6 +23226,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func superscript(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21589,6 +23239,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func swatchBook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21602,6 +23253,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func swissFranc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21614,6 +23266,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func switchCamera(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21628,6 +23281,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func sword(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21641,6 +23295,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func swords(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21658,6 +23313,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func syringe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21673,6 +23329,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func table2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21685,6 +23342,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tableCellsMerge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21699,6 +23357,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tableCellsSplit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21712,6 +23371,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tableColumnsSplit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21732,6 +23392,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tableOfContents(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21747,6 +23408,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tableProperties(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21760,6 +23422,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tableRowsSplit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21780,6 +23443,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func table(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21793,6 +23457,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tabletSmartphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21805,6 +23470,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tablet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21816,6 +23482,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tablets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21829,6 +23496,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tagPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21842,6 +23510,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tagX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21855,6 +23524,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21866,6 +23536,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tags(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21878,6 +23549,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tally1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21888,6 +23560,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tally2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21899,6 +23572,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tally3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21911,6 +23585,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tally4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21924,6 +23599,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tally5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21938,6 +23614,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tangent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21951,6 +23628,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func target(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21963,6 +23641,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func telescope(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21979,6 +23658,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tentTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21995,6 +23675,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22008,6 +23689,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func terminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22019,6 +23701,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func testTubeDiagonal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22031,6 +23714,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func testTube(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22043,6 +23727,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func testTubes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22058,6 +23743,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22070,6 +23756,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22082,6 +23769,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22094,6 +23782,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignJustifyEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22106,6 +23795,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignJustifyStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22118,6 +23808,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignJustify(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22130,6 +23821,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textAlignStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22142,6 +23834,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textCursorInput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22156,6 +23849,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textCursor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22168,6 +23862,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textInitial(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22182,6 +23877,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textQuote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22195,6 +23891,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22209,6 +23906,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func textWrap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22222,6 +23920,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func theater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22240,6 +23939,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func thermometerSnowflake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22257,6 +23957,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func thermometerSun(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22272,6 +23973,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func thermometer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22282,6 +23984,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func thumbsDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22293,6 +23996,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func thumbsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22304,6 +24008,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticTacToe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22321,6 +24026,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22332,6 +24038,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22343,6 +24050,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketPercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22356,6 +24064,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22368,6 +24077,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22379,6 +24089,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22391,6 +24102,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22404,6 +24116,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ticketsPlane(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22420,6 +24133,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tickets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22434,6 +24148,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func timeline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22451,6 +24166,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func timerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22465,6 +24181,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func timerReset(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22478,6 +24195,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func timer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22490,6 +24208,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toggleLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22501,6 +24220,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toggleRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22512,6 +24232,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toilet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22523,6 +24244,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tombstone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22536,6 +24258,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toolCase(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22549,6 +24272,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toolbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22563,6 +24287,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toothbrushSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22581,6 +24306,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toothbrush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22592,6 +24318,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tornado(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22606,6 +24333,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func torus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22617,6 +24345,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func touchpadOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22632,6 +24361,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func touchpad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22644,6 +24374,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func towelRack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22656,6 +24387,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func towerControl(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22672,6 +24404,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func toyBrick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22684,6 +24417,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tractor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22702,6 +24436,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trafficCone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22715,6 +24450,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trailer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22730,6 +24466,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trainFrontTunnel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22746,6 +24483,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trainFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22761,6 +24499,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trainTrack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22777,6 +24516,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tramFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22793,6 +24533,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func transgender(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22810,6 +24551,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trashOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22827,6 +24569,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22841,6 +24584,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func treeDeciduous(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22852,6 +24596,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func treePalm(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22865,6 +24610,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func treePine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22876,6 +24622,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trees(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22889,6 +24636,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trendingDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22900,6 +24648,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trendingUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22913,6 +24662,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trendingUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22924,6 +24674,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func triangleAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22936,6 +24687,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func triangleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22954,6 +24706,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func triangleRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22964,6 +24717,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func triangle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22974,6 +24728,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trianglesCenterlineDashedHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22989,6 +24744,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trianglesCenterlineDashedVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23004,6 +24760,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func trophy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23019,6 +24776,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func truckElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23035,6 +24793,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func truck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23049,6 +24808,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tubeLotion(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23061,6 +24821,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func turkishLira(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23073,6 +24834,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func turntable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23086,6 +24848,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func turtle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23099,6 +24862,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tvMinimalPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23111,6 +24875,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tvMinimal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23122,6 +24887,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func tv(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23133,6 +24899,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func typeOutline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23143,6 +24910,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func type(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23155,6 +24923,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func umbrellaOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23169,6 +24938,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func umbrella(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23181,6 +24951,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func underline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23192,6 +24963,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func undo2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23203,6 +24975,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func undoDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23215,6 +24988,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func undo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23226,6 +25000,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func unfoldHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23243,6 +25018,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func unfoldVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23260,6 +25036,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func ungroup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23271,6 +25048,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func university(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23287,6 +25065,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func unlink2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23297,6 +25076,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func unlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23312,6 +25092,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func unplug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23327,6 +25108,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func upload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23339,6 +25121,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func usbCPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23350,6 +25133,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func usb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23366,6 +25150,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23378,6 +25163,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23398,6 +25184,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userGroup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23413,6 +25200,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23427,6 +25215,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23440,6 +25229,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23452,6 +25242,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23464,6 +25255,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23477,6 +25269,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23490,6 +25283,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23502,6 +25296,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23522,6 +25317,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundGroup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23537,6 +25333,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23551,6 +25348,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23563,6 +25361,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23575,6 +25374,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23588,6 +25388,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23601,6 +25402,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23613,6 +25415,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRoundX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23626,6 +25429,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23637,6 +25441,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23650,6 +25455,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userShield(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23662,6 +25468,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23674,6 +25481,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func userX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23687,6 +25495,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func user(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23698,6 +25507,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func usersCollaboration(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23713,6 +25523,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func usersRoundCollaboration(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23728,6 +25539,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func usersRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23740,6 +25552,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func users(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23753,6 +25566,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func utensilsCrossed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23766,6 +25580,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func utensils(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23778,6 +25593,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func utilityPole(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23794,6 +25610,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func van(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23808,6 +25625,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func variable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23821,6 +25639,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vault(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23840,6 +25659,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vectorPolygon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23857,6 +25677,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vectorSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23874,6 +25695,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vegan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23886,6 +25708,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func venetianMask(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23898,6 +25721,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func venusAndMars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23912,6 +25736,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func venus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23924,6 +25749,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vibrateOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23938,6 +25764,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vibrate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23950,6 +25777,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func videoOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23962,6 +25790,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func video(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23973,6 +25802,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func videotape(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23987,6 +25817,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func view(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24000,6 +25831,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func virusOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24029,6 +25861,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func virus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24058,6 +25891,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func voicemail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24070,6 +25904,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func volleyball(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24085,6 +25920,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func volume1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24096,6 +25932,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func volume2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24108,6 +25945,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func volumeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24122,6 +25960,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func volumeX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24134,6 +25973,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func volume(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24144,6 +25984,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func vote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24156,6 +25997,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func walletCards(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24168,6 +26010,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func walletMinimal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24179,6 +26022,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wallet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24190,6 +26034,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wallpaper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24204,6 +26049,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wandSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24221,6 +26067,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24239,6 +26086,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func warehouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24252,6 +26100,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func washingMachine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24266,6 +26115,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func watch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24279,6 +26129,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wavesArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24292,6 +26143,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wavesArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24305,6 +26157,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wavesHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24317,6 +26170,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wavesLadder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24331,6 +26185,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wavesVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24343,6 +26198,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func waypoints(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24359,6 +26215,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func webcamOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24375,6 +26232,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func webcam(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24388,6 +26246,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func webhookOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24404,6 +26263,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func webhook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24416,6 +26276,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func weightTilde(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24428,6 +26289,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func weight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24439,6 +26301,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wheatOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24458,6 +26321,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wheat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24475,6 +26339,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func whistle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24486,6 +26351,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wholeWord(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24500,6 +26366,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24521,6 +26388,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiHigh(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24533,6 +26401,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24547,6 +26416,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiLow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24558,6 +26428,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24574,6 +26445,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24587,6 +26459,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24603,6 +26476,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifiZero(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24613,6 +26487,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wifi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24626,6 +26501,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func windArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24639,6 +26515,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func windArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24652,6 +26529,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24664,6 +26542,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wineOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24678,6 +26557,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24691,6 +26571,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func workflow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24703,6 +26584,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func worm(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24715,6 +26597,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wrenchOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24727,6 +26610,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func wrench(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24737,6 +26621,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func xLineTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24749,6 +26634,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func x(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24760,6 +26646,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zapOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24773,6 +26660,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24783,6 +26671,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacAquarius(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24794,6 +26683,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacAries(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24805,6 +26695,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacCancer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24818,6 +26709,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacCapricorn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24830,6 +26722,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacGemini(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24843,6 +26736,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacLeo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24854,6 +26748,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacLibra(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24865,6 +26760,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacOphiuchus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24876,6 +26772,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacPisces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24888,6 +26785,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacSagittarius(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24900,6 +26798,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacScorpio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24913,6 +26812,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacTaurus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24924,6 +26824,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zodiacVirgo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24937,6 +26838,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zoomIn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24950,6 +26852,7 @@ extension Lucide {
       ])
   }
 
+  @_alwaysEmitIntoClient
   public static func zoomOut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {

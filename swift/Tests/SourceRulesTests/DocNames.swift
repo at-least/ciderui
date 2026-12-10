@@ -1,4 +1,5 @@
 import Foundation
+import SourceRules
 
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
   .deletingLastPathComponent()

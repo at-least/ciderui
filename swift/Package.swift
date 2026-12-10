@@ -3,7 +3,10 @@ import PackageDescription
 
 let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
+// TypedHTML's decision 40 backstop, on the targets no product holds (a package used by URL refuses unsafe flags).
+let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
 let typedHTML: Target.Dependency = .product(name: "TypedHTML", package: "swift-typed-html")
+let lint: [Target.PluginUsage] = [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")]
 
 let package = Package(
   name: "swift-ciderui",
@@ -18,27 +21,32 @@ let package = Package(
     .package(path: "../swift-typed-html")
   ],
   targets: [
-    .target(name: "CiderKit", dependencies: [typedHTML], swiftSettings: library),
-    .target(name: "CiderSite", dependencies: ["CiderKit", typedHTML], swiftSettings: library),
+    .target(name: "CiderKit", dependencies: [typedHTML], swiftSettings: library, plugins: lint),
+    .target(
+      name: "CiderSite", dependencies: ["CiderKit", typedHTML], swiftSettings: library,
+      plugins: lint),
     .target(
       name: "CiderConsole", dependencies: ["CiderKit", "CiderIcons", typedHTML],
-      swiftSettings: library),
-    .target(name: "CiderIcons", dependencies: [typedHTML], swiftSettings: library),
-    .executableTarget(name: "generate", swiftSettings: strict),
+      swiftSettings: library, plugins: lint),
+    .target(name: "CiderIcons", dependencies: [typedHTML], swiftSettings: library, plugins: lint),
+    .executableTarget(name: "generate", swiftSettings: gated),
     .target(
       name: "ExampleSupport", dependencies: [typedHTML], path: "Tests/ExampleSupport",
-      swiftSettings: strict),
+      swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderSiteTests",
       dependencies: ["CiderSite", "CiderKit", "CiderIcons", "ExampleSupport", typedHTML],
-      swiftSettings: strict),
+      swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderConsoleTests",
       dependencies: ["CiderConsole", "CiderIcons", "ExampleSupport", typedHTML],
-      swiftSettings: strict),
+      swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderIconsTests", dependencies: ["CiderIcons", "generate", typedHTML],
-      swiftSettings: strict),
-    .testTarget(name: "SourceRulesTests", swiftSettings: strict),
+      swiftSettings: gated, plugins: lint),
+    .testTarget(
+      name: "SourceRulesTests",
+      dependencies: [.product(name: "SourceRules", package: "swift-typed-html")],
+      swiftSettings: gated),
   ]
 )

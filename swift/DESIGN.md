@@ -20,11 +20,13 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
 1. **Modules.** `CiderSite`, the site set (apple.com's parts, ciderui's `go/site`); `CiderConsole`, the console set (App
    Store Connect's, ciderui's `go/console`, decision 17); `CiderIcons`, Lucide (decision 12); `CiderKit`, what the sets
    share: `CallSite` and the trap rules both sets apply (decision 9), `package` access and no product, so the sets read
-   it and a site cannot. TypedHTML is the one outside dependency, by the local path `../swift-typed-html` until
-   TypedHTML is pushed, then by its URL and a version. `CiderSite` does not depend on `CiderIcons`: its own glyphs are
-   ciderui's `go/internal/glyph`, and a page passes a Lucide icon where a part takes one. `CiderConsole` does, as
-   ciderui's console draws Lucide's glyphs (a banner's, a checkbox's, the sidebar's buttons). The example tests' shared
-   reading of ciderui's files and the equality of decision 3 are `Tests/ExampleSupport`, a target of the tests alone.
+   it and a site cannot. TypedHTML is the one outside dependency, a private repository, by the local path
+   `../swift-typed-html` while the two are developed together (a change to TypedHTML is adopted here in the next commit,
+   with no release between); by its URL and a version once its API settles. `CiderSite` does not depend on `CiderIcons`:
+   its own glyphs are ciderui's `go/internal/glyph`, and a page passes a Lucide icon where a part takes one.
+   `CiderConsole` does, as ciderui's console draws Lucide's glyphs (a banner's, a checkbox's, the sidebar's buttons).
+   The example tests' shared reading of ciderui's files and the equality of decision 3 are `Tests/ExampleSupport`, a
+   target of the tests alone.
 
 2. **ciderui's examples are the contract.** For every example ciderui's Go tests render (`example.Check` in
    `go/site/*_test.go` and `go/console/*_test.go`), the Swift part given the same inputs writes that file's markup
@@ -118,9 +120,9 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     `FormName` traps there when empty or `isindex`, so the kit has no id or name rule of its own. The site set's two
     derive the name from the id, as each of ciderui's site examples writes one value as both; the console's take the
     page's `FormName` apart from the id: `ConsoleField(name:)` optional, as most of ciderui's console fields submit
-    none, and `ConsoleCheckbox(name:)` required, as checkboxes of one name are many, each with no id. The ids the kit
-    names by itself start `cui-` (`cui-globalnav-menu`, as a page has one nav; `cui-globalnav-post-<n>`, the hidden form
-    of the nav's nth link, counted from 1).
+    none, and `ConsoleCheckbox(name:)` required, as checkboxes of one name are many, each with no id (totality's album
+    picker). The ids the kit names by itself start `cui-` (`cui-globalnav-menu`, as a page has one nav;
+    `cui-globalnav-post-<n>`, the hidden form of the nav's nth link, counted from 1).
 
 11. **The site's line in every element a part builds.** A part passes its call site to each element, `ARIA` and
     `DataAttribute` it makes, so a refusal of TypedHTML's page check inside a part names the line that wrote the part,
@@ -141,30 +143,31 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     `SVGLength`, written `.number(_:)`. The field's alert glyph, 1.171em by 0.995em, is a typed `SVG` too. An icon is a
     function, not a `static let`, as a value could not take the page's class and the caller's line.
 
-    Size, measured 2026-12-10 (Swift 6.4.2, release, a program printing `Lucide.check()`; an icon counted present when
-    one of its paths unique to it and longer than 15 bytes, which a Swift string holds inline, is in the binary, 1,176
-    icons): macOS, 4,362,544 bytes and all 1,176 present; with `-Xswiftc -Xfrontend -Xswiftc -internalize-at-link`,
-    1,155,456 bytes and none. The cause: Swift compiles every public declaration `[no dead strip]` (`nm -m`
-    CiderIcons.o: 1,909 of them; TypedHTML.o 2,032 of its 2,214 external symbols), and `ld -why_live` names that mark
-    alone, so the `-dead_strip` SwiftPM already passes keeps them; `-internalize-at-link` drops the mark (TypedHTML's
-    unused code goes too). The shape is not the cause: the icons as `Raw` `static let`s measured 3,329,504 bytes
-    with all present and 1,133,328 with none under the flag. On Linux (the Static Linux SDK 0.1.0, aarch64), 44,793,544
-    bytes and all present, the flag alone the same; with `-Xswiftc -Xfrontend -Xswiftc -function-sections` as well
-    (SwiftPM passes `--gc-sections`, which needs a section per function), 41,974,872 bytes and none, the program still
-    writing the icon in `alpine:3`. So a site's release build passes
-    `-Xswiftc -Xfrontend -Xswiftc -internalize-at-link`, and on Linux `-Xswiftc -Xfrontend -Xswiftc -function-sections`
-    too, to carry only the icons it uses; the flags are a build's, not this package's (an unsafe-flags setting is
-    refused in a package used by URL, and `-internalize-at-link` is safe only where the whole program is one link, as a
-    site's executable is).
+    Size: each icon function is `@_alwaysEmitIntoClient`, so a release build compiles its body into the module that
+    calls it and CiderIcons emits none of its own (the `icon` they call is `@usableFromInline`): a site's release binary
+    carries only the icons it calls, with no flags, and `everyIconIsEmittedIntoItsCaller` holds the attribute on every
+    one. Measured (Swift 6.4.2, release, a program printing `Lucide.check()`; an icon counted present when one of its
+    paths unique to it and longer than 15 bytes, which a Swift string holds inline, is in the binary, 1,176 icons):
+    macOS, 4,411,760 bytes and all 1,176 present as plain public functions, 1,923,536 and none; Linux (the Static Linux
+    SDK 0.1.0, aarch64), 44,224,080 and all, 39,000,336 and none, the program still writing the icon in `alpine:3`. As
+    plain public functions they were kept because Swift compiles every public declaration `[no dead strip]` (`nm -m`
+    CiderIcons.o then: 1,909 of them), and `ld -why_live` names that mark alone, so the `-dead_strip` SwiftPM passes
+    kept them. The link flags that dropped them (`-Xswiftc -Xfrontend -Xswiftc -internalize-at-link`, and on Linux
+    `-function-sections` too) are no longer needed for the icons; they also drop TypedHTML's unused code (macOS, with
+    the flag and plain icons, 1,155,456 bytes, against 1,923,536 with the attribute alone), so a site that wants those
+    770 KB adds them to its own release build, as they are refused in a package used by URL and `-internalize-at-link`
+    is safe only where the whole program is one link. The accepted risk: `@_alwaysEmitIntoClient` is underscored, not a
+    stable language feature, though the standard library and swift-collections rely on it; were it removed, the icons
+    would be kept whole again, no call changing.
 
 13. **A value never changes, and a part reads nothing but its inputs** (TypedHTML decision 35). Every public type is a
     struct or an enum and `Sendable` (the compiler's ExplicitSendable warning an error for the library);
-    `Tests/SourceRulesTests`, TypedHTML's copied (decision 16), reads every file of the library modules and refuses a
-    stored `var`, `@unchecked`, `nonisolated(unsafe)`, a public class, an impure name (a clock, randomness, the file
-    system, the network, the environment; a declaration of the name, Lucide's `shuffle`, is not a use), a parameter
-    defaulted to `.none` (TypedHTML decision 37), an import but TypedHTML, CiderKit and CiderIcons (no Foundation), and
-    decision 7's `cui-` outside Kit.swift. The copy's lexer keeps a string literal's text, which decision 7's rule
-    reads.
+    `Tests/SourceRulesTests` reads every file of the library modules and applies TypedHTML's `SourceRules` product,
+    its rules and its lexer, which refuse a stored `var`, `@unchecked`, `nonisolated(unsafe)`, a public class, an impure
+    name (a clock, randomness, the file system, the network, the environment; a declaration of the name, Lucide's
+    `shuffle`, is not a use), a parameter defaulted to `.none` (TypedHTML decision 37), and an import but TypedHTML,
+    CiderKit and CiderIcons (no Foundation). It adds decision 7's rule over the same tokens, a string token keeping its
+    literal's text: a `cui-` string outside Kit.swift. TypedHTML's tests hold its rules; these hold this package's.
 
 14. **The page.** `Page(lang:title:stylesheet:head:children:)` is ciderui's `site.Page`: its `document` is a TypedHTML
     `Document` with the viewport, the title, the set's stylesheet and the page's own head after it, built in the init,
@@ -182,9 +185,6 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     here:
     - reading a `DataAttribute`'s name: a part cannot tell a page's `data-*` from its own, so it takes none but a typed
       `ConsoleButton.ScriptData`, whose own init reads its name (decision 20);
-    - TypedHTML's source rules as a product: its `SourceRules` target is no product, and the decision 13 rules are in
-      its tests, so `Tests/SourceRulesTests` holds a copy; its lexer also drops a string literal's text, which decision
-      7's rule reads.
     A rule of the kit's in TypedHTML's page check was asked for and answered no (TypedHTML decision 44): a rule over one
     part's arguments is that part's init's, which runs at every render and names the same line. `Raw` is in no library
     file; the tests pass two prose examples' markdown and the console's header examples, cut from a part's markup,
@@ -223,7 +223,7 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     `ConsoleField` the same, `ConsoleDialog` `aria-labelledby` and `aria-describedby`; none takes `aria:`, so a page's
     ARIA cannot set what it wires, and that does not compile (`text-field-aria`, `console-field-aria`,
     `console-dialog-aria`). The other properties were weighed: the one ARIA a consumer of ciderui sets on a field is
-    `aria-autocomplete="none"`, WAI-ARIA's default, which TypedHTML writes as absence (its decision 23), and
+    totality's `aria-autocomplete="none"`, WAI-ARIA's default, which TypedHTML writes as absence (its decision 23), and
     none sets one on a dialog, so a property comes back as a parameter of its own with the site that needs it (decision
     4). ciderui's `TestFieldKeepsThePagesOtherARIA` and `TestDialogKeepsThePagesOtherARIA` are not ported. The parts
     that write no ARIA (`PillButton`, `ConsoleButton`, `ConsoleCheckbox`) take TypedHTML's whole `ARIA`, as nothing can
@@ -231,7 +231,7 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
 
 20. **A page's `data-*` on a part is its script's, typed.** A part that writes `data-*` takes no `dataset:` (a site
     pill, messages: `pill-dataset`, `message-dataset`, `console-message-dataset`, `console-button-dataset`). One need
-    was found: a consumer's admin writes `data-confirm-action`, `-detail` and `-color` on its console buttons, which its
+    was found: totality's admin writes `data-confirm-action`, `-detail` and `-color` on its console buttons, which its
     script reads to fill the one confirmation dialog. So `ConsoleButton` takes `scriptData: [ConsoleButton.ScriptData]`,
     each `ScriptData(name:value:)` a TypedHTML `DataAttribute` whose name the kit reads (TypedHTML's is unreadable,
     decision 16) and refuses on that value's own line when it is one the button writes (`variant`, `color`, `size`),
@@ -264,8 +264,17 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     `ConsoleTableBody`, `ConsoleTableCell`), as a type nested in `ConsoleTable<Row>` would need its row type where
     nothing gives it (a cell built in a column's closure).
 
-23. **`typedhtml-lint` in the gate** (TypedHTML decision 40): `scripts/gate.sh` runs
-    `swift run typedhtml-lint Sources Tests`, so no body of the library or the tests builds over 100 elements.
+23. **TypedHTML's lint plugin on every target that builds pages** (TypedHTML decision 40): each library target,
+    `ExampleSupport` and the three part tests declare `plugins: lint`, so `swift build` and `swift test` fail on a body
+    over 100 elements or three or more siblings of one shape, each of two elements or more, as the compiler's error, a
+    part of a module depended on counted where it is called; `generate` and `Tests/SourceRulesTests` build no page and
+    declare none, `everyTargetThatBuildsPagesUsesTheLintPlugin` holding which. The compile-fail snippets, in no target,
+    are not linted. Cost, `swift build --build-tests` (fastest of two clean, of three after a one-line edit of
+    `Sources/CiderSite/Accordion.swift`), against the same tree without the plugin: clean 10.3 s against 8.4 (the tool
+    built, then run on eight targets), after the edit 1.6 against 1.2 (CiderSite's and its dependents' runs again), and
+    a build that changed nothing 1.0 either way, as the command's inputs are the files it reads. The targets no product
+    holds (`generate`, `ExampleSupport`, the tests) build with decision 40's backstop,
+    `-warn-long-expression-type-checking=500`.
 
 24. **A document's names and counts are checked by a program.** `Tests/SourceRulesTests/DocTests.swift` reads DESIGN.md
     and docs/comparison.md. Each name in backquotes exists in the code it cites: a table's Go column in ciderui's Go

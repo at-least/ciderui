@@ -18,6 +18,16 @@ import TypedHTML
   #expect(lucide.icons.first?.name == "a-arrow-down")
 }
 
+/// So a site's release binary carries only the icons it calls (decision 12): a plain public function is kept whole.
+@Test func everyIconIsEmittedIntoItsCaller() throws {
+  let source = try readLucide(root: packageRoot).source
+  let functions = source.components(separatedBy: "public static func ").count - 1
+  let emitted =
+    source.components(separatedBy: "@_alwaysEmitIntoClient\n  public static func ").count - 1
+  #expect(functions == 1903)
+  #expect(emitted == functions)
+}
+
 @Test func anIconIsLucidesShapesInCiderUIsSVG() {
   #expect(
     Lucide.check().render()

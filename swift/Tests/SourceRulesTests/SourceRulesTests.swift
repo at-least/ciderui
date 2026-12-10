@@ -1,4 +1,5 @@
 import Foundation
+import SourceRules
 import Testing
 
 let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons"]
@@ -15,7 +16,7 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
   var findings: [String] = []
   for file in files.sorted() {
     let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
-    findings += sourceFindings(source, isKitFile: file == "Kit.swift").map {
+    findings += libraryFindings(source, isKitFile: file == "Kit.swift").map {
       "Sources/\(module)/\(file):\($0)"
     }
   }
@@ -24,66 +25,98 @@ func theLibraryBreaksNoSourceRule(module: String) throws {
 
 @Test(
   arguments: [
-    ("struct A {\n  var x: Int\n}", "2: stored var x in A"),
-    ("struct A {\n  var x = 0\n}", "2: stored var x in A"),
-    ("struct A {\n  private(set) var x: Int\n}", "2: stored var x in A"),
-    ("final class A {\n  var x: [Int] = []\n}", "2: stored var x in A"),
-    ("struct A {\n  lazy var x = 0\n}", "2: stored var x in A"),
-    ("struct A {\n  var x: Int {\n    didSet {}\n  }\n}", "2: stored var x in A"),
-    ("struct A {\n  struct B {\n    var y: Int\n  }\n}", "3: stored var y in B"),
-    ("enum A {\n  static var x = 0\n}", "2: static var x in A, state every caller shares"),
-    (
-      "extension A {\n  static var cache: [Int] = []\n}",
-      "2: static var cache in A, state every caller shares"
-    ),
-    ("var counter = 0", "1: var counter at file scope, a global that changes"),
-    ("final class A: @unchecked Sendable {}", "1: @unchecked Sendable"),
-    ("nonisolated(unsafe) let shared = 0", "1: nonisolated(unsafe)"),
-    ("public final class A {}", "1: public class A"),
-    ("open class A {}", "1: public class A"),
     ("import Foundation", "1: import Foundation"),
-    ("@_spi(Raw) import Foundation", "1: import Foundation"),
-    ("let x = Int.random(in: 0..<2)", "1: random reaches randomness"),
-    ("let s = \"at \\(Date())\"", "1: Date reaches a clock"),
-    ("func f(a: Int? = .none, b: Int) {}", "1: a parameter defaulted to .none"),
     ("let c: Class = \"cui-btn\"", "1: a cui- string outside Kit.swift"),
     ("let x = Div(class: [\"cui-dl\", \"wide\"])", "1: a cui- string outside Kit.swift"),
     ("let id: ID = \"cui-globalnav-post-\\(place)\"", "1: a cui- string outside Kit.swift"),
     ("let s = #\"<p class=\"cui-x\">\"#", "1: a cui- string outside Kit.swift"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
-  let got = sourceFindings(source).map { "\($0.line): \($0.problem)" }
+  let got = libraryFindings(source).map { "\($0.line): \($0.problem)" }
   #expect(got == [want])
-}
-
-@Test(arguments: impureNames.keys.sorted().filter { $0 != "open" })
-func eachImpureNameIsRefused(name: String) {
-  let got = sourceFindings("func f() {\n  _ = \(name)()\n}").map(\.problem)
-  #expect(got == ["\(name) reaches \(impureNames[name] ?? "")"])
 }
 
 @Test(
   arguments: [
-    "struct A {\n  var x: Int { 1 }\n}",
-    "struct A {\n  func f() {\n    var y = 0\n    y += 1\n  }\n}",
-    "struct A: ~Copyable {\n  var bytes: [UInt8] = []\n}",
-    "protocol P {\n  var x: Int { get }\n}",
-    "let s = \"var x = Date() // open(\"",
-    "// var x = Date()\nlet y = 0",
-    "final class Storage: Sendable {\n  let x: Int\n}",
-    "public struct A {}\npublic enum B {}\nfinal class C {}",
-    "import TypedHTML",
+    "import TypedHTML\nimport CiderKit\nimport CiderIcons",
     "@_spi(Raw) import TypedHTML",
     "/// writes `cui-btn` itself\nlet x = 0",
     "// cui-dl\nlet x = \"dl\"",
     "let x = Kit.btn",
-    "extension Lucide {\n  public static func shuffle(class: [Class] = []) -> SVG {\n    icon(class: `class`)\n  }\n}",
   ])
 func aCleanShapeIsNotRefused(source: String) {
-  #expect(sourceFindings(source).map(\.description) == [])
+  #expect(libraryFindings(source).map(\.description) == [])
 }
 
 @Test func aCuiStringIsWrittenInKitSwift() {
   #expect(
-    sourceFindings("static let btn: Class = \"cui-btn\"", isKitFile: true).map(\.description) == [])
+    libraryFindings("static let btn: Class = \"cui-btn\"", isKitFile: true).map(\.description) == []
+  )
+}
+
+let unlintedTargets = [
+  "generate": "writes Swift source, no page",
+  "SourceRulesTests": "reads this package's files, builds no page",
+]
+
+@Test func everyTargetThatBuildsPagesUsesTheLintPlugin() throws {
+  let manifest = try String(
+    contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(
+        "Package.swift"), encoding: .utf8)
+  let tokens = lex(manifest)
+  let targets = targetPlugins(tokens)
+  #expect(
+    Set(targets.map(\.name))
+      == Set(
+        libraryModules + [
+          "ExampleSupport", "CiderSiteTests", "CiderConsoleTests", "CiderIconsTests",
+        ] + unlintedTargets.keys))
+  let lintValue = tokens.drop { $0.text != "lint" }.prefix(20).map(\.text).joined(separator: " ")
+  #expect(lintValue.contains("plugin ( name : TypedHTMLLint"), "let lint: \(lintValue)")
+  let unlinted = targets.filter { !$0.usesLint }.map(\.name)
+  #expect(
+    unlinted.sorted() == unlintedTargets.keys.sorted(),
+    "a target that builds pages takes plugins: lint (TypedHTML's decision 40)")
+}
+
+@Test func aTargetWithoutThePluginIsFound() {
+  let manifest = """
+    let lint: [Target.PluginUsage] = []
+    let package = Package(targets: [
+      .target(name: "A", dependencies: ["B"], plugins: lint),
+      .testTarget(name: "ATests", swiftSettings: [.define("X")]),
+    ])
+    """
+  #expect(
+    targetPlugins(lex(manifest)).map { "\($0.name) \($0.usesLint)" } == [
+      "A true", "ATests false",
+    ])
+}
+
+/// Each `.target(`, `.testTarget(` and `.executableTarget(` call: its name, and whether its arguments hold `plugins:
+/// lint`.
+func targetPlugins(_ tokens: [Token]) -> [(name: String, usesLint: Bool)] {
+  var found: [(name: String, usesLint: Bool)] = []
+  for (index, token) in tokens.enumerated()
+  where ["target", "testTarget", "executableTarget"].contains(token.text) && index > 0
+    && tokens[index - 1].text == "." && index + 1 < tokens.count && tokens[index + 1].text == "("
+  {
+    var depth = 0
+    var name = ""
+    var usesLint = false
+    for position in (index + 1)..<tokens.count {
+      let current = tokens[position]
+      if current.text == "(" || current.text == "[" { depth += 1 }
+      if current.text == ")" || current.text == "]" { depth -= 1 }
+      if depth == 0 { break }
+      guard depth == 1, position + 2 < tokens.count, tokens[position + 1].text == ":" else {
+        continue
+      }
+      if current.text == "name" { name = tokens[position + 2].text }
+      if current.text == "plugins" { usesLint = tokens[position + 2].text == "lint" }
+    }
+    found.append((name, usesLint))
+  }
+  return found
 }

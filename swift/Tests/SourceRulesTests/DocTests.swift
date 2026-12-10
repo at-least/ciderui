@@ -1,4 +1,5 @@
 import Foundation
+import SourceRules
 import Testing
 
 private func read(_ url: URL) throws -> String {

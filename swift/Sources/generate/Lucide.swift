@@ -16,6 +16,7 @@ struct LucideSpec {
     for (index, icon) in icons.enumerated() {
       if index > 0 { out += "\n" }
       out += """
+          @_alwaysEmitIntoClient
           public static func \(icon.swiftName)(
             class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
           ) -> SVG {
