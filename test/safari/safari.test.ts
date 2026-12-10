@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
-import { chooseDevice, deviceName, lockSafari, parseSimctl } from "../../scripts/safari.ts";
+import { chooseDevice, deviceName, lockSafari, parseSimctl, safariLock } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
 import { collect, kit } from "../harness/look.ts";
 import { root } from "../harness/page.ts";
@@ -156,12 +156,18 @@ test("the checkout's device is the newest iOS runtime's of its name, available, 
   assert.throws(() => chooseDevice(parseSimctl({ devices: {}, runtimes: [] }), "a"), /no iOS simulator runtime/);
 });
 
-test("Safari's lock refuses a second run while its holder lives, and is taken from a holder gone", () => {
-  const path = join(mkdtempSync(join(tmpdir(), "ciderui-lock-")), "safaridriver.lock");
-  const release = lockSafari(path);
-  writeFileSync(path, String(process.ppid));
-  assert.throws(() => lockSafari(path), /another run \(pid \d+\) holds Safari's one session/);
-  writeFileSync(path, "999999999");
-  lockSafari(path)();
+test("Safari's lock refuses a second run, naming its holder, and is taken again once released", () => {
+  const dir = join(mkdtempSync(join(tmpdir(), "ciderui-lock-")), "safari.lock");
+  const release = lockSafari(dir, "run one");
+  assert.throws(() => lockSafari(dir, "run two"), /held by another Safari run \(run one\); .* rm -r /);
   release();
+  lockSafari(dir, "run two")();
+});
+
+test("the lock is internal/probe's, which the Go probes of Safari take", () => {
+  const probe = readFileSync(join(root, "internal", "probe", "probe.go"), "utf8");
+  assert.ok(
+    probe.includes(`const safariLock = "${safariLock}"`),
+    `internal/probe names another lock than ${safariLock}`,
+  );
 });

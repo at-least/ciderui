@@ -2,8 +2,7 @@
 // (decision 66); --ios in Safari on the iOS simulator's iPhone, a device of this checkout's own. The screen must be
 // unlocked and shown: a locked screen's Safari draws no frame and takes no input.
 import { spawnSync } from "node:child_process";
-import { closeSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { buildDist } from "./dist.ts";
 import { root } from "../test/harness/page.ts";
@@ -152,37 +151,32 @@ function setDarkMode(dark: boolean): void {
   run("osascript", ["-e", `${appearance} set dark mode to ${String(dark)}`]);
 }
 
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
+// one Safari WebDriver session at a time on the Mac, and one run setting its appearance: the lock internal/probe's
+// Safari probes take (a directory, its owner file naming the holder), as a session quits a Safari another runs; a lock
+// left by a run cut off is removed by hand, as the probes' is
+export const safariLock = "/tmp/ciderui-safari.lock";
 
-// one Safari WebDriver session at a time on the Mac, whatever checkout or project starts it, and one run setting the
-// Mac's appearance: a lock of the machine's, held by its run's process, taken over from a holder gone; its release
-export function lockSafari(path: string): () => void {
+export function lockSafari(dir: string, owner: string): () => void {
   try {
-    const fd = openSync(path, "wx");
-    writeSync(fd, String(process.pid));
-    closeSync(fd);
+    mkdirSync(dir);
   } catch (error) {
     if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
       throw error;
     }
-    const holder = Number(readFileSync(path, "utf8"));
-    if (alive(holder)) {
-      throw new Error(`safari: another run (pid ${String(holder)}) holds Safari's one session (${path})`, {
-        cause: error,
-      });
+    let holder = "its owner file unreadable";
+    try {
+      holder = readFileSync(join(dir, "owner"), "utf8").trim();
+    } catch {
+      // the holder is named where its file reads
     }
-    rmSync(path);
-    return lockSafari(path);
+    throw new Error(
+      `safari: ${dir} is held by another Safari run (${holder}); a lock left by a run cut off is removed with rm -r ${dir}`,
+      { cause: error },
+    );
   }
+  writeFileSync(join(dir, "owner"), owner);
   return () => {
-    rmSync(path, { force: true });
+    rmSync(dir, { recursive: true, force: true });
   };
 }
 
@@ -211,7 +205,7 @@ if (import.meta.main) {
   }
   const files = lookFiles(parts);
   buildDist();
-  const unlock = lockSafari(join(tmpdir(), "safaridriver.lock"));
+  const unlock = lockSafari(safariLock, `npm run safari in ${root}, pid ${String(process.pid)}`);
   const dark = target === "mac" && darkMode();
   // the Mac's appearance and the lock given back however the run ends: done, failed, or stopped by a signal
   const giveBack = (): void => {
