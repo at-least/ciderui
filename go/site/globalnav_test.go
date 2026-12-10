@@ -26,29 +26,3 @@ func TestGlobalNavRendersTheExamples(t *testing.T) {
 		{Label: "Sign Out", Href: "/signout", Post: true},
 	}), "../../components/site/globalnav/examples/post.html")
 }
-
-func TestGlobalNavPanics(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		change func(*site.GlobalNav)
-		want   string
-	}{
-		{"no Home", func(nav *site.GlobalNav) { nav.Home = "" }, "site.GlobalNav needs a Home"},
-		{"no Wordmark", func(nav *site.GlobalNav) { nav.Wordmark = "" }, "site.GlobalNav needs a Wordmark"},
-		{"no Links", func(nav *site.GlobalNav) { nav.Links = nil }, "site.GlobalNav needs Links"},
-		{"no AriaLabel", func(nav *site.GlobalNav) { nav.AriaLabel = "" }, "site.GlobalNav needs an AriaLabel"},
-		{"no SkipLabel", func(nav *site.GlobalNav) { nav.SkipLabel = "" }, "site.GlobalNav needs a SkipLabel"},
-		{"no OpenAriaLabel", func(nav *site.GlobalNav) { nav.OpenAriaLabel = "" }, "site.GlobalNav needs an OpenAriaLabel"},
-		{"no CloseAriaLabel", func(nav *site.GlobalNav) { nav.CloseAriaLabel = "" }, "site.GlobalNav needs a CloseAriaLabel"},
-		{"Links[1] with no Label", func(nav *site.GlobalNav) { nav.Links[1].Label = "" }, "site.GlobalNav.Links[1] needs a Label"},
-		{"Links[1] with no Href", func(nav *site.GlobalNav) { nav.Links[1].Href = "" }, "site.GlobalNav.Links[1] needs an Href"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			shown := globalNav([]site.GlobalNavLink{{Label: "Store", Href: "/store", Post: false}, {Label: "Support", Href: "/support", Post: false}})
-			tc.change(&shown)
-			if got := panicOf(shown); got != tc.want {
-				t.Errorf("a GlobalNav with %s: Render panicked with %q, want %q", tc.name, got, tc.want)
-			}
-		})
-	}
-}

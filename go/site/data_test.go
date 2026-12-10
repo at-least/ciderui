@@ -16,8 +16,7 @@ func TestDataValuesRenderEmpty(t *testing.T) {
 	storage := func(current string, options ...site.Option) site.OptionGroup {
 		return site.OptionGroup{Input: thtml.Input{Name: "storage"}, Value: current, Options: options}
 	}
-	untitled := page()
-	untitled.Title = ""
+	untitled := site.Page{Lang: "en", Title: "", Head: nil, Children: nil}
 	for _, tc := range []struct {
 		name string
 		node thtml.Node
