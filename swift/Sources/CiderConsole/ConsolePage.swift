@@ -18,7 +18,7 @@ public struct ConsolePage: Sendable {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requireURL(stylesheet, "ConsolePage stylesheet")
+    site.requireURL(stylesheet, named: "ConsolePage stylesheet")
     let kit: [any Metadata] = [
       Meta(
         name: "viewport", content: "width=device-width, initial-scale=1", fileID: fileID, line: line

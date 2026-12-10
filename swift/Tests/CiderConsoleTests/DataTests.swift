@@ -64,3 +64,15 @@ func consoleDataRendersWhateverItIs(_ data: ConsoleDataCase) {
     #expect(got.contains(data.want), "got: \(got)")
   }
 }
+
+/// A dialog of no children writes no body `<div>` and so no `aria-describedby` naming one.
+@Test func aDialogOfNoChildrenWritesNoBody() {
+  let got = ConsoleDialog(
+    id: "d", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit())
+  )
+  .render()
+  #expect(
+    got
+      == #"<dialog id="d" class="cui-console-dialog" aria-labelledby="d-title"><h2 id="d-title" class="cui-console-dialog-title">Delete?</h2><form method="dialog" class="cui-console-dialog-actions"><button type="submit" class="cui-console-btn">OK</button></form></dialog>"#,
+    "got: \(got)")
+}

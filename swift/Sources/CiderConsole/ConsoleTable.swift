@@ -85,7 +85,7 @@ public struct ConsoleTableColumn<Row>: Sendable {
     cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    self.label = site.text(of: label, "ConsoleTableColumn label")
+    self.label = site.text(of: label, named: "ConsoleTableColumn label")
     self.figure = figure
     self.cell = cell
     self.site = site

@@ -6,41 +6,29 @@ import TypedHTML
 /// otherwise `role="status"`, announced when a script writes it, so its content may be none. Its role and
 /// `data-state` are the part's; its `id` and `class` the page's.
 public struct Message: FlowPart {
-  let messageContent: Content
-  let error: Bool
-  let page: PageAttributes
-  let site: CallSite
+  public let content: [any Flow]
 
   public init(
     content: Content, error: Bool = false, id: ID? = nil, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "Message")
-    self.messageContent = content
-    self.error = error
-    self.page = PageAttributes(id: id, class: `class`, aria: nil, hx: nil)
-    self.site = site
-  }
-
-  public var content: [any Flow] {
+    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "Message")
     let dataset =
-      error
-      ? [DataAttribute(name: "state", value: "error", fileID: site.fileID, line: site.line)] : []
-    let classes = [Kit.message] + page.class
+      error ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
+    let classes = [Kit.message] + `class`
     let role: Role = error ? .alert : .status
-    switch messageContent {
+    switch content {
     case .line(let children):
-      return [
+      self.content = [
         P(
-          id: page.id, class: classes, role: role, dataset: dataset, children: children,
-          fileID: site.fileID, line: site.line)
+          id: id, class: classes, role: role, dataset: dataset, children: children,
+          fileID: fileID, line: line)
       ]
     case .blocks(let children):
-      return [
+      self.content = [
         Div(
-          id: page.id, class: classes, role: role, dataset: dataset, children: children,
-          fileID: site.fileID, line: site.line)
+          id: id, class: classes, role: role, dataset: dataset, children: children,
+          fileID: fileID, line: line)
       ]
     }
   }

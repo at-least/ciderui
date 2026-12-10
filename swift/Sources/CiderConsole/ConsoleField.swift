@@ -17,11 +17,11 @@ public struct ConsoleField: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let label = site.text(of: label, "ConsoleField label")
+    let label = site.text(of: label, named: "ConsoleField label")
     site.requirePageClasses(`class`, "ConsoleField")
-    let errorID = error.map { _ in id.extended(by: "-error", fileID: fileID, line: line) }
-    let aria = errorID.map {
-      ARIA(describedby: [$0], invalid: .true, fileID: fileID, line: line)
+    let error = error.map { (words: $0, id: id.extended(by: "-error", fileID: fileID, line: line)) }
+    let aria = error.map {
+      ARIA(describedby: [$0.id], invalid: .true, fileID: fileID, line: line)
     }
     let classes = [Kit.fieldInput] + `class`
     let written: any Flow =
@@ -49,9 +49,11 @@ public struct ConsoleField: FlowPart {
       Label(for: id, class: [Kit.fieldLabel], children: [label], fileID: fileID, line: line),
       written,
     ]
-    if let error, let errorID {
+    if let error {
       inside.append(
-        P(id: errorID, class: [Kit.fieldError], children: [error], fileID: fileID, line: line))
+        P(
+          id: error.id, class: [Kit.fieldError], children: [error.words], fileID: fileID,
+          line: line))
     }
     content = [Div(class: [Kit.field], children: inside, fileID: fileID, line: line)]
   }

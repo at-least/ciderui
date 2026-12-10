@@ -22,12 +22,12 @@ public struct ConsoleSidebar: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let ariaLabel = site.text(of: ariaLabel, "ConsoleSidebar ariaLabel")
-    site.requireURL(home, "ConsoleSidebar home")
-    let wordmark = site.text(of: wordmark, "ConsoleSidebar wordmark")
-    let skipLabel = site.text(of: skipLabel, "ConsoleSidebar skipLabel")
-    let openAriaLabel = site.text(of: openAriaLabel, "ConsoleSidebar openAriaLabel")
-    let closeAriaLabel = site.text(of: closeAriaLabel, "ConsoleSidebar closeAriaLabel")
+    let ariaLabel = site.text(of: ariaLabel, named: "ConsoleSidebar ariaLabel")
+    site.requireURL(home, named: "ConsoleSidebar home")
+    let wordmark = site.text(of: wordmark, named: "ConsoleSidebar wordmark")
+    let skipLabel = site.text(of: skipLabel, named: "ConsoleSidebar skipLabel")
+    let openAriaLabel = site.text(of: openAriaLabel, named: "ConsoleSidebar openAriaLabel")
+    let closeAriaLabel = site.text(of: closeAriaLabel, named: "ConsoleSidebar closeAriaLabel")
     let sections = [section] + otherSections
     site.requireDistinct(sections.flatMap { $0.items.map(\.href) }, "ConsoleSidebar", "items")
     var menu: [any Flow] = []
@@ -103,8 +103,8 @@ public struct ConsoleSidebar: FlowPart {
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)
-      site.requireURL(href, "ConsoleSidebar.Item href")
-      self.label = site.text(of: label, "ConsoleSidebar.Item label")
+      site.requireURL(href, named: "ConsoleSidebar.Item href")
+      self.label = site.text(of: label, named: "ConsoleSidebar.Item label")
       self.href = href
       self.icon = icon
       self.site = site

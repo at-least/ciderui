@@ -10,7 +10,7 @@ public struct ConsoleDisclosure: FlowPart {
     title: Words, children: [any Flow], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let title = site.text(of: title, "ConsoleDisclosure title")
+    let title = site.text(of: title, named: "ConsoleDisclosure title")
     content = [
       Details(
         class: [Kit.disclosure],

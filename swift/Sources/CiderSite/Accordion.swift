@@ -4,27 +4,21 @@ import TypedHTML
 /// apple.com's questions and answers, each a `<details>`: it writes no element of its own, its items being the page's
 /// to place. None writes nothing (ciderui decision 74: data never traps).
 public struct Accordion: FlowPart {
-  let items: [Item]
-  let site: CallSite
+  public let content: [any Flow]
 
   public init(items: [Item], fileID: StaticString = #fileID, line: UInt = #line) {
-    self.items = items
-    self.site = CallSite(fileID: fileID, line: line)
-  }
-
-  public var content: [any Flow] {
-    items.map { item in
+    let site = CallSite(fileID: fileID, line: line)
+    content = items.map { item in
       Details(
         class: [Kit.accordionItem],
         summary: Summary(
           class: [Kit.accordionTitle], children: [item.title, Glyph.disclosure(site)],
-          fileID: site.fileID, line: site.line),
+          fileID: fileID, line: line),
         children: [
           Div(
-            class: [Kit.accordionAnswer], children: item.children, fileID: site.fileID,
-            line: site.line)
+            class: [Kit.accordionAnswer], children: item.children, fileID: fileID, line: line)
         ],
-        fileID: site.fileID, line: site.line)
+        fileID: fileID, line: line)
     }
   }
 

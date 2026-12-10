@@ -19,7 +19,7 @@ public struct ConsoleButton: PhrasingPart {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     content = Self.content(
-      label: site.text(of: label, "ConsoleButton label"), action: action, icon: icon,
+      label: site.text(of: label, named: "ConsoleButton label"), action: action, icon: icon,
       variant: variant, size: size, destructive: destructive, id: id, class: `class`, aria: aria,
       hx: hx, scriptData: scriptData, site: site)
   }
@@ -47,14 +47,15 @@ public struct ConsoleButton: PhrasingPart {
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if destructive {
-      dataset.append(DataAttribute(name: "color", value: "error", fileID: fileID, line: line))
+      dataset.append(DataAttribute(name: OwnData.color, value: "error", fileID: fileID, line: line))
     }
     if let variant {
       dataset.append(
-        DataAttribute(name: "variant", value: variant.value, fileID: fileID, line: line))
+        DataAttribute(name: OwnData.variant, value: variant.value, fileID: fileID, line: line))
     }
     if let size {
-      dataset.append(DataAttribute(name: "size", value: size.value, fileID: fileID, line: line))
+      dataset.append(
+        DataAttribute(name: OwnData.size, value: size.value, fileID: fileID, line: line))
     }
     dataset += scriptData.map(\.attribute)
     let classes = [Kit.btn] + `class`
@@ -130,6 +131,14 @@ public struct ConsoleButton: PhrasingPart {
     }
   }
 
+  /// The `data-*` names the button writes itself, which `ScriptData` refuses.
+  enum OwnData {
+    static let color: StaticString = "color"
+    static let variant: StaticString = "variant"
+    static let size: StaticString = "size"
+    static let names = [color, variant, size].map(\.description)
+  }
+
   /// One `data-*` attribute a page's script reads from the button (a confirmation's words: `data-confirm-action`),
   /// written after the button's own (decision 20). Its name is TypedHTML's `DataAttribute`'s, a literal without the
   /// prefix; one the button writes itself (`variant`, `color`, `size`) traps here, on this value's line, whether the
@@ -142,7 +151,7 @@ public struct ConsoleButton: PhrasingPart {
     ) {
       let text = name.description
       CallSite(fileID: fileID, line: line).require(
-        !["variant", "color", "size"].contains(text),
+        !OwnData.names.contains(text),
         "ConsoleButton.ScriptData name \"\(text)\": data-\(text) is the button's own, set by variant:, destructive: or size:; give the page's script a name of its own"
       )
       attribute = DataAttribute(name: name, value: value, fileID: fileID, line: line)

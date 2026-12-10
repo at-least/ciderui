@@ -5,33 +5,22 @@ import TypedHTML
 /// page's, each term and its value in a `<div>`, the row dl.css lays out by `dl > div > dt`. Of no items it writes the
 /// `<dl>` empty, its id kept for a swap (ciderui decision 74).
 public struct DescriptionList: FlowPart {
-  let items: [Item]
-  let page: PageAttributes
-  let site: CallSite
+  public let content: [any Flow]
 
   public init(
     items: [Item], id: ID? = nil, class: [Class] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "DescriptionList")
-    self.items = items
-    self.page = PageAttributes(id: id, class: `class`, aria: nil, hx: nil)
-    self.site = site
-  }
-
-  public var content: [any Flow] {
+    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "DescriptionList")
     let rows = items.map { item in
       DlDiv(
         group: DlGroup(
-          term: Dt(children: [item.term], fileID: site.fileID, line: site.line),
-          detail: Dd(children: item.details, fileID: site.fileID, line: site.line)),
-        fileID: site.fileID, line: site.line)
+          term: Dt(children: [item.term], fileID: fileID, line: line),
+          detail: Dd(children: item.details, fileID: fileID, line: line)),
+        fileID: fileID, line: line)
     }
-    return [
-      Dl(
-        id: page.id, class: [Kit.dl] + page.class, groups: .divs(rows), fileID: site.fileID,
-        line: site.line)
+    content = [
+      Dl(id: id, class: [Kit.dl] + `class`, groups: .divs(rows), fileID: fileID, line: line)
     ]
   }
 

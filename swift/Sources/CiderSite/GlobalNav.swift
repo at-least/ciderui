@@ -5,14 +5,8 @@ import TypedHTML
 /// on a phone (a `popover`). Its words are the page's, each required; its classes, ids and the menu's wiring are the
 /// kit's (the menu's id `cui-globalnav-menu`, as a page has one nav).
 public struct GlobalNav: FlowPart {
-  let wordmark: String
-  let home: URLValue
-  let links: [Link]
-  let ariaLabel: String
-  let skipLabel: String
-  let openAriaLabel: String
-  let closeAriaLabel: String
-  let site: CallSite
+  /// The skip link, then the nav.
+  public let content: [any Flow]
 
   /// `wordmark`: the site's name in the kit's type, the home link's words and so its accessible name. `link` and
   /// `otherLinks`: the links in order, one at least. `skipLabel`: the skip link's words, which lands on the page's own
@@ -24,19 +18,12 @@ public struct GlobalNav: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    self.wordmark = site.text(of: wordmark, "GlobalNav wordmark")
-    site.requireURL(home, "GlobalNav home")
-    self.ariaLabel = site.text(of: ariaLabel, "GlobalNav ariaLabel")
-    self.skipLabel = site.text(of: skipLabel, "GlobalNav skipLabel")
-    self.openAriaLabel = site.text(of: openAriaLabel, "GlobalNav openAriaLabel")
-    self.closeAriaLabel = site.text(of: closeAriaLabel, "GlobalNav closeAriaLabel")
-    self.home = home
-    self.links = [link] + otherLinks
-    self.site = site
-  }
-
-  /// The skip link, then the nav.
-  public var content: [any Flow] {
+    let wordmark = site.text(of: wordmark, named: "GlobalNav wordmark")
+    site.requireURL(home, named: "GlobalNav home")
+    let ariaLabel = site.text(of: ariaLabel, named: "GlobalNav ariaLabel")
+    let skipLabel = site.text(of: skipLabel, named: "GlobalNav skipLabel")
+    let openAriaLabel = site.text(of: openAriaLabel, named: "GlobalNav openAriaLabel")
+    let closeAriaLabel = site.text(of: closeAriaLabel, named: "GlobalNav closeAriaLabel")
     var items = [
       Li(
         children: [
@@ -56,7 +43,7 @@ public struct GlobalNav: FlowPart {
         ], fileID: site.fileID, line: site.line),
     ]
     var postForms: [any Flow] = []
-    for (place, link) in links.enumerated() {
+    for (place, link) in ([link] + otherLinks).enumerated() {
       switch link.action {
       case .link(let href):
         items.append(
@@ -84,7 +71,7 @@ public struct GlobalNav: FlowPart {
             line: link.site.line))
       }
     }
-    let content: [any Flow] =
+    let navContent: [any Flow] =
       [
         Ul(
           id: Kit.globalNavMenu, class: [Kit.globalNavList], popover: .auto, items: items,
@@ -96,13 +83,14 @@ public struct GlobalNav: FlowPart {
           children: [Glyph.menu(site)],
           fileID: site.fileID, line: site.line),
       ] + postForms
-    return [
+    content = [
       Skip(label: skipLabel, site: site),
       Nav(
         class: [Kit.globalNav], aria: ARIA(label: ariaLabel, fileID: site.fileID, line: site.line),
         children: [
           Div(
-            class: [Kit.globalNavContent], children: content, fileID: site.fileID, line: site.line)
+            class: [Kit.globalNavContent], children: navContent, fileID: site.fileID,
+            line: site.line)
         ], fileID: site.fileID, line: site.line),
     ]
   }
@@ -115,10 +103,10 @@ public struct GlobalNav: FlowPart {
 
     public init(label: Words, action: Action, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      self.label = site.text(of: label, "GlobalNav.Link label")
+      self.label = site.text(of: label, named: "GlobalNav.Link label")
       switch action {
       case .link(let href), .post(let href):
-        site.requireURL(href, "GlobalNav.Link action's URL")
+        site.requireURL(href, named: "GlobalNav.Link action's URL")
       }
       self.action = action
       self.site = site

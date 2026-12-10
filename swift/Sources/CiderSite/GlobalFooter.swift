@@ -4,28 +4,20 @@ import TypedHTML
 /// apple.com's footer at a page's end: its legal line, the company's name linking to `href`, or the words alone when
 /// `href` is nil: the global nav's counterpart at the page's foot (apple.com's global footer).
 public struct GlobalFooter: FlowPart {
-  let copyright: String
-  let href: URLValue?
-  let site: CallSite
+  public let content: [any Flow]
 
   public init(
     copyright: Words, href: URLValue?, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    self.copyright = site.text(of: copyright, "GlobalFooter copyright")
-    self.href = href
-    self.site = site
-  }
-
-  public var content: [any Flow] {
-    let words: [any Phrasing] = [copyright]
-    let line: [any Phrasing] =
+    let words: [any Phrasing] = [site.text(of: copyright, named: "GlobalFooter copyright")]
+    let legal: [any Phrasing] =
       if let href {
-        [A(href: href, children: words, fileID: site.fileID, line: site.line)]
+        [A(href: href, children: words, fileID: fileID, line: line)]
       } else {
         words
       }
-    return [
+    content = [
       Footer(
         class: [Kit.footer],
         children: [
@@ -36,12 +28,11 @@ public struct GlobalFooter: FlowPart {
                 class: [Kit.footerLegal],
                 children: [
                   P(
-                    class: [Kit.footerCopyright], children: line, fileID: site.fileID,
-                    line: site.line
+                    class: [Kit.footerCopyright], children: legal, fileID: fileID, line: line
                   )
-                ], fileID: site.fileID, line: site.line)
-            ], fileID: site.fileID, line: site.line)
-        ], fileID: site.fileID, line: site.line)
+                ], fileID: fileID, line: line)
+            ], fileID: fileID, line: line)
+        ], fileID: fileID, line: line)
     ]
   }
 }

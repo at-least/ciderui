@@ -20,53 +20,27 @@ Where a check went:
 
 | | compile | by construction | runtime | check() | gone | total |
 |---|---|---|---|---|---|---|
-| site, before | 14 | 1 | 18 | 1 | 1 | 35 |
-| site, after | 16 | 1 | 16 | 1 | 1 | 35 |
-| console, before | 16 | 9 | 39 | 1 | 1 | 66 |
-| console, after | 23 | 10 | 31 | 1 | 1 | 66 |
-| both, before | 30 | 10 | 57 | 2 | 2 | 101 |
-| both, after | 39 | 11 | 47 | 2 | 2 | 101 |
+| site | 16 | 1 | 16 | 1 | 1 | 35 |
+| console | 23 | 10 | 31 | 1 | 1 | 66 |
+| both | 39 | 11 | 47 | 2 | 2 | 101 |
 
-"Before" re-sorts the earlier table's rows into these five places: its "compile" rows held by no snippet ("no
-parameter to misuse") are by construction.
-
-The 47 runtime rows after, by rule: Words 27 (an empty literal; a `String` variable does not compile), URL 8, TypedHTML's
+The 47 runtime rows by rule: Words 27 (an empty literal; a `String` variable does not compile), URL 8, TypedHTML's
 `ID` 4 (a name or id that is no one token), a page's class of the kit's 2, two items of one href 2, a button's script
 data of its own name 2, TypedHTML's `LanguageTag` 2.
 
 Trap sites, the calls in the library's parts that can trap on the site's line:
 
-| | before | after |
-|---|---|---|
-| empty words | 27 `requireWords`, 1 `require` (a button of no label and no id) | 28 `text(of:)`, one rule and one message |
-| empty URL | 8 | 8 |
-| a page's class of the kit's | 16 | 16 |
-| an id from a name | 4 `requireIDName` | 7 TypedHTML `ID.extended(by:)` (TypedHTML's rule, the kit's gone) |
-| a page's `data-*` of the kit's | 2 `requirePageData` (rendered the dataset, searched its markup) | 1, `ConsoleButton.ScriptData`'s init, reading the name it is given |
-| two items of one href | 2 | 2 |
-| a row's cell count | 2 | 0 (by construction) |
-| a page's ARIA set by the part too | 3 `ARIA.joined(with:)` | 0 (compile) |
-| all | 65 | 55 of the kit's and 7 of TypedHTML's |
+| rule | sites |
+|---|---|
+| empty words | 28 `text(of:named:)`, one rule and one message |
+| empty URL | 8 |
+| a page's class of the kit's | 16 |
+| an id from a name | 7 TypedHTML `ID.extended(by:)` (TypedHTML's rule) |
+| a page's `data-*` of the kit's | 1, `ConsoleButton.ScriptData`'s init, reading the name it is given |
+| two items of one href | 2 |
+| all | 55 of the kit's and 7 of TypedHTML's |
 
-Distinct rules of the kit's that trap: 8 before (empty words, each field its own message; empty URL; kit class; id
-name; page data; two hrefs; cell count; label or id), 5 after (Words, URL, kit class, two hrefs, script data).
-
-The former exit tests (19 site, 39 console; now 9 and 14): each became one of
-
-- an exit test of the same rule (site 9, console 13; the console's data one now `ScriptData`'s);
-- deleted, the Words rule held by one exit test a set as no part reads `Words` but through `CallSite.text(of:_:)`
-  (site 8: a field's label, the footer's copyright, the nav's five words, a nav link's label; console 18: the chart's
-  label, scale and axis (5), the back's label, the disclosure's and the empty state's titles, a field's label, the
-  sidebar's five words, an item's label, the tabs' label, a tab's label, a column's label); the site's `Btn` label test
-  became that rule's test (counted above), the console's is new, `aButtonOfEmptyWordsTraps`;
-- a compile-fail snippet (site 2: a field's own `describedby` and `invalid`, `text-field-aria`; console 8: a button of
-  no label and no id, `console-button-without-label-or-id`; a dialog's `labelledby` and `describedby`,
-  `console-dialog-aria`; a field's `describedby` and `invalid`, `console-field-aria`; a message's `data-state`,
-  `console-message-dataset`; a row's cell count and a row written alone, `console-table-row` and
-  `console-table-column-of-another-row`).
-
-`aBtnKeepsAPageValueThatSpellsTheKitsAttribute` (not a trap) is deleted: it held the markup search that `ScriptData`
-replaced.
+Distinct rules of the kit's that trap: 5 (Words, URL, kit class, two hrefs, script data).
 
 ## The site set's checks
 
@@ -161,7 +135,7 @@ replaced.
 | 53 | `need.Some` Table `Columns` | `column:` required (`console-table-without-column`) | compile |
 | 54 | `need.Unset` Table `Body.Children` | `ConsoleTableBody` has no rows (`console-table-body-children`) | compile |
 | 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: Words)` | runtime (Words) |
-| 56 | `ConsoleTable` panics on a row of another number of cells | each column writes its cell of a record (decision 21): no row holds cells to miscount (`console-table-row`, `console-table-column-of-another-row`) | by construction |
+| 56 | `ConsoleTable` panics on a row of another number of cells | each column writes its cell of a record (decision 21): no row holds cells to miscount; a column of another record does not compile (`console-table-column-of-another-row`) | by construction |
 | 57 | `need.Field` Tabs "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 58 | `need.Some` Tabs `Tabs` | `tab:` required (`console-tabs-without-tab`) | compile |
 | 59 | `need.Field` Tabs[i] "a Label" | `ConsoleTabs.Tab(label: Words)` | runtime (Words) |

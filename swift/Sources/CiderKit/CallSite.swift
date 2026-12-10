@@ -21,16 +21,14 @@ package struct CallSite: Sendable {
 
   /// The text of `words`, trapping when they are empty (decision 18): the one rule every `Words` parameter is held to.
   /// `parameter` names it as the caller wrote it (`PillButton label`).
-  package func text(of words: Words, _ parameter: String) -> String {
+  package func text(of words: Words, named parameter: String) -> String {
     require(
-      !words.text.isEmpty,
-      "\(parameter) is empty: Words are never empty; write the words, or leave the part out where there are none"
-    )
+      !words.text.isEmpty, "\(parameter) is empty: Words are never empty; write the words it shows")
     return words.text
   }
 
   /// Traps when `url` is empty: a link the kit draws needs somewhere to go.
-  package func requireURL(_ url: URLValue, _ parameter: String) {
+  package func requireURL(_ url: URLValue, named parameter: String) {
     require(url != "", "\(parameter) is empty: give the URL it links to")
   }
 

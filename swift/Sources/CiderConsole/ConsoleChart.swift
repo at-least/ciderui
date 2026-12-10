@@ -13,7 +13,7 @@ public struct ConsoleChart: FlowPart {
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let ariaLabel = site.text(of: ariaLabel, "ConsoleChart ariaLabel")
+    let ariaLabel = site.text(of: ariaLabel, named: "ConsoleChart ariaLabel")
     let hidden = ARIA(hidden: true, fileID: fileID, line: line)
     var inside: [any Flow] = []
     if let scale {
@@ -80,8 +80,8 @@ public struct ConsoleChart: FlowPart {
 
     public init(peak: Words, half: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      self.peak = site.text(of: peak, "ConsoleChart.Scale peak")
-      self.half = site.text(of: half, "ConsoleChart.Scale half")
+      self.peak = site.text(of: peak, named: "ConsoleChart.Scale peak")
+      self.half = site.text(of: half, named: "ConsoleChart.Scale half")
     }
   }
 
@@ -92,8 +92,8 @@ public struct ConsoleChart: FlowPart {
 
     public init(start: Words, end: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      self.start = site.text(of: start, "ConsoleChart.Axis start")
-      self.end = site.text(of: end, "ConsoleChart.Axis end")
+      self.start = site.text(of: start, named: "ConsoleChart.Axis start")
+      self.end = site.text(of: end, named: "ConsoleChart.Axis end")
     }
   }
 

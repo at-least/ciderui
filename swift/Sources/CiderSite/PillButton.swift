@@ -6,14 +6,7 @@ import TypedHTML
 /// `data-size` and its words are the part's; `id`, `class`, `aria` and `hx` are the page's, as the pill writes no ARIA
 /// of its own (decision 19).
 public struct PillButton: PhrasingPart {
-  let label: String
-  let action: Action
-  let icon: (any Phrasing)?
-  let variant: Variant?
-  let size: Size?
-  let fullWidth: Bool
-  let page: PageAttributes
-  let site: CallSite
+  public let content: [any Phrasing]
 
   /// `icon`: the page's node (Google's G, a spinner, `Lucide.check()`), set half an em before the label, centred on
   /// it, 1em square. `variant` and `size` nil are the primary pill at its medium height, which write no attribute.
@@ -23,42 +16,30 @@ public struct PillButton: PhrasingPart {
     aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    self.label = site.text(of: label, "PillButton label")
+    let label = site.text(of: label, named: "PillButton label")
     site.requirePageClasses(`class`, "PillButton")
-    self.action = action
-    self.icon = icon
-    self.variant = variant
-    self.size = size
-    self.fullWidth = fullWidth
-    self.page = PageAttributes(id: id, class: `class`, aria: aria, hx: hx)
-    self.site = site
-  }
-
-  public var content: [any Phrasing] {
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if let size {
-      dataset.append(
-        DataAttribute(name: "size", value: size.value, fileID: site.fileID, line: site.line))
+      dataset.append(DataAttribute(name: "size", value: size.value, fileID: fileID, line: line))
     }
     if let variant {
       dataset.append(
-        DataAttribute(name: "variant", value: variant.value, fileID: site.fileID, line: site.line))
+        DataAttribute(name: "variant", value: variant.value, fileID: fileID, line: line))
     }
-    let classes = (fullWidth ? [Kit.btn, Kit.btnFullWidth] : [Kit.btn]) + page.class
+    let classes = (fullWidth ? [Kit.btn, Kit.btnFullWidth] : [Kit.btn]) + `class`
     switch action {
     case .link(let href):
-      return [
+      content = [
         A(
-          href: href, id: page.id, class: classes, aria: page.aria, hx: page.hx, dataset: dataset,
-          children: children, fileID: site.fileID, line: site.line)
+          href: href, id: id, class: classes, aria: aria, hx: hx, dataset: dataset,
+          children: children, fileID: fileID, line: line)
       ]
     case .button(let disabled), .submit(let disabled):
-      return [
+      content = [
         Button(
-          disabled: disabled, type: action.buttonType, id: page.id, class: classes,
-          aria: page.aria, hx: page.hx, dataset: dataset, children: children, fileID: site.fileID,
-          line: site.line)
+          disabled: disabled, type: action.buttonType, id: id, class: classes, aria: aria, hx: hx,
+          dataset: dataset, children: children, fileID: fileID, line: line)
       ]
     }
   }
@@ -106,12 +87,4 @@ public struct PillButton: PhrasingPart {
       }
     }
   }
-}
-
-/// The page's own attributes on an element a part builds: what ciderui's parts keep of the page's element.
-struct PageAttributes: Sendable {
-  let id: ID?
-  let `class`: [Class]
-  let aria: ARIA?
-  let hx: Hx?
 }

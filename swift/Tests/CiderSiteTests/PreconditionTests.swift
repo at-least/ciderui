@@ -5,7 +5,7 @@ import TypedHTML
 
 // Decision 9: what no type holds traps where the part is written, the trap's line starting with the caller's place.
 // In an exit test the body runs in a function the macro writes, so the place is the `#expect`'s line. Empty Words are
-// one rule, `CallSite.text(of:_:)`, the only way a part reads Words (decision 18), so one test holds it here; each URL a
+// one rule, `CallSite.text(of:named:)`, the only way a part reads Words (decision 18), so one test holds it here; each URL a
 // part checks has its own.
 
 /// The trap's place is `line` of this file and its message holds `words`.
@@ -27,7 +27,7 @@ private func expectTrap(
   }
   expectTrap(
     result, line: line,
-    "PillButton label is empty: Words are never empty; write the words, or leave the part out where there are none"
+    "PillButton label is empty: Words are never empty; write the words it shows"
   )
 }
 
@@ -99,4 +99,39 @@ private func expectTrap(
   expectTrap(
     result, line: line,
     #"PillButton class "cui-btn-full-width": the class is the kit's, written by its parts"#)
+}
+
+// A part builds its elements in its init, so TypedHTML's check of a page's value (a `Class` of two names) traps on the
+// part's line where it is written, not when the page renders (decision 9).
+
+@Test func aPillsClassOfTwoNamesTrapsUnrendered() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = PillButton(label: "Buy", action: .button(), class: ["a b"])
+  }
+  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+}
+
+@Test func aDescriptionListsClassOfTwoNamesTrapsUnrendered() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = DescriptionList(items: [], class: ["a b"])
+  }
+  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+}
+
+@Test func aTextLinksClassOfTwoNamesTrapsUnrendered() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = TextLink(href: "/x", class: ["a b"], children: ["x"])
+  }
+  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+}
+
+@Test func aMessagesClassOfTwoNamesTrapsUnrendered() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Message(content: .line([]), class: ["a b"])
+  }
+  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
 }

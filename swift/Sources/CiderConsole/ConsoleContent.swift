@@ -56,8 +56,8 @@ public struct ConsoleContent: FlowPart {
 
     public init(href: URLValue, label: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
-      site.requireURL(href, "ConsoleContent.Back href")
-      self.label = site.text(of: label, "ConsoleContent.Back label")
+      site.requireURL(href, named: "ConsoleContent.Back href")
+      self.label = site.text(of: label, named: "ConsoleContent.Back label")
       self.href = href
       self.site = site
     }

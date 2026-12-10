@@ -20,8 +20,9 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
 1. **Modules.** `CiderSite`, the site set (apple.com's parts, ciderui's `go/site`); `CiderConsole`, the console set
    (App Store Connect's, ciderui's `go/console`, decision 17); `CiderIcons`, Lucide (decision 12); `CiderKit`, what the
    sets share: `Words` (decision 18), its one public type, a product so a site's own function can name it, and
-   `CallSite` and its traps (decision 9), `package` access, so the sets read it and a site cannot. TypedHTML is the one outside dependency, by the local path `../swift-typed-html` until TypedHTML is
-   pushed, then by its URL and a version. `CiderSite` does not depend on `CiderIcons`: its own glyphs are ciderui's
+   `CallSite` and its traps (decision 9), `package` access, so the sets read it and a site cannot. TypedHTML is the
+   one outside dependency, by the local path `../swift-typed-html` until TypedHTML is pushed, then by its URL and a
+   version. `CiderSite` does not depend on `CiderIcons`: its own glyphs are ciderui's
    `go/internal/glyph`, and a page passes a Lucide icon where a part takes one. `CiderConsole` does, as ciderui's
    console draws Lucide's glyphs (a banner's, a checkbox's, the sidebar's buttons). The example tests' shared reading
    of ciderui's files and the equality of decision 3 are `Tests/ExampleSupport`, a target of the tests alone.
@@ -74,16 +75,12 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    returns the element its input decides: `PillButton` takes `action: PillButton.Action`, `.link(_:)` writing `<a
    href>`, `.button(disabled:)` and `.submit(disabled:)` a `<button>` of that type, so a disabled link does not
    compile, where ciderui's `Btn[thtml.A]` keeps a link's attributes apart by its generic; `Message` takes `content:
-   Message.Content`, `.line(_:)` (`<p>`, phrasing) or `.blocks(_:)` (`<div>`, flow). Until TypedHTML b77092c a
-   part's content was one type, so both were generic over their element (`Btn<A>`), the choice a static member that
-   fixed the type parameter.
+   Message.Content`, `.line(_:)` (`<p>`, phrasing) or `.blocks(_:)` (`<div>`, flow).
 
 6. **A part that writes siblings is a part like any other.** A field is its `div`, then its help and error `<p>`s;
    the global nav its skip link, then its `<nav>`. Their content is a list of different elements, written in order and
    walked by TypedHTML's page check, so a reference from outside to an id inside one is found and the check judges
-   their insides in a site's page as in the tests. Until TypedHTML b77092c a content was one type and TypedHTML has no
-   fragment (its decision 8), so `Field`, `GlobalNav` and `SiteDl` were nodes of their own writing in a `render` the
-   check did not see into, and the tests checked their pieces apart.
+   their insides in a site's page as in the tests.
 
 7. **The kit's names are in one file of each set.** Every class a set writes and the ids it names by itself (`cui-` on
    both, ciderui's rule) are internal constants in its `Kit.swift` (`Sources/CiderSite/`, `Sources/CiderConsole/`), so
@@ -108,7 +105,8 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    rest (`link:otherLinks:`, as TypedHTML's `DlGroup`). Words a part requires are `Words` (decision 18).
 
 9. **What no type holds traps where the part is written.** Each part's init ends with `fileID: StaticString =
-   #fileID, line: UInt = #line` and traps there, not at render, through `precondition(_:_:file:line:)`, so the line
+   #fileID, line: UInt = #line` (before a trailing closure: `ConsoleTableColumn`'s `cell`), builds its elements and
+   traps there, not at render (TypedHTML's check of a page's `Class` among them), through `precondition(_:_:file:line:)`, so the line
    starts with the site's place. What still traps, each by one rule: empty `Words` (decision 18); a URL the kit draws a
    link to, empty (the nav's home and links, a page's stylesheet, the console's back, sidebar items and tabs); a page's
    class of the kit's (decision 4); two sidebar items or two tabs of one href (decision 17); a page's script data of a
@@ -125,8 +123,7 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     a console dialog's and field's ids are the page's `ID` (`ConsoleDialog(id:)`, `ConsoleField(id:)`), so the page
     spells the one value its own references take, and their lines' `<id>-title`, `<id>-body`, `<id>-error`. Each is
     derived by TypedHTML's `ID.extended(by:)` (its decision 39), which traps on the part's line when the page's id or
-    name is no id's one token, so the kit's own id rule (`CallSite.requireIDName`) is gone: a name the part makes an id
-    of is the form's `String` (it is the `name` attribute too, and `ID` cannot be read back as text), made an `ID` by
+    name is no id's one token, so the kit has no id rule of its own: a name the part makes an id of is the form's `String` (it is the `name` attribute too, and `ID` cannot be read back as text), made an `ID` by
     interpolation and checked where the input takes it. The ids the kit names by itself start `cui-`
     (`cui-globalnav-menu`, as a page has one nav; `cui-globalnav-post-<n>`, the hidden form of the nav's nth link,
     counted from 1).
@@ -188,19 +185,16 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
 16. **What TypedHTML lacked**, each listed with its need, not added there (TypedHTML decision 38). Answered by TypedHTML
     b77092c (its decisions 9, 19, 20, 30 and 39), which this package adopted:
     - an `SVG` `width` and `height` as a length (`1em`): `SVGLength.em`; every Lucide icon and the field's alert glyph
-      are typed (decision 12), where they were `Raw`;
+      are typed (decision 12);
     - a node holding siblings of different elements that the page check walks: a part's content is a list, so
       `TextField` and `GlobalNav` are parts (decision 6), and `PillButton` and `Message` choose their element at run
       time with no type parameter (decision 5);
     - a `dl`'s groups each in a `<div>`: `Dl(groups: .divs([DlDiv]))`, which `DescriptionList` writes;
-    - adding to an `ARIA` value: `ARIA.joined(with:)`, which no part uses since decision 19;
     - reading a `Class`'s value: `Class.name`, so a part refuses a page's `cui-` class (decision 4);
     - a `Document` refusing an empty `lang`: `LanguageTag` traps where `Document` takes it (decision 14).
     Answered by TypedHTML 7a5ff20 and 2d6764f (its decisions 30, 39 and 41), the console set's lacks, adopted here:
-    - an SVG `preserveAspectRatio`: `SVG(preserveAspectRatio: .noAlignment)` writes the chart's plot, which was
-      TypedHTML's rendered `<svg>` with the attribute spliced in through `Raw`;
-    - a `Line`'s coordinate as a percentage: `SVGLength.percent`, so the chart's grid is typed `Line`s, where it was a
-      `Raw` constant; Lucide's lines are `SVGLength.number` too (decision 12's generator);
+    - an SVG `preserveAspectRatio`: `SVG(preserveAspectRatio: .noAlignment)` writes the chart's plot;
+    - a `Line`'s coordinate as a percentage: `SVGLength.percent`, so the chart's grid is typed `Line`s; Lucide's lines are `SVGLength.number` too (decision 12's generator);
     - extending an `ID`: `ID.extended(by:)`, so the console's dialog and field take the page's `ID` (decision 10);
     - text is a `String` (TypedHTML decision 41): every `Text(x)` is `x`.
     Still lacking, each worked around here:
@@ -234,21 +228,20 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     problems, takes no kit's rules (decision 16).
 
 18. **Words a part requires are `Words`, one rule.** ciderui's Go checks each required string field by its own
-    `need.Field` (27 in Swift before this, each its own message). In Swift the parameter's type says which text must
+    `need.Field`. In Swift the parameter's type says which text must
     not be empty: `Words`, in `CiderKit`, made from a literal, interpolated or not, as TypedHTML's `ID` and SwiftUI's
     `LocalizedStringKey` are, so a `String` variable does not stand for one (`words-from-string`) and a site that
     knows its text is never empty writes `"\(text)"`; `Words(text)` from habit is unavailable, naming that
     (`words-init`). Text a part writes whatever it is (ciderui decision 74's data: a title, a term, a cell, a badge's
-    label) stays `String`. The check is one function, `CallSite.text(of:_:)`, the only way a part reads `Words` (their
+    label) stays `String`. The check is one function, `CallSite.text(of:named:)`, the only way a part reads `Words` (their
     text is internal to CiderKit), so a part cannot take `Words` unchecked and one exit test a set holds the rule: "<Part>
     <parameter> is empty: Words are never empty; …", trapping on the part's line, as a literal's init cannot take its
     caller's (TypedHTML decision 32). An empty literal is not refused at compile time: that needs a macro, which
     swift-syntax would bring (TypedHTML decisions 35 and 40).
 
 19. **A part that wires ARIA takes none of the page's.** `TextField` sets `aria-describedby` and `aria-invalid`,
-    `ConsoleField` the same, `ConsoleDialog` `aria-labelledby` and `aria-describedby`; each took `aria:` and joined
-    it with TypedHTML's `ARIA.joined(with:)`, trapping when both set one. They take no `aria:` now, so a conflict does
-    not compile (`text-field-aria`, `console-field-aria`, `console-dialog-aria`). The other properties were weighed:
+    `ConsoleField` the same, `ConsoleDialog` `aria-labelledby` and `aria-describedby`; none takes `aria:`, so a page's
+    ARIA cannot set what it wires, and that does not compile (`text-field-aria`, `console-field-aria`, `console-dialog-aria`). The other properties were weighed:
     the one ARIA a consumer of ciderui sets on a field is totality's `aria-autocomplete="none"`, WAI-ARIA's default,
     which TypedHTML writes as absence (its decision 23), and none sets one on a dialog, so a property comes back as a
     parameter of its own with the site that needs it (decision 4). ciderui's `TestFieldKeepsThePagesOtherARIA` and
@@ -261,33 +254,31 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     script reads to fill the one confirmation dialog. So `ConsoleButton` takes `scriptData: [ConsoleButton.ScriptData]`,
     each `ScriptData(name:value:)` a TypedHTML `DataAttribute` whose name the kit reads (TypedHTML's is unreadable,
     decision 16) and refuses on that value's own line when it is one the button writes (`variant`, `color`, `size`),
-    whether it writes it this time or not, as ciderui's `attr.Dataset` does; written after the button's own. Where
-    ciderui rendered the page's dataset and searched its markup (`CallSite.requirePageData`), the name is read where
-    it is given. A message's page data (ciderui's `TestMessageKeepsThePagesDataBesideItsState`, `data-form`) has no
+    whether it writes it this time or not, as ciderui's `attr.Dataset` does; written after the button's own. A message's page data (ciderui's `TestMessageKeepsThePagesDataBesideItsState`, `data-form`) has no
     consumer: a script finds a message by its `id`.
 
 21. **A table is columns over the page's records.** `ConsoleTable<Row>(column:otherColumns:rows:body:)` takes the
     records (`rows: [Row]`, any type) and its columns, each a `ConsoleTableColumn<Row>(label:figure:cell:)` whose
     `cell` closure writes its cell of a record, `nil` a cell of nothing (ciderui's `—` and `data-empty`), as
-    SwiftUI's `Table` and `TableColumn` do. A row of another number of cells than columns, which ciderui panics on and
-    which trapped here on the row's own line, has no spelling (`console-table-row`), and a column of another record
+    SwiftUI's `Table` and `TableColumn` do. A row of another number of cells than columns, which ciderui panics on, has no
+    spelling, and a column of another record
     type does not compile (`console-table-column-of-another-row`). `row(_:)` writes one record's row as the table does,
     for a swap. A cell's elements name its column's line; its `<tr>` the table's, or `row(_:)`'s caller's. The table
     keeps its columns (`@Sendable` closures) for `row(_:)`, not its records, so `Row` need not be `Sendable`. A
     closure returning `String?` maps `nil` to the empty cell (Swift converts the optional, seen in a test).
 
-22. **Names follow the Swift API Design Guidelines.** Go's names were copied; where they abbreviated, prefixed to
+22. **Names follow the Swift API Design Guidelines.** Where Go's names abbreviated, prefixed to
     dodge a clash or named an adjective, a part takes the name its role reads by, and what belongs to one part is
     nested in it (`Accordion.Item`, `GlobalNav.Link`, `OptionGroup.Option`, `ConsoleSidebar.Section`,
     `ConsoleChart.Scale`), so a nested name may repeat a TypedHTML element's (`Link`, `Option`, `Section`) inside its
-    part without clashing. The site set: `Btn` is `PillButton` (apple.com's pill; `Button` is TypedHTML's element),
-    `Field` `TextField` (it draws text fields alone), `SiteDl` `DescriptionList` (HTML's name for `dl`), `SiteFooter`
-    `GlobalFooter` (apple.com's global footer, the global nav's counterpart), `SiteLink` `TextLink` (a link in
-    running text). The console set keeps `Console` before each part: as the set's name, not a dodge, since without
-    it seven of its parts would clash with TypedHTML (`Button`, `Code`, `Dialog`, `Section`, `Table`, `Link`, `Dl`) and
-    three with the site set's in a file importing both (`Field`, `Message`, `Prose`), and one rule for the whole set
-    is one an agent predicts; its abbreviations and adjectives are gone (`ConsoleBtn` is `ConsoleButton`, `ConsoleDl`
-    `ConsoleDescriptionList`, `ConsoleEmpty` `ConsoleEmptyState`). A generic part's own types stay beside it
+    part without clashing. The site set: ciderui's `site.Btn` is `PillButton` (apple.com's pill; `Button` is TypedHTML's
+    element), `site.Field` `TextField` (it draws text fields alone), `site.Dl` `DescriptionList` (HTML's name for
+    `dl`), `site.Footer` `GlobalFooter` (apple.com's global footer, the global nav's counterpart), `site.Link`
+    `TextLink` (a link in running text). The console set keeps `Console` before each part: as the set's name, not a dodge, since without
+    it six of its parts would clash with TypedHTML (`Button`, `Code`, `Dialog`, `Section`, `Table`, `Link`) and four
+    with the site set's in a file importing both (`DescriptionList`, `Message`, `Page`, `Prose`), and one rule for the whole
+    set is one an agent predicts; ciderui's abbreviations and adjectives are not kept (`ConsoleBtn` is
+    `ConsoleButton`, `ConsoleDl` `ConsoleDescriptionList`, `ConsoleEmpty` `ConsoleEmptyState`). A generic part's own types stay beside it
     (`ConsoleTableColumn<Row>`, `ConsoleTableBody`, `ConsoleTableCell`), as a type nested in `ConsoleTable<Row>` would
     need its row type where nothing gives it (a cell built in a column's closure).
 
@@ -303,7 +294,7 @@ skip link and icon buttons internal); `CiderIcons`' 1,903 icons; `CiderKit`'s `W
 render (27 site, 38 console) is equal by decision 3 (`empty/large` by its polyline's reading), 15 and 23 byte for byte,
 and passes the page check as a fragment. The API was redesigned from Go's shapes to Swift's (decisions 18–22): each Go
 runtime check has its row in `docs/comparison.md`, the site's 35 (compile 16, by construction 1, a trap 16, the page
-check 1, gone 1) and the console's 66 (compile 23, by construction 10, a trap 31, the page check 1, gone 1), 60
+check 1, gone 1) and the console's 66 (compile 23, by construction 10, a trap 31, the page check 1, gone 1), 59
 snippets in `Tests/CompileFail`; the traps come from five rules of the kit's (empty `Words`, an empty URL, a kit's
 class, two items of one href, a button's own data name) and TypedHTML's `ID` and `LanguageTag`. `Raw` is in no library
 file. Not built: the stylesheets and fonts ciderui's module serves; ciderui's `CheckMarkup` kit rules over a site's own

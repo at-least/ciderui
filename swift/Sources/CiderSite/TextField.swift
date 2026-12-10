@@ -21,46 +21,49 @@ public struct TextField: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let label = site.text(of: label, "TextField label")
+    let label = site.text(of: label, named: "TextField label")
     site.requirePageClasses(`class`, "TextField")
     let id: ID = "\(name)"
-    let prefixID = prefix.map { _ in id.extended(by: "-prefix", fileID: fileID, line: line) }
-    let helpID = help.map { _ in id.extended(by: "-help", fileID: fileID, line: line) }
-    var errorID: ID?
-    if case .error = validity {
-      errorID = id.extended(by: "-error", fileID: fileID, line: line)
+    let prefix = prefix.map {
+      (words: $0, id: id.extended(by: "-prefix", fileID: fileID, line: line))
+    }
+    let help = help.map { (words: $0, id: id.extended(by: "-help", fileID: fileID, line: line)) }
+    var error: (words: String, id: ID)?
+    if case .error(let words) = validity {
+      error = (words, id.extended(by: "-error", fileID: fileID, line: line))
     }
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
     let input = Input(
       autocomplete: autocomplete, disabled: disabled, name: name, pattern: pattern,
       placeholder: " ", required: required, type: type.inputType, value: value, id: id,
       class: [Kit.fieldInput] + `class`, inputmode: inputmode,
-      aria: prefixID == nil && helpID == nil && validity == nil
+      aria: prefix == nil && help == nil && validity == nil
         ? nil
         : ARIA(
-          describedby: [prefixID, helpID, errorID].compactMap { $0 },
+          describedby: [prefix?.id, help?.id, error?.id].compactMap { $0 },
           invalid: validity == nil ? nil : .true, fileID: fileID, line: line),
       hx: hx, fileID: fileID, line: line)
     var field: [any Flow] = [
       input,
       Label(for: id, class: [Kit.fieldLabel], children: [label], fileID: fileID, line: line),
     ]
-    if let prefix, let prefixID {
+    if let prefix {
       field.append(
         Span(
-          id: prefixID, class: [Kit.fieldPrefix], children: [prefix], fileID: fileID, line: line))
+          id: prefix.id, class: [Kit.fieldPrefix], children: [prefix.words], fileID: fileID,
+          line: line))
     }
     var pieces: [any Flow] = [
       Div(class: [Kit.field], children: field, fileID: fileID, line: line)
     ]
-    if let help, let helpID {
+    if let help {
       pieces.append(
-        P(id: helpID, class: [Kit.fieldHelp], children: [help], fileID: fileID, line: line))
+        P(id: help.id, class: [Kit.fieldHelp], children: [help.words], fileID: fileID, line: line))
     }
-    if case .error(let words) = validity, let errorID {
+    if let error {
       pieces.append(
         P(
-          id: errorID, class: [Kit.fieldError], children: [Glyph.alert(site), words],
+          id: error.id, class: [Kit.fieldError], children: [Glyph.alert(site), error.words],
           fileID: fileID, line: line))
     }
     content = pieces

@@ -6,7 +6,7 @@ import TypedHTML
 
 // Decision 9 for the console set: what no type holds traps where the part is written, the trap's line starting with
 // the caller's place. In an exit test the body runs in a function the macro writes, so the place is the line in it.
-// Empty Words are one rule, `CallSite.text(of:_:)`, the only way a part reads Words (decision 18), so one test holds
+// Empty Words are one rule, `CallSite.text(of:named:)`, the only way a part reads Words (decision 18), so one test holds
 // it here; each URL a part checks has its own.
 
 /// The trap's place is `line` of this file and its message holds `words`.
@@ -60,6 +60,24 @@ private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt 
     result, line: line,
     "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:, destructive: or size:"
   )
+}
+
+@Test func aButtonsScriptDataOfItsColorTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton.ScriptData(name: "color", value: "x")
+  }
+  expectTrap(
+    result, line: line, "ConsoleButton.ScriptData name \"color\": data-color is the button's own")
+}
+
+@Test func aButtonsScriptDataOfItsSizeTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton.ScriptData(name: "size", value: "x")
+  }
+  expectTrap(
+    result, line: line, "ConsoleButton.ScriptData name \"size\": data-size is the button's own")
 }
 
 @Test func aBackOfNoHrefTraps() async {
