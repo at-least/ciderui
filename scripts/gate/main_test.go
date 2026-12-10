@@ -267,29 +267,36 @@ func TestCheckButtonClassRejectsRawButtonClasses(t *testing.T) {
 	}
 }
 
-func TestCheckStatementCoveragePassesAtFullCoverage(t *testing.T) {
-	passing := strings.Join([]string{
-		"ok  \tgithub.com/at-least/ciderui/go/site\t0.120s\tcoverage: 100.0% of statements",
-		"ok  \tgithub.com/at-least/ciderui/go/console\t0.210s\tcoverage: 100.0% of statements",
+func TestCheckStatementCoverageCountsABlockAnyTestBinaryRan(t *testing.T) {
+	// the console's block is run by one binary (the acceptance package's) and not by the next (its own)
+	profile := strings.Join([]string{
+		"mode: set",
+		"github.com/at-least/ciderui/go/site/btn.go:10.2,12.3 2 1",
+		"github.com/at-least/ciderui/go/console/btn.go:5.2,6.3 1 1",
+		"github.com/at-least/ciderui/go/console/btn.go:5.2,6.3 1 0",
 	}, "\n")
-	if err := checkStatementCoverage(passing, []string{"go/site", "go/console"}); err != nil {
-		t.Errorf("checkStatementCoverage(100%%) = %v, want nil", err)
+	if err := checkStatementCoverage(profile, []string{"go/site", "go/console"}); err != nil {
+		t.Errorf("checkStatementCoverage(every block run by some binary) = %v, want nil", err)
 	}
 }
 
-func TestCheckStatementCoverageRejectsPartialCoverage(t *testing.T) {
-	partialLine := "ok  \tgithub.com/at-least/ciderui/go/console\t0.210s\tcoverage: 99.1% of statements"
-	partial := "ok  \tgithub.com/at-least/ciderui/go/site\t0.120s\tcoverage: 100.0% of statements\n" + partialLine
-	want := "a statement of go/console no test runs (go test -coverprofile): " + partialLine
-	if err := checkStatementCoverage(partial, []string{"go/site", "go/console"}); err == nil || err.Error() != want {
-		t.Errorf("checkStatementCoverage(99.1%%) = %v, want %q", err, want)
+func TestCheckStatementCoverageNamesEachBlockNoTestRan(t *testing.T) {
+	profile := strings.Join([]string{
+		"mode: set",
+		"github.com/at-least/ciderui/go/site/btn.go:10.2,12.3 2 1",
+		"github.com/at-least/ciderui/go/console/table.go:7.2,8.3 1 0",
+		"github.com/at-least/ciderui/go/console/btn.go:5.2,6.3 1 0",
+	}, "\n")
+	want := "a statement of go/console no test runs: go/console/btn.go:5.2,6.3, go/console/table.go:7.2,8.3"
+	if err := checkStatementCoverage(profile, []string{"go/site", "go/console"}); err == nil || err.Error() != want {
+		t.Errorf("checkStatementCoverage(two blocks never run) = %v, want %q", err, want)
 	}
 }
 
-func TestCheckStatementCoverageIgnoresSubpackageLines(t *testing.T) {
-	subpkgOnly := "ok  \tgithub.com/at-least/ciderui/go/site/sub\t0.050s\tcoverage: 100.0% of statements"
-	want := "a statement of go/site no test runs (go test -coverprofile): "
-	if err := checkStatementCoverage(subpkgOnly, []string{"go/site"}); err == nil || err.Error() != want {
+func TestCheckStatementCoverageRefusesAPackageTheProfileLacks(t *testing.T) {
+	profile := "mode: set\ngithub.com/at-least/ciderui/go/site/sub/x.go:1.1,2.2 1 1"
+	want := "a statement of go/site no test runs: the coverage profile holds none of it"
+	if err := checkStatementCoverage(profile, []string{"go/site"}); err == nil || err.Error() != want {
 		t.Errorf("checkStatementCoverage(subpackage only) = %v, want %q", err, want)
 	}
 }

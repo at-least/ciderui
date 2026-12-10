@@ -4,11 +4,13 @@ import (
 	"bufio"
 	"bytes"
 	"cmp"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -170,11 +172,36 @@ func host(repo kit.Repo) error {
 	}
 	// a part's every branch has a test: a new panic no test row names, or a new
 	// branch no example draws, stops here
-	tested, err := run(repo.Root, "go", "test", "-count=1", "-cover", "./...")
+	return testWithCoverage(repo.Root)
+}
+
+// testWithCoverage runs the module's host tests and refuses a statement of statementsOf no test
+// of go/... or the acceptance package ran: the acceptance package's count, so a unit test is not
+// kept only to run what an acceptance test already runs.
+func testWithCoverage(root string) (err error) {
+	profileDir, err := os.MkdirTemp("", "ciderui-gate-cover-*")
 	if err != nil {
 		return err
 	}
-	return checkStatementCoverage(tested, statementsOf)
+	defer func() { err = errors.Join(err, os.RemoveAll(profileDir)) }()
+	profilePath := filepath.Join(profileDir, "cover.out")
+	coverPkg := make([]string, len(statementsOf))
+	for i, pkg := range statementsOf {
+		coverPkg[i] = modulePrefix + pkg
+	}
+	if _, testErr := run(root, "go", "test", "-count=1", "./..."); testErr != nil {
+		return testErr
+	}
+	// measured again over the packages whose tests can run them: a package main whose test runs its
+	// own binary prints "program not built with -cover" under -coverpkg, which its exact-output tests refuse
+	if _, coverErr := run(root, "go", "test", "-count=1", "-coverpkg="+strings.Join(coverPkg, ","), "-coverprofile="+profilePath, "./go/...", "./acceptance"); coverErr != nil {
+		return coverErr
+	}
+	profile, err := os.ReadFile(profilePath)
+	if err != nil {
+		return err
+	}
+	return checkStatementCoverage(string(profile), statementsOf)
 }
 
 func isButtonClassExempt(file string) bool {
@@ -188,16 +215,42 @@ func checkButtonClass(file string, content []byte) error {
 	return nil
 }
 
-func checkStatementCoverage(testOutput string, packages []string) error {
+func checkStatementCoverage(profile string, packages []string) error {
+	// a block is run when any test binary ran it: the merged profile lists a block once per binary
+	ran := map[string]bool{}
+	statements := map[string]int{}
+	for line := range strings.SplitSeq(profile, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 3 || strings.HasPrefix(line, "mode:") {
+			continue
+		}
+		count, countErr := strconv.Atoi(fields[2])
+		statementCount, statementErr := strconv.Atoi(fields[1])
+		if countErr != nil || statementErr != nil {
+			return fmt.Errorf("coverage profile line %q: %w", line, errors.Join(countErr, statementErr))
+		}
+		statements[fields[0]] = statementCount
+		ran[fields[0]] = ran[fields[0]] || count > 0
+	}
 	for _, pkg := range packages {
-		var line string
-		for candidate := range strings.SplitSeq(testOutput, "\n") {
-			if fields := strings.Split(candidate, "\t"); len(fields) > 1 && fields[1] == modulePrefix+pkg {
-				line = candidate
+		var missed []string
+		seen := 0
+		for block := range statements {
+			file, _, _ := strings.Cut(block, ":")
+			if path.Dir(file) != modulePrefix+pkg {
+				continue
+			}
+			seen++
+			if !ran[block] {
+				missed = append(missed, strings.TrimPrefix(block, modulePrefix))
 			}
 		}
-		if !strings.Contains(line, "coverage: 100.0% of statements") {
-			return fmt.Errorf("a statement of %s no test runs (go test -coverprofile): %s", pkg, line)
+		if seen == 0 {
+			return fmt.Errorf("a statement of %s no test runs: the coverage profile holds none of it", pkg)
+		}
+		if len(missed) > 0 {
+			slices.Sort(missed)
+			return fmt.Errorf("a statement of %s no test runs: %s", pkg, strings.Join(missed, ", "))
 		}
 	}
 	return nil
