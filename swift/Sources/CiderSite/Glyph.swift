@@ -1,11 +1,10 @@
 import CiderKit
 import TypedHTML
 
-// The kit's own icons (ciderui's go/internal/glyph), drawn from the numbers of apple.com's glyphs, inline so a strict
-// Content-Security-Policy draws them. Each is built where a part writes it, with the part's call site.
+// Inline, so a strict Content-Security-Policy draws them; their numbers are apple.com's glyphs'.
 
 enum Glyph {
-  /// The global nav's two lines, which globalnav.css turns into the close button's X.
+  /// Two lines, which globalnav.css turns into the close button's X.
   static func menu(_ site: CallSite) -> SVG {
     SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18), width: .number(18),
@@ -20,7 +19,6 @@ enum Glyph {
       fileID: site.fileID, line: site.line)
   }
 
-  /// The accordion's chevron.
   static func disclosure(_ site: CallSite) -> SVG {
     SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 17, height: 8.85), width: .number(17),
@@ -33,7 +31,6 @@ enum Glyph {
       fileID: site.fileID, line: site.line)
   }
 
-  /// The field error's mark, sized in em to its text, 1.171em by 0.995em.
   static func alert(_ site: CallSite) -> SVG {
     SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 1171, height: 995), width: .em(1.171),

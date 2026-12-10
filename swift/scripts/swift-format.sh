@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# swift-format with the repo's .swift-format over every Swift file but generated ones (first line `// Code generated
-# ... DO NOT EDIT.`), which the generator's own test compares byte for byte with what it writes.
+# Generated files are skipped: the generator's test compares them byte for byte with what it writes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-}

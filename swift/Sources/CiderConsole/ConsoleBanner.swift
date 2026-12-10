@@ -2,9 +2,7 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// A notice across the top of a page's content: its color's icon, its title, its body and its actions. Of no title,
-/// body or actions it writes nothing (ciderui decision 74). `.error` makes it `role="alert"`, announced when it
-/// appears; the other colors `role="status"`.
+/// `role="alert"` for `.error`, announced when it appears; `role="status"` for the other colors.
 public struct ConsoleBanner: FlowPart {
   public let content: [any Flow]
 

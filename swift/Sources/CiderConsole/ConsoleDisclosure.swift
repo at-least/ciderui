@@ -2,7 +2,6 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// A disclosure control: a title that shows or hides what follows it.
 public struct ConsoleDisclosure: FlowPart {
   public let content: [any Flow]
 

@@ -1,8 +1,6 @@
 import CiderKit
 import TypedHTML
 
-/// Markdown's HTML styled by its elements, with no class inside (ciderui decision 54): its children are often one
-/// `Raw`, the site's own.
 public struct ConsoleProse: FlowPart {
   public let content: [any Flow]
 

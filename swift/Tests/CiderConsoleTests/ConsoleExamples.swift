@@ -6,12 +6,9 @@ import Testing
 
 @testable import CiderConsole
 
-/// One of ciderui's console example files and what the Swift parts write for it, given the inputs ciderui's Go test
-/// gives its part (go/console/*_test.go, `example.Check`).
 struct ConsoleExample: Sendable, CustomTestStringConvertible {
   let part: String
   let id: String
-  /// The page's nodes, written one after another.
   let nodes: @Sendable () throws -> [any Flow]
 
   var path: String {
@@ -23,7 +20,6 @@ struct ConsoleExample: Sendable, CustomTestStringConvertible {
   }
 }
 
-/// The page's wrapper an example draws its parts in, its classes as the example writes them.
 private func div(_ classes: [Class], _ children: [any Flow]) -> Div {
   Div(class: classes, children: children)
 }
@@ -77,8 +73,7 @@ private func status(_ label: String, _ color: ConsoleColor, detail: String? = ni
   ConsoleStatus(label: label, detail: detail, color: color)
 }
 
-/// The header a part writes, cut from its markup between `before` and `after`, as ciderui's `headerOf` does: the
-/// header examples show a header alone.
+/// ciderui's `headerOf`: the header examples show a header alone.
 private func headerOf(_ part: any Flow, _ before: String, _ after: String) throws -> Raw {
   let got = part.render()
   guard got.hasPrefix(before), got.hasSuffix(after) else {
@@ -97,7 +92,6 @@ private let contentBefore =
   #"<div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1">"#
 private let contentAfter = "</main></div>"
 
-/// The inside of a prose example, the markdown's HTML a site passes as `Raw`, as ciderui's test reads it.
 private func proseInside(_ example: String) throws -> [any Flow] {
   let file = trimmed(try ciderUIFile("components/console/console-prose/examples/\(example).html"))
   let open = #"<div class="cui-console-page max-w-xl"><div class="cui-console-prose">"#
@@ -109,7 +103,6 @@ private func proseInside(_ example: String) throws -> [any Flow] {
   ]
 }
 
-/// Every example ciderui's Go tests render, in the order of its go/console test files.
 let consoleExamples: [ConsoleExample] = [
   ConsoleExample(part: "badge", id: "badges") {
     [
@@ -514,14 +507,12 @@ let consoleExamples: [ConsoleExample] = [
   },
 ]
 
-/// A record of the card example's table: an app version and its crashes.
 struct Version {
   let href: URLValue
   let name: String
   let crashes: String
 }
 
-/// A record of the table example: a job, its schedule, its runs and when its pause ends, nil when it is not paused.
 struct Job {
   let href: URLValue
   let name: String
@@ -538,7 +529,6 @@ let jobs = [
     href: "#mailer", name: "report-mailer", schedule: "17 3 * * *", runs: "9", pausedUntil: "Nov 2"),
 ]
 
-/// The table of jobs the table's example draws, its last cell of the first row saying nothing.
 func jobsTable() -> ConsoleTable<Job> {
   ConsoleTable(
     column: ConsoleTableColumn(label: "Job") { ConsoleTableCell(href: $0.href, label: $0.name) },

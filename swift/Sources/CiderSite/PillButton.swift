@@ -1,15 +1,9 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's pill, on a link or a button, which its `action` decides (decision 5): `.link(_:)` writes `<a href>`,
-/// `.button(disabled:)` and `.submit(disabled:)` a `<button>` of that type. Its classes, its `data-variant` and
-/// `data-size` and its words are the part's; `id`, `class`, `aria` and `hx` are the page's, as the pill writes no ARIA
-/// of its own (decision 19).
 public struct PillButton: PhrasingPart {
   public let content: [any Phrasing]
 
-  /// `icon`: the page's node (Google's G, a spinner, `Lucide.check()`), set half an em before the label, centred on
-  /// it, 1em square. `variant` and `size` nil are the primary pill at its medium height, which write no attribute.
   public init(
     label: Words, action: Action, icon: (any Phrasing)? = nil, variant: Variant? = nil,
     size: Size? = nil, fullWidth: Bool = false, id: ID? = nil, class: [Class] = [],
@@ -42,13 +36,9 @@ public struct PillButton: PhrasingPart {
     }
   }
 
-  /// What a pill does, which decides its element (decision 5).
   public enum Action: Sendable {
-    /// A link to `href`, `<a>`: it navigates.
     case link(URLValue)
-    /// `<button type="button">`: a script's or htmx's.
     case button(disabled: Bool = false)
-    /// `<button type="submit">`: it submits its form.
     case submit(disabled: Bool = false)
 
     var buttonType: ButtonType {
@@ -56,7 +46,6 @@ public struct PillButton: PhrasingPart {
     }
   }
 
-  /// The pill's look among apple.com's: nil is the primary one, which writes no `data-variant`.
   public enum Variant: Sendable {
     case secondary
     case secondaryNeutral
@@ -72,7 +61,6 @@ public struct PillButton: PhrasingPart {
     }
   }
 
-  /// The pill's height among apple.com's: nil is the medium one, which writes no `data-size`.
   public enum Size: Sendable {
     case large
 

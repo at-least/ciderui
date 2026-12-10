@@ -3,9 +3,6 @@ import TypedHTML
 
 @testable import CiderConsole
 
-// Decision 4 for the console set: the page's attributes a part takes reach the element it builds, the page's classes
-// after the kit's, as ciderui's `example.PagesClass` holds for each console part that decorates the page's element.
-
 struct ConsoleClassCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
   let node: any Flow
@@ -66,8 +63,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   #expect(got.contains(part.want), "got: \(got)")
 }
 
-/// A button whose words the page's script writes keeps the page's id, ARIA, htmx and its script's data, after the
-/// button's own `data-*` (ciderui's TestConsoleBtnKeepsThePagesDataBesideItsOwn; decision 20).
 @Test func aScriptedConsoleButtonKeepsThePagesIDARIAHtmxAndScriptData() {
   let button = ConsoleButton(
     action: .button(), variant: .filled, id: "confirm", aria: ARIA(expanded: false),
@@ -79,8 +74,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   )
 }
 
-/// A confirmation's buttons (totality's confirm dialog) submit the dialog's form with the value its script reads back
-/// as the dialog's `returnValue`.
 @Test func aConsoleSubmitButtonWritesItsValue() {
   let dialog = ConsoleDialog(
     id: "confirm", title: "",
@@ -92,7 +85,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     ), "got: \(dialog.render())")
 }
 
-/// Decision 19: a field wires `aria-describedby` and `aria-invalid` to its error line, and takes no ARIA of the page's.
 @Test func aConsoleFieldOfAnErrorWiresItsLine() {
   let field = ConsoleField(
     label: "Invoice", error: "Too short.", id: "invoice", control: .input())
@@ -101,7 +93,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(field.render())")
 }
 
-/// A select's options, a textarea's text and an input's type are the page's control.
 @Test func aConsoleFieldWritesTheControlItsChoiceNames() {
   let email = ConsoleField(
     label: "Email", id: "email", control: .input(type: .email, autocomplete: "email"))
@@ -117,7 +108,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(note.render())")
 }
 
-/// A dialog's `aria-labelledby` and `aria-describedby` name its title and its body, the ids extending the page's.
 @Test func aConsoleDialogNamesItsTitleAndBody() {
   let dialog = ConsoleDialog(
     id: "ignore", title: "Ignore 3 issues?", children: [P(children: ["They come back."])],
@@ -129,7 +119,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(dialog.render())")
 }
 
-/// ciderui's TestCardOfATitleAloneHeadsIt: an order's card headed by its code, a link to the order.
 @Test func aCardOfATitleAloneHeadsIt() {
   let card = ConsoleCard(title: [ConsoleLink(href: "/orders/A1", children: ["A1"])])
   #expect(
@@ -138,7 +127,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   )
 }
 
-/// The console's vocabulary a page puts on its own elements is not the kit's own classes (decision 7).
 @Test func aConsolePartTakesTheTypeLadderAsThePagesClass() {
   let button = ConsoleButton(
     label: "Open", action: .link("/open"), class: [ConsoleTypeStyle.small.class])
@@ -147,7 +135,6 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
     "got: \(button.render())")
 }
 
-/// A row written alone is the row the table writes, for a response that swaps it.
 @Test func aRowWrittenAloneIsTheTablesRow() {
   let table = jobsTable()
   #expect(table.render().contains(table.row(jobs[1]).render()))

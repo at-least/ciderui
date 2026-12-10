@@ -1,13 +1,8 @@
 import Foundation
 
-// What the documents cite is held to the code: every name DESIGN.md and docs/comparison.md write in backticks exists
-// where it says (decision 24), and the counts docs/comparison.md gives are its rows' and the library's.
-
-/// The repository's root, and its neighbours' (decision 2: the tests read the checkouts beside this one).
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
   .deletingLastPathComponent()
 
-/// Every file under `folder` whose name ends in `suffix`, skipping build products and Node's packages.
 func files(under folder: URL, suffix: String) -> [URL] {
   let skipped: Set<String> = [".build", "node_modules", ".git"]
   var found: [URL] = []
@@ -22,10 +17,7 @@ func files(under folder: URL, suffix: String) -> [URL] {
   return found.sorted { $0.path < $1.path }
 }
 
-/// What a body of Swift code declares and uses: its words (comments and strings dropped), the types it declares or
-/// extends, and the labels of each `func`, `init` and enum `case`, keyed by the path of the type that declares it
-/// (`PillButton.init`, `ConsoleButton.Action.submit`; `f` at file scope), `fileID` and `line` left out as the
-/// documents leave them out.
+/// `fileID` and `line` are left out of the labels, as the documents leave them out.
 struct SwiftNames {
   var words: Set<String> = []
   var types: Set<String> = []
@@ -43,7 +35,6 @@ struct SwiftNames {
         case "struct", "enum", "class", "protocol", "actor", "extension":
           var next = index + 1
           var path: [String] = []
-          // an extension of a nested type names its path (`extension ConsoleButton.Action`)
           while next < tokens.count, tokens[next].kind == .word {
             path.append(tokens[next].text)
             guard next + 2 < tokens.count, tokens[next + 1].text == "." else { break }
@@ -83,8 +74,7 @@ struct SwiftNames {
     owner.isEmpty ? name : "\(owner).\(name)"
   }
 
-  /// The labels of the parameter list opening at `start` (after a generic clause or an init's `?`), nil when none
-  /// opens there. A case's unlabeled value is `_`, as a document writes it (`.link(_:)`).
+  /// A case's unlabeled value is `_`, as a document writes it (`.link(_:)`).
   private func parameterLabels(_ tokens: [Token], from start: Int, isCase: Bool) -> [String]? {
     var index = start
     if index < tokens.count, tokens[index].text == "?" || tokens[index].text == "<" {
@@ -120,9 +110,6 @@ struct SwiftNames {
     return labels.filter { $0 != "fileID" && $0 != "line" }
   }
 
-  /// Whether a declaration whose path ends in `path` (`Action.submit` is `PillButton.Action.submit`'s and
-  /// `ConsoleButton.Action.submit`'s) takes `labels` in their order, each declared one the document leaves out
-  /// defaulted or not (`.command(_:for:)` of `command(_:for:disabled:)`).
   func declares(_ path: String, labels: [String]) -> Bool {
     let declared = signatures.filter { $0.key == path || $0.key.hasSuffix(".\(path)") }
       .flatMap(\.value)
@@ -137,7 +124,6 @@ struct SwiftNames {
   }
 }
 
-/// The identifiers of Go source, comments and all: a Go name a document cites is found among them.
 func goWords(_ sources: [String]) -> Set<String> {
   var words: Set<String> = []
   for source in sources {
@@ -155,15 +141,12 @@ func goWords(_ sources: [String]) -> Set<String> {
   return words
 }
 
-/// Where a cited name must exist: a table's Go column cites ciderui's Go, its other columns this package's Swift or
-/// TypedHTML's, and prose either.
 enum Citing {
   case swift
   case go
   case either
 }
 
-/// One name a document cites that its code lacks.
 struct StaleName: Equatable, CustomStringConvertible {
   let line: Int
   let span: String
@@ -173,8 +156,6 @@ struct StaleName: Equatable, CustomStringConvertible {
   }
 }
 
-/// Each code span of `markdown` (a document) with the line it opens on and what it cites. Prose is read a paragraph
-/// at a time, so a span that wraps is one span, holding its line break, which `staleNames` refuses.
 func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)] {
   var spans: [(Int, String, Citing)] = []
   var columns: [String] = []
@@ -215,7 +196,6 @@ func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)
   return spans
 }
 
-/// A table row's cells, split at the bars outside code spans.
 private func tableCells(_ row: String) -> [String] {
   var cells: [String] = []
   var cell = ""
@@ -232,7 +212,6 @@ private func tableCells(_ row: String) -> [String] {
   return cells
 }
 
-/// The code spans of `text`, each with where it opens: a double-backquoted span whole, then single ones.
 private func codeSpansOf(_ text: String) -> [(offset: String.Index, span: String)] {
   var spans: [(String.Index, String)] = []
   var rest = Substring(text)
@@ -246,17 +225,10 @@ private func codeSpansOf(_ text: String) -> [(offset: String.Index, span: String
   return spans
 }
 
-/// The standard library's functions the documents cite by their labels.
 let standardLibrary: Set<String> = ["precondition"]
 
-/// The names `markdown` cites that the code lacks: a span that wraps (no program reads it), a name not among the words
-/// of the code it cites, or a function, an init or a case cited with labels that no declaration of its type takes;
-/// a function no type here declares is one of `standardLibrary`.
 func staleNames(_ markdown: String, swift: SwiftNames, go: Set<String>) -> [StaleName] {
   var stale: [StaleName] = []
-  // A span that names code: a name, or a dotted path of names (`ConsoleChart.Bar`, `.submit`), a generic clause after
-  // the first (`ConsoleTable<Row>`), then labels or an argument in parentheses, then `?`. Anything else (a class, an
-  // attribute, markup, a path, a Go composite) is no name.
   let namePattern =
     #/^(\.?)([A-Za-z_][A-Za-z0-9_]*)(?:<[A-Za-z, ]*>)?((?:\.[A-Za-z_][A-Za-z0-9_]*)*)(?:\(([^()]*)\))?\??$/#
   for (line, span, citing) in codeSpans(markdown) {

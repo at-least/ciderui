@@ -5,9 +5,6 @@ import TypedHTML
 
 @testable import CiderConsole
 
-// Decision 7 for the console set: the classes the kit writes are the ones ciderui's console stylesheets define, and the
-// type ladder is console-page.css's.
-
 @Test func theConsoleTypeLadderIsConsolePageCSS() throws {
   let css = try ciderUIFile("components/console/console-page/console-page.css")
   let want = css.split(separator: "\n").compactMap { line -> String? in

@@ -4,12 +4,8 @@ import TypedHTML
 
 @testable import CiderConsole
 
-// Decision 9 for the console set: what no type holds traps where the part is written, the trap's line starting with the
-// caller's place. In an exit test the body runs in a function the macro writes, so the place is the line in it. Empty
-// Words are TypedHTML's rule, checked by the element a part builds with the part's line (decision 18), so one test
-// holds it here, and one each the words a part writes twice (decision 9); each URL a part checks has its own.
+// An exit test's trap names its `#expect` line: the macro moves the body into a function of its own.
 
-/// The trap's place is `line` of this file and its message holds `words`.
 private func expectTrap(
   _ result: ExitTest.Result?, line: Int, _ words: String,
   sourceLocation: SourceLocation = #_sourceLocation
@@ -21,7 +17,6 @@ private func expectTrap(
   #expect(stderr.contains(words), "stderr: \(stderr)", sourceLocation: sourceLocation)
 }
 
-/// A sidebar of valid words and URLs but `home`; written on one line, the line the trap names.
 private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
   _ = ConsoleSidebar(
     ariaLabel: "Console", home: home, wordmark: "Acme", skipLabel: "Skip", openAriaLabel: "Menu",
@@ -38,8 +33,6 @@ private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt 
   expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
 }
 
-/// A chart whose scale has empty words, the scale on a line of its own: an exit test names its `#expect`'s line for
-/// all its body, so the values are built here, where each line is its own.
 private let emptyScaleLine = #line + 2
 private func chartOfAnEmptyScale() {
   let scale = ConsoleChart.Scale(peak: "", half: "12")
@@ -50,7 +43,6 @@ private func chartOfAnEmptyScale() {
     bars: [])
 }
 
-/// A table whose second column has no label, that column on a line of its own.
 private let emptyColumnLine = #line + 3
 private func tableOfAnEmptyColumn() {
   let job = ConsoleTableColumn<String>(label: "Job") { $0 }
@@ -58,7 +50,6 @@ private func tableOfAnEmptyColumn() {
   _ = ConsoleTable(column: job, otherColumns: [empty], rows: [])
 }
 
-/// A value holding `Words` passes its own line to the element the part writes them in, so empty ones name it.
 @Test func aChartScaleOfNoPeakTrapsOnItsLine() async {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     chartOfAnEmptyScale()
@@ -66,7 +57,6 @@ private func tableOfAnEmptyColumn() {
   expectTrap(result, line: emptyScaleLine, #"Words "" are empty or whitespace"#)
 }
 
-/// The table writes a column's header, so empty words trap naming the column's line, not the table's.
 @Test func aTableColumnOfNoLabelTrapsOnItsLine() async {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     tableOfAnEmptyColumn()
@@ -104,8 +94,6 @@ private func tableOfAnEmptyColumn() {
   )
 }
 
-/// ciderui's TestConsoleBtnRefusesADataVariantOfThePages: a gray button writes no `data-variant`, and still refuses the
-/// page's, here where the page's script data is written.
 @Test func aButtonsScriptDataOfTheButtonsOwnNameTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
@@ -143,7 +131,6 @@ private func tableOfAnEmptyColumn() {
   expectTrap(result, line: line, "ConsoleContent.Back href is empty: give the URL it links to")
 }
 
-/// A dialog's id is TypedHTML's `ID`, checked by `ID.extended(by:)` where the dialog derives its title's.
 @Test func aDialogIDWithASpaceTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {

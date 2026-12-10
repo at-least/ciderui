@@ -3,13 +3,9 @@ import TypedHTML
 
 @testable import CiderSite
 
-// ciderui decision 74, data never traps a page: a value a site reads from its records (a record's words, how many
-// there are, a stored choice) renders whatever it is, empty included.
-
 struct DataCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
   let node: any Flow
-  /// What the markup holds; "" for markup of nothing.
   let want: String
 }
 
@@ -63,7 +59,6 @@ func dataRendersWhateverItIs(_ data: DataCase) {
   }
 }
 
-/// `.invalid` is the red edge alone: `aria-invalid` and no error line, so no `aria-describedby` naming one.
 @Test func anInvalidTextFieldWritesNoErrorLine() {
   let got = TextField(id: "email", type: .email, label: "Email", validity: .invalid).render()
   #expect(

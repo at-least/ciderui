@@ -1,8 +1,6 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's questions and answers, each a `<details>`: it writes no element of its own, its items being the page's
-/// to place. None writes nothing (ciderui decision 74: data never traps).
 public struct Accordion: FlowPart {
   public let content: [any Flow]
 
@@ -22,7 +20,6 @@ public struct Accordion: FlowPart {
     }
   }
 
-  /// One question, its `title` the summary's words (data: written empty when empty), and its answer.
   public struct Item: Sendable {
     let title: String
     let children: [any Flow]

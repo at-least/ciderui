@@ -1,14 +1,6 @@
-// Decision 13's source rules over the library modules, TypedHTML's decision 35 and 37 adapted (its
-// Tests/SourceRulesTests, copied): a value, once made, never changes, and nothing a render or a check does reaches
-// outside the process; no parameter defaulted to `.none`; the one import is TypedHTML's; and decision 7's, a `cui-`
-// string only in the module's Kit.swift. Read by a small lexer rather than swift-syntax, which would be the package's
-// first dependency beside TypedHTML: comments are dropped, a string literal is one token holding its text (the code
-// inside its `\( )` is read), and each `{` is known to open a type's body or a block, so a `var` is judged only where it
-// declares a stored property.
+// A small lexer rather than swift-syntax, which would be the package's first dependency beside TypedHTML.
 
-/// The names a render or a check never uses, each with what it would bring in: the same node must write the same
-/// bytes and refusals in every run, and the library reaches nothing outside the process. `open` is refused only as a
-/// call, `open(`, as it is also an access modifier.
+/// `open` is refused only as a call, `open(`, as it is also an access modifier.
 let impureNames: [String: String] = [
   "Date": "a clock",
   "ContinuousClock": "a clock",
@@ -35,7 +27,6 @@ let impureNames: [String: String] = [
   "setenv": "the environment",
 ]
 
-/// A rule broken on a line of a source file.
 struct Finding: Equatable, CustomStringConvertible {
   let line: Int
   let problem: String
@@ -46,11 +37,8 @@ struct Finding: Equatable, CustomStringConvertible {
   }
 }
 
-/// The modules the library may import: TypedHTML and the package's own (decision 13).
 let allowedImports: Set<String> = ["TypedHTML", "CiderKit", "CiderIcons"]
 
-/// Every source rule `source` breaks, in the order of its lines. `isKitFile`: the file is a module's Kit.swift, where a
-/// `cui-` class or id is written (decision 7).
 func sourceFindings(_ source: String, isKitFile: Bool = false) -> [Finding] {
   let tokens = lex(source)
   var findings: [Finding] = []
@@ -141,7 +129,6 @@ func sourceFindings(_ source: String, isKitFile: Bool = false) -> [Finding] {
   return findings
 }
 
-/// What a `{` opens.
 enum Scope: Equatable {
   case file
   case type(name: String, isNoncopyable: Bool)
@@ -160,7 +147,6 @@ private let modifierWords: Set<String> = [
   "(", ")",
 ]
 
-/// The modifiers and attributes written before the declaration keyword at `index`.
 private func modifiersBefore(_ index: Int, in tokens: [Token]) -> Set<String> {
   var words: Set<String> = []
   var position = index - 1
@@ -173,8 +159,7 @@ private func modifiersBefore(_ index: Int, in tokens: [Token]) -> Set<String> {
   return words
 }
 
-/// The finding for a `var` at `index` that declares a stored property or a global: none for a local, a computed
-/// property, or an instance property of a noncopyable struct, whose one owner is the only one to see it change.
+/// None for an instance property of a noncopyable struct, whose one owner is the only one to see it change.
 private func storedVar(at index: Int, in tokens: [Token], scope: Scope) -> Finding? {
   if scope == .block { return nil }
   let modifiers = modifiersBefore(index, in: tokens)
@@ -203,7 +188,6 @@ private func storedVar(at index: Int, in tokens: [Token], scope: Scope) -> Findi
   }
 }
 
-/// Whether the `var` at `index` stores its value: an initial value, no body, or a body of `willSet` or `didSet`.
 private func isStored(after index: Int, in tokens: [Token]) -> Bool {
   var depth = 0
   var previousLine = tokens[index].line
@@ -231,7 +215,6 @@ private func isStored(after index: Int, in tokens: [Token]) -> Bool {
   return true
 }
 
-/// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string literal.
 struct Token: Equatable {
   enum Kind {
     case word
@@ -244,7 +227,6 @@ struct Token: Equatable {
   let line: Int
 }
 
-/// The tokens of Swift source, comments dropped.
 func lex(_ source: String) -> [Token] {
   var lexer = Lexer(bytes: Array(source.utf8))
   lexer.code(untilParenthesis: false)
@@ -284,7 +266,6 @@ private struct Lexer: ~Copyable {
     String(decoding: bytes[start..<position], as: UTF8.self)
   }
 
-  /// Reads code to the end, or with `untilParenthesis` to the `)` that closes a string's `\(`.
   mutating func code(untilParenthesis: Bool) {
     var depth = 0
     while let current = byte() {
@@ -358,7 +339,6 @@ private struct Lexer: ~Copyable {
     }
   }
 
-  /// A string literal from its opening quote, `hashes` `#`s already read: one token, the code in each `\(` read too.
   private mutating func string(hashes: Int) {
     let startLine = line
     let multiline = byte(1) == UInt8(ascii: "\"") && byte(2) == UInt8(ascii: "\"")

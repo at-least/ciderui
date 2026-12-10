@@ -1,11 +1,6 @@
 import CiderKit
 import TypedHTML
 
-// Decision 7: every class and id the kit writes itself, the one file a `cui-` literal may stand in
-// (SourceRulesTests). The parts read `Kit`; a site cannot, as it is internal. `TypeStyle` and `Scheme` are the
-// vocabulary a page puts on its own elements, public.
-
-/// The site set's classes and the ids the kit names by itself (ciderui's components/site/*/*.css).
 enum Kit {
   static let accordionItem: Class = "cui-accordion-item"
   static let accordionTitle: Class = "cui-accordion-title"
@@ -42,7 +37,6 @@ enum Kit {
   static let ribbonContent: Class = "cui-ribbon-content"
   static let skip: Class = "cui-skip"
 
-  /// Every class above, which a test holds to ciderui's stylesheets.
   static let classes: [Class] = [
     accordionItem, accordionTitle, accordionAnswer, btn, btnFullWidth, dl, field, fieldInput,
     fieldLabel,
@@ -54,16 +48,13 @@ enum Kit {
     ribbonContent, skip,
   ]
 
-  /// Whether `name` is in the kit's namespace and not the vocabulary a page may write (`TypeStyle`, `Scheme`).
   static func isKits(_ name: Class) -> Bool {
     name.name.hasPrefix("cui-") && !TypeStyle.allCases.map(\.class).contains(name)
       && !Scheme.allCases.map(\.class).contains(name)
   }
 
-  /// A page has one global nav, so its menu's id is the kit's.
   static let globalNavMenu: ID = "cui-globalnav-menu"
 
-  /// The hidden form a global nav's POST link submits, by the link's place counted from 1.
   static func globalNavPost(_ place: Int) -> ID {
     "cui-globalnav-post-\(place)"
   }
@@ -101,14 +92,11 @@ enum Kit {
 }
 
 extension CallSite {
-  /// Traps on a page's class of the kit's own (decision 4).
   func requirePageClasses(_ classes: [Class], _ part: String) {
     requirePageClasses(classes, part, isKits: Kit.isKits, vocabulary: "TypeStyle's or Scheme")
   }
 }
 
-/// The type ladder (ciderui's type.css), a rung a page puts on its own text, on any element: its number is a size, not
-/// a heading's level (ciderui decision 72). `H2(class: [TypeStyle.eyebrow.class])`.
 public enum TypeStyle: CaseIterable, Sendable {
   case headlineElevated
   case headline
@@ -135,8 +123,7 @@ public enum TypeStyle: CaseIterable, Sendable {
   }
 }
 
-/// A color scheme set on any element (ciderui rule 11): `dark` darkens it and all inside, `light` inside a dark one
-/// lightens it again. `Section(class: [Scheme.dark.class], children: …)`.
+/// `dark` darkens the element and all inside it; `light` inside a dark one lightens it again (ciderui rule 11).
 public enum Scheme: CaseIterable, Sendable {
   case dark
   case light

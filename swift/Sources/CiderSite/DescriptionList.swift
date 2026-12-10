@@ -1,9 +1,7 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's list of terms and their values (an order's details), a `<dl>` whose `id` and `class` (its width) are the
-/// page's, each term and its value in a `<div>`, the row dl.css lays out by `dl > div > dt`. Of no items it writes the
-/// `<dl>` empty, its id kept for a swap (ciderui decision 74).
+/// Each term and its value in a `<div>`: dl.css lays out by `dl > div > dt`.
 public struct DescriptionList: FlowPart {
   public let content: [any Flow]
 
@@ -24,7 +22,6 @@ public struct DescriptionList: FlowPart {
     ]
   }
 
-  /// A term (its words written empty when empty) and what it holds.
   public struct Item: Sendable {
     let term: String
     let details: [any Flow]

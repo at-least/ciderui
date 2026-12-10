@@ -5,8 +5,6 @@ import TypedHTML
 
 @testable import CiderSite
 
-// Decision 7: the classes the kit writes are the ones ciderui's stylesheets define, and the type ladder is theirs.
-
 @Test func theTypeLadderIsTypeCSS() throws {
   let css = try ciderUIFile("type.css")
   let want = css.split(separator: "\n").compactMap { line -> String? in

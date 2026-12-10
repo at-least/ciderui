@@ -1,17 +1,10 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's text field: its `<input>` and floating `<label>` in a `div.cui-field`, then its help and its error
-/// lines. The input's id is the page's `id` and its name `FormName(id)` (decision 10); the lines' ids extend it
-/// (`<id>-help`, `<id>-error`, `<id>-prefix`, ciderui's id rule, by TypedHTML's `ID.extended(by:)`), wired to the
-/// input by `aria-describedby`, which with `aria-invalid`, `placeholder` and `type` is the field's: the field takes no
-/// `aria:`, so a page's ARIA cannot set what it wires (decision 19). The rest of the input's attributes are the page's.
 public struct TextField: FlowPart {
   public let content: [any Flow]
 
-  /// `validity`: nil for a valid field, `.invalid` for the red edge with no words (a value too short to judge),
-  /// `.error(_:)` for the edge and the line under it. `help`: a line under the field that says what to write.
-  /// `prefix`: a currency or a country code (`$`, `+1`).
+  /// `.invalid`: the red edge with no words, for a value too short to judge.
   public init(
     id: ID, type: Kind, label: Words, value: String? = nil, autocomplete: String? = nil,
     validity: Validity? = nil, help: String? = nil, prefix: String? = nil,
@@ -68,7 +61,6 @@ public struct TextField: FlowPart {
     content = pieces
   }
 
-  /// The text fields apple.com draws.
   public enum Kind: Sendable {
     case text
     case email
@@ -83,7 +75,6 @@ public struct TextField: FlowPart {
     }
   }
 
-  /// A field that is not valid: its red edge alone, or with the words that say what went wrong, which imply the edge.
   public enum Validity: Equatable, Sendable {
     case invalid
     case error(String)

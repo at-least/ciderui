@@ -27,7 +27,6 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
   #expect(page.document.check() == [])
 }
 
-/// ciderui decision 57: the title names the site after the page, unless the page is the site's own.
 @Test func aConsolePagesTitleNamesTheSiteAfterThePage() {
   let jobs = ConsolePage(
     lang: "en", stylesheet: "/c.css", content: content(title: "Jobs", wordmark: "Acme"))
@@ -37,8 +36,6 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
   #expect(home.document.render().contains("<title>Acme</title>"))
 }
 
-/// A whole page of a sidebar, a dialog its button opens and a table passes TypedHTML's page check: the skip link and
-/// the open button find `#main` and the sidebar, the button its dialog.
 @Test func aConsolePageOfEveryKindOfReferencePassesThePageCheck() {
   let page = ConsolePage(
     lang: "en", stylesheet: "/c.css", scheme: .light,
@@ -65,8 +62,6 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
   #expect(page.document.check() == [])
 }
 
-/// Decision 11: a refusal of the page check about an element a part built names the line that wrote it, here the back
-/// link's own value.
 @Test func aRefusalInsideAConsolePartNamesTheSitesLine() {
   let line = #line + 1
   let back = ConsoleContent.Back(href: "#nowhere", label: "Jobs")

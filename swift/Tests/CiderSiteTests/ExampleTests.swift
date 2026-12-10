@@ -3,9 +3,6 @@ import Foundation
 import Testing
 import TypedHTML
 
-// Decisions 2 and 3: each example ciderui's Go tests render, written by the Swift part given the same inputs, is the
-// example file's markup as the HTML parser reads it.
-
 @Test(arguments: siteExamples)
 func eachExampleIsWhatItsPartWrites(_ example: SiteExample) throws {
   let got = canonical(render(try example.nodes()))
@@ -13,8 +10,6 @@ func eachExampleIsWhatItsPartWrites(_ example: SiteExample) throws {
   #expect(got == want, "\(example.path)")
 }
 
-/// The examples whose bytes differ from the file's, each only by decision 3's equivalences, which
-/// `eachExampleIsWhatItsPartWrites` holds: a new one, or one that becomes equal byte for byte, changes this list.
 @Test func theExamplesWrittenOtherwiseByteForByte() throws {
   var differ: [String] = []
   for example in siteExamples
@@ -24,17 +19,12 @@ func eachExampleIsWhatItsPartWrites(_ example: SiteExample) throws {
   #expect(differ == bytesDiffer)
 }
 
-/// Why each differs, by decision 3: TypedHTML writes an element's `id` before its `class`, a global attribute in its
-/// own order (`autofocus` after `class`), a bare boolean (`hidden`), an `<svg>`'s `xmlns` and its `width` and `height`
-/// before its `viewBox`, and an SVG shape self-closed (`<path/>`).
 let bytesDiffer = [
   "accordion/accordion", "btn/icon", "field/field", "field/filled", "field/error", "field/disabled",
   "field/prefix",
   "field/help", "globalnav/globalnav", "globalnav/post", "option/option", "option/checked",
 ]
 
-/// Every example ciderui holds for the site set is one these tests hold, but those no Go part writes: the footer's
-/// directory and the list, which its Zola theme alone writes (ciderui decisions 47 and 76).
 @Test func everyExampleOfTheSiteSetIsHeld() throws {
   let components = try ciderui().appendingPathComponent("components/site")
   var files: [String] = []
@@ -50,7 +40,6 @@ let bytesDiffer = [
   #expect(held.count == siteExamples.count, "an example is listed twice")
 }
 
-/// No example is refused by TypedHTML's page check.
 @Test(arguments: siteExamples)
 func eachExampleIsCheckedAsAFragment(_ example: SiteExample) throws {
   let got = Fragment(try example.nodes()).check().map { "\($0.path): \($0.rule)" }

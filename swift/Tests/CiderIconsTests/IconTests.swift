@@ -25,7 +25,6 @@ import TypedHTML
   )
 }
 
-/// A page's class reaches the `<svg>` (ciderui decision 17's `inline`, a size utility).
 @Test func anIconTakesThePagesClass() {
   let icon = Lucide.circle(class: ["inline", "size-4"])
   #expect(icon.render().contains(#" class="inline size-4" "#), "got: \(icon.render())")
@@ -35,8 +34,6 @@ import TypedHTML
   #expect(Lucide.`repeat`().render().hasPrefix("<svg"))
 }
 
-/// Lucide's own polyline, polygon and ellipse are kept, as TypedHTML's SVG subset has them, and its `.5` is the number
-/// `0.5`.
 @Test func anIconKeepsLucidesElements() throws {
   let icons = try lucideIcons(
     #"{"x-shape": [["polyline", {"points": "1 2 3 4"}], ["ellipse", {"ry": "4", "cx": ".5", "cy": "-2", "rx": "3"}], ["circle", {"cx": "1", "cy": "1", "r": "1", "fill": "currentColor"}]]}"#

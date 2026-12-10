@@ -1,10 +1,8 @@
 import CiderKit
 import TypedHTML
 
-/// A form's result, a line (`<p>`) or blocks (`<div>`, a list or a card), which its `content` decides (decision 5).
-/// With `error` it is `role="alert"` and `data-state="error"`, announced though the page loads with it; otherwise
-/// `role="status"`, announced when a script writes it, so its content may be none. Its role and `data-state` are the
-/// part's; its `id` and `class` the page's (a script finds it by its id: decision 20).
+/// `role="alert"` when an error, announced though the page loads with it; otherwise `role="status"`, announced when a
+/// script writes it, so its content may be none.
 public struct ConsoleMessage: FlowPart {
   public let content: [any Flow]
 
@@ -34,11 +32,8 @@ public struct ConsoleMessage: FlowPart {
     }
   }
 
-  /// What a message holds, which decides its element (decision 5).
   public enum Content: Sendable {
-    /// A line of words, `<p>`.
     case line([any Phrasing])
-    /// Blocks, `<div>`: a list, a card.
     case blocks([any Flow])
   }
 }

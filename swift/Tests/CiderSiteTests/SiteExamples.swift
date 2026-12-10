@@ -7,12 +7,9 @@ import Testing
 
 @testable import CiderSite
 
-/// One of ciderui's example files and what the Swift parts write for it, given the inputs ciderui's Go test gives its
-/// part (go/site/*_test.go, `example.Check`).
 struct SiteExample: Sendable, CustomTestStringConvertible {
   let part: String
   let id: String
-  /// The page's nodes, written one after another.
   let nodes: @Sendable () throws -> [any Flow]
 
   var path: String {
@@ -38,15 +35,12 @@ private func nav(_ last: GlobalNav.Link) -> GlobalNav {
     closeAriaLabel: "Close")
 }
 
-/// The inside of a prose example, the markdown's HTML a site passes as `Raw`, as ciderui's test reads it.
 private func proseInside(_ example: String) throws -> [any Flow] {
   let file = trimmed(try ciderUIFile("components/site/prose/examples/\(example).html"))
   let inner = String(file.dropFirst(#"<div class="cui-prose">"#.count).dropLast("</div>".count))
   return [Prose(children: [Raw(reason: "markdown's HTML, the example's own", html: inner)])]
 }
 
-/// Every example ciderui's Go tests render, in their order (go/site's accordion, btn, field, footer, globalnav, option,
-/// parts and ribbon tests).
 let siteExamples: [SiteExample] = [
   SiteExample(part: "accordion", id: "accordion") {
     [

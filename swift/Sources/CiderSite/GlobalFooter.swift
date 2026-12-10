@@ -1,8 +1,6 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's footer at a page's end: its legal line, the company's name linking to `href`, or the words alone when
-/// `href` is nil: the global nav's counterpart at the page's foot (apple.com's global footer).
 public struct GlobalFooter: FlowPart {
   public let content: [any Flow]
 

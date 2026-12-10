@@ -1,13 +1,9 @@
 import CiderKit
 import TypedHTML
 
-/// A page's sections, each its own page: App Store Connect's app tabs.
 public struct ConsoleTabs: FlowPart {
   public let content: [any Flow]
 
-  /// `ariaLabel`: the tabs' accessible name ("Project"). `tab` and `otherTabs`: one at least, each of its own `href`,
-  /// as two of one would both be marked current: two trap here, naming both. `current`: the shown tab's `href`; nil,
-  /// or a URL no tab has (the request's own, its query kept), marks none (ciderui decision 74).
   public init(
     ariaLabel: Words, tab: Tab, otherTabs: [Tab] = [], current: URLValue? = nil,
     fileID: StaticString = #fileID, line: UInt = #line
@@ -24,13 +20,11 @@ public struct ConsoleTabs: FlowPart {
     ]
   }
 
-  /// One tab: its words and its page.
   public struct Tab: Sendable {
     let label: Words
     let href: URLValue
     let site: CallSite
 
-    /// `label` is checked where the tabs write it, naming this line.
     public init(label: Words, href: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
       self.label = label
@@ -42,7 +36,6 @@ public struct ConsoleTabs: FlowPart {
 }
 
 extension CallSite {
-  /// Traps when two of `hrefs` are one: each item is a page of its own, and two of one would both be marked current.
   func requireDistinct(_ hrefs: [URLValue], _ part: String, _ items: String) {
     for (place, href) in hrefs.enumerated() {
       if let first = hrefs[..<place].firstIndex(of: href) {

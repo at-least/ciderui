@@ -2,11 +2,9 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// What a list or a table shows when it has nothing (an empty chart is `ConsoleChart`'s `empty`).
 public struct ConsoleEmptyState: FlowPart {
   public let content: [any Flow]
 
-  /// `detail` says what to do next.
   public init(
     size: Size, title: Words, detail: String? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
@@ -26,11 +24,8 @@ public struct ConsoleEmptyState: FlowPart {
     ]
   }
 
-  /// Where the empty state stands, which sets its size.
   public enum Size: Sendable {
-    /// In a card: small, on its own gray inset.
     case small
-    /// A whole page: large, on the page's ground, with an icon.
     case large
 
     var value: String {

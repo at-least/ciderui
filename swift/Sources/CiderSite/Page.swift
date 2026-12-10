@@ -1,14 +1,10 @@
 import CiderKit
 import TypedHTML
 
-/// A whole page of the site set: the document, its viewport, its title, the set's stylesheet and the page's own head
-/// after it (a site's utilities' stylesheet, a script), so the page's own sheet wins over a part.
+/// The page's own head comes after the set's stylesheet, so the page's own sheet wins over a part.
 public struct Page: Sendable {
   public let document: Document
 
-  /// `lang`: TypedHTML's `Document` takes it here, so a tag BCP 47 refuses, empty included, traps on this line.
-  /// `stylesheet`: where the site serves ciderui's `dist/site.css`, which this package does not carry yet (decision
-  /// 14). `title` names the page.
   public init(
     lang: LanguageTag, title: Words, stylesheet: URLValue, head: [any Metadata] = [],
     children: [any Flow], fileID: StaticString = #fileID, line: UInt = #line

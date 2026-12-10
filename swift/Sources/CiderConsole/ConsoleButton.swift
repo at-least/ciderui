@@ -1,16 +1,9 @@
 import CiderKit
 import TypedHTML
 
-/// App Store Connect's button, on a link or a button, which its `action` decides (decision 5). Its class, its
-/// `data-variant`, `data-color` and `data-size` and its words are the part's; `id`, `class`, `aria`, `hx` and
-/// `scriptData` (a page's script's `data-*`, decision 20) are the page's, as the button writes no ARIA of its own
-/// (decision 19).
 public struct ConsoleButton: PhrasingPart {
   public let content: [any Phrasing]
 
-  /// `label`: the button's words. `icon`: the page's node (a Lucide icon, a sign-in's mark), set before the label.
-  /// `variant` and `size` nil are the gray button at its medium height; `destructive` colors it as an action that
-  /// removes.
   public init(
     label: Words, action: Action, icon: (any Phrasing)? = nil, variant: Variant? = nil,
     size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
@@ -23,8 +16,6 @@ public struct ConsoleButton: PhrasingPart {
       site: CallSite(fileID: fileID, line: line))
   }
 
-  /// A button whose words the page's script writes, finding it by its `id`, so the id is required (a confirmation's
-  /// ok button, named by the action it confirms: ciderui decision 73). It is written empty.
   public init(
     action: Action, icon: (any Phrasing)? = nil, variant: Variant? = nil, size: Size? = nil,
     destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx? = nil,
@@ -87,21 +78,13 @@ public struct ConsoleButton: PhrasingPart {
     }
   }
 
-  /// What a console button does, which decides its element (decision 5).
   public enum Action: Sendable {
-    /// A link to `href`, `<a>`: it navigates.
     case link(URLValue)
-    /// `<button type="button">`: a script's or htmx's.
     case button(disabled: Bool = false)
-    /// `<button type="submit">`: it submits its form, or closes a dialog's (`ConsoleDialog`'s actions); `value` is
-    /// what it submits, a dialog's `returnValue` (a confirmation's `"ok"`, `"cancel"`).
     case submit(disabled: Bool = false, value: String? = nil)
-    /// `<button type="button" command commandfor>`: it sends `command` to the element of id `for`, as `"show-modal"`
-    /// opens a `ConsoleDialog` with no script.
     case command(String, for: ID, disabled: Bool = false)
   }
 
-  /// The button's look: nil is the gray one, which writes no `data-variant`.
   public enum Variant: Sendable {
     case filled
     case plain
@@ -117,7 +100,6 @@ public struct ConsoleButton: PhrasingPart {
     }
   }
 
-  /// The button's height: nil is the medium one, which writes no `data-size`.
   public enum Size: Sendable {
     case small
     case large
@@ -133,7 +115,6 @@ public struct ConsoleButton: PhrasingPart {
     }
   }
 
-  /// The `data-*` names the button writes itself, which `ScriptData` refuses.
   enum OwnData {
     static let color: StaticString = "color"
     static let variant: StaticString = "variant"
@@ -141,10 +122,7 @@ public struct ConsoleButton: PhrasingPart {
     static let names = [color, variant, size].map(\.description)
   }
 
-  /// One `data-*` attribute a page's script reads from the button (a confirmation's words: `data-confirm-action`),
-  /// written after the button's own (decision 20). Its name is TypedHTML's `DataAttribute`'s, a literal without the
-  /// prefix; one the button writes itself (`variant`, `color`, `size`) traps here, on this value's line, whether the
-  /// button writes it this time or not, as a page's would draw the button otherwise.
+  /// A name the button writes itself traps whether it writes it this time or not, as a page's would draw the button.
   public struct ScriptData: Sendable {
     let attribute: DataAttribute
 

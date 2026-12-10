@@ -1,9 +1,8 @@
 # ciderui's Go checks and where the Swift design catches them
 
-For agents. ciderui's Go parts (`go/site`, `go/console`, at ciderui `5639a1f8`) check at run time what Go's types cannot
-hold: each `need.*`, `attr.Dataset` and `panic` of a part, the document's, the `CheckMarkup` run and `ciderui check`'s
-`cui-` rule. This file maps each to where the Swift design catches it, after the redesign from Go's shapes to Swift's
-(DESIGN.md decisions 18–22), then compares what each language's API can say.
+ciderui's Go parts (`go/site`, `go/console`) check at run time what Go's types cannot hold: each `need.*`,
+`attr.Dataset` and `panic` of a part, the document's, the `CheckMarkup` run and `ciderui check`'s `cui-` rule. This file
+maps each to where the Swift design catches it, then compares what each language's API can say.
 
 Where a check went:
 
@@ -186,8 +185,6 @@ trap in each element a part builds of them, not counted:
 | `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `ConsoleTableColumn<Row>(label:figure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(href:label:detail:)` |
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |
 | `ConsoleType…` | `ConsoleTypeStyle` |
-
-Every example ciderui's Go tests render is equal (decision 3), none refused by the page check as a fragment.
 
 ## What the Swift API says that the Go one cannot
 

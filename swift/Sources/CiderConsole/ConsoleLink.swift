@@ -1,7 +1,6 @@
 import CiderKit
 import TypedHTML
 
-/// A console link, `<a class="cui-console-link">`; its `href`, words, `id` and `class` are the page's.
 public struct ConsoleLink: PhrasingPart {
   public let content: [any Phrasing]
 

@@ -3,9 +3,6 @@ import TypedHTML
 
 @testable import CiderSite
 
-// Decision 4: the page's attributes a part takes reach the element it builds, the page's classes after the kit's, as
-// ciderui's `example.PagesClass` holds for each part that decorates the page's element.
-
 struct ClassCase: Sendable, CustomTestStringConvertible {
   let testDescription: String
   let node: any Flow
@@ -70,7 +67,6 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     ), "got: \(field.render())")
 }
 
-/// A serial number's field (totality's store page): no spelling help.
 @Test func aFieldKeepsThePagesSpellingAttributes() {
   let field = TextField(
     id: "sn", type: .text, label: "Serial Number", autocomplete: "off", required: true,
@@ -81,9 +77,6 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     ), "got: \(field.render())")
 }
 
-/// Decision 19: a field wires `aria-describedby` and `aria-invalid` to its lines, and takes no ARIA of the page's
-/// (ciderui's TestFieldKeepsThePagesOtherARIA keeps `aria-autocomplete="none"`, WAI-ARIA's default, which TypedHTML
-/// writes as absence, its decision 23: the one ARIA a consumer set on a field).
 @Test func aTextFieldWiresItsLines() {
   let field = TextField(
     id: "invoice", type: .text, label: "Invoice", validity: .error("Too short."),
@@ -94,7 +87,6 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     "got: \(field.render())")
 }
 
-/// The vocabulary a page puts on its own elements is not the kit's own classes (decision 7), so a part takes it.
 @Test func aPartTakesTheTypeLadderAndASchemeAsThePagesClass() {
   let pill = PillButton(
     label: "Buy", action: .link("/buy"), class: [Scheme.dark.class, TypeStyle.caption.class])

@@ -1,13 +1,11 @@
 import CiderKit
 import TypedHTML
 
-/// The frame around a page's plot: its scale, its note when empty, its axis, and the bars the page places in the
-/// plot's box, which the chart draws. The scale and the axis are hidden from assistive technology, so `ariaLabel` says
-/// what the chart shows ("Events: 96, peak 24 in one day").
+/// The scale and the axis are hidden from assistive technology, so `ariaLabel` says what the chart shows ("Events: 96,
+/// peak 24 in one day").
 public struct ConsoleChart: FlowPart {
   public let content: [any Flow]
 
-  /// `empty`: the note centered on a plot with no data; nil for a plot with data.
   public init(
     ariaLabel: Words, scale: Scale? = nil, empty: String? = nil, axis: Axis, plot: Plot,
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
@@ -58,8 +56,6 @@ public struct ConsoleChart: FlowPart {
     ]
   }
 
-  /// The grid, two lines across the plot's box at its top and its middle, a box of no viewBox, so their ends are
-  /// percentages of it.
   private static func grid(_ site: CallSite) -> SVG {
     SVG(
       class: [Kit.chartGrid], aria: ARIA(hidden: true, fileID: site.fileID, line: site.line),
@@ -73,7 +69,6 @@ public struct ConsoleChart: FlowPart {
       ], fileID: site.fileID, line: site.line)
   }
 
-  /// The scale's two labels, at the plot's top and its middle, checked where the chart writes them, naming this line.
   public struct Scale: Sendable {
     let peak: Words
     let half: Words
@@ -86,8 +81,6 @@ public struct ConsoleChart: FlowPart {
     }
   }
 
-  /// The axis's labels at the plot's start and end (ciderui decision 55: required), checked where the chart writes
-  /// them, naming this line.
   public struct Axis: Sendable {
     let start: Words
     let end: Words
@@ -100,8 +93,6 @@ public struct ConsoleChart: FlowPart {
     }
   }
 
-  /// The page's `<svg>` the bars are drawn in: its user space, its height and the page's classes; the chart stretches
-  /// it to its box (`preserveAspectRatio="none"`), as its grid's lines are drawn at 0 and 50% of that box.
   public struct Plot: Sendable {
     let viewBox: ViewBox
     let height: SVGLength
@@ -121,8 +112,6 @@ public struct ConsoleChart: FlowPart {
     }
   }
 
-  /// One bar: its `title` the tooltip naming its value, its geometry the page's `<rect>` in the plot's user space,
-  /// and the page's classes; its paint is the chart's, which console-chart.css draws.
   public struct Bar: Sendable {
     let title: Words
     let x: Double

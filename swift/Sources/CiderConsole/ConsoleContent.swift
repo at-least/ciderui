@@ -2,17 +2,11 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// A console page's content: the sidebar, then `<main id="main" tabindex="-1">`, which spaces what it holds (ciderui
-/// rule 6): the sidebar's open button, the page's header, its title the page's `<h1>`, then its children, its
-/// `ConsoleSection`s.
 public struct ConsoleContent: FlowPart {
   public let content: [any Flow]
   let sidebar: ConsoleSidebar?
-  /// The words `ConsolePage` writes in `<title>` (ciderui decision 57).
   let pageTitle: Words
 
-  /// `back`: the way back to the page this one is under, above the title. `detail`: the line under the title, what the
-  /// page is for.
   public init(
     sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: Words,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,
@@ -49,8 +43,6 @@ public struct ConsoleContent: FlowPart {
       }
   }
 
-  /// The way back to the page a page is under, named by that page; its `label` is checked where the content writes it,
-  /// naming this line.
   public struct Back: Sendable {
     let href: URLValue
     let label: Words

@@ -3,12 +3,8 @@ import TypedHTML
 
 @testable import CiderSite
 
-// Decision 9: what no type holds traps where the part is written, the trap's line starting with the caller's place.
-// In an exit test the body runs in a function the macro writes, so the place is the `#expect`'s line. Empty Words are
-// TypedHTML's rule, checked by the element a part builds with the part's line (decision 18), so one test holds it here;
-// each URL a part checks has its own.
+// An exit test's trap names its `#expect` line: the macro moves the body into a function of its own.
 
-/// The trap's place is `line` of this file and its message holds `words`.
 private func expectTrap(
   _ result: ExitTest.Result?, line: Int, _ words: String,
   sourceLocation: SourceLocation = #_sourceLocation
@@ -36,7 +32,6 @@ private func expectTrap(
   expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
 }
 
-/// A field's id is its input's id and name, so TypedHTML's rules for both hold it where the field builds the input.
 @Test func aTextFieldOfAnEmptyIDTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
@@ -105,9 +100,6 @@ private func expectTrap(
     result, line: line,
     #"PillButton class "cui-btn-full-width": the class is the kit's, written by its parts"#)
 }
-
-// A part builds its elements in its init, so TypedHTML's check of a page's value (a `Class` of two names) traps on the
-// part's line where it is written, not when the page renders (decision 9).
 
 @Test func aPillsClassOfTwoNamesTrapsUnrendered() async {
   let line = #line + 1

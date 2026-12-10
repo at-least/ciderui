@@ -2,20 +2,11 @@ import CiderIcons
 import CiderKit
 import TypedHTML
 
-/// The console's sidebar: the skip link before it, its wordmark linking home, its menu and its footer. Below 1024px it
-/// is a sheet (a `popover`) that its open button opens, which `ConsoleContent` writes first in the page's `<main>`; a
-/// page has one, so its id is the kit's (`cui-console-sidebar`).
 public struct ConsoleSidebar: FlowPart {
   public let content: [any Flow]
   let wordmark: Words
   let openAriaLabel: Words
 
-  /// `wordmark`: the site's name, which `ConsolePage` joins to the content's title. `home`: the wordmark's link. `skipLabel`: the skip
-  /// link's words, which lands on `ConsoleContent`'s `<main id="main">`. `ariaLabel`, `openAriaLabel` and
-  /// `closeAriaLabel`: the accessible names of the sidebar, its open button ("Menu") and its close button ("Close").
-  /// `footer`: at the sidebar's foot (a sign-out form). `section` and `otherSections`: one at least, each item of its
-  /// own `href`, as two of one would both be marked current: two trap here, naming both. `current`: the shown item's
-  /// `href`; nil, or a URL no item has, marks none.
   public init(
     ariaLabel: Words, home: URLValue, wordmark: Words, skipLabel: Words, openAriaLabel: Words,
     closeAriaLabel: Words, footer: [any Flow] = [], section: Section,
@@ -74,27 +65,22 @@ public struct ConsoleSidebar: FlowPart {
     self.openAriaLabel = openAriaLabel
   }
 
-  /// One section of the sidebar's menu: its title above its items, or, after the first, a rule when it has none.
   public struct Section: Sendable {
     let title: String?
     let items: [Item]
 
-    /// `item` and `otherItems`: one at least.
     public init(title: String? = nil, item: Item, otherItems: [Item] = []) {
       self.title = title
       self.items = [item] + otherItems
     }
   }
 
-  /// One item of the menu: its page, its words and its icon before them, a Lucide icon uncalled (`Lucide.bell`),
-  /// which the menu draws in its own class.
   public struct Item: Sendable {
     let href: URLValue
     let label: Words
     let icon: Lucide.Icon?
     let site: CallSite
 
-    /// `label` is checked where the menu writes it, naming this line.
     public init(
       href: URLValue, label: Words, icon: Lucide.Icon? = nil, fileID: StaticString = #fileID,
       line: UInt = #line

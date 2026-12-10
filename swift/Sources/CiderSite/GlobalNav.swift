@@ -1,17 +1,10 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's global nav: the skip link before it, the wordmark linking home, the links, and the menu that holds them
-/// on a phone (a `popover`). Its words are the page's, each required; its classes, ids and the menu's wiring are the
-/// kit's (the menu's id `cui-globalnav-menu`, as a page has one nav).
 public struct GlobalNav: FlowPart {
-  /// The skip link, then the nav.
   public let content: [any Flow]
 
-  /// `wordmark`: the site's name in the kit's type, the home link's words and so its accessible name. `link` and
-  /// `otherLinks`: the links in order, one at least. `skipLabel`: the skip link's words, which lands on the page's own
-  /// `<main id="main" tabindex="-1">`. `ariaLabel`, `openAriaLabel` and `closeAriaLabel`: the accessible names of the
-  /// nav ("Global"), its menu button ("Menu") and its close button ("Close").
+  /// `skipLabel`'s link lands on the page's own `<main id="main" tabindex="-1">`.
   public init(
     wordmark: Words, home: URLValue, link: Link, otherLinks: [Link] = [], ariaLabel: Words,
     skipLabel: Words, openAriaLabel: Words, closeAriaLabel: Words,
@@ -90,13 +83,11 @@ public struct GlobalNav: FlowPart {
     ]
   }
 
-  /// One link of the global nav: its words and where it goes.
   public struct Link: Sendable {
     let label: Words
     let action: Action
     let site: CallSite
 
-    /// `label` is checked where the nav writes it, naming this line.
     public init(label: Words, action: Action, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
       self.label = label
@@ -109,8 +100,7 @@ public struct GlobalNav: FlowPart {
     }
   }
 
-  /// Where a global nav link goes: a page, or a POST (sign out: a change a GET link must not make), which the nav
-  /// writes as a submit button and a hidden form.
+  /// A POST, for a change a GET link must not make (sign out).
   public enum Action: Sendable {
     case link(URLValue)
     case post(URLValue)

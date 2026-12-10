@@ -1,15 +1,9 @@
 import CiderKit
 import TypedHTML
 
-/// apple.com's buy-page choice: one form field's radios drawn as tiles. It writes no element of its own, its options
-/// being the page's to place. Each radio's `disabled`, `required` and `class` are the page's, its name `FormName(name)`
-/// (decision 10); its type, its id (the name and its place, `<name>-0`, ciderui's id rule, by TypedHTML's
-/// `ID.extended(by:)`), its value and whether it is checked are the group's.
 public struct OptionGroup: FlowPart {
   public let content: [any Flow]
 
-  /// `name`: the form's name for the value, an `ID` as the radios' ids extend it. `value`: the checked option's; nil
-  /// checks none, the choice a required group leaves to the reader, and so does a stored value no option has.
   public init(
     name: ID, value: String?, options: [Option], disabled: Bool = false,
     required: Bool = false, class: [Class] = [], fileID: StaticString = #fileID,
@@ -41,8 +35,6 @@ public struct OptionGroup: FlowPart {
     }
   }
 
-  /// One choice: the `value` the form sends, its `title` (written empty when empty), and a `detail` beside it, none
-  /// when nil or empty.
   public struct Option: Sendable {
     let value: String
     let title: String

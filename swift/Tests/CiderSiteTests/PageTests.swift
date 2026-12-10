@@ -15,7 +15,6 @@ import TypedHTML
   #expect(page.document.check() == [])
 }
 
-/// Decision 11: a refusal of the page check about an element a part built names the line that wrote the part.
 @Test func aRefusalInsideAPartNamesTheSitesLine() {
   let line = #line + 1
   let footer = GlobalFooter(copyright: "Example Inc.", href: "#nowhere")

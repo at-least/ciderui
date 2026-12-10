@@ -1,8 +1,6 @@
 import CiderKit
 import TypedHTML
 
-/// A card of rows, each a title, a detail and the row's own controls. Of no rows it writes nothing: the page shows a
-/// `ConsoleEmpty` in its place (ciderui decision 74).
 public struct ConsoleList: FlowPart {
   public let content: [any Flow]
 
@@ -26,7 +24,6 @@ public struct ConsoleList: FlowPart {
     ]
   }
 
-  /// One row: its title and its detail, none when empty, then its controls or lines.
   public struct Row: Sendable {
     let title: String
     let detail: String?

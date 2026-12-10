@@ -1,7 +1,6 @@
 import CiderKit
 import TypedHTML
 
-/// A token the reader copies (a key, a name to type), `<code>`; its `id`, `class` and words are the page's.
 public struct ConsoleCode: PhrasingPart {
   public let content: [any Phrasing]
 

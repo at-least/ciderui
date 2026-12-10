@@ -1,15 +1,10 @@
 import Foundation
 import Testing
 
-// Decision 24: a name or a count a document gives is checked by a program, so a change that renames, removes or adds
-// one fails here until the document says what the code does.
-
 private func read(_ url: URL) throws -> String {
   try String(contentsOf: url, encoding: .utf8)
 }
 
-/// This package's Swift (its manifest, which names its modules, and its tests but the compile-fail snippets) and
-/// TypedHTML's library, which the documents cite.
 private func swiftNames() throws -> SwiftNames {
   let folders = [
     root.appendingPathComponent("Sources"), root.appendingPathComponent("Tests"),
@@ -22,7 +17,6 @@ private func swiftNames() throws -> SwiftNames {
   return try SwiftNames(sources: sources + [read(root.appendingPathComponent("Package.swift"))])
 }
 
-/// ciderui's Go, which the documents cite as the port's source.
 private func ciderUIGo() throws -> Set<String> {
   let ciderui = root.deletingLastPathComponent().appendingPathComponent("ciderui")
   let sources = try files(under: ciderui, suffix: ".go").map(read)
@@ -83,9 +77,6 @@ func everyNameADocumentCitesExists(document: String) throws {
     ])
 }
 
-// Decision 22: a console part's name starts with `Console`, the set's name, so one rule names the whole set.
-
-/// The public types `source` declares at file scope.
 func publicTypes(_ source: String) -> [String] {
   let tokens = lex(source)
   var names: [String] = []
@@ -126,9 +117,6 @@ func publicTypes(_ source: String) -> [String] {
   #expect(publicTypes(source).filter { !$0.hasPrefix("Console") } == ["Badge", "Tree"])
 }
 
-// docs/comparison.md's counts are its rows' tallies, and its trap sites the library's calls.
-
-/// Each check row of a set's table: how many checks it holds (a range `24–30` is seven) and its `Where`.
 private func checkRows(_ comparison: String, set heading: String) -> [(count: Int, place: String)] {
   let lines = comparison.split(separator: "\n").map(String.init)
   guard let start = lines.firstIndex(of: heading) else { return [] }
@@ -144,7 +132,6 @@ private func checkRows(_ comparison: String, set heading: String) -> [(count: In
   return rows
 }
 
-/// A `Where` cell's kind (`runtime`, `by construction`) and its rule in parentheses, if any (`Words`).
 private func kind(_ place: String) -> (kind: String, rule: String?) {
   guard let open = place.firstIndex(of: "("), !place.hasPrefix("check()") else {
     return (place, nil)
@@ -154,7 +141,6 @@ private func kind(_ place: String) -> (kind: String, rule: String?) {
   return (kind, Int(rule) == nil ? String(rule) : nil)
 }
 
-/// A table of `comparison` that follows `caption`: its rows' first cell and the numbers after it.
 private func table(_ comparison: String, after caption: String) -> [String: [Int]] {
   let lines = comparison.split(separator: "\n").map(String.init)
   guard let start = lines.firstIndex(where: { $0.hasPrefix(caption) }) else { return [:] }
@@ -194,8 +180,6 @@ private func table(_ comparison: String, after caption: String) -> [String: [Int
     "the rows' rules give \(rules)")
 }
 
-/// How many times the parts call each of `names`, outside the support that defines it (`extension CallSite`) and the
-/// sets' Kit.swift.
 func callSites(_ sources: [String], of names: Set<String>) -> [String: Int] {
   var counts: [String: Int] = [:]
   for source in sources {

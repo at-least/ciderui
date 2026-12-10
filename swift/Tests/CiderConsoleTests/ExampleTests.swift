@@ -4,9 +4,6 @@ import Foundation
 import Testing
 import TypedHTML
 
-// Decisions 2 and 3 for the console set: each example ciderui's Go tests render, written by the Swift parts given the
-// same inputs, is the example file's markup as the HTML parser reads it.
-
 @Test(arguments: consoleExamples.filter { !drawnWithAPolyline.contains($0.testDescription) })
 func eachConsoleExampleIsWhatItsPartWrites(_ example: ConsoleExample) throws {
   let got = canonical(render(try example.nodes()))
@@ -14,12 +11,8 @@ func eachConsoleExampleIsWhatItsPartWrites(_ example: ConsoleExample) throws {
   #expect(got == want, "\(example.path)")
 }
 
-/// The examples whose icon is drawn by a Lucide `<polyline>`, which CiderIcons keeps and ciderui writes as the path
-/// drawing the same line, thtml having no polyline (decision 12): `inbox`, the large empty state's.
 let drawnWithAPolyline = ["empty/large"]
 
-/// Each of `drawnWithAPolyline` is its example's markup once each `<polyline points>` is read as ciderui's path, the
-/// points joined `M x yL x y…`, and differs without it.
 @Test(arguments: consoleExamples.filter { drawnWithAPolyline.contains($0.testDescription) })
 func eachConsoleExampleDrawnWithAPolylineIsWhatItsPartWrites(_ example: ConsoleExample) throws {
   let written = render(try example.nodes())
@@ -30,7 +23,7 @@ func eachConsoleExampleDrawnWithAPolylineIsWhatItsPartWrites(_ example: ConsoleE
     "\(example.path) needs no reading: take it out of drawnWithAPolyline")
 }
 
-/// `html` with each `<polyline points="…"` written as ciderui's `<path d="…"` (scripts/build-lucide's asPath).
+/// ciderui's scripts/build-lucide `asPath`.
 private func asCiderUIPaths(_ html: String) -> String {
   html.replacing(/<polyline points="([^"]*)"(.*?)\/>/) { match in
     let numbers = match.output.1.split(whereSeparator: { $0 == " " || $0 == "," })
@@ -41,15 +34,12 @@ private func asCiderUIPaths(_ html: String) -> String {
   }
 }
 
-/// No console example is refused by TypedHTML's page check, each read as a fragment of a page.
 @Test(arguments: consoleExamples)
 func eachConsoleExampleIsCheckedAsAFragment(_ example: ConsoleExample) throws {
   let got = Fragment(try example.nodes()).check().map { "\($0.path): \($0.rule)" }
   #expect(got == [])
 }
 
-/// Every console example is held but those no Go test renders, which ciderui's browser tests read alone: a new one
-/// changes this list.
 @Test func everyConsoleExampleIsHeld() throws {
   let components = try ciderui().appendingPathComponent("components/console")
   var files: [String] = []
@@ -70,8 +60,6 @@ func eachConsoleExampleIsCheckedAsAFragment(_ example: ConsoleExample) throws {
   #expect(held.count == consoleExamples.count, "an example is listed twice")
 }
 
-/// The console examples whose bytes differ from the file's, each only by decision 3's equivalences (`empty/large` by its
-/// polyline too): a new one, or one that becomes equal byte for byte, changes this list.
 @Test func theConsoleExamplesWrittenOtherwiseByteForByte() throws {
   var differ: [String] = []
   for example in consoleExamples
@@ -81,17 +69,13 @@ func eachConsoleExampleIsCheckedAsAFragment(_ example: ConsoleExample) throws {
   #expect(differ == consoleBytesDiffer)
 }
 
-/// Why each differs, by decision 3: TypedHTML writes an element's `id` before its `class` and `tabindex` after it, an
-/// `<svg>`'s `xmlns` and its `width` and `height` before its `viewBox`, its `preserveAspectRatio` before its `height`,
-/// its `class` before its paint, and an SVG shape self-closed (`<path/>`, the chart's grid's `<line/>`).
 let consoleBytesDiffer = [
   "banner/banner", "banner/colors", "btn/icon", "chart/chart", "chart/empty", "checkbox/checkbox",
   "content/content", "content/rhythm", "dialog/dialog", "disclosure/disclosure", "empty/large",
   "field/fields", "field/select", "header/back", "sidebar/sidebar",
 ]
 
-/// ciderui's TestTableCellIsTheExamplesCell: table.html, which no Go test renders whole, holds each cell a
-/// `ConsoleTableCell` writes in a `<td>`.
+/// table.html, which no Go test renders whole (ciderui's TestTableCellIsTheExamplesCell).
 @Test func aTableCellIsTheTableExamplesCell() throws {
   let table = canonical(
     trimmed(try ciderUIFile("components/console/console-table/examples/table.html")))

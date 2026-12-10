@@ -3,7 +3,6 @@
 import TypedHTML
 
 extension Lucide {
-  /// [a-arrow-down](https://lucide.dev/icons/a-arrow-down)
   public static func aArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17,7 +16,6 @@ extension Lucide {
       ])
   }
 
-  /// [a-arrow-up](https://lucide.dev/icons/a-arrow-up)
   public static func aArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -31,7 +29,6 @@ extension Lucide {
       ])
   }
 
-  /// [a-large-small](https://lucide.dev/icons/a-large-small)
   public static func aLargeSmall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -45,7 +42,6 @@ extension Lucide {
       ])
   }
 
-  /// [accessibility](https://lucide.dev/icons/accessibility)
   public static func accessibility(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -60,7 +56,6 @@ extension Lucide {
       ])
   }
 
-  /// [activity](https://lucide.dev/icons/activity)
   public static func activity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -71,7 +66,6 @@ extension Lucide {
       ])
   }
 
-  /// [ad](https://lucide.dev/icons/ad)
   public static func ad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -85,7 +79,6 @@ extension Lucide {
       ])
   }
 
-  /// [air-vent](https://lucide.dev/icons/air-vent)
   public static func airVent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -99,7 +92,6 @@ extension Lucide {
       ])
   }
 
-  /// [airplay](https://lucide.dev/icons/airplay)
   public static func airplay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -111,7 +103,6 @@ extension Lucide {
       ])
   }
 
-  /// [alarm-clock-check](https://lucide.dev/icons/alarm-clock-check)
   public static func alarmClockCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -127,7 +118,6 @@ extension Lucide {
       ])
   }
 
-  /// [alarm-clock-minus](https://lucide.dev/icons/alarm-clock-minus)
   public static func alarmClockMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -143,7 +133,6 @@ extension Lucide {
       ])
   }
 
-  /// [alarm-clock-off](https://lucide.dev/icons/alarm-clock-off)
   public static func alarmClockOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -159,7 +148,6 @@ extension Lucide {
       ])
   }
 
-  /// [alarm-clock-plus](https://lucide.dev/icons/alarm-clock-plus)
   public static func alarmClockPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -176,7 +164,6 @@ extension Lucide {
       ])
   }
 
-  /// [alarm-clock](https://lucide.dev/icons/alarm-clock)
   public static func alarmClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -192,7 +179,6 @@ extension Lucide {
       ])
   }
 
-  /// [alarm-smoke](https://lucide.dev/icons/alarm-smoke)
   public static func alarmSmoke(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -207,7 +193,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-center-horizontal](https://lucide.dev/icons/align-center-horizontal)
   public static func alignCenterHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -222,7 +207,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-center-vertical](https://lucide.dev/icons/align-center-vertical)
   public static func alignCenterVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -237,7 +221,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-end-horizontal](https://lucide.dev/icons/align-end-horizontal)
   public static func alignEndHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -250,7 +233,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-end-vertical](https://lucide.dev/icons/align-end-vertical)
   public static func alignEndVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -263,7 +245,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-distribute-center](https://lucide.dev/icons/align-horizontal-distribute-center)
   public static func alignHorizontalDistributeCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -279,7 +260,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-distribute-end](https://lucide.dev/icons/align-horizontal-distribute-end)
   public static func alignHorizontalDistributeEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -293,7 +273,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-distribute-start](https://lucide.dev/icons/align-horizontal-distribute-start)
   public static func alignHorizontalDistributeStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -307,7 +286,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-justify-center](https://lucide.dev/icons/align-horizontal-justify-center)
   public static func alignHorizontalJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -320,7 +298,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-justify-end](https://lucide.dev/icons/align-horizontal-justify-end)
   public static func alignHorizontalJustifyEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -333,7 +310,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-justify-start](https://lucide.dev/icons/align-horizontal-justify-start)
   public static func alignHorizontalJustifyStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -346,7 +322,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-space-around](https://lucide.dev/icons/align-horizontal-space-around)
   public static func alignHorizontalSpaceAround(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -359,7 +334,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-horizontal-space-between](https://lucide.dev/icons/align-horizontal-space-between)
   public static func alignHorizontalSpaceBetween(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -373,7 +347,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-start-horizontal](https://lucide.dev/icons/align-start-horizontal)
   public static func alignStartHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -386,7 +359,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-start-vertical](https://lucide.dev/icons/align-start-vertical)
   public static func alignStartVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -399,7 +371,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-distribute-center](https://lucide.dev/icons/align-vertical-distribute-center)
   public static func alignVerticalDistributeCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -415,7 +386,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-distribute-end](https://lucide.dev/icons/align-vertical-distribute-end)
   public static func alignVerticalDistributeEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -429,7 +399,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-distribute-start](https://lucide.dev/icons/align-vertical-distribute-start)
   public static func alignVerticalDistributeStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -443,7 +412,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-justify-center](https://lucide.dev/icons/align-vertical-justify-center)
   public static func alignVerticalJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -456,7 +424,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-justify-end](https://lucide.dev/icons/align-vertical-justify-end)
   public static func alignVerticalJustifyEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -469,7 +436,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-justify-start](https://lucide.dev/icons/align-vertical-justify-start)
   public static func alignVerticalJustifyStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -482,7 +448,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-space-around](https://lucide.dev/icons/align-vertical-space-around)
   public static func alignVerticalSpaceAround(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -495,7 +460,6 @@ extension Lucide {
       ])
   }
 
-  /// [align-vertical-space-between](https://lucide.dev/icons/align-vertical-space-between)
   public static func alignVerticalSpaceBetween(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -509,7 +473,6 @@ extension Lucide {
       ])
   }
 
-  /// [ambulance](https://lucide.dev/icons/ambulance)
   public static func ambulance(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -526,7 +489,6 @@ extension Lucide {
       ])
   }
 
-  /// [ampersand](https://lucide.dev/icons/ampersand)
   public static func ampersand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -538,7 +500,6 @@ extension Lucide {
       ])
   }
 
-  /// [ampersands](https://lucide.dev/icons/ampersands)
   public static func ampersands(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -550,7 +511,6 @@ extension Lucide {
       ])
   }
 
-  /// [amphora](https://lucide.dev/icons/amphora)
   public static func amphora(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -566,7 +526,6 @@ extension Lucide {
       ])
   }
 
-  /// [anchor](https://lucide.dev/icons/anchor)
   public static func anchor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -580,7 +539,6 @@ extension Lucide {
       ])
   }
 
-  /// [angle](https://lucide.dev/icons/angle)
   public static func angle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -592,7 +550,6 @@ extension Lucide {
       ])
   }
 
-  /// [antenna](https://lucide.dev/icons/antenna)
   public static func antenna(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -608,7 +565,6 @@ extension Lucide {
       ])
   }
 
-  /// [anvil](https://lucide.dev/icons/anvil)
   public static func anvil(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -623,7 +579,6 @@ extension Lucide {
       ])
   }
 
-  /// [aperture](https://lucide.dev/icons/aperture)
   public static func aperture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -640,7 +595,6 @@ extension Lucide {
       ])
   }
 
-  /// [app-window-mac](https://lucide.dev/icons/app-window-mac)
   public static func appWindowMac(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -654,7 +608,6 @@ extension Lucide {
       ])
   }
 
-  /// [app-window](https://lucide.dev/icons/app-window)
   public static func appWindow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -668,7 +621,6 @@ extension Lucide {
       ])
   }
 
-  /// [apple](https://lucide.dev/icons/apple)
   public static func apple(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -680,7 +632,6 @@ extension Lucide {
       ])
   }
 
-  /// [archive-restore](https://lucide.dev/icons/archive-restore)
   public static func archiveRestore(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -695,7 +646,6 @@ extension Lucide {
       ])
   }
 
-  /// [archive-x](https://lucide.dev/icons/archive-x)
   public static func archiveX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -709,7 +659,6 @@ extension Lucide {
       ])
   }
 
-  /// [archive](https://lucide.dev/icons/archive)
   public static func archive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -722,7 +671,6 @@ extension Lucide {
       ])
   }
 
-  /// [armchair](https://lucide.dev/icons/armchair)
   public static func armchair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -736,7 +684,6 @@ extension Lucide {
       ])
   }
 
-  /// [armenian-dram](https://lucide.dev/icons/armenian-dram)
   public static func armenianDram(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -749,7 +696,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-down-dash](https://lucide.dev/icons/arrow-big-down-dash)
   public static func arrowBigDownDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -761,7 +707,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-down](https://lucide.dev/icons/arrow-big-down)
   public static func arrowBigDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -772,7 +717,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-left-dash](https://lucide.dev/icons/arrow-big-left-dash)
   public static func arrowBigLeftDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -784,7 +728,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-left](https://lucide.dev/icons/arrow-big-left)
   public static func arrowBigLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -795,7 +738,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-right-dash](https://lucide.dev/icons/arrow-big-right-dash)
   public static func arrowBigRightDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -807,7 +749,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-right](https://lucide.dev/icons/arrow-big-right)
   public static func arrowBigRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -818,7 +759,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-up-dash](https://lucide.dev/icons/arrow-big-up-dash)
   public static func arrowBigUpDash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -830,7 +770,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-big-up](https://lucide.dev/icons/arrow-big-up)
   public static func arrowBigUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -841,7 +780,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-0-1](https://lucide.dev/icons/arrow-down-0-1)
   public static func arrowDown01(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -856,7 +794,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-1-0](https://lucide.dev/icons/arrow-down-1-0)
   public static func arrowDown10(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -871,7 +808,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-a-z](https://lucide.dev/icons/arrow-down-a-z)
   public static func arrowDownAZ(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -886,7 +822,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-from-line](https://lucide.dev/icons/arrow-down-from-line)
   public static func arrowDownFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -899,7 +834,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-left](https://lucide.dev/icons/arrow-down-left)
   public static func arrowDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -911,7 +845,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-narrow-wide](https://lucide.dev/icons/arrow-down-narrow-wide)
   public static func arrowDownNarrowWide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -926,7 +859,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-right](https://lucide.dev/icons/arrow-down-right)
   public static func arrowDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -938,7 +870,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-to-dot](https://lucide.dev/icons/arrow-down-to-dot)
   public static func arrowDownToDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -951,7 +882,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-to-line](https://lucide.dev/icons/arrow-down-to-line)
   public static func arrowDownToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -964,7 +894,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-up](https://lucide.dev/icons/arrow-down-up)
   public static func arrowDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -978,7 +907,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-wide-narrow](https://lucide.dev/icons/arrow-down-wide-narrow)
   public static func arrowDownWideNarrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -993,7 +921,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down-z-a](https://lucide.dev/icons/arrow-down-z-a)
   public static func arrowDownZA(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1008,7 +935,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-down](https://lucide.dev/icons/arrow-down)
   public static func arrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1020,7 +946,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-left-from-line](https://lucide.dev/icons/arrow-left-from-line)
   public static func arrowLeftFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1033,7 +958,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-left-right](https://lucide.dev/icons/arrow-left-right)
   public static func arrowLeftRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1047,7 +971,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-left-to-line](https://lucide.dev/icons/arrow-left-to-line)
   public static func arrowLeftToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1060,7 +983,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-left](https://lucide.dev/icons/arrow-left)
   public static func arrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1072,7 +994,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-right-from-line](https://lucide.dev/icons/arrow-right-from-line)
   public static func arrowRightFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1085,7 +1006,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-right-left](https://lucide.dev/icons/arrow-right-left)
   public static func arrowRightLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1099,7 +1019,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-right-to-line](https://lucide.dev/icons/arrow-right-to-line)
   public static func arrowRightToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1112,7 +1031,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-right](https://lucide.dev/icons/arrow-right)
   public static func arrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1124,7 +1042,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-0-1](https://lucide.dev/icons/arrow-up-0-1)
   public static func arrowUp01(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1139,7 +1056,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-1-0](https://lucide.dev/icons/arrow-up-1-0)
   public static func arrowUp10(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1154,7 +1070,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-a-z](https://lucide.dev/icons/arrow-up-a-z)
   public static func arrowUpAZ(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1169,7 +1084,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-down](https://lucide.dev/icons/arrow-up-down)
   public static func arrowUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1183,7 +1097,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-from-dot](https://lucide.dev/icons/arrow-up-from-dot)
   public static func arrowUpFromDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1196,7 +1109,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-from-line](https://lucide.dev/icons/arrow-up-from-line)
   public static func arrowUpFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1209,7 +1121,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-left](https://lucide.dev/icons/arrow-up-left)
   public static func arrowUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1221,7 +1132,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-narrow-wide](https://lucide.dev/icons/arrow-up-narrow-wide)
   public static func arrowUpNarrowWide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1236,7 +1146,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-right](https://lucide.dev/icons/arrow-up-right)
   public static func arrowUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1248,7 +1157,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-to-line](https://lucide.dev/icons/arrow-up-to-line)
   public static func arrowUpToLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1261,7 +1169,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-wide-narrow](https://lucide.dev/icons/arrow-up-wide-narrow)
   public static func arrowUpWideNarrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1276,7 +1183,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up-z-a](https://lucide.dev/icons/arrow-up-z-a)
   public static func arrowUpZA(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1291,7 +1197,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrow-up](https://lucide.dev/icons/arrow-up)
   public static func arrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1303,7 +1208,6 @@ extension Lucide {
       ])
   }
 
-  /// [arrows-up-from-line](https://lucide.dev/icons/arrows-up-from-line)
   public static func arrowsUpFromLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1318,7 +1222,6 @@ extension Lucide {
       ])
   }
 
-  /// [asterisk](https://lucide.dev/icons/asterisk)
   public static func asterisk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1331,7 +1234,6 @@ extension Lucide {
       ])
   }
 
-  /// [astroid](https://lucide.dev/icons/astroid)
   public static func astroid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1342,7 +1244,6 @@ extension Lucide {
       ])
   }
 
-  /// [at-sign](https://lucide.dev/icons/at-sign)
   public static func atSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1354,7 +1255,6 @@ extension Lucide {
       ])
   }
 
-  /// [atom](https://lucide.dev/icons/atom)
   public static func atom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1367,7 +1267,6 @@ extension Lucide {
       ])
   }
 
-  /// [audio-lines-off](https://lucide.dev/icons/audio-lines-off)
   public static func audioLinesOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1386,7 +1285,6 @@ extension Lucide {
       ])
   }
 
-  /// [audio-lines-x](https://lucide.dev/icons/audio-lines-x)
   public static func audioLinesX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1404,7 +1302,6 @@ extension Lucide {
       ])
   }
 
-  /// [audio-lines](https://lucide.dev/icons/audio-lines)
   public static func audioLines(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1420,7 +1317,6 @@ extension Lucide {
       ])
   }
 
-  /// [audio-waveform](https://lucide.dev/icons/audio-waveform)
   public static func audioWaveform(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1431,7 +1327,6 @@ extension Lucide {
       ])
   }
 
-  /// [avocado](https://lucide.dev/icons/avocado)
   public static func avocado(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1443,7 +1338,6 @@ extension Lucide {
       ])
   }
 
-  /// [award](https://lucide.dev/icons/award)
   public static func award(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1455,7 +1349,6 @@ extension Lucide {
       ])
   }
 
-  /// [axe](https://lucide.dev/icons/axe)
   public static func axe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1467,7 +1360,6 @@ extension Lucide {
       ])
   }
 
-  /// [axis-3d](https://lucide.dev/icons/axis-3d)
   public static func axis3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1481,7 +1373,6 @@ extension Lucide {
       ])
   }
 
-  /// [baby](https://lucide.dev/icons/baby)
   public static func baby(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1495,7 +1386,6 @@ extension Lucide {
       ])
   }
 
-  /// [backpack](https://lucide.dev/icons/backpack)
   public static func backpack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1510,7 +1400,6 @@ extension Lucide {
       ])
   }
 
-  /// [bacon](https://lucide.dev/icons/bacon)
   public static func bacon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1522,7 +1411,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-alert](https://lucide.dev/icons/badge-alert)
   public static func badgeAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1535,7 +1423,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-cent](https://lucide.dev/icons/badge-cent)
   public static func badgeCent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1548,7 +1435,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-check](https://lucide.dev/icons/badge-check)
   public static func badgeCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1560,7 +1446,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-dollar-sign](https://lucide.dev/icons/badge-dollar-sign)
   public static func badgeDollarSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1573,7 +1458,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-euro](https://lucide.dev/icons/badge-euro)
   public static func badgeEuro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1586,7 +1470,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-indian-rupee](https://lucide.dev/icons/badge-indian-rupee)
   public static func badgeIndianRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1600,7 +1483,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-info](https://lucide.dev/icons/badge-info)
   public static func badgeInfo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1613,7 +1495,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-japanese-yen](https://lucide.dev/icons/badge-japanese-yen)
   public static func badgeJapaneseYen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1628,7 +1509,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-minus](https://lucide.dev/icons/badge-minus)
   public static func badgeMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1640,7 +1520,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-percent](https://lucide.dev/icons/badge-percent)
   public static func badgePercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1654,7 +1533,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-plus](https://lucide.dev/icons/badge-plus)
   public static func badgePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1667,7 +1545,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-pound-sterling](https://lucide.dev/icons/badge-pound-sterling)
   public static func badgePoundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1681,7 +1558,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-question-mark](https://lucide.dev/icons/badge-question-mark)
   public static func badgeQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1694,7 +1570,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-russian-ruble](https://lucide.dev/icons/badge-russian-ruble)
   public static func badgeRussianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1707,7 +1582,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-swiss-franc](https://lucide.dev/icons/badge-swiss-franc)
   public static func badgeSwissFranc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1721,7 +1595,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-turkish-lira](https://lucide.dev/icons/badge-turkish-lira)
   public static func badgeTurkishLira(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1734,7 +1607,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge-x](https://lucide.dev/icons/badge-x)
   public static func badgeX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1747,7 +1619,6 @@ extension Lucide {
       ])
   }
 
-  /// [badge](https://lucide.dev/icons/badge)
   public static func badge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1758,7 +1629,6 @@ extension Lucide {
       ])
   }
 
-  /// [baggage-claim](https://lucide.dev/icons/baggage-claim)
   public static func baggageClaim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1773,7 +1643,6 @@ extension Lucide {
       ])
   }
 
-  /// [balloon](https://lucide.dev/icons/balloon)
   public static func balloon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1786,7 +1655,6 @@ extension Lucide {
       ])
   }
 
-  /// [ban](https://lucide.dev/icons/ban)
   public static func ban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1798,7 +1666,6 @@ extension Lucide {
       ])
   }
 
-  /// [banana](https://lucide.dev/icons/banana)
   public static func banana(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1810,7 +1677,6 @@ extension Lucide {
       ])
   }
 
-  /// [bandage](https://lucide.dev/icons/bandage)
   public static func bandage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1827,7 +1693,6 @@ extension Lucide {
       ])
   }
 
-  /// [bangladeshi-taka](https://lucide.dev/icons/bangladeshi-taka)
   public static func bangladeshiTaka(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1839,7 +1704,6 @@ extension Lucide {
       ])
   }
 
-  /// [banknote-arrow-down](https://lucide.dev/icons/banknote-arrow-down)
   public static func banknoteArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1855,7 +1719,6 @@ extension Lucide {
       ])
   }
 
-  /// [banknote-arrow-up](https://lucide.dev/icons/banknote-arrow-up)
   public static func banknoteArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1871,7 +1734,6 @@ extension Lucide {
       ])
   }
 
-  /// [banknote-check](https://lucide.dev/icons/banknote-check)
   public static func banknoteCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1886,7 +1748,6 @@ extension Lucide {
       ])
   }
 
-  /// [banknote-x](https://lucide.dev/icons/banknote-x)
   public static func banknoteX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1902,7 +1763,6 @@ extension Lucide {
       ])
   }
 
-  /// [banknote](https://lucide.dev/icons/banknote)
   public static func banknote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1915,7 +1775,6 @@ extension Lucide {
       ])
   }
 
-  /// [barcode](https://lucide.dev/icons/barcode)
   public static func barcode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1930,7 +1789,6 @@ extension Lucide {
       ])
   }
 
-  /// [barrel](https://lucide.dev/icons/barrel)
   public static func barrel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1945,7 +1803,6 @@ extension Lucide {
       ])
   }
 
-  /// [baseline](https://lucide.dev/icons/baseline)
   public static func baseline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1958,7 +1815,6 @@ extension Lucide {
       ])
   }
 
-  /// [bath](https://lucide.dev/icons/bath)
   public static func bath(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1973,7 +1829,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery-charging](https://lucide.dev/icons/battery-charging)
   public static func batteryCharging(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -1987,7 +1842,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery-full](https://lucide.dev/icons/battery-full)
   public static func batteryFull(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2002,7 +1856,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery-low](https://lucide.dev/icons/battery-low)
   public static func batteryLow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2015,7 +1868,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery-medium](https://lucide.dev/icons/battery-medium)
   public static func batteryMedium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2029,7 +1881,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery-plus](https://lucide.dev/icons/battery-plus)
   public static func batteryPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2044,7 +1895,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery-warning](https://lucide.dev/icons/battery-warning)
   public static func batteryWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2059,7 +1909,6 @@ extension Lucide {
       ])
   }
 
-  /// [battery](https://lucide.dev/icons/battery)
   public static func battery(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2071,7 +1920,6 @@ extension Lucide {
       ])
   }
 
-  /// [beaker](https://lucide.dev/icons/beaker)
   public static func beaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2084,7 +1932,6 @@ extension Lucide {
       ])
   }
 
-  /// [bean-off](https://lucide.dev/icons/bean-off)
   public static func beanOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2098,7 +1945,6 @@ extension Lucide {
       ])
   }
 
-  /// [bean](https://lucide.dev/icons/bean)
   public static func bean(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2110,7 +1956,6 @@ extension Lucide {
       ])
   }
 
-  /// [bed-double](https://lucide.dev/icons/bed-double)
   public static func bedDouble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2124,7 +1969,6 @@ extension Lucide {
       ])
   }
 
-  /// [bed-single](https://lucide.dev/icons/bed-single)
   public static func bedSingle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2137,7 +1981,6 @@ extension Lucide {
       ])
   }
 
-  /// [bed](https://lucide.dev/icons/bed)
   public static func bed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2151,7 +1994,6 @@ extension Lucide {
       ])
   }
 
-  /// [beef-off](https://lucide.dev/icons/beef-off)
   public static func beefOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2167,7 +2009,6 @@ extension Lucide {
       ])
   }
 
-  /// [beef](https://lucide.dev/icons/beef)
   public static func beef(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2180,7 +2021,6 @@ extension Lucide {
       ])
   }
 
-  /// [beer-off](https://lucide.dev/icons/beer-off)
   public static func beerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2198,7 +2038,6 @@ extension Lucide {
       ])
   }
 
-  /// [beer](https://lucide.dev/icons/beer)
   public static func beer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2213,7 +2052,6 @@ extension Lucide {
       ])
   }
 
-  /// [belarusian-ruble](https://lucide.dev/icons/belarusian-ruble)
   public static func belarusianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2225,7 +2063,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-check](https://lucide.dev/icons/bell-check)
   public static func bellCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2239,7 +2076,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-dot](https://lucide.dev/icons/bell-dot)
   public static func bellDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2252,7 +2088,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-electric](https://lucide.dev/icons/bell-electric)
   public static func bellElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2268,7 +2103,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-minus](https://lucide.dev/icons/bell-minus)
   public static func bellMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2281,7 +2115,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-off](https://lucide.dev/icons/bell-off)
   public static func bellOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2295,7 +2128,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-plus](https://lucide.dev/icons/bell-plus)
   public static func bellPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2309,7 +2141,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell-ring](https://lucide.dev/icons/bell-ring)
   public static func bellRing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2323,7 +2154,6 @@ extension Lucide {
       ])
   }
 
-  /// [bell](https://lucide.dev/icons/bell)
   public static func bell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2335,7 +2165,6 @@ extension Lucide {
       ])
   }
 
-  /// [between-horizontal-end](https://lucide.dev/icons/between-horizontal-end)
   public static func betweenHorizontalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2348,7 +2177,6 @@ extension Lucide {
       ])
   }
 
-  /// [between-horizontal-start](https://lucide.dev/icons/between-horizontal-start)
   public static func betweenHorizontalStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2361,7 +2189,6 @@ extension Lucide {
       ])
   }
 
-  /// [between-vertical-end](https://lucide.dev/icons/between-vertical-end)
   public static func betweenVerticalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2374,7 +2201,6 @@ extension Lucide {
       ])
   }
 
-  /// [between-vertical-start](https://lucide.dev/icons/between-vertical-start)
   public static func betweenVerticalStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2387,7 +2213,6 @@ extension Lucide {
       ])
   }
 
-  /// [biceps-flexed](https://lucide.dev/icons/biceps-flexed)
   public static func bicepsFlexed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2400,7 +2225,6 @@ extension Lucide {
       ])
   }
 
-  /// [bike](https://lucide.dev/icons/bike)
   public static func bike(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2414,7 +2238,6 @@ extension Lucide {
       ])
   }
 
-  /// [binary](https://lucide.dev/icons/binary)
   public static func binary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2430,7 +2253,6 @@ extension Lucide {
       ])
   }
 
-  /// [binoculars](https://lucide.dev/icons/binoculars)
   public static func binoculars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2446,7 +2268,6 @@ extension Lucide {
       ])
   }
 
-  /// [biohazard](https://lucide.dev/icons/biohazard)
   public static func biohazard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2466,7 +2287,6 @@ extension Lucide {
       ])
   }
 
-  /// [bird](https://lucide.dev/icons/bird)
   public static func bird(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2482,7 +2302,6 @@ extension Lucide {
       ])
   }
 
-  /// [birdhouse](https://lucide.dev/icons/birdhouse)
   public static func birdhouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2498,7 +2317,6 @@ extension Lucide {
       ])
   }
 
-  /// [bitcoin](https://lucide.dev/icons/bitcoin)
   public static func bitcoin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2509,7 +2327,6 @@ extension Lucide {
       ])
   }
 
-  /// [blend](https://lucide.dev/icons/blend)
   public static func blend(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2521,7 +2338,6 @@ extension Lucide {
       ])
   }
 
-  /// [blender](https://lucide.dev/icons/blender)
   public static func blender(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2537,7 +2353,6 @@ extension Lucide {
       ])
   }
 
-  /// [blinds](https://lucide.dev/icons/blinds)
   public static func blinds(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2554,7 +2369,6 @@ extension Lucide {
       ])
   }
 
-  /// [blocks](https://lucide.dev/icons/blocks)
   public static func blocks(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2566,7 +2380,6 @@ extension Lucide {
       ])
   }
 
-  /// [bluetooth-connected](https://lucide.dev/icons/bluetooth-connected)
   public static func bluetoothConnected(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2579,7 +2392,6 @@ extension Lucide {
       ])
   }
 
-  /// [bluetooth-off](https://lucide.dev/icons/bluetooth-off)
   public static func bluetoothOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2592,7 +2404,6 @@ extension Lucide {
       ])
   }
 
-  /// [bluetooth-searching](https://lucide.dev/icons/bluetooth-searching)
   public static func bluetoothSearching(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2605,7 +2416,6 @@ extension Lucide {
       ])
   }
 
-  /// [bluetooth](https://lucide.dev/icons/bluetooth)
   public static func bluetooth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2616,7 +2426,6 @@ extension Lucide {
       ])
   }
 
-  /// [bold](https://lucide.dev/icons/bold)
   public static func bold(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2627,7 +2436,6 @@ extension Lucide {
       ])
   }
 
-  /// [bolt](https://lucide.dev/icons/bolt)
   public static func bolt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2639,7 +2447,6 @@ extension Lucide {
       ])
   }
 
-  /// [bomb](https://lucide.dev/icons/bomb)
   public static func bomb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2652,7 +2459,6 @@ extension Lucide {
       ])
   }
 
-  /// [bone-fracture](https://lucide.dev/icons/bone-fracture)
   public static func boneFracture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2668,7 +2474,6 @@ extension Lucide {
       ])
   }
 
-  /// [bone](https://lucide.dev/icons/bone)
   public static func bone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2679,7 +2484,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-a](https://lucide.dev/icons/book-a)
   public static func bookA(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2692,7 +2496,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-alert](https://lucide.dev/icons/book-alert)
   public static func bookAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2705,7 +2508,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-audio](https://lucide.dev/icons/book-audio)
   public static func bookAudio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2719,7 +2521,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-bookmark](https://lucide.dev/icons/book-bookmark)
   public static func bookBookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2731,7 +2532,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-check](https://lucide.dev/icons/book-check)
   public static func bookCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2743,7 +2543,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-copy](https://lucide.dev/icons/book-copy)
   public static func bookCopy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2756,7 +2555,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-dashed](https://lucide.dev/icons/book-dashed)
   public static func bookDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2777,7 +2575,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-down](https://lucide.dev/icons/book-down)
   public static func bookDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2790,7 +2587,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-headphones](https://lucide.dev/icons/book-headphones)
   public static func bookHeadphones(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2804,7 +2600,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-heart](https://lucide.dev/icons/book-heart)
   public static func bookHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2816,7 +2611,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-image](https://lucide.dev/icons/book-image)
   public static func bookImage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2829,7 +2623,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-key](https://lucide.dev/icons/book-key)
   public static func bookKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2844,7 +2637,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-lock](https://lucide.dev/icons/book-lock)
   public static func bookLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2858,7 +2650,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-minus](https://lucide.dev/icons/book-minus)
   public static func bookMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2870,7 +2661,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-open-check](https://lucide.dev/icons/book-open-check)
   public static func bookOpenCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2883,7 +2673,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-open-text](https://lucide.dev/icons/book-open-text)
   public static func bookOpenText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2899,7 +2688,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-open](https://lucide.dev/icons/book-open)
   public static func bookOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2911,7 +2699,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-plus](https://lucide.dev/icons/book-plus)
   public static func bookPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2924,7 +2711,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-search](https://lucide.dev/icons/book-search)
   public static func bookSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2938,7 +2724,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-text](https://lucide.dev/icons/book-text)
   public static func bookText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2951,7 +2736,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-type](https://lucide.dev/icons/book-type)
   public static func bookType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2965,7 +2749,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-up-2](https://lucide.dev/icons/book-up-2)
   public static func bookUp2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2980,7 +2763,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-up](https://lucide.dev/icons/book-up)
   public static func bookUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -2993,7 +2775,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-user](https://lucide.dev/icons/book-user)
   public static func bookUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3006,7 +2787,6 @@ extension Lucide {
       ])
   }
 
-  /// [book-x](https://lucide.dev/icons/book-x)
   public static func bookX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3019,7 +2799,6 @@ extension Lucide {
       ])
   }
 
-  /// [book](https://lucide.dev/icons/book)
   public static func book(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3030,7 +2809,6 @@ extension Lucide {
       ])
   }
 
-  /// [bookmark-check](https://lucide.dev/icons/bookmark-check)
   public static func bookmarkCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3042,7 +2820,6 @@ extension Lucide {
       ])
   }
 
-  /// [bookmark-minus](https://lucide.dev/icons/bookmark-minus)
   public static func bookmarkMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3054,7 +2831,6 @@ extension Lucide {
       ])
   }
 
-  /// [bookmark-off](https://lucide.dev/icons/bookmark-off)
   public static func bookmarkOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3067,7 +2843,6 @@ extension Lucide {
       ])
   }
 
-  /// [bookmark-plus](https://lucide.dev/icons/bookmark-plus)
   public static func bookmarkPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3080,7 +2855,6 @@ extension Lucide {
       ])
   }
 
-  /// [bookmark-x](https://lucide.dev/icons/bookmark-x)
   public static func bookmarkX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3093,7 +2867,6 @@ extension Lucide {
       ])
   }
 
-  /// [bookmark](https://lucide.dev/icons/bookmark)
   public static func bookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3104,7 +2877,6 @@ extension Lucide {
       ])
   }
 
-  /// [boom-box](https://lucide.dev/icons/boom-box)
   public static func boomBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3121,7 +2893,6 @@ extension Lucide {
       ])
   }
 
-  /// [bot-message-square](https://lucide.dev/icons/bot-message-square)
   public static func botMessageSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3137,7 +2908,6 @@ extension Lucide {
       ])
   }
 
-  /// [bot-off](https://lucide.dev/icons/bot-off)
   public static func botOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3154,7 +2924,6 @@ extension Lucide {
       ])
   }
 
-  /// [bot](https://lucide.dev/icons/bot)
   public static func bot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3170,7 +2939,6 @@ extension Lucide {
       ])
   }
 
-  /// [bottle-wine](https://lucide.dev/icons/bottle-wine)
   public static func bottleWine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3182,7 +2950,6 @@ extension Lucide {
       ])
   }
 
-  /// [bow-arrow](https://lucide.dev/icons/bow-arrow)
   public static func bowArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3197,7 +2964,6 @@ extension Lucide {
       ])
   }
 
-  /// [box](https://lucide.dev/icons/box)
   public static func box(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3210,7 +2976,6 @@ extension Lucide {
       ])
   }
 
-  /// [boxes](https://lucide.dev/icons/boxes)
   public static func boxes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3232,7 +2997,6 @@ extension Lucide {
       ])
   }
 
-  /// [braces](https://lucide.dev/icons/braces)
   public static func braces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3244,7 +3008,6 @@ extension Lucide {
       ])
   }
 
-  /// [brackets](https://lucide.dev/icons/brackets)
   public static func brackets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3256,7 +3019,6 @@ extension Lucide {
       ])
   }
 
-  /// [brain-circuit](https://lucide.dev/icons/brain-circuit)
   public static func brainCircuit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3278,7 +3040,6 @@ extension Lucide {
       ])
   }
 
-  /// [brain-cog](https://lucide.dev/icons/brain-cog)
   public static func brainCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3303,7 +3064,6 @@ extension Lucide {
       ])
   }
 
-  /// [brain-off](https://lucide.dev/icons/brain-off)
   public static func brainOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3323,7 +3083,6 @@ extension Lucide {
       ])
   }
 
-  /// [brain](https://lucide.dev/icons/brain)
   public static func brain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3341,7 +3100,6 @@ extension Lucide {
       ])
   }
 
-  /// [brick-wall-fire](https://lucide.dev/icons/brick-wall-fire)
   public static func brickWallFire(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3358,7 +3116,6 @@ extension Lucide {
       ])
   }
 
-  /// [brick-wall-shield](https://lucide.dev/icons/brick-wall-shield)
   public static func brickWallShield(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3376,7 +3133,6 @@ extension Lucide {
       ])
   }
 
-  /// [brick-wall](https://lucide.dev/icons/brick-wall)
   public static func brickWall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3394,7 +3150,6 @@ extension Lucide {
       ])
   }
 
-  /// [bridge](https://lucide.dev/icons/bridge)
   public static func bridge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3410,7 +3165,6 @@ extension Lucide {
       ])
   }
 
-  /// [briefcase-business](https://lucide.dev/icons/briefcase-business)
   public static func briefcaseBusiness(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3424,7 +3178,6 @@ extension Lucide {
       ])
   }
 
-  /// [briefcase-conveyor-belt](https://lucide.dev/icons/briefcase-conveyor-belt)
   public static func briefcaseConveyorBelt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3441,7 +3194,6 @@ extension Lucide {
       ])
   }
 
-  /// [briefcase-medical](https://lucide.dev/icons/briefcase-medical)
   public static func briefcaseMedical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3457,7 +3209,6 @@ extension Lucide {
       ])
   }
 
-  /// [briefcase-plus](https://lucide.dev/icons/briefcase-plus)
   public static func briefcasePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3471,7 +3222,6 @@ extension Lucide {
       ])
   }
 
-  /// [briefcase](https://lucide.dev/icons/briefcase)
   public static func briefcase(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3483,7 +3233,6 @@ extension Lucide {
       ])
   }
 
-  /// [bring-to-front](https://lucide.dev/icons/bring-to-front)
   public static func bringToFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3496,7 +3245,6 @@ extension Lucide {
       ])
   }
 
-  /// [broccoli](https://lucide.dev/icons/broccoli)
   public static func broccoli(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3510,7 +3258,6 @@ extension Lucide {
       ])
   }
 
-  /// [broom-sparkles](https://lucide.dev/icons/broom-sparkles)
   public static func broomSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3530,7 +3277,6 @@ extension Lucide {
       ])
   }
 
-  /// [broom](https://lucide.dev/icons/broom)
   public static func broom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3544,7 +3290,6 @@ extension Lucide {
       ])
   }
 
-  /// [brush-cleaning](https://lucide.dev/icons/brush-cleaning)
   public static func brushCleaning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3558,7 +3303,6 @@ extension Lucide {
       ])
   }
 
-  /// [brush](https://lucide.dev/icons/brush)
   public static func brush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3571,7 +3315,6 @@ extension Lucide {
       ])
   }
 
-  /// [bubbles](https://lucide.dev/icons/bubbles)
   public static func bubbles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3585,7 +3328,6 @@ extension Lucide {
       ])
   }
 
-  /// [bug-off](https://lucide.dev/icons/bug-off)
   public static func bugOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3607,7 +3349,6 @@ extension Lucide {
       ])
   }
 
-  /// [bug-play](https://lucide.dev/icons/bug-play)
   public static func bugPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3626,7 +3367,6 @@ extension Lucide {
       ])
   }
 
-  /// [bug](https://lucide.dev/icons/bug)
   public static func bug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3647,7 +3387,6 @@ extension Lucide {
       ])
   }
 
-  /// [building-complex-plus](https://lucide.dev/icons/building-complex-plus)
   public static func buildingComplexPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3665,7 +3404,6 @@ extension Lucide {
       ])
   }
 
-  /// [building-complex](https://lucide.dev/icons/building-complex)
   public static func buildingComplex(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3680,7 +3418,6 @@ extension Lucide {
       ])
   }
 
-  /// [building](https://lucide.dev/icons/building)
   public static func building(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3701,7 +3438,6 @@ extension Lucide {
       ])
   }
 
-  /// [bus-front](https://lucide.dev/icons/bus-front)
   public static func busFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3720,7 +3456,6 @@ extension Lucide {
       ])
   }
 
-  /// [bus](https://lucide.dev/icons/bus)
   public static func bus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3737,7 +3472,6 @@ extension Lucide {
       ])
   }
 
-  /// [cable-car](https://lucide.dev/icons/cable-car)
   public static func cableCar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3755,7 +3489,6 @@ extension Lucide {
       ])
   }
 
-  /// [cable](https://lucide.dev/icons/cable)
   public static func cable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3772,7 +3505,6 @@ extension Lucide {
       ])
   }
 
-  /// [cake-slice](https://lucide.dev/icons/cake-slice)
   public static func cakeSlice(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3786,7 +3518,6 @@ extension Lucide {
       ])
   }
 
-  /// [cake](https://lucide.dev/icons/cake)
   public static func cake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3805,7 +3536,6 @@ extension Lucide {
       ])
   }
 
-  /// [calculator](https://lucide.dev/icons/calculator)
   public static func calculator(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3825,7 +3555,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-1](https://lucide.dev/icons/calendar-1)
   public static func calendar1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3840,7 +3569,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-arrow-down](https://lucide.dev/icons/calendar-arrow-down)
   public static func calendarArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3856,7 +3584,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-arrow-up](https://lucide.dev/icons/calendar-arrow-up)
   public static func calendarArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3872,7 +3599,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-check-2](https://lucide.dev/icons/calendar-check-2)
   public static func calendarCheck2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3893,7 +3619,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-check](https://lucide.dev/icons/calendar-check)
   public static func calendarCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3908,7 +3633,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-chevrons-left](https://lucide.dev/icons/calendar-chevrons-left)
   public static func calendarChevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3924,7 +3648,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-chevrons-right](https://lucide.dev/icons/calendar-chevrons-right)
   public static func calendarChevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3940,7 +3663,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-clock](https://lucide.dev/icons/calendar-clock)
   public static func calendarClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3956,7 +3678,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-cog](https://lucide.dev/icons/calendar-cog)
   public static func calendarCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3979,7 +3700,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-days](https://lucide.dev/icons/calendar-days)
   public static func calendarDays(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -3999,7 +3719,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-fold](https://lucide.dev/icons/calendar-fold)
   public static func calendarFold(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4013,7 +3732,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-heart](https://lucide.dev/icons/calendar-heart)
   public static func calendarHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4028,7 +3746,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-minus-2](https://lucide.dev/icons/calendar-minus-2)
   public static func calendarMinus2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4043,7 +3760,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-minus](https://lucide.dev/icons/calendar-minus)
   public static func calendarMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4058,7 +3774,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-off](https://lucide.dev/icons/calendar-off)
   public static func calendarOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4074,7 +3789,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-plus-2](https://lucide.dev/icons/calendar-plus-2)
   public static func calendarPlus2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4090,7 +3804,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-plus](https://lucide.dev/icons/calendar-plus)
   public static func calendarPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4106,7 +3819,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-range](https://lucide.dev/icons/calendar-range)
   public static func calendarRange(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4124,7 +3836,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-search](https://lucide.dev/icons/calendar-search)
   public static func calendarSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4140,7 +3851,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-sync](https://lucide.dev/icons/calendar-sync)
   public static func calendarSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4158,7 +3868,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-x-2](https://lucide.dev/icons/calendar-x-2)
   public static func calendarX2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4174,7 +3883,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar-x](https://lucide.dev/icons/calendar-x)
   public static func calendarX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4190,7 +3898,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendar](https://lucide.dev/icons/calendar)
   public static func calendar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4204,7 +3911,6 @@ extension Lucide {
       ])
   }
 
-  /// [calendars](https://lucide.dev/icons/calendars)
   public static func calendars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4220,7 +3926,6 @@ extension Lucide {
       ])
   }
 
-  /// [camera-off](https://lucide.dev/icons/camera-off)
   public static func cameraOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4234,7 +3939,6 @@ extension Lucide {
       ])
   }
 
-  /// [camera](https://lucide.dev/icons/camera)
   public static func camera(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4246,7 +3950,6 @@ extension Lucide {
       ])
   }
 
-  /// [can-soda](https://lucide.dev/icons/can-soda)
   public static func canSoda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4262,7 +3965,6 @@ extension Lucide {
       ])
   }
 
-  /// [can](https://lucide.dev/icons/can)
   public static func can(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4276,7 +3978,6 @@ extension Lucide {
       ])
   }
 
-  /// [candy-cane](https://lucide.dev/icons/candy-cane)
   public static func candyCane(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4291,7 +3992,6 @@ extension Lucide {
       ])
   }
 
-  /// [candy-off](https://lucide.dev/icons/candy-off)
   public static func candyOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4308,7 +4008,6 @@ extension Lucide {
       ])
   }
 
-  /// [candy](https://lucide.dev/icons/candy)
   public static func candy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4323,7 +4022,6 @@ extension Lucide {
       ])
   }
 
-  /// [cannabis-off](https://lucide.dev/icons/cannabis-off)
   public static func cannabisOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4339,7 +4037,6 @@ extension Lucide {
       ])
   }
 
-  /// [cannabis](https://lucide.dev/icons/cannabis)
   public static func cannabis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4351,7 +4048,6 @@ extension Lucide {
       ])
   }
 
-  /// [captions-off](https://lucide.dev/icons/captions-off)
   public static func captionsOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4367,7 +4063,6 @@ extension Lucide {
       ])
   }
 
-  /// [captions](https://lucide.dev/icons/captions)
   public static func captions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4379,7 +4074,6 @@ extension Lucide {
       ])
   }
 
-  /// [car-battery](https://lucide.dev/icons/car-battery)
   public static func carBattery(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4395,7 +4089,6 @@ extension Lucide {
       ])
   }
 
-  /// [car-front](https://lucide.dev/icons/car-front)
   public static func carFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4411,7 +4104,6 @@ extension Lucide {
       ])
   }
 
-  /// [car-taxi-front](https://lucide.dev/icons/car-taxi-front)
   public static func carTaxiFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4428,7 +4120,6 @@ extension Lucide {
       ])
   }
 
-  /// [car](https://lucide.dev/icons/car)
   public static func car(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4442,7 +4133,6 @@ extension Lucide {
       ])
   }
 
-  /// [caravan](https://lucide.dev/icons/caravan)
   public static func caravan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4456,7 +4146,6 @@ extension Lucide {
       ])
   }
 
-  /// [card-sim](https://lucide.dev/icons/card-sim)
   public static func cardSim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4470,7 +4159,6 @@ extension Lucide {
       ])
   }
 
-  /// [carrot](https://lucide.dev/icons/carrot)
   public static func carrot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4483,7 +4171,6 @@ extension Lucide {
       ])
   }
 
-  /// [carton-off](https://lucide.dev/icons/carton-off)
   public static func cartonOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4499,7 +4186,6 @@ extension Lucide {
       ])
   }
 
-  /// [carton](https://lucide.dev/icons/carton)
   public static func carton(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4511,7 +4197,6 @@ extension Lucide {
       ])
   }
 
-  /// [case-lower](https://lucide.dev/icons/case-lower)
   public static func caseLower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4525,7 +4210,6 @@ extension Lucide {
       ])
   }
 
-  /// [case-sensitive](https://lucide.dev/icons/case-sensitive)
   public static func caseSensitive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4539,7 +4223,6 @@ extension Lucide {
       ])
   }
 
-  /// [case-upper](https://lucide.dev/icons/case-upper)
   public static func caseUpper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4552,7 +4235,6 @@ extension Lucide {
       ])
   }
 
-  /// [cassette-tape](https://lucide.dev/icons/cassette-tape)
   public static func cassetteTape(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4567,7 +4249,6 @@ extension Lucide {
       ])
   }
 
-  /// [cast](https://lucide.dev/icons/cast)
   public static func cast(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4581,7 +4262,6 @@ extension Lucide {
       ])
   }
 
-  /// [castle](https://lucide.dev/icons/castle)
   public static func castle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4599,7 +4279,6 @@ extension Lucide {
       ])
   }
 
-  /// [cat](https://lucide.dev/icons/cat)
   public static func cat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4613,7 +4292,6 @@ extension Lucide {
       ])
   }
 
-  /// [cctv-off](https://lucide.dev/icons/cctv-off)
   public static func cctvOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4629,7 +4307,6 @@ extension Lucide {
       ])
   }
 
-  /// [cctv](https://lucide.dev/icons/cctv)
   public static func cctv(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4644,7 +4321,6 @@ extension Lucide {
       ])
   }
 
-  /// [certificate](https://lucide.dev/icons/certificate)
   public static func certificate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4659,7 +4335,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-area](https://lucide.dev/icons/chart-area)
   public static func chartArea(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4671,7 +4346,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-bar-big](https://lucide.dev/icons/chart-bar-big)
   public static func chartBarBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4684,7 +4358,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-bar-decreasing](https://lucide.dev/icons/chart-bar-decreasing)
   public static func chartBarDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4698,7 +4371,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-bar-increasing](https://lucide.dev/icons/chart-bar-increasing)
   public static func chartBarIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4712,7 +4384,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-bar-stacked](https://lucide.dev/icons/chart-bar-stacked)
   public static func chartBarStacked(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4727,7 +4398,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-bar](https://lucide.dev/icons/chart-bar)
   public static func chartBar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4741,7 +4411,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-candlestick](https://lucide.dev/icons/chart-candlestick)
   public static func chartCandlestick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4758,7 +4427,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-column-big](https://lucide.dev/icons/chart-column-big)
   public static func chartColumnBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4771,7 +4439,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-column-decreasing](https://lucide.dev/icons/chart-column-decreasing)
   public static func chartColumnDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4785,7 +4452,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-column-increasing](https://lucide.dev/icons/chart-column-increasing)
   public static func chartColumnIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4799,7 +4465,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-column-stacked](https://lucide.dev/icons/chart-column-stacked)
   public static func chartColumnStacked(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4814,7 +4479,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-column](https://lucide.dev/icons/chart-column)
   public static func chartColumn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4828,7 +4492,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-gantt](https://lucide.dev/icons/chart-gantt)
   public static func chartGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4842,7 +4505,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-line](https://lucide.dev/icons/chart-line)
   public static func chartLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4854,7 +4516,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-network](https://lucide.dev/icons/chart-network)
   public static func chartNetwork(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4871,7 +4532,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-no-axes-column-decreasing](https://lucide.dev/icons/chart-no-axes-column-decreasing)
   public static func chartNoAxesColumnDecreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4884,7 +4544,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-no-axes-column-increasing](https://lucide.dev/icons/chart-no-axes-column-increasing)
   public static func chartNoAxesColumnIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4897,7 +4556,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-no-axes-column](https://lucide.dev/icons/chart-no-axes-column)
   public static func chartNoAxesColumn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4910,7 +4568,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-no-axes-combined](https://lucide.dev/icons/chart-no-axes-combined)
   public static func chartNoAxesCombined(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4926,7 +4583,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-no-axes-gantt](https://lucide.dev/icons/chart-no-axes-gantt)
   public static func chartNoAxesGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4939,7 +4595,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-pie](https://lucide.dev/icons/chart-pie)
   public static func chartPie(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4951,7 +4606,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-scatter](https://lucide.dev/icons/chart-scatter)
   public static func chartScatter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4967,7 +4621,6 @@ extension Lucide {
       ])
   }
 
-  /// [chart-spline](https://lucide.dev/icons/chart-spline)
   public static func chartSpline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4979,7 +4632,6 @@ extension Lucide {
       ])
   }
 
-  /// [check-check](https://lucide.dev/icons/check-check)
   public static func checkCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -4991,7 +4643,6 @@ extension Lucide {
       ])
   }
 
-  /// [check-line](https://lucide.dev/icons/check-line)
   public static func checkLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5004,7 +4655,6 @@ extension Lucide {
       ])
   }
 
-  /// [check](https://lucide.dev/icons/check)
   public static func check(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5015,7 +4665,6 @@ extension Lucide {
       ])
   }
 
-  /// [chef-hat](https://lucide.dev/icons/chef-hat)
   public static func chefHat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5027,7 +4676,6 @@ extension Lucide {
       ])
   }
 
-  /// [cherry](https://lucide.dev/icons/cherry)
   public static func cherry(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5041,7 +4689,6 @@ extension Lucide {
       ])
   }
 
-  /// [chess-bishop](https://lucide.dev/icons/chess-bishop)
   public static func chessBishop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5055,7 +4702,6 @@ extension Lucide {
       ])
   }
 
-  /// [chess-king](https://lucide.dev/icons/chess-king)
   public static func chessKing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5069,7 +4715,6 @@ extension Lucide {
       ])
   }
 
-  /// [chess-knight](https://lucide.dev/icons/chess-knight)
   public static func chessKnight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5084,7 +4729,6 @@ extension Lucide {
       ])
   }
 
-  /// [chess-pawn](https://lucide.dev/icons/chess-pawn)
   public static func chessPawn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5099,7 +4743,6 @@ extension Lucide {
       ])
   }
 
-  /// [chess-queen](https://lucide.dev/icons/chess-queen)
   public static func chessQueen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5117,7 +4760,6 @@ extension Lucide {
       ])
   }
 
-  /// [chess-rook](https://lucide.dev/icons/chess-rook)
   public static func chessRook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5134,7 +4776,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevron-down](https://lucide.dev/icons/chevron-down)
   public static func chevronDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5145,7 +4786,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevron-first](https://lucide.dev/icons/chevron-first)
   public static func chevronFirst(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5157,7 +4797,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevron-last](https://lucide.dev/icons/chevron-last)
   public static func chevronLast(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5169,7 +4808,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevron-left](https://lucide.dev/icons/chevron-left)
   public static func chevronLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5180,7 +4818,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevron-right](https://lucide.dev/icons/chevron-right)
   public static func chevronRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5191,7 +4828,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevron-up](https://lucide.dev/icons/chevron-up)
   public static func chevronUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5202,7 +4838,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-down-up](https://lucide.dev/icons/chevrons-down-up)
   public static func chevronsDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5214,7 +4849,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-down](https://lucide.dev/icons/chevrons-down)
   public static func chevronsDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5226,7 +4860,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-left-right-ellipsis](https://lucide.dev/icons/chevrons-left-right-ellipsis)
   public static func chevronsLeftRightEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5241,7 +4874,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-left-right](https://lucide.dev/icons/chevrons-left-right)
   public static func chevronsLeftRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5253,7 +4885,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-left](https://lucide.dev/icons/chevrons-left)
   public static func chevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5265,7 +4896,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-right-left](https://lucide.dev/icons/chevrons-right-left)
   public static func chevronsRightLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5277,7 +4907,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-right](https://lucide.dev/icons/chevrons-right)
   public static func chevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5289,7 +4918,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-up-down](https://lucide.dev/icons/chevrons-up-down)
   public static func chevronsUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5301,7 +4929,6 @@ extension Lucide {
       ])
   }
 
-  /// [chevrons-up](https://lucide.dev/icons/chevrons-up)
   public static func chevronsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5313,7 +4940,6 @@ extension Lucide {
       ])
   }
 
-  /// [church](https://lucide.dev/icons/church)
   public static func church(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5328,7 +4954,6 @@ extension Lucide {
       ])
   }
 
-  /// [cigarette-off](https://lucide.dev/icons/cigarette-off)
   public static func cigaretteOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5344,7 +4969,6 @@ extension Lucide {
       ])
   }
 
-  /// [cigarette](https://lucide.dev/icons/cigarette)
   public static func cigarette(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5359,7 +4983,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-alert](https://lucide.dev/icons/circle-alert)
   public static func circleAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5372,7 +4995,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-down](https://lucide.dev/icons/circle-arrow-down)
   public static func circleArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5385,7 +5007,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-left](https://lucide.dev/icons/circle-arrow-left)
   public static func circleArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5398,7 +5019,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-out-down-left](https://lucide.dev/icons/circle-arrow-out-down-left)
   public static func circleArrowOutDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5411,7 +5031,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-out-down-right](https://lucide.dev/icons/circle-arrow-out-down-right)
   public static func circleArrowOutDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5424,7 +5043,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-out-up-left](https://lucide.dev/icons/circle-arrow-out-up-left)
   public static func circleArrowOutUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5437,7 +5055,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-out-up-right](https://lucide.dev/icons/circle-arrow-out-up-right)
   public static func circleArrowOutUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5450,7 +5067,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-right](https://lucide.dev/icons/circle-arrow-right)
   public static func circleArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5463,7 +5079,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-arrow-up](https://lucide.dev/icons/circle-arrow-up)
   public static func circleArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5476,7 +5091,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-check-big](https://lucide.dev/icons/circle-check-big)
   public static func circleCheckBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5488,7 +5102,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-check](https://lucide.dev/icons/circle-check)
   public static func circleCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5500,7 +5113,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevron-down](https://lucide.dev/icons/circle-chevron-down)
   public static func circleChevronDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5512,7 +5124,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevron-left](https://lucide.dev/icons/circle-chevron-left)
   public static func circleChevronLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5524,7 +5135,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevron-right](https://lucide.dev/icons/circle-chevron-right)
   public static func circleChevronRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5536,7 +5146,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevron-up](https://lucide.dev/icons/circle-chevron-up)
   public static func circleChevronUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5548,7 +5157,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevrons-down](https://lucide.dev/icons/circle-chevrons-down)
   public static func circleChevronsDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5561,7 +5169,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevrons-left](https://lucide.dev/icons/circle-chevrons-left)
   public static func circleChevronsLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5574,7 +5181,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevrons-right](https://lucide.dev/icons/circle-chevrons-right)
   public static func circleChevronsRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5587,7 +5193,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-chevrons-up](https://lucide.dev/icons/circle-chevrons-up)
   public static func circleChevronsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5600,7 +5205,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-dashed-check](https://lucide.dev/icons/circle-dashed-check)
   public static func circleDashedCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5619,7 +5223,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-dashed](https://lucide.dev/icons/circle-dashed)
   public static func circleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5637,7 +5240,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-divide](https://lucide.dev/icons/circle-divide)
   public static func circleDivide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5651,7 +5253,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-dollar-sign](https://lucide.dev/icons/circle-dollar-sign)
   public static func circleDollarSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5664,7 +5265,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-dot-dashed](https://lucide.dev/icons/circle-dot-dashed)
   public static func circleDotDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5683,7 +5283,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-dot](https://lucide.dev/icons/circle-dot)
   public static func circleDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5695,7 +5294,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-ellipsis](https://lucide.dev/icons/circle-ellipsis)
   public static func circleEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5709,7 +5307,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-equal](https://lucide.dev/icons/circle-equal)
   public static func circleEqual(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5722,7 +5319,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-euro](https://lucide.dev/icons/circle-euro)
   public static func circleEuro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5735,7 +5331,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-fading-arrow-up](https://lucide.dev/icons/circle-fading-arrow-up)
   public static func circleFadingArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5752,7 +5347,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-fading-play](https://lucide.dev/icons/circle-fading-play)
   public static func circleFadingPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5768,7 +5362,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-fading-plus](https://lucide.dev/icons/circle-fading-plus)
   public static func circleFadingPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5785,7 +5378,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-gauge](https://lucide.dev/icons/circle-gauge)
   public static func circleGauge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5798,7 +5390,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-minus](https://lucide.dev/icons/circle-minus)
   public static func circleMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5810,7 +5401,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-off](https://lucide.dev/icons/circle-off)
   public static func circleOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5823,7 +5413,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-parking-off](https://lucide.dev/icons/circle-parking-off)
   public static func circleParkingOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5839,7 +5428,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-parking](https://lucide.dev/icons/circle-parking)
   public static func circleParking(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5851,7 +5439,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-pause](https://lucide.dev/icons/circle-pause)
   public static func circlePause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5864,7 +5451,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-percent](https://lucide.dev/icons/circle-percent)
   public static func circlePercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5878,7 +5464,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-pile](https://lucide.dev/icons/circle-pile)
   public static func circlePile(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5894,7 +5479,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-play](https://lucide.dev/icons/circle-play)
   public static func circlePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5906,7 +5490,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-plus](https://lucide.dev/icons/circle-plus)
   public static func circlePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5919,7 +5502,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-pound-sterling](https://lucide.dev/icons/circle-pound-sterling)
   public static func circlePoundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5933,7 +5515,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-power](https://lucide.dev/icons/circle-power)
   public static func circlePower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5946,7 +5527,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-question-mark](https://lucide.dev/icons/circle-question-mark)
   public static func circleQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5959,7 +5539,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-slash-2](https://lucide.dev/icons/circle-slash-2)
   public static func circleSlash2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5971,7 +5550,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-slash](https://lucide.dev/icons/circle-slash)
   public static func circleSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5983,7 +5561,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-small](https://lucide.dev/icons/circle-small)
   public static func circleSmall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -5994,7 +5571,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-star](https://lucide.dev/icons/circle-star)
   public static func circleStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6006,7 +5582,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-stop](https://lucide.dev/icons/circle-stop)
   public static func circleStop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6018,7 +5593,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-user-round](https://lucide.dev/icons/circle-user-round)
   public static func circleUserRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6031,7 +5605,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-user](https://lucide.dev/icons/circle-user)
   public static func circleUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6044,7 +5617,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle-x](https://lucide.dev/icons/circle-x)
   public static func circleX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6057,7 +5629,6 @@ extension Lucide {
       ])
   }
 
-  /// [circle](https://lucide.dev/icons/circle)
   public static func circle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6068,7 +5639,6 @@ extension Lucide {
       ])
   }
 
-  /// [circuit-board](https://lucide.dev/icons/circuit-board)
   public static func circuitBoard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6083,7 +5653,6 @@ extension Lucide {
       ])
   }
 
-  /// [citrus](https://lucide.dev/icons/citrus)
   public static func citrus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6097,7 +5666,6 @@ extension Lucide {
       ])
   }
 
-  /// [clapperboard](https://lucide.dev/icons/clapperboard)
   public static func clapperboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6111,7 +5679,6 @@ extension Lucide {
       ])
   }
 
-  /// [clef-alto](https://lucide.dev/icons/clef-alto)
   public static func clefAlto(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6124,7 +5691,6 @@ extension Lucide {
       ])
   }
 
-  /// [clef-bass](https://lucide.dev/icons/clef-bass)
   public static func clefBass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6138,7 +5704,6 @@ extension Lucide {
       ])
   }
 
-  /// [clef-treble](https://lucide.dev/icons/clef-treble)
   public static func clefTreble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6149,7 +5714,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-check](https://lucide.dev/icons/clipboard-check)
   public static func clipboardCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6162,7 +5726,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-clock](https://lucide.dev/icons/clipboard-clock)
   public static func clipboardClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6177,7 +5740,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-copy](https://lucide.dev/icons/clipboard-copy)
   public static func clipboardCopy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6192,7 +5754,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-list](https://lucide.dev/icons/clipboard-list)
   public static func clipboardList(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6208,7 +5769,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-minus](https://lucide.dev/icons/clipboard-minus)
   public static func clipboardMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6221,7 +5781,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-paste](https://lucide.dev/icons/clipboard-paste)
   public static func clipboardPaste(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6236,7 +5795,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-pen-line](https://lucide.dev/icons/clipboard-pen-line)
   public static func clipboardPenLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6251,7 +5809,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-pen](https://lucide.dev/icons/clipboard-pen)
   public static func clipboardPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6265,7 +5822,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-plus](https://lucide.dev/icons/clipboard-plus)
   public static func clipboardPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6279,7 +5835,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-type](https://lucide.dev/icons/clipboard-type)
   public static func clipboardType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6294,7 +5849,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard-x](https://lucide.dev/icons/clipboard-x)
   public static func clipboardX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6308,7 +5862,6 @@ extension Lucide {
       ])
   }
 
-  /// [clipboard](https://lucide.dev/icons/clipboard)
   public static func clipboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6320,7 +5873,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-1](https://lucide.dev/icons/clock-1)
   public static func clock1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6332,7 +5884,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-10](https://lucide.dev/icons/clock-10)
   public static func clock10(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6344,7 +5895,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-11](https://lucide.dev/icons/clock-11)
   public static func clock11(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6356,7 +5906,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-12](https://lucide.dev/icons/clock-12)
   public static func clock12(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6368,7 +5917,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-2](https://lucide.dev/icons/clock-2)
   public static func clock2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6380,7 +5928,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-3](https://lucide.dev/icons/clock-3)
   public static func clock3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6392,7 +5939,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-4](https://lucide.dev/icons/clock-4)
   public static func clock4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6404,7 +5950,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-5](https://lucide.dev/icons/clock-5)
   public static func clock5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6416,7 +5961,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-6](https://lucide.dev/icons/clock-6)
   public static func clock6(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6428,7 +5972,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-7](https://lucide.dev/icons/clock-7)
   public static func clock7(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6440,7 +5983,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-8](https://lucide.dev/icons/clock-8)
   public static func clock8(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6452,7 +5994,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-9](https://lucide.dev/icons/clock-9)
   public static func clock9(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6464,7 +6005,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-alert](https://lucide.dev/icons/clock-alert)
   public static func clockAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6478,7 +6018,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-arrow-down](https://lucide.dev/icons/clock-arrow-down)
   public static func clockArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6492,7 +6031,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-arrow-left](https://lucide.dev/icons/clock-arrow-left)
   public static func clockArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6506,7 +6044,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-arrow-right](https://lucide.dev/icons/clock-arrow-right)
   public static func clockArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6520,7 +6057,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-arrow-up](https://lucide.dev/icons/clock-arrow-up)
   public static func clockArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6534,7 +6070,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-check](https://lucide.dev/icons/clock-check)
   public static func clockCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6547,7 +6082,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-fading](https://lucide.dev/icons/clock-fading)
   public static func clockFading(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6563,7 +6097,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock-plus](https://lucide.dev/icons/clock-plus)
   public static func clockPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6577,7 +6110,6 @@ extension Lucide {
       ])
   }
 
-  /// [clock](https://lucide.dev/icons/clock)
   public static func clock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6589,7 +6121,6 @@ extension Lucide {
       ])
   }
 
-  /// [closed-caption](https://lucide.dev/icons/closed-caption)
   public static func closedCaption(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6602,7 +6133,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-alert](https://lucide.dev/icons/cloud-alert)
   public static func cloudAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6615,7 +6145,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-backup](https://lucide.dev/icons/cloud-backup)
   public static func cloudBackup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6628,7 +6157,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-check](https://lucide.dev/icons/cloud-check)
   public static func cloudCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6640,7 +6168,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-cog](https://lucide.dev/icons/cloud-cog)
   public static func cloudCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6659,7 +6186,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-download](https://lucide.dev/icons/cloud-download)
   public static func cloudDownload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6672,7 +6198,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-drizzle](https://lucide.dev/icons/cloud-drizzle)
   public static func cloudDrizzle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6689,7 +6214,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-fog](https://lucide.dev/icons/cloud-fog)
   public static func cloudFog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6702,7 +6226,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-hail](https://lucide.dev/icons/cloud-hail)
   public static func cloudHail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6719,7 +6242,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-lightning](https://lucide.dev/icons/cloud-lightning)
   public static func cloudLightning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6731,7 +6253,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-moon-rain](https://lucide.dev/icons/cloud-moon-rain)
   public static func cloudMoonRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6745,7 +6266,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-moon](https://lucide.dev/icons/cloud-moon)
   public static func cloudMoon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6757,7 +6277,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-off](https://lucide.dev/icons/cloud-off)
   public static func cloudOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6770,7 +6289,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-rain-wind](https://lucide.dev/icons/cloud-rain-wind)
   public static func cloudRainWind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6784,7 +6302,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-rain](https://lucide.dev/icons/cloud-rain)
   public static func cloudRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6798,7 +6315,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-snow](https://lucide.dev/icons/cloud-snow)
   public static func cloudSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6815,7 +6331,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-sun-rain](https://lucide.dev/icons/cloud-sun-rain)
   public static func cloudSunRain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6833,7 +6348,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-sun](https://lucide.dev/icons/cloud-sun)
   public static func cloudSun(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6849,7 +6363,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-sync](https://lucide.dev/icons/cloud-sync)
   public static func cloudSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6864,7 +6377,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud-upload](https://lucide.dev/icons/cloud-upload)
   public static func cloudUpload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6877,7 +6389,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloud](https://lucide.dev/icons/cloud)
   public static func cloud(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6888,7 +6399,6 @@ extension Lucide {
       ])
   }
 
-  /// [cloudy](https://lucide.dev/icons/cloudy)
   public static func cloudy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6900,7 +6410,6 @@ extension Lucide {
       ])
   }
 
-  /// [clover](https://lucide.dev/icons/clover)
   public static func clover(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6913,7 +6422,6 @@ extension Lucide {
       ])
   }
 
-  /// [club](https://lucide.dev/icons/club)
   public static func club(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6925,7 +6433,6 @@ extension Lucide {
       ])
   }
 
-  /// [code-xml](https://lucide.dev/icons/code-xml)
   public static func codeXml(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6938,7 +6445,6 @@ extension Lucide {
       ])
   }
 
-  /// [code](https://lucide.dev/icons/code)
   public static func code(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6950,7 +6456,6 @@ extension Lucide {
       ])
   }
 
-  /// [coffee](https://lucide.dev/icons/coffee)
   public static func coffee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6964,7 +6469,6 @@ extension Lucide {
       ])
   }
 
-  /// [cog](https://lucide.dev/icons/cog)
   public static func cog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -6988,7 +6492,6 @@ extension Lucide {
       ])
   }
 
-  /// [coins](https://lucide.dev/icons/coins)
   public static func coins(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7002,7 +6505,6 @@ extension Lucide {
       ])
   }
 
-  /// [columns-2](https://lucide.dev/icons/columns-2)
   public static func columns2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7014,7 +6516,6 @@ extension Lucide {
       ])
   }
 
-  /// [columns-3-cog](https://lucide.dev/icons/columns-3-cog)
   public static func columns3Cog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7036,7 +6537,6 @@ extension Lucide {
       ])
   }
 
-  /// [columns-3](https://lucide.dev/icons/columns-3)
   public static func columns3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7049,7 +6549,6 @@ extension Lucide {
       ])
   }
 
-  /// [columns-4](https://lucide.dev/icons/columns-4)
   public static func columns4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7063,7 +6562,6 @@ extension Lucide {
       ])
   }
 
-  /// [combine](https://lucide.dev/icons/combine)
   public static func combine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7079,7 +6577,6 @@ extension Lucide {
       ])
   }
 
-  /// [command](https://lucide.dev/icons/command)
   public static func command(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7090,7 +6587,6 @@ extension Lucide {
       ])
   }
 
-  /// [compass](https://lucide.dev/icons/compass)
   public static func compass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7102,7 +6598,6 @@ extension Lucide {
       ])
   }
 
-  /// [component](https://lucide.dev/icons/component)
   public static func component(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7116,7 +6611,6 @@ extension Lucide {
       ])
   }
 
-  /// [computer](https://lucide.dev/icons/computer)
   public static func computer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7131,7 +6625,6 @@ extension Lucide {
       ])
   }
 
-  /// [concierge-bell](https://lucide.dev/icons/concierge-bell)
   public static func conciergeBell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7145,7 +6638,6 @@ extension Lucide {
       ])
   }
 
-  /// [cone](https://lucide.dev/icons/cone)
   public static func cone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7157,7 +6649,6 @@ extension Lucide {
       ])
   }
 
-  /// [construction](https://lucide.dev/icons/construction)
   public static func construction(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7175,7 +6666,6 @@ extension Lucide {
       ])
   }
 
-  /// [contact-round](https://lucide.dev/icons/contact-round)
   public static func contactRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7190,7 +6680,6 @@ extension Lucide {
       ])
   }
 
-  /// [contact](https://lucide.dev/icons/contact)
   public static func contact(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7205,7 +6694,6 @@ extension Lucide {
       ])
   }
 
-  /// [container](https://lucide.dev/icons/container)
   public static func container(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7220,7 +6708,6 @@ extension Lucide {
       ])
   }
 
-  /// [contrast](https://lucide.dev/icons/contrast)
   public static func contrast(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7232,7 +6719,6 @@ extension Lucide {
       ])
   }
 
-  /// [cookie](https://lucide.dev/icons/cookie)
   public static func cookie(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7251,7 +6737,6 @@ extension Lucide {
       ])
   }
 
-  /// [cooking-pot](https://lucide.dev/icons/cooking-pot)
   public static func cookingPot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7265,7 +6750,6 @@ extension Lucide {
       ])
   }
 
-  /// [copy-check](https://lucide.dev/icons/copy-check)
   public static func copyCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7278,7 +6762,6 @@ extension Lucide {
       ])
   }
 
-  /// [copy-minus](https://lucide.dev/icons/copy-minus)
   public static func copyMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7291,7 +6774,6 @@ extension Lucide {
       ])
   }
 
-  /// [copy-plus](https://lucide.dev/icons/copy-plus)
   public static func copyPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7305,7 +6787,6 @@ extension Lucide {
       ])
   }
 
-  /// [copy-slash](https://lucide.dev/icons/copy-slash)
   public static func copySlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7318,7 +6799,6 @@ extension Lucide {
       ])
   }
 
-  /// [copy-x](https://lucide.dev/icons/copy-x)
   public static func copyX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7332,7 +6812,6 @@ extension Lucide {
       ])
   }
 
-  /// [copy](https://lucide.dev/icons/copy)
   public static func copy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7344,7 +6823,6 @@ extension Lucide {
       ])
   }
 
-  /// [copyleft](https://lucide.dev/icons/copyleft)
   public static func copyleft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7356,7 +6834,6 @@ extension Lucide {
       ])
   }
 
-  /// [copyright](https://lucide.dev/icons/copyright)
   public static func copyright(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7368,7 +6845,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-down-left](https://lucide.dev/icons/corner-down-left)
   public static func cornerDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7380,7 +6856,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-down-right](https://lucide.dev/icons/corner-down-right)
   public static func cornerDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7392,7 +6867,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-left-down](https://lucide.dev/icons/corner-left-down)
   public static func cornerLeftDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7404,7 +6878,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-left-up](https://lucide.dev/icons/corner-left-up)
   public static func cornerLeftUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7416,7 +6889,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-right-down](https://lucide.dev/icons/corner-right-down)
   public static func cornerRightDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7428,7 +6900,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-right-up](https://lucide.dev/icons/corner-right-up)
   public static func cornerRightUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7440,7 +6911,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-up-left](https://lucide.dev/icons/corner-up-left)
   public static func cornerUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7452,7 +6922,6 @@ extension Lucide {
       ])
   }
 
-  /// [corner-up-right](https://lucide.dev/icons/corner-up-right)
   public static func cornerUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7464,7 +6933,6 @@ extension Lucide {
       ])
   }
 
-  /// [cpu-ai](https://lucide.dev/icons/cpu-ai)
   public static func cpuAi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7490,7 +6958,6 @@ extension Lucide {
       ])
   }
 
-  /// [cpu](https://lucide.dev/icons/cpu)
   public static func cpu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7514,7 +6981,6 @@ extension Lucide {
       ])
   }
 
-  /// [creative-commons](https://lucide.dev/icons/creative-commons)
   public static func creativeCommons(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7527,7 +6993,6 @@ extension Lucide {
       ])
   }
 
-  /// [credit-card-check](https://lucide.dev/icons/credit-card-check)
   public static func creditCardCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7541,7 +7006,6 @@ extension Lucide {
       ])
   }
 
-  /// [credit-card-minus](https://lucide.dev/icons/credit-card-minus)
   public static func creditCardMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7555,7 +7019,6 @@ extension Lucide {
       ])
   }
 
-  /// [credit-card-plus](https://lucide.dev/icons/credit-card-plus)
   public static func creditCardPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7570,7 +7033,6 @@ extension Lucide {
       ])
   }
 
-  /// [credit-card-reader](https://lucide.dev/icons/credit-card-reader)
   public static func creditCardReader(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7584,7 +7046,6 @@ extension Lucide {
       ])
   }
 
-  /// [credit-card-x](https://lucide.dev/icons/credit-card-x)
   public static func creditCardX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7599,7 +7060,6 @@ extension Lucide {
       ])
   }
 
-  /// [credit-card](https://lucide.dev/icons/credit-card)
   public static func creditCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7612,7 +7072,6 @@ extension Lucide {
       ])
   }
 
-  /// [croissant](https://lucide.dev/icons/croissant)
   public static func croissant(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7627,7 +7086,6 @@ extension Lucide {
       ])
   }
 
-  /// [crop](https://lucide.dev/icons/crop)
   public static func crop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7639,7 +7097,6 @@ extension Lucide {
       ])
   }
 
-  /// [cross](https://lucide.dev/icons/cross)
   public static func cross(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7650,7 +7107,6 @@ extension Lucide {
       ])
   }
 
-  /// [crosshair](https://lucide.dev/icons/crosshair)
   public static func crosshair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7665,7 +7121,6 @@ extension Lucide {
       ])
   }
 
-  /// [crown](https://lucide.dev/icons/crown)
   public static func crown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7677,7 +7132,6 @@ extension Lucide {
       ])
   }
 
-  /// [cuboid](https://lucide.dev/icons/cuboid)
   public static func cuboid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7690,7 +7144,6 @@ extension Lucide {
       ])
   }
 
-  /// [cup-soda](https://lucide.dev/icons/cup-soda)
   public static func cupSoda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7704,7 +7157,6 @@ extension Lucide {
       ])
   }
 
-  /// [cupcake](https://lucide.dev/icons/cupcake)
   public static func cupcake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7721,7 +7173,6 @@ extension Lucide {
       ])
   }
 
-  /// [currency](https://lucide.dev/icons/currency)
   public static func currency(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7736,7 +7187,6 @@ extension Lucide {
       ])
   }
 
-  /// [cylinder](https://lucide.dev/icons/cylinder)
   public static func cylinder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7748,7 +7198,6 @@ extension Lucide {
       ])
   }
 
-  /// [dam](https://lucide.dev/icons/dam)
   public static func dam(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7765,7 +7214,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-arrow-down](https://lucide.dev/icons/database-arrow-down)
   public static func databaseArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7781,7 +7229,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-arrow-up](https://lucide.dev/icons/database-arrow-up)
   public static func databaseArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7797,7 +7244,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-backup](https://lucide.dev/icons/database-backup)
   public static func databaseBackup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7813,7 +7259,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-check](https://lucide.dev/icons/database-check)
   public static func databaseCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7828,7 +7273,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-minus](https://lucide.dev/icons/database-minus)
   public static func databaseMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7843,7 +7287,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-plus](https://lucide.dev/icons/database-plus)
   public static func databasePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7859,7 +7302,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-search](https://lucide.dev/icons/database-search)
   public static func databaseSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7875,7 +7317,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-x](https://lucide.dev/icons/database-x)
   public static func databaseX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7892,7 +7333,6 @@ extension Lucide {
       ])
   }
 
-  /// [database-zap](https://lucide.dev/icons/database-zap)
   public static func databaseZap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7907,7 +7347,6 @@ extension Lucide {
       ])
   }
 
-  /// [database](https://lucide.dev/icons/database)
   public static func database(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7920,7 +7359,6 @@ extension Lucide {
       ])
   }
 
-  /// [decimals-arrow-left](https://lucide.dev/icons/decimals-arrow-left)
   public static func decimalsArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7934,7 +7372,6 @@ extension Lucide {
       ])
   }
 
-  /// [decimals-arrow-right](https://lucide.dev/icons/decimals-arrow-right)
   public static func decimalsArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7949,7 +7386,6 @@ extension Lucide {
       ])
   }
 
-  /// [delete](https://lucide.dev/icons/delete)
   public static func delete(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7962,7 +7398,6 @@ extension Lucide {
       ])
   }
 
-  /// [dessert](https://lucide.dev/icons/dessert)
   public static func dessert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7975,7 +7410,6 @@ extension Lucide {
       ])
   }
 
-  /// [diameter](https://lucide.dev/icons/diameter)
   public static func diameter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -7990,7 +7424,6 @@ extension Lucide {
       ])
   }
 
-  /// [diamond-minus](https://lucide.dev/icons/diamond-minus)
   public static func diamondMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8002,7 +7435,6 @@ extension Lucide {
       ])
   }
 
-  /// [diamond-percent](https://lucide.dev/icons/diamond-percent)
   public static func diamondPercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8016,7 +7448,6 @@ extension Lucide {
       ])
   }
 
-  /// [diamond-plus](https://lucide.dev/icons/diamond-plus)
   public static func diamondPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8029,7 +7460,6 @@ extension Lucide {
       ])
   }
 
-  /// [diamond](https://lucide.dev/icons/diamond)
   public static func diamond(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8040,7 +7470,6 @@ extension Lucide {
       ])
   }
 
-  /// [dice-1](https://lucide.dev/icons/dice-1)
   public static func dice1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8052,7 +7481,6 @@ extension Lucide {
       ])
   }
 
-  /// [dice-2](https://lucide.dev/icons/dice-2)
   public static func dice2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8065,7 +7493,6 @@ extension Lucide {
       ])
   }
 
-  /// [dice-3](https://lucide.dev/icons/dice-3)
   public static func dice3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8079,7 +7506,6 @@ extension Lucide {
       ])
   }
 
-  /// [dice-4](https://lucide.dev/icons/dice-4)
   public static func dice4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8094,7 +7520,6 @@ extension Lucide {
       ])
   }
 
-  /// [dice-5](https://lucide.dev/icons/dice-5)
   public static func dice5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8110,7 +7535,6 @@ extension Lucide {
       ])
   }
 
-  /// [dice-6](https://lucide.dev/icons/dice-6)
   public static func dice6(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8127,7 +7551,6 @@ extension Lucide {
       ])
   }
 
-  /// [dices](https://lucide.dev/icons/dices)
   public static func dices(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8143,7 +7566,6 @@ extension Lucide {
       ])
   }
 
-  /// [diff](https://lucide.dev/icons/diff)
   public static func diff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8156,7 +7578,6 @@ extension Lucide {
       ])
   }
 
-  /// [disc-2](https://lucide.dev/icons/disc-2)
   public static func disc2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8169,7 +7590,6 @@ extension Lucide {
       ])
   }
 
-  /// [disc-3](https://lucide.dev/icons/disc-3)
   public static func disc3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8183,7 +7603,6 @@ extension Lucide {
       ])
   }
 
-  /// [disc-album](https://lucide.dev/icons/disc-album)
   public static func discAlbum(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8196,7 +7615,6 @@ extension Lucide {
       ])
   }
 
-  /// [disc](https://lucide.dev/icons/disc)
   public static func disc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8208,7 +7626,6 @@ extension Lucide {
       ])
   }
 
-  /// [divide](https://lucide.dev/icons/divide)
   public static func divide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8221,7 +7638,6 @@ extension Lucide {
       ])
   }
 
-  /// [dna-off](https://lucide.dev/icons/dna-off)
   public static func dnaOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8241,7 +7657,6 @@ extension Lucide {
       ])
   }
 
-  /// [dna](https://lucide.dev/icons/dna)
   public static func dna(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8262,7 +7677,6 @@ extension Lucide {
       ])
   }
 
-  /// [dock](https://lucide.dev/icons/dock)
   public static func dock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8275,7 +7689,6 @@ extension Lucide {
       ])
   }
 
-  /// [dog](https://lucide.dev/icons/dog)
   public static func dog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8290,7 +7703,6 @@ extension Lucide {
       ])
   }
 
-  /// [dollar-sign](https://lucide.dev/icons/dollar-sign)
   public static func dollarSign(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8302,7 +7714,6 @@ extension Lucide {
       ])
   }
 
-  /// [dome](https://lucide.dev/icons/dome)
   public static func dome(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8318,7 +7729,6 @@ extension Lucide {
       ])
   }
 
-  /// [donut](https://lucide.dev/icons/donut)
   public static func donut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8330,7 +7740,6 @@ extension Lucide {
       ])
   }
 
-  /// [door-closed-cog](https://lucide.dev/icons/door-closed-cog)
   public static func doorClosedCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8352,7 +7761,6 @@ extension Lucide {
       ])
   }
 
-  /// [door-closed-locked](https://lucide.dev/icons/door-closed-locked)
   public static func doorClosedLocked(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8367,7 +7775,6 @@ extension Lucide {
       ])
   }
 
-  /// [door-closed-package](https://lucide.dev/icons/door-closed-package)
   public static func doorClosedPackage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8382,7 +7789,6 @@ extension Lucide {
       ])
   }
 
-  /// [door-closed](https://lucide.dev/icons/door-closed)
   public static func doorClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8395,7 +7801,6 @@ extension Lucide {
       ])
   }
 
-  /// [door-open](https://lucide.dev/icons/door-open)
   public static func doorOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8410,7 +7815,6 @@ extension Lucide {
       ])
   }
 
-  /// [door-stairwell](https://lucide.dev/icons/door-stairwell)
   public static func doorStairwell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8425,7 +7829,6 @@ extension Lucide {
       ])
   }
 
-  /// [dot](https://lucide.dev/icons/dot)
   public static func dot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8436,7 +7839,6 @@ extension Lucide {
       ])
   }
 
-  /// [download](https://lucide.dev/icons/download)
   public static func download(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8449,7 +7851,6 @@ extension Lucide {
       ])
   }
 
-  /// [drafting-compass](https://lucide.dev/icons/drafting-compass)
   public static func draftingCompass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8464,7 +7865,6 @@ extension Lucide {
       ])
   }
 
-  /// [drama](https://lucide.dev/icons/drama)
   public static func drama(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8482,7 +7882,6 @@ extension Lucide {
       ])
   }
 
-  /// [drill](https://lucide.dev/icons/drill)
   public static func drill(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8498,7 +7897,6 @@ extension Lucide {
       ])
   }
 
-  /// [drone](https://lucide.dev/icons/drone)
   public static func drone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8517,7 +7915,6 @@ extension Lucide {
       ])
   }
 
-  /// [droplet-off](https://lucide.dev/icons/droplet-off)
   public static func dropletOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8530,7 +7927,6 @@ extension Lucide {
       ])
   }
 
-  /// [droplet](https://lucide.dev/icons/droplet)
   public static func droplet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8541,7 +7937,6 @@ extension Lucide {
       ])
   }
 
-  /// [droplets](https://lucide.dev/icons/droplets)
   public static func droplets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8553,7 +7948,6 @@ extension Lucide {
       ])
   }
 
-  /// [drum](https://lucide.dev/icons/drum)
   public static func drum(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8570,7 +7964,6 @@ extension Lucide {
       ])
   }
 
-  /// [drumstick](https://lucide.dev/icons/drumstick)
   public static func drumstick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8582,7 +7975,6 @@ extension Lucide {
       ])
   }
 
-  /// [dumbbell](https://lucide.dev/icons/dumbbell)
   public static func dumbbell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8597,7 +7989,6 @@ extension Lucide {
       ])
   }
 
-  /// [ear-off](https://lucide.dev/icons/ear-off)
   public static func earOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8612,7 +8003,6 @@ extension Lucide {
       ])
   }
 
-  /// [ear](https://lucide.dev/icons/ear)
   public static func ear(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8624,7 +8014,6 @@ extension Lucide {
       ])
   }
 
-  /// [earth-lock](https://lucide.dev/icons/earth-lock)
   public static func earthLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8640,7 +8029,6 @@ extension Lucide {
       ])
   }
 
-  /// [earth](https://lucide.dev/icons/earth)
   public static func earth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8654,7 +8042,6 @@ extension Lucide {
       ])
   }
 
-  /// [eclipse](https://lucide.dev/icons/eclipse)
   public static func eclipse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8666,7 +8053,6 @@ extension Lucide {
       ])
   }
 
-  /// [egg-fried](https://lucide.dev/icons/egg-fried)
   public static func eggFried(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8678,7 +8064,6 @@ extension Lucide {
       ])
   }
 
-  /// [egg-off](https://lucide.dev/icons/egg-off)
   public static func eggOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8691,7 +8076,6 @@ extension Lucide {
       ])
   }
 
-  /// [egg](https://lucide.dev/icons/egg)
   public static func egg(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8702,7 +8086,6 @@ extension Lucide {
       ])
   }
 
-  /// [eighth-note](https://lucide.dev/icons/eighth-note)
   public static func eighthNote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8714,7 +8097,6 @@ extension Lucide {
       ])
   }
 
-  /// [eighth-notes](https://lucide.dev/icons/eighth-notes)
   public static func eighthNotes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8727,7 +8109,6 @@ extension Lucide {
       ])
   }
 
-  /// [eject](https://lucide.dev/icons/eject)
   public static func eject(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8739,7 +8120,6 @@ extension Lucide {
       ])
   }
 
-  /// [ellipse](https://lucide.dev/icons/ellipse)
   public static func ellipse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8750,7 +8130,6 @@ extension Lucide {
       ])
   }
 
-  /// [ellipsis-vertical](https://lucide.dev/icons/ellipsis-vertical)
   public static func ellipsisVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8763,7 +8142,6 @@ extension Lucide {
       ])
   }
 
-  /// [ellipsis](https://lucide.dev/icons/ellipsis)
   public static func ellipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8776,7 +8154,6 @@ extension Lucide {
       ])
   }
 
-  /// [engine](https://lucide.dev/icons/engine)
   public static func engine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8791,7 +8168,6 @@ extension Lucide {
       ])
   }
 
-  /// [equal-approximately-not](https://lucide.dev/icons/equal-approximately-not)
   public static func equalApproximatelyNot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8804,7 +8180,6 @@ extension Lucide {
       ])
   }
 
-  /// [equal-approximately](https://lucide.dev/icons/equal-approximately)
   public static func equalApproximately(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8816,7 +8191,6 @@ extension Lucide {
       ])
   }
 
-  /// [equal-not](https://lucide.dev/icons/equal-not)
   public static func equalNot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8829,7 +8203,6 @@ extension Lucide {
       ])
   }
 
-  /// [equal](https://lucide.dev/icons/equal)
   public static func equal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8841,7 +8214,6 @@ extension Lucide {
       ])
   }
 
-  /// [eraser](https://lucide.dev/icons/eraser)
   public static func eraser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8853,7 +8225,6 @@ extension Lucide {
       ])
   }
 
-  /// [ethernet-port](https://lucide.dev/icons/ethernet-port)
   public static func ethernetPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8868,7 +8239,6 @@ extension Lucide {
       ])
   }
 
-  /// [euro](https://lucide.dev/icons/euro)
   public static func euro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8881,7 +8251,6 @@ extension Lucide {
       ])
   }
 
-  /// [ev-charger](https://lucide.dev/icons/ev-charger)
   public static func evCharger(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8896,7 +8265,6 @@ extension Lucide {
       ])
   }
 
-  /// [expand](https://lucide.dev/icons/expand)
   public static func expand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8914,7 +8282,6 @@ extension Lucide {
       ])
   }
 
-  /// [external-link](https://lucide.dev/icons/external-link)
   public static func externalLink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8927,7 +8294,6 @@ extension Lucide {
       ])
   }
 
-  /// [eye-closed](https://lucide.dev/icons/eye-closed)
   public static func eyeClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8942,7 +8308,6 @@ extension Lucide {
       ])
   }
 
-  /// [eye-dashed](https://lucide.dev/icons/eye-dashed)
   public static func eyeDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8961,7 +8326,6 @@ extension Lucide {
       ])
   }
 
-  /// [eye-off](https://lucide.dev/icons/eye-off)
   public static func eyeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8975,7 +8339,6 @@ extension Lucide {
       ])
   }
 
-  /// [eye](https://lucide.dev/icons/eye)
   public static func eye(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -8987,7 +8350,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-angry](https://lucide.dev/icons/face-angry)
   public static func faceAngry(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9003,7 +8365,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-expressionless](https://lucide.dev/icons/face-expressionless)
   public static func faceExpressionless(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9017,7 +8378,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-grinning](https://lucide.dev/icons/face-grinning)
   public static func faceGrinning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9031,7 +8391,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-neutral](https://lucide.dev/icons/face-neutral)
   public static func faceNeutral(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9045,7 +8404,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-slightly-frowning](https://lucide.dev/icons/face-slightly-frowning)
   public static func faceSlightlyFrowning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9059,7 +8417,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-slightly-smiling-plus](https://lucide.dev/icons/face-slightly-smiling-plus)
   public static func faceSlightlySmilingPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9075,7 +8432,6 @@ extension Lucide {
       ])
   }
 
-  /// [face-slightly-smiling](https://lucide.dev/icons/face-slightly-smiling)
   public static func faceSlightlySmiling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9089,7 +8445,6 @@ extension Lucide {
       ])
   }
 
-  /// [factory](https://lucide.dev/icons/factory)
   public static func factory(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9103,7 +8458,6 @@ extension Lucide {
       ])
   }
 
-  /// [fan](https://lucide.dev/icons/fan)
   public static func fan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9115,7 +8469,6 @@ extension Lucide {
       ])
   }
 
-  /// [fast-forward](https://lucide.dev/icons/fast-forward)
   public static func fastForward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9127,7 +8480,6 @@ extension Lucide {
       ])
   }
 
-  /// [faucet](https://lucide.dev/icons/faucet)
   public static func faucet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9144,7 +8496,6 @@ extension Lucide {
       ])
   }
 
-  /// [feather](https://lucide.dev/icons/feather)
   public static func feather(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9157,7 +8508,6 @@ extension Lucide {
       ])
   }
 
-  /// [fence](https://lucide.dev/icons/fence)
   public static func fence(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9174,7 +8524,6 @@ extension Lucide {
       ])
   }
 
-  /// [ferris-wheel](https://lucide.dev/icons/ferris-wheel)
   public static func ferrisWheel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9193,7 +8542,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-archive](https://lucide.dev/icons/file-archive)
   public static func fileArchive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9209,7 +8557,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-axis-3d](https://lucide.dev/icons/file-axis-3d)
   public static func fileAxis3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9223,7 +8570,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-badge](https://lucide.dev/icons/file-badge)
   public static func fileBadge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9237,7 +8583,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-box](https://lucide.dev/icons/file-box)
   public static func fileBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9252,7 +8597,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-braces-corner](https://lucide.dev/icons/file-braces-corner)
   public static func fileBracesCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9266,7 +8610,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-braces](https://lucide.dev/icons/file-braces)
   public static func fileBraces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9280,7 +8623,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-chart-column-increasing](https://lucide.dev/icons/file-chart-column-increasing)
   public static func fileChartColumnIncreasing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9295,7 +8637,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-chart-column](https://lucide.dev/icons/file-chart-column)
   public static func fileChartColumn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9310,7 +8651,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-chart-line](https://lucide.dev/icons/file-chart-line)
   public static func fileChartLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9323,7 +8663,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-chart-pie](https://lucide.dev/icons/file-chart-pie)
   public static func fileChartPie(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9337,7 +8676,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-check-corner](https://lucide.dev/icons/file-check-corner)
   public static func fileCheckCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9350,7 +8688,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-check](https://lucide.dev/icons/file-check)
   public static func fileCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9363,7 +8700,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-clock](https://lucide.dev/icons/file-clock)
   public static func fileClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9377,7 +8713,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-code-corner](https://lucide.dev/icons/file-code-corner)
   public static func fileCodeCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9391,7 +8726,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-code](https://lucide.dev/icons/file-code)
   public static func fileCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9405,7 +8739,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-cog](https://lucide.dev/icons/file-cog)
   public static func fileCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9427,7 +8760,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-diff](https://lucide.dev/icons/file-diff)
   public static func fileDiff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9441,7 +8773,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-digit](https://lucide.dev/icons/file-digit)
   public static func fileDigit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9456,7 +8787,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-down](https://lucide.dev/icons/file-down)
   public static func fileDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9470,7 +8800,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-exclamation-point](https://lucide.dev/icons/file-exclamation-point)
   public static func fileExclamationPoint(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9483,7 +8812,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-headphone](https://lucide.dev/icons/file-headphone)
   public static func fileHeadphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9496,7 +8824,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-heart](https://lucide.dev/icons/file-heart)
   public static func fileHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9509,7 +8836,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-image](https://lucide.dev/icons/file-image)
   public static func fileImage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9523,7 +8849,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-input](https://lucide.dev/icons/file-input)
   public static func fileInput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9537,7 +8862,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-key](https://lucide.dev/icons/file-key)
   public static func fileKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9552,7 +8876,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-lock](https://lucide.dev/icons/file-lock)
   public static func fileLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9566,7 +8889,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-minus-corner](https://lucide.dev/icons/file-minus-corner)
   public static func fileMinusCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9579,7 +8901,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-minus](https://lucide.dev/icons/file-minus)
   public static func fileMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9592,7 +8913,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-music](https://lucide.dev/icons/file-music)
   public static func fileMusic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9606,7 +8926,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-output](https://lucide.dev/icons/file-output)
   public static func fileOutput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9620,7 +8939,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-pen-line](https://lucide.dev/icons/file-pen-line)
   public static func filePenLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9634,7 +8952,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-pen](https://lucide.dev/icons/file-pen)
   public static func filePen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9647,7 +8964,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-play](https://lucide.dev/icons/file-play)
   public static func filePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9660,7 +8976,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-plus-corner](https://lucide.dev/icons/file-plus-corner)
   public static func filePlusCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9674,7 +8989,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-plus](https://lucide.dev/icons/file-plus)
   public static func filePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9688,7 +9002,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-question-mark](https://lucide.dev/icons/file-question-mark)
   public static func fileQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9701,7 +9014,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-scan](https://lucide.dev/icons/file-scan)
   public static func fileScan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9717,7 +9029,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-search-corner](https://lucide.dev/icons/file-search-corner)
   public static func fileSearchCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9731,7 +9042,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-search](https://lucide.dev/icons/file-search)
   public static func fileSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9745,7 +9055,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-signal](https://lucide.dev/icons/file-signal)
   public static func fileSignal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9760,7 +9069,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-sliders](https://lucide.dev/icons/file-sliders)
   public static func fileSliders(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9776,7 +9084,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-spreadsheet](https://lucide.dev/icons/file-spreadsheet)
   public static func fileSpreadsheet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9792,7 +9099,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-stack](https://lucide.dev/icons/file-stack)
   public static func fileStack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9805,7 +9111,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-symlink](https://lucide.dev/icons/file-symlink)
   public static func fileSymlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9818,7 +9123,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-terminal](https://lucide.dev/icons/file-terminal)
   public static func fileTerminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9832,7 +9136,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-text](https://lucide.dev/icons/file-text)
   public static func fileText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9847,7 +9150,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-type-corner](https://lucide.dev/icons/file-type-corner)
   public static func fileTypeCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9862,7 +9164,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-type](https://lucide.dev/icons/file-type)
   public static func fileType(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9877,7 +9178,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-up](https://lucide.dev/icons/file-up)
   public static func fileUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9891,7 +9191,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-user](https://lucide.dev/icons/file-user)
   public static func fileUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9905,7 +9204,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-video-camera](https://lucide.dev/icons/file-video-camera)
   public static func fileVideoCamera(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9919,7 +9217,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-volume](https://lucide.dev/icons/file-volume)
   public static func fileVolume(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9933,7 +9230,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-x-corner](https://lucide.dev/icons/file-x-corner)
   public static func fileXCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9947,7 +9243,6 @@ extension Lucide {
       ])
   }
 
-  /// [file-x](https://lucide.dev/icons/file-x)
   public static func fileX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9961,7 +9256,6 @@ extension Lucide {
       ])
   }
 
-  /// [file](https://lucide.dev/icons/file)
   public static func file(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9973,7 +9267,6 @@ extension Lucide {
       ])
   }
 
-  /// [files](https://lucide.dev/icons/files)
   public static func files(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -9986,7 +9279,6 @@ extension Lucide {
       ])
   }
 
-  /// [film](https://lucide.dev/icons/film)
   public static func film(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10004,7 +9296,6 @@ extension Lucide {
       ])
   }
 
-  /// [fingerprint-pattern](https://lucide.dev/icons/fingerprint-pattern)
   public static func fingerprintPattern(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10023,7 +9314,6 @@ extension Lucide {
       ])
   }
 
-  /// [fire-extinguisher](https://lucide.dev/icons/fire-extinguisher)
   public static func fireExtinguisher(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10039,7 +9329,6 @@ extension Lucide {
       ])
   }
 
-  /// [fish-off](https://lucide.dev/icons/fish-off)
   public static func fishOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10052,7 +9341,6 @@ extension Lucide {
       ])
   }
 
-  /// [fish-symbol](https://lucide.dev/icons/fish-symbol)
   public static func fishSymbol(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10063,7 +9351,6 @@ extension Lucide {
       ])
   }
 
-  /// [fish](https://lucide.dev/icons/fish)
   public static func fish(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10079,7 +9366,6 @@ extension Lucide {
       ])
   }
 
-  /// [fishing-hook](https://lucide.dev/icons/fishing-hook)
   public static func fishingHook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10092,7 +9378,6 @@ extension Lucide {
       ])
   }
 
-  /// [fishing-rod](https://lucide.dev/icons/fishing-rod)
   public static func fishingRod(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10105,7 +9390,6 @@ extension Lucide {
       ])
   }
 
-  /// [flag-off](https://lucide.dev/icons/flag-off)
   public static func flagOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10119,7 +9403,6 @@ extension Lucide {
       ])
   }
 
-  /// [flag-triangle-left](https://lucide.dev/icons/flag-triangle-left)
   public static func flagTriangleLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10130,7 +9413,6 @@ extension Lucide {
       ])
   }
 
-  /// [flag-triangle-right](https://lucide.dev/icons/flag-triangle-right)
   public static func flagTriangleRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10141,7 +9423,6 @@ extension Lucide {
       ])
   }
 
-  /// [flag](https://lucide.dev/icons/flag)
   public static func flag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10152,7 +9433,6 @@ extension Lucide {
       ])
   }
 
-  /// [flame-kindling](https://lucide.dev/icons/flame-kindling)
   public static func flameKindling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10165,7 +9445,6 @@ extension Lucide {
       ])
   }
 
-  /// [flame](https://lucide.dev/icons/flame)
   public static func flame(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10176,7 +9455,6 @@ extension Lucide {
       ])
   }
 
-  /// [flashlight-off](https://lucide.dev/icons/flashlight-off)
   public static func flashlightOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10191,7 +9469,6 @@ extension Lucide {
       ])
   }
 
-  /// [flashlight](https://lucide.dev/icons/flashlight)
   public static func flashlight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10204,7 +9481,6 @@ extension Lucide {
       ])
   }
 
-  /// [flask-conical-off](https://lucide.dev/icons/flask-conical-off)
   public static func flaskConicalOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10220,7 +9496,6 @@ extension Lucide {
       ])
   }
 
-  /// [flask-conical](https://lucide.dev/icons/flask-conical)
   public static func flaskConical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10233,7 +9508,6 @@ extension Lucide {
       ])
   }
 
-  /// [flask-round](https://lucide.dev/icons/flask-round)
   public static func flaskRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10246,7 +9520,6 @@ extension Lucide {
       ])
   }
 
-  /// [flower-2](https://lucide.dev/icons/flower-2)
   public static func flower2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10261,7 +9534,6 @@ extension Lucide {
       ])
   }
 
-  /// [flower](https://lucide.dev/icons/flower)
   public static func flower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10281,7 +9553,6 @@ extension Lucide {
       ])
   }
 
-  /// [focus](https://lucide.dev/icons/focus)
   public static func focus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10296,7 +9567,6 @@ extension Lucide {
       ])
   }
 
-  /// [fold-horizontal](https://lucide.dev/icons/fold-horizontal)
   public static func foldHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10314,7 +9584,6 @@ extension Lucide {
       ])
   }
 
-  /// [fold-vertical](https://lucide.dev/icons/fold-vertical)
   public static func foldVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10332,7 +9601,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-archive](https://lucide.dev/icons/folder-archive)
   public static func folderArchive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10346,7 +9614,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-bookmark](https://lucide.dev/icons/folder-bookmark)
   public static func folderBookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10358,7 +9625,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-check](https://lucide.dev/icons/folder-check)
   public static func folderCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10370,7 +9636,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-clock](https://lucide.dev/icons/folder-clock)
   public static func folderClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10383,7 +9648,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-closed](https://lucide.dev/icons/folder-closed)
   public static func folderClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10395,7 +9659,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-code](https://lucide.dev/icons/folder-code)
   public static func folderCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10408,7 +9671,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-cog](https://lucide.dev/icons/folder-cog)
   public static func folderCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10428,7 +9690,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-dot](https://lucide.dev/icons/folder-dot)
   public static func folderDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10440,7 +9701,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-down](https://lucide.dev/icons/folder-down)
   public static func folderDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10453,7 +9713,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-git-2](https://lucide.dev/icons/folder-git-2)
   public static func folderGit2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10467,7 +9726,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-git](https://lucide.dev/icons/folder-git)
   public static func folderGit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10481,7 +9739,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-heart](https://lucide.dev/icons/folder-heart)
   public static func folderHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10493,7 +9750,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-input](https://lucide.dev/icons/folder-input)
   public static func folderInput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10506,7 +9762,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-kanban](https://lucide.dev/icons/folder-kanban)
   public static func folderKanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10520,7 +9775,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-key](https://lucide.dev/icons/folder-key)
   public static func folderKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10534,7 +9788,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-lock](https://lucide.dev/icons/folder-lock)
   public static func folderLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10547,7 +9800,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-minus](https://lucide.dev/icons/folder-minus)
   public static func folderMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10559,7 +9811,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-open-dot](https://lucide.dev/icons/folder-open-dot)
   public static func folderOpenDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10571,7 +9822,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-open](https://lucide.dev/icons/folder-open)
   public static func folderOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10582,7 +9832,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-output](https://lucide.dev/icons/folder-output)
   public static func folderOutput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10595,7 +9844,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-pen](https://lucide.dev/icons/folder-pen)
   public static func folderPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10607,7 +9855,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-plus](https://lucide.dev/icons/folder-plus)
   public static func folderPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10620,7 +9867,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-root](https://lucide.dev/icons/folder-root)
   public static func folderRoot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10633,7 +9879,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-search-2](https://lucide.dev/icons/folder-search-2)
   public static func folderSearch2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10646,7 +9891,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-search](https://lucide.dev/icons/folder-search)
   public static func folderSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10659,7 +9903,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-symlink](https://lucide.dev/icons/folder-symlink)
   public static func folderSymlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10671,7 +9914,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-sync](https://lucide.dev/icons/folder-sync)
   public static func folderSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10686,7 +9928,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-tree](https://lucide.dev/icons/folder-tree)
   public static func folderTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10700,7 +9941,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-up](https://lucide.dev/icons/folder-up)
   public static func folderUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10713,7 +9953,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-user](https://lucide.dev/icons/folder-user)
   public static func folderUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10726,7 +9965,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-users](https://lucide.dev/icons/folder-users)
   public static func folderUsers(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10740,7 +9978,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder-x](https://lucide.dev/icons/folder-x)
   public static func folderX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10753,7 +9990,6 @@ extension Lucide {
       ])
   }
 
-  /// [folder](https://lucide.dev/icons/folder)
   public static func folder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10764,7 +10000,6 @@ extension Lucide {
       ])
   }
 
-  /// [folders](https://lucide.dev/icons/folders)
   public static func folders(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10776,7 +10011,6 @@ extension Lucide {
       ])
   }
 
-  /// [footprints](https://lucide.dev/icons/footprints)
   public static func footprints(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10790,7 +10024,6 @@ extension Lucide {
       ])
   }
 
-  /// [forklift](https://lucide.dev/icons/forklift)
   public static func forklift(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10807,7 +10040,6 @@ extension Lucide {
       ])
   }
 
-  /// [form](https://lucide.dev/icons/form)
   public static func form(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10821,7 +10053,6 @@ extension Lucide {
       ])
   }
 
-  /// [forward](https://lucide.dev/icons/forward)
   public static func forward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10833,7 +10064,6 @@ extension Lucide {
       ])
   }
 
-  /// [frame](https://lucide.dev/icons/frame)
   public static func frame(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10847,7 +10077,6 @@ extension Lucide {
       ])
   }
 
-  /// [fuel](https://lucide.dev/icons/fuel)
   public static func fuel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10861,7 +10090,6 @@ extension Lucide {
       ])
   }
 
-  /// [fullscreen](https://lucide.dev/icons/fullscreen)
   public static func fullscreen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10876,7 +10104,6 @@ extension Lucide {
       ])
   }
 
-  /// [funnel-plus](https://lucide.dev/icons/funnel-plus)
   public static func funnelPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10889,7 +10116,6 @@ extension Lucide {
       ])
   }
 
-  /// [funnel-x](https://lucide.dev/icons/funnel-x)
   public static func funnelX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10902,7 +10128,6 @@ extension Lucide {
       ])
   }
 
-  /// [funnel](https://lucide.dev/icons/funnel)
   public static func funnel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10913,7 +10138,6 @@ extension Lucide {
       ])
   }
 
-  /// [galaxy](https://lucide.dev/icons/galaxy)
   public static func galaxy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10928,7 +10152,6 @@ extension Lucide {
       ])
   }
 
-  /// [gallery-horizontal-end](https://lucide.dev/icons/gallery-horizontal-end)
   public static func galleryHorizontalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10941,7 +10164,6 @@ extension Lucide {
       ])
   }
 
-  /// [gallery-horizontal](https://lucide.dev/icons/gallery-horizontal)
   public static func galleryHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10954,7 +10176,6 @@ extension Lucide {
       ])
   }
 
-  /// [gallery-thumbnails](https://lucide.dev/icons/gallery-thumbnails)
   public static func galleryThumbnails(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10969,7 +10190,6 @@ extension Lucide {
       ])
   }
 
-  /// [gallery-vertical-end](https://lucide.dev/icons/gallery-vertical-end)
   public static func galleryVerticalEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10982,7 +10202,6 @@ extension Lucide {
       ])
   }
 
-  /// [gallery-vertical](https://lucide.dev/icons/gallery-vertical)
   public static func galleryVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -10995,7 +10214,6 @@ extension Lucide {
       ])
   }
 
-  /// [gamepad-2](https://lucide.dev/icons/gamepad-2)
   public static func gamepad2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11010,7 +10228,6 @@ extension Lucide {
       ])
   }
 
-  /// [gamepad-directional](https://lucide.dev/icons/gamepad-directional)
   public static func gamepadDirectional(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11024,7 +10241,6 @@ extension Lucide {
       ])
   }
 
-  /// [gamepad](https://lucide.dev/icons/gamepad)
   public static func gamepad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11039,7 +10255,6 @@ extension Lucide {
       ])
   }
 
-  /// [gap-horizontal](https://lucide.dev/icons/gap-horizontal)
   public static func gapHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11055,7 +10270,6 @@ extension Lucide {
       ])
   }
 
-  /// [gap-vertical](https://lucide.dev/icons/gap-vertical)
   public static func gapVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11071,7 +10285,6 @@ extension Lucide {
       ])
   }
 
-  /// [gauge](https://lucide.dev/icons/gauge)
   public static func gauge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11083,7 +10296,6 @@ extension Lucide {
       ])
   }
 
-  /// [gavel](https://lucide.dev/icons/gavel)
   public static func gavel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11098,7 +10310,6 @@ extension Lucide {
       ])
   }
 
-  /// [gem](https://lucide.dev/icons/gem)
   public static func gem(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11111,7 +10322,6 @@ extension Lucide {
       ])
   }
 
-  /// [georgian-lari](https://lucide.dev/icons/georgian-lari)
   public static func georgianLari(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11125,7 +10335,6 @@ extension Lucide {
       ])
   }
 
-  /// [germ-off](https://lucide.dev/icons/germ-off)
   public static func germOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11148,7 +10357,6 @@ extension Lucide {
       ])
   }
 
-  /// [germ](https://lucide.dev/icons/germ)
   public static func germ(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11170,7 +10378,6 @@ extension Lucide {
       ])
   }
 
-  /// [ghost](https://lucide.dev/icons/ghost)
   public static func ghost(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11183,7 +10390,6 @@ extension Lucide {
       ])
   }
 
-  /// [gift](https://lucide.dev/icons/gift)
   public static func gift(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11197,7 +10403,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-branch-minus](https://lucide.dev/icons/git-branch-minus)
   public static func gitBranchMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11211,7 +10416,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-branch-plus](https://lucide.dev/icons/git-branch-plus)
   public static func gitBranchPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11227,7 +10431,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-branch](https://lucide.dev/icons/git-branch)
   public static func gitBranch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11240,7 +10443,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-commit-horizontal](https://lucide.dev/icons/git-commit-horizontal)
   public static func gitCommitHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11253,7 +10455,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-commit-vertical](https://lucide.dev/icons/git-commit-vertical)
   public static func gitCommitVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11266,7 +10467,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-compare-arrows](https://lucide.dev/icons/git-compare-arrows)
   public static func gitCompareArrows(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11282,7 +10482,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-compare](https://lucide.dev/icons/git-compare)
   public static func gitCompare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11296,7 +10495,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-fork](https://lucide.dev/icons/git-fork)
   public static func gitFork(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11311,7 +10509,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-graph](https://lucide.dev/icons/git-graph)
   public static func gitGraph(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11327,7 +10524,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-merge-conflict](https://lucide.dev/icons/git-merge-conflict)
   public static func gitMergeConflict(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11342,7 +10538,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-merge](https://lucide.dev/icons/git-merge)
   public static func gitMerge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11355,7 +10550,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-pull-request-arrow](https://lucide.dev/icons/git-pull-request-arrow)
   public static func gitPullRequestArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11370,7 +10564,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-pull-request-closed](https://lucide.dev/icons/git-pull-request-closed)
   public static func gitPullRequestClosed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11386,7 +10579,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-pull-request-create-arrow](https://lucide.dev/icons/git-pull-request-create-arrow)
   public static func gitPullRequestCreateArrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11402,7 +10594,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-pull-request-create](https://lucide.dev/icons/git-pull-request-create)
   public static func gitPullRequestCreate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11417,7 +10608,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-pull-request-draft](https://lucide.dev/icons/git-pull-request-draft)
   public static func gitPullRequestDraft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11432,7 +10622,6 @@ extension Lucide {
       ])
   }
 
-  /// [git-pull-request](https://lucide.dev/icons/git-pull-request)
   public static func gitPullRequest(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11446,7 +10635,6 @@ extension Lucide {
       ])
   }
 
-  /// [glass-water](https://lucide.dev/icons/glass-water)
   public static func glassWater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11458,7 +10646,6 @@ extension Lucide {
       ])
   }
 
-  /// [glasses](https://lucide.dev/icons/glasses)
   public static func glasses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11473,7 +10660,6 @@ extension Lucide {
       ])
   }
 
-  /// [globe-check](https://lucide.dev/icons/globe-check)
   public static func globeCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11485,7 +10671,6 @@ extension Lucide {
       ])
   }
 
-  /// [globe-code](https://lucide.dev/icons/globe-code)
   public static func globeCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11499,7 +10684,6 @@ extension Lucide {
       ])
   }
 
-  /// [globe-lock](https://lucide.dev/icons/globe-lock)
   public static func globeLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11513,7 +10697,6 @@ extension Lucide {
       ])
   }
 
-  /// [globe-off](https://lucide.dev/icons/globe-off)
   public static func globeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11530,7 +10713,6 @@ extension Lucide {
       ])
   }
 
-  /// [globe-x](https://lucide.dev/icons/globe-x)
   public static func globeX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11543,7 +10725,6 @@ extension Lucide {
       ])
   }
 
-  /// [globe](https://lucide.dev/icons/globe)
   public static func globe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11556,7 +10737,6 @@ extension Lucide {
       ])
   }
 
-  /// [goal](https://lucide.dev/icons/goal)
   public static func goal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11569,7 +10749,6 @@ extension Lucide {
       ])
   }
 
-  /// [gpu](https://lucide.dev/icons/gpu)
   public static func gpu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11584,7 +10763,6 @@ extension Lucide {
       ])
   }
 
-  /// [graduation-cap](https://lucide.dev/icons/graduation-cap)
   public static func graduationCap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11597,7 +10775,6 @@ extension Lucide {
       ])
   }
 
-  /// [grape](https://lucide.dev/icons/grape)
   public static func grape(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11616,7 +10793,6 @@ extension Lucide {
       ])
   }
 
-  /// [graph-hub](https://lucide.dev/icons/graph-hub)
   public static func graphHub(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11633,7 +10809,6 @@ extension Lucide {
       ])
   }
 
-  /// [graph-star](https://lucide.dev/icons/graph-star)
   public static func graphStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11654,7 +10829,6 @@ extension Lucide {
       ])
   }
 
-  /// [grid-2x2-check](https://lucide.dev/icons/grid-2x2-check)
   public static func grid2x2Check(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11666,7 +10840,6 @@ extension Lucide {
       ])
   }
 
-  /// [grid-2x2-plus](https://lucide.dev/icons/grid-2x2-plus)
   public static func grid2x2Plus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11679,7 +10852,6 @@ extension Lucide {
       ])
   }
 
-  /// [grid-2x2-x](https://lucide.dev/icons/grid-2x2-x)
   public static func grid2x2X(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11692,7 +10864,6 @@ extension Lucide {
       ])
   }
 
-  /// [grid-2x2](https://lucide.dev/icons/grid-2x2)
   public static func grid2x2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11705,7 +10876,6 @@ extension Lucide {
       ])
   }
 
-  /// [grid-3x2](https://lucide.dev/icons/grid-3x2)
   public static func grid3x2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11719,7 +10889,6 @@ extension Lucide {
       ])
   }
 
-  /// [grid-3x3](https://lucide.dev/icons/grid-3x3)
   public static func grid3x3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11734,7 +10903,6 @@ extension Lucide {
       ])
   }
 
-  /// [grip-horizontal](https://lucide.dev/icons/grip-horizontal)
   public static func gripHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11750,7 +10918,6 @@ extension Lucide {
       ])
   }
 
-  /// [grip-vertical](https://lucide.dev/icons/grip-vertical)
   public static func gripVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11766,7 +10933,6 @@ extension Lucide {
       ])
   }
 
-  /// [grip](https://lucide.dev/icons/grip)
   public static func grip(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11785,7 +10951,6 @@ extension Lucide {
       ])
   }
 
-  /// [groceries](https://lucide.dev/icons/groceries)
   public static func groceries(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11799,7 +10964,6 @@ extension Lucide {
       ])
   }
 
-  /// [group](https://lucide.dev/icons/group)
   public static func group(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11815,7 +10979,6 @@ extension Lucide {
       ])
   }
 
-  /// [guitar-electric](https://lucide.dev/icons/guitar-electric)
   public static func guitarElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11829,7 +10992,6 @@ extension Lucide {
       ])
   }
 
-  /// [guitar](https://lucide.dev/icons/guitar)
   public static func guitar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11843,7 +11005,6 @@ extension Lucide {
       ])
   }
 
-  /// [half-note](https://lucide.dev/icons/half-note)
   public static func halfNote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11855,7 +11016,6 @@ extension Lucide {
       ])
   }
 
-  /// [ham](https://lucide.dev/icons/ham)
   public static func ham(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11869,7 +11029,6 @@ extension Lucide {
       ])
   }
 
-  /// [hamburger](https://lucide.dev/icons/hamburger)
   public static func hamburger(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11883,7 +11042,6 @@ extension Lucide {
       ])
   }
 
-  /// [hammer](https://lucide.dev/icons/hammer)
   public static func hammer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11896,7 +11054,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-coins](https://lucide.dev/icons/hand-coins)
   public static func handCoins(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11911,7 +11068,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-fist](https://lucide.dev/icons/hand-fist)
   public static func handFist(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11925,7 +11081,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-grab](https://lucide.dev/icons/hand-grab)
   public static func handGrab(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11940,7 +11095,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-heart](https://lucide.dev/icons/hand-heart)
   public static func handHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11954,7 +11108,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-helping](https://lucide.dev/icons/hand-helping)
   public static func handHelping(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11967,7 +11120,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-metal](https://lucide.dev/icons/hand-metal)
   public static func handMetal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11981,7 +11133,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand-platter](https://lucide.dev/icons/hand-platter)
   public static func handPlatter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -11997,7 +11148,6 @@ extension Lucide {
       ])
   }
 
-  /// [hand](https://lucide.dev/icons/hand)
   public static func hand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12011,7 +11161,6 @@ extension Lucide {
       ])
   }
 
-  /// [handbag](https://lucide.dev/icons/handbag)
   public static func handbag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12023,7 +11172,6 @@ extension Lucide {
       ])
   }
 
-  /// [handle-bottom-right](https://lucide.dev/icons/handle-bottom-right)
   public static func handleBottomRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12035,7 +11183,6 @@ extension Lucide {
       ])
   }
 
-  /// [handshake](https://lucide.dev/icons/handshake)
   public static func handshake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12050,7 +11197,6 @@ extension Lucide {
       ])
   }
 
-  /// [hard-drive-download](https://lucide.dev/icons/hard-drive-download)
   public static func hardDriveDownload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12065,7 +11211,6 @@ extension Lucide {
       ])
   }
 
-  /// [hard-drive-upload](https://lucide.dev/icons/hard-drive-upload)
   public static func hardDriveUpload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12080,7 +11225,6 @@ extension Lucide {
       ])
   }
 
-  /// [hard-drive](https://lucide.dev/icons/hard-drive)
   public static func hardDrive(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12094,7 +11238,6 @@ extension Lucide {
       ])
   }
 
-  /// [hard-hat](https://lucide.dev/icons/hard-hat)
   public static func hardHat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12108,7 +11251,6 @@ extension Lucide {
       ])
   }
 
-  /// [hash](https://lucide.dev/icons/hash)
   public static func hash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12122,7 +11264,6 @@ extension Lucide {
       ])
   }
 
-  /// [hat-glasses](https://lucide.dev/icons/hat-glasses)
   public static func hatGlasses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12137,7 +11278,6 @@ extension Lucide {
       ])
   }
 
-  /// [haze](https://lucide.dev/icons/haze)
   public static func haze(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12155,7 +11295,6 @@ extension Lucide {
       ])
   }
 
-  /// [hd](https://lucide.dev/icons/hd)
   public static func hd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12170,7 +11309,6 @@ extension Lucide {
       ])
   }
 
-  /// [hdmi-port](https://lucide.dev/icons/hdmi-port)
   public static func hdmiPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12182,7 +11320,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading-1](https://lucide.dev/icons/heading-1)
   public static func heading1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12196,7 +11333,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading-2](https://lucide.dev/icons/heading-2)
   public static func heading2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12210,7 +11346,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading-3](https://lucide.dev/icons/heading-3)
   public static func heading3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12225,7 +11360,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading-4](https://lucide.dev/icons/heading-4)
   public static func heading4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12240,7 +11374,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading-5](https://lucide.dev/icons/heading-5)
   public static func heading5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12255,7 +11388,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading-6](https://lucide.dev/icons/heading-6)
   public static func heading6(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12270,7 +11402,6 @@ extension Lucide {
       ])
   }
 
-  /// [heading](https://lucide.dev/icons/heading)
   public static func heading(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12283,7 +11414,6 @@ extension Lucide {
       ])
   }
 
-  /// [headphone-off](https://lucide.dev/icons/headphone-off)
   public static func headphoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12298,7 +11428,6 @@ extension Lucide {
       ])
   }
 
-  /// [headphones](https://lucide.dev/icons/headphones)
   public static func headphones(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12309,7 +11438,6 @@ extension Lucide {
       ])
   }
 
-  /// [headset](https://lucide.dev/icons/headset)
   public static func headset(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12321,7 +11449,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-crack](https://lucide.dev/icons/heart-crack)
   public static func heartCrack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12333,7 +11460,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-handshake](https://lucide.dev/icons/heart-handshake)
   public static func heartHandshake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12344,7 +11470,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-minus](https://lucide.dev/icons/heart-minus)
   public static func heartMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12356,7 +11481,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-off](https://lucide.dev/icons/heart-off)
   public static func heartOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12369,7 +11493,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-plus](https://lucide.dev/icons/heart-plus)
   public static func heartPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12382,7 +11505,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-pulse](https://lucide.dev/icons/heart-pulse)
   public static func heartPulse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12394,7 +11516,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart-x](https://lucide.dev/icons/heart-x)
   public static func heartX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12407,7 +11528,6 @@ extension Lucide {
       ])
   }
 
-  /// [heart](https://lucide.dev/icons/heart)
   public static func heart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12418,7 +11538,6 @@ extension Lucide {
       ])
   }
 
-  /// [heater](https://lucide.dev/icons/heater)
   public static func heater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12438,7 +11557,6 @@ extension Lucide {
       ])
   }
 
-  /// [helicopter](https://lucide.dev/icons/helicopter)
   public static func helicopter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12456,7 +11574,6 @@ extension Lucide {
       ])
   }
 
-  /// [hexagon](https://lucide.dev/icons/hexagon)
   public static func hexagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12467,7 +11584,6 @@ extension Lucide {
       ])
   }
 
-  /// [highlighter](https://lucide.dev/icons/highlighter)
   public static func highlighter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12479,7 +11595,6 @@ extension Lucide {
       ])
   }
 
-  /// [hiking-stick](https://lucide.dev/icons/hiking-stick)
   public static func hikingStick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12492,7 +11607,6 @@ extension Lucide {
       ])
   }
 
-  /// [hop-off](https://lucide.dev/icons/hop-off)
   public static func hopOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12511,7 +11625,6 @@ extension Lucide {
       ])
   }
 
-  /// [hop](https://lucide.dev/icons/hop)
   public static func hop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12529,7 +11642,6 @@ extension Lucide {
       ])
   }
 
-  /// [hospital](https://lucide.dev/icons/hospital)
   public static func hospital(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12544,7 +11656,6 @@ extension Lucide {
       ])
   }
 
-  /// [hotel](https://lucide.dev/icons/hotel)
   public static func hotel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12564,7 +11675,6 @@ extension Lucide {
       ])
   }
 
-  /// [hourglass-cog](https://lucide.dev/icons/hourglass-cog)
   public static func hourglassCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12587,7 +11697,6 @@ extension Lucide {
       ])
   }
 
-  /// [hourglass](https://lucide.dev/icons/hourglass)
   public static func hourglass(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12601,7 +11710,6 @@ extension Lucide {
       ])
   }
 
-  /// [house-cog](https://lucide.dev/icons/house-cog)
   public static func houseCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12622,7 +11730,6 @@ extension Lucide {
       ])
   }
 
-  /// [house-heart](https://lucide.dev/icons/house-heart)
   public static func houseHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12634,7 +11741,6 @@ extension Lucide {
       ])
   }
 
-  /// [house-plug](https://lucide.dev/icons/house-plug)
   public static func housePlug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12648,7 +11754,6 @@ extension Lucide {
       ])
   }
 
-  /// [house-plus](https://lucide.dev/icons/house-plus)
   public static func housePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12662,7 +11767,6 @@ extension Lucide {
       ])
   }
 
-  /// [house-wifi](https://lucide.dev/icons/house-wifi)
   public static func houseWifi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12676,7 +11780,6 @@ extension Lucide {
       ])
   }
 
-  /// [house](https://lucide.dev/icons/house)
   public static func house(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12688,7 +11791,6 @@ extension Lucide {
       ])
   }
 
-  /// [houses](https://lucide.dev/icons/houses)
   public static func houses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12701,7 +11803,6 @@ extension Lucide {
       ])
   }
 
-  /// [ice-cream-bowl](https://lucide.dev/icons/ice-cream-bowl)
   public static func iceCreamBowl(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12714,7 +11815,6 @@ extension Lucide {
       ])
   }
 
-  /// [ice-cream-cone](https://lucide.dev/icons/ice-cream-cone)
   public static func iceCreamCone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12727,7 +11827,6 @@ extension Lucide {
       ])
   }
 
-  /// [id-card-lanyard](https://lucide.dev/icons/id-card-lanyard)
   public static func idCardLanyard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12742,7 +11841,6 @@ extension Lucide {
       ])
   }
 
-  /// [id-card](https://lucide.dev/icons/id-card)
   public static func idCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12757,7 +11855,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-down](https://lucide.dev/icons/image-down)
   public static func imageDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12771,7 +11868,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-minus](https://lucide.dev/icons/image-minus)
   public static func imageMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12785,7 +11881,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-off](https://lucide.dev/icons/image-off)
   public static func imageOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12801,7 +11896,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-play](https://lucide.dev/icons/image-play)
   public static func imagePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12815,7 +11909,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-plus](https://lucide.dev/icons/image-plus)
   public static func imagePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12830,7 +11923,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-up](https://lucide.dev/icons/image-up)
   public static func imageUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12844,7 +11936,6 @@ extension Lucide {
       ])
   }
 
-  /// [image-upscale](https://lucide.dev/icons/image-upscale)
   public static func imageUpscale(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12862,7 +11953,6 @@ extension Lucide {
       ])
   }
 
-  /// [image](https://lucide.dev/icons/image)
   public static func image(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12875,7 +11965,6 @@ extension Lucide {
       ])
   }
 
-  /// [images](https://lucide.dev/icons/images)
   public static func images(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12889,7 +11978,6 @@ extension Lucide {
       ])
   }
 
-  /// [import](https://lucide.dev/icons/import)
   public static func `import`(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12902,7 +11990,6 @@ extension Lucide {
       ])
   }
 
-  /// [inbox](https://lucide.dev/icons/inbox)
   public static func inbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12914,7 +12001,6 @@ extension Lucide {
       ])
   }
 
-  /// [indian-rupee](https://lucide.dev/icons/indian-rupee)
   public static func indianRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12929,7 +12015,6 @@ extension Lucide {
       ])
   }
 
-  /// [infinity](https://lucide.dev/icons/infinity)
   public static func infinity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12940,7 +12025,6 @@ extension Lucide {
       ])
   }
 
-  /// [info](https://lucide.dev/icons/info)
   public static func info(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12953,7 +12037,6 @@ extension Lucide {
       ])
   }
 
-  /// [inspection-panel](https://lucide.dev/icons/inspection-panel)
   public static func inspectionPanel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12968,7 +12051,6 @@ extension Lucide {
       ])
   }
 
-  /// [italic](https://lucide.dev/icons/italic)
   public static func italic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12981,7 +12063,6 @@ extension Lucide {
       ])
   }
 
-  /// [iteration-ccw](https://lucide.dev/icons/iteration-ccw)
   public static func iterationCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -12993,7 +12074,6 @@ extension Lucide {
       ])
   }
 
-  /// [iteration-cw](https://lucide.dev/icons/iteration-cw)
   public static func iterationCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13005,7 +12085,6 @@ extension Lucide {
       ])
   }
 
-  /// [iv-bag](https://lucide.dev/icons/iv-bag)
   public static func ivBag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13018,7 +12097,6 @@ extension Lucide {
       ])
   }
 
-  /// [japanese-yen](https://lucide.dev/icons/japanese-yen)
   public static func japaneseYen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13031,7 +12109,6 @@ extension Lucide {
       ])
   }
 
-  /// [joystick](https://lucide.dev/icons/joystick)
   public static func joystick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13045,7 +12122,6 @@ extension Lucide {
       ])
   }
 
-  /// [kanban](https://lucide.dev/icons/kanban)
   public static func kanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13058,7 +12134,6 @@ extension Lucide {
       ])
   }
 
-  /// [kayak](https://lucide.dev/icons/kayak)
   public static func kayak(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13072,7 +12147,6 @@ extension Lucide {
       ])
   }
 
-  /// [kazakh-tenge](https://lucide.dev/icons/kazakh-tenge)
   public static func kazakhTenge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13085,7 +12159,6 @@ extension Lucide {
       ])
   }
 
-  /// [key-round](https://lucide.dev/icons/key-round)
   public static func keyRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13097,7 +12170,6 @@ extension Lucide {
       ])
   }
 
-  /// [key-square](https://lucide.dev/icons/key-square)
   public static func keySquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13110,7 +12182,6 @@ extension Lucide {
       ])
   }
 
-  /// [key](https://lucide.dev/icons/key)
   public static func key(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13123,7 +12194,6 @@ extension Lucide {
       ])
   }
 
-  /// [keyboard-music](https://lucide.dev/icons/keyboard-music)
   public static func keyboardMusic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13142,7 +12212,6 @@ extension Lucide {
       ])
   }
 
-  /// [keyboard-off](https://lucide.dev/icons/keyboard-off)
   public static func keyboardOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13162,7 +12231,6 @@ extension Lucide {
       ])
   }
 
-  /// [keyboard](https://lucide.dev/icons/keyboard)
   public static func keyboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13181,7 +12249,6 @@ extension Lucide {
       ])
   }
 
-  /// [lambda](https://lucide.dev/icons/lambda)
   public static func lambda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13193,7 +12260,6 @@ extension Lucide {
       ])
   }
 
-  /// [lamp-ceiling](https://lucide.dev/icons/lamp-ceiling)
   public static func lampCeiling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13206,7 +12272,6 @@ extension Lucide {
       ])
   }
 
-  /// [lamp-desk](https://lucide.dev/icons/lamp-desk)
   public static func lampDesk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13220,7 +12285,6 @@ extension Lucide {
       ])
   }
 
-  /// [lamp-floor](https://lucide.dev/icons/lamp-floor)
   public static func lampFloor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13233,7 +12297,6 @@ extension Lucide {
       ])
   }
 
-  /// [lamp-wall-down](https://lucide.dev/icons/lamp-wall-down)
   public static func lampWallDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13246,7 +12309,6 @@ extension Lucide {
       ])
   }
 
-  /// [lamp-wall-up](https://lucide.dev/icons/lamp-wall-up)
   public static func lampWallUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13259,7 +12321,6 @@ extension Lucide {
       ])
   }
 
-  /// [lamp](https://lucide.dev/icons/lamp)
   public static func lamp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13272,7 +12333,6 @@ extension Lucide {
       ])
   }
 
-  /// [land-plot](https://lucide.dev/icons/land-plot)
   public static func landPlot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13286,7 +12346,6 @@ extension Lucide {
       ])
   }
 
-  /// [landmark](https://lucide.dev/icons/landmark)
   public static func landmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13302,7 +12361,6 @@ extension Lucide {
       ])
   }
 
-  /// [languages](https://lucide.dev/icons/languages)
   public static func languages(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13318,7 +12376,6 @@ extension Lucide {
       ])
   }
 
-  /// [laptop-minimal-check](https://lucide.dev/icons/laptop-minimal-check)
   public static func laptopMinimalCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13331,7 +12388,6 @@ extension Lucide {
       ])
   }
 
-  /// [laptop-minimal](https://lucide.dev/icons/laptop-minimal)
   public static func laptopMinimal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13343,7 +12399,6 @@ extension Lucide {
       ])
   }
 
-  /// [laptop](https://lucide.dev/icons/laptop)
   public static func laptop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13355,7 +12410,6 @@ extension Lucide {
       ])
   }
 
-  /// [lasso-select](https://lucide.dev/icons/lasso-select)
   public static func lassoSelect(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13370,7 +12424,6 @@ extension Lucide {
       ])
   }
 
-  /// [lasso](https://lucide.dev/icons/lasso)
   public static func lasso(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13383,7 +12436,6 @@ extension Lucide {
       ])
   }
 
-  /// [layer-arrow-down](https://lucide.dev/icons/layer-arrow-down)
   public static func layerArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13397,7 +12449,6 @@ extension Lucide {
       ])
   }
 
-  /// [layer-arrow-up](https://lucide.dev/icons/layer-arrow-up)
   public static func layerArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13410,7 +12461,6 @@ extension Lucide {
       ])
   }
 
-  /// [layers-2](https://lucide.dev/icons/layers-2)
   public static func layers2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13422,7 +12472,6 @@ extension Lucide {
       ])
   }
 
-  /// [layers-arrow-down](https://lucide.dev/icons/layers-arrow-down)
   public static func layersArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13437,7 +12486,6 @@ extension Lucide {
       ])
   }
 
-  /// [layers-arrow-up](https://lucide.dev/icons/layers-arrow-up)
   public static func layersArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13451,7 +12499,6 @@ extension Lucide {
       ])
   }
 
-  /// [layers-minus](https://lucide.dev/icons/layers-minus)
   public static func layersMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13466,7 +12513,6 @@ extension Lucide {
       ])
   }
 
-  /// [layers-plus](https://lucide.dev/icons/layers-plus)
   public static func layersPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13481,7 +12527,6 @@ extension Lucide {
       ])
   }
 
-  /// [layers](https://lucide.dev/icons/layers)
   public static func layers(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13494,7 +12539,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-arrow-down](https://lucide.dev/icons/layout-arrow-down)
   public static func layoutArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13508,7 +12552,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-arrow-right](https://lucide.dev/icons/layout-arrow-right)
   public static func layoutArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13522,7 +12565,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-dashboard](https://lucide.dev/icons/layout-dashboard)
   public static func layoutDashboard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13536,7 +12578,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-freeform](https://lucide.dev/icons/layout-freeform)
   public static func layoutFreeform(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13549,7 +12590,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-grid-circles](https://lucide.dev/icons/layout-grid-circles)
   public static func layoutGridCircles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13563,7 +12603,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-grid](https://lucide.dev/icons/layout-grid)
   public static func layoutGrid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13577,7 +12616,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-list](https://lucide.dev/icons/layout-list)
   public static func layoutList(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13593,7 +12631,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-panel-left](https://lucide.dev/icons/layout-panel-left)
   public static func layoutPanelLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13606,7 +12643,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-panel-top](https://lucide.dev/icons/layout-panel-top)
   public static func layoutPanelTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13619,7 +12655,6 @@ extension Lucide {
       ])
   }
 
-  /// [layout-template](https://lucide.dev/icons/layout-template)
   public static func layoutTemplate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13632,7 +12667,6 @@ extension Lucide {
       ])
   }
 
-  /// [leaf](https://lucide.dev/icons/leaf)
   public static func leaf(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13644,7 +12678,6 @@ extension Lucide {
       ])
   }
 
-  /// [leafy-green](https://lucide.dev/icons/leafy-green)
   public static func leafyGreen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13656,7 +12689,6 @@ extension Lucide {
       ])
   }
 
-  /// [lectern](https://lucide.dev/icons/lectern)
   public static func lectern(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13670,7 +12702,6 @@ extension Lucide {
       ])
   }
 
-  /// [lens-concave](https://lucide.dev/icons/lens-concave)
   public static func lensConcave(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13681,7 +12712,6 @@ extension Lucide {
       ])
   }
 
-  /// [lens-convex](https://lucide.dev/icons/lens-convex)
   public static func lensConvex(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13692,7 +12722,6 @@ extension Lucide {
       ])
   }
 
-  /// [lens](https://lucide.dev/icons/lens)
   public static func lens(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13705,7 +12734,6 @@ extension Lucide {
       ])
   }
 
-  /// [letter-spacing](https://lucide.dev/icons/letter-spacing)
   public static func letterSpacing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13719,7 +12747,6 @@ extension Lucide {
       ])
   }
 
-  /// [letters](https://lucide.dev/icons/letters)
   public static func letters(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13733,7 +12760,6 @@ extension Lucide {
       ])
   }
 
-  /// [library-big](https://lucide.dev/icons/library-big)
   public static func libraryBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13746,7 +12772,6 @@ extension Lucide {
       ])
   }
 
-  /// [library](https://lucide.dev/icons/library)
   public static func library(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13760,7 +12785,6 @@ extension Lucide {
       ])
   }
 
-  /// [life-buoy](https://lucide.dev/icons/life-buoy)
   public static func lifeBuoy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13776,7 +12800,6 @@ extension Lucide {
       ])
   }
 
-  /// [ligature](https://lucide.dev/icons/ligature)
   public static func ligature(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13791,7 +12814,6 @@ extension Lucide {
       ])
   }
 
-  /// [lightbulb-off](https://lucide.dev/icons/lightbulb-off)
   public static func lightbulbOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13806,7 +12828,6 @@ extension Lucide {
       ])
   }
 
-  /// [lightbulb](https://lucide.dev/icons/lightbulb)
   public static func lightbulb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13819,7 +12840,6 @@ extension Lucide {
       ])
   }
 
-  /// [lighthouse](https://lucide.dev/icons/lighthouse)
   public static func lighthouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13841,7 +12861,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-dot-bottom-vertical](https://lucide.dev/icons/line-dot-bottom-vertical)
   public static func lineDotBottomVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13853,7 +12872,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-dot-left-horizontal](https://lucide.dev/icons/line-dot-left-horizontal)
   public static func lineDotLeftHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13865,7 +12883,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-dot-right-horizontal](https://lucide.dev/icons/line-dot-right-horizontal)
   public static func lineDotRightHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13877,7 +12894,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-dot-top-vertical](https://lucide.dev/icons/line-dot-top-vertical)
   public static func lineDotTopVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13889,7 +12905,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-height](https://lucide.dev/icons/line-height)
   public static func lineHeight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13903,7 +12918,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-squiggle](https://lucide.dev/icons/line-squiggle)
   public static func lineSquiggle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13914,7 +12928,6 @@ extension Lucide {
       ])
   }
 
-  /// [line-style](https://lucide.dev/icons/line-style)
   public static func lineStyle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13930,7 +12943,6 @@ extension Lucide {
       ])
   }
 
-  /// [link-2-off](https://lucide.dev/icons/link-2-off)
   public static func link2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13944,7 +12956,6 @@ extension Lucide {
       ])
   }
 
-  /// [link-2](https://lucide.dev/icons/link-2)
   public static func link2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13957,7 +12968,6 @@ extension Lucide {
       ])
   }
 
-  /// [link](https://lucide.dev/icons/link)
   public static func link(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13969,7 +12979,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-check](https://lucide.dev/icons/list-check)
   public static func listCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13983,7 +12992,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-checks](https://lucide.dev/icons/list-checks)
   public static func listChecks(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -13998,7 +13006,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-chevrons-down-up](https://lucide.dev/icons/list-chevrons-down-up)
   public static func listChevronsDownUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14013,7 +13020,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-chevrons-up-down](https://lucide.dev/icons/list-chevrons-up-down)
   public static func listChevronsUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14028,7 +13034,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-clock](https://lucide.dev/icons/list-clock)
   public static func listClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14043,7 +13048,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-collapse](https://lucide.dev/icons/list-collapse)
   public static func listCollapse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14058,7 +13062,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-end](https://lucide.dev/icons/list-end)
   public static func listEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14073,7 +13076,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-filter-plus](https://lucide.dev/icons/list-filter-plus)
   public static func listFilterPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14088,7 +13090,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-filter](https://lucide.dev/icons/list-filter)
   public static func listFilter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14101,7 +13102,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-indent-decrease](https://lucide.dev/icons/list-indent-decrease)
   public static func listIndentDecrease(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14115,7 +13115,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-indent-increase](https://lucide.dev/icons/list-indent-increase)
   public static func listIndentIncrease(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14129,7 +13128,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-minus](https://lucide.dev/icons/list-minus)
   public static func listMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14143,7 +13141,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-music](https://lucide.dev/icons/list-music)
   public static func listMusic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14158,7 +13155,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-ordered](https://lucide.dev/icons/list-ordered)
   public static func listOrdered(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14174,7 +13170,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-plus](https://lucide.dev/icons/list-plus)
   public static func listPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14189,7 +13184,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-restart](https://lucide.dev/icons/list-restart)
   public static func listRestart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14204,7 +13198,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-sort-ascending](https://lucide.dev/icons/list-sort-ascending)
   public static func listSortAscending(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14217,7 +13210,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-sort-descending](https://lucide.dev/icons/list-sort-descending)
   public static func listSortDescending(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14230,7 +13222,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-start](https://lucide.dev/icons/list-start)
   public static func listStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14245,7 +13236,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-todo](https://lucide.dev/icons/list-todo)
   public static func listTodo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14260,7 +13250,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-tree](https://lucide.dev/icons/list-tree)
   public static func listTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14275,7 +13264,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-video](https://lucide.dev/icons/list-video)
   public static func listVideo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14289,7 +13277,6 @@ extension Lucide {
       ])
   }
 
-  /// [list-x](https://lucide.dev/icons/list-x)
   public static func listX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14304,7 +13291,6 @@ extension Lucide {
       ])
   }
 
-  /// [list](https://lucide.dev/icons/list)
   public static func list(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14320,7 +13306,6 @@ extension Lucide {
       ])
   }
 
-  /// [loader-circle](https://lucide.dev/icons/loader-circle)
   public static func loaderCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14331,7 +13316,6 @@ extension Lucide {
       ])
   }
 
-  /// [loader-pinwheel](https://lucide.dev/icons/loader-pinwheel)
   public static func loaderPinwheel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14345,7 +13329,6 @@ extension Lucide {
       ])
   }
 
-  /// [loader](https://lucide.dev/icons/loader)
   public static func loader(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14363,7 +13346,6 @@ extension Lucide {
       ])
   }
 
-  /// [locate-fixed](https://lucide.dev/icons/locate-fixed)
   public static func locateFixed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14379,7 +13361,6 @@ extension Lucide {
       ])
   }
 
-  /// [locate-off](https://lucide.dev/icons/locate-off)
   public static func locateOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14396,7 +13377,6 @@ extension Lucide {
       ])
   }
 
-  /// [locate](https://lucide.dev/icons/locate)
   public static func locate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14411,7 +13391,6 @@ extension Lucide {
       ])
   }
 
-  /// [lock-keyhole-open](https://lucide.dev/icons/lock-keyhole-open)
   public static func lockKeyholeOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14424,7 +13403,6 @@ extension Lucide {
       ])
   }
 
-  /// [lock-keyhole](https://lucide.dev/icons/lock-keyhole)
   public static func lockKeyhole(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14437,7 +13415,6 @@ extension Lucide {
       ])
   }
 
-  /// [lock-open](https://lucide.dev/icons/lock-open)
   public static func lockOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14449,7 +13426,6 @@ extension Lucide {
       ])
   }
 
-  /// [lock](https://lucide.dev/icons/lock)
   public static func lock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14461,7 +13437,6 @@ extension Lucide {
       ])
   }
 
-  /// [log-in](https://lucide.dev/icons/log-in)
   public static func logIn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14474,7 +13449,6 @@ extension Lucide {
       ])
   }
 
-  /// [log-out](https://lucide.dev/icons/log-out)
   public static func logOut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14487,7 +13461,6 @@ extension Lucide {
       ])
   }
 
-  /// [logs](https://lucide.dev/icons/logs)
   public static func logs(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14506,7 +13479,6 @@ extension Lucide {
       ])
   }
 
-  /// [lollipop](https://lucide.dev/icons/lollipop)
   public static func lollipop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14519,7 +13491,6 @@ extension Lucide {
       ])
   }
 
-  /// [luggage](https://lucide.dev/icons/luggage)
   public static func luggage(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14534,7 +13505,6 @@ extension Lucide {
       ])
   }
 
-  /// [magnet](https://lucide.dev/icons/magnet)
   public static func magnet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14547,7 +13517,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-badge](https://lucide.dev/icons/mail-badge)
   public static func mailBadge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14561,7 +13530,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-check](https://lucide.dev/icons/mail-check)
   public static func mailCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14574,7 +13542,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-clock](https://lucide.dev/icons/mail-clock)
   public static func mailClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14589,7 +13556,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-dot](https://lucide.dev/icons/mail-dot)
   public static func mailDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14602,7 +13568,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-minus](https://lucide.dev/icons/mail-minus)
   public static func mailMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14615,7 +13580,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-open](https://lucide.dev/icons/mail-open)
   public static func mailOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14627,7 +13591,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-pen](https://lucide.dev/icons/mail-pen)
   public static func mailPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14640,7 +13603,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-plus](https://lucide.dev/icons/mail-plus)
   public static func mailPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14654,7 +13616,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-question-mark](https://lucide.dev/icons/mail-question-mark)
   public static func mailQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14668,7 +13629,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-search](https://lucide.dev/icons/mail-search)
   public static func mailSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14683,7 +13643,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-warning](https://lucide.dev/icons/mail-warning)
   public static func mailWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14697,7 +13656,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail-x](https://lucide.dev/icons/mail-x)
   public static func mailX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14711,7 +13669,6 @@ extension Lucide {
       ])
   }
 
-  /// [mail](https://lucide.dev/icons/mail)
   public static func mail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14723,7 +13680,6 @@ extension Lucide {
       ])
   }
 
-  /// [mailbox](https://lucide.dev/icons/mailbox)
   public static func mailbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14737,7 +13693,6 @@ extension Lucide {
       ])
   }
 
-  /// [mails](https://lucide.dev/icons/mails)
   public static func mails(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14750,7 +13705,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-minus](https://lucide.dev/icons/map-minus)
   public static func mapMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14764,7 +13718,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-check-inside](https://lucide.dev/icons/map-pin-check-inside)
   public static func mapPinCheckInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14776,7 +13729,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-check](https://lucide.dev/icons/map-pin-check)
   public static func mapPinCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14789,7 +13741,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-house](https://lucide.dev/icons/map-pin-house)
   public static func mapPinHouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14803,7 +13754,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-minus-inside](https://lucide.dev/icons/map-pin-minus-inside)
   public static func mapPinMinusInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14815,7 +13765,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-minus](https://lucide.dev/icons/map-pin-minus)
   public static func mapPinMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14828,7 +13777,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-off](https://lucide.dev/icons/map-pin-off)
   public static func mapPinOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14843,7 +13791,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-pen](https://lucide.dev/icons/map-pin-pen)
   public static func mapPinPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14856,7 +13803,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-plus-inside](https://lucide.dev/icons/map-pin-plus-inside)
   public static func mapPinPlusInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14869,7 +13815,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-plus](https://lucide.dev/icons/map-pin-plus)
   public static func mapPinPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14883,7 +13828,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-search](https://lucide.dev/icons/map-pin-search)
   public static func mapPinSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14897,7 +13841,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-x-inside](https://lucide.dev/icons/map-pin-x-inside)
   public static func mapPinXInside(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14910,7 +13853,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin-x](https://lucide.dev/icons/map-pin-x)
   public static func mapPinX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14924,7 +13866,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pin](https://lucide.dev/icons/map-pin)
   public static func mapPin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14936,7 +13877,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-pinned](https://lucide.dev/icons/map-pinned)
   public static func mapPinned(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14949,7 +13889,6 @@ extension Lucide {
       ])
   }
 
-  /// [map-plus](https://lucide.dev/icons/map-plus)
   public static func mapPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14964,7 +13903,6 @@ extension Lucide {
       ])
   }
 
-  /// [map](https://lucide.dev/icons/map)
   public static func map(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14977,7 +13915,6 @@ extension Lucide {
       ])
   }
 
-  /// [mars-stroke](https://lucide.dev/icons/mars-stroke)
   public static func marsStroke(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -14991,7 +13928,6 @@ extension Lucide {
       ])
   }
 
-  /// [mars](https://lucide.dev/icons/mars)
   public static func mars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15004,7 +13940,6 @@ extension Lucide {
       ])
   }
 
-  /// [martini](https://lucide.dev/icons/martini)
   public static func martini(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15017,7 +13952,6 @@ extension Lucide {
       ])
   }
 
-  /// [maximize-2](https://lucide.dev/icons/maximize-2)
   public static func maximize2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15031,7 +13965,6 @@ extension Lucide {
       ])
   }
 
-  /// [maximize](https://lucide.dev/icons/maximize)
   public static func maximize(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15045,7 +13978,6 @@ extension Lucide {
       ])
   }
 
-  /// [medal](https://lucide.dev/icons/medal)
   public static func medal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15061,7 +13993,6 @@ extension Lucide {
       ])
   }
 
-  /// [megaphone-off](https://lucide.dev/icons/megaphone-off)
   public static func megaphoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15076,7 +14007,6 @@ extension Lucide {
       ])
   }
 
-  /// [megaphone](https://lucide.dev/icons/megaphone)
   public static func megaphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15089,7 +14019,6 @@ extension Lucide {
       ])
   }
 
-  /// [memory-stick](https://lucide.dev/icons/memory-stick)
   public static func memoryStick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15110,7 +14039,6 @@ extension Lucide {
       ])
   }
 
-  /// [menu](https://lucide.dev/icons/menu)
   public static func menu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15123,7 +14051,6 @@ extension Lucide {
       ])
   }
 
-  /// [merge](https://lucide.dev/icons/merge)
   public static func merge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15136,7 +14063,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-check](https://lucide.dev/icons/message-circle-check)
   public static func messageCircleCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15148,7 +14074,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-code](https://lucide.dev/icons/message-circle-code)
   public static func messageCircleCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15161,7 +14086,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-dashed-check](https://lucide.dev/icons/message-circle-dashed-check)
   public static func messageCircleDashedCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15180,7 +14104,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-dashed](https://lucide.dev/icons/message-circle-dashed)
   public static func messageCircleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15198,7 +14121,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-heart](https://lucide.dev/icons/message-circle-heart)
   public static func messageCircleHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15210,7 +14132,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-more](https://lucide.dev/icons/message-circle-more)
   public static func messageCircleMore(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15224,7 +14145,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-off](https://lucide.dev/icons/message-circle-off)
   public static func messageCircleOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15237,7 +14157,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-plus](https://lucide.dev/icons/message-circle-plus)
   public static func messageCirclePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15250,7 +14169,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-question-mark](https://lucide.dev/icons/message-circle-question-mark)
   public static func messageCircleQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15263,7 +14181,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-reply](https://lucide.dev/icons/message-circle-reply)
   public static func messageCircleReply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15276,7 +14193,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-text](https://lucide.dev/icons/message-circle-text)
   public static func messageCircleText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15290,7 +14206,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-warning](https://lucide.dev/icons/message-circle-warning)
   public static func messageCircleWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15303,7 +14218,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle-x](https://lucide.dev/icons/message-circle-x)
   public static func messageCircleX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15316,7 +14230,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-circle](https://lucide.dev/icons/message-circle)
   public static func messageCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15327,7 +14240,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-check](https://lucide.dev/icons/message-square-check)
   public static func messageSquareCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15339,7 +14251,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-code](https://lucide.dev/icons/message-square-code)
   public static func messageSquareCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15352,7 +14263,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-dashed](https://lucide.dev/icons/message-square-dashed)
   public static func messageSquareDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15372,7 +14282,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-diff](https://lucide.dev/icons/message-square-diff)
   public static func messageSquareDiff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15386,7 +14295,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-dot](https://lucide.dev/icons/message-square-dot)
   public static func messageSquareDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15398,7 +14306,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-heart](https://lucide.dev/icons/message-square-heart)
   public static func messageSquareHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15410,7 +14317,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-lock](https://lucide.dev/icons/message-square-lock)
   public static func messageSquareLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15423,7 +14329,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-more](https://lucide.dev/icons/message-square-more)
   public static func messageSquareMore(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15437,7 +14342,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-off](https://lucide.dev/icons/message-square-off)
   public static func messageSquareOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15450,7 +14354,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-plus](https://lucide.dev/icons/message-square-plus)
   public static func messageSquarePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15463,7 +14366,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-quote](https://lucide.dev/icons/message-square-quote)
   public static func messageSquareQuote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15476,7 +14378,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-reply](https://lucide.dev/icons/message-square-reply)
   public static func messageSquareReply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15489,7 +14390,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-share](https://lucide.dev/icons/message-square-share)
   public static func messageSquareShare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15502,7 +14402,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-text](https://lucide.dev/icons/message-square-text)
   public static func messageSquareText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15516,7 +14415,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-warning](https://lucide.dev/icons/message-square-warning)
   public static func messageSquareWarning(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15529,7 +14427,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square-x](https://lucide.dev/icons/message-square-x)
   public static func messageSquareX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15542,7 +14439,6 @@ extension Lucide {
       ])
   }
 
-  /// [message-square](https://lucide.dev/icons/message-square)
   public static func messageSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15553,7 +14449,6 @@ extension Lucide {
       ])
   }
 
-  /// [messages-circle](https://lucide.dev/icons/messages-circle)
   public static func messagesCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15565,7 +14460,6 @@ extension Lucide {
       ])
   }
 
-  /// [messages-square](https://lucide.dev/icons/messages-square)
   public static func messagesSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15577,7 +14471,6 @@ extension Lucide {
       ])
   }
 
-  /// [metronome](https://lucide.dev/icons/metronome)
   public static func metronome(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15591,7 +14484,6 @@ extension Lucide {
       ])
   }
 
-  /// [mic-audio-lines](https://lucide.dev/icons/mic-audio-lines)
   public static func micAudioLines(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15610,7 +14502,6 @@ extension Lucide {
       ])
   }
 
-  /// [mic-off](https://lucide.dev/icons/mic-off)
   public static func micOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15626,7 +14517,6 @@ extension Lucide {
       ])
   }
 
-  /// [mic-signal](https://lucide.dev/icons/mic-signal)
   public static func micSignal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15643,7 +14533,6 @@ extension Lucide {
       ])
   }
 
-  /// [mic-vocal](https://lucide.dev/icons/mic-vocal)
   public static func micVocal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15656,7 +14545,6 @@ extension Lucide {
       ])
   }
 
-  /// [mic](https://lucide.dev/icons/mic)
   public static func mic(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15669,7 +14557,6 @@ extension Lucide {
       ])
   }
 
-  /// [microchip](https://lucide.dev/icons/microchip)
   public static func microchip(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15689,7 +14576,6 @@ extension Lucide {
       ])
   }
 
-  /// [microscope](https://lucide.dev/icons/microscope)
   public static func microscope(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15705,7 +14591,6 @@ extension Lucide {
       ])
   }
 
-  /// [microwave](https://lucide.dev/icons/microwave)
   public static func microwave(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15720,7 +14605,6 @@ extension Lucide {
       ])
   }
 
-  /// [midi-port](https://lucide.dev/icons/midi-port)
   public static func midiPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15737,7 +14621,6 @@ extension Lucide {
       ])
   }
 
-  /// [milestone](https://lucide.dev/icons/milestone)
   public static func milestone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15750,7 +14633,6 @@ extension Lucide {
       ])
   }
 
-  /// [milk-off](https://lucide.dev/icons/milk-off)
   public static func milkOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15764,7 +14646,6 @@ extension Lucide {
       ])
   }
 
-  /// [milk](https://lucide.dev/icons/milk)
   public static func milk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15777,7 +14658,6 @@ extension Lucide {
       ])
   }
 
-  /// [minimize-2](https://lucide.dev/icons/minimize-2)
   public static func minimize2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15791,7 +14671,6 @@ extension Lucide {
       ])
   }
 
-  /// [minimize](https://lucide.dev/icons/minimize)
   public static func minimize(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15805,7 +14684,6 @@ extension Lucide {
       ])
   }
 
-  /// [minus](https://lucide.dev/icons/minus)
   public static func minus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15816,7 +14694,6 @@ extension Lucide {
       ])
   }
 
-  /// [mirror-rectangular](https://lucide.dev/icons/mirror-rectangular)
   public static func mirrorRectangular(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15829,7 +14706,6 @@ extension Lucide {
       ])
   }
 
-  /// [mirror-round](https://lucide.dev/icons/mirror-round)
   public static func mirrorRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15844,7 +14720,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-check](https://lucide.dev/icons/monitor-check)
   public static func monitorCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15858,7 +14733,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-cloud](https://lucide.dev/icons/monitor-cloud)
   public static func monitorCloud(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15872,7 +14746,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-cog](https://lucide.dev/icons/monitor-cog)
   public static func monitorCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15894,7 +14767,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-dot](https://lucide.dev/icons/monitor-dot)
   public static func monitorDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15908,7 +14780,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-down](https://lucide.dev/icons/monitor-down)
   public static func monitorDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15923,7 +14794,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-off](https://lucide.dev/icons/monitor-off)
   public static func monitorOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15938,7 +14808,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-pause](https://lucide.dev/icons/monitor-pause)
   public static func monitorPause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15953,7 +14822,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-pc](https://lucide.dev/icons/monitor-pc)
   public static func monitorPc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15970,7 +14838,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-play](https://lucide.dev/icons/monitor-play)
   public static func monitorPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15984,7 +14851,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-smartphone](https://lucide.dev/icons/monitor-smartphone)
   public static func monitorSmartphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -15998,7 +14864,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-speaker](https://lucide.dev/icons/monitor-speaker)
   public static func monitorSpeaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16013,7 +14878,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-stop](https://lucide.dev/icons/monitor-stop)
   public static func monitorStop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16027,7 +14891,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-up](https://lucide.dev/icons/monitor-up)
   public static func monitorUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16042,7 +14905,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor-x](https://lucide.dev/icons/monitor-x)
   public static func monitorX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16057,7 +14919,6 @@ extension Lucide {
       ])
   }
 
-  /// [monitor](https://lucide.dev/icons/monitor)
   public static func monitor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16070,7 +14931,6 @@ extension Lucide {
       ])
   }
 
-  /// [moon-star](https://lucide.dev/icons/moon-star)
   public static func moonStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16083,7 +14943,6 @@ extension Lucide {
       ])
   }
 
-  /// [moon](https://lucide.dev/icons/moon)
   public static func moon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16094,7 +14953,6 @@ extension Lucide {
       ])
   }
 
-  /// [mop-sparkles](https://lucide.dev/icons/mop-sparkles)
   public static func mopSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16114,7 +14972,6 @@ extension Lucide {
       ])
   }
 
-  /// [mop](https://lucide.dev/icons/mop)
   public static func mop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16127,7 +14984,6 @@ extension Lucide {
       ])
   }
 
-  /// [mosque](https://lucide.dev/icons/mosque)
   public static func mosque(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16143,7 +14999,6 @@ extension Lucide {
       ])
   }
 
-  /// [motorbike](https://lucide.dev/icons/motorbike)
   public static func motorbike(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16158,7 +15013,6 @@ extension Lucide {
       ])
   }
 
-  /// [mountain-snow](https://lucide.dev/icons/mountain-snow)
   public static func mountainSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16170,7 +15024,6 @@ extension Lucide {
       ])
   }
 
-  /// [mountain](https://lucide.dev/icons/mountain)
   public static func mountain(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16181,7 +15034,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-left](https://lucide.dev/icons/mouse-left)
   public static func mouseLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16194,7 +15046,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-off](https://lucide.dev/icons/mouse-off)
   public static func mouseOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16208,7 +15059,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-pointer-2-off](https://lucide.dev/icons/mouse-pointer-2-off)
   public static func mousePointer2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16221,7 +15071,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-pointer-2](https://lucide.dev/icons/mouse-pointer-2)
   public static func mousePointer2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16232,7 +15081,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-pointer-ban](https://lucide.dev/icons/mouse-pointer-ban)
   public static func mousePointerBan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16245,7 +15093,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-pointer-click](https://lucide.dev/icons/mouse-pointer-click)
   public static func mousePointerClick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16260,7 +15107,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-pointer](https://lucide.dev/icons/mouse-pointer)
   public static func mousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16272,7 +15118,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse-right](https://lucide.dev/icons/mouse-right)
   public static func mouseRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16285,7 +15130,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouse](https://lucide.dev/icons/mouse)
   public static func mouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16297,7 +15141,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouth-off](https://lucide.dev/icons/mouth-off)
   public static func mouthOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16312,7 +15155,6 @@ extension Lucide {
       ])
   }
 
-  /// [mouth](https://lucide.dev/icons/mouth)
   public static func mouth(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16324,7 +15166,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-3d](https://lucide.dev/icons/move-3d)
   public static func move3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16338,7 +15179,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-diagonal-2](https://lucide.dev/icons/move-diagonal-2)
   public static func moveDiagonal2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16351,7 +15191,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-diagonal](https://lucide.dev/icons/move-diagonal)
   public static func moveDiagonal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16364,7 +15203,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-down-left](https://lucide.dev/icons/move-down-left)
   public static func moveDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16376,7 +15214,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-down-right](https://lucide.dev/icons/move-down-right)
   public static func moveDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16388,7 +15225,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-down](https://lucide.dev/icons/move-down)
   public static func moveDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16400,7 +15236,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-horizontal](https://lucide.dev/icons/move-horizontal)
   public static func moveHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16413,7 +15248,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-left](https://lucide.dev/icons/move-left)
   public static func moveLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16425,7 +15259,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-right](https://lucide.dev/icons/move-right)
   public static func moveRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16437,7 +15270,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-up-left](https://lucide.dev/icons/move-up-left)
   public static func moveUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16449,7 +15281,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-up-right](https://lucide.dev/icons/move-up-right)
   public static func moveUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16461,7 +15292,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-up](https://lucide.dev/icons/move-up)
   public static func moveUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16473,7 +15303,6 @@ extension Lucide {
       ])
   }
 
-  /// [move-vertical](https://lucide.dev/icons/move-vertical)
   public static func moveVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16486,7 +15315,6 @@ extension Lucide {
       ])
   }
 
-  /// [move](https://lucide.dev/icons/move)
   public static func move(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16502,7 +15330,6 @@ extension Lucide {
       ])
   }
 
-  /// [navigation-2-off](https://lucide.dev/icons/navigation-2-off)
   public static func navigation2Off(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16515,7 +15342,6 @@ extension Lucide {
       ])
   }
 
-  /// [navigation-2](https://lucide.dev/icons/navigation-2)
   public static func navigation2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16526,7 +15352,6 @@ extension Lucide {
       ])
   }
 
-  /// [navigation-off](https://lucide.dev/icons/navigation-off)
   public static func navigationOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16539,7 +15364,6 @@ extension Lucide {
       ])
   }
 
-  /// [navigation](https://lucide.dev/icons/navigation)
   public static func navigation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16550,7 +15374,6 @@ extension Lucide {
       ])
   }
 
-  /// [nepali-rupee](https://lucide.dev/icons/nepali-rupee)
   public static func nepaliRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16565,7 +15388,6 @@ extension Lucide {
       ])
   }
 
-  /// [network](https://lucide.dev/icons/network)
   public static func network(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16580,7 +15402,6 @@ extension Lucide {
       ])
   }
 
-  /// [newspaper](https://lucide.dev/icons/newspaper)
   public static func newspaper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16594,7 +15415,6 @@ extension Lucide {
       ])
   }
 
-  /// [nfc](https://lucide.dev/icons/nfc)
   public static func nfc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16608,7 +15428,6 @@ extension Lucide {
       ])
   }
 
-  /// [non-binary](https://lucide.dev/icons/non-binary)
   public static func nonBinary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16622,7 +15441,6 @@ extension Lucide {
       ])
   }
 
-  /// [notebook-dot](https://lucide.dev/icons/notebook-dot)
   public static func notebookDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16639,7 +15457,6 @@ extension Lucide {
       ])
   }
 
-  /// [notebook-pen](https://lucide.dev/icons/notebook-pen)
   public static func notebookPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16655,7 +15472,6 @@ extension Lucide {
       ])
   }
 
-  /// [notebook-tabs](https://lucide.dev/icons/notebook-tabs)
   public static func notebookTabs(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16674,7 +15490,6 @@ extension Lucide {
       ])
   }
 
-  /// [notebook-text](https://lucide.dev/icons/notebook-text)
   public static func notebookText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16692,7 +15507,6 @@ extension Lucide {
       ])
   }
 
-  /// [notebook](https://lucide.dev/icons/notebook)
   public static func notebook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16708,7 +15522,6 @@ extension Lucide {
       ])
   }
 
-  /// [notepad-text-dashed](https://lucide.dev/icons/notepad-text-dashed)
   public static func notepadTextDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16731,7 +15544,6 @@ extension Lucide {
       ])
   }
 
-  /// [notepad-text](https://lucide.dev/icons/notepad-text)
   public static func notepadText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16748,7 +15560,6 @@ extension Lucide {
       ])
   }
 
-  /// [nut-off](https://lucide.dev/icons/nut-off)
   public static func nutOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16763,7 +15574,6 @@ extension Lucide {
       ])
   }
 
-  /// [nut](https://lucide.dev/icons/nut)
   public static func nut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16776,7 +15586,6 @@ extension Lucide {
       ])
   }
 
-  /// [octagon-alert](https://lucide.dev/icons/octagon-alert)
   public static func octagonAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16789,7 +15598,6 @@ extension Lucide {
       ])
   }
 
-  /// [octagon-minus](https://lucide.dev/icons/octagon-minus)
   public static func octagonMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16801,7 +15609,6 @@ extension Lucide {
       ])
   }
 
-  /// [octagon-pause](https://lucide.dev/icons/octagon-pause)
   public static func octagonPause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16814,7 +15621,6 @@ extension Lucide {
       ])
   }
 
-  /// [octagon-x](https://lucide.dev/icons/octagon-x)
   public static func octagonX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16827,7 +15633,6 @@ extension Lucide {
       ])
   }
 
-  /// [octagon](https://lucide.dev/icons/octagon)
   public static func octagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16838,7 +15643,6 @@ extension Lucide {
       ])
   }
 
-  /// [omega](https://lucide.dev/icons/omega)
   public static func omega(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16849,7 +15653,6 @@ extension Lucide {
       ])
   }
 
-  /// [option](https://lucide.dev/icons/option)
   public static func option(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16861,7 +15664,6 @@ extension Lucide {
       ])
   }
 
-  /// [orbit](https://lucide.dev/icons/orbit)
   public static func orbit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16876,7 +15678,6 @@ extension Lucide {
       ])
   }
 
-  /// [origami](https://lucide.dev/icons/origami)
   public static func origami(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16889,7 +15690,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-2](https://lucide.dev/icons/package-2)
   public static func package2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16902,7 +15702,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-check](https://lucide.dev/icons/package-check)
   public static func packageCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16917,7 +15716,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-minus](https://lucide.dev/icons/package-minus)
   public static func packageMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16932,7 +15730,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-open](https://lucide.dev/icons/package-open)
   public static func packageOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16946,7 +15743,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-plus](https://lucide.dev/icons/package-plus)
   public static func packagePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16962,7 +15758,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-search](https://lucide.dev/icons/package-search)
   public static func packageSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16978,7 +15773,6 @@ extension Lucide {
       ])
   }
 
-  /// [package-x](https://lucide.dev/icons/package-x)
   public static func packageX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -16994,7 +15788,6 @@ extension Lucide {
       ])
   }
 
-  /// [package](https://lucide.dev/icons/package)
   public static func package(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17008,7 +15801,6 @@ extension Lucide {
       ])
   }
 
-  /// [paint-bucket](https://lucide.dev/icons/paint-bucket)
   public static func paintBucket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17022,7 +15814,6 @@ extension Lucide {
       ])
   }
 
-  /// [paint-roller](https://lucide.dev/icons/paint-roller)
   public static func paintRoller(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17035,7 +15826,6 @@ extension Lucide {
       ])
   }
 
-  /// [paintbrush-vertical](https://lucide.dev/icons/paintbrush-vertical)
   public static func paintbrushVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17049,7 +15839,6 @@ extension Lucide {
       ])
   }
 
-  /// [paintbrush](https://lucide.dev/icons/paintbrush)
   public static func paintbrush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17062,7 +15851,6 @@ extension Lucide {
       ])
   }
 
-  /// [palette](https://lucide.dev/icons/palette)
   public static func palette(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17077,7 +15865,6 @@ extension Lucide {
       ])
   }
 
-  /// [panda](https://lucide.dev/icons/panda)
   public static func panda(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17093,7 +15880,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-bottom-close](https://lucide.dev/icons/panel-bottom-close)
   public static func panelBottomClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17106,7 +15892,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-bottom-dashed](https://lucide.dev/icons/panel-bottom-dashed)
   public static func panelBottomDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17121,7 +15906,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-bottom-open](https://lucide.dev/icons/panel-bottom-open)
   public static func panelBottomOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17134,7 +15918,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-bottom](https://lucide.dev/icons/panel-bottom)
   public static func panelBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17146,7 +15929,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-left-close](https://lucide.dev/icons/panel-left-close)
   public static func panelLeftClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17159,7 +15941,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-left-dashed](https://lucide.dev/icons/panel-left-dashed)
   public static func panelLeftDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17174,7 +15955,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-left-open](https://lucide.dev/icons/panel-left-open)
   public static func panelLeftOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17187,7 +15967,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-left-right-dashed](https://lucide.dev/icons/panel-left-right-dashed)
   public static func panelLeftRightDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17206,7 +15985,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-left](https://lucide.dev/icons/panel-left)
   public static func panelLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17218,7 +15996,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-right-close](https://lucide.dev/icons/panel-right-close)
   public static func panelRightClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17231,7 +16008,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-right-dashed](https://lucide.dev/icons/panel-right-dashed)
   public static func panelRightDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17246,7 +16022,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-right-open](https://lucide.dev/icons/panel-right-open)
   public static func panelRightOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17259,7 +16034,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-right](https://lucide.dev/icons/panel-right)
   public static func panelRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17271,7 +16045,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-top-bottom-dashed](https://lucide.dev/icons/panel-top-bottom-dashed)
   public static func panelTopBottomDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17290,7 +16063,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-top-close](https://lucide.dev/icons/panel-top-close)
   public static func panelTopClose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17303,7 +16075,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-top-dashed](https://lucide.dev/icons/panel-top-dashed)
   public static func panelTopDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17318,7 +16089,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-top-open](https://lucide.dev/icons/panel-top-open)
   public static func panelTopOpen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17331,7 +16101,6 @@ extension Lucide {
       ])
   }
 
-  /// [panel-top](https://lucide.dev/icons/panel-top)
   public static func panelTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17343,7 +16112,6 @@ extension Lucide {
       ])
   }
 
-  /// [panels-left-bottom](https://lucide.dev/icons/panels-left-bottom)
   public static func panelsLeftBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17356,7 +16124,6 @@ extension Lucide {
       ])
   }
 
-  /// [panels-right-bottom](https://lucide.dev/icons/panels-right-bottom)
   public static func panelsRightBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17369,7 +16136,6 @@ extension Lucide {
       ])
   }
 
-  /// [panels-top-left](https://lucide.dev/icons/panels-top-left)
   public static func panelsTopLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17382,7 +16148,6 @@ extension Lucide {
       ])
   }
 
-  /// [paper-bag](https://lucide.dev/icons/paper-bag)
   public static func paperBag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17394,7 +16159,6 @@ extension Lucide {
       ])
   }
 
-  /// [paperclip](https://lucide.dev/icons/paperclip)
   public static func paperclip(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17405,7 +16169,6 @@ extension Lucide {
       ])
   }
 
-  /// [parasol](https://lucide.dev/icons/parasol)
   public static func parasol(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17418,7 +16181,6 @@ extension Lucide {
       ])
   }
 
-  /// [parentheses](https://lucide.dev/icons/parentheses)
   public static func parentheses(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17430,7 +16192,6 @@ extension Lucide {
       ])
   }
 
-  /// [park](https://lucide.dev/icons/park)
   public static func park(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17448,7 +16209,6 @@ extension Lucide {
       ])
   }
 
-  /// [parking-meter](https://lucide.dev/icons/parking-meter)
   public static func parkingMeter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17463,7 +16223,6 @@ extension Lucide {
       ])
   }
 
-  /// [party-popper](https://lucide.dev/icons/party-popper)
   public static func partyPopper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17482,7 +16241,6 @@ extension Lucide {
       ])
   }
 
-  /// [pause](https://lucide.dev/icons/pause)
   public static func pause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17494,7 +16252,6 @@ extension Lucide {
       ])
   }
 
-  /// [paw-print](https://lucide.dev/icons/paw-print)
   public static func pawPrint(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17508,7 +16265,6 @@ extension Lucide {
       ])
   }
 
-  /// [pc-case](https://lucide.dev/icons/pc-case)
   public static func pcCase(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17522,7 +16278,6 @@ extension Lucide {
       ])
   }
 
-  /// [pen-line](https://lucide.dev/icons/pen-line)
   public static func penLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17534,7 +16289,6 @@ extension Lucide {
       ])
   }
 
-  /// [pen-off](https://lucide.dev/icons/pen-off)
   public static func penOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17547,7 +16301,6 @@ extension Lucide {
       ])
   }
 
-  /// [pen-tool](https://lucide.dev/icons/pen-tool)
   public static func penTool(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17561,7 +16314,6 @@ extension Lucide {
       ])
   }
 
-  /// [pen](https://lucide.dev/icons/pen)
   public static func pen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17572,7 +16324,6 @@ extension Lucide {
       ])
   }
 
-  /// [pencil-line](https://lucide.dev/icons/pencil-line)
   public static func pencilLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17585,7 +16336,6 @@ extension Lucide {
       ])
   }
 
-  /// [pencil-off](https://lucide.dev/icons/pencil-off)
   public static func pencilOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17599,7 +16349,6 @@ extension Lucide {
       ])
   }
 
-  /// [pencil-ruler](https://lucide.dev/icons/pencil-ruler)
   public static func pencilRuler(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17615,7 +16364,6 @@ extension Lucide {
       ])
   }
 
-  /// [pencil-sparkles](https://lucide.dev/icons/pencil-sparkles)
   public static func pencilSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17633,7 +16381,6 @@ extension Lucide {
       ])
   }
 
-  /// [pencil](https://lucide.dev/icons/pencil)
   public static func pencil(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17645,7 +16392,6 @@ extension Lucide {
       ])
   }
 
-  /// [pentagon](https://lucide.dev/icons/pentagon)
   public static func pentagon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17656,7 +16402,6 @@ extension Lucide {
       ])
   }
 
-  /// [percent](https://lucide.dev/icons/percent)
   public static func percent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17669,7 +16414,6 @@ extension Lucide {
       ])
   }
 
-  /// [perfume-bottle](https://lucide.dev/icons/perfume-bottle)
   public static func perfumeBottle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17688,7 +16432,6 @@ extension Lucide {
       ])
   }
 
-  /// [person-standing](https://lucide.dev/icons/person-standing)
   public static func personStanding(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17702,7 +16445,6 @@ extension Lucide {
       ])
   }
 
-  /// [phi](https://lucide.dev/icons/phi)
   public static func phi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17714,7 +16456,6 @@ extension Lucide {
       ])
   }
 
-  /// [philippine-peso](https://lucide.dev/icons/philippine-peso)
   public static func philippinePeso(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17727,7 +16468,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-call](https://lucide.dev/icons/phone-call)
   public static func phoneCall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17740,7 +16480,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-forwarded](https://lucide.dev/icons/phone-forwarded)
   public static func phoneForwarded(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17753,7 +16492,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-incoming](https://lucide.dev/icons/phone-incoming)
   public static func phoneIncoming(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17766,7 +16504,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-log](https://lucide.dev/icons/phone-log)
   public static func phoneLog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17779,7 +16516,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-missed](https://lucide.dev/icons/phone-missed)
   public static func phoneMissed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17792,7 +16528,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-off](https://lucide.dev/icons/phone-off)
   public static func phoneOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17805,7 +16540,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone-outgoing](https://lucide.dev/icons/phone-outgoing)
   public static func phoneOutgoing(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17818,7 +16552,6 @@ extension Lucide {
       ])
   }
 
-  /// [phone](https://lucide.dev/icons/phone)
   public static func phone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17829,7 +16562,6 @@ extension Lucide {
       ])
   }
 
-  /// [pi](https://lucide.dev/icons/pi)
   public static func pi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17842,7 +16574,6 @@ extension Lucide {
       ])
   }
 
-  /// [piano](https://lucide.dev/icons/piano)
   public static func piano(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17858,7 +16589,6 @@ extension Lucide {
       ])
   }
 
-  /// [pickaxe](https://lucide.dev/icons/pickaxe)
   public static func pickaxe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17872,7 +16602,6 @@ extension Lucide {
       ])
   }
 
-  /// [picture-in-picture-2](https://lucide.dev/icons/picture-in-picture-2)
   public static func pictureInPicture2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17884,7 +16613,6 @@ extension Lucide {
       ])
   }
 
-  /// [picture-in-picture](https://lucide.dev/icons/picture-in-picture)
   public static func pictureInPicture(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17899,7 +16627,6 @@ extension Lucide {
       ])
   }
 
-  /// [piggy-bank](https://lucide.dev/icons/piggy-bank)
   public static func piggyBank(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17912,7 +16639,6 @@ extension Lucide {
       ])
   }
 
-  /// [pilcrow-left](https://lucide.dev/icons/pilcrow-left)
   public static func pilcrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17927,7 +16653,6 @@ extension Lucide {
       ])
   }
 
-  /// [pilcrow-right](https://lucide.dev/icons/pilcrow-right)
   public static func pilcrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17942,7 +16667,6 @@ extension Lucide {
       ])
   }
 
-  /// [pilcrow](https://lucide.dev/icons/pilcrow)
   public static func pilcrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17955,7 +16679,6 @@ extension Lucide {
       ])
   }
 
-  /// [pill-bottle](https://lucide.dev/icons/pill-bottle)
   public static func pillBottle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17968,7 +16691,6 @@ extension Lucide {
       ])
   }
 
-  /// [pill](https://lucide.dev/icons/pill)
   public static func pill(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17980,7 +16702,6 @@ extension Lucide {
       ])
   }
 
-  /// [pin-off](https://lucide.dev/icons/pin-off)
   public static func pinOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -17994,7 +16715,6 @@ extension Lucide {
       ])
   }
 
-  /// [pin](https://lucide.dev/icons/pin)
   public static func pin(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18006,7 +16726,6 @@ extension Lucide {
       ])
   }
 
-  /// [pipette](https://lucide.dev/icons/pipette)
   public static func pipette(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18019,7 +16738,6 @@ extension Lucide {
       ])
   }
 
-  /// [pizza](https://lucide.dev/icons/pizza)
   public static func pizza(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18034,7 +16752,6 @@ extension Lucide {
       ])
   }
 
-  /// [plane-landing](https://lucide.dev/icons/plane-landing)
   public static func planeLanding(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18046,7 +16763,6 @@ extension Lucide {
       ])
   }
 
-  /// [plane-takeoff](https://lucide.dev/icons/plane-takeoff)
   public static func planeTakeoff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18058,7 +16774,6 @@ extension Lucide {
       ])
   }
 
-  /// [plane](https://lucide.dev/icons/plane)
   public static func plane(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18069,7 +16784,6 @@ extension Lucide {
       ])
   }
 
-  /// [plant-pot](https://lucide.dev/icons/plant-pot)
   public static func plantPot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18082,7 +16796,6 @@ extension Lucide {
       ])
   }
 
-  /// [play-off](https://lucide.dev/icons/play-off)
   public static func playOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18095,7 +16808,6 @@ extension Lucide {
       ])
   }
 
-  /// [play](https://lucide.dev/icons/play)
   public static func play(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18106,7 +16818,6 @@ extension Lucide {
       ])
   }
 
-  /// [playing-card](https://lucide.dev/icons/playing-card)
   public static func playingCard(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18118,7 +16829,6 @@ extension Lucide {
       ])
   }
 
-  /// [playing-cards-fan](https://lucide.dev/icons/playing-cards-fan)
   public static func playingCardsFan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18131,7 +16841,6 @@ extension Lucide {
       ])
   }
 
-  /// [playing-cards](https://lucide.dev/icons/playing-cards)
   public static func playingCards(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18144,7 +16853,6 @@ extension Lucide {
       ])
   }
 
-  /// [plug-2](https://lucide.dev/icons/plug-2)
   public static func plug2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18159,7 +16867,6 @@ extension Lucide {
       ])
   }
 
-  /// [plug-zap](https://lucide.dev/icons/plug-zap)
   public static func plugZap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18174,7 +16881,6 @@ extension Lucide {
       ])
   }
 
-  /// [plug](https://lucide.dev/icons/plug)
   public static func plug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18188,7 +16894,6 @@ extension Lucide {
       ])
   }
 
-  /// [plus](https://lucide.dev/icons/plus)
   public static func plus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18200,7 +16905,6 @@ extension Lucide {
       ])
   }
 
-  /// [pocket-knife](https://lucide.dev/icons/pocket-knife)
   public static func pocketKnife(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18215,7 +16919,6 @@ extension Lucide {
       ])
   }
 
-  /// [podium](https://lucide.dev/icons/podium)
   public static func podium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18228,7 +16931,6 @@ extension Lucide {
       ])
   }
 
-  /// [pointer-off](https://lucide.dev/icons/pointer-off)
   public static func pointerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18244,7 +16946,6 @@ extension Lucide {
       ])
   }
 
-  /// [pointer](https://lucide.dev/icons/pointer)
   public static func pointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18259,7 +16960,6 @@ extension Lucide {
       ])
   }
 
-  /// [popcorn](https://lucide.dev/icons/popcorn)
   public static func popcorn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18273,7 +16973,6 @@ extension Lucide {
       ])
   }
 
-  /// [popsicle](https://lucide.dev/icons/popsicle)
   public static func popsicle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18285,7 +16984,6 @@ extension Lucide {
       ])
   }
 
-  /// [pound-sterling](https://lucide.dev/icons/pound-sterling)
   public static func poundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18299,7 +16997,6 @@ extension Lucide {
       ])
   }
 
-  /// [power-off](https://lucide.dev/icons/power-off)
   public static func powerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18313,7 +17010,6 @@ extension Lucide {
       ])
   }
 
-  /// [power](https://lucide.dev/icons/power)
   public static func power(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18325,7 +17021,6 @@ extension Lucide {
       ])
   }
 
-  /// [presentation](https://lucide.dev/icons/presentation)
   public static func presentation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18338,7 +17033,6 @@ extension Lucide {
       ])
   }
 
-  /// [printer-3d](https://lucide.dev/icons/printer-3d)
   public static func printer3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18355,7 +17049,6 @@ extension Lucide {
       ])
   }
 
-  /// [printer-check](https://lucide.dev/icons/printer-check)
   public static func printerCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18369,7 +17062,6 @@ extension Lucide {
       ])
   }
 
-  /// [printer-x](https://lucide.dev/icons/printer-x)
   public static func printerX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18384,7 +17076,6 @@ extension Lucide {
       ])
   }
 
-  /// [printer](https://lucide.dev/icons/printer)
   public static func printer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18397,7 +17088,6 @@ extension Lucide {
       ])
   }
 
-  /// [projector](https://lucide.dev/icons/projector)
   public static func projector(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18413,7 +17103,6 @@ extension Lucide {
       ])
   }
 
-  /// [proportions](https://lucide.dev/icons/proportions)
   public static func proportions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18426,7 +17115,6 @@ extension Lucide {
       ])
   }
 
-  /// [puzzle](https://lucide.dev/icons/puzzle)
   public static func puzzle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18437,7 +17125,6 @@ extension Lucide {
       ])
   }
 
-  /// [pyramid](https://lucide.dev/icons/pyramid)
   public static func pyramid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18449,7 +17136,6 @@ extension Lucide {
       ])
   }
 
-  /// [qr-code](https://lucide.dev/icons/qr-code)
   public static func qrCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18471,7 +17157,6 @@ extension Lucide {
       ])
   }
 
-  /// [quote](https://lucide.dev/icons/quote)
   public static func quote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18483,7 +17168,6 @@ extension Lucide {
       ])
   }
 
-  /// [rabbit](https://lucide.dev/icons/rabbit)
   public static func rabbit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18498,7 +17182,6 @@ extension Lucide {
       ])
   }
 
-  /// [radar](https://lucide.dev/icons/radar)
   public static func radar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18516,7 +17199,6 @@ extension Lucide {
       ])
   }
 
-  /// [radiation](https://lucide.dev/icons/radiation)
   public static func radiation(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18530,7 +17212,6 @@ extension Lucide {
       ])
   }
 
-  /// [radical](https://lucide.dev/icons/radical)
   public static func radical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18541,7 +17222,6 @@ extension Lucide {
       ])
   }
 
-  /// [radio-off](https://lucide.dev/icons/radio-off)
   public static func radioOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18557,7 +17237,6 @@ extension Lucide {
       ])
   }
 
-  /// [radio-receiver](https://lucide.dev/icons/radio-receiver)
   public static func radioReceiver(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18571,7 +17250,6 @@ extension Lucide {
       ])
   }
 
-  /// [radio-tower](https://lucide.dev/icons/radio-tower)
   public static func radioTower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18588,7 +17266,6 @@ extension Lucide {
       ])
   }
 
-  /// [radio](https://lucide.dev/icons/radio)
   public static func radio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18603,7 +17280,6 @@ extension Lucide {
       ])
   }
 
-  /// [radius](https://lucide.dev/icons/radius)
   public static func radius(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18617,7 +17293,6 @@ extension Lucide {
       ])
   }
 
-  /// [rainbow](https://lucide.dev/icons/rainbow)
   public static func rainbow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18630,7 +17305,6 @@ extension Lucide {
       ])
   }
 
-  /// [rat](https://lucide.dev/icons/rat)
   public static func rat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18645,7 +17319,6 @@ extension Lucide {
       ])
   }
 
-  /// [ratio](https://lucide.dev/icons/ratio)
   public static func ratio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18657,7 +17330,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-cent](https://lucide.dev/icons/receipt-cent)
   public static func receiptCent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18670,7 +17342,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-euro](https://lucide.dev/icons/receipt-euro)
   public static func receiptEuro(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18683,7 +17354,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-indian-rupee](https://lucide.dev/icons/receipt-indian-rupee)
   public static func receiptIndianRupee(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18697,7 +17367,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-japanese-yen](https://lucide.dev/icons/receipt-japanese-yen)
   public static func receiptJapaneseYen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18712,7 +17381,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-pound-sterling](https://lucide.dev/icons/receipt-pound-sterling)
   public static func receiptPoundSterling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18726,7 +17394,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-russian-ruble](https://lucide.dev/icons/receipt-russian-ruble)
   public static func receiptRussianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18739,7 +17406,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-swiss-franc](https://lucide.dev/icons/receipt-swiss-franc)
   public static func receiptSwissFranc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18753,7 +17419,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-text](https://lucide.dev/icons/receipt-text)
   public static func receiptText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18767,7 +17432,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt-turkish-lira](https://lucide.dev/icons/receipt-turkish-lira)
   public static func receiptTurkishLira(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18780,7 +17444,6 @@ extension Lucide {
       ])
   }
 
-  /// [receipt](https://lucide.dev/icons/receipt)
   public static func receipt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18793,7 +17456,6 @@ extension Lucide {
       ])
   }
 
-  /// [rectangle-circle](https://lucide.dev/icons/rectangle-circle)
   public static func rectangleCircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18805,7 +17467,6 @@ extension Lucide {
       ])
   }
 
-  /// [rectangle-ellipsis](https://lucide.dev/icons/rectangle-ellipsis)
   public static func rectangleEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18819,7 +17480,6 @@ extension Lucide {
       ])
   }
 
-  /// [rectangle-goggles](https://lucide.dev/icons/rectangle-goggles)
   public static func rectangleGoggles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18830,7 +17490,6 @@ extension Lucide {
       ])
   }
 
-  /// [rectangle-horizontal](https://lucide.dev/icons/rectangle-horizontal)
   public static func rectangleHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18841,7 +17500,6 @@ extension Lucide {
       ])
   }
 
-  /// [rectangle-vertical](https://lucide.dev/icons/rectangle-vertical)
   public static func rectangleVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18852,7 +17510,6 @@ extension Lucide {
       ])
   }
 
-  /// [recycle](https://lucide.dev/icons/recycle)
   public static func recycle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18868,7 +17525,6 @@ extension Lucide {
       ])
   }
 
-  /// [redo-2](https://lucide.dev/icons/redo-2)
   public static func redo2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18880,7 +17536,6 @@ extension Lucide {
       ])
   }
 
-  /// [redo-dot](https://lucide.dev/icons/redo-dot)
   public static func redoDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18893,7 +17548,6 @@ extension Lucide {
       ])
   }
 
-  /// [redo](https://lucide.dev/icons/redo)
   public static func redo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18905,7 +17559,6 @@ extension Lucide {
       ])
   }
 
-  /// [refresh-ccw-dot](https://lucide.dev/icons/refresh-ccw-dot)
   public static func refreshCcwDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18920,7 +17573,6 @@ extension Lucide {
       ])
   }
 
-  /// [refresh-ccw](https://lucide.dev/icons/refresh-ccw)
   public static func refreshCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18934,7 +17586,6 @@ extension Lucide {
       ])
   }
 
-  /// [refresh-cw-off](https://lucide.dev/icons/refresh-cw-off)
   public static func refreshCwOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18951,7 +17602,6 @@ extension Lucide {
       ])
   }
 
-  /// [refresh-cw](https://lucide.dev/icons/refresh-cw)
   public static func refreshCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18965,7 +17615,6 @@ extension Lucide {
       ])
   }
 
-  /// [refrigerator](https://lucide.dev/icons/refrigerator)
   public static func refrigerator(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18978,7 +17627,6 @@ extension Lucide {
       ])
   }
 
-  /// [regex](https://lucide.dev/icons/regex)
   public static func regex(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -18992,7 +17640,6 @@ extension Lucide {
       ])
   }
 
-  /// [remove-formatting](https://lucide.dev/icons/remove-formatting)
   public static func removeFormatting(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19007,7 +17654,6 @@ extension Lucide {
       ])
   }
 
-  /// [repeat-1](https://lucide.dev/icons/repeat-1)
   public static func repeat1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19022,7 +17668,6 @@ extension Lucide {
       ])
   }
 
-  /// [repeat-2](https://lucide.dev/icons/repeat-2)
   public static func repeat2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19036,7 +17681,6 @@ extension Lucide {
       ])
   }
 
-  /// [repeat-off](https://lucide.dev/icons/repeat-off)
   public static func repeatOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19053,7 +17697,6 @@ extension Lucide {
       ])
   }
 
-  /// [repeat](https://lucide.dev/icons/repeat)
   public static func `repeat`(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19067,7 +17710,6 @@ extension Lucide {
       ])
   }
 
-  /// [replace-all](https://lucide.dev/icons/replace-all)
   public static func replaceAll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19086,7 +17728,6 @@ extension Lucide {
       ])
   }
 
-  /// [replace](https://lucide.dev/icons/replace)
   public static func replace(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19103,7 +17744,6 @@ extension Lucide {
       ])
   }
 
-  /// [reply-all](https://lucide.dev/icons/reply-all)
   public static func replyAll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19116,7 +17756,6 @@ extension Lucide {
       ])
   }
 
-  /// [reply](https://lucide.dev/icons/reply)
   public static func reply(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19128,7 +17767,6 @@ extension Lucide {
       ])
   }
 
-  /// [rewind](https://lucide.dev/icons/rewind)
   public static func rewind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19140,7 +17778,6 @@ extension Lucide {
       ])
   }
 
-  /// [ribbon](https://lucide.dev/icons/ribbon)
   public static func ribbon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19155,7 +17792,6 @@ extension Lucide {
       ])
   }
 
-  /// [road](https://lucide.dev/icons/road)
   public static func road(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19169,7 +17805,6 @@ extension Lucide {
       ])
   }
 
-  /// [robot-arm](https://lucide.dev/icons/robot-arm)
   public static func robotArm(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19185,7 +17820,6 @@ extension Lucide {
       ])
   }
 
-  /// [robot-vacuum](https://lucide.dev/icons/robot-vacuum)
   public static func robotVacuum(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19203,7 +17837,6 @@ extension Lucide {
       ])
   }
 
-  /// [rocket](https://lucide.dev/icons/rocket)
   public static func rocket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19217,7 +17850,6 @@ extension Lucide {
       ])
   }
 
-  /// [rocking-chair](https://lucide.dev/icons/rocking-chair)
   public static func rockingChair(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19231,7 +17863,6 @@ extension Lucide {
       ])
   }
 
-  /// [roller-coaster](https://lucide.dev/icons/roller-coaster)
   public static func rollerCoaster(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19248,7 +17879,6 @@ extension Lucide {
       ])
   }
 
-  /// [rose](https://lucide.dev/icons/rose)
   public static func rose(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19263,7 +17893,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-3d](https://lucide.dev/icons/rotate-3d)
   public static func rotate3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19276,7 +17905,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-ccw-clock](https://lucide.dev/icons/rotate-ccw-clock)
   public static func rotateCcwClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19289,7 +17917,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-ccw-key](https://lucide.dev/icons/rotate-ccw-key)
   public static func rotateCcwKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19304,7 +17931,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-ccw-square](https://lucide.dev/icons/rotate-ccw-square)
   public static func rotateCcwSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19317,7 +17943,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-ccw](https://lucide.dev/icons/rotate-ccw)
   public static func rotateCcw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19329,7 +17954,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-cw-clock](https://lucide.dev/icons/rotate-cw-clock)
   public static func rotateCwClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19342,7 +17966,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-cw-fading-clock](https://lucide.dev/icons/rotate-cw-fading-clock)
   public static func rotateCwFadingClock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19362,7 +17985,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-cw-square](https://lucide.dev/icons/rotate-cw-square)
   public static func rotateCwSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19375,7 +17997,6 @@ extension Lucide {
       ])
   }
 
-  /// [rotate-cw](https://lucide.dev/icons/rotate-cw)
   public static func rotateCw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19387,7 +18008,6 @@ extension Lucide {
       ])
   }
 
-  /// [route-off](https://lucide.dev/icons/route-off)
   public static func routeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19404,7 +18024,6 @@ extension Lucide {
       ])
   }
 
-  /// [route](https://lucide.dev/icons/route)
   public static func route(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19417,7 +18036,6 @@ extension Lucide {
       ])
   }
 
-  /// [router](https://lucide.dev/icons/router)
   public static func router(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19433,7 +18051,6 @@ extension Lucide {
       ])
   }
 
-  /// [rows-2](https://lucide.dev/icons/rows-2)
   public static func rows2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19445,7 +18062,6 @@ extension Lucide {
       ])
   }
 
-  /// [rows-3](https://lucide.dev/icons/rows-3)
   public static func rows3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19458,7 +18074,6 @@ extension Lucide {
       ])
   }
 
-  /// [rows-4](https://lucide.dev/icons/rows-4)
   public static func rows4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19472,7 +18087,6 @@ extension Lucide {
       ])
   }
 
-  /// [rss](https://lucide.dev/icons/rss)
   public static func rss(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19485,7 +18099,6 @@ extension Lucide {
       ])
   }
 
-  /// [rugby-ball](https://lucide.dev/icons/rugby-ball)
   public static func rugbyBall(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19500,7 +18113,6 @@ extension Lucide {
       ])
   }
 
-  /// [ruler-dimension-line](https://lucide.dev/icons/ruler-dimension-line)
   public static func rulerDimensionLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19518,7 +18130,6 @@ extension Lucide {
       ])
   }
 
-  /// [ruler](https://lucide.dev/icons/ruler)
   public static func ruler(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19533,7 +18144,6 @@ extension Lucide {
       ])
   }
 
-  /// [russian-ruble](https://lucide.dev/icons/russian-ruble)
   public static func russianRuble(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19545,7 +18155,6 @@ extension Lucide {
       ])
   }
 
-  /// [sailboat](https://lucide.dev/icons/sailboat)
   public static func sailboat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19558,7 +18167,6 @@ extension Lucide {
       ])
   }
 
-  /// [salad](https://lucide.dev/icons/salad)
   public static func salad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19572,7 +18180,6 @@ extension Lucide {
       ])
   }
 
-  /// [sandwich](https://lucide.dev/icons/sandwich)
   public static func sandwich(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19587,7 +18194,6 @@ extension Lucide {
       ])
   }
 
-  /// [satellite-dish](https://lucide.dev/icons/satellite-dish)
   public static func satelliteDish(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19601,7 +18207,6 @@ extension Lucide {
       ])
   }
 
-  /// [satellite](https://lucide.dev/icons/satellite)
   public static func satellite(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19616,7 +18221,6 @@ extension Lucide {
       ])
   }
 
-  /// [saudi-riyal](https://lucide.dev/icons/saudi-riyal)
   public static func saudiRiyal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19630,7 +18234,6 @@ extension Lucide {
       ])
   }
 
-  /// [save-all](https://lucide.dev/icons/save-all)
   public static func saveAll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19644,7 +18247,6 @@ extension Lucide {
       ])
   }
 
-  /// [save-check](https://lucide.dev/icons/save-check)
   public static func saveCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19658,7 +18260,6 @@ extension Lucide {
       ])
   }
 
-  /// [save-off](https://lucide.dev/icons/save-off)
   public static func saveOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19674,7 +18275,6 @@ extension Lucide {
       ])
   }
 
-  /// [save-pen](https://lucide.dev/icons/save-pen)
   public static func savePen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19688,7 +18288,6 @@ extension Lucide {
       ])
   }
 
-  /// [save-plus](https://lucide.dev/icons/save-plus)
   public static func savePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19703,7 +18302,6 @@ extension Lucide {
       ])
   }
 
-  /// [save](https://lucide.dev/icons/save)
   public static func save(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19716,7 +18314,6 @@ extension Lucide {
       ])
   }
 
-  /// [scale-3d](https://lucide.dev/icons/scale-3d)
   public static func scale3d(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19730,7 +18327,6 @@ extension Lucide {
       ])
   }
 
-  /// [scale](https://lucide.dev/icons/scale)
   public static func scale(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19745,7 +18341,6 @@ extension Lucide {
       ])
   }
 
-  /// [scaling](https://lucide.dev/icons/scaling)
   public static func scaling(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19759,7 +18354,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-barcode](https://lucide.dev/icons/scan-barcode)
   public static func scanBarcode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19776,7 +18370,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-box](https://lucide.dev/icons/scan-box)
   public static func scanBox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19793,7 +18386,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-eye](https://lucide.dev/icons/scan-eye)
   public static func scanEye(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19809,7 +18401,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-face](https://lucide.dev/icons/scan-face)
   public static func scanFace(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19826,7 +18417,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-heart](https://lucide.dev/icons/scan-heart)
   public static func scanHeart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19841,7 +18431,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-line](https://lucide.dev/icons/scan-line)
   public static func scanLine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19856,7 +18445,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-qr-code](https://lucide.dev/icons/scan-qr-code)
   public static func scanQrCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19874,7 +18462,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-search](https://lucide.dev/icons/scan-search)
   public static func scanSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19890,7 +18477,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-square](https://lucide.dev/icons/scan-square)
   public static func scanSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19905,7 +18491,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan-text](https://lucide.dev/icons/scan-text)
   public static func scanText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19922,7 +18507,6 @@ extension Lucide {
       ])
   }
 
-  /// [scan](https://lucide.dev/icons/scan)
   public static func scan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19936,7 +18520,6 @@ extension Lucide {
       ])
   }
 
-  /// [school](https://lucide.dev/icons/school)
   public static func school(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19952,7 +18535,6 @@ extension Lucide {
       ])
   }
 
-  /// [scissors-line-dashed](https://lucide.dev/icons/scissors-line-dashed)
   public static func scissorsLineDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19969,7 +18551,6 @@ extension Lucide {
       ])
   }
 
-  /// [scissors](https://lucide.dev/icons/scissors)
   public static func scissors(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19984,7 +18565,6 @@ extension Lucide {
       ])
   }
 
-  /// [scooter](https://lucide.dev/icons/scooter)
   public static func scooter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -19998,7 +18578,6 @@ extension Lucide {
       ])
   }
 
-  /// [scratch-blocks](https://lucide.dev/icons/scratch-blocks)
   public static func scratchBlocks(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20010,7 +18589,6 @@ extension Lucide {
       ])
   }
 
-  /// [screen-share-off](https://lucide.dev/icons/screen-share-off)
   public static func screenShareOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20025,7 +18603,6 @@ extension Lucide {
       ])
   }
 
-  /// [screen-share](https://lucide.dev/icons/screen-share)
   public static func screenShare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20040,7 +18617,6 @@ extension Lucide {
       ])
   }
 
-  /// [screw](https://lucide.dev/icons/screw)
   public static func screw(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20055,7 +18631,6 @@ extension Lucide {
       ])
   }
 
-  /// [scroll-text](https://lucide.dev/icons/scroll-text)
   public static func scrollText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20069,7 +18644,6 @@ extension Lucide {
       ])
   }
 
-  /// [scroll](https://lucide.dev/icons/scroll)
   public static func scroll(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20081,7 +18655,6 @@ extension Lucide {
       ])
   }
 
-  /// [search-alert](https://lucide.dev/icons/search-alert)
   public static func searchAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20095,7 +18668,6 @@ extension Lucide {
       ])
   }
 
-  /// [search-check](https://lucide.dev/icons/search-check)
   public static func searchCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20108,7 +18680,6 @@ extension Lucide {
       ])
   }
 
-  /// [search-code](https://lucide.dev/icons/search-code)
   public static func searchCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20122,7 +18693,6 @@ extension Lucide {
       ])
   }
 
-  /// [search-slash](https://lucide.dev/icons/search-slash)
   public static func searchSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20135,7 +18705,6 @@ extension Lucide {
       ])
   }
 
-  /// [search-x](https://lucide.dev/icons/search-x)
   public static func searchX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20149,7 +18718,6 @@ extension Lucide {
       ])
   }
 
-  /// [search](https://lucide.dev/icons/search)
   public static func search(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20161,7 +18729,6 @@ extension Lucide {
       ])
   }
 
-  /// [section](https://lucide.dev/icons/section)
   public static func section(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20173,7 +18740,6 @@ extension Lucide {
       ])
   }
 
-  /// [send-horizontal](https://lucide.dev/icons/send-horizontal)
   public static func sendHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20185,7 +18751,6 @@ extension Lucide {
       ])
   }
 
-  /// [send-to-back](https://lucide.dev/icons/send-to-back)
   public static func sendToBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20199,7 +18764,6 @@ extension Lucide {
       ])
   }
 
-  /// [send](https://lucide.dev/icons/send)
   public static func send(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20211,7 +18775,6 @@ extension Lucide {
       ])
   }
 
-  /// [separator-horizontal](https://lucide.dev/icons/separator-horizontal)
   public static func separatorHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20224,7 +18787,6 @@ extension Lucide {
       ])
   }
 
-  /// [separator-vertical](https://lucide.dev/icons/separator-vertical)
   public static func separatorVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20237,7 +18799,6 @@ extension Lucide {
       ])
   }
 
-  /// [server-cog](https://lucide.dev/icons/server-cog)
   public static func serverCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20259,7 +18820,6 @@ extension Lucide {
       ])
   }
 
-  /// [server-crash](https://lucide.dev/icons/server-crash)
   public static func serverCrash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20274,7 +18834,6 @@ extension Lucide {
       ])
   }
 
-  /// [server-nas](https://lucide.dev/icons/server-nas)
   public static func serverNas(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20290,7 +18849,6 @@ extension Lucide {
       ])
   }
 
-  /// [server-off](https://lucide.dev/icons/server-off)
   public static func serverOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20306,7 +18864,6 @@ extension Lucide {
       ])
   }
 
-  /// [server-plus](https://lucide.dev/icons/server-plus)
   public static func serverPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20322,7 +18879,6 @@ extension Lucide {
       ])
   }
 
-  /// [server](https://lucide.dev/icons/server)
   public static func server(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20336,7 +18892,6 @@ extension Lucide {
       ])
   }
 
-  /// [settings-2](https://lucide.dev/icons/settings-2)
   public static func settings2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20350,7 +18905,6 @@ extension Lucide {
       ])
   }
 
-  /// [settings](https://lucide.dev/icons/settings)
   public static func settings(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20362,7 +18916,6 @@ extension Lucide {
       ])
   }
 
-  /// [shapes](https://lucide.dev/icons/shapes)
   public static func shapes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20375,7 +18928,6 @@ extension Lucide {
       ])
   }
 
-  /// [share-2](https://lucide.dev/icons/share-2)
   public static func share2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20390,7 +18942,6 @@ extension Lucide {
       ])
   }
 
-  /// [share](https://lucide.dev/icons/share)
   public static func share(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20403,7 +18954,6 @@ extension Lucide {
       ])
   }
 
-  /// [sheet](https://lucide.dev/icons/sheet)
   public static func sheet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20418,7 +18968,6 @@ extension Lucide {
       ])
   }
 
-  /// [shell](https://lucide.dev/icons/shell)
   public static func shell(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20429,7 +18978,6 @@ extension Lucide {
       ])
   }
 
-  /// [shelving-unit](https://lucide.dev/icons/shelving-unit)
   public static func shelvingUnit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20446,7 +18994,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-alert](https://lucide.dev/icons/shield-alert)
   public static func shieldAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20459,7 +19006,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-ban](https://lucide.dev/icons/shield-ban)
   public static func shieldBan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20471,7 +19017,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-check](https://lucide.dev/icons/shield-check)
   public static func shieldCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20483,7 +19028,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-cog-corner](https://lucide.dev/icons/shield-cog-corner)
   public static func shieldCogCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20503,7 +19047,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-cog](https://lucide.dev/icons/shield-cog)
   public static func shieldCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20523,7 +19066,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-ellipsis](https://lucide.dev/icons/shield-ellipsis)
   public static func shieldEllipsis(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20537,7 +19079,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-half](https://lucide.dev/icons/shield-half)
   public static func shieldHalf(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20549,7 +19090,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-house](https://lucide.dev/icons/shield-house)
   public static func shieldHouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20562,7 +19102,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-keyhole](https://lucide.dev/icons/shield-keyhole)
   public static func shieldKeyhole(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20575,7 +19114,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-lock](https://lucide.dev/icons/shield-lock)
   public static func shieldLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20588,7 +19126,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-minus](https://lucide.dev/icons/shield-minus)
   public static func shieldMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20600,7 +19137,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-off](https://lucide.dev/icons/shield-off)
   public static func shieldOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20613,7 +19149,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-plus](https://lucide.dev/icons/shield-plus)
   public static func shieldPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20626,7 +19161,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-question-mark](https://lucide.dev/icons/shield-question-mark)
   public static func shieldQuestionMark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20639,7 +19173,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-user](https://lucide.dev/icons/shield-user)
   public static func shieldUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20652,7 +19185,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield-x](https://lucide.dev/icons/shield-x)
   public static func shieldX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20665,7 +19197,6 @@ extension Lucide {
       ])
   }
 
-  /// [shield](https://lucide.dev/icons/shield)
   public static func shield(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20676,7 +19207,6 @@ extension Lucide {
       ])
   }
 
-  /// [ship-cargo](https://lucide.dev/icons/ship-cargo)
   public static func shipCargo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20691,7 +19221,6 @@ extension Lucide {
       ])
   }
 
-  /// [ship-wheel](https://lucide.dev/icons/ship-wheel)
   public static func shipWheel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20711,7 +19240,6 @@ extension Lucide {
       ])
   }
 
-  /// [ship](https://lucide.dev/icons/ship)
   public static func ship(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20726,7 +19254,6 @@ extension Lucide {
       ])
   }
 
-  /// [shirt](https://lucide.dev/icons/shirt)
   public static func shirt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20737,7 +19264,6 @@ extension Lucide {
       ])
   }
 
-  /// [shopping-bag](https://lucide.dev/icons/shopping-bag)
   public static func shoppingBag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20750,7 +19276,6 @@ extension Lucide {
       ])
   }
 
-  /// [shopping-basket](https://lucide.dev/icons/shopping-basket)
   public static func shoppingBasket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20767,7 +19292,6 @@ extension Lucide {
       ])
   }
 
-  /// [shopping-cart-minus](https://lucide.dev/icons/shopping-cart-minus)
   public static func shoppingCartMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20783,7 +19307,6 @@ extension Lucide {
       ])
   }
 
-  /// [shopping-cart-plus](https://lucide.dev/icons/shopping-cart-plus)
   public static func shoppingCartPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20800,7 +19323,6 @@ extension Lucide {
       ])
   }
 
-  /// [shopping-cart](https://lucide.dev/icons/shopping-cart)
   public static func shoppingCart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20814,7 +19336,6 @@ extension Lucide {
       ])
   }
 
-  /// [shovel](https://lucide.dev/icons/shovel)
   public static func shovel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20827,7 +19348,6 @@ extension Lucide {
       ])
   }
 
-  /// [shower-head](https://lucide.dev/icons/shower-head)
   public static func showerHead(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20847,7 +19367,6 @@ extension Lucide {
       ])
   }
 
-  /// [shredder](https://lucide.dev/icons/shredder)
   public static func shredder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20864,7 +19383,6 @@ extension Lucide {
       ])
   }
 
-  /// [shrimp-off](https://lucide.dev/icons/shrimp-off)
   public static func shrimpOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20881,7 +19399,6 @@ extension Lucide {
       ])
   }
 
-  /// [shrimp](https://lucide.dev/icons/shrimp)
   public static func shrimp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20896,7 +19413,6 @@ extension Lucide {
       ])
   }
 
-  /// [shrink](https://lucide.dev/icons/shrink)
   public static func shrink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20910,7 +19426,6 @@ extension Lucide {
       ])
   }
 
-  /// [shrub](https://lucide.dev/icons/shrub)
   public static func shrub(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20923,7 +19438,6 @@ extension Lucide {
       ])
   }
 
-  /// [shuffle](https://lucide.dev/icons/shuffle)
   public static func shuffle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20938,7 +19452,6 @@ extension Lucide {
       ])
   }
 
-  /// [sigma](https://lucide.dev/icons/sigma)
   public static func sigma(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20949,7 +19462,6 @@ extension Lucide {
       ])
   }
 
-  /// [signal-high](https://lucide.dev/icons/signal-high)
   public static func signalHigh(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20963,7 +19475,6 @@ extension Lucide {
       ])
   }
 
-  /// [signal-low](https://lucide.dev/icons/signal-low)
   public static func signalLow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20975,7 +19486,6 @@ extension Lucide {
       ])
   }
 
-  /// [signal-medium](https://lucide.dev/icons/signal-medium)
   public static func signalMedium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20988,7 +19498,6 @@ extension Lucide {
       ])
   }
 
-  /// [signal-zero](https://lucide.dev/icons/signal-zero)
   public static func signalZero(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -20999,7 +19508,6 @@ extension Lucide {
       ])
   }
 
-  /// [signal](https://lucide.dev/icons/signal)
   public static func signal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21014,7 +19522,6 @@ extension Lucide {
       ])
   }
 
-  /// [signature](https://lucide.dev/icons/signature)
   public static func signature(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21026,7 +19533,6 @@ extension Lucide {
       ])
   }
 
-  /// [signpost-big](https://lucide.dev/icons/signpost-big)
   public static func signpostBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21040,7 +19546,6 @@ extension Lucide {
       ])
   }
 
-  /// [signpost](https://lucide.dev/icons/signpost)
   public static func signpost(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21053,7 +19558,6 @@ extension Lucide {
       ])
   }
 
-  /// [siren](https://lucide.dev/icons/siren)
   public static func siren(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21071,7 +19575,6 @@ extension Lucide {
       ])
   }
 
-  /// [sixteenth-notes](https://lucide.dev/icons/sixteenth-notes)
   public static func sixteenthNotes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21085,7 +19588,6 @@ extension Lucide {
       ])
   }
 
-  /// [skip-back](https://lucide.dev/icons/skip-back)
   public static func skipBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21097,7 +19599,6 @@ extension Lucide {
       ])
   }
 
-  /// [skip-forward](https://lucide.dev/icons/skip-forward)
   public static func skipForward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21109,7 +19610,6 @@ extension Lucide {
       ])
   }
 
-  /// [skull](https://lucide.dev/icons/skull)
   public static func skull(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21123,7 +19623,6 @@ extension Lucide {
       ])
   }
 
-  /// [slash](https://lucide.dev/icons/slash)
   public static func slash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21134,7 +19633,6 @@ extension Lucide {
       ])
   }
 
-  /// [slice](https://lucide.dev/icons/slice)
   public static func slice(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21145,7 +19643,6 @@ extension Lucide {
       ])
   }
 
-  /// [sliders-horizontal](https://lucide.dev/icons/sliders-horizontal)
   public static func slidersHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21164,7 +19661,6 @@ extension Lucide {
       ])
   }
 
-  /// [sliders-vertical](https://lucide.dev/icons/sliders-vertical)
   public static func slidersVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21183,7 +19679,6 @@ extension Lucide {
       ])
   }
 
-  /// [smartphone-charging](https://lucide.dev/icons/smartphone-charging)
   public static func smartphoneCharging(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21195,7 +19690,6 @@ extension Lucide {
       ])
   }
 
-  /// [smartphone-nfc](https://lucide.dev/icons/smartphone-nfc)
   public static func smartphoneNfc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21209,7 +19703,6 @@ extension Lucide {
       ])
   }
 
-  /// [smartphone-user-round](https://lucide.dev/icons/smartphone-user-round)
   public static func smartphoneUserRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21223,7 +19716,6 @@ extension Lucide {
       ])
   }
 
-  /// [smartphone](https://lucide.dev/icons/smartphone)
   public static func smartphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21235,7 +19727,6 @@ extension Lucide {
       ])
   }
 
-  /// [snail](https://lucide.dev/icons/snail)
   public static func snail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21250,7 +19741,6 @@ extension Lucide {
       ])
   }
 
-  /// [snowflake](https://lucide.dev/icons/snowflake)
   public static func snowflake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21272,7 +19762,6 @@ extension Lucide {
       ])
   }
 
-  /// [soap-dispenser-droplet](https://lucide.dev/icons/soap-dispenser-droplet)
   public static func soapDispenserDroplet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21286,7 +19775,6 @@ extension Lucide {
       ])
   }
 
-  /// [sofa](https://lucide.dev/icons/sofa)
   public static func sofa(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21301,7 +19789,6 @@ extension Lucide {
       ])
   }
 
-  /// [solar-panel](https://lucide.dev/icons/solar-panel)
   public static func solarPanel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21318,7 +19805,6 @@ extension Lucide {
       ])
   }
 
-  /// [soup](https://lucide.dev/icons/soup)
   public static func soup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21334,7 +19820,6 @@ extension Lucide {
       ])
   }
 
-  /// [space](https://lucide.dev/icons/space)
   public static func space(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21345,7 +19830,6 @@ extension Lucide {
       ])
   }
 
-  /// [spade](https://lucide.dev/icons/spade)
   public static func spade(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21357,7 +19841,6 @@ extension Lucide {
       ])
   }
 
-  /// [sparkle](https://lucide.dev/icons/sparkle)
   public static func sparkle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21368,7 +19851,6 @@ extension Lucide {
       ])
   }
 
-  /// [sparkles](https://lucide.dev/icons/sparkles)
   public static func sparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21382,7 +19864,6 @@ extension Lucide {
       ])
   }
 
-  /// [speaker](https://lucide.dev/icons/speaker)
   public static func speaker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21396,7 +19877,6 @@ extension Lucide {
       ])
   }
 
-  /// [speech](https://lucide.dev/icons/speech)
   public static func speech(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21409,7 +19889,6 @@ extension Lucide {
       ])
   }
 
-  /// [spell-check-2](https://lucide.dev/icons/spell-check-2)
   public static func spellCheck2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21422,7 +19901,6 @@ extension Lucide {
       ])
   }
 
-  /// [spell-check](https://lucide.dev/icons/spell-check)
   public static func spellCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21435,7 +19913,6 @@ extension Lucide {
       ])
   }
 
-  /// [spline-pointer](https://lucide.dev/icons/spline-pointer)
   public static func splinePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21449,7 +19926,6 @@ extension Lucide {
       ])
   }
 
-  /// [spline](https://lucide.dev/icons/spline)
   public static func spline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21462,7 +19938,6 @@ extension Lucide {
       ])
   }
 
-  /// [split](https://lucide.dev/icons/split)
   public static func split(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21476,7 +19951,6 @@ extension Lucide {
       ])
   }
 
-  /// [spool](https://lucide.dev/icons/spool)
   public static func spool(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21488,7 +19962,6 @@ extension Lucide {
       ])
   }
 
-  /// [sport-shoe](https://lucide.dev/icons/sport-shoe)
   public static func sportShoe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21501,7 +19974,6 @@ extension Lucide {
       ])
   }
 
-  /// [spotlight](https://lucide.dev/icons/spotlight)
   public static func spotlight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21516,7 +19988,6 @@ extension Lucide {
       ])
   }
 
-  /// [spray-can](https://lucide.dev/icons/spray-can)
   public static func sprayCan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21536,7 +20007,6 @@ extension Lucide {
       ])
   }
 
-  /// [sprout](https://lucide.dev/icons/sprout)
   public static func sprout(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21549,7 +20019,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-activity](https://lucide.dev/icons/square-activity)
   public static func squareActivity(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21561,7 +20030,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-down-left](https://lucide.dev/icons/square-arrow-down-left)
   public static func squareArrowDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21574,7 +20042,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-down-right](https://lucide.dev/icons/square-arrow-down-right)
   public static func squareArrowDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21587,7 +20054,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-down](https://lucide.dev/icons/square-arrow-down)
   public static func squareArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21600,7 +20066,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-left](https://lucide.dev/icons/square-arrow-left)
   public static func squareArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21613,7 +20078,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-out-down-left](https://lucide.dev/icons/square-arrow-out-down-left)
   public static func squareArrowOutDownLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21626,7 +20090,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-out-down-right](https://lucide.dev/icons/square-arrow-out-down-right)
   public static func squareArrowOutDownRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21639,7 +20102,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-out-up-left](https://lucide.dev/icons/square-arrow-out-up-left)
   public static func squareArrowOutUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21652,7 +20114,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-out-up-right](https://lucide.dev/icons/square-arrow-out-up-right)
   public static func squareArrowOutUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21665,7 +20126,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-right-enter](https://lucide.dev/icons/square-arrow-right-enter)
   public static func squareArrowRightEnter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21678,7 +20138,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-right-exit](https://lucide.dev/icons/square-arrow-right-exit)
   public static func squareArrowRightExit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21691,7 +20150,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-right](https://lucide.dev/icons/square-arrow-right)
   public static func squareArrowRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21704,7 +20162,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-up-left](https://lucide.dev/icons/square-arrow-up-left)
   public static func squareArrowUpLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21717,7 +20174,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-up-right](https://lucide.dev/icons/square-arrow-up-right)
   public static func squareArrowUpRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21730,7 +20186,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-arrow-up](https://lucide.dev/icons/square-arrow-up)
   public static func squareArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21743,7 +20198,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-asterisk](https://lucide.dev/icons/square-asterisk)
   public static func squareAsterisk(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21757,7 +20211,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-bookmark](https://lucide.dev/icons/square-bookmark)
   public static func squareBookmark(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21769,7 +20222,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-bottom-dashed-scissors](https://lucide.dev/icons/square-bottom-dashed-scissors)
   public static func squareBottomDashedScissors(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21787,7 +20239,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-centerline-dashed-horizontal](https://lucide.dev/icons/square-centerline-dashed-horizontal)
   public static func squareCenterlineDashedHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21803,7 +20254,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-centerline-dashed-vertical](https://lucide.dev/icons/square-centerline-dashed-vertical)
   public static func squareCenterlineDashedVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21819,7 +20269,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-chart-gantt](https://lucide.dev/icons/square-chart-gantt)
   public static func squareChartGantt(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21833,7 +20282,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-check-big](https://lucide.dev/icons/square-check-big)
   public static func squareCheckBig(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21845,7 +20293,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-check](https://lucide.dev/icons/square-check)
   public static func squareCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21857,7 +20304,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-chevron-down](https://lucide.dev/icons/square-chevron-down)
   public static func squareChevronDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21869,7 +20315,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-chevron-left](https://lucide.dev/icons/square-chevron-left)
   public static func squareChevronLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21881,7 +20326,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-chevron-right](https://lucide.dev/icons/square-chevron-right)
   public static func squareChevronRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21893,7 +20337,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-chevron-up](https://lucide.dev/icons/square-chevron-up)
   public static func squareChevronUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21905,7 +20348,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-code](https://lucide.dev/icons/square-code)
   public static func squareCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21918,7 +20360,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-bottom-code](https://lucide.dev/icons/square-dashed-bottom-code)
   public static func squareDashedBottomCode(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21933,7 +20374,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-bottom](https://lucide.dev/icons/square-dashed-bottom)
   public static func squareDashedBottom(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21946,7 +20386,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-kanban](https://lucide.dev/icons/square-dashed-kanban)
   public static func squareDashedKanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21971,7 +20410,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-mouse-pointer](https://lucide.dev/icons/square-dashed-mouse-pointer)
   public static func squareDashedMousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -21991,7 +20429,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-plus](https://lucide.dev/icons/square-dashed-plus)
   public static func squareDashedPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22015,7 +20452,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-text](https://lucide.dev/icons/square-dashed-text)
   public static func squareDashedText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22040,7 +20476,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-top-solid](https://lucide.dev/icons/square-dashed-top-solid)
   public static func squareDashedTopSolid(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22059,7 +20494,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-x-corner](https://lucide.dev/icons/square-dashed-x-corner)
   public static func squareDashedXCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22080,7 +20514,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed-x](https://lucide.dev/icons/square-dashed-x)
   public static func squareDashedX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22104,7 +20537,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dashed](https://lucide.dev/icons/square-dashed)
   public static func squareDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22126,7 +20558,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dimensions](https://lucide.dev/icons/square-dimensions)
   public static func squareDimensions(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22139,7 +20570,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-divide](https://lucide.dev/icons/square-divide)
   public static func squareDivide(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22153,7 +20583,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-dot](https://lucide.dev/icons/square-dot)
   public static func squareDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22165,7 +20594,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-equal](https://lucide.dev/icons/square-equal)
   public static func squareEqual(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22178,7 +20606,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-exclamation-point](https://lucide.dev/icons/square-exclamation-point)
   public static func squareExclamationPoint(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22191,7 +20618,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-function](https://lucide.dev/icons/square-function)
   public static func squareFunction(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22204,7 +20630,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-kanban](https://lucide.dev/icons/square-kanban)
   public static func squareKanban(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22218,7 +20643,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-library](https://lucide.dev/icons/square-library)
   public static func squareLibrary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22232,7 +20656,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-m](https://lucide.dev/icons/square-m)
   public static func squareM(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22244,7 +20667,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-menu](https://lucide.dev/icons/square-menu)
   public static func squareMenu(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22258,7 +20680,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-minus](https://lucide.dev/icons/square-minus)
   public static func squareMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22270,7 +20691,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-mouse-pointer](https://lucide.dev/icons/square-mouse-pointer)
   public static func squareMousePointer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22282,7 +20702,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-off](https://lucide.dev/icons/square-off)
   public static func squareOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22295,7 +20714,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-parking-off](https://lucide.dev/icons/square-parking-off)
   public static func squareParkingOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22310,7 +20728,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-parking](https://lucide.dev/icons/square-parking)
   public static func squareParking(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22322,7 +20739,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-pause](https://lucide.dev/icons/square-pause)
   public static func squarePause(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22335,7 +20751,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-pen](https://lucide.dev/icons/square-pen)
   public static func squarePen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22347,7 +20762,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-percent](https://lucide.dev/icons/square-percent)
   public static func squarePercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22361,7 +20775,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-pi](https://lucide.dev/icons/square-pi)
   public static func squarePi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22375,7 +20788,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-pilcrow](https://lucide.dev/icons/square-pilcrow)
   public static func squarePilcrow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22389,7 +20801,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-play](https://lucide.dev/icons/square-play)
   public static func squarePlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22401,7 +20812,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-plus](https://lucide.dev/icons/square-plus)
   public static func squarePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22414,7 +20824,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-power](https://lucide.dev/icons/square-power)
   public static func squarePower(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22427,7 +20836,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-radical](https://lucide.dev/icons/square-radical)
   public static func squareRadical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22439,7 +20847,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-round-corner](https://lucide.dev/icons/square-round-corner)
   public static func squareRoundCorner(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22451,7 +20858,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-scissors](https://lucide.dev/icons/square-scissors)
   public static func squareScissors(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22467,7 +20873,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-sigma](https://lucide.dev/icons/square-sigma)
   public static func squareSigma(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22479,7 +20884,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-slash](https://lucide.dev/icons/square-slash)
   public static func squareSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22491,7 +20895,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-sparkles](https://lucide.dev/icons/square-sparkles)
   public static func squareSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22505,7 +20908,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-split-horizontal](https://lucide.dev/icons/square-split-horizontal)
   public static func squareSplitHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22518,7 +20920,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-split-vertical](https://lucide.dev/icons/square-split-vertical)
   public static func squareSplitVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22531,7 +20932,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-square](https://lucide.dev/icons/square-square)
   public static func squareSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22543,7 +20943,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-stack](https://lucide.dev/icons/square-stack)
   public static func squareStack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22556,7 +20955,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-star](https://lucide.dev/icons/square-star)
   public static func squareStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22568,7 +20966,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-stop](https://lucide.dev/icons/square-stop)
   public static func squareStop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22580,7 +20977,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-terminal](https://lucide.dev/icons/square-terminal)
   public static func squareTerminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22593,7 +20989,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-text](https://lucide.dev/icons/square-text)
   public static func squareText(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22607,7 +21002,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-user-round](https://lucide.dev/icons/square-user-round)
   public static func squareUserRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22620,7 +21014,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-user](https://lucide.dev/icons/square-user)
   public static func squareUser(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22633,7 +21026,6 @@ extension Lucide {
       ])
   }
 
-  /// [square-x](https://lucide.dev/icons/square-x)
   public static func squareX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22646,7 +21038,6 @@ extension Lucide {
       ])
   }
 
-  /// [square](https://lucide.dev/icons/square)
   public static func square(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22657,7 +21048,6 @@ extension Lucide {
       ])
   }
 
-  /// [squares-exclude](https://lucide.dev/icons/squares-exclude)
   public static func squaresExclude(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22669,7 +21059,6 @@ extension Lucide {
       ])
   }
 
-  /// [squares-intersect](https://lucide.dev/icons/squares-intersect)
   public static func squaresIntersect(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22690,7 +21079,6 @@ extension Lucide {
       ])
   }
 
-  /// [squares-subtract](https://lucide.dev/icons/squares-subtract)
   public static func squaresSubtract(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22706,7 +21094,6 @@ extension Lucide {
       ])
   }
 
-  /// [squares-unite](https://lucide.dev/icons/squares-unite)
   public static func squaresUnite(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22717,7 +21104,6 @@ extension Lucide {
       ])
   }
 
-  /// [squircle-dashed](https://lucide.dev/icons/squircle-dashed)
   public static func squircleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22735,7 +21121,6 @@ extension Lucide {
       ])
   }
 
-  /// [squircle](https://lucide.dev/icons/squircle)
   public static func squircle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22746,7 +21131,6 @@ extension Lucide {
       ])
   }
 
-  /// [squirrel](https://lucide.dev/icons/squirrel)
   public static func squirrel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22760,7 +21144,6 @@ extension Lucide {
       ])
   }
 
-  /// [stamp](https://lucide.dev/icons/stamp)
   public static func stamp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22773,7 +21156,6 @@ extension Lucide {
       ])
   }
 
-  /// [star-check](https://lucide.dev/icons/star-check)
   public static func starCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22785,7 +21167,6 @@ extension Lucide {
       ])
   }
 
-  /// [star-half](https://lucide.dev/icons/star-half)
   public static func starHalf(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22796,7 +21177,6 @@ extension Lucide {
       ])
   }
 
-  /// [star-minus](https://lucide.dev/icons/star-minus)
   public static func starMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22808,7 +21188,6 @@ extension Lucide {
       ])
   }
 
-  /// [star-off](https://lucide.dev/icons/star-off)
   public static func starOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22821,7 +21200,6 @@ extension Lucide {
       ])
   }
 
-  /// [star-plus](https://lucide.dev/icons/star-plus)
   public static func starPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22834,7 +21212,6 @@ extension Lucide {
       ])
   }
 
-  /// [star-x](https://lucide.dev/icons/star-x)
   public static func starX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22847,7 +21224,6 @@ extension Lucide {
       ])
   }
 
-  /// [star](https://lucide.dev/icons/star)
   public static func star(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22858,7 +21234,6 @@ extension Lucide {
       ])
   }
 
-  /// [step-back](https://lucide.dev/icons/step-back)
   public static func stepBack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22870,7 +21245,6 @@ extension Lucide {
       ])
   }
 
-  /// [step-forward](https://lucide.dev/icons/step-forward)
   public static func stepForward(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22882,7 +21256,6 @@ extension Lucide {
       ])
   }
 
-  /// [stethoscope](https://lucide.dev/icons/stethoscope)
   public static func stethoscope(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22897,7 +21270,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticker](https://lucide.dev/icons/sticker)
   public static func sticker(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22912,7 +21284,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-note-check](https://lucide.dev/icons/sticky-note-check)
   public static func stickyNoteCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22925,7 +21296,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-note-minus](https://lucide.dev/icons/sticky-note-minus)
   public static func stickyNoteMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22938,7 +21308,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-note-off](https://lucide.dev/icons/sticky-note-off)
   public static func stickyNoteOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22952,7 +21321,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-note-plus](https://lucide.dev/icons/sticky-note-plus)
   public static func stickyNotePlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22966,7 +21334,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-note-x](https://lucide.dev/icons/sticky-note-x)
   public static func stickyNoteX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22980,7 +21347,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-note](https://lucide.dev/icons/sticky-note)
   public static func stickyNote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -22992,7 +21358,6 @@ extension Lucide {
       ])
   }
 
-  /// [sticky-notes](https://lucide.dev/icons/sticky-notes)
   public static func stickyNotes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23006,7 +21371,6 @@ extension Lucide {
       ])
   }
 
-  /// [stone](https://lucide.dev/icons/stone)
   public static func stone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23019,7 +21383,6 @@ extension Lucide {
       ])
   }
 
-  /// [store](https://lucide.dev/icons/store)
   public static func store(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23032,7 +21395,6 @@ extension Lucide {
       ])
   }
 
-  /// [stretch-horizontal](https://lucide.dev/icons/stretch-horizontal)
   public static func stretchHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23044,7 +21406,6 @@ extension Lucide {
       ])
   }
 
-  /// [stretch-vertical](https://lucide.dev/icons/stretch-vertical)
   public static func stretchVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23056,7 +21417,6 @@ extension Lucide {
       ])
   }
 
-  /// [strikethrough](https://lucide.dev/icons/strikethrough)
   public static func strikethrough(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23069,7 +21429,6 @@ extension Lucide {
       ])
   }
 
-  /// [subscript](https://lucide.dev/icons/subscript)
   public static func `subscript`(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23082,7 +21441,6 @@ extension Lucide {
       ])
   }
 
-  /// [summary](https://lucide.dev/icons/summary)
   public static func summary(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23097,7 +21455,6 @@ extension Lucide {
       ])
   }
 
-  /// [sun-dim](https://lucide.dev/icons/sun-dim)
   public static func sunDim(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23116,7 +21473,6 @@ extension Lucide {
       ])
   }
 
-  /// [sun-medium](https://lucide.dev/icons/sun-medium)
   public static func sunMedium(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23135,7 +21491,6 @@ extension Lucide {
       ])
   }
 
-  /// [sun-moon](https://lucide.dev/icons/sun-moon)
   public static func sunMoon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23150,7 +21505,6 @@ extension Lucide {
       ])
   }
 
-  /// [sun-snow](https://lucide.dev/icons/sun-snow)
   public static func sunSnow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23171,7 +21525,6 @@ extension Lucide {
       ])
   }
 
-  /// [sun](https://lucide.dev/icons/sun)
   public static func sun(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23190,7 +21543,6 @@ extension Lucide {
       ])
   }
 
-  /// [sunrise](https://lucide.dev/icons/sunrise)
   public static func sunrise(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23208,7 +21560,6 @@ extension Lucide {
       ])
   }
 
-  /// [sunset](https://lucide.dev/icons/sunset)
   public static func sunset(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23226,7 +21577,6 @@ extension Lucide {
       ])
   }
 
-  /// [superscript](https://lucide.dev/icons/superscript)
   public static func superscript(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23239,7 +21589,6 @@ extension Lucide {
       ])
   }
 
-  /// [swatch-book](https://lucide.dev/icons/swatch-book)
   public static func swatchBook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23253,7 +21602,6 @@ extension Lucide {
       ])
   }
 
-  /// [swiss-franc](https://lucide.dev/icons/swiss-franc)
   public static func swissFranc(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23266,7 +21614,6 @@ extension Lucide {
       ])
   }
 
-  /// [switch-camera](https://lucide.dev/icons/switch-camera)
   public static func switchCamera(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23281,7 +21628,6 @@ extension Lucide {
       ])
   }
 
-  /// [sword](https://lucide.dev/icons/sword)
   public static func sword(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23295,7 +21641,6 @@ extension Lucide {
       ])
   }
 
-  /// [swords](https://lucide.dev/icons/swords)
   public static func swords(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23313,7 +21658,6 @@ extension Lucide {
       ])
   }
 
-  /// [syringe](https://lucide.dev/icons/syringe)
   public static func syringe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23329,7 +21673,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-2](https://lucide.dev/icons/table-2)
   public static func table2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23342,7 +21685,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-cells-merge](https://lucide.dev/icons/table-cells-merge)
   public static func tableCellsMerge(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23357,7 +21699,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-cells-split](https://lucide.dev/icons/table-cells-split)
   public static func tableCellsSplit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23371,7 +21712,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-columns-split](https://lucide.dev/icons/table-columns-split)
   public static func tableColumnsSplit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23392,7 +21732,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-of-contents](https://lucide.dev/icons/table-of-contents)
   public static func tableOfContents(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23408,7 +21747,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-properties](https://lucide.dev/icons/table-properties)
   public static func tableProperties(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23422,7 +21760,6 @@ extension Lucide {
       ])
   }
 
-  /// [table-rows-split](https://lucide.dev/icons/table-rows-split)
   public static func tableRowsSplit(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23443,7 +21780,6 @@ extension Lucide {
       ])
   }
 
-  /// [table](https://lucide.dev/icons/table)
   public static func table(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23457,7 +21793,6 @@ extension Lucide {
       ])
   }
 
-  /// [tablet-smartphone](https://lucide.dev/icons/tablet-smartphone)
   public static func tabletSmartphone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23470,7 +21805,6 @@ extension Lucide {
       ])
   }
 
-  /// [tablet](https://lucide.dev/icons/tablet)
   public static func tablet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23482,7 +21816,6 @@ extension Lucide {
       ])
   }
 
-  /// [tablets](https://lucide.dev/icons/tablets)
   public static func tablets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23496,7 +21829,6 @@ extension Lucide {
       ])
   }
 
-  /// [tag-plus](https://lucide.dev/icons/tag-plus)
   public static func tagPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23510,7 +21842,6 @@ extension Lucide {
       ])
   }
 
-  /// [tag-x](https://lucide.dev/icons/tag-x)
   public static func tagX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23524,7 +21855,6 @@ extension Lucide {
       ])
   }
 
-  /// [tag](https://lucide.dev/icons/tag)
   public static func tag(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23536,7 +21866,6 @@ extension Lucide {
       ])
   }
 
-  /// [tags](https://lucide.dev/icons/tags)
   public static func tags(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23549,7 +21878,6 @@ extension Lucide {
       ])
   }
 
-  /// [tally-1](https://lucide.dev/icons/tally-1)
   public static func tally1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23560,7 +21888,6 @@ extension Lucide {
       ])
   }
 
-  /// [tally-2](https://lucide.dev/icons/tally-2)
   public static func tally2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23572,7 +21899,6 @@ extension Lucide {
       ])
   }
 
-  /// [tally-3](https://lucide.dev/icons/tally-3)
   public static func tally3(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23585,7 +21911,6 @@ extension Lucide {
       ])
   }
 
-  /// [tally-4](https://lucide.dev/icons/tally-4)
   public static func tally4(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23599,7 +21924,6 @@ extension Lucide {
       ])
   }
 
-  /// [tally-5](https://lucide.dev/icons/tally-5)
   public static func tally5(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23614,7 +21938,6 @@ extension Lucide {
       ])
   }
 
-  /// [tangent](https://lucide.dev/icons/tangent)
   public static func tangent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23628,7 +21951,6 @@ extension Lucide {
       ])
   }
 
-  /// [target](https://lucide.dev/icons/target)
   public static func target(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23641,7 +21963,6 @@ extension Lucide {
       ])
   }
 
-  /// [telescope](https://lucide.dev/icons/telescope)
   public static func telescope(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23658,7 +21979,6 @@ extension Lucide {
       ])
   }
 
-  /// [tent-tree](https://lucide.dev/icons/tent-tree)
   public static func tentTree(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23675,7 +21995,6 @@ extension Lucide {
       ])
   }
 
-  /// [tent](https://lucide.dev/icons/tent)
   public static func tent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23689,7 +22008,6 @@ extension Lucide {
       ])
   }
 
-  /// [terminal](https://lucide.dev/icons/terminal)
   public static func terminal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23701,7 +22019,6 @@ extension Lucide {
       ])
   }
 
-  /// [test-tube-diagonal](https://lucide.dev/icons/test-tube-diagonal)
   public static func testTubeDiagonal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23714,7 +22031,6 @@ extension Lucide {
       ])
   }
 
-  /// [test-tube](https://lucide.dev/icons/test-tube)
   public static func testTube(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23727,7 +22043,6 @@ extension Lucide {
       ])
   }
 
-  /// [test-tubes](https://lucide.dev/icons/test-tubes)
   public static func testTubes(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23743,7 +22058,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-center](https://lucide.dev/icons/text-align-center)
   public static func textAlignCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23756,7 +22070,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-end](https://lucide.dev/icons/text-align-end)
   public static func textAlignEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23769,7 +22082,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-justify-center](https://lucide.dev/icons/text-align-justify-center)
   public static func textAlignJustifyCenter(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23782,7 +22094,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-justify-end](https://lucide.dev/icons/text-align-justify-end)
   public static func textAlignJustifyEnd(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23795,7 +22106,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-justify-start](https://lucide.dev/icons/text-align-justify-start)
   public static func textAlignJustifyStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23808,7 +22118,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-justify](https://lucide.dev/icons/text-align-justify)
   public static func textAlignJustify(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23821,7 +22130,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-align-start](https://lucide.dev/icons/text-align-start)
   public static func textAlignStart(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23834,7 +22142,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-cursor-input](https://lucide.dev/icons/text-cursor-input)
   public static func textCursorInput(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23849,7 +22156,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-cursor](https://lucide.dev/icons/text-cursor)
   public static func textCursor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23862,7 +22168,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-initial](https://lucide.dev/icons/text-initial)
   public static func textInitial(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23877,7 +22182,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-quote](https://lucide.dev/icons/text-quote)
   public static func textQuote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23891,7 +22195,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-search](https://lucide.dev/icons/text-search)
   public static func textSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23906,7 +22209,6 @@ extension Lucide {
       ])
   }
 
-  /// [text-wrap](https://lucide.dev/icons/text-wrap)
   public static func textWrap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23920,7 +22222,6 @@ extension Lucide {
       ])
   }
 
-  /// [theater](https://lucide.dev/icons/theater)
   public static func theater(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23939,7 +22240,6 @@ extension Lucide {
       ])
   }
 
-  /// [thermometer-snowflake](https://lucide.dev/icons/thermometer-snowflake)
   public static func thermometerSnowflake(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23957,7 +22257,6 @@ extension Lucide {
       ])
   }
 
-  /// [thermometer-sun](https://lucide.dev/icons/thermometer-sun)
   public static func thermometerSun(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23973,7 +22272,6 @@ extension Lucide {
       ])
   }
 
-  /// [thermometer](https://lucide.dev/icons/thermometer)
   public static func thermometer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23984,7 +22282,6 @@ extension Lucide {
       ])
   }
 
-  /// [thumbs-down](https://lucide.dev/icons/thumbs-down)
   public static func thumbsDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -23996,7 +22293,6 @@ extension Lucide {
       ])
   }
 
-  /// [thumbs-up](https://lucide.dev/icons/thumbs-up)
   public static func thumbsUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24008,7 +22304,6 @@ extension Lucide {
       ])
   }
 
-  /// [tic-tac-toe](https://lucide.dev/icons/tic-tac-toe)
   public static func ticTacToe(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24026,7 +22321,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket-check](https://lucide.dev/icons/ticket-check)
   public static func ticketCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24038,7 +22332,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket-minus](https://lucide.dev/icons/ticket-minus)
   public static func ticketMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24050,7 +22343,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket-percent](https://lucide.dev/icons/ticket-percent)
   public static func ticketPercent(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24064,7 +22356,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket-plus](https://lucide.dev/icons/ticket-plus)
   public static func ticketPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24077,7 +22368,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket-slash](https://lucide.dev/icons/ticket-slash)
   public static func ticketSlash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24089,7 +22379,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket-x](https://lucide.dev/icons/ticket-x)
   public static func ticketX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24102,7 +22391,6 @@ extension Lucide {
       ])
   }
 
-  /// [ticket](https://lucide.dev/icons/ticket)
   public static func ticket(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24116,7 +22404,6 @@ extension Lucide {
       ])
   }
 
-  /// [tickets-plane](https://lucide.dev/icons/tickets-plane)
   public static func ticketsPlane(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24133,7 +22420,6 @@ extension Lucide {
       ])
   }
 
-  /// [tickets](https://lucide.dev/icons/tickets)
   public static func tickets(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24148,7 +22434,6 @@ extension Lucide {
       ])
   }
 
-  /// [timeline](https://lucide.dev/icons/timeline)
   public static func timeline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24166,7 +22451,6 @@ extension Lucide {
       ])
   }
 
-  /// [timer-off](https://lucide.dev/icons/timer-off)
   public static func timerOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24181,7 +22465,6 @@ extension Lucide {
       ])
   }
 
-  /// [timer-reset](https://lucide.dev/icons/timer-reset)
   public static func timerReset(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24195,7 +22478,6 @@ extension Lucide {
       ])
   }
 
-  /// [timer](https://lucide.dev/icons/timer)
   public static func timer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24208,7 +22490,6 @@ extension Lucide {
       ])
   }
 
-  /// [toggle-left](https://lucide.dev/icons/toggle-left)
   public static func toggleLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24220,7 +22501,6 @@ extension Lucide {
       ])
   }
 
-  /// [toggle-right](https://lucide.dev/icons/toggle-right)
   public static func toggleRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24232,7 +22512,6 @@ extension Lucide {
       ])
   }
 
-  /// [toilet](https://lucide.dev/icons/toilet)
   public static func toilet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24244,7 +22523,6 @@ extension Lucide {
       ])
   }
 
-  /// [tombstone](https://lucide.dev/icons/tombstone)
   public static func tombstone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24258,7 +22536,6 @@ extension Lucide {
       ])
   }
 
-  /// [tool-case](https://lucide.dev/icons/tool-case)
   public static func toolCase(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24272,7 +22549,6 @@ extension Lucide {
       ])
   }
 
-  /// [toolbox](https://lucide.dev/icons/toolbox)
   public static func toolbox(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24287,7 +22563,6 @@ extension Lucide {
       ])
   }
 
-  /// [toothbrush-sparkles](https://lucide.dev/icons/toothbrush-sparkles)
   public static func toothbrushSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24306,7 +22581,6 @@ extension Lucide {
       ])
   }
 
-  /// [toothbrush](https://lucide.dev/icons/toothbrush)
   public static func toothbrush(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24318,7 +22592,6 @@ extension Lucide {
       ])
   }
 
-  /// [tornado](https://lucide.dev/icons/tornado)
   public static func tornado(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24333,7 +22606,6 @@ extension Lucide {
       ])
   }
 
-  /// [torus](https://lucide.dev/icons/torus)
   public static func torus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24345,7 +22617,6 @@ extension Lucide {
       ])
   }
 
-  /// [touchpad-off](https://lucide.dev/icons/touchpad-off)
   public static func touchpadOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24361,7 +22632,6 @@ extension Lucide {
       ])
   }
 
-  /// [touchpad](https://lucide.dev/icons/touchpad)
   public static func touchpad(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24374,7 +22644,6 @@ extension Lucide {
       ])
   }
 
-  /// [towel-rack](https://lucide.dev/icons/towel-rack)
   public static func towelRack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24387,7 +22656,6 @@ extension Lucide {
       ])
   }
 
-  /// [tower-control](https://lucide.dev/icons/tower-control)
   public static func towerControl(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24404,7 +22672,6 @@ extension Lucide {
       ])
   }
 
-  /// [toy-brick](https://lucide.dev/icons/toy-brick)
   public static func toyBrick(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24417,7 +22684,6 @@ extension Lucide {
       ])
   }
 
-  /// [tractor](https://lucide.dev/icons/tractor)
   public static func tractor(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24436,7 +22702,6 @@ extension Lucide {
       ])
   }
 
-  /// [traffic-cone](https://lucide.dev/icons/traffic-cone)
   public static func trafficCone(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24450,7 +22715,6 @@ extension Lucide {
       ])
   }
 
-  /// [trailer](https://lucide.dev/icons/trailer)
   public static func trailer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24466,7 +22730,6 @@ extension Lucide {
       ])
   }
 
-  /// [train-front-tunnel](https://lucide.dev/icons/train-front-tunnel)
   public static func trainFrontTunnel(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24483,7 +22746,6 @@ extension Lucide {
       ])
   }
 
-  /// [train-front](https://lucide.dev/icons/train-front)
   public static func trainFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24499,7 +22761,6 @@ extension Lucide {
       ])
   }
 
-  /// [train-track](https://lucide.dev/icons/train-track)
   public static func trainTrack(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24516,7 +22777,6 @@ extension Lucide {
       ])
   }
 
-  /// [tram-front](https://lucide.dev/icons/tram-front)
   public static func tramFront(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24533,7 +22793,6 @@ extension Lucide {
       ])
   }
 
-  /// [transgender](https://lucide.dev/icons/transgender)
   public static func transgender(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24551,7 +22810,6 @@ extension Lucide {
       ])
   }
 
-  /// [trash-off](https://lucide.dev/icons/trash-off)
   public static func trashOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24569,7 +22827,6 @@ extension Lucide {
       ])
   }
 
-  /// [trash](https://lucide.dev/icons/trash)
   public static func trash(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24584,7 +22841,6 @@ extension Lucide {
       ])
   }
 
-  /// [tree-deciduous](https://lucide.dev/icons/tree-deciduous)
   public static func treeDeciduous(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24596,7 +22852,6 @@ extension Lucide {
       ])
   }
 
-  /// [tree-palm](https://lucide.dev/icons/tree-palm)
   public static func treePalm(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24610,7 +22865,6 @@ extension Lucide {
       ])
   }
 
-  /// [tree-pine](https://lucide.dev/icons/tree-pine)
   public static func treePine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24622,7 +22876,6 @@ extension Lucide {
       ])
   }
 
-  /// [trees](https://lucide.dev/icons/trees)
   public static func trees(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24636,7 +22889,6 @@ extension Lucide {
       ])
   }
 
-  /// [trending-down](https://lucide.dev/icons/trending-down)
   public static func trendingDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24648,7 +22900,6 @@ extension Lucide {
       ])
   }
 
-  /// [trending-up-down](https://lucide.dev/icons/trending-up-down)
   public static func trendingUpDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24662,7 +22913,6 @@ extension Lucide {
       ])
   }
 
-  /// [trending-up](https://lucide.dev/icons/trending-up)
   public static func trendingUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24674,7 +22924,6 @@ extension Lucide {
       ])
   }
 
-  /// [triangle-alert](https://lucide.dev/icons/triangle-alert)
   public static func triangleAlert(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24687,7 +22936,6 @@ extension Lucide {
       ])
   }
 
-  /// [triangle-dashed](https://lucide.dev/icons/triangle-dashed)
   public static func triangleDashed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24706,7 +22954,6 @@ extension Lucide {
       ])
   }
 
-  /// [triangle-right](https://lucide.dev/icons/triangle-right)
   public static func triangleRight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24717,7 +22964,6 @@ extension Lucide {
       ])
   }
 
-  /// [triangle](https://lucide.dev/icons/triangle)
   public static func triangle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24728,7 +22974,6 @@ extension Lucide {
       ])
   }
 
-  /// [triangles-centerline-dashed-horizontal](https://lucide.dev/icons/triangles-centerline-dashed-horizontal)
   public static func trianglesCenterlineDashedHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24744,7 +22989,6 @@ extension Lucide {
       ])
   }
 
-  /// [triangles-centerline-dashed-vertical](https://lucide.dev/icons/triangles-centerline-dashed-vertical)
   public static func trianglesCenterlineDashedVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24760,7 +23004,6 @@ extension Lucide {
       ])
   }
 
-  /// [trophy](https://lucide.dev/icons/trophy)
   public static func trophy(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24776,7 +23019,6 @@ extension Lucide {
       ])
   }
 
-  /// [truck-electric](https://lucide.dev/icons/truck-electric)
   public static func truckElectric(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24793,7 +23035,6 @@ extension Lucide {
       ])
   }
 
-  /// [truck](https://lucide.dev/icons/truck)
   public static func truck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24808,7 +23049,6 @@ extension Lucide {
       ])
   }
 
-  /// [tube-lotion](https://lucide.dev/icons/tube-lotion)
   public static func tubeLotion(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24821,7 +23061,6 @@ extension Lucide {
       ])
   }
 
-  /// [turkish-lira](https://lucide.dev/icons/turkish-lira)
   public static func turkishLira(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24834,7 +23073,6 @@ extension Lucide {
       ])
   }
 
-  /// [turntable](https://lucide.dev/icons/turntable)
   public static func turntable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24848,7 +23086,6 @@ extension Lucide {
       ])
   }
 
-  /// [turtle](https://lucide.dev/icons/turtle)
   public static func turtle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24862,7 +23099,6 @@ extension Lucide {
       ])
   }
 
-  /// [tv-minimal-play](https://lucide.dev/icons/tv-minimal-play)
   public static func tvMinimalPlay(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24875,7 +23111,6 @@ extension Lucide {
       ])
   }
 
-  /// [tv-minimal](https://lucide.dev/icons/tv-minimal)
   public static func tvMinimal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24887,7 +23122,6 @@ extension Lucide {
       ])
   }
 
-  /// [tv](https://lucide.dev/icons/tv)
   public static func tv(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24899,7 +23133,6 @@ extension Lucide {
       ])
   }
 
-  /// [type-outline](https://lucide.dev/icons/type-outline)
   public static func typeOutline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24910,7 +23143,6 @@ extension Lucide {
       ])
   }
 
-  /// [type](https://lucide.dev/icons/type)
   public static func type(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24923,7 +23155,6 @@ extension Lucide {
       ])
   }
 
-  /// [umbrella-off](https://lucide.dev/icons/umbrella-off)
   public static func umbrellaOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24938,7 +23169,6 @@ extension Lucide {
       ])
   }
 
-  /// [umbrella](https://lucide.dev/icons/umbrella)
   public static func umbrella(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24951,7 +23181,6 @@ extension Lucide {
       ])
   }
 
-  /// [underline](https://lucide.dev/icons/underline)
   public static func underline(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24963,7 +23192,6 @@ extension Lucide {
       ])
   }
 
-  /// [undo-2](https://lucide.dev/icons/undo-2)
   public static func undo2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24975,7 +23203,6 @@ extension Lucide {
       ])
   }
 
-  /// [undo-dot](https://lucide.dev/icons/undo-dot)
   public static func undoDot(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -24988,7 +23215,6 @@ extension Lucide {
       ])
   }
 
-  /// [undo](https://lucide.dev/icons/undo)
   public static func undo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25000,7 +23226,6 @@ extension Lucide {
       ])
   }
 
-  /// [unfold-horizontal](https://lucide.dev/icons/unfold-horizontal)
   public static func unfoldHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25018,7 +23243,6 @@ extension Lucide {
       ])
   }
 
-  /// [unfold-vertical](https://lucide.dev/icons/unfold-vertical)
   public static func unfoldVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25036,7 +23260,6 @@ extension Lucide {
       ])
   }
 
-  /// [ungroup](https://lucide.dev/icons/ungroup)
   public static func ungroup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25048,7 +23271,6 @@ extension Lucide {
       ])
   }
 
-  /// [university](https://lucide.dev/icons/university)
   public static func university(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25065,7 +23287,6 @@ extension Lucide {
       ])
   }
 
-  /// [unlink-2](https://lucide.dev/icons/unlink-2)
   public static func unlink2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25076,7 +23297,6 @@ extension Lucide {
       ])
   }
 
-  /// [unlink](https://lucide.dev/icons/unlink)
   public static func unlink(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25092,7 +23312,6 @@ extension Lucide {
       ])
   }
 
-  /// [unplug](https://lucide.dev/icons/unplug)
   public static func unplug(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25108,7 +23327,6 @@ extension Lucide {
       ])
   }
 
-  /// [upload](https://lucide.dev/icons/upload)
   public static func upload(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25121,7 +23339,6 @@ extension Lucide {
       ])
   }
 
-  /// [usb-c-port](https://lucide.dev/icons/usb-c-port)
   public static func usbCPort(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25133,7 +23350,6 @@ extension Lucide {
       ])
   }
 
-  /// [usb](https://lucide.dev/icons/usb)
   public static func usb(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25150,7 +23366,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-check](https://lucide.dev/icons/user-check)
   public static func userCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25163,7 +23378,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-cog](https://lucide.dev/icons/user-cog)
   public static func userCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25184,7 +23398,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-group](https://lucide.dev/icons/user-group)
   public static func userGroup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25200,7 +23413,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-key](https://lucide.dev/icons/user-key)
   public static func userKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25215,7 +23427,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-lock](https://lucide.dev/icons/user-lock)
   public static func userLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25229,7 +23440,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-minus](https://lucide.dev/icons/user-minus)
   public static func userMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25242,7 +23452,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-pen](https://lucide.dev/icons/user-pen)
   public static func userPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25255,7 +23464,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-plus](https://lucide.dev/icons/user-plus)
   public static func userPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25269,7 +23477,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-arrow-left](https://lucide.dev/icons/user-round-arrow-left)
   public static func userRoundArrowLeft(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25283,7 +23490,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-check](https://lucide.dev/icons/user-round-check)
   public static func userRoundCheck(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25296,7 +23502,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-cog](https://lucide.dev/icons/user-round-cog)
   public static func userRoundCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25317,7 +23522,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-group](https://lucide.dev/icons/user-round-group)
   public static func userRoundGroup(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25333,7 +23537,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-key](https://lucide.dev/icons/user-round-key)
   public static func userRoundKey(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25348,7 +23551,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-minus](https://lucide.dev/icons/user-round-minus)
   public static func userRoundMinus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25361,7 +23563,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-pen](https://lucide.dev/icons/user-round-pen)
   public static func userRoundPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25374,7 +23575,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-plus](https://lucide.dev/icons/user-round-plus)
   public static func userRoundPlus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25388,7 +23588,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-search](https://lucide.dev/icons/user-round-search)
   public static func userRoundSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25402,7 +23601,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-star](https://lucide.dev/icons/user-round-star)
   public static func userRoundStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25415,7 +23613,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round-x](https://lucide.dev/icons/user-round-x)
   public static func userRoundX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25429,7 +23626,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-round](https://lucide.dev/icons/user-round)
   public static func userRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25441,7 +23637,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-search](https://lucide.dev/icons/user-search)
   public static func userSearch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25455,7 +23650,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-shield](https://lucide.dev/icons/user-shield)
   public static func userShield(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25468,7 +23662,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-star](https://lucide.dev/icons/user-star)
   public static func userStar(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25481,7 +23674,6 @@ extension Lucide {
       ])
   }
 
-  /// [user-x](https://lucide.dev/icons/user-x)
   public static func userX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25495,7 +23687,6 @@ extension Lucide {
       ])
   }
 
-  /// [user](https://lucide.dev/icons/user)
   public static func user(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25507,7 +23698,6 @@ extension Lucide {
       ])
   }
 
-  /// [users-collaboration](https://lucide.dev/icons/users-collaboration)
   public static func usersCollaboration(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25523,7 +23713,6 @@ extension Lucide {
       ])
   }
 
-  /// [users-round-collaboration](https://lucide.dev/icons/users-round-collaboration)
   public static func usersRoundCollaboration(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25539,7 +23728,6 @@ extension Lucide {
       ])
   }
 
-  /// [users-round](https://lucide.dev/icons/users-round)
   public static func usersRound(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25552,7 +23740,6 @@ extension Lucide {
       ])
   }
 
-  /// [users](https://lucide.dev/icons/users)
   public static func users(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25566,7 +23753,6 @@ extension Lucide {
       ])
   }
 
-  /// [utensils-crossed](https://lucide.dev/icons/utensils-crossed)
   public static func utensilsCrossed(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25580,7 +23766,6 @@ extension Lucide {
       ])
   }
 
-  /// [utensils](https://lucide.dev/icons/utensils)
   public static func utensils(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25593,7 +23778,6 @@ extension Lucide {
       ])
   }
 
-  /// [utility-pole](https://lucide.dev/icons/utility-pole)
   public static func utilityPole(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25610,7 +23794,6 @@ extension Lucide {
       ])
   }
 
-  /// [van](https://lucide.dev/icons/van)
   public static func van(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25625,7 +23808,6 @@ extension Lucide {
       ])
   }
 
-  /// [variable](https://lucide.dev/icons/variable)
   public static func variable(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25639,7 +23821,6 @@ extension Lucide {
       ])
   }
 
-  /// [vault](https://lucide.dev/icons/vault)
   public static func vault(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25659,7 +23840,6 @@ extension Lucide {
       ])
   }
 
-  /// [vector-polygon](https://lucide.dev/icons/vector-polygon)
   public static func vectorPolygon(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25677,7 +23857,6 @@ extension Lucide {
       ])
   }
 
-  /// [vector-square](https://lucide.dev/icons/vector-square)
   public static func vectorSquare(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25695,7 +23874,6 @@ extension Lucide {
       ])
   }
 
-  /// [vegan](https://lucide.dev/icons/vegan)
   public static func vegan(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25708,7 +23886,6 @@ extension Lucide {
       ])
   }
 
-  /// [venetian-mask](https://lucide.dev/icons/venetian-mask)
   public static func venetianMask(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25721,7 +23898,6 @@ extension Lucide {
       ])
   }
 
-  /// [venus-and-mars](https://lucide.dev/icons/venus-and-mars)
   public static func venusAndMars(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25736,7 +23912,6 @@ extension Lucide {
       ])
   }
 
-  /// [venus](https://lucide.dev/icons/venus)
   public static func venus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25749,7 +23924,6 @@ extension Lucide {
       ])
   }
 
-  /// [vibrate-off](https://lucide.dev/icons/vibrate-off)
   public static func vibrateOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25764,7 +23938,6 @@ extension Lucide {
       ])
   }
 
-  /// [vibrate](https://lucide.dev/icons/vibrate)
   public static func vibrate(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25777,7 +23950,6 @@ extension Lucide {
       ])
   }
 
-  /// [video-off](https://lucide.dev/icons/video-off)
   public static func videoOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25790,7 +23962,6 @@ extension Lucide {
       ])
   }
 
-  /// [video](https://lucide.dev/icons/video)
   public static func video(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25802,7 +23973,6 @@ extension Lucide {
       ])
   }
 
-  /// [videotape](https://lucide.dev/icons/videotape)
   public static func videotape(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25817,7 +23987,6 @@ extension Lucide {
       ])
   }
 
-  /// [view](https://lucide.dev/icons/view)
   public static func view(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25831,7 +24000,6 @@ extension Lucide {
       ])
   }
 
-  /// [virus-off](https://lucide.dev/icons/virus-off)
   public static func virusOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25861,7 +24029,6 @@ extension Lucide {
       ])
   }
 
-  /// [virus](https://lucide.dev/icons/virus)
   public static func virus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25891,7 +24058,6 @@ extension Lucide {
       ])
   }
 
-  /// [voicemail](https://lucide.dev/icons/voicemail)
   public static func voicemail(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25904,7 +24070,6 @@ extension Lucide {
       ])
   }
 
-  /// [volleyball](https://lucide.dev/icons/volleyball)
   public static func volleyball(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25920,7 +24085,6 @@ extension Lucide {
       ])
   }
 
-  /// [volume-1](https://lucide.dev/icons/volume-1)
   public static func volume1(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25932,7 +24096,6 @@ extension Lucide {
       ])
   }
 
-  /// [volume-2](https://lucide.dev/icons/volume-2)
   public static func volume2(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25945,7 +24108,6 @@ extension Lucide {
       ])
   }
 
-  /// [volume-off](https://lucide.dev/icons/volume-off)
   public static func volumeOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25960,7 +24122,6 @@ extension Lucide {
       ])
   }
 
-  /// [volume-x](https://lucide.dev/icons/volume-x)
   public static func volumeX(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25973,7 +24134,6 @@ extension Lucide {
       ])
   }
 
-  /// [volume](https://lucide.dev/icons/volume)
   public static func volume(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25984,7 +24144,6 @@ extension Lucide {
       ])
   }
 
-  /// [vote](https://lucide.dev/icons/vote)
   public static func vote(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -25997,7 +24156,6 @@ extension Lucide {
       ])
   }
 
-  /// [wallet-cards](https://lucide.dev/icons/wallet-cards)
   public static func walletCards(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26010,7 +24168,6 @@ extension Lucide {
       ])
   }
 
-  /// [wallet-minimal](https://lucide.dev/icons/wallet-minimal)
   public static func walletMinimal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26022,7 +24179,6 @@ extension Lucide {
       ])
   }
 
-  /// [wallet](https://lucide.dev/icons/wallet)
   public static func wallet(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26034,7 +24190,6 @@ extension Lucide {
       ])
   }
 
-  /// [wallpaper](https://lucide.dev/icons/wallpaper)
   public static func wallpaper(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26049,7 +24204,6 @@ extension Lucide {
       ])
   }
 
-  /// [wand-sparkles](https://lucide.dev/icons/wand-sparkles)
   public static func wandSparkles(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26067,7 +24221,6 @@ extension Lucide {
       ])
   }
 
-  /// [wand](https://lucide.dev/icons/wand)
   public static func wand(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26086,7 +24239,6 @@ extension Lucide {
       ])
   }
 
-  /// [warehouse](https://lucide.dev/icons/warehouse)
   public static func warehouse(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26100,7 +24252,6 @@ extension Lucide {
       ])
   }
 
-  /// [washing-machine](https://lucide.dev/icons/washing-machine)
   public static func washingMachine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26115,7 +24266,6 @@ extension Lucide {
       ])
   }
 
-  /// [watch](https://lucide.dev/icons/watch)
   public static func watch(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26129,7 +24279,6 @@ extension Lucide {
       ])
   }
 
-  /// [waves-arrow-down](https://lucide.dev/icons/waves-arrow-down)
   public static func wavesArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26143,7 +24292,6 @@ extension Lucide {
       ])
   }
 
-  /// [waves-arrow-up](https://lucide.dev/icons/waves-arrow-up)
   public static func wavesArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26157,7 +24305,6 @@ extension Lucide {
       ])
   }
 
-  /// [waves-horizontal](https://lucide.dev/icons/waves-horizontal)
   public static func wavesHorizontal(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26170,7 +24317,6 @@ extension Lucide {
       ])
   }
 
-  /// [waves-ladder](https://lucide.dev/icons/waves-ladder)
   public static func wavesLadder(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26185,7 +24331,6 @@ extension Lucide {
       ])
   }
 
-  /// [waves-vertical](https://lucide.dev/icons/waves-vertical)
   public static func wavesVertical(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26198,7 +24343,6 @@ extension Lucide {
       ])
   }
 
-  /// [waypoints](https://lucide.dev/icons/waypoints)
   public static func waypoints(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26215,7 +24359,6 @@ extension Lucide {
       ])
   }
 
-  /// [webcam-off](https://lucide.dev/icons/webcam-off)
   public static func webcamOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26232,7 +24375,6 @@ extension Lucide {
       ])
   }
 
-  /// [webcam](https://lucide.dev/icons/webcam)
   public static func webcam(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26246,7 +24388,6 @@ extension Lucide {
       ])
   }
 
-  /// [webhook-off](https://lucide.dev/icons/webhook-off)
   public static func webhookOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26263,7 +24404,6 @@ extension Lucide {
       ])
   }
 
-  /// [webhook](https://lucide.dev/icons/webhook)
   public static func webhook(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26276,7 +24416,6 @@ extension Lucide {
       ])
   }
 
-  /// [weight-tilde](https://lucide.dev/icons/weight-tilde)
   public static func weightTilde(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26289,7 +24428,6 @@ extension Lucide {
       ])
   }
 
-  /// [weight](https://lucide.dev/icons/weight)
   public static func weight(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26301,7 +24439,6 @@ extension Lucide {
       ])
   }
 
-  /// [wheat-off](https://lucide.dev/icons/wheat-off)
   public static func wheatOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26321,7 +24458,6 @@ extension Lucide {
       ])
   }
 
-  /// [wheat](https://lucide.dev/icons/wheat)
   public static func wheat(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26339,7 +24475,6 @@ extension Lucide {
       ])
   }
 
-  /// [whistle](https://lucide.dev/icons/whistle)
   public static func whistle(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26351,7 +24486,6 @@ extension Lucide {
       ])
   }
 
-  /// [whole-word](https://lucide.dev/icons/whole-word)
   public static func wholeWord(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26366,7 +24500,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-cog](https://lucide.dev/icons/wifi-cog)
   public static func wifiCog(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26388,7 +24521,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-high](https://lucide.dev/icons/wifi-high)
   public static func wifiHigh(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26401,7 +24533,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-lock](https://lucide.dev/icons/wifi-lock)
   public static func wifiLock(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26416,7 +24547,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-low](https://lucide.dev/icons/wifi-low)
   public static func wifiLow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26428,7 +24558,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-off](https://lucide.dev/icons/wifi-off)
   public static func wifiOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26445,7 +24574,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-pen](https://lucide.dev/icons/wifi-pen)
   public static func wifiPen(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26459,7 +24587,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-sync](https://lucide.dev/icons/wifi-sync)
   public static func wifiSync(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26476,7 +24603,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi-zero](https://lucide.dev/icons/wifi-zero)
   public static func wifiZero(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26487,7 +24613,6 @@ extension Lucide {
       ])
   }
 
-  /// [wifi](https://lucide.dev/icons/wifi)
   public static func wifi(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26501,7 +24626,6 @@ extension Lucide {
       ])
   }
 
-  /// [wind-arrow-down](https://lucide.dev/icons/wind-arrow-down)
   public static func windArrowDown(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26515,7 +24639,6 @@ extension Lucide {
       ])
   }
 
-  /// [wind-arrow-up](https://lucide.dev/icons/wind-arrow-up)
   public static func windArrowUp(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26529,7 +24652,6 @@ extension Lucide {
       ])
   }
 
-  /// [wind](https://lucide.dev/icons/wind)
   public static func wind(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26542,7 +24664,6 @@ extension Lucide {
       ])
   }
 
-  /// [wine-off](https://lucide.dev/icons/wine-off)
   public static func wineOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26557,7 +24678,6 @@ extension Lucide {
       ])
   }
 
-  /// [wine](https://lucide.dev/icons/wine)
   public static func wine(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26571,7 +24691,6 @@ extension Lucide {
       ])
   }
 
-  /// [workflow](https://lucide.dev/icons/workflow)
   public static func workflow(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26584,7 +24703,6 @@ extension Lucide {
       ])
   }
 
-  /// [worm](https://lucide.dev/icons/worm)
   public static func worm(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26597,7 +24715,6 @@ extension Lucide {
       ])
   }
 
-  /// [wrench-off](https://lucide.dev/icons/wrench-off)
   public static func wrenchOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26610,7 +24727,6 @@ extension Lucide {
       ])
   }
 
-  /// [wrench](https://lucide.dev/icons/wrench)
   public static func wrench(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26621,7 +24737,6 @@ extension Lucide {
       ])
   }
 
-  /// [x-line-top](https://lucide.dev/icons/x-line-top)
   public static func xLineTop(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26634,7 +24749,6 @@ extension Lucide {
       ])
   }
 
-  /// [x](https://lucide.dev/icons/x)
   public static func x(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26646,7 +24760,6 @@ extension Lucide {
       ])
   }
 
-  /// [zap-off](https://lucide.dev/icons/zap-off)
   public static func zapOff(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26660,7 +24773,6 @@ extension Lucide {
       ])
   }
 
-  /// [zap](https://lucide.dev/icons/zap)
   public static func zap(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26671,7 +24783,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-aquarius](https://lucide.dev/icons/zodiac-aquarius)
   public static func zodiacAquarius(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26683,7 +24794,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-aries](https://lucide.dev/icons/zodiac-aries)
   public static func zodiacAries(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26695,7 +24805,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-cancer](https://lucide.dev/icons/zodiac-cancer)
   public static func zodiacCancer(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26709,7 +24818,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-capricorn](https://lucide.dev/icons/zodiac-capricorn)
   public static func zodiacCapricorn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26722,7 +24830,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-gemini](https://lucide.dev/icons/zodiac-gemini)
   public static func zodiacGemini(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26736,7 +24843,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-leo](https://lucide.dev/icons/zodiac-leo)
   public static func zodiacLeo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26748,7 +24854,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-libra](https://lucide.dev/icons/zodiac-libra)
   public static func zodiacLibra(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26760,7 +24865,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-ophiuchus](https://lucide.dev/icons/zodiac-ophiuchus)
   public static func zodiacOphiuchus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26772,7 +24876,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-pisces](https://lucide.dev/icons/zodiac-pisces)
   public static func zodiacPisces(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26785,7 +24888,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-sagittarius](https://lucide.dev/icons/zodiac-sagittarius)
   public static func zodiacSagittarius(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26798,7 +24900,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-scorpio](https://lucide.dev/icons/zodiac-scorpio)
   public static func zodiacScorpio(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26812,7 +24913,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-taurus](https://lucide.dev/icons/zodiac-taurus)
   public static func zodiacTaurus(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26824,7 +24924,6 @@ extension Lucide {
       ])
   }
 
-  /// [zodiac-virgo](https://lucide.dev/icons/zodiac-virgo)
   public static func zodiacVirgo(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26838,7 +24937,6 @@ extension Lucide {
       ])
   }
 
-  /// [zoom-in](https://lucide.dev/icons/zoom-in)
   public static func zoomIn(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {
@@ -26852,7 +24950,6 @@ extension Lucide {
       ])
   }
 
-  /// [zoom-out](https://lucide.dev/icons/zoom-out)
   public static func zoomOut(
     class: [Class] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) -> SVG {

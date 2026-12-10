@@ -1,10 +1,6 @@
 import CiderKit
 import TypedHTML
 
-// Decision 7: every class and id the console set writes itself, the one file of the module a `cui-` literal may stand
-// in (SourceRulesTests). `ConsoleTypeStyle` and `ConsoleScheme` are the vocabulary a page puts on its own elements.
-
-/// The console set's classes and the id the kit names by itself (ciderui's components/console/*/*.css).
 enum Kit {
   static let badge: Class = "cui-console-badge"
   static let banner: Class = "cui-console-banner"
@@ -85,7 +81,6 @@ enum Kit {
   static let tabs: Class = "cui-console-tabs"
   static let tab: Class = "cui-console-tab"
 
-  /// Every class above, which a test holds to ciderui's stylesheets.
   static let classes: [Class] = [
     badge, banner, bannerTitle, bannerBody, bannerActions, bannerIcon, btn, btnIcon, skip, card,
     cardTitle, cardHeader, chart, chartGrid, chartScale, chartEmpty, chartSVG, chartMark, chartBar,
@@ -99,10 +94,8 @@ enum Kit {
     tab,
   ]
 
-  /// A page has one sidebar, so its id is the kit's.
   static let sidebarID: ID = "cui-console-sidebar"
 
-  /// Whether `name` is in the kit's namespace and not the type ladder a page may write.
   static func isKits(_ name: Class) -> Bool {
     name.name.hasPrefix("cui-") && !ConsoleTypeStyle.allCases.map(\.class).contains(name)
   }
@@ -140,14 +133,11 @@ enum Kit {
 }
 
 extension CallSite {
-  /// Traps on a page's class of the kit's own (decision 4).
   func requirePageClasses(_ classes: [Class], _ part: String) {
     requirePageClasses(classes, part, isKits: Kit.isKits, vocabulary: "ConsoleTypeStyle")
   }
 }
 
-/// The console's type ladder (console-page.css), a rung a page puts on its own text: its name is a size, not a
-/// heading's level. `P(class: [ConsoleTypeStyle.h4.class], …)`.
 public enum ConsoleTypeStyle: CaseIterable, Sendable {
   case h1Plus
   case h1PlusEmph
@@ -175,8 +165,7 @@ public enum ConsoleTypeStyle: CaseIterable, Sendable {
   }
 }
 
-/// A console page's colors, which follow the system's appearance by default (ciderui decision 35): `.light` holds the
-/// page light, its `<html>`'s class.
+/// nil follows the system's appearance (ciderui decision 35); `.light` holds the page light.
 public enum ConsoleScheme: CaseIterable, Sendable {
   case light
 

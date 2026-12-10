@@ -1,9 +1,6 @@
 import Foundation
 import Testing
 
-// Decision 13. Each rule is seen refusing a planted line, and each shape it must leave alone is seen passing.
-
-/// The library modules the rules read.
 let libraryModules = ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons"]
 
 @Test(arguments: libraryModules)

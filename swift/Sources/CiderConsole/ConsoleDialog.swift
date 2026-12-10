@@ -1,17 +1,11 @@
 import CiderKit
 import TypedHTML
 
-/// A modal `<dialog>`, opened by `showModal()` or a `ConsoleButton` of `.command("show-modal", for: id)` (an `open`
-/// attribute would show it with no backdrop, and Escape would not close it). Its id is the page's, required, as the
-/// command that opens it names it; the ids it extends from it (`<id>-title`, `<id>-body`, by TypedHTML's
-/// `ID.extended(by:)`), its `aria-labelledby` and `aria-describedby` and its children are the part's: it takes no
-/// `aria:`, so a page's ARIA cannot set what it wires (decision 19). Its actions are the buttons of a form that closes
-/// it (`method="dialog"`): a `.submit()` closes it.
+/// Opened by `showModal()` or `.command("show-modal", for: id)`: an `open` attribute would show it with no backdrop, and
+/// Escape would not close it.
 public struct ConsoleDialog: FlowPart {
   public let content: [any Flow]
 
-  /// `title`: the heading that names the dialog; empty writes it empty, for the page's script to fill before it opens
-  /// (ciderui decision 73). `action` and `otherActions`: one at least.
   public init(
     id: ID, title: String, children: [any Flow] = [], action: any Phrasing,
     otherActions: [any Phrasing] = [], class: [Class] = [], hx: Hx? = nil,
