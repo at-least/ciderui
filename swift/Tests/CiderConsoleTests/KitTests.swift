@@ -29,3 +29,19 @@ import TypedHTML
   }
   #expect(missing == [])
 }
+
+/// A console page has one h1, its `ConsoleContent`'s title (decision 101): no other part, nor the kit's own helpers,
+/// writes one.
+@Test func onlyConsoleContentWritesAnH1() throws {
+  var writers: [String] = []
+  for module in ["CiderConsole", "CiderKit"] {
+    let folder = repositoryRoot.appendingPathComponent("swift/Sources/\(module)")
+    for file in try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() {
+      let source = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
+      if source.contains(/\bH1\s*[(.]/) { writers.append("\(module)/\(file)") }
+    }
+  }
+  #expect(
+    writers == ["CiderConsole/ConsoleContent.swift"],
+    "write a heading below the page's title as an H2 or lower")
+}

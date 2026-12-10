@@ -250,3 +250,14 @@ func callSites(_ sources: [String], of names: Set<String>) -> [String: Int] {
     """
   #expect(callSites([source], of: ["requireURL", "require"]) == ["requireURL": 1, "require": 1])
 }
+
+@Test func theMarkupRulesCountsAreItsRows() throws {
+  let comparison = try read(root.appendingPathComponent("swift/docs/comparison.md"))
+  let places = checkRows(comparison, set: "## The markup checks' rules").map(\.place)
+  let buckets = ["impossible", "ported", "dropped"]
+  #expect(places.allSatisfy(buckets.contains), "a row of no bucket: \(places)")
+  let counts = buckets.map { bucket in places.filter { $0 == bucket }.count } + [places.count]
+  #expect(
+    table(comparison, after: "| | impossible | ported | dropped | total |")["rules"] == counts,
+    "the rows give \(counts)")
+}

@@ -85,7 +85,7 @@ trap in each element a part builds of them, not counted:
 | 31 | `need.Field(document.Page Owner, "a Lang")` | `Page(lang: LanguageTag)`: a `String` does not compile (`page-lang-from-string`); `""` traps where `Document` takes it | runtime (lang) |
 | 32 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `SiteStylesheet.path` (decision 90) | by construction |
 | 33 | `site.Page` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | a site's test calls `page.document.check()`; every example is checked as a fragment | check() |
-| 34 | the same on `CheckMarkup`'s kit rules | gone for a site's own markup: no part sees an element the site builds; the parts' own cannot break them (`Kit` `package`, `kit-class`; its classes held to ciderui's stylesheets) | gone |
+| 34 | the same on `CheckMarkup`'s kit rules | gone for a site's own markup: no part sees an element the site builds; the parts' own cannot break them (`Kit` `package`, `kit-class`; its classes held to ciderui's stylesheets); rule by rule under "The markup checks' rules" | gone |
 | 35 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` holding the kit's class (but `TypeStyle`'s, `Scheme`'s) traps | runtime (kit class) |
 
 ## The console set's checks
@@ -150,8 +150,67 @@ trap in each element a part builds of them, not counted:
 | 62 | `need.Field(document.Page Owner, "a Lang")` | `ConsolePage(lang: LanguageTag)` (`console-page-lang-from-string`); `""` traps | runtime (lang) |
 | 63 | `need.Field(…, "a Stylesheet")` | no `stylesheet:`: the page links `ConsoleStylesheet.path` (decision 90) | by construction |
 | 64 | `ConsolePage` and `example.Render` panic under `go test` on `thtml.CheckPage`'s refusals | `page.document.check()`; every example checked as a fragment | check() |
-| 65 | the same on `CheckMarkup`'s kit rules | gone, as the site set's row 34 (`console-kit-class`, `console-scheme-class`) | gone |
+| 65 | the same on `CheckMarkup`'s kit rules | gone, as the site set's row 34 (`console-kit-class`, `console-scheme-class`); rule by rule under "The markup checks' rules" | gone |
 | 66 | `ciderui check` refuses a `cui-` literal outside ciderui | a part's `class:` (a plot's, a bar's, a table body's) holding the kit's class (but `ConsoleTypeStyle`'s) traps | runtime (kit class) |
+
+## The markup checks' rules
+
+ciderui's `CheckMarkup` (`markup.go`, with what it knows of each class read off the built stylesheets by `sheet.go`),
+which `site.Page`, `ConsolePage` and `example.Render` ran under `go test`, and `ciderui check` (exhaustruct and thtml's
+analyzer) refused markup by these rules. Each is sorted by where the Swift kit stands on it (decision 101):
+
+- **impossible**: no call compiles that breaks it; the row names the type or the missing parameter, and the
+  `swift/Tests/CompileFail` snippet (this repository's, or TypedHTML's where the row says so) that holds the refusal.
+- **ported**: a Swift test, a TypedHTML trap where the value is made, or TypedHTML's `check()` refuses it; the tests
+  this kit adds were each seen failing on a planted break.
+- **dropped**: nothing refuses it, and the row says why. Most such rows are a site's half of a rule. `CheckMarkup` read
+  the whole page, including the elements a site built. No test in this repository sees a site's page, and TypedHTML's
+  `check()` takes no kit rules (TypedHTML decision 44).
+
+| | impossible | ported | dropped | total |
+|---|---|---|---|---|
+| rules | 11 | 12 | 11 | 34 |
+
+| # | Go | Swift | Where |
+|---|---|---|---|
+| 1 | a `cui-` class the page's set lacks, with the nearest named (`TestCheckMarkupRefusesAClassTheKitLacks`), written by a part | a part writes only its set's `Kit` constants, each held to the stylesheets (`eachKitClassIsOneCiderUIsStylesheetsDefine`, `eachConsoleKitClassIsOneCiderUIsStylesheetsDefine`), and each class an example writes is one of its set's (`eachKitClassAnExampleWritesIsOneOfItsSets`) | ported |
+| 2 | the same, on a site's own element (`Div(class: ["cui-btn"])`) | compiles; a kit class given to a part traps (the site set's row 35, the console set's row 66) | dropped |
+| 3 | a class of the other set, written by a part | `eachKitClassAnExampleWritesIsOneOfItsSets` reads each set's classes from its parts' stylesheets | ported |
+| 4 | the same, by a site: a site part in a console page | `ConsoleContent(children:)` takes any `Flow`, a `PillButton` too | dropped |
+| 5 | a class named by both sets' parts (`TestTheSetsOfClassesAreThoseOfThePartsFolders`) | `noClassIsNamedByBothSetsParts` | ported |
+| 6 | a theme slot's utility (`text-(--cui-c-red)`) for the set's name of the color (`TestCheckMarkupNamesASlotsUtility`), in the kit's markup | `noExampleWritesAThemeSlotsUtility` | ported |
+| 7 | the same, on a site's own element | compiles | dropped |
+| 8 | a class of no default without its attribute (`TestCheckMarkupRefusesAClassWithNoDefaultWithoutItsAttribute`) | `ConsoleBanner(color:)`, `ConsoleEmptyState(size:)` take no `nil` and no default (`console-banner-neutral`, `console-empty-state-without-size`) | impossible |
+| 9 | a `data-*` value no rule of the element's classes selects: beyond its values, an attribute its classes do not take, either side of a child rule (`TestCheckMarkupRefusesADataValueNoRuleSelects`, `TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses`), naming what the class takes in order (`TestCheckMarkupNamesTheAttributesAClassTakesInOrder`) | the values are the parts' enums (`console-banner-color-of-no-rule`), and `eachDataValueOnAKitClassIsOneThatClassSelects` holds each the examples write to a rule of that class, its failure naming the example, the element and the value, not what the class takes | ported |
+| 10 | the same, set by a site on a part | no part takes a dataset (`pill-dataset`, `console-button-dataset`, `message-dataset`) | impossible |
+| 11 | the same, a site's data on a console button | `ConsoleButton.ScriptData` traps on the button's own names (the `require` call above) | ported |
+| 12 | an `aria-*` state value outside its list (`TestCheckMarkupRefusesAnAriaStateValueARIALacks`) | TypedHTML's `ARIA` takes each state's own type (`aria-state-from-string`) | impossible |
+| 13 | a console page's second `h1` (`TestCheckMarkupHoldsOnlyAConsolePageToOneH1`), by a part | `onlyConsoleContentWritesAnH1` | ported |
+| 14 | the same, by a site | `ConsoleContent(children:)` takes an `H1` | dropped |
+| 15 | the set read off the stylesheet the page links (`TestCheckMarkupReadsThePagesStylesheet`) | `Page` and `ConsolePage` link their own and take no stylesheet (`console-page-stylesheet`) | impossible |
+| 16 | markup read as a browser does: comments, scripts, quotes, an attribute name in capitals (`TestCheckMarkupReadsHTMLAsABrowserDoes`, `TestCheckMarkupReadsAnAttributeNameInAnyCase`) | the markup read is TypedHTML's own, names in lowercase and values in double quotes (`startTagsReadAQuotedGreaterThanAndABareAttribute`); no page's text is read | dropped |
+| 17 | thtml's page refusals carried after the kit's (`TestCheckMarkupCarriesThtmlsRefusalsAfterTheKitsOwn`) | TypedHTML's `check()`, on each example (`eachExampleIsCheckedAsAFragment`, `eachConsoleExampleIsCheckedAsAFragment`) and by a site on its page | ported |
+| 18 | `deriveFacts`'s refusals of the stylesheets: a form it does not read, a theme color a set does not bind, two utilities for one prefix and slot, a class of no default whose values no rule selects, a set's variable bound to two slots (`TestDeriveFactsRefusesACSSFormItDoesNotRead` and the others) | nothing reads those facts; the Go gate holds them until Go goes | dropped |
+| 19 | each `data-*` selector of a set is a value some class of it takes (`TestEveryDataSelectorOfASetsStylesheetsIsAValueSomeClassOfItTakes`) | `eachDataValueOnAKitClassIsOneThatClassSelects` fails on a `[data-*]` selector of a form it does not read, so none passes its values in silence | ported |
+| 20 | exhaustruct: a kit literal that leaves a field out | a parameter with no default is required (`pill-without-label`, `console-empty-state-without-size`) | impossible |
+| 21 | `ciderui check`'s `cui-` literal outside ciderui | a literal compiles, and traps only given to a part (the site set's row 35, the console set's row 66); the kit's constants are `package` (`kit-class`, `console-kit-class`) | dropped |
+| 22 | thtml's `owns`: a site sets a field the part writes (`need.Unset`'s analysis twin) | a part takes no element (decision 80; `pill-link-children`, `console-button-children`) | impossible |
+| 23 | thtml's `owns`: a tag naming a field the element lacks | Go's struct tags; no Swift counterpart | dropped |
+| 24 | thtml: an element's required field left out | TypedHTML's required parameters (TypedHTML's `img-without-alt`, `head-without-title`) | impossible |
+| 25 | thtml: a `var` of an element with its required fields unset | Go's zero value; Swift has none | dropped |
+| 26 | thtml: a child of the wrong kind | TypedHTML's content protocols (TypedHTML's `div-in-p`, `li-in-div`) | impossible |
+| 27 | thtml: a string, a conversion or a constant of another type where a closed value belongs | TypedHTML's enums (TypedHTML's `role-from-string`, `string-literal-for-input-type`) | impossible |
+| 28 | thtml: a class or a value of a closed type the code computes from any string | `class:` takes `[Class]`, not `[String]` (TypedHTML's `class-from-string-variable`), but `Class(stringLiteral:)` called with a variable compiles | dropped |
+| 29 | thtml: `thtml.Raw` written without its listing and a reason | `Raw` needs `@_spi(Raw) import TypedHTML` (TypedHTML's `raw-without-spi`); no reason is asked | impossible |
+| 30 | thtml: an `Attr` whose name is no constant, or that has no name | TypedHTML's `Attribute(name: StaticString)` (TypedHTML's `attribute-with-computed-name`) | impossible |
+| 31 | thtml: one class of several words | TypedHTML's `Class` traps where it is made | ported |
+| 32 | thtml: an `Attr` the element has a field or a group for: `role`, `aria-*`, `hx-*`, `data-*`, `charset`, one written twice | TypedHTML's `attributes:` traps where the element is made (TypedHTML decision 28); `aria:` on an element of none does not compile (TypedHTML's `aria-on-meta`) | ported |
+| 33 | thtml: a `role` or `aria-*` on an element ARIA in HTML gives none | TypedHTML's `check()` | ported |
+| 34 | thtml: Go's shapes: a literal without field names, `new`, a pointer, a part declared by embedding, a pointer receiver, an `HTML` method missing, a `Render` never called, a `FlowPart` used as a value, a `Group` that only adds a level | Go's; a Swift part is a struct of TypedHTML's part protocols, which the compiler holds | dropped |
+
+The parts' own refusals (`go/internal/need`, `attr.Dataset`, `document.Page`'s) are the two sets' tables above, a
+row each; `go/internal/glyph` refuses nothing; `go/internal/example`'s `Check` (an example equal to what its Go part writes) is the Swift gate's `swift run examples` step (decision 78). `ciderui check`'s other tests (`TestExitCodeIsThreeForADiagnosticAndOneForAFailure`
+and the rest) are the tool's, not rules.
 
 ## Each part's API
 
@@ -218,6 +277,7 @@ trap in each element a part builds of them, not counted:
 - **Any key in a dataset.** Go's `thtml.Dataset` is a map a page fills; the Swift kit takes data only where a site
   needed it, through `ConsoleButton.ScriptData`.
 - **Checks over the whole markup.** `CheckMarkup` reads the rendered page's classes and `data-*`/`aria-*` values
-  against the stylesheets; TypedHTML's page check walks the typed tree and takes no kit rules (TypedHTML decision 44).
+  against the stylesheets, a site's own elements among them; the Swift kit holds its own markup to those rules and
+  not a site's (the dropped rows of "The markup checks' rules").
 - **An empty string refused before run time where it is a literal**: neither does it, but Go's analyzer could; Swift
   would need a macro, which this package does not take (decision 94).
