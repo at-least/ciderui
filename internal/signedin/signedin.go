@@ -205,7 +205,6 @@ type Process struct {
 	Stdout, Stderr io.Writer
 }
 
-// CLI runs the site's command line and gives the status to exit with.
 func CLI(site Site, process Process) int {
 	runner := siteCLI{
 		site:       site.Name,

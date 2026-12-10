@@ -15,7 +15,6 @@ import (
 
 func compact(value ojson.Value) string { return string(ojson.MarshalCompact(value)) }
 
-// the tabs' row as measure's read gives it
 type rowRead struct {
 	wrap, scrollHeight, clientHeight, offsetHeight, scrollWidth, clientWidth string
 }
@@ -63,7 +62,6 @@ func TestEvaluateTabsRowHoldsOneRowThatScrollsSidewaysWithNoScrollbar(t *testing
 	}
 }
 
-// the focused tab as measure's read gives it, in a row 320px wide
 type focusRead struct {
 	focused, focusVisible           bool
 	outlineOffset, tabStart, tabEnd string

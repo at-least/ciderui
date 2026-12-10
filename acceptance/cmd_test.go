@@ -47,7 +47,6 @@ func buildCLI(t *testing.T) string {
 	return bin
 }
 
-// where the command runs: the binary, the directory and the environment it is given
 type cliEnv struct {
 	bin, dir string
 	environ  []string
@@ -349,7 +348,6 @@ func TestCideruiCheckPrintsThtmlsRefusalOfAChildBeforeTheCompilersError(t *testi
 	}
 }
 
-// a refusal of thtml's on a package that compiles is a diagnostic, as exhaustruct's is
 func TestCideruiCheckExitsThreeWithThtmlsRefusalOfAFieldAPartOwns(t *testing.T) {
 	bin := buildCLI(t)
 	dir := makeConsumerModule(t, `site.Message[thtml.P]{Element: thtml.P{Role: thtml.RoleAlert}, Error: false}.Render(os.Stdout)`)

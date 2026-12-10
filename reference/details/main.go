@@ -1,6 +1,5 @@
 // Command details: BROWSER=safari|ios|chrome|chromium|firefox go run ./reference/details:
-// MEASURED.md holds its claims and method. Once BROWSER names a browser it writes
-// page.html and ring.html (page.go), then runs.
+// MEASURED.md holds its claims and method.
 package main
 
 import (
@@ -32,8 +31,6 @@ func main() {
 
 const item = ".cui-accordion-item:nth-child(2)"
 
-// ring.html's: the first question in an answer, and the link beginning the
-// example's first answer
 var rings = []struct{ name, target string }{
 	{"question", "#nested .cui-accordion-answer > .cui-accordion-item:first-child > .cui-accordion-title"},
 	{"link", "#linked .cui-accordion-answer a"},
@@ -45,7 +42,6 @@ func quoted(text string) string {
 	return string(ojson.Marshal(ojson.String(text)))
 }
 
-// on the simulator the question is clicked by script and nothing is pressed, so no ring is read
 func said(drive probe.Drive) string {
 	if tabKey(drive) == "" {
 		return " (clicked by script; no Tab, no ring read)"
@@ -53,8 +49,6 @@ func said(drive probe.Drive) string {
 	return ""
 }
 
-// tabKey is the key that moves the focus on drive; none on the simulator, where nothing is pressed and no ring
-// is read
 func tabKey(drive probe.Drive) string {
 	switch drive {
 	case probe.Simulator:
@@ -94,7 +88,6 @@ func claimsOf(got ojson.Object) []probecmd.Claim {
 	return claims
 }
 
-// browserName is BROWSER's value
 func run(repo kit.Repo, tools *pinned.Cache, browserName string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {
@@ -140,7 +133,6 @@ func run(repo kit.Repo, tools *pinned.Cache, browserName string) (bool, error) {
 	return held, nil
 }
 
-// origin serves ring.html; ringJS is ring.js's source
 func steps(page probe.Page, drive probe.Drive, origin, ringJS string) (ojson.Object, error) {
 	waited := ojson.Object{}
 	// Safari matches :focus and delivers clicks only when the window is in

@@ -8,7 +8,7 @@
     color: var(--cui-c-console-neutral-label-primary);
   }
 
-  /* each role's label color, the warning's as before: the mark says success,
+  /* each role's label color: the mark says success,
      look here, or what failed (ferry's quota: under half, under a quarter) */
   .cui-console-status[data-color="info"] {
     --cui-console-status-color: var(--cui-c-console-info-label-primary);

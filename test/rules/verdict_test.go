@@ -136,13 +136,12 @@ type outlineRead struct {
 	painted painted
 }
 
-// outlineVerdict judges one focused outline: its failures, and the stop as shortOnADarkCardsBanner names it
-// where that list lets its contrast off
-// drawsALine says whether the outline has a style and a width, the outline a stop must draw
 func (r outlineRead) drawsALine() bool {
 	return r.style != "none" && r.lineW != "0px"
 }
 
+// outlineVerdict judges one focused outline: its failures, and the stop as shortOnADarkCardsBanner names it
+// where that list lets its contrast off
 func outlineVerdict(r outlineRead, letOff []string) (failures []string, letOffAs string) {
 	where := fmt.Sprintf("%s at %dpx", r.example, r.width)
 	if !r.drawsALine() {

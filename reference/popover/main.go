@@ -35,8 +35,6 @@ func said(drive probe.Drive) string {
 	return ""
 }
 
-// tabKey is the key that moves the focus on drive, as pressed and as a claim names it; none on the simulator,
-// where nothing is pressed
 func tabKey(drive probe.Drive) (pressed, named string) {
 	switch drive {
 	case probe.Simulator:
@@ -48,7 +46,6 @@ func tabKey(drive probe.Drive) (pressed, named string) {
 	return "Tab", "Tab"
 }
 
-// unheld holds where the root's overflow was read in state and is not hidden
 func unheld(state ojson.Value) bool {
 	overflow, read := ojson.At(state, "rootOverflow").(ojson.String)
 	return read && overflow != "hidden"
@@ -116,7 +113,6 @@ func claimsOf(got ojson.Value, drive probe.Drive) []probecmd.Claim {
 	return claims
 }
 
-// browserName is BROWSER's value
 func run(repo kit.Repo, browserName string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {

@@ -554,7 +554,6 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 // part's render-time check is for
 func builtApart[T any](value T) T { return value }
 
-// crashcart's section title once was a second h1 inside the content, beside the h1 ConsoleContent writes
 func TestConsolePagePanicsOnASecondH1ItsContentHolds(t *testing.T) {
 	page := console.ConsolePage{Lang: "en", Head: nil, Scheme: console.ConsoleSchemeSystem, Content: console.ConsoleContent{Sidebar: nil, Back: nil, Title: "Overview", Detail: "", Children: flow(
 		thtml.H1{Class: []thtml.Class{console.ConsoleTypeH2}, Children: words("Needs You")},
@@ -655,7 +654,6 @@ func TestConsoleBtnOfNoLabelIsWrittenEmptyForThePagesScriptByItsID(t *testing.T)
 	}
 }
 
-// a screen reader names the dialog by its heading and reads its body as it opens; its actions close it
 func TestConsoleDialogIsNamedByItsTitleAndDescribedByItsBody(t *testing.T) {
 	ok := console.ConsoleBtn[thtml.Button]{Element: thtml.Button{Type: thtml.ButtonTypeSubmit}, Label: "Delete", Icon: nil, Variant: console.ConsoleBtnVariantFilled, Size: console.ConsoleBtnSizeMedium, Destructive: true}
 	for _, tc := range []struct {
@@ -717,6 +715,25 @@ func TestConsolePartsReadAnEmptySliceAsNone(t *testing.T) {
 		}
 		if got != want {
 			t.Errorf("%s empty = %q, want it as nil writes it, %q", tc.name, got, want)
+		}
+	}
+}
+
+// a request's own URL (its query kept) that no tab or item links to marks none current, not the first
+func TestConsoleTabsAndSidebarMarkNoneCurrentForAURLNoneLinksTo(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		node thtml.Node
+	}{
+		{"tabs", console.ConsoleTabs{AriaLabel: "Sections", Tabs: []console.ConsoleTab{{Label: "Jobs", Href: "/jobs"}, {Label: "Runs", Href: "/runs"}}, Current: "/jobs?page=2"}},
+		{"a sidebar", console.ConsoleSidebar{AriaLabel: "Navigation", Home: "/", Wordmark: "Acme", SkipLabel: "Skip to content", OpenAriaLabel: "Open navigation", CloseAriaLabel: "Close navigation", Footer: nil, Sections: []console.ConsoleMenuSection{{Title: "", Items: []console.ConsoleMenuItem{{Href: "/jobs", Label: "Jobs", Icon: thtml.SVG{}}}}}, Current: "/jobs?page=2"}},
+	} {
+		got, err := renderHTML(tc.node)
+		if err != nil {
+			t.Fatalf("%s.Render: %v", tc.name, err)
+		}
+		if strings.Contains(got, "aria-current") {
+			t.Errorf("%s of Current /jobs?page=2 = %q, want no aria-current", tc.name, got)
 		}
 	}
 }

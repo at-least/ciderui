@@ -8,12 +8,12 @@ is written for agents.
 
 - `go run ./scripts/gate` — the gate: host-only checks, then the browser half in one Docker image.
   Run once before a commit. The host half needs the network: the pinned tools on a first run,
-  `govulncheck` on every run. Iterate
-  narrow before it: `go test ./go/console`, or a part's browser cases
-  `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`.
+  `govulncheck` on every run. Iterate narrow before it: `go test ./go/console`, or a part's
+  browser cases `go run ./scripts/docker go test -count=1 -tags browser ./components/<set>/<name>`.
 - `UPDATE_GOLDEN=1` re-records: a part's `golden.json` by that docker command on the part with no
   `-run`, the pictures by it on `./test/pictures` (each picture unlike its record is left under
-  `test/pictures-changed`, untracked: look before keeping), a part's Safari record by `go run ./scripts/safari ./components/<set>/<name>`.
+  `test/pictures-changed`, untracked: look before keeping), a part's Safari record by
+  `go run ./scripts/safari ./components/<set>/<name>`.
 - `go run ./scripts/safari [<package>...]` — the parts' cases in Safari, on this Mac's host, once at
   integration on `main`. The screen must be unlocked and shown.
 - `go run ./scripts/docker go test -count=1 -tags browser ./test/probes` — runs `reference/`'s nine

@@ -146,10 +146,8 @@ func diagnosticLines(graph *checker.Graph) []string {
 	return lines
 }
 
-// the lines packages.PrintErrors writes, which writes them to os.Stderr alone: each package's errors, dependencies
-// first, and a module's error once; each line once, for a package with tests is loaded twice, and go build's
-// report of a package the type checker found errors in left out, for it is the same errors under a "# <package>"
-// line with paths relative to the working directory, where the type checker's are absolute as a diagnostic's are
+// packages.PrintErrors's lines, which it writes to os.Stderr alone; each once, for a package with tests is loaded
+// twice, less go build's "# <package>" report of the type checker's errors, the same errors with relative paths
 func loadErrorLines(loaded []*packages.Package) []string {
 	var lines []string
 	modules := map[*packages.Module]bool{}

@@ -1,10 +1,6 @@
 // Command console: BROWSER=safari|ios|chrome|chromium|firefox go run ./reference/console
 // Do the console parts their tests (internal/harness) hold in Chromium do the same in
-// this browser? It builds the pages into a temporary directory of this run's own
-// (build.go), removed when the run ends, served on
-// 127.0.0.1 (the browsers: internal/probe). Each part in a frame of a
-// set width (index.html), so its media queries read the frame's width in every
-// browser, a phone's below the window's least width in Safari:
+// this browser? The claims, MEASURED.md's columns:
 //  1. the tabs' phone row (320: six tabs overflow it in every font) is one
 //     row that scrolls sideways, none of its height a scrollbar's;
 //  2. not read: the tabs' edge fade, removed by decision 40 (its runs are
@@ -33,8 +29,6 @@ import (
 	"github.com/at-least/ciderui/internal/probecmd"
 )
 
-// what measure read: each frame's reading by its id (the tabs' row, a content's column), and the tab focused in the
-// tabs' frame
 type measurements struct {
 	frames map[string]ojson.Value
 	focus  ojson.Value
@@ -63,7 +57,6 @@ func contentWindow(id string) string {
 	return "document.getElementById(" + string(ojson.Marshal(ojson.String(id))) + ").contentWindow"
 }
 
-// browserName is BROWSER's value; the site is written in a directory of its own under tmp
 func run(repo kit.Repo, tools *pinned.Cache, browserName, tmp string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {
@@ -72,8 +65,6 @@ func run(repo kit.Repo, tools *pinned.Cache, browserName, tmp string) (bool, err
 	return inOwnDir(tmp, func(site string) (bool, error) { return probeSite(repo, tools, browser, site) })
 }
 
-// inOwnDir gives use a new empty directory under parent no other run has, and removes it
-// and what use left in it once use returns.
 func inOwnDir(parent string, use func(dir string) (bool, error)) (held bool, err error) {
 	dir, err := os.MkdirTemp(parent, "ciderui-console-")
 	if err != nil {
@@ -196,7 +187,6 @@ func measure(page probe.Page) (measurements, error) {
 	return measured, nil
 }
 
-// each claim on the frame of the id it names: one the table lacks is an error, never a claim judged on nothing
 func evaluateClaims(measured measurements) ([]claimResult, error) {
 	reading := func(id string) (ojson.Value, error) {
 		value, ok := measured.frames[id]

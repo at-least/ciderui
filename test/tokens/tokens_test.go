@@ -181,7 +181,6 @@ type sheetFile struct {
 	text string
 }
 
-// the first block is :root's: the table a language's block overrides is not this one
 type kitCSS struct {
 	tokens string
 	names  []string
@@ -211,6 +210,7 @@ func readKitCSS(t *testing.T) kitCSS {
 		css.sheets = append(css.sheets, sheetFile{path: path, text: comment.ReplaceAllString(text, "")})
 	}
 	css.read = strings.Join(texts, "\n")
+	// the first block alone, :root's: a language's block overrides that table
 	end := strings.Index(css.tokens, "\n}\n")
 	if end < 0 {
 		t.Fatal("tokens.css has no first block that closes")

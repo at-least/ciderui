@@ -10,7 +10,6 @@ import (
 	"github.com/newlix/thtml"
 )
 
-// ARIA's allowed values for stateful aria-* attributes, since invalid values fail silently in assistive technology.
 var ariaValues = map[string][]string{
 	"aria-checked":  {"false", "mixed", "true"},
 	"aria-current":  {"date", "false", "location", "page", "step", "time", "true"},
@@ -22,7 +21,8 @@ var ariaValues = map[string][]string{
 	"aria-sort":     {"ascending", "descending", "none", "other"},
 }
 
-// cannot be inferred from stylesheets because these classes lack a default look without their data-* attribute (decision 51).
+// a table, not read from the stylesheet: a selector cannot tell the banner, with no default, from the badge, whose
+// default is neutral (decision 51)
 var requiredDataAttr = map[string]string{
 	"cui-console-banner": "data-color",
 	"cui-console-empty":  "data-size",
@@ -367,8 +367,6 @@ func scanHTML(html string) []startTag {
 			tag.attrs = append(tag.attrs, attr)
 		}
 		tags = append(tags, tag)
-		// HTML raw-text elements skip everything up to an ASCII case-insensitive
-		// </script or </style closing prefix (decision 52).
 		if tag.name == "script" || tag.name == "style" {
 			closeTag := "</" + tag.name
 			closeIdx := strings.Index(asciiLower(rest), closeTag)

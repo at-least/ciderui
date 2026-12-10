@@ -12,13 +12,11 @@ import (
 	"github.com/at-least/ciderui/internal/probe"
 )
 
-// Claim is one line a command prints: its text and whether it held
 type Claim struct {
 	Text string
 	OK   bool
 }
 
-// Lines is a line a claim, "ok   <text>" or "FAIL <text>" after indent, and whether every claim held
 func Lines(indent string, claims []Claim) (string, bool) {
 	var lines strings.Builder
 	held := true
@@ -33,7 +31,6 @@ func Lines(indent string, claims []Claim) (string, bool) {
 	return lines.String(), held
 }
 
-// CloseAfter closes closer and gives err joined with the closing's error: neither is lost
 func CloseAfter(err error, closer io.Closer) error {
 	return errors.Join(err, closer.Close())
 }

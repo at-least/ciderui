@@ -198,9 +198,8 @@ func call(frame playwright.Frame, fn string, arg any) (ojson.Value, error) {
 }
 
 type session struct {
-	page playwright.Page
-	cdp  playwright.CDPSession
-	// the touch screen of a touch spec, nil in another
+	page  playwright.Page
+	cdp   playwright.CDPSession
 	touch *probe.Touch
 }
 
@@ -718,9 +717,6 @@ func (r *reading) perform(frame playwright.Frame, probeSpec pagespec.ResolvedPro
 	return nil
 }
 
-// placeProbe scrolls the page to the probe, sets what it sets, injects its markup and tags the element it reads
-// and the one its states are forced on; head is the element's opening markup, and placed is false where the page
-// has no element to tag
 func placeProbe(frame playwright.Frame, probeSpec pagespec.Probe) (head string, placed bool, err error) {
 	// what the page is handed of the probe: its data, not its points
 	html, err := call(frame, place, probeSpec)
@@ -737,7 +733,6 @@ func placeProbe(frame playwright.Frame, probeSpec pagespec.Probe) (head string, 
 	return string(tagged), true, nil
 }
 
-// read reads the element placeProbe tagged, head its opening markup
 func (r *reading) read(frame playwright.Frame, probeSpec pagespec.Probe, head string, width int, watched bool) (ojson.Value, []null, error) {
 	values, err := call(frame, read, probeSpec)
 	if err != nil {

@@ -78,8 +78,6 @@ func (b ConsoleBtn[E]) HTML() []thtml.Phrasing {
 
 func (b ConsoleBtn[E]) Render(w io.Writer) error { return thtml.RenderAll(w, b.HTML()) }
 
-// iconButton and skipLink write the button's classes, so they sit in the button's
-// file, not in the part's that uses them.
 func iconButton(icon thtml.SVG, ariaLabel string, button thtml.Button, c thtml.Class) thtml.Button {
 	button.Class = []thtml.Class{"cui-console-btn", "cui-console-btn-icon", c}
 	button.Dataset = thtml.Dataset{"variant": "plain"}

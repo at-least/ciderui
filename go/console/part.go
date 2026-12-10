@@ -11,7 +11,6 @@ func text(s string) []thtml.Phrasing { return []thtml.Phrasing{thtml.Text(s)} }
 
 func class(c thtml.Class) []thtml.Class { return []thtml.Class{c} }
 
-// optionalP and optionalSpan are a line of words in its class, or none where it has no words.
 func optionalP(c thtml.Class, words string) []thtml.Flow {
 	if words == "" {
 		return nil

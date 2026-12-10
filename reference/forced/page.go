@@ -17,7 +17,7 @@ func buildPage(css, unchecked, checked string) []byte {
 	return []byte(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + css + `</style></head><body>` + body + "</body></html>\n")
 }
 
-// writePage builds the page, writes it as page.html (MEASURED.md names the file), and gives it to be served
+// page.html is written as well as served: MEASURED.md names the file
 func writePage(repo kit.Repo, tools *pinned.Cache) ([]byte, error) {
 	css, err := repo.Compile(tools, kit.Sheet{
 		CSS:     "@import \"index.css\";\n@import \"components/site/option/option.css\";",

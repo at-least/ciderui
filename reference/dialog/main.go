@@ -34,7 +34,6 @@ func said(drive probe.Drive) string {
 	return ""
 }
 
-// unheld holds where the root's overflow was read in state and is not hidden
 func unheld(state ojson.Value) bool {
 	overflow, read := ojson.At(state, "rootOverflow").(ojson.String)
 	return read && overflow != "hidden"
@@ -86,7 +85,6 @@ func claimsOf(got ojson.Object, drive probe.Drive) ([]probecmd.Claim, error) {
 	return claims, nil
 }
 
-// browserName is BROWSER's value
 func run(repo kit.Repo, browserName string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {
@@ -145,7 +143,6 @@ func run(repo kit.Repo, browserName string) (bool, error) {
 	return true, nil
 }
 
-// got's keys in the order the steps set them, as the record keeps them
 func steps(page probe.Page, drive probe.Drive, call func(string) string) (ojson.Object, error) {
 	var got ojson.Object
 	set := func(key, expr string) error {

@@ -708,10 +708,8 @@ func TestConcurrentUnpackDirsLeaveOneDirectory(t *testing.T) {
 	}
 }
 
-// not t.Parallel() because this test writes and execs a temp script; a concurrent
-// test's fork() can inherit the open write FD and trigger Linux ETXTBSY (golang/go#22315)
-//
-// a Tailwind standing in for the pinned binary: /bin/sh builtins only, so the test needs no PATH on NixOS
+// a Tailwind standing in for the pinned binary: /bin/sh builtins only, so the test needs no PATH on NixOS. Its tests
+// are not t.Parallel(): a concurrent test's fork() can inherit the open write FD and trigger ETXTBSY (golang/go#22315)
 const fakeTailwind = `#!/bin/sh
 if [ "$1" != "-i" ] || [ "$3" != "-o" ] || [ "$5" != "--minify" ]; then
 	printf 'unexpected args: %s\n' "$*" >&2

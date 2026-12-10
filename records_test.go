@@ -73,9 +73,7 @@ func recordKeys(path string) ([]string, error) {
 	return keys, nil
 }
 
-// a probe's record says when it was read and in which browser at which version, so a later reader
-// tells two runs of one probe apart with no rerun: the console's three said only "safari", and
-// MEASURED.md lists two Safari runs
+// a later reader tells two runs of one probe apart with no rerun
 func TestEveryProbesRecordNamesItsDateAndBrowserVersion(t *testing.T) {
 	paths, err := filepath.Glob("reference/*/results/*.json")
 	if err != nil {

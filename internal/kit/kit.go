@@ -14,7 +14,6 @@ import (
 	"github.com/at-least/ciderui/internal/pinned"
 )
 
-// Repo is a checkout of this repository, by the directory that holds its go.mod.
 type Repo struct {
 	Root string
 }
@@ -233,7 +232,6 @@ func (r Repo) compileDist(tools *pinned.Cache, set string) (string, error) {
 	return r.Compile(tools, distSheet(imports, classes, sources))
 }
 
-// WriteAll compiles dist/'s sheets and the Zola theme's, then writes them
 func (r Repo) WriteAll(tools *pinned.Cache) error {
 	return writeAll(r.Root, Sets,
 		func(set string) (string, error) { return r.compileDist(tools, set) },
@@ -302,8 +300,6 @@ type builtSheet struct {
 	css  string
 }
 
-// writeTemp writes the sheet beside its path, under a hidden temporary name and with the mode of the sheet it will
-// replace, and returns that name.
 func (s builtSheet) writeTemp() (string, error) {
 	mode := fs.FileMode(0o644)
 	if info, err := os.Stat(s.path); err == nil {

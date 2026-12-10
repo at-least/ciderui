@@ -135,7 +135,6 @@ func Truthy(value Value) bool {
 	return false
 }
 
-// Is holds where value is the string want, and for nothing else.
 func Is(value Value, want string) bool {
 	text, ok := value.(String)
 	return ok && string(text) == want

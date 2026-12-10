@@ -159,13 +159,10 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 	return status, nil
 }
 
-// the container that runs the command over the repository copied in: as the image's root (the copy back's tar gives
-// the files the caller's ownership), the command's newly written files left in /tmp/written.tar for the copy back
+// as the image's root: the copy back's tar gives the written files the caller's ownership
 func createArgs(id string, recording bool, command []string) []string {
 	args := []string{
 		"create", "--init", "--ipc=host",
-		// Go's build cache a volume: a run compiles what changed since the last,
-		// not the whole module
 		"-v", "ciderui-gocache:/root/.cache/go-build",
 	}
 	if recording {
@@ -200,7 +197,7 @@ func ensureTestImage(root string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// look up and run by image ID via hash label rather than tag so concurrent worktrees cannot move the tag mid-run.
+	// by the inputs' label and run by ID, not by tag: a concurrent worktree's build moves the tag mid-run
 	listed, err := docker("images", "-q", "--no-trunc", "--filter", "label="+label)
 	if err != nil {
 		return "", err
@@ -245,7 +242,6 @@ func labelledImage(listed, label string) (id string, found bool, err error) {
 	return "", false, fmt.Errorf("%d images carry the label %s (%s): keep one, docker rmi the others", len(ids), label, strings.Join(ids, " "))
 }
 
-// tagTestImage tags the test image by its ID's chromeBaseTag, the name Chrome's image is built FROM
 func tagTestImage(testID string) (string, error) {
 	base := chromeBaseTag(testID)
 	if _, err := docker("tag", testID, base); err != nil {
@@ -462,9 +458,6 @@ func ensureNoSymlinkParents(root, localPath string) error {
 	return nil
 }
 
-// the files git tracks or would track, as they are on disk: a copy of the
-// whole checkout carried an untracked node_modules (101MB) and .claude/worktrees (124MB)
-// beside the repository's 11MB. test/pictures-changed stays out: the copy back fills it.
 func copyTree(container, dir string, archive io.Reader) error {
 	cpTo := exec.Command("docker", "cp", "-", container+":"+dir)
 	cpTo.Stdin = archive
@@ -475,6 +468,9 @@ func copyTree(container, dir string, archive io.Reader) error {
 	return nil
 }
 
+// the files git tracks or would track, as they are on disk: a copy of the
+// whole checkout carried an untracked node_modules (101MB) and .claude/worktrees (124MB)
+// beside the repository's 11MB. test/pictures-changed stays out: the copy back fills it.
 func repositoryFiles(root string) ([]string, error) {
 	cmd := exec.Command("git", "ls-files", "-z", "-co", "--exclude-standard")
 	cmd.Dir = root

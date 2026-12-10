@@ -115,7 +115,6 @@ func loadGolden(path string) (map[string]string, error) {
 	return parseGolden(path, raw)
 }
 
-// NewTools is the pinned tools under the user's cache directory, as a main builds them
 func NewTools() (*pinned.Cache, error) {
 	dir, err := os.UserCacheDir()
 	if err != nil {
@@ -124,7 +123,6 @@ func NewTools() (*pinned.Cache, error) {
 	return pinned.New(dir, os.Environ(), http.DefaultClient), nil
 }
 
-// Repo is the checkout holding the test's working directory, failing the test where there is none
 func Repo(tb testing.TB) kit.Repo {
 	tb.Helper()
 	repo, err := kit.FindRepo(".")
@@ -132,8 +130,6 @@ func Repo(tb testing.TB) kit.Repo {
 	return repo
 }
 
-// InImage is whether the test binary runs in test/Dockerfile's image, where browser.Launch starts Chromium; a value
-// of records.ContainerEnv but empty and 1 fails the test
 func InImage(tb testing.TB) bool {
 	tb.Helper()
 	inImage, err := records.InImage(os.Getenv(records.ContainerEnv))
@@ -141,7 +137,6 @@ func InImage(tb testing.TB) bool {
 	return inImage
 }
 
-// Tools is NewTools for a test, which it fails where there are none
 func Tools(tb testing.TB) *pinned.Cache {
 	tb.Helper()
 	tools, err := NewTools()
@@ -149,8 +144,6 @@ func Tools(tb testing.TB) *pinned.Cache {
 	return tools
 }
 
-// one run of a part's cases: what it takes from its environment, the test.run flag and its package's directory, and
-// the record it reads (recorded, read from path once readRound has named it)
 type partRound struct {
 	part       string
 	safari     bool
@@ -337,8 +330,6 @@ func takeInputs(page inputPage, testCase Case, height int) error {
 	return page.Settle()
 }
 
-// a value read, with what it is held to: a reference's value, a token's as the page computed it, or (key set) the
-// record's value under key
 type reading struct {
 	propWant
 	got string
@@ -365,7 +356,6 @@ func runCase(open opener, plan casePlan) (readings []reading, err error) {
 	}
 	defer func() { err = errors.Join(err, page.Close()) }()
 	for i, at := range plan.steps {
-		// the opener left the page at the first width
 		if i > 0 {
 			if err := page.Resize(at.width); err != nil {
 				return readings, err

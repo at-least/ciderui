@@ -55,7 +55,6 @@ func checksOf(expect string, got reading) []probecmd.Claim {
 	}
 }
 
-// expect and browserName are EXPECT's and BROWSER's values
 func run(repo kit.Repo, expect, browserName string) (bool, error) {
 	if expect != "sf" && expect != "inter" {
 		return false, fmt.Errorf("EXPECT must be sf or inter, not %s", expect)

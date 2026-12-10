@@ -207,7 +207,6 @@ type Tailwind struct {
 	env []string
 }
 
-// FetchTailwind fetches the pinned Tailwind where the cache lacks it
 func (c Cache) FetchTailwind() (Tailwind, error) {
 	bin, err := c.fetchTailwind()
 	if err != nil {
@@ -242,10 +241,8 @@ type Program struct {
 	env []string
 }
 
-// FetchNode fetches the pinned Node where the cache lacks it
 func (c Cache) FetchNode() (Program, error) { return c.program(c.fetchNode) }
 
-// FetchZola fetches the pinned Zola where the cache lacks it
 func (c Cache) FetchZola() (Program, error) { return c.program(c.fetchZola) }
 
 func (c Cache) program(fetch func() (string, error)) (Program, error) {
@@ -256,7 +253,6 @@ func (c Cache) program(fetch func() (string, error)) (Program, error) {
 	return Program{bin: bin, env: c.env}, nil
 }
 
-// Run returns what the program wrote to stdout and stderr together
 func (p Program) Run(args ...string) ([]byte, error) {
 	cmd := exec.Command(p.bin, args...)
 	cmd.Env = p.env
@@ -541,8 +537,6 @@ func packagePath(name string) (top, rel string, ok bool) {
 	return top, rel, true
 }
 
-// dirExists is false for a path with nothing there, and an error where it could not look or something other than a
-// directory is there
 func dirExists(dirPath string) (bool, error) {
 	info, err := os.Stat(dirPath)
 	if errors.Is(err, fs.ErrNotExist) {

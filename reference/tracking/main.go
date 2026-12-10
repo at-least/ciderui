@@ -75,7 +75,6 @@ var weights = []int{400, 600}
 
 const sample = "Sphinx of black quartz judge my vow 0123456789 AVATAR Wave"
 
-// the face MODE=inter adds to apple.com's page, from the repository's root
 const interFont = "fonts/inter-roman-latin.woff2"
 
 // decided before the run: system-ui matches apple.com's cut within 0.003em per
@@ -369,7 +368,6 @@ func dir(repo kit.Repo, name string) string {
 	return filepath.Join(repo.ReferenceDir("tracking"), name)
 }
 
-// load reads <name>.json in the results directory given
 func load(results, name string) (result, error) {
 	var loaded result
 	raw, err := os.ReadFile(filepath.Join(results, name+".json"))
@@ -414,7 +412,6 @@ func scaleJSON() ojson.Object {
 	return obj
 }
 
-// browserName and mode are BROWSER's and MODE's values
 func run(repo kit.Repo, browserName, mode string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {
@@ -485,7 +482,6 @@ func run(repo kit.Repo, browserName, mode string) (bool, error) {
 	return pass, nil
 }
 
-// browserName and mode are BROWSER's and MODE's values
 func reanalyze(repo kit.Repo, results, browserName, mode string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {

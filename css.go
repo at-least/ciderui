@@ -229,7 +229,6 @@ func (r *selectorReader) readList(list string) ([]selectedElement, error) {
 	return subjects, nil
 }
 
-// readOne is readList for one selector of the list
 func (r *selectorReader) readOne(selector string) ([]selectedElement, error) {
 	if selector == "" {
 		return nil, errors.New("an empty selector")

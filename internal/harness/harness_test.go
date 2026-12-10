@@ -278,7 +278,6 @@ func (p *fakePage) Close() error {
 	return p.closeErr
 }
 
-// opening opens page for every case, noting each it opens in the page's calls
 func opening(page *fakePage) opener {
 	return func(testCase Case) (casePage, error) {
 		page.calls = append(page.calls, "open "+testCase.Name)
@@ -304,7 +303,6 @@ func (f *failures) Fatalf(format string, args ...any) {
 	panic(halted)
 }
 
-// takeOn plans the case, runs it on page and tells what it read and what its test was told
 func takeOn(t *testing.T, round partRound, testCase Case, page *fakePage) ([]reading, []string) {
 	t.Helper()
 	plan, err := planCase(round.part, testCase, round.safari)
@@ -382,7 +380,6 @@ func TestTakeCaseSkipsACaseLeftToChromiumUnderSafariAlone(t *testing.T) {
 	}
 }
 
-// a recording holds no read to the record it will replace
 func TestTakeCaseRecordingKeepsEachReadAndComparesNothing(t *testing.T) {
 	testCase := Case{Name: "default", Widths: []int{1200}, Checks: []Check{{Target: ".cui-btn", Props: []string{"color", "display"}, Golden: "kit layout"}}}
 	page := &fakePage{read: map[string]string{"color": "red", "display": "flex", "gap": "8px"}}
@@ -485,7 +482,6 @@ func TestTakeCaseFailsTheTestWhenTheReadFailsAndKeepsWhatWasReadBefore(t *testin
 	}
 }
 
-// failingAfter is a page whose reads fail after the first few
 type failingAfter struct {
 	*fakePage
 	reads int
@@ -543,7 +539,6 @@ func TestJudgeRoundsAColorsPartsUnderSafariAlone(t *testing.T) {
 	}
 }
 
-// the page settles before its inputs and after them, or holds its first frame in place of the last settle
 func TestTakeInputsSettlesTakesEachInputThenSettlesOrFreezes(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {

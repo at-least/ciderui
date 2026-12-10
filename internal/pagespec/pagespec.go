@@ -119,12 +119,10 @@ type Wait struct {
 
 func For(ms int) Wait { return Wait{ms: ms, named: true} }
 
-// Settles reports whether the wait was left unnamed, which after a click means the page settles instead.
 func (w Wait) Settles() bool { return !w.named }
 
 func (w Wait) Ms() int { return w.ms }
 
-// or is the wait's ms, or ms where it was left unnamed
 func (w Wait) or(ms int) int {
 	if w.named {
 		return w.ms

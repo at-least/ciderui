@@ -54,9 +54,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "gate: "+records.UpdateEnv+" is refused: gate verifies records; re-record a package with "+records.ChromiumRecord+" <package>")
 		os.Exit(2)
 	}
-	// scripts/docker builds the image with Google Chrome too under CIDERUI_CHROME=1, for a
-	// probe of a page Playwright's Chromium cannot play; the gate's tests would run in an image
-	// no record was made in
 	if os.Getenv(records.ChromeEnv) != "" {
 		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>")
 		os.Exit(2)
@@ -95,7 +92,6 @@ func hostSummary(elapsed time.Duration) string {
 	return fmt.Sprintf("gate: host checks passed in %ds\n", int(elapsed.Seconds()))
 }
 
-// run runs the command in dir
 func run(dir, name string, args ...string) (string, error) {
 	cmd := exec.Command(name, args...)
 	cmd.Dir = dir
@@ -280,8 +276,7 @@ func browser(repo kit.Repo) int {
 	return code
 }
 
-// a passed package's line is dropped and a failed one's output printed whole; the last line names every failed
-// package, the one a reader of the tail sees
+// the last line names every failed package: it is the one a reader of the tail sees
 func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, elapsed func() time.Duration) (stdout, stderr string, code int) {
 	passed, failed := 0, []string{}
 	var timed []timedPackage

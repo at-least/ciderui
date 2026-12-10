@@ -378,7 +378,6 @@ func TestSiteOptionGroupWritesItsTilesAndNoElementOfItsOwn(t *testing.T) {
 	}
 }
 
-// the menu opens as a popover from the bar's button, the browser moving focus into it
 func TestSiteGlobalNavMenuIsAPopoverTheBarButtonOpens(t *testing.T) {
 	nav := site.GlobalNav{
 		Wordmark:       "Cider",

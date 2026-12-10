@@ -69,7 +69,6 @@ type frame struct {
 
 func (f frame) id() string { return fmt.Sprintf("%s-%d", f.page, f.width) }
 
-// the tabs' row first, then the page column's: the order index.html sets them in
 var frames = []frame{
 	{page: "tabs", width: 320, height: 60},
 	{page: "content", width: 900, height: 200},

@@ -1,6 +1,5 @@
-// Command forced: go run ./reference/forced: MEASURED.md holds its claims and method.
-// It builds and writes page.html first (page.go), then serves the page it built in
-// Playwright's Chromium and Firefox, whatever BROWSER names.
+// Command forced: go run ./reference/forced, in Playwright's Chromium and Firefox alone:
+// MEASURED.md holds its claims and method.
 package main
 
 import (
@@ -124,7 +123,6 @@ func parseForcedAndBrowser(raw ojson.Value) (bool, string, error) {
 	return bool(forced), string(browserName), nil
 }
 
-// pageHandler serves page at every path; a page not built is an error, never an empty page
 func pageHandler(page []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		if len(page) == 0 {

@@ -34,7 +34,6 @@ type claim struct {
 	ok   bool
 }
 
-// printed is the line the claim prints: what the section has, and what a failed one wanted
 func (entry claim) printed() probecmd.Claim {
 	text := entry.id + ": " + strings.Join(entry.have, " on ")
 	if !entry.ok {
@@ -76,7 +75,6 @@ func claimsOf(result ojson.Object) []claim {
 	return claims
 }
 
-// browserName is BROWSER's value
 func run(repo kit.Repo, browserName string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {

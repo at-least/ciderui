@@ -79,7 +79,6 @@ func landingVerdict(noteTop, navBottom float64, atPageEnd bool) string {
 	}
 }
 
-// formatSummary writes the landing read under key, "<page> at <width>"
 func formatSummary(key string, entry ojson.Object) string {
 	nav, _ := entry.Get("nav").(ojson.Object)
 	matched, _ := entry.Get("rules").(ojson.Object)
@@ -102,8 +101,6 @@ func formatSummary(key string, entry ojson.Object) string {
 		text(entry.Get("noteScrollMarginTopBefore")), text(entry.Get("noteScrollMarginTop")), inline, setBy, text(matched.Get("unreadable")), text(entry.Get("rootScrollPaddingTop")))
 }
 
-// landings are got's members a page's landing was read into: all but the browser's label and a page with no mark,
-// note or nav to read
 func landings(got ojson.Object) (read, unread []ojson.Member) {
 	for _, member := range got {
 		if member.Key == "browser" {
@@ -119,13 +116,11 @@ func landings(got ojson.Object) (read, unread []ojson.Member) {
 	return read, unread
 }
 
-// held: every page had a footnote mark, note and nav to read
 func held(got ojson.Object) bool {
 	_, unread := landings(got)
 	return len(unread) == 0
 }
 
-// summaries is a line for each landing read, in the order read
 func summaries(got ojson.Object) []string {
 	read, _ := landings(got)
 	lines := make([]string, 0, len(read))
@@ -156,8 +151,6 @@ func run(repo kit.Repo) (bool, error) {
 	return held(got), nil
 }
 
-// readPages reads where each page lands its first footnote's note at each width, under "<page> at <width>", after
-// the browser's label; what it read before an error comes back with the error
 func readPages(page probe.Page) (ojson.Object, error) {
 	got := ojson.Object{{Key: "browser", Value: ojson.String(page.Label())}}
 	set := func(field string, value ojson.Value) { got = got.With(ojson.Member{Key: field, Value: value}) }

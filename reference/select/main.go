@@ -28,7 +28,6 @@ func main() {
 // each ends with the page sending a report
 var simulatorSteps = []string{"Search", "type:mac", "More", "press:Explore"}
 
-// browserName is BROWSER's value
 func run(repo kit.Repo, browserName string) (bool, error) {
 	browser, err := probe.Browser(browserName)
 	if err != nil {
@@ -175,8 +174,6 @@ func claimsOf(drive probe.Drive, got ojson.Value) []probecmd.Claim {
 	}
 }
 
-// a step acts where it has an act, waits ms where they are more than 0, then keeps the page's state under key
-// where it has one
 type step struct {
 	key string
 	act func() error
@@ -235,7 +232,7 @@ func inBrowser(page probe.Page, drive probe.Drive, origin string) (ojson.Object,
 	return got, nil
 }
 
-// String.prototype.trim of value is want; nothing that is no string is, where JavaScript would have thrown
+// JavaScript's trim of a value that is no string would have thrown: such a value is never want
 func trimmedIs(value ojson.Value, want string) bool {
 	text, ok := value.(ojson.String)
 	return ok && strings.TrimSpace(string(text)) == want

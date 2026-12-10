@@ -48,13 +48,11 @@ type casePlan struct {
 	steps    []step
 }
 
-// a case's reads at one width
 type step struct {
 	width  int
 	checks []checkAt
 }
 
-// a check at one width
 type checkAt struct {
 	chk    Check
 	wants  []propWant

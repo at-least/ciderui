@@ -42,7 +42,6 @@ func take(reports *probe.Reports, wait time.Duration, id string) (ojson.Value, e
 	return report, nil
 }
 
-// reportAfter is the report the page posted after the tap on id; nil where none came
 func reportAfter(reports ojson.Value, id string) ojson.Value {
 	all, _ := reports.(ojson.Array)
 	for _, report := range all {
@@ -91,7 +90,6 @@ func claimsOf(reports ojson.Value) []probecmd.Claim {
 	}
 }
 
-// browserName is BROWSER's value
 func run(repo kit.Repo, browserName string) (bool, error) {
 	browser, err := probe.Browser(browserName, "chromium", "chrome", "firefox", "ios")
 	if err != nil {
