@@ -1,2 +1,8 @@
 .claude/worktrees/
 test/pictures-changed/
+/docker
+/gate
+/safari
+/ciderui
+/build-lucide
+/fetch
