@@ -7,7 +7,7 @@ ignore ./node_modules
 
 require (
 	github.com/GaijinEntertainment/go-exhaustruct/v3 v3.3.1
-	github.com/mxschmitt/playwright-go v0.6201.0
+	github.com/mxschmitt/playwright-go v0.6201.1
 	github.com/newlix/thtml v0.1.2
 	go.yaml.in/yaml/v3 v3.0.5
 	golang.org/x/tools v0.53.0
@@ -83,7 +83,6 @@ require (
 	github.com/fzipp/gocyclo v0.6.0 // indirect
 	github.com/ghostiam/protogetter v1.0.1 // indirect
 	github.com/go-critic/go-critic v0.15.0 // indirect
-	github.com/go-jose/go-jose/v3 v3.0.5 // indirect
 	github.com/go-stack/stack v1.8.1 // indirect
 	github.com/go-toolsmith/astcast v1.1.0 // indirect
 	github.com/go-toolsmith/astcopy v1.1.0 // indirect
