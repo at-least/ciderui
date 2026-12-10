@@ -12,11 +12,12 @@ export type State = "hover" | "press" | "focus";
 
 export interface Check {
   readonly target: string;
-  readonly pseudo?: "::before" | "::after";
+  readonly pseudo?: "::before" | "::after" | "::placeholder" | "::details-content";
   readonly state?: State;
   // where the state is put on, where it is not the target: a label read while its input has the focus
   readonly on?: string;
-  // why the check is read in Chromium alone: a value of a text's width, which WebKit shapes in Inter a fraction wider
+  // why the check is read in Chromium alone: a value of a text's box (its width, its line's height, a measure in
+  // ch), which WebKit draws in Inter a fraction wider
   readonly chromium?: string;
   readonly want: Wanted;
 }

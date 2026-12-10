@@ -1,0 +1,384 @@
+// Ported by go run ./scripts/port-records from reference/apple.com/results/bag-accordion.go: the probes a look table reads.
+import type { ApplePage } from "../../../test/harness/record.ts";
+
+export const bagAccordion = {
+  file: "reference/apple.com/records/bag-accordion.ts",
+  name: "bag-accordion",
+  url: "https://www.apple.com/shop/bag",
+  browser: "chromium 151.0.7922.34 on linux",
+  date: "2026-10-19T08:43:19.032Z",
+  probes: {
+    "compact.answer": {
+      390: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "20.0003px",
+          "font-weight": "400",
+          "letter-spacing": "-0.224px",
+          color: "rgb(29, 29, 31)",
+          "padding-top": "0px",
+          "padding-right": "0px",
+          "padding-bottom": "28px",
+          "padding-left": "0px",
+        },
+        states: {},
+        box: { width: 341.25, height: 168 },
+      },
+      900: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "20.0003px",
+          "font-weight": "400",
+          "letter-spacing": "-0.224px",
+          color: "rgb(29, 29, 31)",
+          "padding-top": "0px",
+          "padding-right": "35px",
+          "padding-bottom": "28px",
+          "padding-left": "0px",
+        },
+        states: {},
+        box: { width: 851.65625, height: 88 },
+      },
+      1200: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "20.0003px",
+          "font-weight": "400",
+          "letter-spacing": "-0.224px",
+          color: "rgb(29, 29, 31)",
+          "padding-top": "0px",
+          "padding-right": "35px",
+          "padding-bottom": "28px",
+          "padding-left": "0px",
+        },
+        states: {},
+        box: { width: 851.65625, height: 88 },
+      },
+      1600: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "20.0003px",
+          "font-weight": "400",
+          "letter-spacing": "-0.224px",
+          color: "rgb(29, 29, 31)",
+          "padding-top": "0px",
+          "padding-right": "35px",
+          "padding-bottom": "28px",
+          "padding-left": "0px",
+        },
+        states: {},
+        box: { width: 851.65625, height: 88 },
+      },
+    },
+    "compact.button": {
+      390: {
+        styles: {
+          "padding-top": "17px",
+          "padding-bottom": "17px",
+          display: "flex",
+          "text-align": "center",
+          cursor: "pointer",
+        },
+        states: {},
+        box: { width: 341.25, height: 52 },
+      },
+      900: {
+        styles: {
+          "padding-top": "17px",
+          "padding-bottom": "17px",
+          display: "flex",
+          "text-align": "center",
+          cursor: "pointer",
+        },
+        states: {},
+        box: { width: 980, height: 55 },
+      },
+      1200: {
+        styles: {
+          "padding-top": "17px",
+          "padding-bottom": "17px",
+          display: "flex",
+          "text-align": "center",
+          cursor: "pointer",
+        },
+        states: {},
+        box: { width: 980, height: 55 },
+      },
+      1600: {
+        styles: {
+          "padding-top": "17px",
+          "padding-bottom": "17px",
+          display: "flex",
+          "text-align": "center",
+          cursor: "pointer",
+        },
+        states: {},
+        box: { width: 980, height: 55 },
+      },
+    },
+    "compact.icon": {
+      390: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+          "transition-property": "color",
+          "transition-duration": "0.1s",
+          "transition-timing-function": "linear",
+        },
+        states: {
+          hover: {
+            color: "rgb(134, 134, 139)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+        box: { width: 32, height: 14 },
+      },
+      900: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+          "transition-property": "color",
+          "transition-duration": "0.1s",
+          "transition-timing-function": "linear",
+        },
+        states: {
+          hover: {
+            color: "rgb(134, 134, 139)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+        box: { width: 32, height: 17 },
+      },
+      1200: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+          "transition-property": "color",
+          "transition-duration": "0.1s",
+          "transition-timing-function": "linear",
+        },
+        states: {
+          hover: {
+            color: "rgb(134, 134, 139)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+        box: { width: 32, height: 17 },
+      },
+      1600: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+          "transition-property": "color",
+          "transition-duration": "0.1s",
+          "transition-timing-function": "linear",
+        },
+        states: {
+          hover: {
+            color: "rgb(134, 134, 139)",
+            "transition-property": "none",
+            "transition-duration": "0s",
+            "transition-timing-function": "ease",
+          },
+        },
+        box: { width: 32, height: 17 },
+      },
+    },
+    "compact.icon-hover": {
+      390: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {
+          hover: {
+            color: "rgb(110, 110, 115)",
+          },
+        },
+      },
+      900: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {
+          hover: {
+            color: "rgb(110, 110, 115)",
+          },
+        },
+      },
+      1200: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {
+          hover: {
+            color: "rgb(110, 110, 115)",
+          },
+        },
+      },
+      1600: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {
+          hover: {
+            color: "rgb(110, 110, 115)",
+          },
+        },
+      },
+    },
+    "compact.open": {
+      390: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          color: "rgb(134, 134, 139)",
+        },
+        states: {},
+      },
+    },
+    "compact.panel": {
+      390: {
+        styles: {
+          "margin-top": "13.6px",
+          "transition-property": "height",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease-in-out",
+        },
+        states: {},
+        box: { width: 341.25, height: 168 },
+      },
+      900: {
+        styles: {
+          "margin-top": "13.6px",
+          "transition-property": "height",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease-in-out",
+        },
+        states: {},
+        box: { width: 980, height: 88 },
+      },
+      1200: {
+        styles: {
+          "margin-top": "13.6px",
+          "transition-property": "height",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease-in-out",
+        },
+        states: {},
+        box: { width: 980, height: 88 },
+      },
+      1600: {
+        styles: {
+          "margin-top": "13.6px",
+          "transition-property": "height",
+          "transition-duration": "0.3s",
+          "transition-timing-function": "ease-in-out",
+        },
+        states: {},
+        box: { width: 980, height: 88 },
+      },
+    },
+    "compact.svg": {
+      390: {
+        styles: {
+          width: "14px",
+          height: "14px",
+        },
+        states: {},
+        box: { width: 14, height: 14 },
+      },
+      900: {
+        styles: {
+          width: "17px",
+          height: "17px",
+        },
+        states: {},
+        box: { width: 17, height: 17 },
+      },
+      1200: {
+        styles: {
+          width: "17px",
+          height: "17px",
+        },
+        states: {},
+        box: { width: 17, height: 17 },
+      },
+      1600: {
+        styles: {
+          width: "17px",
+          height: "17px",
+        },
+        states: {},
+        box: { width: 17, height: 17 },
+      },
+    },
+    "compact.title": {
+      390: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "18.0008px",
+          "font-weight": "600",
+          "letter-spacing": "-0.224px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "21.0012px",
+          "font-weight": "600",
+          "letter-spacing": "-0.374px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "21.0012px",
+          "font-weight": "600",
+          "letter-spacing": "-0.374px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family": '"SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "21.0012px",
+          "font-weight": "600",
+          "letter-spacing": "-0.374px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+  },
+} as const satisfies ApplePage;

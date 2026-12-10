@@ -464,6 +464,26 @@ let consoleExamples: [Example] = [
       )
     ]
   },
+  Example(console: "menu", id: "long") {
+    [
+      div(
+        ["w-48"],
+        [
+          div(
+            [Kit.menu],
+            [
+              try piece(
+                of: ConsoleSidebar(
+                  ariaLabel: "CrashCart", home: "#home", wordmark: "CrashCart",
+                  skipLabel: "Skip to Content", openAriaLabel: "Menu", closeAriaLabel: "Close",
+                  section: ConsoleSidebar.Section(
+                    item: ConsoleSidebar.Item(
+                      href: "#a", label: "App Store Product Page Optimization"))),
+                tag: "div", holding: "cui-console-sidebar-body", inside: true)
+            ])
+        ])
+    ]
+  },
   Example(console: "message", id: "message") {
     [
       div(

@@ -346,3 +346,9 @@ test("Chromium runs with the records' font rendering, and the other engines as t
   assert.deepEqual(chromiumArgs, ["--font-render-hinting=none"]);
   assert.equal(projects.find((project) => project.name === "webkit")?.use?.launchOptions, undefined);
 });
+
+test("a text-align of start is its side on a left-to-right page", () => {
+  assert.ok(same("text-align", "left", "start"));
+  assert.ok(!same("text-align", "right", "start"));
+  assert.ok(!same("text-align", "center", "start"));
+});

@@ -33,6 +33,31 @@ export const analyticsPage = {
       },
       box: { width: 352.328, height: 183 },
     },
+    menu: {
+      styles: {
+        "padding-top": "0px",
+        "padding-right": "0px",
+        "padding-bottom": "0px",
+        "padding-left": "0px",
+        "margin-top": "0px",
+        "margin-bottom": "0px",
+        "border-top-width": "0px",
+        "border-top-style": "none",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-bottom-width": "0px",
+        "border-bottom-style": "none",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-top-left-radius": "25px",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "box-shadow": "none",
+        "min-width": "0px",
+        "min-height": "0px",
+        "max-width": "none",
+        "row-gap": "0px",
+        display: "flex",
+      },
+      box: { width: 225, height: 468.5 },
+    },
     "section.link": {
       styles: {
         "font-family":

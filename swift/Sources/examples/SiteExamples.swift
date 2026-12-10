@@ -124,6 +124,22 @@ let siteExamples: [Example] = [
         ])
     ]
   },
+  Example(site: "option", id: "disabled") {
+    [
+      OptionGroup(
+        name: "storage", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")],
+        disabled: true)
+    ]
+  },
+  Example(site: "option", id: "disabled-checked") {
+    [
+      OptionGroup(
+        name: "model", value: "pro",
+        options: [
+          OptionGroup.Option(value: "pro", title: "Cider Phone 3", detail: "6.3-inch display")
+        ], disabled: true)
+    ]
+  },
   Example(site: "link", id: "inline") {
     [
       P(children: [

@@ -1,0 +1,33 @@
+// Ported by go run ./scripts/port-records from reference/asc/results/version.go: the probes a look table reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const version = {
+  file: "reference/asc/records/version.ts",
+  name: "version",
+  path: "/apps/<app>/distribution/ios/version/inflight",
+  browser: "Chrome/154.0.0.0",
+  date: "2026-10-22T17:07:43.894Z",
+  width: 1920,
+  probes: {
+    "tab.button": {
+      styles: {
+        "border-bottom-color": "rgba(0, 0, 0, 0)",
+        "border-bottom-style": "solid",
+        "border-bottom-width": "2px",
+        height: "50px",
+        "padding-bottom": "12px",
+      },
+      box: { width: 116.102, height: 50 },
+    },
+    "tab.button.current": {
+      styles: {
+        "border-bottom-color": "rgb(51, 51, 51)",
+        "border-bottom-style": "solid",
+        "border-bottom-width": "2px",
+        height: "50px",
+        "padding-bottom": "12px",
+      },
+      box: { width: 73.18, height: 50 },
+    },
+  },
+} as const satisfies AscPage;

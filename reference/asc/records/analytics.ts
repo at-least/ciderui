@@ -21,5 +21,19 @@ export const analytics = {
       },
       box: { width: 162.492, height: 18 },
     },
+    "table.cell": {
+      styles: {
+        "border-bottom-color": "oklch(0.359 0.012 285.8 / 0.13)",
+        "border-bottom-style": "solid",
+        "border-bottom-width": "1px",
+        "padding-bottom": "19px",
+        "padding-left": "0px",
+        "padding-right": "8px",
+        "padding-top": "19px",
+        "text-align": "left",
+        "vertical-align": "middle",
+      },
+      box: { width: 350.344, height: 57 },
+    },
   },
 } as const satisfies AscPage;

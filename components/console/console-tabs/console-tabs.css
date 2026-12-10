@@ -56,7 +56,7 @@
       color: var(--cui-console-tab-label-press);
     }
 
-    &:is([aria-current]:not([aria-current="false"])) {
+    &[aria-current="page"] {
       --cui-console-tab-label-hover: var(--cui-console-tab-label);
 
       border-bottom-color: currentColor;

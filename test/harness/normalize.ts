@@ -13,9 +13,16 @@ function family(value: string): string {
   return value.replaceAll('"', "");
 }
 
+// WebKit names a left-to-right page's text-align: start by its side (left), where Chromium keeps start; every page
+// the kit's examples are drawn on is left to right
+const sides: Readonly<Record<string, string>> = { start: "left" };
+
 export function normalize(prop: string, value: string): string {
   if (prop === "font-family") {
     return family(value);
+  }
+  if (prop === "text-align") {
+    return sides[value] ?? value;
   }
   const match = colorFunction.exec(value);
   if (match === null) {
