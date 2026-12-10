@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
-import { root } from "./page.ts";
+import { html, root } from "./page.ts";
 import { plan } from "./plan.ts";
 import { switchOn } from "./switch.ts";
 import type { ApplePage } from "./record.ts";
@@ -183,4 +183,22 @@ test("a part has one proof: its look table, or, not yet ported, its Go test", ()
       );
     }
   }
+});
+
+test("an example is written in the page's language, a dark one inside a cui-dark section", () => {
+  const document = html("site", { example: "<p>x</p>", dark: true, lang: "zh-Hant" });
+  assert.match(document, /^<!doctype html><html lang="zh-Hant">/);
+  assert.match(document, /<body><section class="cui-dark"><p>x<\/p><\/section><\/body><\/html>$/);
+  assert.match(
+    html("site", { example: "<p>x</p>", dark: false, lang: "en" }),
+    /<html lang="en">.*<body><p>x<\/p><\/body>/s,
+  );
+});
+
+test("a value named at a width the case does not read is refused", () => {
+  const check = { target: ".cui-btn", want: kit("why", { "box-width": { 1600: "1600px", 1200: "1200px" } }) };
+  assert.throws(
+    () => plan(btn, [{ name: "a", example: "default", widths: [1200], checks: [check] }]),
+    /btn a: \.cui-btn names a value at 1600px, a width the case does not read \(1200\)/,
+  );
 });

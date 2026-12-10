@@ -34,11 +34,22 @@ function sheet(set: Set): string {
   return css;
 }
 
-export function html(set: Set, body: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${sheet(set)}</style></head><body>${body}</body></html>`;
+export type Lang = "en" | "zh-Hant";
+
+export interface Body {
+  readonly example: string;
+  readonly dark: boolean;
+  readonly lang: Lang;
 }
 
-export interface Viewport {
+// the document of an example: a dark one inside a cui-dark section (a dark part of a light page, where a part is read
+// in one), in the page's language
+export function html(set: Set, body: Body): string {
+  const shown = body.dark ? `<section class="cui-dark">${body.example}</section>` : body.example;
+  return `<!doctype html><html lang="${body.lang}"><head><meta charset="utf-8"><style>${sheet(set)}</style></head><body>${shown}</body></html>`;
+}
+
+export interface PageOptions {
   readonly width: number;
   readonly height: number;
   readonly touch: boolean;
@@ -82,11 +93,11 @@ async function routeFonts(context: BrowserContext): Promise<void> {
   );
 }
 
-// a page of body on the set's stylesheet, every face loaded and the emulated media what the viewport asked
-export async function open(browser: Browser, set: Set, body: string, viewport: Viewport): Promise<Page> {
+// a page of body on the set's stylesheet, every face loaded and the emulated media what the options asked
+export async function open(browser: Browser, set: Set, body: Body, options: PageOptions): Promise<Page> {
   const context = await browser.newContext({
-    viewport: { width: viewport.width, height: viewport.height },
-    hasTouch: viewport.touch,
+    viewport: { width: options.width, height: options.height },
+    hasTouch: options.touch,
   });
   await routeFonts(context);
   const page = await context.newPage();
@@ -115,8 +126,8 @@ export async function open(browser: Browser, set: Set, body: string, viewport: V
     throw new Error(`font faces did not load: ${failed.join("; ")}`);
   }
   const hover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
-  if (hover === viewport.touch) {
-    throw new Error(`(hover: hover) is ${String(hover)} on a page of touch ${String(viewport.touch)}`);
+  if (hover === options.touch) {
+    throw new Error(`(hover: hover) is ${String(hover)} on a page of touch ${String(options.touch)}`);
   }
   await settle(page);
   return page;

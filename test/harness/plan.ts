@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { root } from "./page.ts";
-import type { Set } from "./page.ts";
+import type { Lang, Set } from "./page.ts";
 import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
 
@@ -21,6 +21,10 @@ export interface Case {
   readonly example: string;
   readonly widths?: readonly [Width, ...Width[]];
   readonly touch?: boolean;
+  // the example inside a cui-dark section, a dark part of a light page, as a page sets one
+  readonly dark?: boolean;
+  // the page's language, which a part's :lang(zh) rules and tokens.css's [lang|="zh"] read
+  readonly lang?: Lang;
   readonly checks: readonly [Check, ...Check[]];
 }
 
@@ -33,6 +37,8 @@ export interface PlannedCase {
   readonly name: string;
   readonly example: string;
   readonly touch: boolean;
+  readonly dark: boolean;
+  readonly lang: Lang;
   readonly first: Width;
   readonly steps: ReadonlyMap<Width, readonly Planned[]>;
 }
@@ -63,6 +69,14 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
       throw new Error(`${part} ${testCase.name}: no example ${relative(root, example)}`);
     }
     const caseWidths = testCase.widths ?? widths;
+    for (const check of testCase.checks) {
+      const unread = check.want.widths.filter((width) => !caseWidths.includes(width));
+      if (unread.length > 0) {
+        throw new Error(
+          `${part} ${testCase.name}: ${check.target} names a value at ${unread.join(", ")}px, a width the case does not read (${caseWidths.join(", ")})`,
+        );
+      }
+    }
     const steps = new Map<Width, readonly Planned[]>();
     for (const width of caseWidths) {
       steps.set(
@@ -79,7 +93,15 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
         }),
       );
     }
-    return { name: testCase.name, example, touch: testCase.touch ?? false, first: caseWidths[0] ?? 1200, steps };
+    return {
+      name: testCase.name,
+      example,
+      touch: testCase.touch ?? false,
+      dark: testCase.dark ?? false,
+      lang: testCase.lang ?? "en",
+      first: caseWidths[0] ?? 1200,
+      steps,
+    };
   });
   return { set, part, css: `components/${set}/${part}/${part}.css`, cases: planned };
 }

@@ -63,7 +63,7 @@ export function look(dir: string, cases: readonly Case[]): void {
   const { set, part, css, cases: planned } = plan(dir, cases);
   for (const testCase of planned) {
     test(`${part} ${testCase.name}`, async ({ browser }) => {
-      const body = readFileSync(testCase.example, "utf8").trim();
+      const body = { example: readFileSync(testCase.example, "utf8").trim(), dark: testCase.dark, lang: testCase.lang };
       const page = await open(browser, set, body, { width: testCase.first, height, touch: testCase.touch });
       for (const [width, checks] of testCase.steps) {
         if (width !== testCase.first) {

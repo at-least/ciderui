@@ -5,7 +5,8 @@ export interface Want {
   readonly source: string;
 }
 
-export type Width = 1600 | 1200 | 900 | 390;
+// a window width in CSS pixels: apple.com's (1600, 1200, 900, 390) or one each side of the 735px breakpoint
+export type Width = 1600 | 1200 | 900 | 390 | 735 | 734;
 
 // apple.com's widths but its 1600, which a case names where the window's max-width reads otherwise there
 export const widths: readonly Width[] = [1200, 900, 390];
@@ -16,6 +17,8 @@ const sourced: unique symbol = Symbol("sourced");
 export interface Wanted {
   readonly [sourced]: true;
   readonly props: readonly string[];
+  // the widths its values name one by one, each one the case must read
+  readonly widths: readonly Width[];
   at(width: Width): ReadonlyMap<string, Want>;
 }
 
@@ -45,6 +48,7 @@ export function record<P extends ApplePage>(
   return {
     [sourced]: true,
     props,
+    widths: widthKeys(options.at ?? {}),
     at(width) {
       const recordWidth = options.at?.[width] ?? width;
       const where = `${page.name}:${probe}${options.state === undefined ? "" : `:${options.state}`}`;
@@ -87,6 +91,12 @@ function boxValue(box: ProbeAt["box"], prop: string, state: string | undefined):
   return length === undefined ? undefined : `${String(length)}px`;
 }
 
+const allWidths: readonly Width[] = [1600, 1200, 900, 390, 735, 734];
+
+function widthKeys(byWidth: Readonly<Partial<Record<Width, unknown>>>): Width[] {
+  return allWidths.filter((width) => width in byWidth);
+}
+
 export type KitValue = string | Readonly<Partial<Record<Width, string>>>;
 
 // the kit's own value where no record is the standard: the reason says why, or names the decision that does
@@ -98,6 +108,7 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
   return {
     [sourced]: true,
     props,
+    widths: [...new Set(Object.values(values).flatMap((value) => (typeof value === "string" ? [] : widthKeys(value))))],
     at(width) {
       const wants = new Map<string, Want>();
       for (const prop of props) {
