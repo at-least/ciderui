@@ -10,7 +10,8 @@ var analyticsPage = func() signedinspec.Spec {
 	item := []string{"height", "background-color", "border-top-left-radius", "padding-left", "padding-right", "column-gap", "color", "opacity", "cursor"}
 	label := "> div > div"
 	return signedinspec.Spec{
-		Path: "/apps/<app>/analytics/overview",
+		Path:  "/apps/<app>/analytics/overview",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "card", Select: `a:has(p[class*="rt-Text--textStyle--$bodyEmph"])`, Props: slices.Concat(signedinspec.Box, []string{"overflow"}), Box: true},
 			{Name: "section.heading", Select: `p[class*="rt-Text--textStyle--$h4Emph"]`, Props: slices.Concat(signedinspec.Type, []string{"margin-top", "margin-bottom"}), Box: true},

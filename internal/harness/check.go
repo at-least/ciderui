@@ -128,7 +128,7 @@ func planCheck(part, caseName string, chk Check, width int) (checkAt, error) {
 	case chk.Apple != nil:
 		planned.wants, err = resolveApple(label, chk, width)
 	case chk.ASC != nil:
-		planned.wants, err = resolveASC(label, chk)
+		planned.wants, err = resolveASC(label, chk, width)
 	case len(chk.TB) > 0:
 		planned.tokens, err = planTB(label, chk)
 	default:
@@ -207,10 +207,17 @@ func resolveApple(label string, chk Check, width int) ([]propWant, error) {
 	return wants, nil
 }
 
-// App Store Connect's probes were read at 1920px: a value that does not move
-// with the window's width (a console part's own sizes)
-func resolveASC(label string, chk Check) ([]propWant, error) {
+// consoleStep is the console's one width that changes a part's layout, the toolkit's (decision 20)
+const consoleStep = 640
+
+// an App Store Connect probe read at a desktop's width holds at every width, a value that does not move
+// with the window's (a console part's own sizes); one read below the console's step is a phone's layout,
+// which the console draws below it alone. No box width, which moves with the window
+func resolveASC(label string, chk Check, width int) ([]propWant, error) {
 	probe := chk.ASC
+	if read := int(probe.Page.Window.Width); read < consoleStep && width >= consoleStep {
+		return nil, fmt.Errorf("%s: %s was read in a window %dpx wide, a phone's layout, which the console draws below %dpx alone", label, probe.Page.Name, read, consoleStep)
+	}
 	wants := make([]propWant, 0, len(chk.Props))
 	for _, prop := range chk.Props {
 		if isWidthProp(prop) {

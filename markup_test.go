@@ -80,7 +80,7 @@ func TestCheckMarkupPassesAKitPartWithTheValuesItsRulesSelect(t *testing.T) {
 		{name: "a value with a space, as the build escapes it", html: `<p class="cui-console-note" data-kind="v w"></p>`, want: nil},
 		{name: "a value a rule under a container query selects, on a variant's class, in either direction", html: `<div class="cui-console-slot" data-align="end"></div>`, want: nil},
 		{name: "a value a rule selects on either class of an :is()", html: `<i class="cui-console-knob" data-turn="half"></i><i class="cui-console-dial" data-turn="half"></i>`, want: nil},
-		{name: "a data-* a rule selects on an element with no kit class is the page's own", html: `<td class="cui-body" data-label="x" data-empty></td>`, want: nil},
+		{name: "a data-* a rule selects on an element with no kit class is the page's own", html: `<td class="cui-body" data-label="x"></td>`, want: nil},
 		{name: "a data-* the other set's rules alone select is the page's own", set: setSite, html: `<p class="cui-body" data-color="purple">x</p>`, want: nil},
 		{name: "a data-* a rule both stylesheets hold selects on the other set's class is the page's own", set: setConsole, html: `<p class="cui-body" data-touch="x">x</p>`, want: nil},
 		{name: "a color the page names by the set's utility", set: setConsole, html: `<p class="text-secondary bg-alt">x</p>`, want: nil},

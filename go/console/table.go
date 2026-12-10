@@ -30,8 +30,7 @@ type ConsoleTableColumn struct {
 // [ConsoleCheckbox] that is the cell's child, is checked.
 type ConsoleTableRow struct {
 	// Cells: one for each of the table's Columns; nil for a cell that says
-	// nothing, the table writing "—" and leaving it out of its stacked row on
-	// a phone.
+	// nothing, the table writing "—".
 	Cells []thtml.Flow
 }
 
@@ -107,7 +106,6 @@ func (t ConsoleTable) row(path string, r ConsoleTableRow) thtml.Tr {
 			cell.Dataset["label"] = column.Label
 		}
 		if content == nil {
-			cell.Dataset["empty"] = ""
 			cell.Children = []thtml.Flow{thtml.Text("—")}
 		}
 		cells[i] = cell

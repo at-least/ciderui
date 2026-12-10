@@ -312,7 +312,7 @@ func TestVerifyRecordFailsARecordWhoseProbesAreNoObject(t *testing.T) {
 func buildSignedRecord(spec signedinspec.Spec, path string, payloadKey string, payload ojson.Value, readerSrc string) ojson.Object {
 	result := ojson.Object{
 		{Key: "path", Value: ojson.String(path)},
-		{Key: "window", Value: ojson.Array{ojson.Float(1920), ojson.Float(907), ojson.Float(2)}},
+		{Key: "window", Value: ojson.Array{ojson.Float(float64(spec.Width)), ojson.Float(907), ojson.Float(2)}},
 		{Key: "browser", Value: ojson.String("Chrome/154.0.0.0")},
 		{Key: "date", Value: ojson.String("2026-10-24T03:56:03.339Z")},
 		{Key: payloadKey, Value: payload},
@@ -324,7 +324,8 @@ func buildSignedRecord(spec signedinspec.Spec, path string, payloadKey string, p
 
 var (
 	probeSpec = signedinspec.Spec{
-		Path: "/apps/<app>/overview",
+		Path:  "/apps/<app>/overview",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "title", Select: "h1", Props: []string{"font-size"}, Box: true},
 		},
@@ -351,7 +352,7 @@ func TestVerifyRecordPassesAProbesRecordThePageHandedBack(t *testing.T) {
 
 func TestVerifyRecordPassesATokensRecordThePageHandedBack(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-"}}}
+	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Width: 1920, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-"}}}
 	read := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("rgb(255, 255, 255)")}}
 	summary, fails := verifyRecord("tokens", spec, buildSignedRecord(spec, spec.Path, "tokens", read, tokens))
 	if len(fails) != 0 {
@@ -403,9 +404,23 @@ func TestVerifyRecordFailsARecordReadWithOtherProbes(t *testing.T) {
 	}
 }
 
+func TestVerifyRecordFailsARecordReadInAnotherWidthThanItsSpecs(t *testing.T) {
+	t.Parallel()
+	narrow := probeSpec
+	narrow.Width = 390
+	_, fails := verifyRecord("overview", narrow, buildSignedRecord(probeSpec, narrow.Path, "probes", validProbes, reader))
+	want := []string{"read in a window 1920,907,2, not pages/overview's 390 wide"}
+	if !slices.Equal(fails, want) {
+		t.Errorf("verifyRecord(a 1920px record of a 390px spec) fails = %q, want %q", fails, want)
+	}
+	if _, fails := verifyRecord("overview", narrow, buildSignedRecord(narrow, narrow.Path, "probes", validProbes, reader)); len(fails) != 0 {
+		t.Errorf("verifyRecord(a 390px record of a 390px spec) fails = %q, want none", fails)
+	}
+}
+
 func TestVerifyRecordFailsAnEmptyTokenAndAPrefixNoTokenBegins(t *testing.T) {
 	t.Parallel()
-	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-", "--tb-font-"}}}
+	spec := signedinspec.Spec{Path: "/apps/<app>/overview", Width: 1920, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-color-", "--tb-font-"}}}
 	read := ojson.Object{{Key: "--tb-color-bg", Value: ojson.String("")}}
 	_, fails := verifyRecord("tokens", spec, buildSignedRecord(spec, spec.Path, "tokens", read, tokens))
 	want := []string{"--tb-color-bg matched nothing", "no token begins --tb-font-"}
@@ -579,7 +594,7 @@ func TestCLIFailsASpecTheSiteHasNoneFor(t *testing.T) {
 
 func TestCLIFailsASpecThatReadsProbesAndTokens(t *testing.T) {
 	t.Parallel()
-	both := signedinspec.Spec{Path: "/apps/<app>/overview", Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}}}
+	both := signedinspec.Spec{Path: "/apps/<app>/overview", Width: 1920, Probes: []signedinspec.Probe{{Name: "p", Select: "a"}}, Tokens: &signedinspec.Tokens{Prefixes: []string{"--tb-"}}}
 	specs := map[string]signedinspec.Spec{"button": probeSpec, "tokens": both}
 	for _, args := range [][]string{{"button"}, {"tokens"}, {"--run", "button"}, {"--save", "button", "f.json"}, {"--check", "button"}} {
 		if status, err := (siteCLI{site: "asc", specs: specs}).cli(args); err == nil || err.Error() != "tokens: a spec reads probes or tokens, not both" || status != 0 {
@@ -590,7 +605,7 @@ func TestCLIFailsASpecThatReadsProbesAndTokens(t *testing.T) {
 
 func TestCLIFailsEveryCommandOfASiteWithASpecThatReadsNeither(t *testing.T) {
 	t.Parallel()
-	specs := map[string]signedinspec.Spec{"button": probeSpec, "empty": {Path: "/apps", Click: "", Hover: "", Probes: nil, Tokens: nil}}
+	specs := map[string]signedinspec.Spec{"button": probeSpec, "empty": {Path: "/apps", Width: 1920, Click: "", Hover: "", Probes: nil, Tokens: nil}}
 	for _, args := range [][]string{{"--login"}, {"button"}, {"--run", "button"}, {"--save", "button", "f.json"}, {"--check", "button"}} {
 		if status, err := (siteCLI{site: "asc", specs: specs}).cli(args); err == nil || err.Error() != "empty: a spec reads probes or tokens, not neither" || status != 0 {
 			t.Errorf("cli(%q) with a spec reading neither = (%d, %v), want (0, empty: a spec reads probes or tokens, not neither)", args, status, err)

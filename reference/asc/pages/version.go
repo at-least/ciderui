@@ -11,7 +11,8 @@ var version = func() signedinspec.Spec {
 	button := slices.Concat(signedinspec.Type, signedinspec.Box, []string{"height", "cursor", "opacity"})
 	choice := []string{"width", "height", "appearance", "accent-color", "margin-top", "margin-right", "margin-left", "vertical-align"}
 	return signedinspec.Spec{
-		Path: "/apps/<app>/distribution/ios/version/inflight",
+		Path:  "/apps/<app>/distribution/ios/version/inflight",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "tab.current", Select: "[role=tablist] a[role=tab][aria-selected=true]", Props: slices.Concat(signedinspec.Type, signedinspec.Link, tab), Box: true},
 			{Name: "tab", Select: "[role=tablist] a[role=tab][aria-selected=false]", Props: slices.Concat(signedinspec.Type, signedinspec.Link, tab), Box: true},

@@ -132,15 +132,24 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
   };
 }
 
-// a probe of App Store Connect's page, read at its one window's width: a value that does not move with the window's
-// (a console part's own sizes); its text was SF, so a width is no record's
+// the console's one width that changes a part's layout, the toolkit's (decision 20)
+const consoleStep = 640;
+
+// a probe of App Store Connect's page, read at its one window's width: one read at a desktop's a value that does not
+// move with the window's (a console part's own sizes), one read below the console's 640px step a phone's layout, which
+// the console draws below it alone; its text was SF, so a width is no record's
 export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & string, props: readonly string[]): Wanted {
   refuseWidths(`asc(${page.name}, "${probe}")`, props);
   return {
     [sourced]: true,
     props,
     widths: [],
-    at() {
+    at(width) {
+      if (page.width < consoleStep && width >= consoleStep) {
+        throw new Error(
+          `asc(${page.name}, "${probe}"): read in a window ${String(page.width)}px wide, a phone's layout, which the console draws below ${String(consoleStep)}px alone`,
+        );
+      }
       const read = page.probes[probe];
       if (read === undefined) {
         throw new Error(`${page.file} has no ${probe}`);

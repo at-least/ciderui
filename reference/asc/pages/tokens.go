@@ -20,7 +20,8 @@ var tokens = func() signedinspec.Spec {
 		prefixes = append(prefixes, "--tb-component-"+c+"-")
 	}
 	return signedinspec.Spec{
-		Path: "/apps/<app>/analytics/overview",
+		Path:  "/apps/<app>/analytics/overview",
+		Width: 1920,
 		Tokens: &signedinspec.Tokens{
 			Prefixes: prefixes,
 			Exclude: []string{

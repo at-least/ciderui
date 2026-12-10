@@ -11,7 +11,8 @@ var keys = func() signedinspec.Spec {
 	rule := []string{"border-bottom-width", "border-bottom-style", "border-bottom-color"}
 	row := "[role=row]:not(.th)"
 	return signedinspec.Spec{
-		Path: "/account/resources/authkeys/list",
+		Path:  "/account/resources/authkeys/list",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "page", Select: ".main-wrapper", Props: signedinspec.Type},
 			{Name: "nav", Select: "nav.app-nav", Props: []string{"width", "margin-right"}, Box: true},

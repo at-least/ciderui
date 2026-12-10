@@ -20,6 +20,7 @@ Chrome 154 on Linux, its window 1920 by 954 at 2 device pixels; read 2026-10-23 
 | `controlrow` | `/apps/<app>/analytics/overview` | the toolkit's control row's room after a button and after a section, each size, read off the root by `READER` (`pages/tokens.go` names no ControlRow) |
 | `button`, `hover-button` | `/apps/<app>/analytics/acquisition/sources` | the toolkit's gray button (its rounded rectangle, 30px, 13px at 500) at rest and with the pointer resting on it |
 | `hover-menu`, `hover-row`, `hover-link`, `hover-date` | `/apps/<app>/analytics/overview` | each with the pointer resting on it (Claude in Chrome's hover): a menu item that is not the current one, the plain table's row, a See All link, the date control's period |
+| `testflight-narrow` | `/teams/<team>/apps/<app>/testflight/ios` | read 2026-12-11 (21:54 UTC on the 10th) by `--run` in Chrome 158 on the Mac, 390 by 907 at 2 device pixels (a spec's `Width`): the builds with no table, a build's row, its title, the title's rule (`::after`), its link, the list, a label, a value and a value's text |
 
 ## Read again 2026-11-13
 
@@ -55,9 +56,12 @@ By `--run`, Playwright in Google Chrome 157 on the Mac (1920 by 907 at 2 device 
 
 **Hovered** (`hover-*`): a menu item on the neutral fill at 0.08 (`oklch(0.575 0.012 286 / 0.08)`), its label unchanged; the plain table's row on it at 0.03; a See All link underlined, its color unchanged; the date control's period `oklch(0.589 0.148 248.4)`, lighter than its rest. A metric's card is `oklch(0.968 0.001 286.4)` with 10px corners, 15px above its title, no edge or shadow; a group's item is 48px in; a disabled item's label the neutral label at 0.39.
 
+## Narrower windows, 2026-12-11
+
+Read once by hand, by a script in the page, in the signed-in profile's Chrome 158 on the Mac, its window set by Playwright (Claude in Chrome's resize had left the viewport at 1920), not recorded but for `testflight-narrow`; screenshots kept outside the repository. App Store Connect's steps are classes on `html`: `sm-device` to 735px, `md-device` 736px to 1068px, `lg-device` 1069px to 1441px, `xl-device` from 1442px. The builds page at 1920px and 900px writes its table as `testflight` read it (the header's cells 10px in, 38.5px tall; a row 57.5px; the cells 16px above and below, 10px in, the first none at its start and the last none at its end), never scrolled across; from 736px to 1068px five of its eight columns (the build, its status, groups, installs, crashes), all eight from 1069px. At 735px and narrower no table and no header: each build a `[role=row]` block on white between 20px bands of `rgb(242, 242, 242)` (the first row's band above it too), 30px above and below its content and 16px in, as wide as the window to 734px; its first column its title, an `h5` at 15px/20px, 500, `rgb(51, 51, 51)` (its link 12px/16px, the blue), a 1px `rgb(214, 214, 214)` rule, 19px under it and 20px over a `dl`; the `dl` a grid of two columns, the labels' as wide as the widest (71.48px, Installations) and the values' the rest, 15px between them and between the lines; a label 12px/16px, 500, `rgb(102, 102, 102)`, not upper case (the header's type); a value at its start, its text 12px/16px, 400, `rgb(51, 51, 51)`. Every column a line (the build's status, its groups, its upload date, its expiration, invitations, installations, the last 7 days' sessions, crashes, feedback), an empty value its dash, and the status's line under it on the wide table (its expiry) a labeled line of its own. At 735px exactly the row is set 20px in and its link and values 13px/18px; from 390px to 734px nothing but the width changes.
+
 ## Not measured
 
-- A narrower window: asked for 420 by 900, Claude in Chrome reported the window resized and the page's viewport stayed 1920 by 954 (the cause not found); App Store Connect's own steps (`xl-device` on `html`) are unread.
 - States: focused and pressed (hovered only on the analytics page, `hover-*`); a menu or popover opened (the status filter's, an info button's), a dialog. The newer look's Badge, Banner, Tabs, Chip, Popover, EmptyState, inputs and Toggle have no instance in the account: their tokens alone.
 - Other statuses' colors: one app, its builds' green and its version's yellow.
 - Xcode Cloud; Users and Access (its table the builds' component); the sales, payments and business pages, not opened.

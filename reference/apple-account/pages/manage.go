@@ -13,7 +13,8 @@ var manage = func() signedinspec.Spec {
 	pad := []string{"padding-top", "padding-right", "padding-bottom", "padding-left"}
 	edge := []string{"border-top-width", "border-top-style", "border-top-color", "border-top-left-radius", "background-color", "box-shadow"}
 	return signedinspec.Spec{
-		Path: "/account/manage",
+		Path:  "/account/manage",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "page", Select: "body", Props: signedinspec.Page},
 			{Name: "nav", Select: ".layout__nav", Props: slices.Concat([]string{"width"}, pad), Box: true},

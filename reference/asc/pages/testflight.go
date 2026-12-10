@@ -11,7 +11,8 @@ var testflight = func() signedinspec.Spec {
 	cell := []string{"padding-top", "padding-right", "padding-bottom", "padding-left", "vertical-align", "text-align", "background-color", "border-top-width", "border-top-style", "border-top-color", "border-bottom-width", "border-bottom-style", "border-bottom-color"}
 	row := []string{"height", "background-color", "border-top-width", "border-top-style", "border-top-color", "border-bottom-width", "border-bottom-style", "border-bottom-color"}
 	return signedinspec.Spec{
-		Path: "/teams/<team>/apps/<app>/testflight/ios",
+		Path:  "/teams/<team>/apps/<app>/testflight/ios",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "tabs", Select: "nav.sub-nav-container", Props: []string{"height", "border-bottom-width", "border-bottom-style", "border-bottom-color"}, Box: true},
 			{Name: "tabs.link", Select: "nav.sub-nav-container a", Props: slices.Concat(signedinspec.Type, signedinspec.Link, []string{"padding-left", "padding-right", "border-bottom-width", "border-bottom-style", "border-bottom-color"}), Box: true},

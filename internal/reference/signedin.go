@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-// every signed-in site's pages were read at 1920px
+// a signed-in site's page as its spec read it, in a window its spec names (Window)
 type SignedInPage struct {
 	Name, Path, Browser, Date          string
 	Window                             Window

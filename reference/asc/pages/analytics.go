@@ -13,7 +13,8 @@ var analytics = func() signedinspec.Spec {
 	step := []string{"height", "background-color", "color", "border-top-left-radius", "border-top-right-radius", "border-bottom-left-radius", "border-bottom-right-radius", "padding-left", "padding-right", "margin-left", "border-left-width", "border-left-style", "border-left-color"}
 	stop := []string{"stop-color", "stop-opacity"}
 	return signedinspec.Spec{
-		Path: "/apps/<app>/analytics/overview",
+		Path:  "/apps/<app>/analytics/overview",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "menu.current", Select: `nav[class*="rt-DisplayList"] a[class*="rt-Item"]`, Props: item, Box: true},
 			{Name: "menu.current.label", Select: `nav[class*="rt-DisplayList"] a[class*="rt-Item"] > div > div`, Props: signedinspec.Type, Box: true},

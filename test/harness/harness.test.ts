@@ -308,6 +308,12 @@ test("an App Store Connect want names its page, probe and window, at every width
   assert.throws(() => asc(ascPage, "button", ["box-width"]), /reads no width/);
 });
 
+test("an App Store Connect want read at a phone's width holds below the console's step alone", () => {
+  const narrow = { ...ascPage, width: 390 } as const satisfies AscPage;
+  assert.equal(asc(narrow, "button", ["color"]).at(639).get("color")?.value, "oklch(0 0 0 / 0.85)");
+  assert.throws(() => asc(narrow, "button", ["color"]).at(640), /read in a window 390px wide, a phone's layout/);
+});
+
 test("a token's want is computed in the page on its property, a box's on height or width", () => {
   const wants = tb(ascTokens, {
     "box-top": "space-pageMarginSm",

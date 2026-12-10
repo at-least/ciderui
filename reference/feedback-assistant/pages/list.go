@@ -10,7 +10,8 @@ var list = func() signedinspec.Spec {
 	card := `[class*="ListItemWrapper"] a[href^="/news/"] [class^="Card-sc-"]`
 	sides := []string{"border-left-width", "border-left-style", "border-left-color", "border-right-width", "border-right-style", "border-right-color"}
 	return signedinspec.Spec{
-		Path: "/",
+		Path:  "/",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "page", Select: "body", Props: signedinspec.Page},
 			{Name: "page.ground", Select: `div:has(> [class*="NavbarStyles__NavbarWrapper"])`, Props: []string{"background-color"}, Box: true},

@@ -43,21 +43,15 @@ public struct ConsoleTable<Row>: FlowPart {
   {
     Tr(
       cells: columns.enumerated().map { place, column in
-        let cell = column.cell(row)
-        var dataset: [DataAttribute] = []
-        if cell == nil {
-          dataset.append(
-            DataAttribute(
-              name: "empty", value: "", fileID: column.site.fileID, line: column.site.line))
-        }
-        if place > 0 {
-          dataset.append(
+        let dataset =
+          place > 0
+          ? [
             DataAttribute(
               name: "label", value: column.label, fileID: column.site.fileID,
-              line: column.site.line))
-        }
+              line: column.site.line)
+          ] : []
         return Td(
-          class: column.figureClass, dataset: dataset, children: [cell ?? "—"],
+          class: column.figureClass, dataset: dataset, children: [column.cell(row) ?? "—"],
           fileID: column.site.fileID, line: column.site.line)
       }, fileID: site.fileID, line: site.line)
   }

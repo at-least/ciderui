@@ -191,7 +191,7 @@ func TestConsoleTableRowWritesOneRowAsItsTableDoes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ConsoleTable.Row.Render: %v", err)
 	}
-	want := `<tr><td><a href="/jobs/1" class="cui-console-table-link">Build</a><span class="cui-console-table-detail">main</span></td><td class="cui-console-table-figure" data-empty="" data-label="Duration">—</td></tr>`
+	want := `<tr><td><a href="/jobs/1" class="cui-console-table-link">Build</a><span class="cui-console-table-detail">main</span></td><td class="cui-console-table-figure" data-label="Duration">—</td></tr>`
 	if got != want {
 		t.Errorf("ConsoleTable.Row = %q, want %q", got, want)
 	}
@@ -532,7 +532,7 @@ func TestConsolePartsNameTheirElementsClassesAndAttributes(t *testing.T) {
 			Rows:    []console.ConsoleTableRow{{Cells: flow(console.ConsoleTableCell{Href: "/jobs/1", Label: "Build", Detail: "main"}, nil)}},
 			Body:    thtml.Tbody{},
 		}, []string{
-			`<tbody><tr><td><a href="/jobs/1" class="cui-console-table-link">Build</a><span class="cui-console-table-detail">main</span></td><td class="cui-console-table-figure" data-empty="" data-label="Duration">—</td></tr></tbody></table>`,
+			`<tbody><tr><td><a href="/jobs/1" class="cui-console-table-link">Build</a><span class="cui-console-table-detail">main</span></td><td class="cui-console-table-figure" data-label="Duration">—</td></tr></tbody></table>`,
 		}},
 	}
 	for _, tc := range cases {

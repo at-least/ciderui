@@ -14,6 +14,7 @@ var controlrow = func() signedinspec.Spec {
 	}
 	return signedinspec.Spec{
 		Path:   "/apps/<app>/analytics/overview",
+		Width:  1920,
 		Probes: []signedinspec.Probe{{Name: "root", Select: "html", Props: props}},
 	}
 }()

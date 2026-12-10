@@ -11,7 +11,8 @@ var apps = func() signedinspec.Spec {
 	icon := []string{"width", "height", "fill", "color"}
 	banner := `div:has(> button[class*="Banner__DismissButtonWrapper"])`
 	return signedinspec.Spec{
-		Path: "/apps",
+		Path:  "/apps",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "page", Select: "html", Props: []string{"background-color", "color-scheme"}},
 			{Name: "nav", Shadow: "amp-nav", Select: "header.primary-header", Props: slices.Concat(bar, []string{"padding-left", "padding-right"}), Box: true},

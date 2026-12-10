@@ -9,12 +9,12 @@ func TestRefusedNamesEachSpecThatReadsBothProbesAndTokensOrNeither(t *testing.T)
 	probes := []Probe{{Name: "title", Select: "h1"}}
 	tokens := &Tokens{Prefixes: []string{"--tb-"}}
 	specs := map[string]Spec{
-		"z-both":        {Probes: probes, Tokens: tokens},
-		"a-both":        {Probes: probes, Tokens: tokens},
-		"tokens":        {Tokens: tokens},
-		"probes":        {Probes: probes},
-		"neither":       {},
-		"no-probe-read": {Probes: []Probe{}},
+		"z-both":        {Width: 1920, Probes: probes, Tokens: tokens},
+		"a-both":        {Width: 1920, Probes: probes, Tokens: tokens},
+		"tokens":        {Width: 1920, Tokens: tokens},
+		"probes":        {Width: 1920, Probes: probes},
+		"neither":       {Width: 1920},
+		"no-probe-read": {Width: 1920, Probes: []Probe{}},
 	}
 	err := Refused(specs)
 	if err == nil {
@@ -62,5 +62,14 @@ func TestTokensWritesItsPrefixesAndExcludeUnderTheirJSONNames(t *testing.T) {
 	want := `{"prefixes":["--tb-"],"exclude":["^--x"]}`
 	if string(got) != want {
 		t.Errorf("json.Marshal(Tokens) = %s, want %s", got, want)
+	}
+}
+
+func TestRefusedNamesEachSpecThatNamesNoWidth(t *testing.T) {
+	probes := []Probe{{Name: "title", Select: "h1"}}
+	err := Refused(map[string]Spec{"wide": {Width: 1920, Probes: probes}, "unsized": {Probes: probes}})
+	want := "unsized: a spec names the width of the window it reads in (Width: 1920 a desktop's)"
+	if err == nil || err.Error() != want {
+		t.Errorf("Refused(a spec of no width) = %v, want %q", err, want)
 	}
 }

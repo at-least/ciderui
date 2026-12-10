@@ -111,10 +111,11 @@
     font-weight: 400;
   }
 
+  /* App Store Connect stacks from 735px down; the console steps at the toolkit's 640px (decision 103) */
   .cui-console-table[data-stack] {
     @media (width < 640px) {
       &,
-      :where(tbody, tr, td) {
+      :where(tbody) {
         display: block;
       }
 
@@ -123,26 +124,48 @@
       }
 
       :where(tbody tr) {
-        padding-block: 12px;
-        border-bottom: 1px solid var(--cui-c-console-neutral-border-tertiary);
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 15px;
+        padding-block: 30px;
+        border-bottom: 20px solid var(--cui-c-console-neutral-fill-quaternary);
+        background-clip: padding-box;
+      }
+
+      :where(tbody tr:first-child) {
+        border-top: 20px solid var(--cui-c-console-neutral-fill-quaternary);
       }
 
       :where(td) {
-        display: flex;
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
         align-items: baseline;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 2px 0;
+        padding: 0;
         border-bottom: 0;
-        text-align: left;
+        text-align: start;
+        font-weight: inherit;
+      }
+
+      :where(td) > * {
+        grid-column: 2;
       }
 
       :where(td)::before {
         content: attr(data-label);
-        flex: none;
+        grid-column: 1;
         color: var(--cui-c-console-neutral-label-secondary);
-        font-size: 13px;
-        line-height: 18px;
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 500;
+      }
+
+      /* after :where(td)'s display: same specificity. 19px to its rule and 20px from it, the 15px gap and 5px more */
+      :where(td:not([data-label])) {
+        display: block;
+        margin-bottom: 5px;
+        padding-bottom: 19px;
+        border-bottom: 1px solid var(--cui-c-console-neutral-border-tertiary);
         font-weight: 500;
       }
 
@@ -150,21 +173,11 @@
         content: none;
       }
 
-      /* guessed, no reference stacks a table: a cell with no label is its row's title, its detail under it as on a
-         desktop; a labeled cell's detail is a line of its own at the end. After :where(td)'s display: same
-         specificity */
-      :where(td:not([data-label])) {
-        display: block;
-      }
-
-      :where(td[data-label]:has(> .cui-console-table-detail)) {
-        flex-wrap: wrap;
-        row-gap: 0;
-      }
-
-      :where(td[data-label] > .cui-console-table-detail) {
-        flex-basis: 100%;
-        text-align: end;
+      /* forced colors draw the bands in the text's color, 20px bars: the room alone parts the rows */
+      @media (forced-colors: active) {
+        :where(tbody tr) {
+          border-color: Canvas;
+        }
       }
 
       /* more specific than :where(td)'s padding: the checkbox keeps its room on a touch screen */
@@ -172,11 +185,6 @@
         :where(td):has(> .cui-console-checkbox) {
           padding-inline: 14.5px;
         }
-      }
-
-      /* after :where(td)'s display: same specificity */
-      :where(td[data-empty]) {
-        display: none;
       }
     }
   }

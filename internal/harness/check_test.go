@@ -50,7 +50,8 @@ func appleHome() reference.Page {
 
 func ascMenu() reference.SignedInPage {
 	return reference.SignedInPage{
-		Name: "hover-menu",
+		Name:   "hover-menu",
+		Window: reference.Window{Width: 1920, Height: 907, PixelRatio: 2},
 		Probes: []reference.SignedInProbe{{
 			Name:   "menu.item",
 			Styles: []reference.Style{{Name: "color", Text: "rgb(0, 0, 0)"}},
@@ -352,7 +353,7 @@ func TestResolveASCReadsEachPropFromTheProbe(t *testing.T) {
 	t.Parallel()
 	label := "console-menu default: .cui-console-menu-item at 1200px"
 	chk := Check{Target: ".cui-console-menu-item", Props: []string{"color", "box-height"}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}
-	got, err := resolveASC(label, chk)
+	got, err := resolveASC(label, chk, 1200)
 	want := []propWant{
 		{prop: "color", name: label + " color is App Store Connect's hover-menu:menu.item color", want: "rgb(0, 0, 0)"},
 		{prop: "box-height", name: label + " box-height is App Store Connect's hover-menu:menu.item box-height", want: "36px"},
@@ -366,7 +367,7 @@ func TestResolveASCRefusesAWidth(t *testing.T) {
 	t.Parallel()
 	label := "console-menu default: .cui-console-menu-item at 1200px"
 	for _, prop := range []string{"width", "box-width"} {
-		_, err := resolveASC(label, Check{Target: ".cui-console-menu-item", Props: []string{prop}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}})
+		_, err := resolveASC(label, Check{Target: ".cui-console-menu-item", Props: []string{prop}, ASC: &ASC{Page: ascMenu(), Probe: "menu.item"}}, 1200)
 		want := fmt.Sprintf("%s: an asc check reads no width (%s)", label, prop)
 		if err == nil || err.Error() != want {
 			t.Errorf("resolveASC(%s) = %v, want %q", prop, err, want)
@@ -374,9 +375,29 @@ func TestResolveASCRefusesAWidth(t *testing.T) {
 	}
 }
 
+func TestResolveASCRefusesARecordOfAPhonesWidthFromTheConsolesStep(t *testing.T) {
+	t.Parallel()
+	narrow := ascMenu()
+	narrow.Window.Width = 390
+	label := "console-menu default: .cui-console-menu-item at 640px"
+	_, err := resolveASC(label, Check{Target: ".cui-console-menu-item", Props: []string{"color"}, ASC: &ASC{Page: narrow, Probe: "menu.item"}}, 640)
+	want := label + ": hover-menu was read in a window 390px wide, a phone's layout, which the console draws below 640px alone"
+	if err == nil || err.Error() != want {
+		t.Errorf("resolveASC(a 390px record at 640px) = %v, want %q", err, want)
+	}
+	for _, at := range []struct {
+		page  reference.SignedInPage
+		width int
+	}{{narrow, 639}, {ascMenu(), 390}} {
+		if _, err := resolveASC(label, Check{Target: ".cui-console-menu-item", Props: []string{"color"}, ASC: &ASC{Page: at.page, Probe: "menu.item"}}, at.width); err != nil {
+			t.Errorf("resolveASC(a %.0fpx record at %dpx) = %v, want nil", at.page.Window.Width, at.width, err)
+		}
+	}
+}
+
 func TestResolveASCGivesTheReferencesErrorForAProbeItLacks(t *testing.T) {
 	t.Parallel()
-	if _, err := resolveASC("console-menu default: .cui-console-menu-item at 1200px", Check{Target: ".cui-console-menu-item", Props: []string{"color"}, ASC: &ASC{Page: ascMenu(), Probe: "unknown"}}); err == nil {
+	if _, err := resolveASC("console-menu default: .cui-console-menu-item at 1200px", Check{Target: ".cui-console-menu-item", Props: []string{"color"}, ASC: &ASC{Page: ascMenu(), Probe: "unknown"}}, 1200); err == nil {
 		t.Errorf("resolveASC(probe unknown) = nil, want the reference's error")
 	}
 }

@@ -11,7 +11,8 @@ var overview = func() signedinspec.Spec {
 	pad := []string{"padding-top", "padding-right", "padding-bottom", "padding-left"}
 	row := `li[class*="TeamMembershipDetails-module__TeamMembershipDetailsRow"]`
 	return signedinspec.Spec{
-		Path: "/account",
+		Path:  "/account",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "page", Select: "body", Props: signedinspec.Page},
 			{Name: "ground", Select: "div.App.background", Props: []string{"background-color"}, Box: true},

@@ -12,7 +12,8 @@ var item = func() signedinspec.Spec {
 	button := slices.Concat(signedinspec.Type, signedinspec.Box, sides, []string{"height", "cursor", "opacity"})
 	attachment := `a[class*="AttachmentsSection__AttachmentGlyphLink"]`
 	return signedinspec.Spec{
-		Path: "/feedback/<app>",
+		Path:  "/feedback/<app>",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "item.current", Select: `[class*="ListItemWrapper"] a[href^="/feedback/"] [class^="Card-sc-"]`, Props: slices.Concat([]string{"background-color"}, sides, []string{"border-bottom-width", "border-bottom-color"}), Box: true},
 			{Name: "byline", Select: `div:has(> [class^="Monogram-sc-"])`, Props: slices.Concat(signedinspec.Box, []string{"height"}), Box: true},

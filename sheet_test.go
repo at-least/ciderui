@@ -284,7 +284,7 @@ func TestTheSetsOfClassesAreThoseOfThePartsFolders(t *testing.T) {
 func TestEveryDataSelectorOfASetsStylesheetsIsAValueSomeClassOfItTakes(t *testing.T) {
 	t.Parallel()
 
-	pagesOwn := []string{"data-empty", "data-label"}
+	pagesOwn := []string{"data-label"}
 	dataSelector := regexp.MustCompile(`\[\s*(data-[a-zA-Z0-9-]+)([^\]]*)\]`)
 	quotedValue := regexp.MustCompile(`^=["']([^"']*)["']$`)
 	rootText, siteText, consoleText := sourceStylesheets(t)

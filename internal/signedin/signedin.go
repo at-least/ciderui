@@ -26,6 +26,9 @@ import (
 	"github.com/mxschmitt/playwright-go"
 )
 
+// loginWidth is --login's window: a desktop's, where each site's sign-in page fits.
+const loginWidth = 1920
+
 // textSettles is ms waited after a page's text appears, every page's.
 const textSettles = 3000
 
@@ -466,13 +469,16 @@ func verifyRecord(name string, spec signedinspec.Spec, file ojson.Object) (strin
 			}
 		}
 	}
+	window, _ := result.Get("window").(ojson.Array)
+	if len(window) == 0 || text(window[0]) != strconv.Itoa(spec.Width) {
+		fails = append(fails, fmt.Sprintf("read in a window %s, not pages/%s's %d wide", text(window), name, spec.Width))
+	}
 	if holdsIDOrAddress(text(result.Get("path")) + stringify(read)) {
 		fails = append(fails, "it holds what may be the account's: an id or an address")
 	}
 	if len(fails) > 0 {
 		return "", fails
 	}
-	window, _ := result.Get("window").(ojson.Array)
 	sizes := make([]string, len(window))
 	for i, dim := range window {
 		sizes[i] = text(dim)
@@ -557,7 +563,7 @@ func unwrapReaderOutput(name string, raw []byte) ([]byte, error) {
 }
 
 // Apple's session cookies have no expiry and Chrome drops them on quit, so --login saves them to cookies.json and each launch restores them.
-func (c siteCLI) chrome(cookies []playwright.OptionalCookie) (*playwright.Playwright, playwright.BrowserContext, error) {
+func (c siteCLI) chrome(width int, cookies []playwright.OptionalCookie) (*playwright.Playwright, playwright.BrowserContext, error) {
 	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {
 		return nil, nil, fmt.Errorf("playwright: %w", err)
@@ -565,7 +571,7 @@ func (c siteCLI) chrome(cookies []playwright.OptionalCookie) (*playwright.Playwr
 	context, err := driver.Chromium.LaunchPersistentContext(c.profileDir, playwright.BrowserTypeLaunchPersistentContextOptions{
 		Channel:           playwright.String("chrome"),
 		Headless:          playwright.Bool(false),
-		Viewport:          &playwright.Size{Width: 1920, Height: 907},
+		Viewport:          &playwright.Size{Width: width, Height: 907},
 		DeviceScaleFactor: playwright.Float(2),
 	})
 	if err != nil {
@@ -602,7 +608,7 @@ func firstPage(context playwright.BrowserContext) (playwright.Page, error) {
 }
 
 func (c siteCLI) login(cookies []playwright.OptionalCookie) (err error) {
-	pw, context, err := c.chrome(cookies)
+	pw, context, err := c.chrome(loginWidth, cookies)
 	if err != nil {
 		return err
 	}
@@ -671,7 +677,7 @@ func (c siteCLI) run(name string, spec signedinspec.Spec, cookies []playwright.O
 	if err != nil {
 		return nil, err
 	}
-	pw, context, err := c.chrome(cookies)
+	pw, context, err := c.chrome(spec.Width, cookies)
 	if err != nil {
 		return nil, err
 	}

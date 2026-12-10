@@ -10,7 +10,8 @@ import (
 var head = func() signedinspec.Spec {
 	room := slices.Concat(signedinspec.Box, []string{"height", "margin-left", "margin-right"})
 	return signedinspec.Spec{
-		Path: "/apps/<app>/analytics/overview",
+		Path:  "/apps/<app>/analytics/overview",
+		Width: 1920,
 		Probes: []signedinspec.Probe{
 			{Name: "head", Select: "nav.sub-nav-container", Up: 2, Props: slices.Concat(room, signedinspec.Flex), Box: true},
 			{Name: "head.wrap", Select: "nav.sub-nav-container", Up: 3, Props: slices.Concat(room, signedinspec.Flex), Box: true},

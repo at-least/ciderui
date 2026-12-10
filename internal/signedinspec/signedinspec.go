@@ -29,9 +29,11 @@ type Tokens struct {
 	Exclude  []string `json:"exclude"`
 }
 
-// Path's <app> and <team> are filled from ids.json. A spec reads Probes or Tokens, exactly one (Refused).
+// Path's <app> and <team> are filled from ids.json. A spec reads Probes or Tokens, exactly one, and names Width, its
+// window's width in CSS pixels, read at 2 device pixels (Refused).
 type Spec struct {
 	Path   string
+	Width  int
 	Click  string
 	Hover  string
 	Probes []Probe
@@ -49,6 +51,9 @@ func Refused(specs map[string]Spec) error {
 			errs = append(errs, fmt.Errorf("%s: a spec reads probes or tokens, not both", name))
 		case len(spec.Probes) == 0 && spec.Tokens == nil:
 			errs = append(errs, fmt.Errorf("%s: a spec reads probes or tokens, not neither", name))
+		}
+		if specs[name].Width <= 0 {
+			errs = append(errs, fmt.Errorf("%s: a spec names the width of the window it reads in (Width: 1920 a desktop's)", name))
 		}
 	}
 	return errors.Join(errs...)
