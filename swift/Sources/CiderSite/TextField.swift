@@ -5,8 +5,7 @@ import TypedHTML
 /// lines. The input's id is the page's `id` and its name `FormName(id)` (decision 10); the lines' ids extend it
 /// (`<id>-help`, `<id>-error`, `<id>-prefix`, ciderui's id rule, by TypedHTML's `ID.extended(by:)`), wired to the
 /// input by `aria-describedby`, which with `aria-invalid`, `placeholder` and `type` is the field's: the field takes no
-/// `aria:`, so a page's ARIA cannot set what it wires (decision 19). The rest of the input's attributes are the page's,
-/// `attributes:` those TypedHTML does not type (`autocorrect`, decision 16).
+/// `aria:`, so a page's ARIA cannot set what it wires (decision 19). The rest of the input's attributes are the page's.
 public struct TextField: FlowPart {
   public let content: [any Flow]
 
@@ -18,7 +17,7 @@ public struct TextField: FlowPart {
     validity: Validity? = nil, help: String? = nil, prefix: String? = nil,
     disabled: Bool = false, required: Bool = false, pattern: String? = nil,
     inputmode: Inputmode? = nil, spellcheck: Bool? = nil, autocapitalize: Autocapitalize? = nil,
-    class: [Class] = [], hx: Hx? = nil, attributes: [Attribute] = [],
+    autocorrect: Bool? = nil, class: [Class] = [], hx: Hx? = nil,
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
@@ -35,14 +34,14 @@ public struct TextField: FlowPart {
     let input = Input(
       autocomplete: autocomplete, disabled: disabled, name: FormName(id), pattern: pattern,
       placeholder: " ", required: required, type: type.inputType, value: value, id: id,
-      class: [Kit.fieldInput] + `class`, autocapitalize: autocapitalize, inputmode: inputmode,
-      spellcheck: spellcheck,
+      class: [Kit.fieldInput] + `class`, autocapitalize: autocapitalize, autocorrect: autocorrect,
+      inputmode: inputmode, spellcheck: spellcheck,
       aria: prefix == nil && help == nil && validity == nil
         ? nil
         : ARIA(
           describedby: [prefix?.id, help?.id, error?.id].compactMap { $0 },
           invalid: validity == nil ? nil : .true, fileID: fileID, line: line),
-      hx: hx, attributes: attributes, fileID: fileID, line: line)
+      hx: hx, fileID: fileID, line: line)
     var field: [any Flow] = [
       input,
       Label(for: id, class: [Kit.fieldLabel], children: [label], fileID: fileID, line: line),

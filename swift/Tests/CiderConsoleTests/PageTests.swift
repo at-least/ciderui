@@ -4,7 +4,7 @@ import TypedHTML
 
 @testable import CiderConsole
 
-private func content(title: String, wordmark: String) -> ConsoleContent {
+private func content(title: Words, wordmark: Words) -> ConsoleContent {
   ConsoleContent(
     sidebar: ConsoleSidebar(
       ariaLabel: "Console", home: "/", wordmark: wordmark, skipLabel: "Skip to Content",

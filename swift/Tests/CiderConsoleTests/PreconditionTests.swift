@@ -7,7 +7,7 @@ import TypedHTML
 // Decision 9 for the console set: what no type holds traps where the part is written, the trap's line starting with the
 // caller's place. In an exit test the body runs in a function the macro writes, so the place is the line in it. Empty
 // Words are TypedHTML's rule, checked by the element a part builds with the part's line (decision 18), so one test
-// holds it here, and one each the `String`s a part writes as `Words` (decision 16); each URL a part checks has its own.
+// holds it here, and one each the words a part writes twice (decision 9); each URL a part checks has its own.
 
 /// The trap's place is `line` of this file and its message holds `words`.
 private func expectTrap(

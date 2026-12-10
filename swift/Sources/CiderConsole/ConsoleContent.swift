@@ -12,15 +12,13 @@ public struct ConsoleContent: FlowPart {
   let pageTitle: Words
 
   /// `back`: the way back to the page this one is under, above the title. `detail`: the line under the title, what the
-  /// page is for. `title` names the page, never empty: written as `Words`, it traps here when empty; a `String`, as
-  /// `ConsolePage` joins it to the sidebar's wordmark and TypedHTML's `Words` cannot be read (decision 16).
+  /// page is for.
   public init(
-    sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: String,
+    sidebar: ConsoleSidebar? = nil, back: Back? = nil, title: Words,
     detail: String? = nil, children: [any Flow] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    let heading: Words = "\(title)"
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
@@ -37,7 +35,7 @@ public struct ConsoleContent: FlowPart {
           fileID: back.site.fileID, line: back.site.line))
     }
     header.append(
-      H1(class: [ConsoleTypeStyle.h2.class], children: [heading], fileID: fileID, line: line))
+      H1(class: [ConsoleTypeStyle.h2.class], children: [title], fileID: fileID, line: line))
     main.append(site.header(header, detail: detail))
     outside.append(
       Main(
@@ -47,7 +45,7 @@ public struct ConsoleContent: FlowPart {
     self.sidebar = sidebar
     pageTitle =
       if let sidebar, sidebar.wordmark != title { "\(title) - \(sidebar.wordmark)" } else {
-        heading
+        title
       }
   }
 

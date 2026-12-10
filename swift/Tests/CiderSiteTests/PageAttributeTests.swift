@@ -70,16 +70,14 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     ), "got: \(field.render())")
 }
 
-/// A serial number's field (totality's store page): no spelling help, and `autocorrect`, which TypedHTML does not type,
-/// through `attributes:`.
+/// A serial number's field (totality's store page): no spelling help.
 @Test func aFieldKeepsThePagesSpellingAttributes() {
   let field = TextField(
     id: "sn", type: .text, label: "Serial Number", autocomplete: "off", required: true,
-    spellcheck: false, autocapitalize: .off,
-    attributes: [Attribute(name: "autocorrect", value: "off")])
+    spellcheck: false, autocapitalize: .off, autocorrect: false)
   #expect(
     field.render().contains(
-      #"<input autocomplete="off" name="sn" placeholder=" " required type="text" id="sn" class="cui-field-input" autocapitalize="off" spellcheck="false" autocorrect="off">"#
+      #"<input autocomplete="off" name="sn" placeholder=" " required type="text" id="sn" class="cui-field-input" autocapitalize="off" autocorrect="off" spellcheck="false">"#
     ), "got: \(field.render())")
 }
 

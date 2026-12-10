@@ -7,25 +7,23 @@ import TypedHTML
 /// page has one, so its id is the kit's (`cui-console-sidebar`).
 public struct ConsoleSidebar: FlowPart {
   public let content: [any Flow]
-  let wordmark: String
+  let wordmark: Words
   let openAriaLabel: Words
 
-  /// `wordmark`: the site's name, never empty: written as `Words`, it traps here when empty; a `String`, as
-  /// `ConsolePage` joins it to the content's title (decision 16). `home`: the wordmark's link. `skipLabel`: the skip
+  /// `wordmark`: the site's name, which `ConsolePage` joins to the content's title. `home`: the wordmark's link. `skipLabel`: the skip
   /// link's words, which lands on `ConsoleContent`'s `<main id="main">`. `ariaLabel`, `openAriaLabel` and
   /// `closeAriaLabel`: the accessible names of the sidebar, its open button ("Menu") and its close button ("Close").
   /// `footer`: at the sidebar's foot (a sign-out form). `section` and `otherSections`: one at least, each item of its
   /// own `href`, as two of one would both be marked current: two trap here, naming both. `current`: the shown item's
   /// `href`; nil, or a URL no item has, marks none.
   public init(
-    ariaLabel: Words, home: URLValue, wordmark: String, skipLabel: Words, openAriaLabel: Words,
+    ariaLabel: Words, home: URLValue, wordmark: Words, skipLabel: Words, openAriaLabel: Words,
     closeAriaLabel: Words, footer: [any Flow] = [], section: Section,
     otherSections: [Section] = [], current: URLValue? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
     site.requireURL(home, named: "ConsoleSidebar home")
-    let wordmarkWords: Words = "\(wordmark)"
     let sections = [section] + otherSections
     site.requireDistinct(sections.flatMap { $0.items.map(\.href) }, "ConsoleSidebar", "items")
     var menu: [any Flow] = []
@@ -62,7 +60,7 @@ public struct ConsoleSidebar: FlowPart {
             class: [Kit.sidebarHeader],
             children: [
               A(
-                href: home, class: [Kit.sidebarWordmark], children: [wordmarkWords],
+                href: home, class: [Kit.sidebarWordmark], children: [wordmark],
                 fileID: fileID, line: line),
               site.sidebarButton(
                 Lucide.x, ariaLabel: closeAriaLabel, kit: Kit.sidebarClose,

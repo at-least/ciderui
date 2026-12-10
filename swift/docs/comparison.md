@@ -130,7 +130,7 @@ trap in each element a part builds of them, not counted:
 | 41 | the same, a line | the same | compile |
 | 42 | `need.Field` Sidebar "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 43 | `need.Field` Sidebar "a Home" | `home: URLValue`; `""` traps | runtime (URL) |
-| 44 | `need.Field` Sidebar "a Wordmark" | `wordmark: String`, written as `Words` as the page's title joins it (decision 16); `""` traps | runtime (Words) |
+| 44 | `need.Field` Sidebar "a Wordmark" | `wordmark: Words` | runtime (Words) |
 | 45 | `need.Field` Sidebar "a SkipLabel" | `skipLabel: Words` | runtime (Words) |
 | 46 | `need.Field` Sidebar "an OpenAriaLabel" | `openAriaLabel: Words` | runtime (Words) |
 | 47 | `need.Field` Sidebar "a CloseAriaLabel" | `closeAriaLabel: Words` | runtime (Words) |
@@ -141,7 +141,7 @@ trap in each element a part builds of them, not counted:
 | 52 | `ConsoleSidebar` panics on two items of one href | traps naming both places (a keyed shape weighed, decision 17) | runtime (two hrefs) |
 | 53 | `need.Some` Table `Columns` | `column:` required (`console-table-without-column`) | compile |
 | 54 | `need.Unset` Table `Body.Children` | `ConsoleTableBody` has no rows (`console-table-body-children`) | compile |
-| 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: String)`, written as `Words` as each stacked cell's `data-label` repeats it (decision 16); `""` traps on the column's line | runtime (Words) |
+| 55 | `need.Field` Table.Columns[i] "a Label" | `ConsoleTableColumn(label: Words)`, trapping on the column's line | runtime (Words) |
 | 56 | `ConsoleTable` panics on a row of another number of cells | each column writes its cell of a record (decision 21): no row holds cells to miscount; a column of another record does not compile (`console-table-column-of-another-row`) | by construction |
 | 57 | `need.Field` Tabs "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 58 | `need.Some` Tabs `Tabs` | `tab:` required (`console-tabs-without-tab`) | compile |
@@ -161,7 +161,7 @@ trap in each element a part builds of them, not counted:
 | `site.Accordion{Items}`, `AccordionItem` | `Accordion(items:)`, `Accordion.Item(title:children:)` |
 | `site.Btn[E]{Element, Label, Icon, Variant, Size, FullWidth}` | `PillButton(label:action:icon:variant:size:fullWidth:id:class:aria:hx:)`, `.Action`, `.Variant?`, `.Size?` |
 | `site.Dl{Element, Items}`, `DlItem` | `DescriptionList(items:id:class:)`, `DescriptionList.Item(term:details:)` |
-| `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `TextField(id:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:spellcheck:autocapitalize:class:hx:attributes:)`, `.Kind`, `.Validity` |
+| `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `TextField(id:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:spellcheck:autocapitalize:autocorrect:class:hx:)`, `.Kind`, `.Validity` |
 | `site.Footer{Copyright, Href}` | `GlobalFooter(copyright:href:)` |
 | `site.GlobalNav{…}`, `GlobalNavLink` | `GlobalNav(wordmark:home:link:otherLinks:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:)`, `GlobalNav.Link(label:action:)`, `GlobalNav.Action` |
 | `site.Link{Element}` | `TextLink(href:id:class:children:)` |

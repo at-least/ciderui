@@ -71,7 +71,9 @@ func sourceFindings(_ source: String, isKitFile: Bool = false) -> [Finding] {
     case "}":
       if scopes.count > 1 { scopes.removeLast() }
     case "struct", "enum", "class", "actor", "extension", "protocol":
-      guard let next, next.kind == .word, !declarationKeywords.contains(next.text) else { break }
+      guard let next, next.kind == .word, !keywordsAfterModifierClass.contains(next.text) else {
+        break
+      }
       pendingType = .type(name: next.text, isNoncopyable: false)
       let modifiers = modifiersBefore(index, in: tokens)
       if ["class", "actor"].contains(token.text)
@@ -146,9 +148,7 @@ enum Scope: Equatable {
   case block
 }
 
-/// Words after `struct`, `class` and the like that make them a modifier or a constraint, not a type's declaration
-/// (`class func`, `class var`).
-private let declarationKeywords: Set<String> = [
+private let keywordsAfterModifierClass: Set<String> = [
   "func", "var", "let", "subscript", "init", "deinit", "typealias", "case", "static", "final",
 ]
 

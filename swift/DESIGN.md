@@ -115,7 +115,8 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
    choice no option has, each a `String` that renders whatever it is, empty in its element; a collection of none writes
    nothing but `DescriptionList` and the console table's body, which write their element empty, its id kept. Each rule
    is an exit test asserting the line and the words; empty `Words` one test a set for the parts' `Words` (the element a
-   part writes them in checks them, whichever part) and one each for a `String` written as `Words` (decision 16).
+   part writes them in checks them, whichever part) and one each for the words a part writes twice (`ConsoleContent`'s
+   title, `ConsoleSidebar`'s wordmark, `ConsoleTableColumn`'s label).
 
 10. **Ids extend the page's, and a name is TypedHTML's `FormName`.** A text field's input's id is the page's `ID`
     (`TextField(id:)`) and its name `FormName(id)` (TypedHTML decision 43), so the page spells the one value its
@@ -168,7 +169,7 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
 
 13. **A value never changes, and a part reads nothing but its inputs** (TypedHTML decision 35). Every public type is a
     struct or an enum and `Sendable` (the compiler's ExplicitSendable warning an error for the library);
-    `Tests/SourceRulesTests`, TypedHTML's copied, reads every file of the library modules and refuses a stored `var`,
+    `Tests/SourceRulesTests`, TypedHTML's copied (decision 16), reads every file of the library modules and refuses a stored `var`,
     `@unchecked`, `nonisolated(unsafe)`, a public class, an impure name (a clock, randomness, the file system, the
     network, the environment; a declaration of the name, Lucide's `shuffle`, is not a use), a parameter defaulted to
     `.none` (TypedHTML decision 37), an import but TypedHTML, CiderKit and CiderIcons (no Foundation), and decision 7's
@@ -210,17 +211,18 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
       (decision 10);
     - a rule of the kit's in the page check: answered no, as a rule over one part's arguments is that part's init's,
       which runs at every render and names the same line; the two-href rule is there already (decision 17).
+    Answered by TypedHTML cd3558a (its decisions 24 and 42), adopted here:
+    - `Words` built of `Words`: `ConsoleContent`'s title and `ConsoleSidebar`'s wordmark are `Words`, which
+      `ConsolePage` joins in its `<title>` as `"\(title) - \(wordmark)"` ("Jobs - Acme", ciderui decision 57);
+      `ConsoleTableColumn`'s label is `Words`, which each stacked cell repeats through `DataAttribute(name:value:)`'s
+      `Words` form;
+    - `autocorrect`, a global attribute: `TextField(autocorrect:)`, for totality's serial number field.
     Still lacking, each worked around here:
     - reading a `DataAttribute`'s name: a part cannot tell a page's `data-*` from its own, so it takes none but a typed
       `ConsoleButton.ScriptData`, whose own init reads its name (decision 20);
-    - reading the text of `Words`, or `Words` built of `Words`: `ConsoleTableColumn`'s label, which each stacked cell
-      repeats in its `data-label`, and `ConsoleContent`'s title and `ConsoleSidebar`'s wordmark, which `ConsolePage`
-      joins in its `<title>` ("Jobs - Acme", ciderui decision 57), are `String`s each part writes as `Words`
-      (`"\(title)"`), so an empty one traps on the part's line, but a `String` variable compiles where the other words a
-      part requires do not; with a public text (as `Class.name`) or an interpolation of `Words`, they become `Words`;
-    - `autocorrect`, which TypedHTML does not type (its decision 24): `TextField` takes `attributes:`, TypedHTML's
-      escape hatch for an attribute it has no parameter for, so totality's serial number field writes
-      `autocorrect="off"` beside the typed `spellcheck:` and `autocapitalize:`.
+    - TypedHTML's source rules as a product: its `SourceRules` target is no product, and the decision 13 rules are in
+      its tests, so `Tests/SourceRulesTests` holds a copy; its lexer also drops a string literal's text, which decision
+      7's rule reads.
     `Raw` is in no library file; the tests pass two prose examples' markdown and the console's header examples, cut from
     a part's markup, through it.
 
@@ -250,8 +252,7 @@ ids, `data-*` and ARIA (its DESIGN.md "The Go module", decisions 72–76, `.clau
     it is (ciderui decision 74's data: a term, a cell, a badge's label) stays `String`. A part hands its `Words` to the
     element that writes them, with its call site, so that element's init traps on the part's line, or on the line of the
     value that holds them (a `GlobalNav.Link`, a `ConsoleChart.Scale`), when they are empty or whitespace alone; the
-    message is TypedHTML's, naming no parameter, as the line does. Three are `String`s written as `Words` until
-    TypedHTML's can be read (decision 16). An empty literal is not refused at compile time: that needs a macro, which
+    message is TypedHTML's, naming no parameter, as the line does. An empty literal is not refused at compile time: that needs a macro, which
     swift-syntax would bring (TypedHTML decisions 35 and 40).
 
 19. **A part that wires ARIA takes none of the page's.** `TextField` sets `aria-describedby` and `aria-invalid`,
