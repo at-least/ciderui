@@ -294,7 +294,6 @@ func TestReadForcesTheStateAskedForAndDropsItAfterTheRead(t *testing.T) {
 	}
 }
 
-// styleCount is how many style elements the page holds, as text
 func styleCount(t *testing.T, page *Page) string {
 	t.Helper()
 	count, err := page.Evaluate(`() => String(document.querySelectorAll('style').length)`, nil)

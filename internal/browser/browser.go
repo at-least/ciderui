@@ -27,8 +27,6 @@ type Browser struct {
 	fonts   string
 }
 
-// Launch starts the image's Chromium, serving repo's fonts to the pages it opens; outside test/Dockerfile's image
-// (inImage false, harness.InImage) it fails the test, naming the command that runs it there
 func Launch(tb testing.TB, repo kit.Repo, inImage bool) *Browser {
 	tb.Helper()
 	launched, err := launch(tb, fontsDir(repo), inImage)
@@ -69,7 +67,6 @@ type Pool struct {
 	launch   func() (*Browser, error)
 }
 
-// NewPool lends up to limit browsers, each launched as Launch launches one
 func NewPool(tb testing.TB, repo kit.Repo, limit int, inImage bool) *Pool {
 	tb.Helper()
 	if limit <= 0 {
@@ -301,7 +298,6 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 // leaves no unserved request, only its face's status
 const FailedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
 
-// FacesLoaded refuses what FailedFaces gave, naming each face that did not load
 func FacesLoaded(failedFaces any) error {
 	var failed []string
 	if err := Decode(failedFaces, &failed); err != nil {
@@ -390,7 +386,6 @@ func (p *Page) Press(key string) error { return p.withUnserved(p.page.Keyboard()
 
 func (p *Page) Move(x, y float64) error { return p.withUnserved(p.page.Mouse().Move(x, y)) }
 
-// Go loads url in the page, as a site's page (OpenSite) moves between its pages
 func (p *Page) Go(url string) error {
 	if _, err := p.page.Goto(url); err != nil {
 		return p.withUnserved(fmt.Errorf("browser: go %s: %w", url, err))
@@ -398,7 +393,6 @@ func (p *Page) Go(url string) error {
 	return p.withUnserved(nil)
 }
 
-// AddScript runs source in the page as a script element of its own
 func (p *Page) AddScript(source string) error {
 	if _, err := p.page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(source)}); err != nil {
 		return p.withUnserved(fmt.Errorf("browser: script: %w", err))
@@ -406,7 +400,6 @@ func (p *Page) AddScript(source string) error {
 	return p.withUnserved(nil)
 }
 
-// AddStyle puts css after the page's own sheets, as a style element of its own
 func (p *Page) AddStyle(css string) error {
 	if _, err := p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(css)}); err != nil {
 		return p.withUnserved(fmt.Errorf("browser: style: %w", err))
@@ -414,7 +407,6 @@ func (p *Page) AddStyle(css string) error {
 	return p.withUnserved(nil)
 }
 
-// Screenshot is a PNG of the whole page, past the viewport, its animations ended and its caret hidden
 func (p *Page) Screenshot() ([]byte, error) {
 	picture, err := p.page.Screenshot(playwright.PageScreenshotOptions{
 		FullPage:   playwright.Bool(true),
@@ -496,8 +488,7 @@ func (p *Page) read(selector string, props []string, options ReadOptions) (value
 	return DecodeReadValues(selector, raw)
 }
 
-// forceState gives the node forced and the style that holds transitions off, which releaseState removes
-func (p *Page) forceState(selector string, state []string) (any, playwright.ElementHandle, error) {
+func (p *Page) forceState(selector string, state []string) (node any, still playwright.ElementHandle, err error) {
 	doc, err := p.cdp.Send("DOM.getDocument", map[string]any{"depth": 0})
 	if err != nil {
 		return nil, nil, fmt.Errorf("browser: DOM.getDocument: %w", err)
@@ -519,13 +510,13 @@ func (p *Page) forceState(selector string, state []string) (any, playwright.Elem
 	if !ok {
 		return nil, nil, fmt.Errorf("browser: DOM.querySelector %s gave %v", selector, found)
 	}
-	node := foundFields["nodeId"]
+	node = foundFields["nodeId"]
 	if node == float64(0) {
 		return nil, nil, fmt.Errorf("browser: no element for %s", selector)
 	}
 	// transitions off until styles are flushed after the forced state is
 	// dropped: a state's last change must land while they are off (reference/apple.com/)
-	still, err := p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
+	still, err = p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
 	if err != nil {
 		return nil, nil, fmt.Errorf("browser: still: %w", err)
 	}
@@ -535,7 +526,6 @@ func (p *Page) forceState(selector string, state []string) (any, playwright.Elem
 	return node, still, nil
 }
 
-// dropStill flushes styles, then removes the style that held transitions off
 func dropStill(still playwright.ElementHandle) error {
 	if _, err := still.Evaluate(`e => { void document.body.offsetHeight; e.remove(); }`); err != nil {
 		return fmt.Errorf("browser: still: %w", err)
@@ -581,7 +571,6 @@ func (p *Page) Settle() error {
 	return p.withUnserved(nil)
 }
 
-// Resize waits for width-driven transitions (such as field label max-width) to settle before returning.
 func (p *Page) Resize(width int) error {
 	if width <= 0 {
 		return p.withUnserved(fmt.Errorf("browser: resize width %d must be positive", width))

@@ -632,7 +632,6 @@ func mustPlan(t *testing.T, name string, options *Options) playwrightPlan {
 	return plan
 }
 
-// each name's drive, and the engine and channel Launch and Open start for it
 func TestBrowsersTable(t *testing.T) {
 	for _, tc := range []struct {
 		name            string

@@ -92,12 +92,10 @@ func evaluated(value ojson.Value) (any, error) {
 const IOSVersion = "27.2"
 
 type Options struct {
-	// Page is Playwright's own page settings; with no Viewport the page is defaultViewport's
 	Page         *playwright.BrowserNewPageOptions
 	ForcedColors bool
 	Dark         bool
-	// Safari is what a safari session does with a Safari already running; Open refuses safari without it
-	Safari SafariSession
+	Safari       SafariSession
 }
 
 // SafariSession is what a session in Safari on the Mac does with a Safari already running. Its zero value is no
@@ -241,7 +239,7 @@ type Reports struct {
 func (r *Reports) Add(value ojson.Value) {
 	r.mu.Lock()
 	r.values = append(r.values, value)
-	wake := r.signal()
+	wake := r.wakeLocked()
 	r.mu.Unlock()
 	select {
 	case wake <- struct{}{}:
@@ -249,7 +247,6 @@ func (r *Reports) Add(value ojson.Value) {
 	}
 }
 
-// ServeHTTP keeps the JSON a page POSTs: 204 once kept, 400 for a body that is no JSON
 func (r *Reports) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
@@ -265,7 +262,6 @@ func (r *Reports) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// Take gives every report not yet taken, in the order they came
 func (r *Reports) Take() ojson.Array {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -274,7 +270,6 @@ func (r *Reports) Take() ojson.Array {
 	return taken
 }
 
-// Next gives the first report not yet taken, waiting up to wait for one; false where none came
 func (r *Reports) Next(wait time.Duration) (ojson.Value, bool) {
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
@@ -283,7 +278,7 @@ func (r *Reports) Next(wait time.Duration) (ojson.Value, bool) {
 			return value, true
 		}
 		r.mu.Lock()
-		wake := r.signal()
+		wake := r.wakeLocked()
 		r.mu.Unlock()
 		select {
 		case <-wake:
@@ -304,8 +299,7 @@ func (r *Reports) first() (ojson.Value, bool) {
 	return value, true
 }
 
-// signal is the reader's wake, made where none was; the caller holds the lock
-func (r *Reports) signal() chan struct{} {
+func (r *Reports) wakeLocked() chan struct{} {
 	if r.wake == nil {
 		r.wake = make(chan struct{}, 1)
 	}
@@ -343,7 +337,6 @@ type playwrightPlan struct {
 	page   playwright.BrowserNewPageOptions
 }
 
-// planPlaywright is how Launch and Open start the browser named and open its page
 func planPlaywright(name string, options *Options) (playwrightPlan, error) {
 	known, ok := browserNamed(name)
 	if !ok || known.drive != Playwright {
@@ -384,7 +377,6 @@ func planPlaywright(name string, options *Options) (playwrightPlan, error) {
 	return playwrightPlan{target: target, launch: launch, page: page}, nil
 }
 
-// the viewport of a Playwright page whose Options.Page names none
 func defaultViewport() *playwright.Size { return &playwright.Size{Width: 1440, Height: 900} }
 
 // Launched is a Playwright browser and the driver it runs in: the caller closes Browser, then stops Driver.
@@ -581,7 +573,6 @@ func quitSafari() error {
 	return waitSafariGone()
 }
 
-// waitSafariGone waits up to 10 s for Safari, told to quit, to be gone
 func waitSafariGone() error {
 	for i := 0; ; i++ {
 		running, err := safariRunning()
@@ -626,8 +617,6 @@ func (s *safariPage) wd(method, path string, body any) (json.RawMessage, error) 
 	return out.Value, nil
 }
 
-// safariPlan is what a session does with Safari: quitFirst quits a running one before the session, so a probe
-// measures in a fresh Safari; retry quits one that refused the session and asks once more, for a reused Safari
 type safariPlan struct {
 	quitFirst, retry bool
 }
@@ -682,7 +671,6 @@ func viaSafariDriver(target safariTarget, lockDir, url string, session SafariSes
 	return opened, nil
 }
 
-// safaridriver listens on the WebDriver port, one on a host
 const safariPort = 4473
 
 func startSafariDriver() (*exec.Cmd, error) {
@@ -762,8 +750,6 @@ func (s *safariPage) Run(expr string) (ojson.Value, error) {
 	return safariReply(raw)
 }
 
-// safariReply is the value of the reply Run's script gives done: its JSON text, nil where it was undefined, and the
-// page's error where the promise was rejected
 func safariReply(raw json.RawMessage) (ojson.Value, error) {
 	var out struct {
 		OK    bool   `json:"ok"`
@@ -965,7 +951,6 @@ func Record(dir, file string, value ojson.Value) error {
 	return os.WriteFile(filepath.Join(dir, file), ojson.Marshal(value), 0o644)
 }
 
-// Touch is the touch screen TouchScreen made of a page
 type Touch struct {
 	session playwright.CDPSession
 }
@@ -973,7 +958,6 @@ type Touch struct {
 // TouchScreen makes the page of the DevTools session a touch screen: (hover: none) matches, which an emulated hover
 // media feature does not make in Chromium
 func TouchScreen(session playwright.CDPSession) (*Touch, error) {
-	// the params a map[string]any: playwright-go's argument serializer panics on another map
 	if _, err := session.Send("Emulation.setTouchEmulationEnabled", map[string]any{"enabled": true, "maxTouchPoints": 5}); err != nil {
 		return nil, fmt.Errorf("Emulation.setTouchEmulationEnabled: %w", err)
 	}
@@ -1025,7 +1009,6 @@ func (d Drive) Click(page Page, selector string) error {
 
 var ErrNoBrowser = errors.New("no browser named")
 
-// noBrowser is ErrNoBrowser saying the browsers the command takes
 type noBrowser struct{ takes []string }
 
 func (e noBrowser) Error() string {
@@ -1034,8 +1017,6 @@ func (e noBrowser) Error() string {
 
 func (e noBrowser) Unwrap() error { return ErrNoBrowser }
 
-// Browser gives the name back where it is one of takes and a browser Open has; with no takes, any browser Open has.
-// None named is ErrNoBrowser. Each refusal lists takes.
 func Browser(name string, takes ...string) (string, error) {
 	if len(takes) == 0 {
 		for _, known := range browsers {
@@ -1051,7 +1032,6 @@ func Browser(name string, takes ...string) (string, error) {
 	return name, nil
 }
 
-// oneOf is "a", "a or b", "a, b or c"
 func oneOf(names []string) string {
 	if len(names) < 2 {
 		return strings.Join(names, "")
