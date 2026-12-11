@@ -6,6 +6,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { steps } from "../../scripts/gate.ts";
 import { root, sets } from "../harness/parts.ts";
+import { slotBindings, slotUtilities, themeColors } from "../harness/slots.ts";
 
 function read(path: string): string {
   return readFileSync(join(root, path), "utf8");
@@ -98,4 +99,88 @@ test("the gate builds dist/ before the unit tests read it", () => {
     names.indexOf("dist") < names.indexOf("unit"),
     `scripts/gate.ts runs ${names.join(", ")}: these tests read dist/, so dist comes first or they read the last build`,
   );
+});
+
+const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary);--font-sans:var(--cui-font)}";
+const binding = ":root{--cui-set-text-secondary:var(--cui-c-text-2)}";
+
+function refusals(themeCSS: string, ...built: string[]): string[] {
+  const sheets = built.map((css, i) => slotBindings(css, ["site.css", "console.css"][i] ?? ""));
+  return [...sheets.flatMap((one) => one.refusals), ...slotUtilities(themeColors(themeCSS), ...sheets).refusals];
+}
+
+test("a theme color a set binds to no slot is refused, a fallback no binding", () => {
+  const unbound =
+    "no --cui-c-* slot is bound to --cui-set-text-secondary, which theme.css's --text-color-secondary reads: bind one in site.css, or take the variable out of theme.css";
+  assert.deepEqual(refusals(theme, ""), [unbound]);
+  assert.deepEqual(refusals(theme, ":root{--cui-set-text-secondary:var(--mine)}"), [unbound]);
+  assert.deepEqual(refusals(theme, ":root{--cui-set-text-secondary:var(--cui-c-text-2, red)}"), [unbound]);
+  assert.deepEqual(refusals(theme, ".a{--not--cui-set-text-secondary:var(--cui-c-text-2)}"), [unbound]);
+  assert.deepEqual(refusals(theme, binding), []);
+  assert.deepEqual(refusals(theme, ":root{--cui-set-text-secondary :var(--cui-c-text-2)}"), []);
+});
+
+test("a theme color is read off an @theme rule naming a set's variable alone, and a rule inside @theme is refused", () => {
+  for (const themeCSS of [
+    ":root{--color-a:var(--cui-set-a)}",
+    "@theme inline{--color-b:var(--mine)}",
+    "@theme inline{--color-:var(--cui-set-c)}",
+  ]) {
+    assert.deepEqual(themeColors(themeCSS), [], themeCSS);
+  }
+  assert.deepEqual(
+    themeColors(theme).map((color) => color.utility),
+    ["text-secondary"],
+  );
+  assert.throws(
+    () => themeColors("@theme inline{--animate-x:x 1s;@keyframes x{to{opacity:0}}--color-link:var(--cui-set-link)}"),
+    /an @theme rule holds a rule of its own \(@keyframes x\)/,
+  );
+});
+
+test("two utilities for one prefix and slot are refused, in a set or between the two, and a set's variable bound to two slots", () => {
+  const two = "@theme inline{--text-color-a:var(--cui-set-a);--color-b:var(--cui-set-b)}";
+  const twice = "text-(--cui-c-x) has two utilities, text-a and text-b: give the two variables different slots";
+  assert.deepEqual(refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-x)}"), [
+    `site.css: ${twice}`,
+  ]);
+  assert.deepEqual(
+    refusals(
+      two,
+      ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}",
+      ":root{--cui-set-a:var(--cui-c-z);--cui-set-b:var(--cui-c-x)}",
+    ),
+    [`site.css and console.css: ${twice}`],
+  );
+  assert.deepEqual(
+    refusals(
+      two,
+      ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}",
+      ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-z)}",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-x)}"),
+    [],
+  );
+  assert.deepEqual(
+    refusals(two, ":root{--cui-set-a:var(--cui-c-x);--cui-set-b:var(--cui-c-y)}.cui-dark{--cui-set-a:var(--cui-c-z)}"),
+    ["site.css: --cui-set-a is bound to two slots, --cui-c-x and --cui-c-z"],
+  );
+});
+
+test("each set binds every theme color theme.css reads to one slot, and no slot has two utilities, in a set or both", () => {
+  const colors = themeColors(read("theme.css"));
+  assert.ok(colors.length > 0, "theme.css names no color utility reading a --cui-set-* variable");
+  const built = sets.map((set) => slotBindings(read(`dist/${set}.css`), `${set}.css`));
+  for (const one of built) {
+    assert.deepEqual([...one.refusals, ...slotUtilities(colors, one).refusals], [], one.sheet);
+  }
+  const both = slotUtilities(colors, ...built);
+  assert.deepEqual(both.refusals, [], "the two sets together");
+  // the table a slot's utility is named by
+  assert.equal(both.utilities.get("text-(--cui-c-text)"), "text-body");
+  assert.equal(both.utilities.get("border-(--cui-c-console-field-border)"), "border-border");
+  assert.equal(both.utilities.get("bg-(--cui-c-console-card)"), "bg-alt");
 });

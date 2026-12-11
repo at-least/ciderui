@@ -161,15 +161,16 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 
 - **impossible**: no call compiles that breaks it; the row names the type or the missing parameter, and the
   `swift/Tests/CompileFail` snippet (this repository's, or TypedHTML's where the row says so) that holds the refusal.
-- **ported**: a Swift test, a TypedHTML trap where the value is made, or TypedHTML's `check()` refuses it; the tests
-  this kit adds were each seen failing on a planted break.
+- **ported**: a Swift test, a TypedHTML trap where the value is made, TypedHTML's `check()`, or a TypeScript test of
+  this repository over the built stylesheets (decision 102) refuses it; the tests this kit adds were each seen failing
+  on a planted break.
 - **dropped**: nothing refuses it, and the row says why. Most such rows are a site's half of a rule. `CheckMarkup` read
   the whole page, including the elements a site built. No test in this repository sees a site's page, and TypedHTML's
   `check()` takes no kit rules (TypedHTML decision 44).
 
 | | impossible | ported | dropped | total |
 |---|---|---|---|---|
-| rules | 11 | 12 | 11 | 34 |
+| rules | 11 | 13 | 10 | 34 |
 
 | # | Go | Swift | Where |
 |---|---|---|---|
@@ -190,7 +191,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | 15 | the set read off the stylesheet the page links (`TestCheckMarkupReadsThePagesStylesheet`) | `Page` and `ConsolePage` link their own and take no stylesheet (`console-page-stylesheet`) | impossible |
 | 16 | markup read as a browser does: comments, scripts, quotes, an attribute name in capitals (`TestCheckMarkupReadsHTMLAsABrowserDoes`, `TestCheckMarkupReadsAnAttributeNameInAnyCase`) | the markup read is TypedHTML's own, names in lowercase and values in double quotes (`startTagsReadAQuotedGreaterThanAndABareAttribute`); no page's text is read | dropped |
 | 17 | thtml's page refusals carried after the kit's (`TestCheckMarkupCarriesThtmlsRefusalsAfterTheKitsOwn`) | TypedHTML's `check()`, on each example (`eachExampleIsCheckedAsAFragment`, `eachConsoleExampleIsCheckedAsAFragment`) and by a site on its page | ported |
-| 18 | `deriveFacts`'s refusals of the stylesheets: a form it does not read, a theme color a set does not bind, two utilities for one prefix and slot, a class of no default whose values no rule selects, a set's variable bound to two slots (`TestDeriveFactsRefusesACSSFormItDoesNotRead` and the others) | nothing reads those facts; the Go gate holds them until Go goes | dropped |
+| 18 | `deriveFacts`'s refusals of the stylesheets: a form it does not read, a theme color a set does not bind, two utilities for one prefix and slot, a class of no default whose values no rule selects, a set's variable bound to two slots (`TestDeriveFactsRefusesACSSFormItDoesNotRead` and the others) | the three a stylesheet can break (a theme color a set does not bind, two utilities for one prefix and slot, a set's variable bound to two slots) are held over the built sheets, each set and both together, by test/stylesheets/stylesheets.test.ts, each seen failing (the row is sorted by these three); a form it does not read was its own parser's, and a class of no default is a part's type's (row 8) | ported |
 | 19 | each `data-*` selector of a set is a value some class of it takes (`TestEveryDataSelectorOfASetsStylesheetsIsAValueSomeClassOfItTakes`) | `eachDataValueOnAKitClassIsOneThatClassSelects` fails on a `[data-*]` selector of a form it does not read, so none passes its values in silence | ported |
 | 20 | exhaustruct: a kit literal that leaves a field out | a parameter with no default is required (`pill-without-label`, `console-empty-state-without-size`) | impossible |
 | 21 | `ciderui check`'s `cui-` literal outside ciderui | a literal compiles, and traps only given to a part (the site set's row 35, the console set's row 66); the kit's constants are `package` (`kit-class`, `console-kit-class`) | dropped |
