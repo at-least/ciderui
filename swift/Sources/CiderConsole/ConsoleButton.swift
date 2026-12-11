@@ -123,12 +123,9 @@ public struct ConsoleButton: PhrasingPart {
     public init(
       name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
     ) {
-      let text = name.description
-      CallSite(fileID: fileID, line: line).require(
-        !OwnData.names.contains(text),
-        "ConsoleButton.ScriptData name \"\(text)\": data-\(text) is the button's own, set by variant:, destructive: or size:; give the page's script a name of its own"
-      )
-      attribute = DataAttribute(name: name, value: value, fileID: fileID, line: line)
+      attribute = CallSite(fileID: fileID, line: line).scriptData(
+        name: name, value: value, type: "ConsoleButton.ScriptData", owner: "the button",
+        own: OwnData.names, setBy: "variant:, destructive: or size:")
     }
   }
 }

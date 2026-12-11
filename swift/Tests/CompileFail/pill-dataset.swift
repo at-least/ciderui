@@ -1,4 +1,4 @@
-// error: extra argument 'dataset' in call
+// error: a page's data-* on a pill is its script's: scriptData: [PillButton.ScriptData(name:value:)]
 import CiderSite
 import TypedHTML
 

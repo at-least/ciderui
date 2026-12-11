@@ -133,6 +133,16 @@ extension OptionGroup.Option: ExpressibleByStringLiteral {
   }
 }
 
+extension OptionGroup.Option {
+  @available(
+    *, unavailable,
+    message: "htmx is the group's: OptionGroup(hx:), which writes it on each radio"
+  )
+  public init(value: String, title: String, detail: String? = nil, hx: Hx) {
+    fatalError("unavailable")
+  }
+}
+
 extension Page {
   @available(*, unavailable, message: "a Page's markup is page.document.render()")
   public func render() -> String {

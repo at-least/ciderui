@@ -111,3 +111,29 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
       == ##"<button type="button" class="cui-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
   )
 }
+
+@Test func aPillWritesThePagesScriptDataAfterItsOwn() {
+  let pill = PillButton(
+    label: "Copy link", action: .button(), variant: .secondaryNeutral,
+    aria: ARIA(live: .polite),
+    scriptData: [PillButton.ScriptData(name: "copy", value: "https://example.com/redeem#L1")])
+  #expect(
+    pill.render()
+      == #"<button type="button" class="cui-btn" aria-live="polite" data-variant="secondary-neutral" data-copy="https://example.com/redeem#L1">Copy link</button>"#
+  )
+}
+
+@Test func anOptionGroupWritesItsHtmxOnEachRadio() {
+  let group = OptionGroup(
+    name: "invoice_type", value: "personal",
+    options: [
+      OptionGroup.Option(value: "personal", title: "Personal"),
+      OptionGroup.Option(value: "company", title: "Company"),
+    ],
+    hx: Hx(
+      request: .post("/invoice"), target: .id("invoice"), swap: HxSwap(.outerHTML),
+      trigger: [HxTrigger(.change)]))
+  let got = group.render()
+  let htmx = ##"hx-post="/invoice" hx-target="#invoice" hx-swap="outerHTML" hx-trigger="change""##
+  #expect(got.components(separatedBy: htmx).count == 3, "got: \(got)")
+}

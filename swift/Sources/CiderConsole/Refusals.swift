@@ -107,6 +107,61 @@ extension ConsoleEmptyState.Size {
 extension ConsoleField.InputKind {
   @available(*, unavailable, message: "a text input is the default: leave type out")
   public static var text: Self { .email }
+
+  @available(
+    *, unavailable,
+    message: "a number's bounds are a range: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func number(min: Int? = nil, max: Int? = nil) -> Self {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleField.Control {
+  @available(
+    *, unavailable,
+    message:
+      "min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func input<Bound>(
+    type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
+    autocomplete: String? = nil, pattern: String? = nil, min: Bound, max: Bound? = nil
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func input<Bound>(
+    type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
+    autocomplete: String? = nil, pattern: String? = nil, max: Bound
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable, message: "autofocus is the field's: ConsoleField(..., autofocus: true)"
+  )
+  public static func input(
+    type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
+    autocomplete: String? = nil, pattern: String? = nil, autofocus: Bool
+  ) -> Self {
+    fatalError("unavailable")
+  }
+}
+
+extension Hx {
+  @available(
+    *, unavailable,
+    message:
+      "TypedHTML's Hx has no hx-preserve: a message htmx keeps through a swap is ConsoleMessage(content:preservedID:)"
+  )
+  public init(preserve: Bool) {
+    fatalError("unavailable")
+  }
 }
 
 extension ConsoleScheme {

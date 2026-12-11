@@ -186,6 +186,11 @@ let refusals = [
           "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
       ),
       Substitution(
+        type: "PillButton", label: "scriptData", written: ["dataset: [DataAttribute]"],
+        message:
+          "a page's data-* on a pill is its script's: scriptData: [PillButton.ScriptData(name:value:)]"
+      ),
+      Substitution(
         type: "Message", label: "content", written: ["text: String"],
         message: "a message's words are content: .line([\"…\"])"),
       Substitution(
@@ -253,6 +258,33 @@ let refusals = [
         message:
           "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
       ),
+      Substitution(
+        type: "ConsoleButton", label: "scriptData", written: ["dataset: [DataAttribute]"],
+        message:
+          "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]"
+      ),
+      Substitution(
+        type: "ConsoleCode", label: "scriptData", written: ["dataset: [DataAttribute]"],
+        message:
+          "a page's data-* on a code is its script's: scriptData: [ConsoleCode.ScriptData(name:value:)]"
+      ),
+      Substitution(
+        type: "ConsoleLink", label: "download", written: ["download: Bool"],
+        message:
+          "download takes the file's name, as \"report.txt\", or \"\" for the name the URL gives"),
+      Substitution(
+        type: "ConsoleMessage", label: "preservedID", written: ["id: ID? = nil", "preserve: Bool"],
+        message:
+          "a message htmx keeps through a swap is ConsoleMessage(content:preservedID:), the id htmx keeps it by"
+      ),
+      Substitution(
+        type: "ConsoleMessage", label: "id", written: ["id: ID? = nil", "hx: Hx"],
+        message:
+          "a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:)"
+      ),
+      Substitution(
+        type: "ConsoleField", label: "hx", written: ["hx: Hx? = nil", "pattern: String"],
+        message: "pattern is the input's: control: .input(pattern: \"…\")"),
       Substitution(
         type: "ConsoleMessage", label: "content", written: ["text: String"],
         message: "a message's words are content: .line([\"…\"])"),

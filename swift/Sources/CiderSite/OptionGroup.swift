@@ -6,7 +6,7 @@ public struct OptionGroup: FlowPart {
 
   public init(
     name: ID, value: String?, options: [Option], disabled: Bool = false,
-    required: Bool = false, class: [Class] = [], fileID: StaticString = #fileID,
+    required: Bool = false, class: [Class] = [], hx: Hx? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
@@ -24,7 +24,7 @@ public struct OptionGroup: FlowPart {
           Input(
             checked: option.value == value, disabled: disabled, name: FormName(name),
             required: required,
-            type: .radio, value: option.value, id: id, class: [Kit.optionInput] + `class`,
+            type: .radio, value: option.value, id: id, class: [Kit.optionInput] + `class`, hx: hx,
             fileID: fileID, line: line),
           Label(
             for: id, class: [Kit.optionLabel],

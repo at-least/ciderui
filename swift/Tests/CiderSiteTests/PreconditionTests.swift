@@ -124,3 +124,22 @@ private func expectTrap(
   }
   expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
 }
+
+@Test func aPillsScriptDataOfThePillsOwnNameTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = PillButton.ScriptData(name: "variant", value: "x")
+  }
+  expectTrap(
+    result, line: line,
+    "PillButton.ScriptData name \"variant\": data-variant is the pill's own, set by variant: or size:"
+  )
+}
+
+@Test func aPillsScriptDataOfItsSizeTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = PillButton.ScriptData(name: "size", value: "x")
+  }
+  expectTrap(result, line: line, "PillButton.ScriptData name \"size\": data-size is the pill's own")
+}

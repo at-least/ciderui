@@ -143,6 +143,25 @@ extension ConsoleButton {
   ) {
     fatalError("unavailable")
   }
+
+  @available(*, unavailable, message: "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]")
+  public init(
+    label: Words,
+    action: Action,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    destructive: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
 }
 
 extension ConsoleButton {
@@ -211,6 +230,24 @@ extension ConsoleButton {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]")
+  public init(
+    action: Action,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    destructive: Bool = false,
+    id: ID,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -386,6 +423,19 @@ extension ConsoleCode {
   public init(
     id: String?,
     class: [Class] = [],
+    scriptData: [ScriptData] = [],
+    children: [any Phrasing],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a page's data-* on a code is its script's: scriptData: [ConsoleCode.ScriptData(name:value:)]")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    dataset: [DataAttribute],
     children: [any Phrasing],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -521,6 +571,7 @@ extension ConsoleField {
     name: FormName? = nil,
     disabled: Bool = false,
     required: Bool = false,
+    autofocus: Bool = false,
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -538,6 +589,7 @@ extension ConsoleField {
     name: FormName? = nil,
     disabled: Bool = false,
     required: Bool = false,
+    autofocus: Bool = false,
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -555,6 +607,7 @@ extension ConsoleField {
     name: String?,
     disabled: Bool = false,
     required: Bool = false,
+    autofocus: Bool = false,
     class: [Class] = [],
     hx: Hx? = nil,
     fileID: StaticString = #fileID,
@@ -571,8 +624,28 @@ extension ConsoleField {
     name: FormName? = nil,
     disabled: Bool = false,
     required: Bool = false,
+    autofocus: Bool = false,
     class: [Class] = [],
     hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "pattern is the input's: control: .input(pattern: \"…\")")
+  public init(
+    label: Words,
+    error: String? = nil,
+    id: ID,
+    control: Control,
+    name: FormName? = nil,
+    disabled: Bool = false,
+    required: Bool = false,
+    autofocus: Bool = false,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    pattern: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -584,6 +657,7 @@ extension ConsoleLink {
   @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
     href: String,
+    download: String? = nil,
     id: ID? = nil,
     class: [Class] = [],
     children: [any Phrasing],
@@ -596,7 +670,21 @@ extension ConsoleLink {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     href: URLValue,
+    download: String? = nil,
     id: String?,
+    class: [Class] = [],
+    children: [any Phrasing],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "download takes the file's name, as \"report.txt\", or \"\" for the name the URL gives")
+  public init(
+    href: URLValue,
+    download: Bool,
+    id: ID? = nil,
     class: [Class] = [],
     children: [any Phrasing],
     fileID: StaticString = #fileID,
@@ -630,11 +718,74 @@ extension ConsoleMessage {
     fatalError("unavailable")
   }
 
+  @available(*, unavailable, message: "a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:)")
+  public init(
+    content: Content,
+    error: Bool = false,
+    id: ID? = nil,
+    hx: Hx,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "a message's words are content: .line([\"…\"])")
   public init(
     text: String,
     error: Bool = false,
     id: ID? = nil,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleMessage {
+  @available(*, unavailable, message: "preservedID takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    content: Content,
+    error: Bool = false,
+    preservedID: String,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ConsoleMessage requires content: .line([...]) for phrasing, or .blocks([...]) for flow")
+  public init(
+    error: Bool = false,
+    preservedID: ID,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a message htmx keeps through a swap is ConsoleMessage(content:preservedID:), the id htmx keeps it by")
+  public init(
+    content: Content,
+    error: Bool = false,
+    id: ID? = nil,
+    preserve: Bool,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a message's words are content: .line([\"…\"])")
+  public init(
+    text: String,
+    error: Bool = false,
+    preservedID: ID,
     class: [Class] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line

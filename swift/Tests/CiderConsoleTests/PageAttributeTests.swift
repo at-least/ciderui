@@ -152,3 +152,63 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
       == ##"<button type="button" class="cui-console-btn" data-size="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
   )
 }
+
+@Test func aConsoleCodeWritesThePagesScriptData() {
+  let code = ConsoleCode(
+    id: "batch_preview",
+    scriptData: [
+      ConsoleCode.ScriptData(name: "date", value: "20261211"),
+      ConsoleCode.ScriptData(name: "pending", value: "Choose a course"),
+      // the code writes no data-* of its own, so a button's name is the page's here
+      ConsoleCode.ScriptData(name: "variant", value: "x"),
+    ], children: ["B20261211"])
+  #expect(
+    P(children: [code]).render()
+      == #"<p><code id="batch_preview" class="cui-console-code" data-date="20261211" data-pending="Choose a course" data-variant="x">B20261211</code></p>"#
+  )
+}
+
+@Test func aConsoleFieldWritesANumbersBoundsAndAPattern() {
+  let count = ConsoleField(
+    label: "Count", id: "n", control: .input(type: .number(1...1000), value: "100"))
+  let floor = ConsoleField(label: "Value", id: "v", control: .input(type: .number(1...)))
+  let ceiling = ConsoleField(label: "Left", id: "l", control: .input(type: .number(...9)))
+  let unbounded = ConsoleField(label: "Any", id: "a", control: .input(type: .number))
+  let suffix = ConsoleField(
+    label: "Suffix", id: "suffix", control: .input(pattern: "[A-Za-z0-9]{1,40}"))
+  #expect(count.render().contains(#"<input max="1000" min="1" type="number" value="100""#))
+  #expect(floor.render().contains(#"<input min="1" type="number""#))
+  #expect(ceiling.render().contains(#"<input max="9" type="number""#))
+  #expect(unbounded.render().contains(#"<input type="number" id="a""#))
+  #expect(suffix.render().contains(#"<input pattern="[A-Za-z0-9]{1,40}" id="suffix""#))
+}
+
+@Test func aConsoleFieldWritesAutofocusOnEachControl() {
+  let search = ConsoleField(
+    label: "Serial", id: "serial", control: .input(type: .search), autofocus: true)
+  let note = ConsoleField(label: "Note", id: "note", control: .textarea(), autofocus: true)
+  let pick = ConsoleField(
+    label: "Course", id: "course", control: .select(options: []), autofocus: true)
+  for field in [search, note, pick] {
+    #expect(field.render().contains(" autofocus"), "got: \(field.render())")
+  }
+}
+
+@Test func aConsoleLinkWritesItsDownloadName() {
+  let link = ConsoleLink(href: "/batches/B1", download: "B1.txt", children: ["Download"])
+  #expect(
+    P(children: [link]).render()
+      == #"<p><a href="/batches/B1" download="B1.txt" class="cui-console-link">Download</a></p>"#)
+}
+
+@Test func aPreservedConsoleMessageWritesHxPreserve() {
+  let line = ConsoleMessage(content: .line([]), preservedID: "grant_result")
+  let blocks = ConsoleMessage(content: .blocks([]), preservedID: "phone_result")
+  #expect(
+    line.render()
+      == #"<p id="grant_result" class="cui-console-message" role="status" hx-preserve="true"></p>"#)
+  #expect(
+    blocks.render()
+      == #"<div id="phone_result" class="cui-console-message" role="status" hx-preserve="true"></div>"#
+  )
+}

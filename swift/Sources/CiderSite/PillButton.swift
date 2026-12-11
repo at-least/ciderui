@@ -7,18 +7,21 @@ public struct PillButton: PhrasingPart {
   public init(
     label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, fullWidth: Bool = false, id: ID? = nil, class: [Class] = [],
-    aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
+    aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID, line: UInt = #line
   ) {
     CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "PillButton")
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if let size {
-      dataset.append(DataAttribute(name: "size", value: size.value, fileID: fileID, line: line))
+      dataset.append(
+        DataAttribute(name: OwnData.size, value: size.value, fileID: fileID, line: line))
     }
     if let variant {
       dataset.append(
-        DataAttribute(name: "variant", value: variant.value, fileID: fileID, line: line))
+        DataAttribute(name: OwnData.variant, value: variant.value, fileID: fileID, line: line))
     }
+    dataset += scriptData.map(\.attribute)
     let classes = (fullWidth ? [Kit.btn, Kit.btnFullWidth] : [Kit.btn]) + `class`
     switch action {
     case .link(let href):
@@ -65,6 +68,25 @@ public struct PillButton: PhrasingPart {
       switch self {
       case .large: "lg"
       }
+    }
+  }
+
+  enum OwnData {
+    static let size: StaticString = "size"
+    static let variant: StaticString = "variant"
+    static let names = [size, variant].map(\.description)
+  }
+
+  /// A name the pill writes itself traps whether it writes it this time or not, as a page's would draw the pill.
+  public struct ScriptData: Sendable {
+    let attribute: DataAttribute
+
+    public init(
+      name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
+    ) {
+      attribute = CallSite(fileID: fileID, line: line).scriptData(
+        name: name, value: value, type: "PillButton.ScriptData", owner: "the pill",
+        own: OwnData.names, setBy: "variant: or size:")
     }
   }
 }

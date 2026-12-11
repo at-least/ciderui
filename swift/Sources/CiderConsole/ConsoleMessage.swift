@@ -10,24 +10,45 @@ public struct ConsoleMessage: FlowPart {
     content message: Content, error: Bool = false, id: ID? = nil, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    let site = CallSite(fileID: fileID, line: line)
+    content = Self.content(
+      message, error: error, id: id, preserve: false, class: `class`,
+      site: CallSite(fileID: fileID, line: line))
+  }
+
+  /// `hx-preserve="true"`: htmx keeps the message through a swap that brings it again, finding it by this id.
+  public init(
+    content message: Content, error: Bool = false, preservedID: ID, class: [Class] = [],
+    fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    content = Self.content(
+      message, error: error, id: preservedID, preserve: true, class: `class`,
+      site: CallSite(fileID: fileID, line: line))
+  }
+
+  private static func content(
+    _ message: Content, error: Bool, id: ID?, preserve: Bool, class: [Class], site: CallSite
+  ) -> [any Flow] {
     site.requirePageClasses(`class`, "ConsoleMessage")
+    let (fileID, line) = (site.fileID, site.line)
     let state =
       error ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
+    // TypedHTML's Hx has no hx-preserve (decision 92)
+    let attributes =
+      preserve ? [Attribute(name: "hx-preserve", value: "true", fileID: fileID, line: line)] : []
     let classes = [Kit.message] + `class`
     let role: Role = error ? .alert : .status
     switch message {
     case .line(let children):
-      content = [
+      return [
         P(
-          id: id, class: classes, role: role, dataset: state, children: children, fileID: fileID,
-          line: line)
+          id: id, class: classes, role: role, dataset: state, attributes: attributes,
+          children: children, fileID: fileID, line: line)
       ]
     case .blocks(let children):
-      content = [
+      return [
         Div(
-          id: id, class: classes, role: role, dataset: state, children: children, fileID: fileID,
-          line: line)
+          id: id, class: classes, role: role, dataset: state, attributes: attributes,
+          children: children, fileID: fileID, line: line)
       ]
     }
   }

@@ -46,7 +46,8 @@ trap in each element a part builds of them, not counted:
 | `requireURL` | an empty URL | 6 |
 | `requirePageClasses` | a page's class of the kit's | 16 |
 | `requireDistinct` | two items of one href | 2 |
-| `require` | a page's `data-*` of the button's own, in `ConsoleButton.ScriptData`'s init | 1 |
+| `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
+| `require` | a pattern on a number input, in `ConsoleField`'s (decision 110) | 1 |
 | `extended` | TypedHTML's id rule, on an id a part derives | 7 |
 
 ## The site set's checks
@@ -185,7 +186,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | 8 | a class of no default without its attribute (`TestCheckMarkupRefusesAClassWithNoDefaultWithoutItsAttribute`) | `ConsoleBanner(color:)`, `ConsoleEmptyState(size:)` take no `nil` and no default (`console-banner-neutral`, `console-empty-state-without-size`) | impossible |
 | 9 | a `data-*` value no rule of the element's classes selects: beyond its values, an attribute its classes do not take, either side of a child rule (`TestCheckMarkupRefusesADataValueNoRuleSelects`, `TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses`), naming what the class takes in order (`TestCheckMarkupNamesTheAttributesAClassTakesInOrder`) | the values are the parts' enums (`console-banner-color-of-no-rule`), and `eachDataValueOnAKitClassIsOneThatClassSelects` holds each the examples write to a rule of that class, its failure naming the example, the element and the value, not what the class takes | ported |
 | 10 | the same, set by a site on a part | no part takes a dataset (`pill-dataset`, `console-button-dataset`, `message-dataset`) | impossible |
-| 11 | the same, a site's data on a console button | `ConsoleButton.ScriptData` traps on the button's own names (the `require` call above) | ported |
+| 11 | the same, a site's data on a console button | `ConsoleButton.ScriptData` traps on the button's own names, as `PillButton.ScriptData` on the pill's (the `scriptData` calls above) | ported |
 | 12 | an `aria-*` state value outside its list (`TestCheckMarkupRefusesAnAriaStateValueARIALacks`) | TypedHTML's `ARIA` takes each state's own type (`aria-state-from-string`) | impossible |
 | 13 | a console page's second `h1` (`TestCheckMarkupHoldsOnlyAConsolePageToOneH1`), by a part | `onlyConsoleContentWritesAnH1` | ported |
 | 14 | the same, by a site | `ConsoleContent(children:)` takes an `H1`, and no site made the mistake: crashcart's pages write no `h1` of their own since they took `ConsoleContent`, and ciderui's from 2026-12-04 none in a console page (searched 2026-12-11) | dropped |
@@ -219,28 +220,28 @@ and the rest) are the tool's, not rules.
 | Go | Swift |
 |---|---|
 | `site.Accordion{Items}`, `AccordionItem` | `Accordion(items:)`, `Accordion.Item(title:children:)` |
-| `site.Btn[E]{Element, Label, Icon, Variant, Size, FullWidth}` | `PillButton(label:action:icon:variant:size:fullWidth:id:class:aria:hx:)`, `.Action`, `.Variant?`, `.Size?` |
+| `site.Btn[E]{Element, Label, Icon, Variant, Size, FullWidth}` | `PillButton(label:action:icon:variant:size:fullWidth:id:class:aria:hx:scriptData:)`, `.Action`, `.Variant?`, `.Size?`, `.ScriptData` |
 | `site.Dl{Element, Items}`, `DlItem` | `DescriptionList(items:id:class:)`, `DescriptionList.Item(term:details:)` |
 | `site.Field{Type, Input, Label, Error, Invalid, Help, Prefix}` | `TextField(id:type:label:value:autocomplete:validity:help:prefix:disabled:required:pattern:inputmode:spellcheck:autocapitalize:autocorrect:class:hx:)`, `.Kind`, `.Validity` |
 | `site.Footer{Copyright, Href}` | `GlobalFooter(copyright:href:)` |
 | `site.GlobalNav{…}`, `GlobalNavLink` | `GlobalNav(wordmark:home:link:otherLinks:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:)`, `GlobalNav.Link(label:action:)`, `GlobalNav.Action` |
 | `site.Link{Element}` | `TextLink(href:id:class:children:)` |
 | `site.Message[E]{Element, Error}` | `Message(content:error:id:class:)`, `Message.Content` |
-| `site.OptionGroup{Input, Value, Options}`, `Option` | `OptionGroup(name:value:options:disabled:required:class:)`, `OptionGroup.Option(value:title:detail:)` |
+| `site.OptionGroup{Input, Value, Options}`, `Option` | `OptionGroup(name:value:options:disabled:required:class:hx:)`, `OptionGroup.Option(value:title:detail:)` |
 | `site.Prose`, `site.Ribbon` | `Prose(children:)`, `Ribbon(children:)` |
 | `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:head:children:)` |
 | `site.Type…` | `TypeStyle`; none in Go: `Scheme` |
 | `ConsoleBadge`, `ConsoleBanner`, `ConsoleStatus` | `ConsoleBadge(label:color:)`, `ConsoleBanner(color:title:body:actions:)`, `ConsoleStatus(label:detail:color:)` |
 | `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:scriptData:)` and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Variant?`, `.Size?`, `.ScriptData` |
-| `ConsoleCard`, `ConsoleCode`, `ConsoleLink`, `ConsoleProse` | `ConsoleCard(title:actions:children:)`, `ConsoleCode(id:class:children:)`, `ConsoleLink(href:id:class:children:)`, `ConsoleProse(children:)` |
+| `ConsoleCard`, `ConsoleCode`, `ConsoleLink`, `ConsoleProse` | `ConsoleCard(title:actions:children:)`, `ConsoleCode(id:class:scriptData:children:)` and `.ScriptData`, `ConsoleLink(href:download:id:class:children:)`, `ConsoleProse(children:)` |
 | `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:scale:empty:axis:plot:bars:)`, `.Scale`, `.Axis`, `.Plot`, `.Bar` |
 | `ConsoleCheckbox{Input, Label}` | `ConsoleCheckbox(label:name:value:checked:disabled:required:id:class:aria:hx:)` |
 | `ConsoleContent{Sidebar, Back, Title, Detail, Children}` | `ConsoleContent(sidebar:back:title:detail:children:)`, `ConsoleContent.Back(href:label:)` |
 | `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` |
 | `ConsoleDisclosure`, `ConsoleDl`, `ConsoleEmpty` | `ConsoleDisclosure(title:children:)`, `ConsoleDescriptionList(items:)` and `.Item`, `ConsoleEmptyState(size:title:detail:)` and `.Size` |
-| `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:class:hx:)`, `.Control`, `.InputKind` |
+| `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:autofocus:class:hx:)`, `.Control`, `.InputKind` |
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |
-| `ConsoleMessage[E]{Element, Error}` | `ConsoleMessage(content:error:id:class:)`, `.Content` |
+| `ConsoleMessage[E]{Element, Error}` | `ConsoleMessage(content:error:id:class:)` and `ConsoleMessage(content:error:preservedID:class:)` for `hx-preserve`, `.Content` |
 | `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:head:scheme:content:overlays:)` |
 | `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:footer:section:otherSections:current:)`, `.Section(title:item:otherItems:)`, `.Item(href:label:icon:)` |
 | `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `ConsoleTableColumn<Row>(label:figure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(href:label:detail:)` |

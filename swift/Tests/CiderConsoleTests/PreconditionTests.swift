@@ -217,3 +217,14 @@ private func tableOfAnEmptyColumn() {
   expectTrap(
     result, line: line, "ConsoleChart.Bar class \"cui-console-chart-mark\": the class is the kit's")
 }
+
+@Test func aNumberFieldGivenAPatternTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleField(
+      label: "Count", id: "n", control: .input(type: .number, pattern: "[0-9]+"))
+  }
+  expectTrap(
+    result, line: line,
+    "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
+}

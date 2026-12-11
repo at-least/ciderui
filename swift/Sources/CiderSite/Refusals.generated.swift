@@ -253,6 +253,7 @@ extension OptionGroup {
     disabled: Bool = false,
     required: Bool = false,
     class: [Class] = [],
+    hx: Hx? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -266,6 +267,7 @@ extension OptionGroup {
     disabled: Bool = false,
     required: Bool = false,
     class: [Class] = [],
+    hx: Hx? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -324,6 +326,7 @@ extension PillButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -342,6 +345,7 @@ extension PillButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -359,6 +363,7 @@ extension PillButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -377,6 +382,7 @@ extension PillButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -395,6 +401,7 @@ extension PillButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -413,6 +420,26 @@ extension PillButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a page's data-* on a pill is its script's: scriptData: [PillButton.ScriptData(name:value:)]")
+  public init(
+    label: Words,
+    action: Action,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    fullWidth: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
