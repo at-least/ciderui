@@ -9,7 +9,8 @@ import { open } from "./page.ts";
 import type { Body } from "./page.ts";
 import { plan } from "./plan.ts";
 import type { Case, Check, PlannedCase, PlannedLook } from "./plan.ts";
-import type { Width } from "./want.ts";
+import { readValues } from "./read.ts";
+import type { Want, Width } from "./want.ts";
 
 // a look table imports from here alone
 export { asc, kit, record, tb } from "./want.ts";
@@ -43,6 +44,9 @@ export interface Run {
   // a check's look, judged as the run reports it
   readonly judge: (look: Look) => Promise<void>;
   readonly note: (target: string, reason: string) => void;
+  // the reason a check's want is the target as it reads before its state is put on, or undefined: a finger's press on
+  // an iPhone, which draws no :active there (test/safari/safari.ts)
+  readonly wantAtRest?: (check: Check) => string | undefined;
 }
 
 // a case on a page loaded at its first width: its inputs, then at each width each check, its state put on by real
@@ -64,6 +68,8 @@ export async function runCase(part: string, css: string, testCase: PlannedCase, 
         run.note(check.target, reason);
         continue;
       }
+      const atRest = run.wantAtRest?.(check);
+      const wanted = atRest === undefined ? wants : await restWants(driver, check, wants, atRest);
       await put(driver, check.on ?? check.target, check.state);
       const state =
         check.state === undefined
@@ -73,12 +79,35 @@ export async function runCase(part: string, css: string, testCase: PlannedCase, 
         label: `${part} ${testCase.name} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`,
         target: check.target,
         pseudo: check.pseudo ?? null,
-        wants,
+        wants: wanted,
         css,
       });
       await release(driver, check.state);
     }
   }
+}
+
+// each of a check's properties as the target reads before its state is put on, wanted with the reason
+async function restWants(
+  driver: Driver,
+  check: Check,
+  wants: ReadonlyMap<string, Want>,
+  reason: string,
+): Promise<ReadonlyMap<string, Want>> {
+  const read = await driver.evaluate(readValues, {
+    selector: check.target,
+    pseudo: check.pseudo ?? null,
+    props: [...wants.keys()],
+  });
+  return new Map(
+    [...wants.keys()].map((prop) => {
+      const value = read[prop];
+      if (value === undefined) {
+        throw new Error(`${check.target}: ${prop} read nothing at rest`);
+      }
+      return [prop, { value, source: reason }];
+    }),
+  );
 }
 
 // while a run collects (test/safari/), look() hands it each table instead of declaring Playwright's tests

@@ -200,6 +200,8 @@ test("every part that sets the ring aside or draws it inside is still read in an
   browserName,
 }) => {
   test.skip(browserName !== "chromium", chromiumAlone);
+  // every example naming an excepted part read in turn: 9s alone, past the default 30s under the whole gate's load
+  test.setTimeout(120_000);
   const used = new Set<string>();
   const named = [...noRing, ...ringInside].flatMap((selector) => selector.match(/cui-[\w-]+/g) ?? []);
   for (const example of examples.filter((one) => named.some((name) => one.markup.includes(name)))) {

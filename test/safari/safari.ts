@@ -16,6 +16,7 @@ import { body, checkSkipped, collect, runCase } from "../harness/look.ts";
 import { judge } from "../harness/matcher.ts";
 import { defaultHeight, html, ready } from "../harness/page.ts";
 import { parts, root } from "../harness/parts.ts";
+import { iosPress } from "../../reference/press/ios-records.ts";
 import type { Check, PlannedCase, PlannedLook } from "../harness/plan.ts";
 import type { Width } from "../harness/want.ts";
 
@@ -48,18 +49,21 @@ export function caseSkipped(testCase: PlannedCase, target: Target): string | und
   return undefined;
 }
 
-// a finger's press is not read on the iPhone until the owner decides what the kit does for it: listed first in a run's
-// report, as the question it waits on
-export const fingerPress =
-  "a finger's press: Safari on the iPhone draws no :active under a held finger on a page with no touch listener (a page with ontouchstart on its body draws it), and the kit writes no script (decision 11); the owner decides";
+// a finger's press on the iPhone reads as the target at rest: Safari on iOS draws no :active under a held finger on a
+// page with no touch listener, and drew none on apple.com's pills (rule 5 keeps the hover apple.com draws there behind
+// (hover: hover))
+const fingerPress = `reference/press/ios-records.ts: Safari on an iPhone drew no :active under a held finger on apple.com's pills (${iosPress.browser}, ${iosPress.date.slice(0, 10)}), nor on the kit, which writes no script (decision 11)`;
 
-// each reason a run did not read a case or a check and how many, a line each: the finger's press first, the rest by
-// count
+// each reason a run did not read a case or a check and how many, a line each, by count
 export function skipLines(skips: ReadonlyMap<string, number>): string[] {
-  const first = (reason: string): number => (reason === fingerPress ? 0 : 1);
   return [...skips]
-    .sort(([a, one], [b, other]) => first(a) - first(b) || other - one)
+    .sort(([, one], [, other]) => other - one)
     .map(([reason, count]) => `safari: ${String(count)} not read: ${reason}`);
+}
+
+// the reason a check's want is the target at rest on the target: a finger's press on the iPhone
+export function wantAtRest(check: Check, target: Target): string | undefined {
+  return target === "ios" && check.state === "press" ? fingerPress : undefined;
 }
 
 // why a check is not read in Safari on the target, or undefined where it is
@@ -67,9 +71,6 @@ export function safariCheckSkipped(check: Check, target: Target): string | undef
   const engine = checkSkipped(check, "safari") ?? check.safari;
   if (engine !== undefined) {
     return engine;
-  }
-  if (target === "ios" && check.state === "press") {
-    return fingerPress;
   }
   if (target === "ios" && check.state === "hover") {
     return "a hover: a finger hovers nothing";
@@ -269,6 +270,7 @@ async function readCase(
         driver,
         widths,
         skip: (check) => safariCheckSkipped(check, target),
+        wantAtRest: (check) => wantAtRest(check, target),
         judge: async (one) => {
           judged += 1;
           const { pass, message } = await judge(driver, one);

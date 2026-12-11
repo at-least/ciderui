@@ -7,7 +7,12 @@ import { focus, give, rest } from "./input.ts";
 import { defaultHeight as height, open } from "./page.ts";
 import { root } from "./parts.ts";
 import type { Set } from "./parts.ts";
+import { runCase } from "./look.ts";
+import { judge } from "./matcher.ts";
+import type { Look } from "./matcher.ts";
+import type { Check, PlannedCase } from "./plan.ts";
 import { computeTokens } from "./read.ts";
+import { kit } from "./want.ts";
 
 // the harness's input and its in-page reads, on committed examples
 async function example(browser: Browser, set: Set, part: string, id: string): Promise<Page> {
@@ -193,5 +198,50 @@ test("the pointer at rest may hover no kit part, but where a finger's hover stic
   await page.locator(".cui-btn").first().hover();
   await expect(rest(stays)).rejects.toThrow(/hovers a\.cui-btn: a later check would read it hovered/);
   await rest({ ...stays, stickyHover: true });
+  await page.context().close();
+});
+
+test("a check wanted at rest wants what its target reads before the press, with the reason as its source", async ({
+  browser,
+}) => {
+  const page = await example(browser, "site", "btn", "default");
+  const driver = playwrightDriver(page);
+  const check: Check = { target: ".cui-btn", state: "press", want: kit("any", { "background-color": "red" }) };
+  const testCase: PlannedCase = {
+    name: "press",
+    example: "default",
+    forcedColors: false,
+    height,
+    reducedMotion: false,
+    inputs: [],
+    firstFrame: false,
+    touch: false,
+    dark: false,
+    lang: "en",
+    first: 1200,
+    steps: new Map([[1200, [{ check, wants: check.want.at(1200) }]]]),
+  };
+  const at = await page.evaluate(
+    () => getComputedStyle(document.querySelector(".cui-btn") ?? document.body).backgroundColor,
+  );
+  const judged = async (wantAtRest?: () => string): Promise<{ wants: Look["wants"]; pass: boolean }[]> => {
+    const seen: { wants: Look["wants"]; pass: boolean }[] = [];
+    await runCase("btn", "dist/site.css", testCase, {
+      driver,
+      widths: [1200],
+      skip: () => undefined,
+      judge: async (one) => {
+        seen.push({ wants: one.wants, pass: (await judge(driver, one)).pass });
+      },
+      note: () => undefined,
+      ...(wantAtRest === undefined ? {} : { wantAtRest }),
+    });
+    return seen;
+  };
+  const [restful] = await judged(() => "at rest: a test's reason");
+  expect(restful?.wants.get("background-color")).toEqual({ value: at, source: "at rest: a test's reason" });
+  expect(restful?.pass).toBe(false);
+  const [pressed] = await judged();
+  expect(pressed?.wants.get("background-color")?.value).toBe("red");
   await page.context().close();
 });

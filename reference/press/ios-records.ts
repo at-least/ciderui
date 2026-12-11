@@ -1,0 +1,968 @@
+// Written by node reference/press/ios.ts --write: apple.com's pill buttons under a finger held down in Safari on the iOS
+// simulator's iPhone, and the control's two pages.
+export const iosPress = {
+  browser: "Safari 27.2 on the iOS 27.2 simulator's iPhone",
+  date: "2026-12-11T04:53:57.998Z",
+  pages: {
+    "control-listening": {
+      url: "/listening",
+      handlers: ["body.ontouchstart", "body[ontouchstart]"],
+      probes: {
+        button: [
+          {
+            html: "button {press}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(255, 0, 0)",
+              },
+              active: true,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "button {press}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(255, 0, 0)",
+              },
+              active: true,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "button {press}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(255, 0, 0)",
+              },
+              active: true,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+        ],
+      },
+    },
+    "control-silent": {
+      url: "/silent",
+      handlers: [],
+      probes: {
+        button: [
+          {
+            html: "button {press}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "button {press}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "button {press}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+        ],
+      },
+    },
+    home: {
+      url: "https://www.apple.com/",
+      handlers: [],
+      probes: {
+        button: [
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+        ],
+        "button.secondary": [
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 118, 223)",
+              },
+              active: false,
+              hover: true,
+            },
+          },
+        ],
+        "tile.dark-button": [
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+        ],
+        "tile.dark-button-secondary": [
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(41, 151, 255)",
+                "border-top-color": "rgb(41, 151, 255)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+        ],
+      },
+    },
+    store: {
+      url: "https://www.apple.com/store",
+      handlers: [],
+      probes: {
+        button: [
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(255, 255, 255)",
+                "border-top-color": "rgba(0, 0, 0, 0)",
+                "border-top-width": "1px",
+                "background-color": "rgb(0, 113, 227)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+        ],
+        "button.secondary": [
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button button-secondary}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(0, 102, 204)",
+                "border-top-color": "rgb(0, 102, 204)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+        ],
+        "button.secondary-neutral": [
+          {
+            html: "a {button button-secondary-neutral}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button button-secondary-neutral}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+          {
+            html: "a {button button-secondary-neutral}",
+            hit: true,
+            rest: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            held: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+            lifted: {
+              styles: {
+                color: "rgb(29, 29, 31)",
+                "border-top-color": "rgb(29, 29, 31)",
+                "border-top-width": "1px",
+                "background-color": "rgba(0, 0, 0, 0)",
+              },
+              active: false,
+              hover: false,
+            },
+          },
+        ],
+      },
+    },
+  },
+} as const;

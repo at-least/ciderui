@@ -22,15 +22,7 @@ import { collect, kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
 import { plan } from "../harness/plan.ts";
 import type { Case, PlannedCase } from "../harness/plan.ts";
-import {
-  caseSkipped,
-  fingerPress,
-  lookFiles,
-  safariCheckSkipped,
-  screenLocked,
-  skipLines,
-  widthsIn,
-} from "./safari.ts";
+import { caseSkipped, wantAtRest, lookFiles, safariCheckSkipped, screenLocked, skipLines, widthsIn } from "./safari.ts";
 
 const dir = join(root, "components", "console", "console-table");
 const want = kit("a fixture", { display: "table" });
@@ -119,17 +111,19 @@ test("the simulator's device is this checkout's own, named for its folder", () =
   assert.equal(deviceName("/Volumes/projects/ciderui-tables"), "ciderui-ciderui-tables");
 });
 
-test("the iPhone reads no case of a window height of its own, and no finger's press, which draws no :active there", () => {
+test("the iPhone reads no case of a window height of its own, and a finger's press as the target at rest", () => {
   assert.match(
     caseSkipped(planned({ widths: [390], touch: true, height: 1400 }), "ios") ?? "",
     /the iPhone's window is its own height, where the case reads 1400px/,
   );
   assert.equal(caseSkipped(planned({ widths: [390], touch: true, height: 1400 }), "mac")?.includes("height"), false);
+  assert.equal(safariCheckSkipped({ target: "a", state: "press", want }, "ios"), undefined);
   assert.match(
-    safariCheckSkipped({ target: "a", state: "press", want }, "ios") ?? "",
-    /no :active under a held finger/,
+    wantAtRest({ target: "a", state: "press", want }, "ios") ?? "",
+    /reference\/press\/ios-records\.ts: Safari on an iPhone drew no :active under a held finger on apple\.com's pills/,
   );
-  assert.equal(safariCheckSkipped({ target: "a", state: "press", want }, "mac"), undefined);
+  assert.equal(wantAtRest({ target: "a", state: "press", want }, "mac"), undefined);
+  assert.equal(wantAtRest({ target: "a", state: "hover", want }, "ios"), undefined);
 });
 
 test("a check Safari draws otherwise than the image's engines is not read in Safari, with its reason", () => {
@@ -344,19 +338,15 @@ test("an iPhone run gives back the dark a killed Mac run left light, holds the l
   assert.ok(free(lock), "the iPhone run left the lock held");
 });
 
-test("a run's report lists the finger's press first, the question it waits on, then every other reason by count", () => {
+test("a run's report lists every reason by count", () => {
   const lines = skipLines(
     new Map([
       ["a hover", 3],
-      [fingerPress, 1],
+      ["a window", 1],
       ["a Tab", 7],
     ]),
   );
-  assert.deepEqual(lines, [
-    `safari: 1 not read: ${fingerPress}`,
-    "safari: 7 not read: a Tab",
-    "safari: 3 not read: a hover",
-  ]);
+  assert.deepEqual(lines, ["safari: 7 not read: a Tab", "safari: 3 not read: a hover", "safari: 1 not read: a window"]);
 });
 
 test("the screen's lock is the one the mini's xcodebuild takes", () => {
