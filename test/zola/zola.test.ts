@@ -97,7 +97,7 @@ test("the 404 links home in the kit's link", async () => {
 test("README's setup is the test site's", () => {
   const readme = read("README.md");
   for (const line of [
-    "git submodule add https://github.com/at-least/ciderui themes/ciderui\n",
+    "git submodule add git@github.com:at-least/ciderui.git themes/ciderui\n",
     `theme = "ciderui/zola"\n`,
   ]) {
     assert.ok(readme.includes(line), `README.md has no line ${line}`);

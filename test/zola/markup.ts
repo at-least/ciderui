@@ -35,7 +35,7 @@ const voids = new Set([
 // HTML's interactive content, which neither a link nor a button may hold
 const interactive = new Set(["a", "button", "select", "textarea", "input", "label", "details", "iframe", "embed"]);
 
-// ARIA 1.2's values of the stateful attributes, as CheckMarkup held them
+// ARIA 1.2's values of the stateful attributes
 const ariaValues: Readonly<Record<string, readonly string[]>> = {
   "aria-checked": ["false", "mixed", "true"],
   "aria-current": ["date", "false", "location", "page", "step", "time", "true"],

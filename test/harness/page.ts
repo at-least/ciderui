@@ -7,8 +7,8 @@ import { settle } from "./input.ts";
 import { root } from "./parts.ts";
 import type { Set } from "./parts.ts";
 
-// Chromium on Linux hints each glyph to a whole pixel without it; apple.com's records and the Go tests' reads were
-// taken with it (reference/tracking/)
+// Chromium on Linux hints each glyph to a whole pixel without it; apple.com's records were taken with it
+// (reference/tracking/)
 export const chromiumArgs: readonly string[] = ["--font-render-hinting=none"];
 
 // Playwright's fonts come from an origin the context answers while the page stays about:blank, so (0, 0) hovers

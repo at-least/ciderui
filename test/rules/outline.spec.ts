@@ -95,7 +95,7 @@ async function readOutlines(
 
 // one console example's focused outlines on each surface at each width, on a page of its own, and the stops not read
 // there, each "<example> on <surface> at <width>px: <stop>: <why>": a stop the page does not draw (in a closed dialog,
-// at a width that hides it), as the Go test read none such either (its 644 outlines each read here, 2026-12-11)
+// at a width that hides it)
 async function outlinesOf(browser: Browser, example: Example): Promise<{ reads: OutlineRead[]; unread: string[] }> {
   const page = await openDocument(browser, sweepDocument(shipped("console"), ""), {
     width: 1200,

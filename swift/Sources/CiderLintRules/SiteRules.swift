@@ -81,7 +81,7 @@ private func fix(for word: String, name: String) -> String {
 }
 
 /// `text-(--cui-c-text)`, `hover:bg-(--cui-c-x)/50` and `!text-(--cui-c-x)` to what the sets name the slot's color, variants and modifier
-/// kept, as `CheckMarkup` named it.
+/// kept.
 private func slotUtility(_ word: String) -> String? {
   guard let open = word.firstRange(of: "-(--cui-c-"),
     let close = word[open.upperBound...].firstIndex(of: ")")

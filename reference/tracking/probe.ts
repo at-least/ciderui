@@ -9,9 +9,8 @@
 //	tables                    MEASURED.md's two tables, from results/ and table.ts
 //
 // The browsers: safari and ios through safaridriver (Safari's "Allow remote automation" on; ios on this checkout's
-// own simulator device), holding the Mac screen's lock as npm run safari does, in the Safari WebdriverIO opens (where
-// the Go probe this replaced quit a running Safari first and kept the display awake with caffeinate); chrome (the
-// installed Google Chrome) through Playwright on this Mac; chromium and firefox through Playwright on Linux, the
+// own simulator device), holding the Mac screen's lock as npm run safari does, in the Safari WebdriverIO opens; chrome
+// (the installed Google Chrome) through Playwright on this Mac; chromium and firefox through Playwright on Linux, the
 // records' control, in the image scripts/pw.ts names with this checkout mounted writable:
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/tracking/probe.ts run chromium measure

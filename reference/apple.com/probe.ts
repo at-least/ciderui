@@ -624,7 +624,7 @@ export async function measure(page: Page): Promise<{ raw: Record<string, unknown
 }
 
 // the run's report: a line for each probe that read nothing where it was asked for (a keyframes rule the page lacks,
-// which Go's probe counted and did not print, its own line), then the summary
+// its own line), then the summary
 export function lines(
   name: string,
   page: Page,

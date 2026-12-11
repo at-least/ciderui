@@ -108,7 +108,7 @@ const markup = [
   `<p id="variant" class="cui-headline lg:cui-headline-elevated">v</p><p id="plain" class="cui-headline text-[20px]">p</p>`,
 ].join("");
 
-// what one test held and what it found off, as the Go sweep's checks: a value its record's (a length within a
+// what one test held and what it found off: a value its record's (a length within a
 // thirty-second of a pixel), or a letter-spacing within 0.001px
 class Checks {
   held = 0;

@@ -393,7 +393,8 @@ test("an SVG shape's box is its geometry's through its transforms, not a box hol
   assert.deepEqual(plain(readFake(hidden, ["box-height"])), { "box-height": "999px" });
 });
 
-// the live probe read the elements the Go records read: at rest and hovered, each value it shares with them is theirs
+// the live probe read the elements the 2026-10-19 records read: at rest and hovered, each value it shares with them
+// is theirs
 function sameRestAndHover(live: ApplePage, recorded: ApplePage): void {
   for (const [probe, byWidth] of Object.entries(live.probes)) {
     for (const [width, read] of Object.entries(byWidth)) {

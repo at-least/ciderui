@@ -411,6 +411,7 @@ document
 does
 double
 draws
+drew
 drop
 dropped
 drops
@@ -514,7 +515,6 @@ Half
 harness
 has
 hash
-having
 head
 Head
 header
@@ -552,7 +552,6 @@ implies
 import
 importing
 in
-In
 index
 init
 inline
@@ -1006,11 +1005,8 @@ TestCheckMarkupRefusesADataValueNoRuleSelects
 TestCheckMarkupRefusesADataValueNoRuleSelectsForItsClasses
 TestCheckMarkupRefusesAnAriaStateValueARIALacks
 TestDeriveFactsRefusesACSSFormItDoesNotRead
-TestDialogKeepsThePagesOtherARIA
 TestEveryDataSelectorOfASetsStylesheetsIsAValueSomeClassOfItTakes
 TestExitCodeIsThreeForADiagnosticAndOneForAFailure
-TestFieldKeepsThePagesOtherARIA
-TestMessageKeepsThePagesDataBesideItsState
 tests
 Tests
 TestTheSetsOfClassesAreThoseOfThePartsFolders

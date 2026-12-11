@@ -55,7 +55,7 @@ private func status(_ label: String, _ color: ConsoleColor, detail: String? = ni
   ConsoleStatus(label: label, detail: detail, color: color)
 }
 
-/// ciderui's `headerOf`: the header examples show a header alone.
+/// The header examples show a header alone, cut from the part's markup.
 private func headerOf(_ part: any Flow, _ before: String, _ after: String) throws -> Raw {
   let got = part.render()
   guard got.hasPrefix(before), got.hasSuffix(after) else {
@@ -211,8 +211,7 @@ let consoleExamples: [Example] = [
       ])
     ]
   },
-  // an icon button is the kit's classes on a button (decision 55), which only the kit can write, as ciderui's
-  // own test writes it: Kit is internal here as there
+  // an icon button is the kit's classes on a button (decision 55), which only the kit can write
   Example(console: "btn", id: "icon") {
     [
       Button(

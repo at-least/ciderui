@@ -26,7 +26,8 @@ private func goLastNames() throws -> Set<String> {
       .map(String.init))
 }
 
-/// DESIGN.md's other sections are the stylesheets' and the Go kit's, their withdrawn names kept as history.
+/// DESIGN.md's other sections also name withdrawn parts and the Go kit's names as history, which no code holds, so they
+/// are not read.
 func swiftSection(_ design: String) -> String {
   let start = design.range(of: "\n## The Swift kit\n")
   guard let start else { return "" }

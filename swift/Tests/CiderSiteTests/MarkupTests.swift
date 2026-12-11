@@ -3,8 +3,7 @@ import Testing
 
 @testable import examples
 
-/// The rules ciderui's `CheckMarkup` held each page to that the kit's own markup can still break (decision 101), held
-/// over what the examples write.
+/// The markup rules the kit's own markup can break (decision 101), held over what the examples write.
 struct StartTag {
   let name: String
   let attributes: [(name: String, value: String)]

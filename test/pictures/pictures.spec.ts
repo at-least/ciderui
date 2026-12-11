@@ -27,7 +27,7 @@ async function picturesOf(browser: Browser, side: string, example: Example): Pro
     undefined,
     join(side, "fonts"),
   );
-  // every face loaded before the example is drawn, as the Go record's were: a face that loads after it repaints only
+  // every face loaded before the example is drawn: a face that loads after it repaints only
   // what it invalidates, and under a run's load a rounded corner at the window's edge kept its first paint a shade off
   // in some runs and not in others (read 2026-12-11: field/long at 1200px, 36 pictures in six browsers at once, two
   // different pictures with the faces loaded after, one with them loaded before)
