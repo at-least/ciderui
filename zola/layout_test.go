@@ -125,7 +125,7 @@ func TestTheThemeDrawsItsHeaderItsMeasureAndTheRoomOverItsListAsItsStylesheetSay
 			}
 			shown = tc.path
 		}
-		got, err := page.Read(tc.selector, []string{tc.prop}, browser.ReadOptions{})
+		got, err := page.Read(tc.selector, []string{tc.prop})
 		if err != nil {
 			t.Fatal(err)
 		}

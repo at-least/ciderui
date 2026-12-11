@@ -112,15 +112,15 @@ func TestPartsListsEachDirectoryUnderASetByName(t *testing.T) {
 		sets[set.Name] = set
 	}
 	want := []Part{
-		{Set: "console", Name: "alpha", Dir: "components/console/alpha", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
-		{Set: "site", Name: "beta", Dir: "components/site/beta", Frame: sets["site"].Frame, Surfaces: sets["site"].Surfaces},
-		{Set: "console", Name: "gamma", Dir: "components/console/gamma", Frame: sets["console"].Frame, Surfaces: sets["console"].Surfaces},
+		{Set: "console", Name: "alpha", Dir: "components/console/alpha", Frame: sets["console"].Frame},
+		{Set: "site", Name: "beta", Dir: "components/site/beta", Frame: sets["site"].Frame},
+		{Set: "console", Name: "gamma", Dir: "components/console/gamma", Frame: sets["console"].Frame},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("Repo{%s}.Parts() = %+v, want %+v", root, got, want)
 	}
 	for i := range want {
-		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || got[i].Frame != want[i].Frame || !slices.Equal(got[i].Surfaces, want[i].Surfaces) {
+		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || got[i].Frame != want[i].Frame {
 			t.Errorf("Repo{%s}.Parts()[%d] = %+v, want %+v", root, i, got[i], want[i])
 		}
 	}

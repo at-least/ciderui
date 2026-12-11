@@ -1,6 +1,6 @@
-// Package harness holds what the Go browser sweeps share (test/, zola/, reference's local probes): the repository,
-// whether a test runs in the image, the pinned tools, and the properties a focus ring is read by. The parts' cases are
-// their look tables (decision 102).
+// Package harness holds what the Go browser tests left share (test/pictures, zola/, reference's local probes): the
+// repository, whether a test runs in the image, and the pinned tools. The parts' cases are their look tables and the
+// sweeps TypeScript's (decision 102).
 package harness
 
 import (
@@ -13,9 +13,6 @@ import (
 	"github.com/at-least/ciderui/internal/pinned"
 	"github.com/at-least/ciderui/internal/records"
 )
-
-// Outline is a focus ring's properties, read by the focus sweeps
-var Outline = []string{"outline-style", "outline-color", "outline-width", "outline-offset"}
 
 func NewTools() (*pinned.Cache, error) {
 	dir, err := os.UserCacheDir()

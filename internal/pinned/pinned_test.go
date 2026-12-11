@@ -68,7 +68,6 @@ func TestNPMURL(t *testing.T) {
 		name, version, want string
 	}{
 		{name: "lucide-static", version: "1.61.0", want: "https://registry.npmjs.org/lucide-static/-/lucide-static-1.61.0.tgz"},
-		{name: "axe-core", version: "4.14.1", want: "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz"},
 	}
 	for _, tc := range cases {
 		if got := npmURL(tc.name, tc.version); got != tc.want {
@@ -83,10 +82,8 @@ func TestEveryPinnedSumIsASha256(t *testing.T) {
 		decoded, err := hex.DecodeString(sum)
 		return err == nil && len(decoded) == sha256.Size && strings.ToLower(sum) == sum
 	}
-	for _, pkg := range []npmPkg{lucidePkg, axePkg} {
-		if !isSum(pkg.sha256) {
-			t.Errorf("%s's sha256 = %q, want 64-char lowercase hex", pkg.name, pkg.sha256)
-		}
+	if !isSum(lucidePkg.sha256) {
+		t.Errorf("%s's sha256 = %q, want 64-char lowercase hex", lucidePkg.name, lucidePkg.sha256)
 	}
 	for _, table := range []struct {
 		name   string
@@ -97,9 +94,6 @@ func TestEveryPinnedSumIsASha256(t *testing.T) {
 				t.Errorf("%sAssets[%q].sha256 = %q, want 64-char lowercase hex", table.name, platform, asset.sha256)
 			}
 		}
-	}
-	if !isSum(lucidePkg.sha256) || !isSum(axePkg.sha256) {
-		t.Errorf("lucide's sum %q, axe's %q, want 64-char lowercase hex", lucidePkg.sha256, axePkg.sha256)
 	}
 	if lucidePkg.version != LucideVersion {
 		t.Errorf("lucidePkg.version = %q, want LucideVersion %q", lucidePkg.version, LucideVersion)
@@ -363,10 +357,10 @@ func TestUnpackFileRefusesAnArchiveWithoutTheMember(t *testing.T) {
 
 func TestFetchLists(t *testing.T) {
 	t.Parallel()
-	if got, want := toolsFor("darwin/arm64").names(), []string{"tailwind", "zola", "lucide", "axe"}; !slices.Equal(got, want) {
+	if got, want := toolsFor("darwin/arm64").names(), []string{"tailwind", "zola", "lucide"}; !slices.Equal(got, want) {
 		t.Errorf("the host's list: %v, want %v", got, want)
 	}
-	if got, want := toolsFor("linux/arm64").names(), []string{"tailwind", "zola", "axe"}; !slices.Equal(got, want) {
+	if got, want := toolsFor("linux/arm64").names(), []string{"tailwind", "zola"}; !slices.Equal(got, want) {
 		t.Errorf("the image's list: %v, want %v", got, want)
 	}
 }
@@ -379,7 +373,6 @@ func imageCache(t *testing.T) Cache {
 	writeSeedFile(t, filepath.Join(dir, twPin.sha256, path.Base(twPin.url)), []byte("tw"), 0o755)
 	zolaPin := zolaAssets["linux/arm64"]
 	writeSeedFile(t, filepath.Join(dir, zolaPin.sha256, "zola"), []byte("zola"), 0o755)
-	writeSeedFile(t, filepath.Join(dir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, tarEntry{name: "./package/axe.min.js", body: "window.axe={}"}), 0o644)
 	return testCache
 }
 
@@ -388,16 +381,6 @@ func TestImageListFetchesWithNoneOfTheHostsTools(t *testing.T) {
 	testCache := imageCache(t)
 	if err := testCache.fetchEach(toolsFor("linux/arm64")); err != nil {
 		t.Fatalf("fetchEach(the image's list) error = %v, want nil", err)
-	}
-	axeDir, err := testCache.FetchAxe()
-	if err != nil {
-		t.Fatalf("FetchAxe() error = %v, want nil", err)
-	}
-	if want := filepath.Join(testCache.dir, axePkg.sha256, "package"); axeDir != want {
-		t.Errorf("FetchAxe() = %q, want %q", axeDir, want)
-	}
-	if data := string(readFile(t, filepath.Join(axeDir, "axe.min.js"))); data != "window.axe={}" {
-		t.Errorf("axe's package holds %q, want the archive's member", data)
 	}
 }
 
@@ -413,7 +396,6 @@ func hostCacheShortOfLucide(t *testing.T) (Cache, *httpDouble, error) {
 	} {
 		writeSeedFile(t, file, body, 0o755)
 	}
-	writeSeedFile(t, filepath.Join(dir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, tarEntry{name: "./package/axe.min.js", body: "window.axe={}"}), 0o644)
 	return cache, server, offlineErr
 }
 
@@ -451,7 +433,6 @@ func TestHostListFetchesAndLucideUnpacks(t *testing.T) {
 	} {
 		writeSeedFile(t, file, body, 0o755)
 	}
-	writeSeedFile(t, filepath.Join(dir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, tarEntry{name: "./package/axe.min.js", body: "window.axe={}"}), 0o644)
 	writeSeedFile(t, filepath.Join(dir, lucidePkg.sha256, path.Base(npmURL(lucidePkg.name, lucidePkg.version))), makeTarGz(t, tarEntry{name: "package/package.json", body: `{"version":"1.61.0"}`}, tarEntry{name: "package/icons/check.svg", body: "<svg/>"}), 0o644)
 	if err := host.fetchEach(toolsFor("darwin/arm64")); err != nil {
 		t.Fatalf("fetchEach(the host's list) error = %v, want nil", err)

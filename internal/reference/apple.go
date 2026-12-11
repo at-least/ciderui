@@ -1,9 +1,5 @@
 package reference
 
-import (
-	"fmt"
-)
-
 type Page struct {
 	Name, URL, FinalURL, Browser, Date string
 	Widths                             []Width
@@ -84,84 +80,4 @@ type Match struct {
 type Section struct {
 	Name string
 	Rows int
-}
-
-func (p Page) probe(name string, width int) (Probe, error) {
-	for _, w := range p.Widths {
-		if w.Width != width {
-			continue
-		}
-		for _, pr := range w.Probes {
-			if pr.Name == name {
-				return pr, nil
-			}
-		}
-		return Probe{}, fmt.Errorf("reference %s:%s has nothing at %dpx", p.Name, name, width)
-	}
-	return Probe{}, fmt.Errorf("reference %s has no width %d", p.Name, width)
-}
-
-func (p Page) Value(name string, width int, prop string) (string, error) {
-	return p.value(name, width, "", prop)
-}
-
-func (p Page) StateValue(name string, width int, state, prop string) (string, error) {
-	return p.value(name, width, state, prop)
-}
-
-func (p Page) value(name string, width int, state, prop string) (string, error) {
-	found, err := p.probe(name, width)
-	if err != nil {
-		return "", err
-	}
-	// the probe recorded the box at rest only
-	switch prop {
-	case "box-height", "box-width", "box-top", "box-left", "box-right":
-		s := ""
-		if state != "" {
-			s = state + " "
-		}
-		none := fmt.Errorf("reference %s:%s has no %s%s at %dpx", p.Name, name, s, prop, width)
-		if state != "" || found.Box == nil {
-			return "", none
-		}
-		box := found.Box
-		switch prop {
-		case "box-height":
-			return px(box.Height), nil
-		case "box-width":
-			return px(box.Width), nil
-		}
-		if box.At == nil {
-			return "", none
-		}
-		switch prop {
-		case "box-top":
-			return px(box.At.Top), nil
-		case "box-left":
-			return px(box.At.Left), nil
-		}
-		return px(box.At.Left + box.Width), nil
-	}
-	styles := found.Styles
-	where := ""
-	if state != "" {
-		styles = nil
-		where = ":" + state
-		for _, st := range found.States {
-			if st.Name == state {
-				styles = st.Styles
-			}
-		}
-	}
-	for _, st := range styles {
-		if st.Name != prop {
-			continue
-		}
-		if st.Image != nil {
-			return "", fmt.Errorf("reference %s:%s%s's %s at %dpx is a picture, not text", p.Name, name, where, prop, width)
-		}
-		return st.Text, nil
-	}
-	return "", fmt.Errorf("reference %s:%s%s has no %s at %dpx", p.Name, name, where, prop, width)
 }

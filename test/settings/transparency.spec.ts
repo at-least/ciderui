@@ -1,0 +1,83 @@
+// Reduce Transparency, read off every example as it ships: Playwright's context has no option for it and the harness
+// refuses the DevTools protocol, so this file's browser is launched with Chromium's own setting, a file of its own as a
+// launch option holds a worker.
+import { expect, test } from "@playwright/test";
+import { chromiumArgs, defaultHeight } from "../harness/page.ts";
+import { sets } from "../harness/parts.ts";
+import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
+
+// Reduce Transparency: nothing blurs what is behind it, no ground lets it show. A tint or a dim is not a ground: under
+// this alpha it colors what is behind on purpose. A mark too small to hold text is not one either. A field is near white
+// on a page it is the same color as: its ground is allowed on a field's own box alone, the bar's translucent white being
+// the same color, and its Reduce Transparency side read as a field's.
+function throughGround({ field }: { field: string }): string[] {
+  const tint = 0.5;
+  const mark = 24;
+  const fieldOn = ".cui-field-input, .cui-option-label";
+  return [...document.body.querySelectorAll("*")].flatMap((e) =>
+    [null, "::before", "::after"].flatMap((pseudo) => {
+      const cs = getComputedStyle(e, pseudo);
+      const name = `${e.tagName.toLowerCase()}.${e.className}${pseudo ?? ""}`;
+      const alpha = Number(
+        /, ([\d.]+)\)$/.exec(cs.backgroundColor)?.[1] ?? /\/ ([\d.]+)\)$/.exec(cs.backgroundColor)?.[1] ?? 1,
+      );
+      return [
+        ...(cs.backdropFilter !== "none" ? [`${name} blurs`] : []),
+        ...(alpha > tint &&
+        alpha < 1 &&
+        e.getBoundingClientRect().height >= mark &&
+        !(pseudo === null && e.matches(fieldOn) && cs.backgroundColor === field)
+          ? [`${name} on ${cs.backgroundColor}`]
+          : []),
+      ];
+    }),
+  );
+}
+
+// one --blink-settings is read, the last: headless Playwright passes its mouse's hover and pointer in one, so they are
+// passed again with the setting
+test.use({
+  launchOptions: {
+    args: [
+      ...chromiumArgs,
+      "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4,prefersReducedTransparency=true",
+    ],
+  },
+});
+
+// a Chromium switch: WebKit refuses it at launch, so the file skips the other engines before a browser starts
+test.skip(({ browserName }) => browserName !== "chromium", chromiumAlone);
+
+for (const set of sets) {
+  test(`nothing shows through any ${set} example`, async ({ browser }) => {
+    const page = await setPage(browser, set);
+    expect(
+      await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches),
+      "Chromium's launch setting puts Reduce Transparency on",
+    ).toBe(true);
+    // the switch repeats Playwright's mouse: a later Playwright that emulates the pointer otherwise fails here
+    expect(
+      await page.evaluate(() => matchMedia("(pointer: fine)").matches),
+      "the switch keeps Playwright's fine pointer",
+    ).toBe(true);
+    const field = await colorOf(page, "var(--cui-c-field)");
+    const found: string[] = [];
+    let read = 0;
+    for (const width of [1200, 390]) {
+      await page.setViewportSize({ width, height: defaultHeight });
+      for (const example of examples.filter((one) => one.set === set)) {
+        await show(page, example);
+        read += 1;
+        found.push(
+          ...(await page.evaluate(throughGround, { field })).map(
+            (line) => `${example.part}/${example.id} at ${String(width)}px: ${line}`,
+          ),
+        );
+      }
+    }
+    await page.context().close();
+    expect(read, `every ${set} example read`).toBeGreaterThan(0);
+    test.info().annotations.push({ type: "read", description: String(read) });
+    expect(found).toEqual([]);
+  });
+}

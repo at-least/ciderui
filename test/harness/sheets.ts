@@ -1,0 +1,63 @@
+// The stylesheets a sweep compiles of its own, beside dist/: the kit's sources with the classes it reads (the type's
+// classes, the dark variant, the breakpoints), or a site's own sheet as README.md tells it (utilities.css and the
+// classes its pages write). scripts/dist.ts builds each with the lockfile's Tailwind on the host, before a run, into
+// node_modules/.cache/ciderui-sweeps/ (the image reads the tree, node_modules too, and runs no Tailwind of its own); a
+// sweep reads its sheet by name. Nothing here imports a browser.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { root } from "./parts.ts";
+
+// the kit's stylesheets of imports (from the root), and the classes named, as the sets' sheets are built
+function kitEntry(imports: readonly string[], classes: string): string {
+  return [
+    `@import "tailwindcss" source(none);`,
+    `@source inline(${JSON.stringify(classes)});`,
+    ...imports.map((sheet) => `@import ${JSON.stringify(join(root, sheet))};`),
+    "",
+  ].join("\n");
+}
+
+// a site's own sheet: utilities.css and the classes its pages write, as `ciderui css` builds it
+function ownEntry(classes: string): string {
+  return [
+    `@import ${JSON.stringify(join(root, "utilities.css"))};`,
+    `@source inline(${JSON.stringify(classes)});`,
+    "",
+  ].join("\n");
+}
+
+// every @utility cui-* of type.css, the type's classes
+export const typeClasses: readonly string[] = [
+  ...readFileSync(join(root, "type.css"), "utf8").matchAll(/@utility (cui-[a-z-]+)/g),
+].map(([, name = ""]) => name);
+
+export const sweepSheets = {
+  // the type's classes, a variant of a rung and a utility over one (test/type/)
+  type: kitEntry(["index.css"], [...typeClasses, "lg:cui-headline-elevated", "text-[20px]"].join(" ")),
+  // the base, the site set's slots, the dark variant and the breakpoints (test/page/)
+  kit: kitEntry(
+    ["index.css", "site.css"],
+    "dark:underline outline-none md:underline lg:underline xl:underline bg-secondary bg-error text-alt bg-alt font-sans",
+  ),
+  // a site's own colors and spinner (test/page/)
+  own: ownEntry(
+    "text-body text-secondary text-error bg-page bg-alt border border-t border-border border-divider text-link animate-spin",
+  ),
+  // every breakpoint Tailwind names, of which the kit's alone are built (test/page/)
+  breakpoints: ownEntry("sm:underline md:underline lg:underline xl:underline 2xl:underline"),
+  // a utility over a part, and at the kit's breakpoint (test/assets/)
+  padding: ownEntry("px-8 md:px-8"),
+} as const satisfies Readonly<Record<string, string>>;
+
+export type SweepSheet = keyof typeof sweepSheets;
+
+export const sweepDir = join(root, "node_modules", ".cache", "ciderui-sweeps");
+
+// a sweep's sheet as scripts/dist.ts built it
+export function sweepSheet(name: SweepSheet): string {
+  const path = join(sweepDir, `${name}.css`);
+  if (!existsSync(path)) {
+    throw new Error(`${path} is not built: npm run dist builds the sweeps' sheets (npm run pw runs it first)`);
+  }
+  return readFileSync(path, "utf8");
+}

@@ -1,0 +1,166 @@
+// A page's keyboard stops focused one by one as a keyboard does, each read while it has focus: Tab from the page's
+// start through every stop it reaches, then each stop Tab passes over that still takes focus (a radio of a group, which
+// arrow keys reach) focused after it, the keyboard's :focus-visible kept. A stop that takes no focus (disabled, not
+// drawn: in a closed popover, at a width that hides it) is not read, and is returned with why. An element no selector
+// names that Tab reaches (a scroll box with nothing to focus inside, which Chromium puts in the tab order) is marked a
+// stop when it is reached and read as one.
+import type { Driver } from "../harness/driver.ts";
+import { dropTabMark, markTabStart } from "../harness/driver.ts";
+
+// what the keyboard reaches: a stop
+export const keyboardReachable =
+  'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
+export interface Stop {
+  readonly index: number;
+  // the stop's tag and classes, and the attributes that tell its kind apart
+  readonly name: string;
+  readonly own: readonly string[];
+}
+
+// a type, not an interface: an argument sent to the page is Json (driver.ts)
+type Marking = { readonly selector: string; readonly focusedAt: number | null };
+
+// with focusedAt null, every stop the selector finds marked data-cui-stop by its index, every mark of an earlier walk
+// gone; else the element that has focus marked at focusedAt. Each named and classed in one way.
+function mark({ selector, focusedAt }: Marking): Stop[] {
+  const stop = (e: Element, index: number): Stop => {
+    e.setAttribute("data-cui-stop", String(index));
+    const said = ["data-variant", "data-size", "aria-current", "aria-invalid"]
+      .filter((a) => e.hasAttribute(a))
+      .map((a) => `[${a}=${e.getAttribute(a) ?? ""}]`);
+    return { index, name: [e.tagName.toLowerCase(), ...e.classList].join(".") + said.join(""), own: [...e.classList] };
+  };
+  if (focusedAt !== null) {
+    const active = document.activeElement;
+    if (active === null) {
+      throw new Error("nothing has focus to mark");
+    }
+    return [stop(active, focusedAt)];
+  }
+  // a scroller an earlier walk marked is marked again when it is reached
+  for (const marked of document.querySelectorAll("[data-cui-stop]")) {
+    marked.removeAttribute("data-cui-stop");
+  }
+  return [...document.body.querySelectorAll(selector)].map(stop);
+}
+
+// the stop that has focus: its index, -1 for the page's body or nothing, -2 for an element no stop is
+function focusedStop(): { index: number; visible: boolean } {
+  const active = document.activeElement;
+  if (active === null || active === document.body) {
+    return { index: -1, visible: false };
+  }
+  const index = active.getAttribute("data-cui-stop");
+  return { index: index === null ? -2 : Number(index), visible: active.matches(":focus-visible") };
+}
+
+// why a stop takes no focus, or "" where it does
+function whyNoFocus(index: number): string {
+  const e = document.querySelector(`[data-cui-stop="${String(index)}"]`);
+  if (!(e instanceof HTMLElement)) {
+    return "gone";
+  }
+  if (e.matches(":disabled")) {
+    return "disabled";
+  }
+  if (e.getClientRects().length === 0 || !e.checkVisibility({ visibilityProperty: true })) {
+    return "not drawn";
+  }
+  return "";
+}
+
+function focusStop(index: number): void {
+  const e = document.querySelector(`[data-cui-stop="${String(index)}"]`);
+  if (e instanceof HTMLElement) {
+    e.focus();
+  }
+}
+
+// every popover shown (manual, so showing one closes no other), every dialog and details open (a details' name dropped,
+// so a group opens whole): a stop the kit hides until it is opened is drawn, as axe.spec.ts audits it
+export function openEverything(): void {
+  for (const shown of document.querySelectorAll<HTMLElement>("[popover]")) {
+    shown.popover = "manual";
+    shown.showPopover();
+  }
+  for (const dialog of document.querySelectorAll("dialog")) {
+    if (!dialog.open) {
+      dialog.show();
+    }
+  }
+  for (const details of document.querySelectorAll("details")) {
+    details.removeAttribute("name");
+    details.open = true;
+  }
+}
+
+export interface Unread {
+  readonly stop: Stop;
+  readonly why: string;
+}
+
+export interface Walk {
+  // each stop read, by Tab or focused after it
+  readonly read: readonly Stop[];
+  // each stop wanted and not read, and why
+  readonly unread: readonly Unread[];
+  // each element Tab reached that no selector names, read as a stop
+  readonly reachedUnnamed: readonly Stop[];
+}
+
+// each stop focused as a keyboard does, read called while it has focus on each stop wanted (Tab passes the others)
+export async function walk(
+  driver: Driver,
+  read: (stop: Stop) => Promise<void>,
+  wanted: (stop: Stop) => boolean = () => true,
+): Promise<Walk> {
+  const stops = await driver.evaluate(mark, { selector: keyboardReachable, focusedAt: null });
+  const named = stops.length;
+  const done = new Set<number>();
+  const visit = async (index: number, how: string): Promise<void> => {
+    const now = await driver.evaluate(focusedStop, undefined);
+    const stop = stops[index];
+    if (now.index !== index || stop === undefined) {
+      throw new Error(`${how} focused stop ${String(now.index)}, want ${String(index)}`);
+    }
+    if (!now.visible) {
+      throw new Error(`${stop.name}, focused by ${how}, does not match :focus-visible`);
+    }
+    if (wanted(stop)) {
+      await read(stop);
+    }
+    done.add(index);
+  };
+  await driver.evaluate(markTabStart, undefined);
+  for (let press = 0; press <= stops.length; press++) {
+    await driver.key("Tab");
+    await driver.evaluate(dropTabMark, undefined);
+    const now = await driver.evaluate(focusedStop, undefined);
+    if (now.index === -1 || done.has(now.index)) {
+      break;
+    }
+    if (now.index === -2) {
+      stops.push(...(await driver.evaluate(mark, { selector: keyboardReachable, focusedAt: stops.length })));
+    }
+    await visit(now.index === -2 ? stops.length - 1 : now.index, "Tab");
+  }
+  const unread: Unread[] = [];
+  for (const stop of stops.filter((one) => !done.has(one.index) && wanted(one))) {
+    const why = await driver.evaluate(whyNoFocus, stop.index);
+    if (why !== "") {
+      unread.push({ stop, why });
+      continue;
+    }
+    await driver.evaluate(focusStop, stop.index);
+    await visit(stop.index, "focus() after Tab");
+  }
+  return {
+    read: stops.filter((stop) => done.has(stop.index) && wanted(stop)),
+    unread,
+    reachedUnnamed: stops.slice(named),
+  };
+}
+
+// a stop no keyboard focuses: the one kind a sweep passes over, as its focus is never drawn
+export const neverFocused = (unread: Unread): boolean => unread.why === "disabled";

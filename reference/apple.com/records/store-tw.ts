@@ -8,6 +8,372 @@ export const storeTw = {
   browser: "chromium 151.0.7922.34 on linux",
   date: "2026-11-06T12:39:56.649Z",
   probes: {
+    "page.body": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "25px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+          "background-color": "rgb(245, 245, 247)",
+          "-webkit-font-smoothing": "antialiased",
+          "font-synthesis": "weight",
+          "text-rendering": "auto",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "25px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+          "background-color": "rgb(245, 245, 247)",
+          "-webkit-font-smoothing": "antialiased",
+          "font-synthesis": "weight",
+          "text-rendering": "auto",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "25px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+          "background-color": "rgb(245, 245, 247)",
+          "-webkit-font-smoothing": "antialiased",
+          "font-synthesis": "weight",
+          "text-rendering": "auto",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "25px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+          "background-color": "rgb(245, 245, 247)",
+          "-webkit-font-smoothing": "antialiased",
+          "font-synthesis": "weight",
+          "text-rendering": "auto",
+        },
+        states: {},
+      },
+    },
+    "type.t-body-reduced": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "21px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "21px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "21px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "21px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-body-reduced-tight": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "19.0006px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "19.0006px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "19.0006px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "14px",
+          "line-height": "19.0006px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-body-tight": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "23.0003px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "23.0003px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "23.0003px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "17px",
+          "line-height": "23.0003px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-callout": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "39px",
+          "font-weight": "600",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "39px",
+          "font-weight": "600",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "39px",
+          "font-weight": "600",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-caption": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Text", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "12px",
+          "line-height": "16.0005px",
+          "font-weight": "400",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-eyebrow": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "28.0015px",
+          "font-weight": "600",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
     "type.t-eyebrow-elevated": {
       390: {
         styles: {
@@ -53,6 +419,56 @@ export const storeTw = {
           "line-height": "35px",
           "font-weight": "600",
           "letter-spacing": "0.196px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-eyebrow-reduced": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "19px",
+          "line-height": "26.0004px",
+          "font-weight": "600",
+          "letter-spacing": "0.228px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "28.0015px",
+          "font-weight": "600",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "28.0015px",
+          "font-weight": "600",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "28.0015px",
+          "font-weight": "600",
+          "letter-spacing": "0.231px",
           color: "rgb(29, 29, 31)",
         },
         states: {},
@@ -158,6 +574,56 @@ export const storeTw = {
         states: {},
       },
     },
+    "type.t-headline-elevated": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "40px",
+          "line-height": "43.75px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "64px",
+          "line-height": "70px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "64px",
+          "line-height": "70px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "64px",
+          "line-height": "70px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
     "type.t-headline-reduced": {
       390: {
         styles: {
@@ -203,6 +669,356 @@ export const storeTw = {
           "line-height": "44px",
           "font-weight": "600",
           "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-intro": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "19px",
+          "line-height": "27.0009px",
+          "font-weight": "400",
+          "letter-spacing": "0.228px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "29.001px",
+          "font-weight": "400",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "29.001px",
+          "font-weight": "400",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "29.001px",
+          "font-weight": "400",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-intro-elevated": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "29.001px",
+          "font-weight": "400",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "32.0019px",
+          "font-weight": "400",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "32.0019px",
+          "font-weight": "400",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "32.0019px",
+          "font-weight": "400",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-label": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "21px",
+          "line-height": "28.0015px",
+          "font-weight": "600",
+          "letter-spacing": "0.231px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-manifesto": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31.5px",
+          "font-weight": "600",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "42px",
+          "font-weight": "600",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "42px",
+          "font-weight": "600",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "42px",
+          "font-weight": "600",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-quote": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "28px",
+          "line-height": "36.0034px",
+          "font-weight": "600",
+          "letter-spacing": "0.196px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "40px",
+          "line-height": "48px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "40px",
+          "line-height": "48px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "40px",
+          "line-height": "48px",
+          "font-weight": "600",
+          "letter-spacing": "normal",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-quote-reduced": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "24px",
+          "line-height": "31.5px",
+          "font-weight": "400",
+          "letter-spacing": "0.216px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "42px",
+          "font-weight": "400",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "42px",
+          "font-weight": "400",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "32px",
+          "line-height": "42px",
+          "font-weight": "400",
+          "letter-spacing": "0.128px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+    },
+    "type.t-tout": {
+      390: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "19px",
+          "line-height": "26.0004px",
+          "font-weight": "600",
+          "letter-spacing": "0.228px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      900: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "19px",
+          "line-height": "26.0004px",
+          "font-weight": "600",
+          "letter-spacing": "0.228px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1200: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "19px",
+          "line-height": "26.0004px",
+          "font-weight": "600",
+          "letter-spacing": "0.228px",
+          color: "rgb(29, 29, 31)",
+        },
+        states: {},
+      },
+      1600: {
+        styles: {
+          "font-family":
+            '"SF Pro TC", "SF Pro Display", "SF Pro Icons", "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif',
+          "font-size": "19px",
+          "line-height": "26.0004px",
+          "font-weight": "600",
+          "letter-spacing": "0.228px",
           color: "rgb(29, 29, 31)",
         },
         states: {},

@@ -302,14 +302,14 @@ func TestCheckStatementCoverageRefusesAPackageTheProfileLacks(t *testing.T) {
 }
 
 func TestSummarizeBrowserNamesTheThreeSlowestPassedPackagesSlowestFirstWithoutTheModulesPath(t *testing.T) {
-	input := "ok  \tgithub.com/at-least/ciderui/test/rules\t9.200s\nok  \tgithub.com/at-least/ciderui/test/page\t0.380s\nok  \tgithub.com/at-least/ciderui/test/pictures\t11.000s\nok  \tgithub.com/at-least/ciderui/test/surfaces\t7.512s\n"
+	input := "ok  \tgithub.com/at-least/ciderui/zola\t9.200s\nok  \tgithub.com/at-least/ciderui/internal/kit\t0.380s\nok  \tgithub.com/at-least/ciderui/test/pictures\t11.000s\nok  \tgithub.com/at-least/ciderui/internal/browser\t7.512s\n"
 	stdout, stderr, code := summarizeBrowser(
 		strings.NewReader(input),
 		func(string) {},
 		func() error { return nil },
 		func() time.Duration { return 72 * time.Second },
 	)
-	wantStdout := "gate: 4 browser packages passed in 72s; slowest: test/pictures 11.000s, test/rules 9.200s, test/surfaces 7.512s\n"
+	wantStdout := "gate: 4 browser packages passed in 72s; slowest: test/pictures 11.000s, zola 9.200s, internal/browser 7.512s\n"
 	if code != 0 || stdout != wantStdout || stderr != "" {
 		t.Errorf("summarizeBrowser(four passed) = code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, "")
 	}

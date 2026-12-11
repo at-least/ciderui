@@ -13,7 +13,6 @@ import (
 
 	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/records"
-	"github.com/mxschmitt/playwright-go"
 )
 
 func TestValidateViewportRefusesASizeThatIsNotPositive(t *testing.T) {
@@ -43,29 +42,6 @@ func TestBuildContextOptionsRefusesASizeThatIsNotPositive(t *testing.T) {
 	want := "browser: viewport 390x0 must be positive"
 	if got := errString(err); got != want {
 		t.Errorf("buildContextOptions(390 by 0) = %q, want %q", got, want)
-	}
-}
-
-func TestBuildContextOptionsMapsEachFlagToItsMedia(t *testing.T) {
-	t.Parallel()
-	for _, tc := range []struct {
-		name    string
-		options Options
-		want    playwright.BrowserNewContextOptions
-	}{
-		{name: "no flag", options: Options{Width: 1200, Height: 800}},
-		{name: "reduced motion", options: Options{Width: 390, Height: 844, ReducedMotion: true}, want: playwright.BrowserNewContextOptions{ReducedMotion: playwright.ReducedMotionReduce}},
-		{name: "forced colors", options: Options{Width: 390, Height: 844, ForcedColors: true}, want: playwright.BrowserNewContextOptions{ForcedColors: playwright.ForcedColorsActive}},
-		{name: "increased contrast", options: Options{Width: 390, Height: 844, IncreasedContrast: true}, want: playwright.BrowserNewContextOptions{Contrast: playwright.ContrastMore}},
-		{name: "dark", options: Options{Width: 390, Height: 844, Dark: true}, want: playwright.BrowserNewContextOptions{ColorScheme: playwright.ColorSchemeDark}},
-	} {
-		got, err := buildContextOptions(tc.options)
-		if err != nil {
-			t.Fatalf("buildContextOptions(%+v): %v", tc.options, err)
-		}
-		if got.ReducedMotion != tc.want.ReducedMotion || got.ForcedColors != tc.want.ForcedColors || got.ColorScheme != tc.want.ColorScheme || got.Contrast != tc.want.Contrast || got.Viewport == nil || got.Viewport.Width != tc.options.Width || got.Viewport.Height != tc.options.Height {
-			t.Errorf("buildContextOptions(%s) = %+v, want its media as %+v and a viewport of %d by %d", tc.name, got, tc.want, tc.options.Width, tc.options.Height)
-		}
 	}
 }
 
@@ -159,31 +135,6 @@ func TestDecodeReadValuesTakesAnObjectOfStrings(t *testing.T) {
 		if !maps.Equal(got, tc.want) || errString(err) != tc.wantErr {
 			t.Errorf("DecodeReadValues(%s) = (%v, %q), want (%v, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
 		}
-	}
-}
-
-func TestReadRefusesAnOnWithNoState(t *testing.T) {
-	t.Parallel()
-	const refused = "on needs a state (on is where the state is forced)"
-	for _, tc := range []struct {
-		name    string
-		options ReadOptions
-		target  string
-		wantErr string
-	}{
-		{name: "neither", options: ReadOptions{}, target: ".cui-btn"},
-		{name: "a state alone", options: ReadOptions{State: []string{"hover"}}, target: ".cui-btn"},
-		{name: "a state on another element", options: ReadOptions{State: []string{"hover"}, On: ".cui-row"}, target: ".cui-row"},
-		{name: "another element and no state", options: ReadOptions{On: ".cui-row"}, wantErr: refused},
-	} {
-		got, err := forcedOn(".cui-btn", tc.options)
-		if got != tc.target || errString(err) != tc.wantErr || errors.Is(err, ErrOnNeedsState) != (tc.wantErr != "") {
-			t.Errorf("forcedOn(.cui-btn, %s) = (%q, %q), want (%q, %q, which is ErrOnNeedsState)", tc.name, got, errString(err), tc.target, tc.wantErr)
-		}
-	}
-	_, err := (&Page{}).read(".cui-btn", []string{"color"}, ReadOptions{On: ".cui-row"})
-	if got, want := errString(err), "browser: read .cui-btn: "+refused; got != want || !errors.Is(err, ErrOnNeedsState) {
-		t.Errorf("read(.cui-btn, color, On .cui-row) = %q, want %q wrapping ErrOnNeedsState", got, want)
 	}
 }
 

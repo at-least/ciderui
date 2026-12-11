@@ -54,8 +54,6 @@ var (
 		"darwin/arm64": {url: "https://github.com/getzola/zola/releases/download/v" + zolaVersion + "/zola-v" + zolaVersion + "-aarch64-apple-darwin.tar.gz", sha256: "cbffbd29b3f59c3f52633507c8cb945a7a02d8b1399b43b235f5932912297aa3", member: "zola"},
 	}
 	lucidePkg = npmPkg{name: "lucide-static", version: LucideVersion, sha256: "62773cd2ee411ad2e37c1973d1e4c4b49f9a6c57da6b5d5d0abca08756ba75f1"}
-	// package.json's, which the TypeScript sweeps read: one axe-core in both halves
-	axePkg = npmPkg{name: "axe-core", version: "4.14.1", sha256: "e6b0ce02b84d892e2e33e403485e7f3d6c29e2be6df65daf44d89ba564139745"}
 )
 
 type Cache struct {
@@ -88,11 +86,7 @@ func (c Cache) FetchLucide() (string, error) {
 	return c.ensurePkg(lucidePkg, filepath.Join(c.dir, lucidePkg.sha256, "package"))
 }
 
-func (c Cache) FetchAxe() (string, error) {
-	return c.ensurePkg(axePkg, filepath.Join(c.dir, axePkg.sha256, "package"))
-}
-
-// the test image (Linux) runs the browser half alone, which reads Tailwind, Zola and axe, and needs no Lucide: only
+// the test image (Linux) runs the browser half alone, which reads Tailwind and Zola, and needs no Lucide: only
 // the host's build-lucide reads it. The host (a Mac) runs the gate's own checks too
 type tool struct {
 	name  string
@@ -102,14 +96,12 @@ type tool struct {
 var imageTools = toolList{
 	{name: "tailwind", fetch: Cache.fetchTailwind},
 	{name: "zola", fetch: Cache.fetchZola},
-	{name: "axe", fetch: Cache.FetchAxe},
 }
 
 var hostTools = toolList{
 	{name: "tailwind", fetch: Cache.fetchTailwind},
 	{name: "zola", fetch: Cache.fetchZola},
 	{name: "lucide", fetch: Cache.FetchLucide},
-	{name: "axe", fetch: Cache.FetchAxe},
 }
 
 type toolList []tool

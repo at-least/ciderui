@@ -17,20 +17,37 @@ const fontsOrigin = "http://ciderui.test/fonts/";
 
 const sheets = new Map<string, string>();
 
-// dist/<set>.css as it ships, its fonts' urls moved to fonts; a form left unmoved would load from the page's own
-// address and fail with no error, the text drawn in a fallback face
+// a stylesheet's fonts' urls moved to fonts; a form left unmoved would load from the page's own address and fail with
+// no error, the text drawn in a fallback face
+function served(css: string, named: string, fonts: string): string {
+  const moved = css.replaceAll("url(fonts/", `url(${fonts}`);
+  if (/url\(["']?(\.\.\/)*fonts\//.test(moved)) {
+    throw new Error(`${named} names its fonts in a form page.ts does not move to ${fonts}`);
+  }
+  return moved;
+}
+
+// dist/<set>.css as it ships, its fonts served from fonts
 function sheet(set: Set, fonts: string): string {
   const key = `${set} ${fonts}`;
   const cached = sheets.get(key);
   if (cached !== undefined) {
     return cached;
   }
-  const css = readFileSync(join(root, "dist", `${set}.css`), "utf8").replaceAll("url(fonts/", `url(${fonts}`);
-  if (/url\(["']?(\.\.\/)*fonts\//.test(css)) {
-    throw new Error(`dist/${set}.css names its fonts in a form page.ts does not move to ${fonts}`);
-  }
+  const css = served(readFileSync(join(root, "dist", `${set}.css`), "utf8"), `dist/${set}.css`, fonts);
   sheets.set(key, css);
   return css;
+}
+
+// a document of a sweep: markup on a stylesheet of its own (a set's as it ships, or one test/harness/sheets.ts built),
+// in English, its fonts served as a case's are
+export function sweepDocument(css: string, body: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${served(css, "a sweep's sheet", fontsOrigin)}</style></head><body>${body}</body></html>`;
+}
+
+// dist/<set>.css as it ships, for a sweep's document
+export function shipped(set: Set): string {
+  return readFileSync(join(root, "dist", `${set}.css`), "utf8");
 }
 
 // the window's height where a case names none
@@ -70,18 +87,49 @@ async function routeFonts(context: BrowserContext): Promise<void> {
   );
 }
 
+// the system's settings a sweep reads a page under, beyond a case's: its appearance and Increase Contrast (Reduce
+// Transparency is a browser's launch flag, test/settings/)
+export interface Settings {
+  readonly systemDark: boolean;
+  readonly moreContrast: boolean;
+}
+
+const asSet: Settings = { systemDark: false, moreContrast: false };
+
 // a page of body on the set's stylesheet, every face loaded and the emulated media what the options asked
 export async function open(browser: Browser, set: Set, body: Body, options: PageOptions): Promise<Page> {
+  return openDocument(browser, html(set, body), options);
+}
+
+// a page of a document (html() or sweepDocument()), every face loaded and the emulated media what the options and the
+// settings asked
+export async function openDocument(
+  browser: Browser,
+  shown: string,
+  options: PageOptions,
+  settings: Settings = asSet,
+): Promise<Page> {
   const context = await browser.newContext({
     viewport: { width: options.width, height: options.height },
     hasTouch: options.touch,
     forcedColors: options.forcedColors ? "active" : "none",
     reducedMotion: options.reducedMotion ? "reduce" : "no-preference",
+    colorScheme: settings.systemDark ? "dark" : "light",
+    contrast: settings.moreContrast ? "more" : "no-preference",
   });
   await routeFonts(context);
   const page = await context.newPage();
-  await page.setContent(html(set, body));
+  await page.setContent(shown);
   await ready(playwrightDriver(page), options);
+  const scheme = await page.evaluate(() => [
+    matchMedia("(prefers-color-scheme: dark)").matches,
+    matchMedia("(prefers-contrast: more)").matches,
+  ]);
+  if (scheme[0] !== settings.systemDark || scheme[1] !== settings.moreContrast) {
+    throw new Error(
+      `a page asked for ${JSON.stringify(settings)} matches dark ${String(scheme[0])}, more contrast ${String(scheme[1])}`,
+    );
+  }
   return page;
 }
 

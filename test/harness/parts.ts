@@ -52,3 +52,39 @@ export function everyExample(): Example[] {
       })),
   );
 }
+
+// a wrapper an example is shown in: a set's surface (a ground its parts are drawn on), or the frame a set's page gives
+export interface Surface {
+  readonly name: string;
+  readonly open: string;
+  readonly close: string;
+}
+
+// the grounds each set's parts are drawn on: the site set's page and a dark section, the console's page and a card,
+// light and dark
+export const surfaces: Readonly<Record<Set, readonly Surface[]>> = {
+  site: [
+    { name: "page", open: `<div class="cui-light">`, close: `</div>` },
+    { name: "dark", open: `<div class="cui-dark">`, close: `</div>` },
+  ],
+  console: [
+    { name: "page", open: `<div class="cui-console-page">`, close: `</div>` },
+    { name: "dark", open: `<div class="cui-console-page cui-dark">`, close: `</div>` },
+    { name: "card", open: `<div class="cui-console-page"><div class="cui-console-card">`, close: `</div></div>` },
+    {
+      name: "card dark",
+      open: `<div class="cui-console-page cui-dark"><div class="cui-console-card">`,
+      close: `</div></div>`,
+    },
+  ],
+};
+
+// an example as its set's page holds it: a console part inside the console's page, a site part as it is
+export function framed(example: Example): string {
+  return example.set === "console" ? `<div class="cui-console-page">${example.markup}</div>` : example.markup;
+}
+
+// an example on a surface
+export function on(surface: Surface, example: Example): string {
+  return surface.open + example.markup + surface.close;
+}

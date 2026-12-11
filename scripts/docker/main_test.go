@@ -49,7 +49,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
-		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./test/rules")
+		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./test/pictures")
 		if want := "docker: UPDATE_GOLDEN=" + value + " is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures\n"; code != 2 || stdout != "" || stderr != want {
 			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
 		}
@@ -206,12 +206,12 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 		},
 		{
 			name:    "aPartBesideAReader",
-			command: []string{"go", "test", "-tags", "browser", "./test/rules", "./test/pictures"},
+			command: []string{"go", "test", "-tags", "browser", "./internal/browser", "./test/pictures"},
 			want:    true,
 		},
 		{
 			name:    "aReaderUnderTest",
-			command: []string{"go", "test", "-tags", "browser", "./test/surfaces"},
+			command: []string{"go", "test", "-tags", "browser", "./test/pictures"},
 			want:    true,
 		},
 		{
@@ -323,7 +323,7 @@ func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
 }
 
 func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
-	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/type", "./zola"}
+	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/pictures", "./zola"}
 	if !slices.Equal(browserHalf, want) {
 		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
 	}

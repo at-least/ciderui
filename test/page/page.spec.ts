@@ -1,0 +1,346 @@
+// The page the kit's base sheet draws: apple.com's body text in the kit's stack, its bold, its focus ring on keyboard
+// focus alone, a section's scheme, the dark variant, apple.com's three breakpoints, reduced motion, and a site's own
+// utilities drawing the colors of the set its page links (README.md's setup).
+import type { Browser, Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { home } from "../../reference/apple.com/records/home.ts";
+import { store } from "../../reference/apple.com/records/store.ts";
+import { playwrightDriver } from "../harness/driver.ts";
+import { focus } from "../harness/input.ts";
+import { same } from "../harness/normalize.ts";
+import type { PageOptions, Settings } from "../harness/page.ts";
+import { defaultHeight, openDocument, shipped, sweepDocument } from "../harness/page.ts";
+import { sets } from "../harness/parts.ts";
+import { sweepSheet } from "../harness/sheets.ts";
+import { linkAfter, one, style } from "../harness/sweep.ts";
+import { record } from "../harness/want.ts";
+
+const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bold</b></p><p id="sans" class="font-sans">sans</p><button id="button">Buy</button>
+<section id="dark" class="cui-dark dark:underline"><p id="in-dark" class="dark:underline">in a dark block</p>
+  <div id="light" class="cui-light"><p id="in-light" class="dark:underline">light inside dark</p></div></section>
+<p id="outside" class="dark:underline">outside</p><p id="moving" style="transition: color 1s 0.5s">moving</p><button id="plain" class="outline-none">Plain</button>
+<p id="md" class="md:underline">md</p><p id="lg" class="lg:underline">lg</p><p id="xl" class="xl:underline">xl</p>
+<style>@keyframes cui-test { to { opacity: 0.5; } }</style><p id="animated" style="animation: cui-test 1s infinite">animated</p><div id="smooth" style="scroll-behavior: smooth">smooth</div>
+<div id="fixed" style="background-attachment: fixed">fixed</div><style>#pseudo::before { content: ""; transition: color 1s 0.5s; animation: cui-test 1s infinite; }</style><p id="pseudo">pseudo</p>`;
+
+const stack =
+  '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';
+
+const desktop: PageOptions = {
+  width: 1200,
+  height: defaultHeight,
+  touch: false,
+  forcedColors: false,
+  reducedMotion: false,
+};
+
+const light = { color: "rgb(29, 29, 31)", "background-color": "rgb(255, 255, 255)" };
+const dark = { color: "rgb(245, 245, 247)", "background-color": "rgb(0, 0, 0)" };
+
+// the kit's base and the site set's slots, with the classes the page writes (test/harness/sheets.ts)
+async function kitPage(browser: Browser, options: PageOptions = desktop, settings?: Settings): Promise<Page> {
+  return openDocument(browser, sweepDocument(sweepSheet("kit"), markup), options, settings);
+}
+
+function wanted(prop: string, want: string, got: string, what: string): void {
+  expect(same(prop, got, want), `${what}: ${got} (want ${want})`).toBe(true);
+}
+
+test("the body draws apple.com's text in the kit's stack", async ({ browser, browserName }) => {
+  const page = await kitPage(browser);
+  // Firefox computes no font smoothing, its -moz-osx-font-smoothing being macOS's alone: the stylesheet is read for it
+  // below
+  const smoothing = browserName === "firefox" ? [] : ["-webkit-font-smoothing"];
+  const props = [
+    "font-size",
+    "line-height",
+    "font-weight",
+    "color",
+    "background-color",
+    ...smoothing,
+    "font-synthesis",
+    "text-rendering",
+  ];
+  const body = await style(page, "body", [...props, "letter-spacing", "font-family"]);
+  const homeBody = record(home, "page.body", props).at(1200);
+  for (const prop of props) {
+    const want = homeBody.get(prop);
+    wanted(prop, want?.value ?? "", body[prop] ?? "", `body ${prop} is ${want?.source ?? ""}`);
+  }
+  // Firefox's, on macOS: Chromium drops it, so the stylesheet is read
+  expect(
+    sweepSheet("kit"),
+    "body declares no -moz-osx-font-smoothing: grayscale, which apple.com's stylesheets do",
+  ).toMatch(/(^|[}\s])body\{[^}]*-moz-osx-font-smoothing:grayscale/);
+  expect(
+    Math.abs(Number.parseFloat(body["letter-spacing"] ?? "") - 17 * 0.0029),
+    "body letter-spacing is the 17px fitted value",
+  ).toBeLessThanOrEqual(0.001);
+  wanted("font-family", stack, body["font-family"] ?? "", "body font-family is the stack");
+  wanted("font-family", stack, await one(page, "#sans", "font-family"), "font-sans is the stack, not Tailwind's");
+  await page.context().close();
+});
+
+test("strong and b are apple.com's bold weight", async ({ browser }) => {
+  const page = await kitPage(browser);
+  const bold = record(store, "page.strong", ["font-weight"]).at(1200).get("font-weight");
+  for (const id of ["#strong", "#b"]) {
+    expect(await one(page, id, "font-weight"), `${id} is ${bold?.source ?? ""}`).toBe(bold?.value);
+  }
+  await page.context().close();
+});
+
+const ring = ["outline-style", "outline-color", "outline-width", "outline-offset"];
+
+test("the focus ring is apple.com's on keyboard focus alone, and a utility drops it", async ({ browser }) => {
+  const page = await kitPage(browser);
+  expect(await one(page, "#button", "outline-style"), "no ring at rest").toBe("none");
+  const driver = playwrightDriver(page);
+  await focus(driver, "#button");
+  expect(await page.evaluate(() => document.activeElement?.matches(":focus-visible")), "Tab draws :focus-visible").toBe(
+    true,
+  );
+  const read = await style(page, "#button", ring);
+  const homeFocus = record(home, "button", ring, { state: "focus-visible" }).at(1200);
+  for (const prop of ring) {
+    const want = homeFocus.get(prop);
+    wanted(prop, want?.value ?? "", read[prop] ?? "", `the focus ring's ${prop} is ${want?.source ?? ""}`);
+  }
+  await focus(driver, "#plain");
+  expect(
+    await one(page, "#plain", "outline-style"),
+    "a utility on the element wins over base.css: outline-none drops the ring",
+  ).toBe("none");
+  await page.context().close();
+});
+
+test("a cui-dark or cui-light block draws its own scheme's text and ground", async ({ browser }) => {
+  const page = await kitPage(browser);
+  for (const block of [
+    { id: "text", what: "text on the page", scheme: light, ground: false },
+    { id: "dark", what: "a cui-dark block", scheme: dark, ground: true },
+    { id: "in-dark", what: "text in a cui-dark block", scheme: dark, ground: false },
+    { id: "light", what: "a cui-light block inside a dark one", scheme: light, ground: true },
+    { id: "in-light", what: "text in a cui-light block inside a dark one", scheme: light, ground: false },
+  ]) {
+    const got = await style(page, `#${block.id}`, ["color", "background-color"]);
+    expect(got["color"], `${block.what}: its color`).toBe(block.scheme.color);
+    // a paragraph paints no ground of its own: only the blocks do
+    if (block.ground) {
+      expect(got["background-color"], `${block.what}: its ground`).toBe(block.scheme["background-color"]);
+    }
+  }
+  await page.context().close();
+});
+
+test("the dark variant applies in a cui-dark block whatever the system's appearance", async ({ browser }) => {
+  const page = await kitPage(browser);
+  for (const [id, what, want] of [
+    ["dark", "applies to the dark block itself", "underline"],
+    ["in-dark", "applies in a dark block", "underline"],
+    ["outside", "does not apply outside", "none"],
+    ["in-light", "applies in a light block inside a dark one too: for what no token carries", "underline"],
+  ] as const) {
+    expect(await one(page, `#${id}`, "text-decoration-line"), `dark: ${what}`).toBe(want);
+  }
+  await page.context().close();
+  const inDark = await kitPage(browser, desktop, { systemDark: true, moreContrast: false });
+  expect(await one(inDark, "#outside", "text-decoration-line"), "dark: does not follow the OS's appearance").toBe(
+    "none",
+  );
+  await inDark.context().close();
+});
+
+test("of a text's and a ground's color names, only its own kind is a utility", () => {
+  const css = sweepSheet("kit");
+  expect(
+    ["bg-alt", "bg-secondary", "bg-error", "text-alt"].filter((utility) => css.includes(`.${utility}{`)),
+    "text- and bg- names apart: of bg-alt, bg-secondary, bg-error and text-alt, bg-alt alone a utility",
+  ).toEqual(["bg-alt"]);
+});
+
+test("the breakpoints are apple.com's three and no other", async ({ browser }) => {
+  const breakpoints = [
+    ["md", 734, 735],
+    ["lg", 1068, 1069],
+    ["xl", 1440, 1441],
+  ] as const;
+  expect(sweepSheet("breakpoints").match(/min-width:[^)]+/g), "the kit's breakpoints alone: no sm: or 2xl:").toEqual(
+    breakpoints.map(([, , at]) => `min-width:${String(at)}px`),
+  );
+  const page = await kitPage(browser);
+  for (const [id, below, at] of breakpoints) {
+    await page.setViewportSize({ width: below, height: defaultHeight });
+    expect(await one(page, `#${id}`, "text-decoration-line"), `${id}: not at ${String(below)}px`).toBe("none");
+    await page.setViewportSize({ width: at, height: defaultHeight });
+    expect(await one(page, `#${id}`, "text-decoration-line"), `${id}: from ${String(at)}px, apple.com's`).toBe(
+      "underline",
+    );
+  }
+  await page.context().close();
+});
+
+test("reduced motion stills every transition and ends every animation at once", async ({ browser }) => {
+  const moving = await kitPage(browser);
+  expect(await one(moving, "#moving", "transition-duration"), "a transition moves without the preference").toBe("1s");
+  await moving.context().close();
+  const page = await kitPage(browser, { ...desktop, reducedMotion: true });
+  for (const [transitioned, animated, pseudo, what] of [
+    ["#moving", "#animated", null, "an element"],
+    ["#pseudo", "#pseudo", "::before", "a pseudo-element"],
+  ] as const) {
+    const transition = await style(page, transitioned, ["transition-duration", "transition-delay"], pseudo);
+    expect(transition["transition-duration"], `reduced motion stills ${what}'s transition`).toBe("0s");
+    expect(transition["transition-delay"], `reduced motion drops ${what}'s transition delay`).toBe("0s");
+    const animation = await style(
+      page,
+      animated,
+      ["animation-duration", "animation-delay", "animation-iteration-count"],
+      pseudo,
+    );
+    for (const [prop, want] of [
+      ["animation-duration", "0.001s"],
+      ["animation-delay", "-0.001s"],
+      ["animation-iteration-count", "1"],
+    ] as const) {
+      expect(animation[prop], `reduced motion ends ${what}'s animation at once, once: ${prop}`).toBe(want);
+    }
+  }
+  expect(await one(page, "#smooth", "scroll-behavior"), "reduced motion scrolls at once").toBe("auto");
+  expect(
+    await one(page, "#fixed", "background-attachment"),
+    "reduced motion scrolls a fixed background with its page",
+  ).toBe("scroll");
+  await page.context().close();
+});
+
+const divider = { site: "--cui-c-divider", console: "--cui-c-console-neutral-border-tertiary" } as const;
+
+// a site's own utility, the property it draws, and the token it draws in each set
+const setColors = [
+  {
+    id: "body",
+    classes: "text-body",
+    prop: "color",
+    token: { site: "--cui-c-text", console: "--cui-c-console-neutral-label-primary" },
+  },
+  {
+    id: "secondary",
+    classes: "text-secondary",
+    prop: "color",
+    token: { site: "--cui-c-text-2", console: "--cui-c-console-neutral-label-secondary" },
+  },
+  {
+    id: "error",
+    classes: "text-error",
+    prop: "color",
+    token: { site: "--cui-c-error", console: "--cui-c-console-error-label-primary" },
+  },
+  {
+    id: "page",
+    classes: "bg-page",
+    prop: "background-color",
+    token: { site: "--cui-c-bg", console: "--cui-c-console-neutral-background-primary" },
+  },
+  {
+    id: "alt",
+    classes: "bg-alt",
+    prop: "background-color",
+    token: { site: "--cui-c-bg-alt", console: "--cui-c-console-card" },
+  },
+  {
+    id: "edge",
+    classes: "border border-border",
+    prop: "border-top-color",
+    token: { site: "--cui-c-border", console: "--cui-c-console-field-border" },
+  },
+  { id: "bare", classes: "border", prop: "border-top-color", token: divider },
+  { id: "top", classes: "border-t", prop: "border-top-color", token: divider },
+  { id: "divider", classes: "border border-divider", prop: "border-top-color", token: divider },
+  {
+    id: "link",
+    classes: "text-link",
+    prop: "color",
+    token: { site: "--cui-c-link", console: "--cui-c-console-brand-label-primary" },
+  },
+] as const;
+
+// a site's setup as README.md tells it: the set's sheet as it ships, its own sheet after it
+async function sitePage(browser: Browser, set: (typeof sets)[number], body: string): Promise<Page> {
+  const page = await openDocument(browser, sweepDocument(shipped(set), body), { ...desktop, reducedMotion: true });
+  await linkAfter(page, sweepSheet("own"));
+  return page;
+}
+
+test("a site's own utilities draw the colors of the set its page links", async ({ browser }) => {
+  const drawn: Record<string, Record<string, string>> = {};
+  for (const set of sets) {
+    const body =
+      setColors
+        .map(
+          (c) =>
+            `<p id="${c.id}" class="${c.classes}">a</p><p id="${c.id}-want" style="${c.prop}: var(${c.token[set]}); border-style: solid">a</p>`,
+        )
+        .join("") +
+      `<style>#bare-pseudo::before, #bare-pseudo::after { content: ""; display: block; border-top-width: 1px; border-top-style: solid; }</style><p id="bare-pseudo">a</p>`;
+    drawn[set] = {};
+    // dark too, on a page of its own: the console's link and accent share a light side
+    for (const scheme of ["light", "dark"] as const) {
+      const page = await sitePage(browser, set, body);
+      if (scheme === "dark") {
+        await page.evaluate(() => {
+          document.documentElement.classList.add("cui-dark");
+        });
+      }
+      for (const c of setColors) {
+        const got = await one(page, `#${c.id}`, c.prop);
+        const want = await one(page, `#${c.id}-want`, c.prop);
+        if (scheme === "light") {
+          drawn[set][c.id] = got;
+        }
+        expect(got, `${set}, ${scheme}: a site's own ${c.classes} draws ${c.token[set]}`).toBe(want);
+      }
+      const bare = await one(page, "#bare-want", "border-top-color");
+      for (const pseudo of ["::before", "::after"]) {
+        expect(
+          await one(page, "#bare-pseudo", "border-top-color", pseudo),
+          `${set}, ${scheme}: a bare border on ${pseudo} draws ${divider[set]} too`,
+        ).toBe(bare);
+      }
+      await page.context().close();
+    }
+  }
+  // a set whose names drew the other set's colors would pass the checks above were the two the same
+  for (const [id, what] of [
+    ["secondary", "text-secondary"],
+    ["bare", "a bare border"],
+  ] as const) {
+    expect(drawn["site"]?.[id], `the sets draw ${what} apart`).not.toBe(drawn["console"]?.[id]);
+  }
+});
+
+test("under reduced motion a spinner still turns and another animation ends at once", async ({ browser }) => {
+  const marks = `<span id="spinner" class="animate-spin">a</span><span id="still" style="animation: spin 1s infinite">a</span>
+<style>#mark::before { content: ""; animation: spin 1s infinite; }</style><span id="mark">a</span>`;
+  for (const set of sets) {
+    const page = await sitePage(browser, set, marks);
+    const spinner = await style(page, "#spinner", ["animation-duration", "animation-iteration-count"]);
+    expect(
+      spinner["animation-duration"],
+      `${set}: under reduced motion animate-spin still turns, its own duration`,
+    ).toBe("1s");
+    expect(
+      spinner["animation-iteration-count"],
+      `${set}: under reduced motion animate-spin still turns, without end`,
+    ).toBe("infinite");
+    expect(
+      await one(page, "#still", "animation-duration"),
+      `${set}: under reduced motion another animation still ends at once`,
+    ).toBe("0.001s");
+    expect(
+      await one(page, "#mark", "animation-duration", "::before"),
+      `${set}: under reduced motion a ::before's animation ends at once too`,
+    ).toBe("0.001s");
+    await page.context().close();
+  }
+});

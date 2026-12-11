@@ -112,18 +112,11 @@ func (p *Pool) take() (*Browser, error) {
 }
 
 type Options struct {
-	Width, Height       int
-	Touch               bool
-	ReducedMotion       bool
-	ReducedTransparency bool
-	IncreasedContrast   bool
-	ForcedColors        bool
-	Dark                bool
+	Width, Height int
 }
 
 type Page struct {
 	page     playwright.Page
-	cdp      playwright.CDPSession
 	context  playwright.BrowserContext
 	height   int
 	fonts    string
@@ -161,20 +154,7 @@ func buildContextOptions(options Options) (playwright.BrowserNewContextOptions, 
 	if err := validateViewport(options.Width, options.Height); err != nil {
 		return playwright.BrowserNewContextOptions{}, err
 	}
-	ctxOptions := playwright.BrowserNewContextOptions{Viewport: &playwright.Size{Width: options.Width, Height: options.Height}}
-	if options.ReducedMotion {
-		ctxOptions.ReducedMotion = playwright.ReducedMotionReduce
-	}
-	if options.IncreasedContrast {
-		ctxOptions.Contrast = playwright.ContrastMore
-	}
-	if options.ForcedColors {
-		ctxOptions.ForcedColors = playwright.ForcedColorsActive
-	}
-	if options.Dark {
-		ctxOptions.ColorScheme = playwright.ColorSchemeDark
-	}
-	return ctxOptions, nil
+	return playwright.BrowserNewContextOptions{Viewport: &playwright.Size{Width: options.Width, Height: options.Height}}, nil
 }
 
 func rewriteFontURLs(css string) (string, error) {
@@ -199,7 +179,7 @@ func (b *Browser) Open(css, html string, options Options) (*Page, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := opened.load(served, html, options); err != nil {
+	if err := opened.load(served, html); err != nil {
 		opened.context.Close()
 		return nil, err
 	}
@@ -279,18 +259,7 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 		context.Close()
 		return nil, fmt.Errorf("browser: page: %w", err)
 	}
-	cdp, err := context.NewCDPSession(page)
-	if err != nil {
-		context.Close()
-		return nil, fmt.Errorf("browser: cdp: %w", err)
-	}
-	for _, domain := range []string{"DOM.enable", "CSS.enable"} {
-		if _, err := cdp.Send(domain, nil); err != nil {
-			context.Close()
-			return nil, fmt.Errorf("browser: %s: %w", domain, err)
-		}
-	}
-	return &Page{page: page, cdp: cdp, context: context, height: options.Height, fonts: b.fonts}, nil
+	return &Page{page: page, context: context, height: options.Height, fonts: b.fonts}, nil
 }
 
 // FailedFaces gives each font face of the page that did not load, once the page's fonts are ready: document.fonts.ready
@@ -311,18 +280,7 @@ func FacesLoaded(failedFaces any) error {
 }
 
 // load writes the page of css, its fonts already rewritten to fontsOrigin, and html
-func (p *Page) load(css, html string, options Options) error {
-	if options.Touch {
-		if _, err := probe.TouchScreen(p.cdp); err != nil {
-			return fmt.Errorf("browser: touch: %w", err)
-		}
-	}
-	// Playwright has no option for prefers-reduced-transparency
-	if options.ReducedTransparency {
-		if _, err := p.cdp.Send("Emulation.setEmulatedMedia", map[string]any{"features": []any{map[string]any{"name": "prefers-reduced-transparency", "value": "reduce"}}}); err != nil {
-			return fmt.Errorf("browser: reduced transparency: %w", err)
-		}
-	}
+func (p *Page) load(css, html string) error {
 	// about:blank's origin is opaque: a font from another needs CORS
 	err := p.context.Route(fontsOrigin+"*", func(route playwright.Route) {
 		name := strings.TrimPrefix(route.Request().URL(), fontsOrigin)
@@ -338,39 +296,7 @@ func (p *Page) load(css, html string, options Options) error {
 	if err != nil {
 		return fmt.Errorf("browser: fonts: %w", err)
 	}
-	if err = p.withUnserved(FacesLoaded(raw)); err != nil {
-		return err
-	}
-	for _, media := range []struct {
-		query string
-		want  bool
-	}{
-		{"(hover: hover)", !options.Touch},
-		{"(forced-colors: active)", options.ForcedColors},
-		{"(prefers-contrast: more)", options.IncreasedContrast},
-		{"(prefers-reduced-transparency: reduce)", options.ReducedTransparency},
-	} {
-		got, err := p.Matches(media.query)
-		if err != nil {
-			return err
-		}
-		if got != media.want {
-			return fmt.Errorf("browser: %s is %v on a page of %+v", media.query, got, options)
-		}
-	}
-	return nil
-}
-
-func (p *Page) Matches(query string) (bool, error) {
-	raw, err := p.page.Evaluate(`(q) => matchMedia(q).matches`, query)
-	if err != nil {
-		return false, p.withUnserved(fmt.Errorf("browser: matchMedia %s: %w", query, err))
-	}
-	matches, ok := raw.(bool)
-	if !ok {
-		return false, p.withUnserved(fmt.Errorf("browser: matchMedia %s gave %v", query, raw))
-	}
-	return matches, p.withUnserved(nil)
+	return p.withUnserved(FacesLoaded(raw))
 }
 
 func (p *Page) Close() error { return p.withUnserved(p.context.Close()) }
@@ -380,29 +306,9 @@ func (p *Page) Evaluate(script string, arg any) (any, error) {
 	return value, p.withUnserved(err)
 }
 
-func (p *Page) Click(selector string) error { return p.withUnserved(p.page.Click(selector)) }
-
-func (p *Page) Press(key string) error { return p.withUnserved(p.page.Keyboard().Press(key)) }
-
-func (p *Page) Move(x, y float64) error { return p.withUnserved(p.page.Mouse().Move(x, y)) }
-
 func (p *Page) Go(url string) error {
 	if _, err := p.page.Goto(url); err != nil {
 		return p.withUnserved(fmt.Errorf("browser: go %s: %w", url, err))
-	}
-	return p.withUnserved(nil)
-}
-
-func (p *Page) AddScript(source string) error {
-	if _, err := p.page.AddScriptTag(playwright.PageAddScriptTagOptions{Content: playwright.String(source)}); err != nil {
-		return p.withUnserved(fmt.Errorf("browser: script: %w", err))
-	}
-	return p.withUnserved(nil)
-}
-
-func (p *Page) AddStyle(css string) error {
-	if _, err := p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String(css)}); err != nil {
-		return p.withUnserved(fmt.Errorf("browser: style: %w", err))
 	}
 	return p.withUnserved(nil)
 }
@@ -417,12 +323,6 @@ func (p *Page) Screenshot() ([]byte, error) {
 		return nil, p.withUnserved(fmt.Errorf("browser: screenshot: %w", err))
 	}
 	return picture, p.withUnserved(nil)
-}
-
-type ReadOptions struct {
-	State  []string
-	On     string
-	Pseudo string
 }
 
 // CSS.supports(name, 'initial') holds every property and every custom property and refuses a misspelt one,
@@ -449,95 +349,20 @@ const ReadValues = `([selector, props, pseudo]) => {
   return Object.fromEntries(props.map(p => [p, read(p)]));
 }`
 
-func (p *Page) Read(selector string, props []string, options ReadOptions) (map[string]string, error) {
-	values, err := p.read(selector, props, options)
+func (p *Page) Read(selector string, props []string) (map[string]string, error) {
+	values, err := p.read(selector, props)
 	if err = p.withUnserved(err); err != nil {
 		return nil, err
 	}
 	return values, nil
 }
 
-var ErrOnNeedsState = errors.New("on needs a state (on is where the state is forced)")
-
-func forcedOn(selector string, options ReadOptions) (string, error) {
-	if options.On == "" {
-		return selector, nil
-	}
-	if len(options.State) == 0 {
-		return "", ErrOnNeedsState
-	}
-	return options.On, nil
-}
-
-func (p *Page) read(selector string, props []string, options ReadOptions) (values map[string]string, err error) {
-	target, err := forcedOn(selector, options)
-	if err != nil {
-		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
-	}
-	if len(options.State) > 0 {
-		node, still, forceErr := p.forceState(target, options.State)
-		if forceErr != nil {
-			return nil, forceErr
-		}
-		defer func() { err = errors.Join(err, p.releaseState(node, still, options.State)) }()
-	}
-	raw, err := p.page.Evaluate(ReadValues, []any{selector, props, options.Pseudo})
+func (p *Page) read(selector string, props []string) (map[string]string, error) {
+	raw, err := p.page.Evaluate(ReadValues, []any{selector, props, nil})
 	if err != nil {
 		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
 	}
 	return DecodeReadValues(selector, raw)
-}
-
-func (p *Page) forceState(selector string, state []string) (node any, still playwright.ElementHandle, err error) {
-	doc, err := p.cdp.Send("DOM.getDocument", map[string]any{"depth": 0})
-	if err != nil {
-		return nil, nil, fmt.Errorf("browser: DOM.getDocument: %w", err)
-	}
-	docFields, ok := doc.(map[string]any)
-	if !ok {
-		return nil, nil, fmt.Errorf("browser: DOM.getDocument gave %v", doc)
-	}
-	rootFields, ok := docFields["root"].(map[string]any)
-	if !ok {
-		return nil, nil, fmt.Errorf("browser: DOM.getDocument root gave %v", docFields["root"])
-	}
-	root := rootFields["nodeId"]
-	found, err := p.cdp.Send("DOM.querySelector", map[string]any{"nodeId": root, "selector": selector})
-	if err != nil {
-		return nil, nil, fmt.Errorf("browser: DOM.querySelector %s: %w", selector, err)
-	}
-	foundFields, ok := found.(map[string]any)
-	if !ok {
-		return nil, nil, fmt.Errorf("browser: DOM.querySelector %s gave %v", selector, found)
-	}
-	node = foundFields["nodeId"]
-	if node == float64(0) {
-		return nil, nil, fmt.Errorf("browser: no element for %s", selector)
-	}
-	// transitions off until styles are flushed after the forced state is
-	// dropped: a state's last change must land while they are off (reference/apple.com/)
-	still, err = p.page.AddStyleTag(playwright.PageAddStyleTagOptions{Content: playwright.String("*, *::before, *::after { transition: none !important; animation: none !important; }")})
-	if err != nil {
-		return nil, nil, fmt.Errorf("browser: still: %w", err)
-	}
-	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": state}); err != nil {
-		return nil, nil, errors.Join(fmt.Errorf("browser: force %v: %w", state, err), dropStill(still))
-	}
-	return node, still, nil
-}
-
-func dropStill(still playwright.ElementHandle) error {
-	if _, err := still.Evaluate(`e => { void document.body.offsetHeight; e.remove(); }`); err != nil {
-		return fmt.Errorf("browser: still: %w", err)
-	}
-	return nil
-}
-
-func (p *Page) releaseState(node any, still playwright.ElementHandle, state []string) error {
-	if _, err := p.cdp.Send("CSS.forcePseudoState", map[string]any{"nodeId": node, "forcedPseudoClasses": []string{}}); err != nil {
-		return fmt.Errorf("browser: unforce %v: %w", state, err)
-	}
-	return dropStill(still)
 }
 
 func DecodeReadValues(selector string, raw any) (map[string]string, error) {

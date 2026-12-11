@@ -42,37 +42,23 @@ type Surface struct {
 }
 
 type Set struct {
-	Name     string
-	Frame    Surface
-	Surfaces []Surface
+	Name  string
+	Frame Surface
 }
 
 var Sets = []Set{
-	{
-		Name: "site",
-		Surfaces: []Surface{
-			{"page", `<div class="cui-light">`, `</div>`},
-			{"dark", `<div class="cui-dark">`, `</div>`},
-		},
-	},
+	{Name: "site"},
 	{
 		Name:  "console",
 		Frame: Surface{Open: `<div class="cui-console-page">`, Close: `</div>`},
-		Surfaces: []Surface{
-			{"page", `<div class="cui-console-page">`, `</div>`},
-			{"dark", `<div class="cui-console-page cui-dark">`, `</div>`},
-			{"card", `<div class="cui-console-page"><div class="cui-console-card">`, `</div></div>`},
-			{"card dark", `<div class="cui-console-page cui-dark"><div class="cui-console-card">`, `</div></div>`},
-		},
 	},
 }
 
 type Part struct {
-	Set      string
-	Name     string
-	Dir      string
-	Frame    Surface
-	Surfaces []Surface
+	Set   string
+	Name  string
+	Dir   string
+	Frame Surface
 }
 
 // Parts returns components sorted by name, pinning CSS import order for equal-specificity rules.
@@ -87,7 +73,7 @@ func (r Repo) Parts() ([]Part, error) {
 			if !entry.IsDir() {
 				continue
 			}
-			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name(), Frame: set.Frame, Surfaces: set.Surfaces})
+			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name(), Frame: set.Frame})
 		}
 	}
 	slices.SortStableFunc(parts, func(left, right Part) int { return strings.Compare(left.Name, right.Name) })
@@ -163,10 +149,6 @@ func (r Repo) Compile(tools *pinned.Cache, sheet Sheet) (string, error) {
 		return "", err
 	}
 	return tailwindSource(tools, entry)
-}
-
-func (r Repo) CompileOwnSheet(tools *pinned.Cache, classes string) (string, error) {
-	return tailwindSource(tools, pinned.UtilitiesEntry(filepath.Join(r.Root, "utilities.css"), fmt.Sprintf("inline(%q)", classes)))
 }
 
 func (r Repo) Shipped(set string) (string, error) {

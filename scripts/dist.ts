@@ -1,11 +1,13 @@
 // npm run dist: writes dist/site.css, dist/console.css and zola/static/ciderui-zola.css with Tailwind (the lockfile's),
 // each set's sheet Tailwind's base, Inter, every part of the set by name, the set's slots, every class of the type and
-// of the parts' @utility rules, and every utility an example writes (decision 34). pw.ts runs it before each run, so a
-// run reads the stylesheets as the tree's CSS makes them.
+// of the parts' @utility rules, and every utility an example writes (decision 34), and the sweeps' own sheets
+// (test/harness/sheets.ts) into node_modules/.cache. pw.ts runs it before each run, so a run reads the stylesheets as
+// the tree's CSS makes them.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parts, root, sets } from "../test/harness/parts.ts";
+import { sweepDir, sweepSheets } from "../test/harness/sheets.ts";
 
 function utilities(sheet: string): string[] {
   return [...readFileSync(join(root, sheet), "utf8").matchAll(/^@utility (cui-[\w-]+)/gm)].map(([, name = ""]) => name);
@@ -50,6 +52,13 @@ export function buildDist(): void {
     });
     tailwind(join(root, "zola", "css", "ciderui-zola.css"), join(work, "ciderui-zola.css"));
     built.push([join(work, "ciderui-zola.css"), join(root, "zola", "static", "ciderui-zola.css")]);
+    mkdirSync(sweepDir, { recursive: true });
+    for (const [name, text] of Object.entries(sweepSheets)) {
+      const input = join(work, `${name}.sweep.css`);
+      writeFileSync(input, text);
+      tailwind(input, join(work, `${name}.sweep.out.css`));
+      built.push([join(work, `${name}.sweep.out.css`), join(sweepDir, `${name}.css`)]);
+    }
     for (const [from, to] of built) {
       renameSync(from, to);
     }
