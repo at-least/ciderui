@@ -132,8 +132,8 @@ public struct ConsoleButton: PhrasingPart {
       name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
     ) {
       attribute = CallSite(fileID: fileID, line: line).scriptData(
-        name: name, value: value, type: "ConsoleButton.ScriptData", owner: "the button",
-        own: OwnData.setters)
+        name: name, value: value, typeName: "ConsoleButton.ScriptData", owner: "the button",
+        setters: OwnData.setters)
     }
   }
 }

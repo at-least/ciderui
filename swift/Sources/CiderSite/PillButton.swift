@@ -89,8 +89,8 @@ public struct PillButton: PhrasingPart {
       name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
     ) {
       attribute = CallSite(fileID: fileID, line: line).scriptData(
-        name: name, value: value, type: "PillButton.ScriptData", owner: "the pill",
-        own: OwnData.setters)
+        name: name, value: value, typeName: "PillButton.ScriptData", owner: "the pill",
+        setters: OwnData.setters)
     }
   }
 }

@@ -36,16 +36,16 @@ package struct CallSite: Sendable {
   }
 
   /// Decision 96: a page's script data on a part, refused where its name is one the part writes, whether it writes it
-  /// this time or not, as the part's stylesheet would draw it. `own` maps each such name to the parameter that writes
-  /// it, which the refusal names (decision 115).
+  /// this time or not, as the part's stylesheet would draw it. `setters` maps each such name to the parameter that
+  /// writes it, which the refusal names (decision 115).
   package func scriptData(
-    name: StaticString, value: String, type: String, owner: String, own: [String: String]
+    name: StaticString, value: String, typeName: String, owner: String, setters: [String: String]
   ) -> DataAttribute {
     let text = name.description
-    let setter = own[text]
+    let setter = setters[text]
     require(
       setter == nil,
-      "\(type) name \"\(text)\": data-\(text) is \(owner)'s own, set by \(setter ?? ""); give the page's script a name of its own"
+      "\(typeName) name \"\(text)\": data-\(text) is \(owner)'s own, set by \(setter ?? ""); give the page's script a name of its own"
     )
     return DataAttribute(name: name, value: value, fileID: fileID, line: line)
   }
