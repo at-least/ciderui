@@ -1,6 +1,6 @@
 # Touch targets
 
-Is every control a finger presses big enough? The HIG's control sizes (Accessibility, Mobility, read 2026-10-29 from developer.apple.com's JSON for the page): on iOS 44x44pt by default, 28x28pt at least; on macOS 28x28pt, 20x20pt at least. App Store Connect's toolkit draws its controls 30px whatever the screen (its tokens name no larger control on its mobile page scale, `../asc/results/tokens.go`).
+Is every control a finger presses big enough? The HIG's control sizes (Accessibility, Mobility, read 2026-10-29 from developer.apple.com's JSON for the page): on iOS 44x44pt by default, 28x28pt at least; on macOS 28x28pt, 20x20pt at least. App Store Connect's toolkit draws its controls 30px whatever the screen (its tokens name no larger control on its mobile page scale: the whole record of them, asc's results/tokens.go, is in git history at 66eef66f).
 
 `test/touch/touch.spec.ts` hit-tests the target of each control in every component's example on a 390px touch screen in Chromium (its comments hold the method) and fails while one is under 44pt, naming each.
 

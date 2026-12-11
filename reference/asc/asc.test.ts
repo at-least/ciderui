@@ -1,0 +1,258 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { root } from "../../test/harness/parts.ts";
+import { readsIn } from "../records.ts";
+import {
+  canonical,
+  digest,
+  fillPath,
+  holdsIDOrAddress,
+  ident,
+  maskPathIDs,
+  pageCall,
+  pageRecord,
+  probeReader,
+  readOf,
+  recordsDir,
+  save,
+  specGiven,
+  tokensReader,
+  tokensRecord,
+  unwrap,
+  verify,
+  wrongPage,
+} from "./asc.ts";
+import { tokens as tokensRecorded } from "./records/tokens.ts";
+import { specs } from "./pages.ts";
+import type { Spec } from "./pages.ts";
+
+const probeSpec: Spec = {
+  path: "/apps/<app>/overview",
+  width: 1920,
+  probes: [{ name: "title", select: "h1", props: ["font-size"], box: true }],
+};
+const validProbes = { title: { html: "h1", styles: { "font-size": "24px" }, box: { width: 120, height: 29.5 } } };
+
+// a result as the page's reader hands it back, with its digests as the page computes them
+function handed(spec: Spec, path: string, key: string, read: unknown, reader: string): Record<string, unknown> {
+  const result = {
+    path,
+    window: [spec.width, 907, 2],
+    browser: "Chrome/154.0.0.0",
+    date: "2026-10-24T03:56:03.339Z",
+    [key]: read,
+    probesDigest: digest(canonical(specGiven(spec))),
+    readerDigest: digest(reader),
+  };
+  return { ...result, sha256: digest(canonical(result)) };
+}
+
+test("canonical sorts keys as the page's canon() does, in UTF-16 order, and digest is SHA-256 as numbers", () => {
+  assert.equal(
+    canonical({ b: [1, { d: "x", c: null }], a: "é", "\u{1F600}": 1, "￿": 2 }),
+    '{"a":"é","b":[1,{"c":null,"d":"x"}],"\u{1F600}":1,"￿":2}',
+  );
+  assert.deepEqual(digest("").slice(0, 4), [227, 176, 196, 66]);
+});
+
+test("a result the page handed back passes, its ok line naming what was read", () => {
+  assert.deepEqual(
+    verify("overview", probeSpec, handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader)),
+    {
+      ok: "ok overview: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z",
+    },
+  );
+  const tokens: Spec = {
+    path: "/apps/<app>/overview",
+    width: 1920,
+    tokens: { prefixes: ["--tb-color-"], exclude: [] },
+  };
+  assert.deepEqual(
+    verify(
+      "tokens",
+      tokens,
+      handed(tokens, tokens.path, "tokens", { "--tb-color-bg": "rgb(255, 255, 255)" }, tokensReader),
+    ),
+    { ok: "ok tokens: 1 tokens, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z" },
+  );
+});
+
+test("a result is refused for each thing wrong with it", () => {
+  const tampered = { ...handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader), sha256: digest("x") };
+  assert.deepEqual(verify("overview", probeSpec, tampered), {
+    fails: ["the result is not what the page handed back (its digest differs)"],
+  });
+  const bad = handed(probeSpec, "/apps/123456/other", "probes", { title: null, leak: "user@example.com" }, "other");
+  assert.deepEqual(verify("overview", probeSpec, bad), {
+    fails: [
+      "the page ran another reader than reader.js",
+      "read on /apps/123456/other, not /apps/<app>/overview",
+      "title matched nothing",
+      "it holds what may be the account's: an id or an address",
+    ],
+  });
+  const other: Spec = { ...probeSpec, probes: [{ name: "title", select: "h2", props: [] }] };
+  assert.deepEqual(verify("overview", probeSpec, handed(other, probeSpec.path, "probes", validProbes, probeReader)), {
+    fails: ["the page was given other probes than pages.ts's overview"],
+  });
+  const narrow: Spec = { ...probeSpec, width: 390 };
+  assert.deepEqual(verify("overview", narrow, handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader)), {
+    fails: ["read in a window 1920,907,2, not pages.ts's overview's 390 wide"],
+  });
+  assert.deepEqual(verify("overview", probeSpec, handed(probeSpec, probeSpec.path, "probes", ["title"], probeReader)), {
+    fails: ["probes is not an object"],
+  });
+  const tokens: Spec = { path: "/a", width: 1920, tokens: { prefixes: ["--tb-color-", "--tb-font-"], exclude: [] } };
+  assert.deepEqual(verify("tokens", tokens, handed(tokens, "/a", "tokens", { "--tb-color-bg": "" }, tokensReader)), {
+    fails: ["--tb-color-bg matched nothing", "no token begins --tb-font-"],
+  });
+});
+
+test("nothing of the account: no id of six digits but a fraction's, no UUID, no address", () => {
+  const cases: [string, boolean][] = [
+    [`/apps/<app>{"font-size":"14px","line-height":"1.428571"}`, false],
+    ["height: 12345px", false],
+    ["/apps/123456", true],
+    ["abcdefab-cdef-abcd-efab-cdefabcdefab", true],
+    ["line-height: 1.428571", false],
+    ["owner@example.com", true],
+  ];
+  for (const [text, want] of cases) {
+    assert.equal(holdsIDOrAddress(text), want, text);
+  }
+  assert.equal(maskPathIDs("/teams/11111111-2222-3333-4444-555555555555/apps/1234567/x"), "/teams/<team>/apps/<app>/x");
+  assert.equal(fillPath("/teams/<team>/apps/<app>", { app: "1", team: "t" }, "ids.json"), "/teams/t/apps/1");
+  assert.throws(() => fillPath("/apps/<app>", {}, "ids.json"), { message: "ids.json has no asc.app for /apps/<app>" });
+});
+
+test("the page is given the spec's probes or tokens with the reader's own text", () => {
+  assert.ok(pageCall("button", probeSpec).startsWith(`(${probeReader})([{"name":"title"`));
+  const call = pageCall("tokens", specs["tokens"] ?? probeSpec);
+  assert.ok(call.startsWith(`(${tokensReader})({"prefixes":["--tb-meta-"`) && call.endsWith(`, "tokens.json")`), call);
+  assert.ok(probeReader.startsWith("async function reader(probes) {") && probeReader.endsWith("}"));
+});
+
+test("a record holds the probes its readers read, and refuses one the result lacks", () => {
+  const read = readOf("hover-row", handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader));
+  const text = pageRecord(read, new Set(["title"]));
+  assert.ok(text.includes(`export const hoverRow = {`));
+  assert.ok(
+    text.includes(
+      `    "title": {\n      styles: {\n        "font-size": "24px",\n      },\n      box: { width: 120, height: 29.5 },\n`,
+    ),
+    text,
+  );
+  assert.throws(() => pageRecord(read, new Set(["gone"])), {
+    message: `asc(hoverRow, "gone"): the hover-row page's result has no such probe`,
+  });
+  assert.equal(ident("testflight-narrow"), "testflightNarrow");
+});
+
+test("the tokens record holds the tokens named and every one a literal ending in - starts, in the result's order", () => {
+  const read = readOf(
+    "tokens",
+    handed(probeSpec, "/a", "tokens", { "--tb-a-2": "2", "--tb-b": "b", "--tb-a-1": "1", "--tb-c": "c" }, tokensReader),
+  );
+  const text = tokensRecord(read, new Set(["a-", "c", "font-size"])) ?? "";
+  assert.ok(text.includes(`    "a-2": "2",\n    "a-1": "1",\n    "c": "c",\n  },`), text);
+  assert.equal(tokensRecord(read, new Set(["font-size"])), undefined);
+});
+
+test("every record is what its readers read: each page a reader imports, each probe one it names", async () => {
+  const reads = readsIn(root);
+  const files = readdirSync(recordsDir).filter((file) => file.endsWith(".ts") && file !== "tokens.ts");
+  const pages = new Set(files.map((file) => ident(file.replace(/\.ts$/, ""))));
+  assert.deepEqual(pages, new Set(reads.asc.keys()), "a record no reader imports, or a page read with no record");
+  for (const file of files) {
+    const module: unknown = await import(pathToFileURL(join(recordsDir, file)).href);
+    const id = ident(file.replace(/\.ts$/, ""));
+    assert.ok(typeof module === "object" && module !== null && id in module);
+    const page: unknown = Object.entries(module).find(([key]) => key === id)?.[1];
+    assert.ok(typeof page === "object" && page !== null && "probes" in page);
+    const probes = page.probes;
+    assert.ok(typeof probes === "object" && probes !== null);
+    assert.deepEqual(
+      new Set(Object.keys(probes)),
+      reads.asc.get(id),
+      `${file}: node reference/asc/probe.ts --run ${file.replace(/\.ts$/, "")}`,
+    );
+  }
+});
+
+test("every spec reads a probe or a token prefix", () => {
+  for (const [name, spec] of Object.entries(specs)) {
+    assert.ok("tokens" in spec ? spec.tokens.prefixes.length > 0 : spec.probes.length > 0, name);
+  }
+});
+
+test("a page the sign-in sent elsewhere is named with its ids masked, never an id", () => {
+  assert.equal(
+    wrongPage("apps", probeSpec, "/apps/1234567/overview", "https://appstoreconnect.apple.com/apps/1234567/overview"),
+    undefined,
+  );
+  assert.equal(
+    wrongPage(
+      "apps",
+      probeSpec,
+      "/apps/1234567/overview",
+      "https://idmsa.apple.com/teams/11111111-2222-3333-4444-555555555555/apps/1234567",
+    ),
+    "apps: not on /apps/<app>/overview (sent to idmsa.apple.com/teams/<team>/apps/<app>): sign in again (node reference/asc/probe.ts --login)",
+  );
+});
+
+test("the reader's output is its result with its sha256 beside it, or refused", () => {
+  assert.deepEqual(unwrap("a", { result: { path: "/a" }, sha256: [1] }), { path: "/a", sha256: [1] });
+  assert.throws(() => unwrap("a", { result: { path: "/a" } }), {
+    message: "a: the reader handed back no result and sha256",
+  });
+  assert.throws(() => unwrap("a", { sha256: [1] }), { message: "a: the reader handed back no result and sha256" });
+});
+
+test("save writes nothing of a result that fails, and the record its readers read of one that passes", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ciderui-asc-"));
+  const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
+  const tampered = { ...handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader), sha256: digest("x") };
+  assert.deepEqual(await save("hover-row", probeSpec, tampered, reads, dir), {
+    pass: false,
+    lines: ["FAIL hover-row: the result is not what the page handed back (its digest differs)"],
+  });
+  assert.deepEqual(readdirSync(dir), []);
+  const passed = await save(
+    "hover-row",
+    probeSpec,
+    handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader),
+    reads,
+    dir,
+  );
+  assert.equal(passed.pass, true);
+  assert.deepEqual(readdirSync(dir), ["hover-row.ts"]);
+  assert.ok(
+    readFileSync(join(dir, "hover-row.ts"), "utf8").includes(
+      '    title: {\n      styles: {\n        "font-size": "24px",',
+    ),
+  );
+  const unread = await save(
+    "crashes",
+    probeSpec,
+    handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader),
+    reads,
+    dir,
+  );
+  assert.deepEqual(unread.lines.at(-1), "crashes: no look table or sweep reads it: nothing written");
+});
+
+test("the tokens record holds each token a reader names, or one a literal ending in - starts, and no other", () => {
+  const { tokens: named } = readsIn(root);
+  const prefixes = [...named].filter((literal) => literal.endsWith("-"));
+  for (const token of Object.keys(tokensRecorded.tokens)) {
+    assert.ok(
+      named.has(token) || prefixes.some((prefix) => token.startsWith(prefix)),
+      `records/tokens.ts holds ${token}, which no reader names: node reference/asc/probe.ts --run tokens`,
+    );
+  }
+});

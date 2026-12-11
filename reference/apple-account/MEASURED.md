@@ -26,8 +26,4 @@ Chrome 154 on Linux, its window 1920 by 898 at 2 device pixels; read 2026-10-23 
 - The other sections (personal information, devices, privacy not read; payment, subscriptions and family never opened).
 - A narrower window: Claude in Chrome's resize does not take (`../asc/`).
 
-```sh
-go run ./reference/apple-account <spec>                 # the script to run in the page
-go run ./reference/apple-account --save <spec> <file>   # check what it handed back, write results/<spec>.go
-go run ./reference/apple-account --check <spec>         # check results/<spec>.go
-```
+The probe that read it (`go run ./reference/apple-account`, its specs and its records) was deleted on 2026-12-11, no check reading it: they are in git history at 66eef66f, under `reference/apple-account/`.

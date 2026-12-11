@@ -1,4 +1,4 @@
-// Ported by go run ./scripts/port-records from reference/asc/results/hover-row.go: the probes a look table or a sweep reads.
+// Written by node reference/asc/probe.ts from App Store Connect's hover-row page: the probes a look table or a sweep reads.
 import type { AscPage } from "../../../test/harness/record.ts";
 
 export const hoverRow = {

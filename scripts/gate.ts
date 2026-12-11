@@ -32,11 +32,11 @@ export const steps: readonly Step[] = [
   {
     name: "records",
     command: ["go", "run", "./scripts/port-records"],
-    mend: "a look table or a sweep reads a probe or a token the Go records do not hold",
+    mend: "a look table or a sweep reads a probe the Go apple.com records do not hold",
   },
   {
     name: "records ported",
-    command: ["git", "status", "--porcelain", "--", "reference/apple.com/records", "reference/asc/records"],
+    command: ["git", "status", "--porcelain", "--", "reference/apple.com/records"],
     // a record staged is a record kept: the gate runs before its commit
     passes: (stdout) => stdout.split("\n").every((line) => line === "" || line[1] === " "),
     mend: "go run ./scripts/port-records wrote the records above anew: look at the change and git add it with the table or test that reads it",

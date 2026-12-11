@@ -1,0 +1,38 @@
+async function tokens(spec, file) {
+  const canon = (x) => Array.isArray(x) ? `[${x.map(canon).join(',')}]`
+    : x && typeof x === 'object' ? `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${canon(x[k])}`).join(',')}}`
+    : JSON.stringify(x);
+  const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))];
+  const names = new Set();
+  const walk = (rules) => {
+    for (const r of rules) {
+      if (r.cssRules) walk(r.cssRules);
+      if (r.selectorText === ':root') for (const p of r.style) if (p.startsWith('--tb-')) names.add(p);
+    }
+  };
+  for (const s of document.styleSheets) walk(s.cssRules);
+  const excludes = spec.exclude.map((e) => new RegExp(e));
+  const root = getComputedStyle(document.documentElement);
+  const read = {};
+  for (const n of [...names].sort()) {
+    if (!spec.prefixes.some((p) => n.startsWith(p)) || excludes.some((e) => e.test(n))) continue;
+    read[n] = root.getPropertyValue(n).trim();
+  }
+  const result = {
+    path: location.pathname.replace(/\d{6,}/g, '<app>').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '<team>'),
+    window: [innerWidth, innerHeight, devicePixelRatio],
+    browser: navigator.userAgent.match(/Chrome\/[\d.]+/)[0],
+    date: new Date().toISOString(),
+    tokens: read,
+    probesDigest: await sha(canon(spec)),
+    readerDigest: await sha(tokens.toString()),
+  };
+  const text = JSON.stringify({ ...result, sha256: await sha(canon(result)) }, null, 1) + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = file;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  return { count: Object.keys(read).length, bytes: text.length };
+}

@@ -23,8 +23,4 @@ Chrome 154 on Linux, its window 1920 by 898 at 2 device pixels; read 2026-10-23 
 - Dark, which the site has: read light only.
 - Any width but 1920px.
 
-```sh
-go run ./reference/developer-account <spec>                 # the script to run in the page
-go run ./reference/developer-account --save <spec> <file>   # check what it handed back, write results/<spec>.go
-go run ./reference/developer-account --check <spec>         # check results/<spec>.go
-```
+The probe that read it (`go run ./reference/developer-account`, its specs and its records) was deleted on 2026-12-11, no check reading it: they are in git history at 66eef66f, under `reference/developer-account/`.

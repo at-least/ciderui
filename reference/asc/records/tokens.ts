@@ -1,4 +1,4 @@
-// Ported by go run ./scripts/port-records from reference/asc/results/tokens.go: the tokens a look table or a sweep names.
+// Written by node reference/asc/probe.ts from App Store Connect's toolkit: the tokens a look table or a sweep names.
 import type { AscTokens } from "../../../test/harness/record.ts";
 
 export const tokens = {

@@ -25,6 +25,7 @@
     "*.ts",
     "components/*/*/*.ts",
     "test/**/*.ts",
+    "reference/*.ts",
     "reference/*/records/*.ts",
     "reference/*/*.ts",
     "scripts/**/*.ts"

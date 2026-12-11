@@ -157,7 +157,7 @@ linters:
           msg: compare with == or slices.Equal, maps.Equal
         - pkg: ^github\.com/mxschmitt/playwright-go$
           pattern: ^playwright\.Run$
-          msg: launch Playwright only in internal/probe or internal/signedin
+          msg: launch Playwright only in internal/probe
         - pkg: ^log/slog$
           pattern: ^slog\.(New|NewJSONHandler|NewTextHandler|NewLogLogger|Default|SetDefault|SetLogLoggerLevel)$
           msg: the logger is made once in main and passed down; a test's is its own
@@ -172,8 +172,8 @@ linters:
       - path: ^(go/cmd/[^/]+|scripts/[^/]+|reference/[^/]+)/[^/]+\.go$
         linters: [forbidigo]
         text: (package main alone|context\.Background starts in main)
-      # internal/probe and internal/signedin are the two Playwright runners (internal/browser launches through probe.Launch)
-      - path: ^internal/(probe|signedin)/[^/]+\.go$
+      # internal/probe is the Playwright runner (internal/browser launches through probe.Launch)
+      - path: ^internal/probe/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
       # internal/harness is the sweeps' own harness (CIDERUI_CONTAINER; Tools builds the pinned tools a test reads)
@@ -185,7 +185,7 @@ linters:
         linters: [forbidigo]
         text: package main alone
       # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; transition settling in the probes and first-match selectors rely on their semantics
-      - path: ^(internal/(browser|probe|signedin)|reference/.+)/[^/]+\.go$
+      - path: ^(internal/(browser|probe)|reference/.+)/[^/]+\.go$
         linters: [staticcheck]
         text: 'SA1019: .*playwright-go\.(Page|Frame)\)\.(WaitForTimeout|Click|Dblclick|Hover) is deprecated'
       # a function literal taking *testing.T is a subtest or table row, where t.Helper() would attribute failures to the loop

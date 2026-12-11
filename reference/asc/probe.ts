@@ -1,0 +1,177 @@
+// node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>: App Store Connect's pages read in
+// a Chrome the owner signed in to (no headless browser can sign in), run by hand, as a run changes the record. Its
+// pages hold the account's data, so the Chrome profile, its cookies and ids.json (the account's app and team, which a
+// spec's path names <app> and <team>) stay outside the repository, in ~/Library/Application Support/ciderui-signed-in.
+//
+//	--login              a Chrome window to sign in in; its cookies are kept until it is quit
+//	--run <spec>         the spec's page read (pages.ts) and its record written
+//	<spec>               the script that reads the spec's page, to paste into its console by hand
+//	--save <spec> <file> the record written from what that script handed back (a tokens spec downloads its file)
+//
+// What the page hands back is written only once it passes (asc.ts's verify: its digests, its path and window, every
+// probe matched, nothing of the account), and only as the records a look table or a sweep reads (reference/records.ts):
+// records/<spec>.ts the probes they read, records/tokens.ts the tokens they name. A run of a spec no reader reads
+// writes nothing and says so; a probe a reader names that the page did not hand back fails the run.
+import { readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+import type { BrowserContext } from "@playwright/test";
+import { root } from "../../test/harness/parts.ts";
+import { readsIn } from "../records.ts";
+import { fillPath, isObject, pageCall, recordsDir, save, unwrap, wrongPage } from "./asc.ts";
+import { specs } from "./pages.ts";
+import type { Spec } from "./pages.ts";
+
+const origin = "https://appstoreconnect.apple.com";
+const profile = join(homedir(), "Library", "Application Support", "ciderui-signed-in");
+const cookiesFile = join(profile, "cookies.json");
+const idsFile = join(profile, "ids.json");
+// a desktop's window, where the sign-in page fits
+const loginWidth = 1920;
+// ms waited after a page's text appears
+const textSettles = 3000;
+
+function specOf(name: string | undefined): Spec {
+  const spec = name === undefined ? undefined : specs[name];
+  if (name === undefined || spec === undefined) {
+    throw new Error(`${name === undefined ? "no spec" : `no spec ${name}`}: one of ${Object.keys(specs).join(", ")}`);
+  }
+  return spec;
+}
+
+function readJSON(path: string): unknown {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+function ids(): Record<string, string> {
+  const all = readJSON(idsFile);
+  const asc = isObject(all) ? all["asc"] : undefined;
+  return isObject(asc)
+    ? Object.fromEntries(Object.entries(asc).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+    : {};
+}
+
+// a window of the signed-in profile's Chrome; the caller closes it
+function chrome(width: number): Promise<BrowserContext> {
+  return chromium.launchPersistentContext(profile, {
+    channel: "chrome",
+    headless: false,
+    viewport: { width, height: 907 },
+    deviceScaleFactor: 2,
+  });
+}
+
+// Apple's session cookies have no expiry and Chrome drops them on quit, so --login keeps them and each launch restores
+// them
+async function restoreCookies(context: BrowserContext): Promise<void> {
+  const cookies = readJSON(cookiesFile);
+  if (Array.isArray(cookies)) {
+    await context.addCookies(cookies);
+  }
+}
+
+async function login(): Promise<void> {
+  const context = await chrome(loginWidth);
+  await restoreCookies(context);
+  const page = context.pages()[0] ?? (await context.newPage());
+  await page.goto(origin);
+  console.log(`sign in to ${origin} in the window, then quit Chrome`);
+  const closed = new Promise<void>((resolve) => {
+    context.once("close", () => {
+      resolve();
+    });
+  });
+  // every 5 s while the window is open: closing a macOS Chrome window leaves the process alive, closing nothing
+  const keep = setInterval(() => {
+    context.cookies().then(
+      (cookies) => {
+        writeFileSync(cookiesFile, JSON.stringify(cookies), { mode: 0o600 });
+      },
+      (error: unknown) => {
+        console.error("keep cookies:", error);
+      },
+    );
+  }, 5000);
+  await closed;
+  clearInterval(keep);
+}
+
+// what the page's reader handed back: the result with its sha256 beside it, as a record's file holds it
+async function run(name: string, spec: Spec): Promise<unknown> {
+  const path = fillPath(spec.path, ids(), idsFile);
+  const context = await chrome(spec.width);
+  try {
+    await restoreCookies(context);
+    const page = context.pages()[0] ?? (await context.newPage());
+    await page.goto(origin + path, { waitUntil: "load", timeout: 120_000 });
+    // App Store Connect renders its body by script about 2 s after load
+    await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
+    await page.waitForTimeout(textSettles);
+    // nothing is written from a page the sign-in sent elsewhere
+    const wrong = wrongPage(name, spec, path, page.url());
+    if (wrong !== undefined) {
+      throw new Error(wrong);
+    }
+    if ("tokens" in spec) {
+      const [download] = await Promise.all([page.waitForEvent("download"), page.evaluate(pageCall(name, spec))]);
+      return JSON.parse(readFileSync(await download.path(), "utf8"));
+    }
+    return unwrap(
+      name,
+      JSON.parse(String(await page.evaluate(`${pageCall(name, spec)}.then((v) => JSON.stringify(v))`))),
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+async function saved(name: string, spec: Spec, file: unknown): Promise<boolean> {
+  const { pass, lines } = await save(name, spec, file, readsIn(root), recordsDir);
+  for (const line of lines) {
+    console.log(line);
+  }
+  return pass;
+}
+
+const usage = "usage: node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>";
+
+async function main(args: readonly string[]): Promise<boolean> {
+  const [verb, name, file, ...rest] = args;
+  if (rest.length > 0) {
+    throw new Error(usage);
+  }
+  if (verb === "--login" && name === undefined) {
+    await login();
+    return true;
+  }
+  if (verb === "--run" && name !== undefined && file === undefined) {
+    const spec = specOf(name);
+    return saved(name, spec, await run(name, spec));
+  }
+  if (verb === "--save" && name !== undefined && file !== undefined) {
+    return saved(name, specOf(name), JSON.parse(readFileSync(file, "utf8")));
+  }
+  if (verb !== undefined && !verb.startsWith("--") && name === undefined) {
+    console.log(`await ${pageCall(verb, specOf(verb))}`);
+    return true;
+  }
+  console.error(usage);
+  process.exit(2);
+}
+
+if (import.meta.main) {
+  try {
+    process.exit((await main(process.argv.slice(2))) ? 0 : 1);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}

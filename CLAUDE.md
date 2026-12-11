@@ -29,9 +29,10 @@ is written for agents.
   change to theme.css or a set's slots; `test/stylesheets/` fails until it is run.
 - `go run ./scripts/port-records` — writes the records the look tables and the sweeps
   (`test/**/*.ts` but `test/harness/`) read from the Go records: `reference/apple.com/records/` (the
-  probes of `record(...)` calls of a page imported from there), `reference/asc/records/` (of
-  `asc(...)` calls) and its `tokens.ts` (each toolkit token a reader names in a string literal, and
-  every one a literal ending in `-` starts). Run after a reader names a new probe or token.
+  probes of `record(...)` calls of a page imported from there). Run after a reader names a new probe.
+- `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
+  signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
+  the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.
 - `node reference/tracking/probe.ts derive|tables|analyze|run` — the tracking probe
   (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;

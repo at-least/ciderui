@@ -5,13 +5,11 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"testing"
 )
 
 func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
-	signedIn := regexp.MustCompile(`/reference/(asc|apple-account|developer-account|feedback-assistant)/`)
 	files, err := filepath.Glob("../../reference/*/results/*.json")
 	if err != nil {
 		t.Fatalf("glob reference records: %v", err)
@@ -20,11 +18,6 @@ func TestReferenceRecordsRoundTripByteForByte(t *testing.T) {
 		t.Fatalf("found %d reference records, want at least 50", len(files))
 	}
 	for _, file := range files {
-		// the signed-in sites' records are written in the reader's browser, not by
-		// a probe here, some of their objects on one line
-		if signedIn.MatchString(file) {
-			continue
-		}
 		raw, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatalf("read %s: %v", file, err)

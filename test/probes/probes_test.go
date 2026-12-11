@@ -37,15 +37,12 @@ var probes = []probe{
 }
 
 var notRun = map[string]string{
-	"anchor":             "reads apple.com live",
-	"apple-account":      "reads Apple Account live, signed in",
-	"apple.com":          "reads apple.com live (its report step prints what it read)",
-	"asc":                "reads App Store Connect live, signed in",
-	"developer-account":  "reads the developer account live, signed in",
-	"feedback-assistant": "reads Feedback Assistant live, signed in",
-	"icons":              "reads apple.com live",
-	"press":              "reads apple.com live, in TypeScript",
-	"tracking":           "reads apple.com live (derive and tables read what it wrote)",
+	"anchor":    "reads apple.com live",
+	"apple.com": "reads apple.com live (its report step prints what it read)",
+	"asc":       "reads App Store Connect live, signed in, in TypeScript",
+	"icons":     "reads apple.com live",
+	"press":     "reads apple.com live, in TypeScript",
+	"tracking":  "reads apple.com live (derive and tables read what it wrote)",
 }
 
 func TestProbes(t *testing.T) {

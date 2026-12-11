@@ -1,4 +1,4 @@
-// Ported by go run ./scripts/port-records from reference/asc/results/hover-button.go: the probes a look table or a sweep reads.
+// Written by node reference/asc/probe.ts from App Store Connect's hover-button page: the probes a look table or a sweep reads.
 import type { AscPage } from "../../../test/harness/record.ts";
 
 export const hoverButton = {
