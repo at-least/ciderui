@@ -27,9 +27,8 @@ const (
 	chromeDockerfile = "reference/chrome.Dockerfile"
 )
 
-// -count=1: go test's cache knows nothing of the browser. The test directories are named one by one: test/probes
-// runs reference/'s local-page probes again, whose waits a slow machine can fail, and no commit's gate fails on
-// that (decision 64)
+// -count=1: go test's cache knows nothing of the browser. The test directories are named one by one, as ./... would
+// take packages no browser test is in
 var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./zola"}
 
 // the files the image's build reads: test/Dockerfile.dockerignore admits these
@@ -44,7 +43,7 @@ func chromeBaseTag(id string) string {
 }
 
 func switches(chrome string) (bool, error) {
-	return records.Switch(records.ChromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+records.ChromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
+	return records.Switch(records.ChromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+records.ChromeEnv+"=1 go run ./scripts/docker node reference/apple.com/probe.ts <page>")
 }
 
 func main() {

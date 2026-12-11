@@ -20,7 +20,6 @@ formatters:
     generated: lax
     paths:
       - ^go/lucide/lucide\.go$
-      - ^reference/.+/results/.*\.go$
 linters:
   default: none
   enable: [govet, staticcheck, unused, errcheck, exhaustive, errorlint, nilerr, forbidigo, depguard, revive, recvcheck, gocritic, nakedret, containedctx, forcetypeassert, ireturn, perfsprint, gosec, thelper, gochecknoinits, sloglint]
@@ -49,15 +48,13 @@ linters:
     nakedret:
       max-func-lines: 5
     ireturn:
-      # ojson.Value is internal/ojson's sealed JSON AST interface; probe.Page abstracts Safari WebDriver and Playwright; playwright-go exposes Page, BrowserContext, Frame and ElementHandle only as interfaces
+      # playwright-go exposes Page, BrowserContext, Frame and ElementHandle only as interfaces
       allow:
         - anon
         - error
         - empty
         - stdlib
         - generic
-        - 'github\.com/at-least/ciderui/internal/ojson\.Value'
-        - 'github\.com/at-least/ciderui/internal/probe\.Page'
         - 'github\.com/mxschmitt/playwright-go\.(Page|BrowserContext|Frame|ElementHandle)'
     perfsprint:
       int-conversion: false
@@ -108,11 +105,9 @@ linters:
             - "!**/scripts/docker/*.go"
             - "!**/scripts/gate/*.go"
             - "!**/internal/pinned/*.go"
-            - "!**/internal/probe/*.go"
-            - "!**/internal/xcuitest/*.go"
           deny:
             - pkg: os/exec
-              desc: run outside programs only in package main (scripts/{docker,gate,safari}) or their own access package (internal/pinned, internal/probe, internal/xcuitest)
+              desc: run outside programs only in package main (scripts/{docker,gate,safari}) or their own access package (internal/pinned)
         log:
           files:
             - $all
@@ -156,7 +151,7 @@ linters:
           msg: compare with == or slices.Equal, maps.Equal
         - pkg: ^github\.com/mxschmitt/playwright-go$
           pattern: ^playwright\.Run$
-          msg: launch Playwright only in internal/probe
+          msg: launch Playwright only in internal/browser
         - pkg: ^log/slog$
           pattern: ^slog\.(New|NewJSONHandler|NewTextHandler|NewLogLogger|Default|SetDefault|SetLogLoggerLevel)$
           msg: the logger is made once in main and passed down; a test's is its own
@@ -168,11 +163,11 @@ linters:
         linters: [revive]
         text: 'stutters; consider calling this'
       # package main is the command boundary: it reads the environment and starts the context
-      - path: ^(go/cmd/[^/]+|scripts/[^/]+|reference/[^/]+)/[^/]+\.go$
+      - path: ^(go/cmd/[^/]+|scripts/[^/]+)/[^/]+\.go$
         linters: [forbidigo]
         text: (package main alone|context\.Background starts in main)
-      # internal/probe is the Playwright runner (internal/browser launches through probe.Launch)
-      - path: ^internal/probe/[^/]+\.go$
+      # internal/browser is the Playwright runner of the Go tests that remain
+      - path: ^internal/browser/[^/]+\.go$
         linters: [forbidigo]
         text: launch Playwright only in
       # internal/harness is the sweeps' own harness (CIDERUI_CONTAINER; Tools builds the pinned tools a test reads)
@@ -183,8 +178,8 @@ linters:
       - path: _test\.go$
         linters: [forbidigo]
         text: package main alone
-      # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; transition settling in the probes and first-match selectors rely on their semantics
-      - path: ^(internal/(browser|probe)|reference/.+)/[^/]+\.go$
+      # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; the browser tests' first-match selectors rely on their semantics
+      - path: ^internal/browser/[^/]+\.go$
         linters: [staticcheck]
         text: 'SA1019: .*playwright-go\.(Page|Frame)\)\.(WaitForTimeout|Click|Dblclick|Hover) is deprecated'
       # a function literal taking *testing.T is a subtest or table row, where t.Helper() would attribute failures to the loop

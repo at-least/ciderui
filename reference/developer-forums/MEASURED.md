@@ -2,7 +2,7 @@
 
 The one Apple console-like site found that pages a list: the forums' post lists (`/forums/latest`), read for crashcart's pager and its view switch, where App Store Connect paged no list (`../asc/`). Signed out; read only: the pages reached by their address, nothing typed or posted.
 
-Chrome 156 on macOS, its window 1920 by 907 at 2 device pixels; read 2026-10-28 19:54 UTC. `pages/pager.js` ran in the page; `results/pager.json` holds what it returned, its `page-1` and `tabs` entries read by smaller scripts in the same session.
+Chrome 156 on macOS, its window 1920 by 907 at 2 device pixels; read 2026-10-28 19:54 UTC. pages/pager.js ran in the page; results/pager.json holds what it returned, its `page-1` and `tabs` entries read by smaller scripts in the same session.
 
 ## What it showed
 
@@ -13,3 +13,5 @@ Chrome 156 on macOS, its window 1920 by 907 at 2 device pixels; read 2026-10-28 
 ## Not measured
 
 - A phone's width; the last page (its next button's); a list with one page; hovered, pressed and focused states; the forums in dark (the site follows the system's).
+
+The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/developer-forums/`.

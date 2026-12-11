@@ -41,7 +41,7 @@ The probe behind the global nav's search, apple.com's flyout under the bar and i
 | Chromium 151, Linux | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | Firefox 153.0 (Playwright's), Linux, in its window on a virtual X display | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 
-Measured 2026-10-21 (`results/`; 1 to 21 first on 2026-10-19, in Chrome 155.0.8059.80), at 1440 by 900 (the simulator's phone at its own 402 by 714). Clicked as `../popover/` clicks: on the iOS simulator by the page's script (safaridriver's taps never click there), so there is no click outside the flyout and no key, and its button is never focused to give the focus back to; in Safari on the Mac its buttons by the keyboard (a button focused, Return), the bar's link and the curtain by its own click; by Playwright elsewhere.
+Measured 2026-10-21 (results/; 1 to 21 first on 2026-10-19, in Chrome 155.0.8059.80), at 1440 by 900 (the simulator's phone at its own 402 by 714). Clicked as `../popover/` clicks: on the iOS simulator by the page's script (safaridriver's taps never click there), so there is no click outside the flyout and no key, and its button is never focused to give the focus back to; in Safari on the Mac its buttons by the keyboard (a button focused, Return), the bar's link and the curtain by its own click; by Playwright elsewhere.
 
 What the probe found:
 
@@ -51,6 +51,8 @@ What the probe found:
 - Safari on the Mac draws a 17px scrollbar: the flyout is the page's width (`clientWidth`), not the window's.
 - The simulator's picture has the phone's status bar above the page (62px): the page's place in it is found from the bar's color with the flyout closed.
 
-In Firefox (2026-10-22) the pictures are the virtual display's pixels (`internal/probe`): Playwright's picture of a Firefox page leaves the curtain's blur out (the stripes' spread 76.5 under it, its ground drawn, the stripes sharp); read from the display the spread is 0, from 127.5 closed.
+In Firefox (2026-10-22) the pictures are the virtual display's pixels (the Go probe's): Playwright's picture of a Firefox page leaves the curtain's blur out (the stripes' spread 76.5 under it, its ground drawn, the stripes sharp); read from the display the spread is 0, from 127.5 closed.
 
 Not measured: Firefox on macOS, a real iPhone or iPad; a tap outside the flyout on a phone (no tap clicks on the simulator); the flyout's motion (the component's tests read it in Chromium).
+
+The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/search/`.

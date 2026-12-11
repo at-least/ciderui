@@ -359,11 +359,6 @@ test("a run's report lists the finger's press first, the question it waits on, t
   ]);
 });
 
-test("the screen's lock is the one internal/probe's Safari probes take, and the mini's xcodebuild", () => {
+test("the screen's lock is the one the mini's xcodebuild takes", () => {
   assert.equal(screenLockPath, join(homedir(), "Library", "Caches", "macos-ui-tests.lock"));
-  const probe = readFileSync(join(root, "internal", "probe", "probe.go"), "utf8");
-  assert.ok(
-    probe.includes(`filepath.Join(home, "Library", "Caches", "macos-ui-tests.lock")`),
-    `internal/probe names another lock than ${screenLockPath}`,
-  );
 });

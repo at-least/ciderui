@@ -10,7 +10,6 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/mxschmitt/playwright-go"
 )
@@ -39,19 +38,24 @@ func launch(tb testing.TB, inImage bool) (*Browser, error) {
 	if !inImage {
 		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
 	}
-	launched, err := probe.Launch("chromium", false)
+	driver, err := playwright.Run(&playwright.RunOptions{SkipInstallBrowsers: true})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("browser: playwright: %w", err)
+	}
+	// without it Chromium on Linux rounds each glyph's advance to a whole pixel
+	launched, err := driver.Chromium.Launch(playwright.BrowserTypeLaunchOptions{Args: []string{"--font-render-hinting=none"}})
+	if err != nil {
+		return nil, errors.Join(fmt.Errorf("browser: launch chromium: %w", err), driver.Stop())
 	}
 	tb.Cleanup(func() {
-		if err := launched.Browser.Close(); err != nil {
+		if err := launched.Close(); err != nil {
 			tb.Errorf("browser: close: %v", err)
 		}
-		if err := launched.Driver.Stop(); err != nil {
+		if err := driver.Stop(); err != nil {
 			tb.Errorf("browser: stop: %v", err)
 		}
 	})
-	return &Browser{browser: launched.Browser}, nil
+	return &Browser{browser: launched}, nil
 }
 
 type Options struct {

@@ -186,8 +186,8 @@ export function holdLight(marker: string, appearance: Appearance, owner: string)
 }
 
 // one run on the Mac's screen at a time: the lock every project's macOS UI tests take (the mini's xcodebuild, by
-// /usr/bin/lockf, which is flock(2)), internal/probe's Safari probes and reference/tracking/probe.ts's Safari runs, as
-// XCUITest clicks the one screen, a run switches the Mac's appearance and a Safari session quits a Safari another runs
+// /usr/bin/lockf, which is flock(2)) and reference/tracking/probe.ts's Safari runs, as XCUITest clicks the one screen,
+// a run switches the Mac's appearance and a Safari session quits a Safari another runs
 export const screenLockPath = join(homedir(), "Library", "Caches", "macos-ui-tests.lock");
 
 // holds the lock at path until the returned release, saying so through waiting while another holds it. A child lockf

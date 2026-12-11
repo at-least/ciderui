@@ -1,6 +1,6 @@
 # A dialog as the store's overlay
 
-The probe behind a dialog with no script (`cui-console-dialog` uses it), apple.com's store overlay (`../apple.com/`, `overlay:*`) on HTML's `<dialog>`, which needs no script: the page's button opens it with `command="show-modal"` and `commandfor`, a form's button (`method="dialog"`) closes it, Escape closes it. The dialog is the store's layer: fixed over the window, scrolling a panel taller than it, the page dimmed under it by its `::backdrop` and held (`:has()` on the root, `overflow: hidden`, as apple.com sets), fading in (`@starting-style`, 0.1s). The claims, each read by `dialog.js` on `page.html` (the modal's techniques at their smallest) after the browser's own click and keys:
+The probe behind a dialog with no script (`cui-console-dialog` uses it), apple.com's store overlay (`../apple.com/`, `overlay:*`) on HTML's `<dialog>`, which needs no script: the page's button opens it with `command="show-modal"` and `commandfor`, a form's button (`method="dialog"`) closes it, Escape closes it. The dialog is the store's layer: fixed over the window, scrolling a panel taller than it, the page dimmed under it by its `::backdrop` and held (`:has()` on the root, `overflow: hidden`, as apple.com sets), fading in (`@starting-style`, 0.1s). The claims, each read by dialog.js on page.html (the modal's techniques at their smallest) after the browser's own click and keys:
 
 1. the browser has the `command` attribute;
 2. the page's button opens the dialog as a modal one (`:modal`), with no script;
@@ -31,12 +31,6 @@ And a button in a form:
 | Chromium 151, Linux | ok | ok | ok | ok |
 | Firefox 153.0 (Playwright's), Linux, in its window on a virtual X display | ok | ok | ok | ok |
 
-Measured 2026-10-19, and again in every row 2026-10-22 with claims 13 and 14 (`results/`; Safari in front of the Mac throughout, `results/front-safari.log`), at 1440 by 900 (the simulator's phone at its own 402 by 714). Clicked as `../popover/` clicks: by the page's script on the iOS simulator (safaridriver's taps never click there), so its opener is never focused and there is no focus to give back, and no key is pressed; by the keyboard in Safari on the Mac (the button focused, Return); by Playwright elsewhere. Claim 7's point is above the panel's middle, not at the window's left edge: below 816px the panel is the window's width, and a point at its edge hits the panel. Not measured: Firefox on macOS, a real iPhone; a click on the layer, which closes apple.com's overlay by its script and nothing here.
+Measured 2026-10-19, and again in every row 2026-10-22 with claims 13 and 14 (results/; Safari in front of the Mac throughout, results/front-safari.log), at 1440 by 900 (the simulator's phone at its own 402 by 714). Clicked as `../popover/` clicks: by the page's script on the iOS simulator (safaridriver's taps never click there), so its opener is never focused and there is no focus to give back, and no key is pressed; by the keyboard in Safari on the Mac (the button focused, Return); by Playwright elsewhere. Claim 7's point is above the panel's middle, not at the window's left edge: below 816px the panel is the window's width, and a point at its edge hits the panel. Not measured: Firefox on macOS, a real iPhone; a click on the layer, which closes apple.com's overlay by its script and nothing here.
 
-## Running it
-
-```sh
-BROWSER=safari go run ./reference/dialog      # Safari quit first (internal/probe); and ios, chrome
-BROWSER=chromium go run ./reference/dialog
-BROWSER=firefox go run ./reference/dialog     # Playwright's Firefox (go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox)
-```
+The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/dialog/`.

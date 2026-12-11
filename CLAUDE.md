@@ -53,9 +53,6 @@ is written for agents.
   Swift gate. `swift run examples` writes every `components/*/*/examples/*.html` from
   `swift/Sources/examples` (decision 78): after a change of a part's markup, before the browser
   cases.
-- `go run ./scripts/docker go test -count=1 -tags browser ./test/probes` — runs `reference/`'s nine
-  local-page probes again in the image; a failure is a claim about its Chromium that no longer
-  holds, not a failing commit (decision 64). The probes that read a live site are run by hand.
 
 ## Working here
 

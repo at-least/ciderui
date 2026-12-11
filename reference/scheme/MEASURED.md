@@ -13,11 +13,6 @@ The probe behind ciderui's dark sections. apple.com's dark is a section's, not t
 | Chromium 151, Linux | light | dark | dark | light |
 | Firefox 153.0 (Playwright's), Linux | light | dark | dark | light |
 
-Each element's color and ground are exactly the pair's side (`rgb(29, 29, 31)` on `rgb(255, 255, 255)`, `rgb(245, 245, 247)` on `rgb(0, 0, 0)`); measured 2026-10-19 (`results/`), Firefox 2026-10-22 (Playwright's build, in its window on a virtual X display: `internal/probe`). The pairs are unregistered custom properties, whose computed value is the `light-dark()` itself, resolved where it is used. Not measured: Firefox on macOS.
+Each element's color and ground are exactly the pair's side (`rgb(29, 29, 31)` on `rgb(255, 255, 255)`, `rgb(245, 245, 247)` on `rgb(0, 0, 0)`); measured 2026-10-19 (results/), Firefox 2026-10-22 (Playwright's build, in its window on a virtual X display: the Go probe). The pairs are unregistered custom properties, whose computed value is the `light-dark()` itself, resolved where it is used. Not measured: Firefox on macOS.
 
-## Running it
-
-```sh
-BROWSER=safari go run ./reference/scheme      # and ios, chrome, firefox (Playwright's: go run github.com/mxschmitt/playwright-go/cmd/playwright install firefox)
-BROWSER=chromium go run ./reference/scheme
-```
+The probe that read this, and its files named above, were deleted on 2026-12-11, no check reading it; they are in git history at 4cb72e89, under `reference/scheme/`.

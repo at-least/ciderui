@@ -49,8 +49,8 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
-		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "CIDERUI_CHROME=" + value, "PATH=" + t.TempDir()}, "go", "run", "./reference/apple.com")
-		if want := "docker: CIDERUI_CHROME=" + value + " is refused: the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>\n"; code != 2 || stdout != "" || stderr != want {
+		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "CIDERUI_CHROME=" + value, "PATH=" + t.TempDir()}, "node", "reference/apple.com/probe.ts", "home")
+		if want := "docker: CIDERUI_CHROME=" + value + " is refused: the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by CIDERUI_CHROME=1 go run ./scripts/docker node reference/apple.com/probe.ts <page>\n"; code != 2 || stdout != "" || stderr != want {
 			t.Errorf("CIDERUI_CHROME=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
 		}
 	}
@@ -182,8 +182,8 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 			want:    true,
 		},
 		{
-			name:    "aProbingPackageReadsNoDist",
-			command: []string{"go", "test", "-count=1", "-tags", "browser", "./test/probes"},
+			name:    "aPackageOfNoPageReadsNoDist",
+			command: []string{"go", "test", "-count=1", "-tags", "browser", "./internal/records"},
 			want:    false,
 		},
 		{
@@ -288,9 +288,6 @@ func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
 	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./zola"}
 	if !slices.Equal(browserHalf, want) {
 		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
-	}
-	if slices.Contains(browserHalf, "./test/...") || slices.Contains(browserHalf, "./test/probes") {
-		t.Errorf("browserHalf %q names test/probes, which runs apart from the gate (decision 64)", browserHalf)
 	}
 }
 
@@ -825,7 +822,7 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	dstRoot := t.TempDir()
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{
 		{name: "./dist/site.css", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
-		{name: "./reference/stack/results/chromium.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
+		{name: "./out/x/results/chromium.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
 		{name: "test/pictures-changed/btn-default-390.png", typeflag: tar.TypeReg, mode: 0o644, body: "PNGDATA", linkname: ""},
 	})
 	count, err := extractWrittenTar(stream, dstRoot)
@@ -837,7 +834,7 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	}
 	wantFiles := map[string]string{
 		"dist/site.css":                             "{\"a\": 1}\n",
-		"reference/stack/results/chromium.json":     "{\"btn/default.html at 390\": \"abc\"}\n",
+		"out/x/results/chromium.json":               "{\"btn/default.html at 390\": \"abc\"}\n",
 		"test/pictures-changed/btn-default-390.png": "PNGDATA",
 	}
 	for relPath, wantBody := range wantFiles {
@@ -889,7 +886,7 @@ func TestCleanArchivePathGivesThePathUnderTheRootAndRefusesTheRootGitsAndWhatLea
 		wantErr string
 	}{
 		{entry: "./dist/site.css", want: "dist/site.css", wantErr: ""},
-		{entry: "reference/stack/results/chromium.json", want: "reference/stack/results/chromium.json", wantErr: ""},
+		{entry: "out/x/results/chromium.json", want: "out/x/results/chromium.json", wantErr: ""},
 		{entry: ".gitignore", want: ".gitignore", wantErr: ""},
 		{entry: "./.github/workflows/gate.yml", want: ".github/workflows/gate.yml", wantErr: ""},
 		{entry: ".", want: "", wantErr: `unsafe archive path "."`},

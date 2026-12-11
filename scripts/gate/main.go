@@ -49,7 +49,7 @@ func main() {
 		os.Exit(2)
 	}
 	if os.Getenv(records.ChromeEnv) != "" {
-		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>")
+		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker node reference/apple.com/probe.ts <page>")
 		os.Exit(2)
 	}
 	cacheDir, err := os.UserCacheDir()
