@@ -55,7 +55,7 @@ package enum Kit {
 
   static let globalNavMenu: ID = "cui-globalnav-menu"
 
-  static func globalNavPost(_ place: Int) -> ID {
+  static func globalNavPostForm(number place: Int) -> ID {
     "cui-globalnav-post-\(place)"
   }
 

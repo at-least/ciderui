@@ -50,7 +50,7 @@ public struct GlobalNav: FlowPart {
       case .post(let action):
         // a button and a hidden form apart, not the <li> wrapping a <form>: the rows are
         // li:has(> .cui-globalnav-link), and a form between drew the item full size in a closed phone bar
-        let form = Kit.globalNavPost(place + 1)
+        let form = Kit.globalNavPostForm(number: place + 1)
         items.append(
           Li(
             children: [

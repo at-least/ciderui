@@ -9,11 +9,11 @@ enum Glyph {
     SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18), width: .number(18),
       height: .number(18), aria: ARIA(hidden: true, fileID: site.fileID, line: site.line),
-      children: [menuLine("M2 5H16", site), menuLine("M2 12H16", site)],
+      children: [menuLine("M2 5H16", site: site), menuLine("M2 12H16", site: site)],
       fileID: site.fileID, line: site.line)
   }
 
-  private static func menuLine(_ d: String, _ site: CallSite) -> Path {
+  private static func menuLine(_ d: String, site: CallSite) -> Path {
     Path(
       d: d, fill: .noPaint, stroke: .currentColor, strokeWidth: 1.2, strokeLinecap: .round,
       fileID: site.fileID, line: site.line)
