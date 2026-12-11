@@ -15,27 +15,6 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
     title: title)
 }
 
-@Test func aConsolePageWritesTheDocumentAroundItsContent() {
-  let page = ConsolePage(
-    lang: "en",
-    head: [Link(href: "/site.css", rel: "stylesheet")],
-    content: ConsoleContent(title: "Jobs"))
-  #expect(
-    page.document.render()
-      == #"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Jobs</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="\#(ConsoleStylesheet.path)" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body class="cui-console-page"><div class="cui-console-content"><main id="main" class="cui-console-content-main" tabindex="-1"><header class="cui-console-header"><h1 class="cui-console-h2">Jobs</h1></header></main></div></body></html>"#
-  )
-  #expect(page.document.check() == [])
-}
-
-@Test func aConsolePagesTitleNamesTheSiteAfterThePage() {
-  let jobs = ConsolePage(
-    lang: "en", content: content(title: "Jobs", wordmark: "Acme"))
-  let home = ConsolePage(
-    lang: "en", content: content(title: "Acme", wordmark: "Acme"))
-  #expect(jobs.document.render().contains("<title>Jobs - Acme</title>"))
-  #expect(home.document.render().contains("<title>Acme</title>"))
-}
-
 @Test func aConsolePageOfEveryKindOfReferencePassesThePageCheck() {
   let page = ConsolePage(
     lang: "en", scheme: .light,
@@ -60,15 +39,4 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
     ])
   #expect(page.document.render().hasPrefix(#"<!DOCTYPE html><html class="cui-light" lang="en">"#))
   #expect(page.document.check() == [])
-}
-
-@Test func aRefusalInsideAConsolePartNamesTheSitesLine() {
-  let line = #line + 1
-  let back = ConsoleContent.Back(href: "#nowhere", label: "Jobs")
-  let content = ConsoleContent(back: back, title: "Job")
-  let page = Document(lang: "en", head: Head(title: "x"), body: Body(children: [content]))
-  #expect(
-    page.check().map(\.description) == [
-      "CiderConsoleTests/PageTests.swift:\(line): body > div > main#main > header > a: href \"#nowhere\" names an id no element has: give the element it means id \"nowhere\", or link elsewhere"
-    ])
 }

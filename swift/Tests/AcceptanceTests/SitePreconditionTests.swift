@@ -1,20 +1,6 @@
+import CiderSite
 import Testing
 import TypedHTML
-
-@testable import CiderSite
-
-// An exit test's trap names its `#expect` line: the macro moves the body into a function of its own.
-
-private func expectTrap(
-  _ result: ExitTest.Result?, line: Int, _ words: String,
-  sourceLocation: SourceLocation = #_sourceLocation
-) {
-  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(
-    stderr.contains("CiderSiteTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)",
-    sourceLocation: sourceLocation)
-  #expect(stderr.contains(words), "stderr: \(stderr)", sourceLocation: sourceLocation)
-}
 
 @Test func aPillOfEmptyWordsTraps() async {
   let line = #line + 1

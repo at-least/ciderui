@@ -1,7 +1,6 @@
+import CiderSite
 import Testing
 import TypedHTML
-
-@testable import CiderSite
 
 @Test func aPageWritesTheDocumentAroundItsParts() {
   let page = Page(
@@ -35,6 +34,6 @@ import TypedHTML
   let page = Document(lang: "en", head: Head(title: "x"), body: Body(children: [footer]))
   #expect(
     page.check().map(\.description) == [
-      "CiderSiteTests/PageTests.swift:\(line): body > footer > div > div > p > a: href \"#nowhere\" names an id no element has: give the element it means id \"nowhere\", or link elsewhere"
+      "AcceptanceTests/SitePageTests.swift:\(line): body > footer > div > div > p > a: href \"#nowhere\" names an id no element has: give the element it means id \"nowhere\", or link elsewhere"
     ])
 }

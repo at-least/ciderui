@@ -38,7 +38,8 @@ is written for agents.
   (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
-- The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`);
+- The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`;
+  `swift test --filter AcceptanceTests`, the tests through what a site calls, decision 121);
   `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
   `swift/Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
   `swift/docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes

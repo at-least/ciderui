@@ -29,8 +29,3 @@ import Testing
   #expect(Set(Font.all.map(\.path)) == named)
   #expect(Font.all.count == named.count, "a font is listed twice")
 }
-
-@Test func aFontIsServedAsWOFF2KeptForADay() {
-  #expect(Font.contentType == "font/woff2")
-  #expect(Font.cacheControl == "public, max-age=86400")
-}

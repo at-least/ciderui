@@ -11,7 +11,7 @@ Where a check went:
 - **by construction**: the wrong state has no spelling, so there is nothing to refuse (no parameter, no list to
   miscount).
 - **runtime**: the part's init traps on the site's line (decision 85); an exit test in
-  `swift/Tests/Cider{Site,Console}Tests/PreconditionTests.swift` holds each rule. "Words", "ID" and "lang" are TypedHTML's
+  `swift/Tests/AcceptanceTests/{Site,Console}PreconditionTests.swift` holds each rule. "Words", "ID" and "lang" are TypedHTML's
   rules (`Words`; `ID` and `FormName`; `LanguageTag`), checked by the element a part builds, with the part's line
   (decisions 86 and 94); "URL", "kit class", "two hrefs" and "script data" are the kit's.
 - **check()**: TypedHTML's page check, in a site's test.

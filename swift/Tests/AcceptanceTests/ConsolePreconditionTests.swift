@@ -1,21 +1,7 @@
+import CiderConsole
 import CiderIcons
 import Testing
 import TypedHTML
-
-@testable import CiderConsole
-
-// An exit test's trap names its `#expect` line: the macro moves the body into a function of its own.
-
-private func expectTrap(
-  _ result: ExitTest.Result?, line: Int, _ words: String,
-  sourceLocation: SourceLocation = #_sourceLocation
-) {
-  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(
-    stderr.contains("CiderConsoleTests/PreconditionTests.swift:\(line): "), "stderr: \(stderr)",
-    sourceLocation: sourceLocation)
-  #expect(stderr.contains(words), "stderr: \(stderr)", sourceLocation: sourceLocation)
-}
 
 private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
   _ = ConsoleSidebar(
@@ -147,7 +133,7 @@ private func tableOfAnEmptyColumn() {
   expectTrap(result, line: line, "ID \"\": an id is one token")
 }
 
-@Test func aPageOfNoLangTraps() async {
+@Test func aConsolePageOfNoLangTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsolePage(lang: "", content: ConsoleContent(title: "Jobs"))

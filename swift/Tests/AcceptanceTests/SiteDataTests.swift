@@ -1,7 +1,6 @@
+import CiderSite
 import Testing
 import TypedHTML
-
-@testable import CiderSite
 
 struct DataCase: Sendable, CustomTestStringConvertible {
   let testDescription: String

@@ -30,8 +30,3 @@ import Testing
   #expect(fnv1a("") == "cbf29ce484222325")
   #expect(fnv1a("a") == "af63dc4c8601ec8c")
 }
-
-@Test func theSiteStylesheetIsServedAsCSSKeptForGood() {
-  #expect(SiteStylesheet.contentType == "text/css; charset=utf-8")
-  #expect(SiteStylesheet.cacheControl == "public, max-age=31536000, immutable")
-}

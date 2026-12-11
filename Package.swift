@@ -56,7 +56,7 @@ let package = Package(
     .testTarget(
       name: "CiderSiteTests",
       dependencies: [
-        "CiderSite", "CiderKit", "CiderIcons", "CiderFonts", "examples", "generate", typedHTML,
+        "CiderSite", "CiderKit", "CiderFonts", "examples", "generate", typedHTML,
       ],
       path: "swift/Tests/CiderSiteTests", swiftSettings: gated, plugins: lint),
     .testTarget(
@@ -64,8 +64,13 @@ let package = Package(
       dependencies: ["CiderConsole", "CiderIcons", "examples", "generate", typedHTML],
       path: "swift/Tests/CiderConsoleTests", swiftSettings: gated, plugins: lint),
     .testTarget(
-      name: "CiderIconsTests", dependencies: ["CiderIcons", "generate", typedHTML],
-      path: "swift/Tests/CiderIconsTests", swiftSettings: gated, plugins: lint),
+      name: "CiderIconsTests", dependencies: ["generate"], path: "swift/Tests/CiderIconsTests",
+      swiftSettings: gated),
+    // Decision 121: what a site imports, and nothing else (SourceRulesTests holds the list).
+    .testTarget(
+      name: "AcceptanceTests",
+      dependencies: ["CiderSite", "CiderConsole", "CiderIcons", "CiderFonts", typedHTML],
+      path: "swift/Tests/AcceptanceTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "SourceRulesTests",
       dependencies: ["CiderLintRules", .product(name: "SourceRules", package: "swift-typed-html")],
