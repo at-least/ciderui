@@ -6,21 +6,19 @@ is written for agents.
 
 ## Commands
 
-- `go run ./scripts/gate` — the Go kit's gate, host checks alone, until Go goes. Run once before a
-  commit. It needs the network: `govulncheck` on every run. Iterate narrow before it:
-  `go test ./go/console`.
+- `npm run gate` — the gate (decisions 102, 106): tsc, eslint, prettier, `dist/` (`npm run dist`,
+  Tailwind), the unit tests (`test/`, `reference/`; the Zola theme's with its pinned Zola),
+  `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in
+  Playwright's image, Chromium and WebKit. Run once before a commit. `npm ci` first in a new
+  checkout, which the Swift gate needs too (Lucide is npm's). Iterate narrow:
+  `npm run pw -- components/<set>/<name> --project=chromium` or a sweep's
+  `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
+  `CIDERUI_FIREFOX=1` adds Firefox, at integration.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming
   exactly the pictures changed (it prints the line to write), and names the directory of each
   changed picture's before, after and diff: look at them.
-- `npm run gate` — the TypeScript half's gate (decision 102): tsc, eslint, prettier, `dist/`
-  (`npm run dist`, Tailwind), the harness's and the probes' unit tests (`test/`, `reference/`),
-  `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in Playwright's image,
-  Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install`
-  first in a new checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`
-  or a sweep's `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the
-  checkout; `CIDERUI_FIREFOX=1` adds Firefox, at integration.
 - `npm run safari -- [--ios] [<part>...]` — the look tables in real Safari on this Mac's host, or with
   `--ios` on the iOS simulator's iPhone (the checkout's own device), at integration on `main`. The
   screen must be unlocked and shown; the run waits on the macOS UI tests' lock
@@ -61,5 +59,4 @@ is written for agents.
   this checkout, as the Linux step reads TypedHTML at `../swift-typed-html`) and iterate
   host-only; the full gate runs once, at integration, because Playwright's image contends for one
   Docker. Remove a worktree only after its commits are on `main`.
-- `go/internal/…` is importable only from under `go/`.
 - A measured number names its source (`reference/`); a guess says so.

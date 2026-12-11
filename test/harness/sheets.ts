@@ -17,7 +17,7 @@ function kitEntry(imports: readonly string[], classes: string): string {
   ].join("\n");
 }
 
-// a site's own sheet: utilities.css and the classes its pages write, as `ciderui css` builds it
+// a site's own sheet: utilities.css and the classes its pages write, as README.md's own utilities do (`test/docs/readme.test.ts` builds README's own entry)
 function ownEntry(classes: string): string {
   return [
     `@import ${JSON.stringify(join(root, "utilities.css"))};`,

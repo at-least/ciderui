@@ -1,4 +1,4 @@
-// npm run gate: the TypeScript half's gate, in order, each step's output shown only when it fails: tsc, eslint,
+// npm run gate: the gate (decision 106), in order, each step's output shown only when it fails: tsc, eslint,
 // prettier, dist/ (the unit tests and the Swift kit's tests read it), the harness's and the probes' unit tests (the
 // probes' hold each record to what the looks and sweeps read), npm audit, the Swift kit's gate, then the looks and
 // sweeps in Playwright's image, Chromium and WebKit.

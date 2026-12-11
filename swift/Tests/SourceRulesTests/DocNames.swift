@@ -125,23 +125,6 @@ struct SwiftNames {
   }
 }
 
-func goWords(_ sources: [String]) -> Set<String> {
-  var words: Set<String> = []
-  for source in sources {
-    var word = ""
-    for character in source.unicodeScalars {
-      if character == "_" || CharacterSet.alphanumerics.contains(character), character.isASCII {
-        word.unicodeScalars.append(character)
-      } else {
-        if !word.isEmpty { words.insert(word) }
-        word = ""
-      }
-    }
-    if !word.isEmpty { words.insert(word) }
-  }
-  return words
-}
-
 enum Citing {
   case swift
   case go

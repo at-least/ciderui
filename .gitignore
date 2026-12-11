@@ -1,6 +1,4 @@
 .claude/worktrees/
-/gate
-/ciderui
 .build/
 .swiftpm/
 /node_modules/

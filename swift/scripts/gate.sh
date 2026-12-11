@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Swift kit's gate, apart from the Go one.
+# The Swift kit's gate, which npm run gate runs.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 started=$SECONDS

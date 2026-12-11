@@ -1,6 +1,7 @@
 # ciderui's Go checks and where the Swift design catches them
 
-ciderui's Go parts (`go/site`, `go/console`) check at run time what Go's types cannot hold: each `need.*`,
+The Go kit is gone (decision 106); this is the record of its port, its Go names those of the tag go-last
+(`swift/docs/go-last-names.txt`, which `swift/scripts/go-last-names.sh` writes). ciderui's Go parts (`go/site`, `go/console`) checked at run time what Go's types cannot hold: each `need.*`,
 `attr.Dataset` and `panic` of a part, the document's, the `CheckMarkup` run and `ciderui check`'s `cui-` rule. This file
 maps each to where the Swift design catches it, then compares what each language's API can say.
 
@@ -155,7 +156,7 @@ trap in each element a part builds of them, not counted:
 
 ## The markup checks' rules
 
-ciderui's `CheckMarkup` (`markup.go`, with what it knows of each class read off the built stylesheets by `sheet.go`),
+ciderui's `CheckMarkup` (markup.go, with what it knows of each class read off the built stylesheets by sheet.go),
 which `site.Page`, `ConsolePage` and `example.Render` ran under `go test`, and `ciderui check` (exhaustruct and thtml's
 analyzer) refused markup by these rules. Each is sorted by where the Swift kit stands on it (decision 101):
 

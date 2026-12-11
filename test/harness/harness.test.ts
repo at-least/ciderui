@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import { verdict } from "./matcher.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -188,14 +189,22 @@ test("apple.com's probe of the pages only Chrome plays runs on that image, Chrom
   );
 });
 
-test("a part's proof is its look table, and no part keeps a Go test or a golden record", () => {
+test("a part's proof is its look table, and no part keeps a golden record", () => {
   for (const part of parts()) {
     assert.ok(existsSync(join(root, part.dir, `${part.name}.look.ts`)), `${part.dir} has no ${part.name}.look.ts`);
-    const stale = readdirSync(join(root, part.dir)).filter(
-      (file) => file.endsWith("_test.go") || file.startsWith("golden"),
-    );
+    const stale = readdirSync(join(root, part.dir)).filter((file) => file.startsWith("golden"));
     assert.deepEqual(stale, [], `${part.dir} keeps ${stale.join(", ")}: decision 102 deleted them`);
   }
+});
+
+test("the repository holds no Go: the kit is Swift, its checks TypeScript and Swift (decision 106)", () => {
+  const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter((file) => /\.go$|(^|\/)(go\.(mod|sum|work)|tools\.(mod|sum)|\.golangci\.ya?ml)$/.test(file));
+  assert.deepEqual(tracked, [], "delete them (decision 106): the last Go kit is the tag go-last");
 });
 
 test("the parts are listed by name across both sets, a set's sheet importing them in that order (decision 22)", () => {

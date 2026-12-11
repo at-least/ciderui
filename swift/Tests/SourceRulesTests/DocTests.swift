@@ -18,8 +18,12 @@ private func swiftNames() throws -> SwiftNames {
   return try SwiftNames(sources: sources + [read(root.appendingPathComponent("Package.swift"))])
 }
 
-private func repositoryGo() throws -> Set<String> {
-  goWords(try files(under: root, suffix: ".go").map(read))
+/// The Go kit is gone (decision 106): the Go names a document may cite are go-last's, as swift/scripts/go-last-names.sh
+/// writes them.
+private func goLastNames() throws -> Set<String> {
+  Set(
+    try read(root.appendingPathComponent("swift/docs/go-last-names.txt")).split(separator: "\n")
+      .map(String.init))
 }
 
 /// DESIGN.md's other sections are the stylesheets' and the Go kit's, their withdrawn names kept as history.
@@ -32,15 +36,20 @@ func swiftSection(_ design: String) -> String {
 
 @Test(arguments: ["DESIGN.md", "swift/docs/comparison.md"])
 func everyNameADocumentCitesExists(document: String) throws {
-  let go = try repositoryGo()
-  #expect(!go.isEmpty, "no Go read from the repository")
+  let go = try goLastNames()
+  #expect(
+    go.count > 100,
+    "swift/docs/go-last-names.txt holds \(go.count) names: run swift/scripts/go-last-names.sh")
   var text = try read(root.appendingPathComponent(document))
   if document == "DESIGN.md" {
     text = swiftSection(text)
     #expect(!text.isEmpty, "DESIGN.md lost its \"## The Swift kit\" heading")
   }
   let stale = try staleNames(text, swift: swiftNames(), go: go)
-  #expect(stale.map(\.description) == [], "\(document) cites names the code lacks")
+  #expect(
+    stale.map(\.description) == [],
+    "\(document) cites names the code lacks: fix each, or, a Go name of go-last, run swift/scripts/go-last-names.sh"
+  )
 }
 
 @Test func aPlantedStaleNameIsFound() {
