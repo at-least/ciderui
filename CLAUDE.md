@@ -24,10 +24,12 @@ is written for agents.
   `--ios` on the iOS simulator's iPhone (the checkout's own device), at integration on `main`. The
   screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
-- `go run ./scripts/port-records` — writes the records the look tables read from the Go records:
-  `reference/apple.com/records/` (the probes of `record(...)` calls of a page imported from there),
-  `reference/asc/records/` (of `asc(...)` calls) and its `tokens.ts` (the toolkit tokens a table
-  names in `tb(...)`). Run after a table names a new probe or token.
+- `go run ./scripts/port-records` — writes the records the look tables and the sweeps
+  (`test/**/*.ts` but `test/harness/`) read from the Go records: `reference/apple.com/records/` (the
+  probes of `record(...)` calls of a page imported from there), `reference/asc/records/` (of
+  `asc(...)` calls) and its `tokens.ts` (each toolkit token a reader names in a string literal, and
+  every one a literal ending in `-` starts), and `reference/tracking/table.ts`. Run after a reader
+  names a new probe or token.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML's checkout beside this one,

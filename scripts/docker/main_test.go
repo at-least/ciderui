@@ -323,7 +323,7 @@ func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
 }
 
 func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
-	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/type", "./zola"}
+	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/type", "./zola"}
 	if !slices.Equal(browserHalf, want) {
 		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
 	}

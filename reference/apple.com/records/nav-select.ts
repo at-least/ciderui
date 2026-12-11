@@ -1,4 +1,4 @@
-// Ported by go run ./scripts/port-records from reference/apple.com/results/nav-select.go: the probes a look table reads.
+// Ported by go run ./scripts/port-records from reference/apple.com/results/nav-select.go: the probes a look table or a sweep reads.
 import type { ApplePage } from "../../../test/harness/record.ts";
 
 export const navSelect = {

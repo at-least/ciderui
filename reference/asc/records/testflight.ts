@@ -1,4 +1,4 @@
-// Ported by go run ./scripts/port-records from reference/asc/results/testflight.go: the probes a look table reads.
+// Ported by go run ./scripts/port-records from reference/asc/results/testflight.go: the probes a look table or a sweep reads.
 import type { AscPage } from "../../../test/harness/record.ts";
 
 export const testflight = {

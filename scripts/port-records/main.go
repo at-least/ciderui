@@ -1,9 +1,12 @@
-// Command port-records writes the records the look tables read, ported from the Go records while those last (stage 5,
-// after which the TypeScript records are the records): reference/apple.com/records/<page>.ts, each apple.com probe a
-// look reads (record(<page>, "<probe>", …), <page> imported from there) from reference/apple.com/results, whole and at
-// every width it was read at; reference/asc/records/<page>.ts, each App Store Connect probe (asc(<page>, "<probe>"))
-// from reference/asc/results; and reference/asc/records/tokens.ts, each toolkit token a look names in a string
-// literal, where it imports tokens from there.
+// Command port-records writes the records the look tables and the sweeps read, ported from the Go records while those
+// last (stage 5, after which the TypeScript records are the records): reference/apple.com/records/<page>.ts, each
+// apple.com probe a look or a sweep reads (record(<page>, "<probe>", …), <page> imported from there) from
+// reference/apple.com/results, whole and at every width it was read at; reference/asc/records/<page>.ts, each App Store
+// Connect probe (asc(<page>, "<probe>")) from reference/asc/results; reference/asc/records/tokens.ts, each toolkit token
+// a reader names in a string literal, or every token whose name a literal ending in "-" starts (a sweep walking the
+// palette), in the record's order, where it imports tokens from there; and reference/tracking/table.ts, the tracking
+// table. A reader is a components/**/*.look.ts or a test/**/*.ts but the harness's own (test/harness/, whose unit tests
+// read pages of their own).
 package main
 
 import (
@@ -23,6 +26,7 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
 	asc "github.com/at-least/ciderui/reference/asc/results"
+	"github.com/at-least/ciderui/reference/tracking/table"
 )
 
 var (
@@ -50,9 +54,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	read, err := readCalls(filepath.Join(repo.Root, "components"))
-	if err != nil {
-		return err
+	read := newReads()
+	for _, dir := range []string{"components", "test"} {
+		if err = read.walk(filepath.Join(repo.Root, dir)); err != nil {
+			return err
+		}
 	}
 	appleTexts, err := ported("record", apple.Pages, func(page reference.Page) string { return page.Name }, read.apple, pageTS)
 	if err != nil {
@@ -70,7 +76,35 @@ func run() error {
 			return err
 		}
 	}
-	return nil
+	return writeTracking(repo.Root, filepath.Join(repo.Root, "reference", "tracking", "table.ts"))
+}
+
+// the tracking table as TypeScript, which the sweeps read beside the Go table reference/tracking derives: written
+// whole on every run, as it is one table, not probes a reader picks, until reference/tracking's derive writes it
+func writeTracking(root, path string) error {
+	if err := os.WriteFile(path, []byte(trackingTS()), 0o644); err != nil {
+		return err
+	}
+	return prettier(root, path)
+}
+
+func trackingTS() string {
+	var b strings.Builder
+	b.WriteString("// Ported by go run ./scripts/port-records from reference/tracking/table/table.go: the letter-spacing at each of\n")
+	b.WriteString("// apple.com's sizes, ascending, in em (reference/tracking/MEASURED.md).\n")
+	b.WriteString("export const tracking: readonly { readonly size: number; readonly em: number }[] = [\n")
+	for _, row := range table.CUITracking {
+		fmt.Fprintf(&b, "  { size: %d, em: %s },\n", row.Size, num(row.Em))
+	}
+	b.WriteString("];\n")
+	return b.String()
+}
+
+// the records are TypeScript the gate's prettier holds
+func prettier(root, path string) error {
+	command := exec.Command("npx", "prettier", "--log-level=warn", "--write", path)
+	command.Dir, command.Stdout, command.Stderr = root, os.Stdout, os.Stderr
+	return command.Run()
 }
 
 // each page read, by the name a look imports it under, as its record's text: pages holds them by their records' name
@@ -110,10 +144,7 @@ func write(root, dir string, texts map[string]string) error {
 			return err
 		}
 	}
-	// the records are TypeScript the gate's prettier holds
-	prettier := exec.Command("npx", "prettier", "--log-level=warn", "--write", dir)
-	prettier.Dir, prettier.Stdout, prettier.Stderr = root, os.Stdout, os.Stderr
-	return prettier.Run()
+	return prettier(root, dir)
 }
 
 // what the looks read: each page's probes by the name a look imports it under, and the tokens they name
@@ -126,19 +157,23 @@ func newReads() reads {
 	return reads{apple: map[string]map[string]bool{}, asc: map[string]map[string]bool{}, tokens: map[string]bool{}}
 }
 
-func readCalls(root string) (reads, error) {
-	read := newReads()
-	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".look.ts") {
+// walk reads every TypeScript file under root: a look table, a sweep, a unit test; not the harness's own, test/harness/
+// of the repository whose components/ or test/ root is
+func (r reads) walk(root string) error {
+	harness := filepath.Join(filepath.Dir(root), "test", "harness")
+	return filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err == nil && entry.IsDir() && path == harness {
+			return filepath.SkipDir
+		}
+		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".ts") {
 			return err
 		}
 		raw, err := os.ReadFile(path)
 		if err != nil {
 			return err
 		}
-		return read.add(path, string(raw))
+		return r.add(path, string(raw))
 	})
-	return read, err
 }
 
 func (r reads) add(path, look string) error {
@@ -219,7 +254,7 @@ func styles(b *strings.Builder, indent string, list []reference.Style) {
 
 func pageTS(id string, page reference.Page, probes map[string]bool) (string, error) {
 	var b strings.Builder
-	fmt.Fprintf(&b, "// Ported by go run ./scripts/port-records from reference/apple.com/results/%s.go: the probes a look table reads.\n", page.Name)
+	fmt.Fprintf(&b, "// Ported by go run ./scripts/port-records from reference/apple.com/results/%s.go: the probes a look table or a sweep reads.\n", page.Name)
 	b.WriteString("import type { ApplePage } from \"../../../test/harness/record.ts\";\n\n")
 	fmt.Fprintf(&b, "export const %s = {\n", id)
 	fmt.Fprintf(&b, "  file: %s,\n  name: %s,\n  url: %s,\n  browser: %s,\n  date: %s,\n  probes: {\n",
@@ -263,7 +298,7 @@ func pageTS(id string, page reference.Page, probes map[string]bool) (string, err
 
 func ascTS(id string, page reference.SignedInPage, probes map[string]bool) (string, error) {
 	var b strings.Builder
-	fmt.Fprintf(&b, "// Ported by go run ./scripts/port-records from reference/asc/results/%s.go: the probes a look table reads.\n", page.Name)
+	fmt.Fprintf(&b, "// Ported by go run ./scripts/port-records from reference/asc/results/%s.go: the probes a look table or a sweep reads.\n", page.Name)
 	b.WriteString("import type { AscPage } from \"../../../test/harness/record.ts\";\n\n")
 	fmt.Fprintf(&b, "export const %s = {\n", id)
 	fmt.Fprintf(&b, "  file: %s,\n  name: %s,\n  path: %s,\n  browser: %s,\n  date: %s,\n  width: %s,\n  probes: {\n",
@@ -286,28 +321,32 @@ func ascTS(id string, page reference.SignedInPage, probes map[string]bool) (stri
 	return b.String(), nil
 }
 
-// the toolkit's tokens of those named (a look's string literals, a token's name its own without --tb-)
+// the toolkit's tokens of those named (a reader's string literals, a token's name its own without --tb-), or whose name
+// a literal ending in "-" starts, in the record's order: a sweep finding a palette's nearest step reads them so
 func tokensTS(literals map[string]bool) (string, bool) {
-	named := map[string]string{}
-	for _, token := range asc.Tokens.Tokens {
-		named[strings.TrimPrefix(token.Name, "--tb-")] = token.Value
+	var prefixes []string
+	for literal := range literals {
+		if strings.HasSuffix(literal, "-") {
+			prefixes = append(prefixes, literal)
+		}
 	}
-	read := map[string]bool{}
-	for name := range literals {
-		if _, ok := named[name]; ok {
-			read[name] = true
+	var read []reference.Token
+	for _, token := range asc.Tokens.Tokens {
+		name := strings.TrimPrefix(token.Name, "--tb-")
+		if literals[name] || slices.ContainsFunc(prefixes, func(prefix string) bool { return strings.HasPrefix(name, prefix) }) {
+			read = append(read, reference.Token{Name: name, Value: token.Value})
 		}
 	}
 	if len(read) == 0 {
 		return "", false
 	}
 	var b strings.Builder
-	b.WriteString("// Ported by go run ./scripts/port-records from reference/asc/results/tokens.go: the tokens a look table names.\n")
+	b.WriteString("// Ported by go run ./scripts/port-records from reference/asc/results/tokens.go: the tokens a look table or a sweep names.\n")
 	b.WriteString("import type { AscTokens } from \"../../../test/harness/record.ts\";\n\n")
 	fmt.Fprintf(&b, "export const tokens = {\n  file: %s,\n  browser: %s,\n  date: %s,\n  tokens: {\n",
 		q("reference/asc/records/tokens.ts"), q(asc.Tokens.Browser), q(asc.Tokens.Date))
-	for _, name := range slices.Sorted(maps.Keys(read)) {
-		fmt.Fprintf(&b, "    %s: %s,\n", q(name), q(named[name]))
+	for _, token := range read {
+		fmt.Fprintf(&b, "    %s: %s,\n", q(token.Name), q(token.Value))
 	}
 	b.WriteString("  },\n} as const satisfies AscTokens;\n")
 	return b.String(), true

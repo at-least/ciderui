@@ -30,7 +30,7 @@ const (
 // -count=1: go test's cache knows nothing of the browser. The test directories are named one by one: test/probes
 // runs reference/'s local-page probes again, whose waits a slow machine can fail, and no commit's gate fails on
 // that (decision 64)
-var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/tokens", "./test/type", "./zola"}
+var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/assets", "./test/page", "./test/pictures", "./test/rules", "./test/settings", "./test/surfaces", "./test/type", "./zola"}
 
 // the files the image's build reads: test/Dockerfile.dockerignore admits these
 // alone, and their bytes name the image
