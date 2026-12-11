@@ -69,7 +69,7 @@ func everyNameADocumentCitesExists(document: String) throws {
     script.contains(document.hasPrefix(".claude/rules/") ? ".claude/rules/*.md" : document),
     "swift/scripts/go-last-names.sh does not read \(document): add it to its list of documents")
   let text = try read(root.appendingPathComponent(document))
-  let stale = try staleNames(text, swift: swiftNames(), other: other)
+  let stale = try staleNames(in: text, swift: swiftNames(), other: other)
   #expect(
     stale.map(\.description) == [],
     """
@@ -141,7 +141,7 @@ func everyNameADocumentCitesExists(document: String) throws {
     typeScriptWords: ["runCase", "getBBox", "Runner"], typeScriptDeclared: ["Driver"],
     stylesheets: ["GrayText", "none", "section.footnotes"], rootFiles: ["LICENSE"],
     go: ["site", "Btn", "Check"])
-  let got = staleNames(document, swift: swift, other: other)
+  let got = staleNames(in: document, swift: swift, other: other)
   #expect(
     got.map(\.description) == [
       "2: `PillButtonX`", "2: `PillButton(title:)`", "2: `.submit(enabled:)`",
@@ -155,7 +155,7 @@ func everyNameADocumentCitesExists(document: String) throws {
     ])
 }
 
-func publicTypes(_ source: String) -> [String] {
+func publicTypes(in source: String) -> [String] {
   let tokens = lex(source)
   var names: [String] = []
   var depth = 0
@@ -179,7 +179,7 @@ func publicTypes(_ source: String) -> [String] {
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {
   let sources = files(
     under: root.appendingPathComponent("swift/Sources/CiderConsole"), suffix: ".swift")
-  let names = try sources.flatMap { try publicTypes(read($0)) }
+  let names = try sources.flatMap { try publicTypes(in: read($0)) }
   #expect(names.count > 20, "read \(names)")
   #expect(names.filter { !$0.hasPrefix("Console") } == [])
 }
@@ -193,10 +193,12 @@ func publicTypes(_ source: String) -> [String] {
     public indirect enum Tree {}
     struct Hidden {}
     """
-  #expect(publicTypes(source).filter { !$0.hasPrefix("Console") } == ["Badge", "Tree"])
+  #expect(publicTypes(in: source).filter { !$0.hasPrefix("Console") } == ["Badge", "Tree"])
 }
 
-private func checkRows(_ comparison: String, set heading: String) -> [(count: Int, place: String)] {
+private func checkRows(in comparison: String, under heading: String) -> [(
+  count: Int, place: String
+)] {
   let lines = comparison.split(separator: "\n").map(String.init)
   guard let start = lines.firstIndex(of: heading) else { return [] }
   var rows: [(Int, String)] = []
@@ -211,7 +213,7 @@ private func checkRows(_ comparison: String, set heading: String) -> [(count: In
   return rows
 }
 
-private func kind(_ place: String) -> (kind: String, rule: String?) {
+private func kind(of place: String) -> (kind: String, rule: String?) {
   guard let open = place.firstIndex(of: "("), !place.hasPrefix("check()") else {
     return (place, nil)
   }
@@ -220,7 +222,7 @@ private func kind(_ place: String) -> (kind: String, rule: String?) {
   return (kind, Int(rule) == nil ? String(rule) : nil)
 }
 
-private func table(_ comparison: String, after caption: String) -> [String: [Int]] {
+private func table(in comparison: String, after caption: String) -> [String: [Int]] {
   let lines = comparison.split(separator: "\n").map(String.init)
   guard let start = lines.firstIndex(where: { $0.hasPrefix(caption) }) else { return [:] }
   var rows: [String: [Int]] = [:]
@@ -241,25 +243,26 @@ private func table(_ comparison: String, after caption: String) -> [String: [Int
   for (set, heading) in [
     ("site", "## The site set's checks"), ("console", "## The console set's checks"),
   ] {
-    let rows = checkRows(comparison, set: heading)
+    let rows = checkRows(in: comparison, under: heading)
     var counts = kinds.map { wanted in
-      rows.filter { kind($0.place).kind == wanted }.map(\.count).reduce(0, +)
+      rows.filter { kind(of: $0.place).kind == wanted }.map(\.count).reduce(0, +)
     }
     counts.append(rows.map(\.count).reduce(0, +))
     #expect(counts.last == counts.dropLast().reduce(0, +), "a \(set) row of no kind: \(rows)")
-    #expect(table(comparison, after: "## Counts")[set] == counts, "\(set): the rows give \(counts)")
+    #expect(
+      table(in: comparison, after: "## Counts")[set] == counts, "\(set): the rows give \(counts)")
     both = zip(both, counts).map(+)
     for row in rows {
-      if let rule = kind(row.place).rule { rules[rule, default: 0] += row.count }
+      if let rule = kind(of: row.place).rule { rules[rule, default: 0] += row.count }
     }
   }
-  #expect(table(comparison, after: "## Counts")["both"] == both, "both: the rows give \(both)")
+  #expect(table(in: comparison, after: "## Counts")["both"] == both, "both: the rows give \(both)")
   #expect(
-    table(comparison, after: "The runtime rows by rule").mapValues { $0[0] } == rules,
+    table(in: comparison, after: "The runtime rows by rule").mapValues { $0[0] } == rules,
     "the rows' rules give \(rules)")
 }
 
-func callSites(_ sources: [String], of names: Set<String>) -> [String: Int] {
+func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
   var counts: [String: Int] = [:]
   for source in sources {
     let tokens = lex(source)
@@ -295,12 +298,12 @@ func callSites(_ sources: [String], of names: Set<String>) -> [String: Int] {
     try files(under: root.appendingPathComponent($0), suffix: ".swift")
       .filter { $0.lastPathComponent != "Kit.swift" }.map(read)
   }
-  let written = table(comparison, after: "Trap sites").reduce(into: [String: Int]()) {
+  let written = table(in: comparison, after: "Trap sites").reduce(into: [String: Int]()) {
     let call = $1.key.trimmingCharacters(in: CharacterSet(charactersIn: "`"))
     $0[call] = $1.value[0]
   }
   #expect(written.count > 3, "read \(written)")
-  #expect(callSites(sources, of: Set(written.keys)) == written)
+  #expect(callSites(in: sources, of: Set(written.keys)) == written)
 }
 
 @Test func aPlantedCallSiteIsCounted() {
@@ -315,16 +318,17 @@ func callSites(_ sources: [String], of names: Set<String>) -> [String: Int] {
       }
     }
     """
-  #expect(callSites([source], of: ["requireURL", "require"]) == ["requireURL": 1, "require": 1])
+  #expect(
+    callSites(in: [source], of: ["requireURL", "require"]) == ["requireURL": 1, "require": 1])
 }
 
 @Test func theMarkupRulesCountsAreItsRows() throws {
   let comparison = try read(root.appendingPathComponent("swift/docs/comparison.md"))
-  let places = checkRows(comparison, set: "## The markup checks' rules").map(\.place)
+  let places = checkRows(in: comparison, under: "## The markup checks' rules").map(\.place)
   let buckets = ["impossible", "ported", "dropped"]
   #expect(places.allSatisfy(buckets.contains), "a row of no bucket: \(places)")
   let counts = buckets.map { bucket in places.filter { $0 == bucket }.count } + [places.count]
   #expect(
-    table(comparison, after: "| | impossible | ported | dropped | total |")["rules"] == counts,
+    table(in: comparison, after: "| | impossible | ported | dropped | total |")["rules"] == counts,
     "the rows give \(counts)")
 }

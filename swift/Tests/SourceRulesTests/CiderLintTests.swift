@@ -79,7 +79,7 @@ func ciderLintPassesACleanSource(source: String) {
 
 /// Each string of a module's Kit.swift: its text, the function it is written in (`typeClass`, `schemeClass`), the case
 /// it is the value of (`case .headline: "cui-headline"`) and the constant (`static let btn: Class = "cui-btn"`).
-private func kitStrings(_ module: String) throws -> [(
+private func kitStrings(ofModule module: String) throws -> [(
   text: String, function: String, caseName: String?, constant: String?
 )] {
   let tokens = lex(
@@ -111,7 +111,7 @@ private func publicTypes(ofModule module: String) throws -> Set<String> {
   return try Set(
     FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".swift") }
       .flatMap {
-        publicTypes(try String(contentsOf: folder.appendingPathComponent($0), encoding: .utf8))
+        publicTypes(in: try String(contentsOf: folder.appendingPathComponent($0), encoding: .utf8))
       })
 }
 
@@ -142,7 +142,8 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   var wrong: [String] = []
   for module in ["CiderSite", "CiderConsole"] {
     let writers = try writers(ofModule: module, publicTypes: types)
-    for string in try kitStrings(module) where string.caseName == nil && string.text != "cui-" {
+    for string in try kitStrings(ofModule: module)
+    where string.caseName == nil && string.text != "cui-" {
       guard let parts = parts(ofName: string.text) else {
         unnamed.append("\(module): \(string.text)")
         continue
@@ -170,7 +171,7 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   ]
   var cases: [String: String] = [:]
   for module in ["CiderSite", "CiderConsole"] {
-    for string in try kitStrings(module) {
+    for string in try kitStrings(ofModule: module) {
       guard let caseName = string.caseName else { continue }
       let name = try #require(
         enums["\(module) \(string.function)"], "\(module): \(string.function)")

@@ -3,7 +3,7 @@ import SourceRules
 let allowedImports: Set<String> = ["TypedHTML", "CiderKit", "CiderIcons"]
 
 /// TypedHTML's library rules, and decision 83's: a `cui-` string is written in a module's Kit.swift alone.
-func libraryFindings(_ source: String, isKitFile: Bool = false) -> [SourceFinding] {
+func libraryFindings(in source: String, isKitFile: Bool = false) -> [SourceFinding] {
   let tokens = lex(source)
   let kitNames =
     isKitFile

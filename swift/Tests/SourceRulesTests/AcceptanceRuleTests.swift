@@ -49,7 +49,7 @@ private func acceptanceDependencies(manifest: String) -> [String]? {
 
 /// Each import of an acceptance test's source that is not a plain `import` of what a site imports (a `@testable` or
 /// an `@_spi(…)` one among them), as `<line>: <its tokens>`.
-private func refusedImports(_ source: String) -> [String] {
+private func refusedImports(in source: String) -> [String] {
   let tokens = lex(source)
   let importLines = Set(tokens.filter { $0.kind == .word && $0.text == "import" }.map(\.line))
   return importLines.sorted().compactMap { line in
@@ -97,7 +97,7 @@ private func packageNames() throws -> Set<String> {
   var refused: [String] = []
   for file in sources {
     let source = try String(contentsOf: file, encoding: .utf8)
-    refused += refusedImports(source).map {
+    refused += refusedImports(in: source).map {
       "swift/Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\($0)"
     }
   }

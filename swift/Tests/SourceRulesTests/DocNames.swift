@@ -56,13 +56,13 @@ struct SwiftNames {
           guard token.kind == .word, index + 2 < tokens.count, tokens[index + 1].kind == .word,
             !["let", "var"].contains(tokens[index + 1].text)
           else { continue }
-          let labels = parameterLabels(tokens, from: index + 2, isCase: token.text == "case")
-          signatures[path(owner, tokens[index + 1].text), default: []].append(labels ?? [])
+          let labels = parameterLabels(in: tokens, from: index + 2, isCase: token.text == "case")
+          signatures[path(of: tokens[index + 1].text, in: owner), default: []].append(labels ?? [])
         case "init":
           // `self.init(…)` and `.init(…)` call an init; they declare none
           guard index == 0 || tokens[index - 1].text != "." else { continue }
-          if let labels = parameterLabels(tokens, from: index + 1, isCase: false) {
-            signatures[path(owner, "init"), default: []].append(labels)
+          if let labels = parameterLabels(in: tokens, from: index + 1, isCase: false) {
+            signatures[path(of: "init", in: owner), default: []].append(labels)
           }
         default:
           break
@@ -71,12 +71,12 @@ struct SwiftNames {
     }
   }
 
-  private func path(_ owner: String, _ name: String) -> String {
+  private func path(of name: String, in owner: String) -> String {
     owner.isEmpty ? name : "\(owner).\(name)"
   }
 
   /// A case's unlabeled value is `_`, as a document writes it (`.link(_:)`).
-  private func parameterLabels(_ tokens: [Token], from start: Int, isCase: Bool) -> [String]? {
+  private func parameterLabels(in tokens: [Token], from start: Int, isCase: Bool) -> [String]? {
     var index = start
     if index < tokens.count, tokens[index].text == "?" || tokens[index].text == "<" {
       while index < tokens.count, tokens[index].text != "(", tokens[index].text != "{" {
@@ -147,7 +147,7 @@ struct StaleName: Equatable, CustomStringConvertible {
   }
 }
 
-func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)] {
+func codeSpans(in markdown: String) -> [(line: Int, span: String, citing: Citing)] {
   var spans: [(Int, String, Citing)] = []
   var columns: [String] = []
   var paragraph: [(line: Int, text: String, withdrawn: Bool)] = []
@@ -155,7 +155,7 @@ func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)
   var fenced = false
   func endParagraph() {
     let text = Array(paragraph.map(\.text).joined(separator: "\n"))
-    for (offset, span, citing) in clauseSpans(text) {
+    for (offset, span, citing) in clauseSpans(in: text) {
       let line = paragraph[text[..<offset].filter { $0 == "\n" }.count]
       if !line.withdrawn { spans.append((line.line, span, citing)) }
     }
@@ -187,7 +187,7 @@ func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)
       continue
     }
     endParagraph()
-    let cells = tableCells(text)
+    let cells = tableCells(of: text)
     if columns.isEmpty {
       columns = cells
       continue
@@ -207,7 +207,7 @@ func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)
 /// does not mark the clause around it (`(the Go kit's names)` beside today's names). A marked clause that ends in a
 /// colon marks the clauses of the list it starts, to the sentence's end ("Withdrawn: A; B"). So a word that
 /// marks history marks the names it speaks of, not every name of a decision's long sentence.
-private func clauseSpans(_ text: [Character]) -> [(offset: Int, span: String, citing: Citing)] {
+private func clauseSpans(in text: [Character]) -> [(offset: Int, span: String, citing: Citing)] {
   struct Clause {
     var words = ""
     var spans: [Int] = []
@@ -279,7 +279,7 @@ private func clauseSpans(_ text: [Character]) -> [(offset: Int, span: String, ci
   }
 }
 
-private func tableCells(_ row: String) -> [String] {
+private func tableCells(of row: String) -> [String] {
   var cells: [String] = []
   var cell = ""
   var inCode = false
@@ -336,11 +336,11 @@ struct OtherNames {
   var go: Set<String>
 }
 
-func staleNames(_ markdown: String, swift: SwiftNames, other: OtherNames) -> [StaleName] {
+func staleNames(in markdown: String, swift: SwiftNames, other: OtherNames) -> [StaleName] {
   var stale: [StaleName] = []
   let namePattern =
     #/^(\.?)([A-Za-z_][A-Za-z0-9_]*)(?:<[A-Za-z, ]*>)?((?:\.[A-Za-z_][A-Za-z0-9_]*)*)(?:\(([^()]*)\))?\??$/#
-  for (line, span, citing) in codeSpans(markdown) {
+  for (line, span, citing) in codeSpans(in: markdown) {
     if span.contains("\n") {
       stale.append(StaleName(line: line, span: span))
       continue
