@@ -204,7 +204,11 @@ test("every part that sets the ring aside or draws it inside is still read in an
   test.setTimeout(120_000);
   const used = new Set<string>();
   const named = [...noRing, ...ringInside].flatMap((selector) => selector.match(/cui-[\w-]+/g) ?? []);
-  for (const example of examples.filter((one) => named.some((name) => one.markup.includes(name)))) {
+  const naming = examples.filter((one) => named.some((name) => one.markup.includes(name)));
+  // one test walks every one of these examples, a page each (8 s alone on the mini): Playwright's 30 s, a case's, is
+  // the budget of each example, so a gate beside other checkouts' runs (a load of 16) does not end it midway
+  test.setTimeout(naming.length * 30_000);
+  for (const example of naming) {
     for (const name of (await readExample(browser, example)).used) {
       used.add(name);
     }
