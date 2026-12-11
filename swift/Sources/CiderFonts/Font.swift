@@ -19,12 +19,12 @@ public struct Font: Sendable {
     bytes.reserveCapacity(base64.utf8.count / 4 * 3)
     var group: UInt32 = 0
     var count = 0
-    for character in base64.utf8 {
+    for codeUnit in base64.utf8 {
       let value: UInt32
-      switch character {
-      case UInt8(ascii: "A")...UInt8(ascii: "Z"): value = UInt32(character - UInt8(ascii: "A"))
-      case UInt8(ascii: "a")...UInt8(ascii: "z"): value = UInt32(character - UInt8(ascii: "a")) + 26
-      case UInt8(ascii: "0")...UInt8(ascii: "9"): value = UInt32(character - UInt8(ascii: "0")) + 52
+      switch codeUnit {
+      case UInt8(ascii: "A")...UInt8(ascii: "Z"): value = UInt32(codeUnit - UInt8(ascii: "A"))
+      case UInt8(ascii: "a")...UInt8(ascii: "z"): value = UInt32(codeUnit - UInt8(ascii: "a")) + 26
+      case UInt8(ascii: "0")...UInt8(ascii: "9"): value = UInt32(codeUnit - UInt8(ascii: "0")) + 52
       case UInt8(ascii: "+"): value = 62
       case UInt8(ascii: "/"): value = 63
       default: continue
