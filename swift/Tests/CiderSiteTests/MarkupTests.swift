@@ -14,7 +14,7 @@ struct StartTag {
 }
 
 /// The start tags of TypedHTML's markup, a `>` inside a quoted value kept in it.
-func startTags(_ markup: String) -> [StartTag] {
+func startTags(in markup: String) -> [StartTag] {
   var tags: [StartTag] = []
   var rest = Substring(markup)
   while let open = rest.firstIndex(of: "<") {
@@ -47,12 +47,12 @@ func startTags(_ markup: String) -> [StartTag] {
 
 private func markup(of set: String) throws -> [(path: String, tags: [StartTag])] {
   try everyExample.filter { $0.path.hasPrefix("components/\(set)/") }.map {
-    ($0.path, startTags(try $0.markup()))
+    ($0.path, startTags(in: try $0.markup()))
   }
 }
 
 @Test func startTagsReadAQuotedGreaterThanAndABareAttribute() {
-  let tags = startTags(#"<p class="a [&>svg]:b c" hidden data-x="1"><svg/><br = x>t</p>"#)
+  let tags = startTags(in: #"<p class="a [&>svg]:b c" hidden data-x="1"><svg/><br = x>t</p>"#)
   #expect(tags.map(\.name) == ["p", "svg", "br"])
   #expect(tags[0].classes == ["a", "[&>svg]:b", "c"])
   #expect(tags[0].attributes.map(\.name) == ["class", "hidden", "data-x"])

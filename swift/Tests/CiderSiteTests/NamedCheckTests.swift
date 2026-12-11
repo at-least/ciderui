@@ -10,7 +10,7 @@ private let checkedTypes: Set<String> = [
 
 /// Each parameter of a checked type the init's text, or a `Self.<name>(` function it calls, checks by name: its label,
 /// the name it is read by and its type.
-func uncheckedParameters(of partInit: PartInit, in source: String) -> [(
+func uncheckedParameters(of partInit: PartInit, in source: String) throws -> [(
   label: String, name: String, type: String
 )] {
   let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
@@ -21,10 +21,10 @@ func uncheckedParameters(of partInit: PartInit, in source: String) -> [(
       text += "\n" + declaration(in: lines, at: place)
     }
   }
-  return partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
+  return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
     // `content message: Content`: the body reads the second word
     let signature = partInit.text.firstMatch(
-      of: try! Regex(
+      of: try Regex(
         "\\b\(parameter.label) (\\w+): \(NSRegularExpression.escapedPattern(for: parameter.type))"))
     let name = signature.flatMap { $0.output[1].substring.map(String.init) } ?? parameter.label
     let written = name == "class" ? "`class`" : name
@@ -50,7 +50,7 @@ func eachValueAPageGivesAPartIsCheckedUnderItsParametersName(module: String) thr
     var types: Set<String> = []
     for partInit in try partInits(in: source, types: &types) {
       let part = partInit.type.replacing(#/<.*>/#, with: "")
-      for miss in uncheckedParameters(of: partInit, in: source) {
+      for miss in try uncheckedParameters(of: partInit, in: source) {
         let fix =
           miss.type == "[Class]"
           ? "site.requirePageClasses(\(miss.name), named: \"\(part) \(miss.label)\")"
