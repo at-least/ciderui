@@ -11,6 +11,7 @@ import {
   deviceName,
   holdLight,
   holdLock,
+  onScreen,
   parseSimctl,
   restoreLeft,
   screenLockPath,
@@ -21,7 +22,15 @@ import { collect, kit } from "../harness/look.ts";
 import { root } from "../harness/parts.ts";
 import { plan } from "../harness/plan.ts";
 import type { Case, PlannedCase } from "../harness/plan.ts";
-import { caseSkipped, lookFiles, safariCheckSkipped, screenLocked, widthsIn } from "./safari.ts";
+import {
+  caseSkipped,
+  fingerPress,
+  lookFiles,
+  safariCheckSkipped,
+  screenLocked,
+  skipLines,
+  widthsIn,
+} from "./safari.ts";
 
 const dir = join(root, "components", "console", "console-table");
 const want = kit("a fixture", { display: "table" });
@@ -317,6 +326,37 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
   assert.equal(readFileSync(mac, "utf8"), "dark", "the stopped run did not give the dark back");
   assert.equal(existsSync(marker), false, "the stopped run left its marker");
   assert.ok(await freed(lock), "the stopped run left the lock held");
+});
+
+test("an iPhone run gives back the dark a killed Mac run left light, holds the lock, and holds nothing light", async () => {
+  const dir = scratch();
+  const lock = join(dir, "ui.lock");
+  const marker = join(dir, "marker");
+  const mac = join(dir, "appearance");
+  writeFileSync(mac, "light");
+  writeFileSync(marker, "a Mac run killed outright");
+  const seen = await onScreen(
+    { lock, marker, appearance: fileAppearance(mac), light: false, owner: "an iPhone run" },
+    () => Promise.resolve({ mac: readFileSync(mac, "utf8"), marker: existsSync(marker), held: !free(lock) }),
+  );
+  assert.deepEqual(seen, { mac: "dark", marker: false, held: true });
+  assert.equal(readFileSync(mac, "utf8"), "dark");
+  assert.ok(free(lock), "the iPhone run left the lock held");
+});
+
+test("a run's report lists the finger's press first, the question it waits on, then every other reason by count", () => {
+  const lines = skipLines(
+    new Map([
+      ["a hover", 3],
+      [fingerPress, 1],
+      ["a Tab", 7],
+    ]),
+  );
+  assert.deepEqual(lines, [
+    `safari: 1 not read: ${fingerPress}`,
+    "safari: 7 not read: a Tab",
+    "safari: 3 not read: a hover",
+  ]);
 });
 
 test("the screen's lock is the one internal/probe's Safari probes take, and the mini's xcodebuild", () => {

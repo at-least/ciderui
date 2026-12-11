@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { buildDist } from "./dist.ts";
 import { root } from "../test/harness/parts.ts";
-import { lookFiles, runSafari, screenLocked } from "../test/safari/safari.ts";
+import { lookFiles, runSafari, screenLocked, skipLines } from "../test/safari/safari.ts";
 import type { Tally, Target } from "../test/safari/safari.ts";
 
 // the simulator's device of this checkout, <project>-<checkout folder>: a device another checkout boots or erases
@@ -265,8 +265,8 @@ function report(target: Target, tally: Tally): void {
   for (const line of tally.failures) {
     console.log(line);
   }
-  for (const [reason, count] of [...tally.skips].sort(([, a], [, b]) => b - a)) {
-    console.log(`safari: ${String(count)} not read: ${reason}`);
+  for (const line of skipLines(tally.skips)) {
+    console.log(line);
   }
   const skipped = [...tally.skips.values()].reduce((a, b) => a + b, 0);
   console.log(

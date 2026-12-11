@@ -28,9 +28,6 @@ const (
 	// the theme's min_version (zola/theme.toml): its checks build with the
 	// oldest Zola a site may use
 	zolaVersion = "0.23.6"
-
-	nodeVersion  = "26.13.1"
-	jsdomVersion = "31.0.1"
 )
 
 type binAsset struct {
@@ -56,44 +53,10 @@ var (
 		"linux/arm64":  {url: "https://github.com/getzola/zola/releases/download/v" + zolaVersion + "/zola-v" + zolaVersion + "-aarch64-unknown-linux-gnu.tar.gz", sha256: "266448fffbf7c7004ca399d0e76dd699541771096d8a42aede98cebe2a029d02", member: "zola"},
 		"darwin/arm64": {url: "https://github.com/getzola/zola/releases/download/v" + zolaVersion + "/zola-v" + zolaVersion + "-aarch64-apple-darwin.tar.gz", sha256: "cbffbd29b3f59c3f52633507c8cb945a7a02d8b1399b43b235f5932912297aa3", member: "zola"},
 	}
-	nodeAssets = map[string]binAsset{
-		"darwin/arm64": {url: "https://nodejs.org/dist/v" + nodeVersion + "/node-v" + nodeVersion + "-darwin-arm64.tar.gz", sha256: "aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735", member: "node-v" + nodeVersion + "-darwin-arm64/bin/node"},
-	}
 	lucidePkg = npmPkg{name: "lucide-static", version: LucideVersion, sha256: "62773cd2ee411ad2e37c1973d1e4c4b49f9a6c57da6b5d5d0abca08756ba75f1"}
-	axePkg    = npmPkg{name: "axe-core", version: "4.14.0", sha256: "2277b0a3ef47af9b52497faa3e71598e86e0a0e5e6eb295207a5657ede4709af"}
+	// package.json's, which the TypeScript sweeps read: one axe-core in both halves
+	axePkg = npmPkg{name: "axe-core", version: "4.14.1", sha256: "e6b0ce02b84d892e2e33e403485e7f3d6c29e2be6df65daf44d89ba564139745"}
 )
-
-// jsdom's full dependency tree at jsdomVersion, resolved so every package's version range holds in a flat node_modules
-var jsdomPkgs = []npmPkg{
-	{name: "jsdom", version: jsdomVersion, sha256: "53b0b47dbcebe37833e4cbcf162d9fc628a038eeddcb1e68255a4957381da109"},
-	{name: "@exodus/bytes", version: "1.16.0", sha256: "bc5282c79f68d01e1516385aee4ffbe6ba955f023e685f3cf2fd3ffcb00c8841"},
-	{name: "bcp-47", version: "2.1.2", sha256: "d7100614c780c98e9e28e1c0237771f8ef097eaa9b743ea84771cd6cdc0775ea"},
-	{name: "is-alphabetical", version: "2.0.1", sha256: "85dddfd165e6ac37b3229c3b1c181b92d1fdde68fd5a46acf8b14696c9729f81"},
-	{name: "is-alphanumerical", version: "2.0.1", sha256: "b6f98de1bfab7ed76025357018b57593bacd2d177985cd04bbd2a5059d3ea92b"},
-	{name: "is-decimal", version: "2.0.1", sha256: "62b6375ccb0869ca7c26ccb1e5049de4c4f272157894360b50cf8466fc4c1beb"},
-	{name: "bcp-47-match", version: "2.0.3", sha256: "7e6ccde5bbfe3e633dd154fe74ca2130caf1de11b640febada3fce2852cd1ce6"},
-	{name: "data-urls", version: "8.0.0", sha256: "8a63ac9cde6d1c8e207769473c4cc5d19d5623f320431864a683bd368652da20"},
-	{name: "whatwg-mimetype", version: "5.0.0", sha256: "381cefd6ed7b22bff38372719eb71c037b7554ad798ab71b8fd605763c37aed8"},
-	{name: "whatwg-url", version: "17.3.0", sha256: "e12439d177634a6570ac58b762bcb3e34fb7631ff4922a7b0a9628a8acf6d70b"},
-	{name: "tr46", version: "7.0.0", sha256: "71ae6e18972e8cccfb5fe09a5e1a47ad2897e8e13c9c10029168e8fa4a03c71d"},
-	{name: "punycode", version: "2.3.1", sha256: "e4ce59f9fbac44349abab87279ab658f6b4614916bec5e088ae3be9323e193bb"},
-	{name: "webidl-conversions", version: "8.0.1", sha256: "016809c2063e0f2066d11deec4fa7d563455b454fab66c3563ab5b52cccbb9e9"},
-	{name: "decimal.js", version: "10.6.0", sha256: "433210122e8149972f64054c54b0ce0872e5f15a3c5835aab57ff1a8e6d071b1"},
-	{name: "html-encoding-sniffer", version: "7.0.0", sha256: "eb8d28f85e3fff74434b29557c4fc66b6039f8f92d3e812492426a54c8368a7a"},
-	{name: "is-potential-custom-element-name", version: "1.0.1", sha256: "b6e425bb136422af133754814046a640c1573349755c63130c424abcee398621"},
-	{name: "lru-cache", version: "11.5.4", sha256: "4d7302945be1fe13be399cfc95a901221a7d9ec45a61d2c381eae5d42cd60923"},
-	{name: "parse5", version: "8.1.1", sha256: "d5de6c6b89fb1bd6574cb236d19a19f6635a6630e41f127a88b72c177f6ca321"},
-	{name: "entities", version: "9.0.0", sha256: "f93f36ae30dbc07243b5ca8e060dee3713fc60968a9475715606c54fa48b48d9"},
-	{name: "parse5-parser-stream", version: "8.1.1", sha256: "9783fa8800fabd715c524ca8e7e600c93ad2afa9279abfccc4995b2957b97a70"},
-	{name: "saxes", version: "6.0.0", sha256: "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db"},
-	{name: "xmlchars", version: "2.2.0", sha256: "bdf900298963e4bd95b76aa95e96d29f05687e6ae662d617061778267b576da8"},
-	{name: "tough-cookie", version: "6.1.0", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"},
-	{name: "tldts", version: "7.6.4", sha256: "238277d11177dc599bf8e4e12fc2f266a6613ac1956c042590e22ae9ab8a507f"},
-	{name: "tldts-core", version: "7.6.4", sha256: "65b36e2a76189c163e44f81ca662ec77ee06e3252d8620b38a9a809691de98f5"},
-	{name: "undici", version: "8.14.0", sha256: "e41288e92a03127b8a420325f8bed0675a83be0b5a2aef0d94d2a6b12a13470d"},
-	{name: "w3c-xmlserializer", version: "6.0.0", sha256: "39f71a0e53077678990e1d339a1d9f18c5212737e349fbbd61da37c3e97286a1"},
-	{name: "xml-name-validator", version: "5.0.0", sha256: "3d40b1428dae32a6328ea20543abaafb72101a2652a95f43ec8757fef213f0be"},
-}
 
 type Cache struct {
 	dir      string
@@ -121,8 +84,6 @@ func (c Cache) fetchTailwind() (string, error) {
 
 func (c Cache) fetchZola() (string, error) { return c.archivedBin("Zola", zolaAssets) }
 
-func (c Cache) fetchNode() (string, error) { return c.archivedBin("Node", nodeAssets) }
-
 func (c Cache) FetchLucide() (string, error) {
 	return c.ensurePkg(lucidePkg, filepath.Join(c.dir, lucidePkg.sha256, "package"))
 }
@@ -131,26 +92,8 @@ func (c Cache) FetchAxe() (string, error) {
 	return c.ensurePkg(axePkg, filepath.Join(c.dir, axePkg.sha256, "package"))
 }
 
-func (c Cache) FetchJSDom() (string, error) {
-	tree := jsdomTree(c.dir, jsdomPkgs)
-	for _, pkg := range jsdomPkgs {
-		if _, err := c.ensurePkg(pkg, filepath.Join(tree, "node_modules", filepath.FromSlash(pkg.name))); err != nil {
-			return "", err
-		}
-	}
-	return tree, nil
-}
-
-func jsdomTree(dir string, pkgs []npmPkg) string {
-	sum := sha256.New()
-	for _, pkg := range pkgs {
-		fmt.Fprintf(sum, "%s@%s %s\n", pkg.name, pkg.version, pkg.sha256)
-	}
-	return filepath.Join(dir, "jsdom-"+hex.EncodeToString(sum.Sum(nil)))
-}
-
-// the test image (Linux) runs the browser half alone, which reads Tailwind, Zola and axe: Node, Lucide and jsdom it
-// could not run. The host (a Mac) runs the gate's own checks too, which read all six
+// the test image (Linux) runs the browser half alone, which reads Tailwind, Zola and axe, and needs no Lucide: only
+// the host's build-lucide reads it. The host (a Mac) runs the gate's own checks too
 type tool struct {
 	name  string
 	fetch func(Cache) (string, error)
@@ -167,8 +110,6 @@ var hostTools = toolList{
 	{name: "zola", fetch: Cache.fetchZola},
 	{name: "lucide", fetch: Cache.FetchLucide},
 	{name: "axe", fetch: Cache.FetchAxe},
-	{name: "node", fetch: Cache.fetchNode},
-	{name: "jsdom", fetch: Cache.FetchJSDom},
 }
 
 type toolList []tool
@@ -241,8 +182,6 @@ type Program struct {
 	env []string
 }
 
-func (c Cache) FetchNode() (Program, error) { return c.program(c.fetchNode) }
-
 func (c Cache) FetchZola() (Program, error) { return c.program(c.fetchZola) }
 
 func (c Cache) program(fetch func() (string, error)) (Program, error) {
@@ -276,11 +215,7 @@ func resolvePlatform(tool string, assets map[string]binAsset, platform string) (
 	return asset, nil
 }
 
-// the npm registry serves scoped tarballs at /@scope%2fpkg/-/pkg-version.tgz
 func npmURL(name, version string) string {
-	if scope, pkg, ok := strings.Cut(name, "/"); ok {
-		return "https://registry.npmjs.org/" + scope + "%2f" + pkg + "/-/" + pkg + "-" + version + ".tgz"
-	}
 	return "https://registry.npmjs.org/" + name + "/-/" + name + "-" + version + ".tgz"
 }
 

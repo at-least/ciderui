@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
+import { steps } from "../../scripts/gate.ts";
 import { root, sets } from "../harness/parts.ts";
 
 function read(path: string): string {
@@ -88,5 +89,13 @@ test("btn's child fallback adds no specificity (rule 4)", () => {
   assert.ok(
     read("components/site/btn/btn.css").includes(":where(.cui-btn) > :where(*)"),
     "components/site/btn/btn.css: .cui-btn's child fallback must sit behind :where(.cui-btn) > :where(*) (rule 4)",
+  );
+});
+
+test("the gate builds dist/ before the unit tests read it", () => {
+  const names = steps.map((step) => step.name);
+  assert.ok(
+    names.indexOf("dist") < names.indexOf("unit"),
+    `scripts/gate.ts runs ${names.join(", ")}: these tests read dist/, so dist comes first or they read the last build`,
   );
 });

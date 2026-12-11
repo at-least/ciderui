@@ -1,6 +1,7 @@
 // npm run gate: the TypeScript half's gate, in order, each step's output shown only when it fails: tsc, eslint,
 // prettier, dist/ (the unit tests and the Swift kit's tests read it), the harness's unit tests, npm audit, the records
-// ported from the Go records (until the Go records go), the Swift kit's gate, then the looks and sweeps in Playwright's image, Chromium and WebKit.
+// ported from the Go records (until the Go records go), the Swift kit's gate, then the looks and sweeps in Playwright's
+// image, Chromium and WebKit.
 import { spawnSync } from "node:child_process";
 import { playwright, root } from "./pw.ts";
 
@@ -13,7 +14,7 @@ interface Step {
   readonly passes?: (stdout: string) => boolean;
 }
 
-const steps: readonly Step[] = [
+export const steps: readonly Step[] = [
   { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names" },
   { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names" },
   { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write ." },
@@ -60,13 +61,15 @@ function run(step: Step): boolean {
   return false;
 }
 
-const started = Date.now();
-for (const step of steps) {
-  if (!run(step)) {
-    process.exit(1);
+if (import.meta.main) {
+  const started = Date.now();
+  for (const step of steps) {
+    if (!run(step)) {
+      process.exit(1);
+    }
   }
+  const status = playwright([]);
+  const seconds = ((Date.now() - started) / 1000).toFixed(0);
+  console.log(status === 0 ? `gate: passed in ${seconds}s` : `gate: failed in ${seconds}s`);
+  process.exit(status);
 }
-const status = playwright([]);
-const seconds = ((Date.now() - started) / 1000).toFixed(0);
-console.log(status === 0 ? `gate: passed in ${seconds}s` : `gate: failed in ${seconds}s`);
-process.exit(status);

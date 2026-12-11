@@ -48,6 +48,20 @@ export function caseSkipped(testCase: PlannedCase, target: Target): string | und
   return undefined;
 }
 
+// a finger's press is not read on the iPhone until the owner decides what the kit does for it: listed first in a run's
+// report, as the question it waits on
+export const fingerPress =
+  "a finger's press: Safari on the iPhone draws no :active under a held finger on a page with no touch listener (a page with ontouchstart on its body draws it), and the kit writes no script (decision 11); the owner decides";
+
+// each reason a run did not read a case or a check and how many, a line each: the finger's press first, the rest by
+// count
+export function skipLines(skips: ReadonlyMap<string, number>): string[] {
+  const first = (reason: string): number => (reason === fingerPress ? 0 : 1);
+  return [...skips]
+    .sort(([a, one], [b, other]) => first(a) - first(b) || other - one)
+    .map(([reason, count]) => `safari: ${String(count)} not read: ${reason}`);
+}
+
 // why a check is not read in Safari on the target, or undefined where it is
 export function safariCheckSkipped(check: Check, target: Target): string | undefined {
   const engine = checkSkipped(check, "safari") ?? check.safari;
@@ -55,7 +69,7 @@ export function safariCheckSkipped(check: Check, target: Target): string | undef
     return engine;
   }
   if (target === "ios" && check.state === "press") {
-    return "a finger's press: Safari on the iPhone draws no :active under a held finger on a page with no touch listener (a page with ontouchstart on its body draws it), and the kit writes no script (decision 11)";
+    return fingerPress;
   }
   if (target === "ios" && check.state === "hover") {
     return "a hover: a finger hovers nothing";

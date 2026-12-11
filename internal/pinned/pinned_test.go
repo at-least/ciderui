@@ -32,9 +32,6 @@ func TestTailwindIsPinnedForLabAndNothingElseIs(t *testing.T) {
 	if _, err := resolvePlatform("Zola", zolaAssets, "linux/amd64"); err == nil {
 		t.Errorf("resolvePlatform(Zola, linux/amd64) error = nil, want none pinned")
 	}
-	if _, err := resolvePlatform("Node", nodeAssets, "linux/amd64"); err == nil {
-		t.Errorf("resolvePlatform(Node, linux/amd64) error = nil, want none pinned")
-	}
 }
 
 func TestToolsRefuseAPlatformNothingIsPinnedFor(t *testing.T) {
@@ -46,12 +43,9 @@ func TestToolsRefuseAPlatformNothingIsPinnedFor(t *testing.T) {
 	}{
 		{platform: "windows/amd64", tool: "Tailwind", call: Cache.fetchTailwind},
 		{platform: "windows/amd64", tool: "Zola", call: Cache.fetchZola},
-		{platform: "windows/amd64", tool: "Node", call: Cache.fetchNode},
 		{platform: "darwin/amd64", tool: "Tailwind", call: Cache.fetchTailwind},
 		{platform: "darwin/amd64", tool: "Zola", call: Cache.fetchZola},
-		{platform: "darwin/amd64", tool: "Node", call: Cache.fetchNode},
 		{platform: "linux/amd64", tool: "Zola", call: Cache.fetchZola},
-		{platform: "linux/amd64", tool: "Node", call: Cache.fetchNode},
 	}
 	for _, tc := range cases {
 		t.Run(tc.tool+" "+tc.platform, func(t *testing.T) {
@@ -74,8 +68,7 @@ func TestNPMURL(t *testing.T) {
 		name, version, want string
 	}{
 		{name: "lucide-static", version: "1.61.0", want: "https://registry.npmjs.org/lucide-static/-/lucide-static-1.61.0.tgz"},
-		{name: "jsdom", version: "31.0.1", want: "https://registry.npmjs.org/jsdom/-/jsdom-31.0.1.tgz"},
-		{name: "@exodus/bytes", version: "1.16.0", want: "https://registry.npmjs.org/@exodus%2fbytes/-/bytes-1.16.0.tgz"},
+		{name: "axe-core", version: "4.14.1", want: "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz"},
 	}
 	for _, tc := range cases {
 		if got := npmURL(tc.name, tc.version); got != tc.want {
@@ -90,20 +83,15 @@ func TestEveryPinnedSumIsASha256(t *testing.T) {
 		decoded, err := hex.DecodeString(sum)
 		return err == nil && len(decoded) == sha256.Size && strings.ToLower(sum) == sum
 	}
-	seen := make(map[string]bool, len(jsdomPkgs))
-	for _, pkg := range jsdomPkgs {
-		if seen[pkg.name] {
-			t.Errorf("jsdomPkgs names %q twice", pkg.name)
-		}
-		seen[pkg.name] = true
+	for _, pkg := range []npmPkg{lucidePkg, axePkg} {
 		if !isSum(pkg.sha256) {
-			t.Errorf("jsdomPkgs[%q].sha256 = %q, want 64-char lowercase hex", pkg.name, pkg.sha256)
+			t.Errorf("%s's sha256 = %q, want 64-char lowercase hex", pkg.name, pkg.sha256)
 		}
 	}
 	for _, table := range []struct {
 		name   string
 		assets map[string]binAsset
-	}{{name: "tailwind", assets: tailwindAssets}, {name: "zola", assets: zolaAssets}, {name: "node", assets: nodeAssets}} {
+	}{{name: "tailwind", assets: tailwindAssets}, {name: "zola", assets: zolaAssets}} {
 		for platform, asset := range table.assets {
 			if !isSum(asset.sha256) {
 				t.Errorf("%sAssets[%q].sha256 = %q, want 64-char lowercase hex", table.name, platform, asset.sha256)
@@ -174,35 +162,6 @@ func TestNewBuildsTheCacheUnderCideruiForThisPlatform(t *testing.T) {
 	}
 	if !slices.Equal(got.env, env) {
 		t.Errorf("New(...).env = %q, want the environment given %q", got.env, env)
-	}
-}
-
-func TestJSDomTreeIsKeyedByItsPackages(t *testing.T) {
-	t.Parallel()
-	pkgs := []npmPkg{
-		{name: "jsdom", version: "31.0.1", sha256: "53b0b47dbcebe37833e4cbcf162d9fc628a038eeddcb1e68255a4957381da109"},
-		{name: "tough-cookie", version: "6.1.0", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"},
-	}
-	const wantTree = "/cache/jsdom-3592bb41407c804fea72e44eb4a4bdb3e2f217ee699913e50d10d651b73077d2"
-	if got := jsdomTree("/cache", pkgs); got != wantTree {
-		t.Errorf("jsdomTree(/cache, jsdom 31.0.1 and tough-cookie 6.1.0) = %q, want %q", got, wantTree)
-	}
-	for _, tc := range []struct {
-		name    string
-		changed npmPkg
-	}{
-		{name: "a sum", changed: npmPkg{name: "tough-cookie", version: "6.1.0", sha256: "0000000000000000000000000000000000000000000000000000000000000001"}},
-		{name: "a version", changed: npmPkg{name: "tough-cookie", version: "6.1.1", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"}},
-		{name: "a name", changed: npmPkg{name: "other-cookie", version: "6.1.0", sha256: "e1e5627d3651f97ba6e760bf4628cb0736ad1a2fed3e371fa3b6e2af5b850676"}},
-	} {
-		changed := slices.Clone(pkgs)
-		changed[1] = tc.changed
-		if got := jsdomTree("/cache", changed); got == wantTree {
-			t.Errorf("jsdomTree(/cache, the list with tough-cookie's %s changed) = %q, want a path other than the unchanged list's %q", tc.name, got, wantTree)
-		}
-	}
-	if got := jsdomTree("/elsewhere", pkgs); got == wantTree {
-		t.Errorf("jsdomTree(/elsewhere, the list) = %q, want a path other than the one under /cache", got)
 	}
 }
 
@@ -368,24 +327,23 @@ func TestUnpackDirIsWarmWithoutItsArchive(t *testing.T) {
 	}
 }
 
-func TestNodeUnpacksFromItsMemberPath(t *testing.T) {
+func TestZolaUnpacksFromItsMemberPath(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	hostCache := offline(t).cache(dir, "darwin/arm64")
-	pin := nodeAssets["darwin/arm64"]
-	root := path.Dir(pin.member)
+	pin := zolaAssets["darwin/arm64"]
 	seedTar(t, filepath.Join(dir, pin.sha256, path.Base(pin.url)),
-		tarEntry{name: root + "/README.md", body: "docs"},
-		tarEntry{name: pin.member, body: "fake-node-bin"},
-		tarEntry{name: root + "/include/node.h", body: "headers"},
+		tarEntry{name: "README.md", body: "docs"},
+		tarEntry{name: pin.member, body: "fake-zola-bin"},
+		tarEntry{name: "doc/zola.1", body: "manual"},
 	)
-	want := filepath.Join(dir, pin.sha256, "node")
-	got, err := hostCache.fetchNode()
+	want := filepath.Join(dir, pin.sha256, "zola")
+	got, err := hostCache.fetchZola()
 	if err != nil || got != want {
-		t.Fatalf("fetchNode() = (%q, %v), want (%q, nil)", got, err, want)
+		t.Fatalf("fetchZola() = (%q, %v), want (%q, nil)", got, err, want)
 	}
-	if body := string(readFile(t, want)); body != "fake-node-bin" {
-		t.Errorf("the unpacked node holds %q, want the archive's member", body)
+	if body := string(readFile(t, want)); body != "fake-zola-bin" {
+		t.Errorf("the unpacked zola holds %q, want the archive's member", body)
 	}
 }
 
@@ -405,7 +363,7 @@ func TestUnpackFileRefusesAnArchiveWithoutTheMember(t *testing.T) {
 
 func TestFetchLists(t *testing.T) {
 	t.Parallel()
-	if got, want := toolsFor("darwin/arm64").names(), []string{"tailwind", "zola", "lucide", "axe", "node", "jsdom"}; !slices.Equal(got, want) {
+	if got, want := toolsFor("darwin/arm64").names(), []string{"tailwind", "zola", "lucide", "axe"}; !slices.Equal(got, want) {
 		t.Errorf("the host's list: %v, want %v", got, want)
 	}
 	if got, want := toolsFor("linux/arm64").names(), []string{"tailwind", "zola", "axe"}; !slices.Equal(got, want) {
@@ -452,7 +410,6 @@ func hostCacheShortOfLucide(t *testing.T) (Cache, *httpDouble, error) {
 	for file, body := range map[string][]byte{
 		filepath.Join(dir, tailwindAssets["darwin/arm64"].sha256, path.Base(tailwindAssets["darwin/arm64"].url)): []byte("tw"),
 		filepath.Join(dir, zolaAssets["darwin/arm64"].sha256, "zola"):                                            []byte("zola"),
-		filepath.Join(dir, nodeAssets["darwin/arm64"].sha256, "node"):                                            []byte("node"),
 	} {
 		writeSeedFile(t, file, body, 0o755)
 	}
@@ -491,13 +448,11 @@ func TestHostListFetchesAndLucideUnpacks(t *testing.T) {
 	for file, body := range map[string][]byte{
 		filepath.Join(dir, tailwindAssets["darwin/arm64"].sha256, path.Base(tailwindAssets["darwin/arm64"].url)): []byte("tw"),
 		filepath.Join(dir, zolaAssets["darwin/arm64"].sha256, "zola"):                                            []byte("zola"),
-		filepath.Join(dir, nodeAssets["darwin/arm64"].sha256, "node"):                                            []byte("node"),
 	} {
 		writeSeedFile(t, file, body, 0o755)
 	}
 	writeSeedFile(t, filepath.Join(dir, axePkg.sha256, path.Base(npmURL(axePkg.name, axePkg.version))), makeTarGz(t, tarEntry{name: "./package/axe.min.js", body: "window.axe={}"}), 0o644)
 	writeSeedFile(t, filepath.Join(dir, lucidePkg.sha256, path.Base(npmURL(lucidePkg.name, lucidePkg.version))), makeTarGz(t, tarEntry{name: "package/package.json", body: `{"version":"1.61.0"}`}, tarEntry{name: "package/icons/check.svg", body: "<svg/>"}), 0o644)
-	seedJSDom(t, dir)
 	if err := host.fetchEach(toolsFor("darwin/arm64")); err != nil {
 		t.Fatalf("fetchEach(the host's list) error = %v, want nil", err)
 	}
@@ -507,63 +462,6 @@ func TestHostListFetchesAndLucideUnpacks(t *testing.T) {
 	}
 	if data := string(readFile(t, filepath.Join(lucideDir, "icons", "check.svg"))); data != "<svg/>" {
 		t.Errorf("Lucide's icons/check.svg holds %q, want the archive's member", data)
-	}
-}
-
-func seedJSDom(t *testing.T, dir string) string {
-	t.Helper()
-	tree := jsdomTree(dir, jsdomPkgs)
-	for i, pkg := range jsdomPkgs {
-		if i == 0 {
-			writeSeedFile(t, filepath.Join(tree, "node_modules", pkg.name, "index.js"), []byte("warm-"+pkg.name), 0o644)
-			continue
-		}
-		root := "package"
-		if i%2 == 1 {
-			root = "custom-root"
-		}
-		seedTar(t, filepath.Join(dir, pkg.sha256, path.Base(npmURL(pkg.name, pkg.version))), tarEntry{name: root + "/index.js", body: "mod-" + pkg.name})
-	}
-	return tree
-}
-
-func TestJSDomUnpacksEachPackageOnce(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	tree := seedJSDom(t, dir)
-	testCache := offline(t).cache(dir, "darwin/arm64")
-	gotTree, err := testCache.FetchJSDom()
-	if err != nil || gotTree != tree {
-		t.Fatalf("FetchJSDom() = (%q, %v), want (%q, nil)", gotTree, err, tree)
-	}
-	for i, pkg := range jsdomPkgs {
-		want := "mod-" + pkg.name
-		if i == 0 {
-			want = "warm-" + pkg.name
-		}
-		modFile := filepath.Join(tree, "node_modules", filepath.FromSlash(pkg.name), "index.js")
-		if data := string(readFile(t, modFile)); data != want {
-			t.Errorf("jsdom's %s/index.js holds %q, want %q", pkg.name, data, want)
-		}
-	}
-	for _, pkg := range jsdomPkgs[1:] {
-		if err := os.Remove(filepath.Join(dir, pkg.sha256, path.Base(npmURL(pkg.name, pkg.version)))); err != nil {
-			t.Fatalf("remove %s's archive: %v", pkg.name, err)
-		}
-	}
-	if got, err := testCache.FetchJSDom(); err != nil || got != tree {
-		t.Errorf("a second FetchJSDom() with every archive gone = (%q, %v), want (%q, nil): unpacked once, the tree is warm", got, err, tree)
-	}
-}
-
-func TestJSDomFailsNamingAPackageItCannotFetch(t *testing.T) {
-	t.Parallel()
-	offlineErr := errors.New("offline")
-	cache := failing(offlineErr).cache(t.TempDir(), "darwin/arm64")
-	tree, err := cache.FetchJSDom()
-	wantURL := npmURL(jsdomPkgs[0].name, jsdomPkgs[0].version)
-	if !errors.Is(err, offlineErr) || !strings.Contains(err.Error(), wantURL) {
-		t.Errorf("FetchJSDom() with nothing to serve it = (%q, %v), want (\"\", the request's error %v naming %s)", tree, err, offlineErr, wantURL)
 	}
 }
 
@@ -810,7 +708,7 @@ func TestTailwindRunFailsWithTheCauseAloneWhenTailwindSaysNothing(t *testing.T) 
 	}
 }
 
-func TestFetchNodeAndFetchZolaRefuseAPlatformTheirToolIsNotPinnedFor(t *testing.T) {
+func TestFetchZolaRefusesAPlatformItIsNotPinnedFor(t *testing.T) {
 	t.Parallel()
 	const platform = "windows/amd64"
 	cache := offline(t).cache(t.TempDir(), platform)
@@ -818,7 +716,6 @@ func TestFetchNodeAndFetchZolaRefuseAPlatformTheirToolIsNotPinnedFor(t *testing.
 		tool  string
 		fetch func(Cache) (Program, error)
 	}{
-		{tool: "Node", fetch: Cache.FetchNode},
 		{tool: "Zola", fetch: Cache.FetchZola},
 	} {
 		want := "pinned: no " + tc.tool + " binary pinned for " + platform
@@ -828,7 +725,7 @@ func TestFetchNodeAndFetchZolaRefuseAPlatformTheirToolIsNotPinnedFor(t *testing.
 	}
 }
 
-func TestNodeAndZolaRunInTheCachesEnvironmentAndReturnTheirOutput(t *testing.T) {
+func TestZolaRunsInTheCachesEnvironmentAndReturnsItsOutput(t *testing.T) {
 	echo := "#!/bin/sh\nprintf 'out %s %s' \"$1\" \"$KEEP_VAR\"; printf 'err' >&2; exit 3\n"
 	for _, tc := range []struct {
 		name     string
@@ -836,7 +733,6 @@ func TestNodeAndZolaRunInTheCachesEnvironmentAndReturnTheirOutput(t *testing.T) 
 		pin      binAsset
 		fetch    func(Cache) (Program, error)
 	}{
-		{name: "Node", platform: "darwin/arm64", pin: nodeAssets["darwin/arm64"], fetch: Cache.FetchNode},
 		{name: "Zola", platform: "linux/arm64", pin: zolaAssets["linux/arm64"], fetch: Cache.FetchZola},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
