@@ -1,5 +1,6 @@
 // App Store Connect's pages as reference/asc's probe reads them, by the name its command line takes. A spec reads
-// probes or tokens, exactly one, in a window its width names (2 device pixels): a desktop's 1920, or a phone's 390.
+// probes or tokens, exactly one, in a window its width names (2 device pixels): a desktop's 1920, a phone's 390, or
+// one each side of a step of the console's.
 // A path's <app> and <team> are filled from ids.json, outside the repository. A probe's fields are what the page's
 // reader (reader.js) takes, as JSON; a record's probesDigest is of them, so a field moved or renamed fails every check.
 
@@ -29,7 +30,10 @@ export interface Tokens {
 
 // a spec reads probes, at least one, or tokens, never both: of a spec reading both the record would hold the tokens
 // alone, and one reading neither would pass its check having read nothing
-export type Spec = { readonly path: string; readonly width: 1920 | 390 } & (
+export type Spec = {
+  readonly path: string;
+  readonly width: 1920 | 1069 | 1068 | 1025 | 1024 | 1023 | 736 | 735 | 641 | 640 | 390;
+} & (
   | { readonly probes: readonly [Probe, ...Probe[]]; readonly tokens?: never }
   | { readonly tokens: Tokens; readonly probes?: never }
 );
@@ -831,6 +835,36 @@ const testflightNarrow = ((): Spec => {
   };
 })();
 
+// the analytics page each side of the toolkit's steps and of the older look's (735px, 1068px), each read in a window of
+// its width loaded at it (its Content takes its step once, at load): its page's room (Content's padding: sm to 640px,
+// md to 1024px, lg past), its sidebar (beside the page from 1024px; below, its column hidden, display none one up, and
+// the page's title a menu) and the page scale's text (a crash list's version, the toolkit's mobile body to 640px)
+function overviewAt(width: 1069 | 1068 | 1025 | 1024 | 1023 | 736 | 735 | 641 | 640): Spec {
+  const sidebar = `nav[class*="rt-DisplayList"]`;
+  return {
+    path: overview,
+    width,
+    probes: [
+      { name: "content", select: `article[class*="rt-Content"]`, props: ["padding-left", "padding-right"], box: true },
+      { name: "sidebar", select: sidebar, unseen: true, props: ["display"], box: true },
+      { name: "sidebar.column", select: sidebar, unseen: true, up: 1, props: ["display"], box: true },
+      { name: "text", select: `p[class*="rt-Text"].primaryTarget`, props: type, box: true },
+    ],
+  };
+}
+
+// the builds page each side of its stacking: a table from 736px, a block of rows to 735px (testflight-narrow's)
+function testflightAt(width: 736 | 735): Spec {
+  return {
+    path: builds,
+    width,
+    probes: [
+      { name: "grid", select: "[role=grid]", props: ["display"], box: true },
+      { name: "row", select: "[role=grid] [role=row]", props: ["display", "padding-top", "padding-bottom"], box: true },
+    ],
+  };
+}
+
 // the toolkit loads on an app's analytics pages alone. The dark side of a console color is its light role's step of
 // the dark palette, so the light palette names the step and the dark one gives the value. Radio and Alert are read
 // for the choice and the toast, which decision 36 removed.
@@ -1012,7 +1046,18 @@ export const specs: Readonly<Record<string, Spec>> = {
   "hover-menu": hoverMenu,
   "hover-row": hoverRow,
   media,
+  "overview-640": overviewAt(640),
+  "overview-641": overviewAt(641),
+  "overview-1023": overviewAt(1023),
+  "overview-1024": overviewAt(1024),
+  "overview-1025": overviewAt(1025),
+  "overview-1068": overviewAt(1068),
+  "overview-1069": overviewAt(1069),
+  "overview-735": overviewAt(735),
+  "overview-736": overviewAt(736),
   testflight,
+  "testflight-735": testflightAt(735),
+  "testflight-736": testflightAt(736),
   "testflight-narrow": testflightNarrow,
   tokens,
   version,

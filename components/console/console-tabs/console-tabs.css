@@ -6,7 +6,7 @@
     gap: 12px;
     border-bottom: 0.5px solid var(--cui-c-console-neutral-border-secondary);
 
-    @media (width < 640px) {
+    @media (width <= 640px) {
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;

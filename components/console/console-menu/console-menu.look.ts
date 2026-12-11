@@ -24,7 +24,7 @@ look(import.meta.dirname, [
   {
     name: "menu",
     example: "menu",
-    widths: [1600, 1200, 640],
+    widths: [1600, 1200, 641],
     checks: [
       { target: ".cui-console-menu", want: asc(analyticsPage, "menu", ["display"]) },
       { target: ".cui-console-menu", want: kit("a column of its items", { "flex-direction": "column" }) },
@@ -119,7 +119,7 @@ look(import.meta.dirname, [
   {
     name: "menu phone",
     example: "menu",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: item,

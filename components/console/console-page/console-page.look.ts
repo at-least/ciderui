@@ -1,5 +1,7 @@
 import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts";
+import { overview640 } from "../../../reference/asc/records/overview-640.ts";
+import { overview641 } from "../../../reference/asc/records/overview-641.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const page = ".cui-console-page";
@@ -8,7 +10,7 @@ look(import.meta.dirname, [
   {
     name: "page",
     example: "page",
-    widths: [1600, 1200, 900, 640],
+    widths: [1600, 1200, 900, 641],
     checks: [
       {
         target: page,
@@ -51,7 +53,7 @@ look(import.meta.dirname, [
   {
     name: "page phone",
     example: "page",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: page,
@@ -62,7 +64,17 @@ look(import.meta.dirname, [
           "letter-spacing": "typography-textStyle-bodyMobileRegular-letterSpacing",
         }),
       },
+      {
+        target: page,
+        want: asc(overview640, "text", ["font-size", "line-height", "font-weight"]),
+      },
     ],
+  },
+  {
+    name: "page past the phone's step",
+    example: "page",
+    widths: [641],
+    checks: [{ target: page, want: asc(overview641, "text", ["font-size", "line-height", "font-weight"]) }],
   },
   {
     name: "page dark",

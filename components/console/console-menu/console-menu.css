@@ -21,7 +21,7 @@
     cursor: pointer;
     list-style: none;
 
-    @media (width >= 640px) {
+    @media (width > 640px) {
       min-height: 44px;
       padding: 0.4375rem 13px;
       border-radius: 22px;
@@ -71,7 +71,7 @@
     font-weight: 500;
     letter-spacing: normal;
 
-    @media (width >= 640px) {
+    @media (width > 640px) {
       padding: 6.5px 13px 4.5px;
     }
   }
@@ -86,7 +86,7 @@
       background-color: CanvasText;
     }
 
-    @media (width >= 640px) {
+    @media (width > 640px) {
       margin-inline: 13px;
     }
   }

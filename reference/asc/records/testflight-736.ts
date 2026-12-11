@@ -1,0 +1,19 @@
+// Written by node reference/asc/probe.ts from App Store Connect's testflight-736 page: the probes a look table or a sweep reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const testflight736 = {
+  file: "reference/asc/records/testflight-736.ts",
+  name: "testflight-736",
+  path: "/teams/<team>/apps/<app>/testflight/ios",
+  browser: "Chrome/158.0.0.0",
+  date: "2026-12-11T04:30:16.332Z",
+  width: 736,
+  probes: {
+    grid: {
+      styles: {
+        display: "table",
+      },
+      box: { width: 676, height: 96.5 },
+    },
+  },
+} as const satisfies AscPage;

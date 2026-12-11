@@ -7,9 +7,29 @@ export interface Want {
   readonly computed?: string;
 }
 
-// a window width in CSS pixels: apple.com's (1600, 1200, 900, 390), one each side of a breakpoint (735, 834, 1069; the console's 640 and 1024), and
-// App Store Connect's windows (1920, 1440) and a small phone's (375)
-export type Width = 1920 | 1600 | 1440 | 1200 | 1024 | 1023 | 900 | 834 | 833 | 735 | 734 | 640 | 639 | 390 | 375;
+// a window width in CSS pixels: apple.com's (1600, 1200, 900, 390), one each side of a breakpoint (apple.com's 735 and
+// 834; the console's 640, 735, 1023 and 1024, the last of a band; App Store Connect's older look's 1068), and App Store
+// Connect's windows (1920, 1440) and a small phone's (375)
+export type Width =
+  | 1920
+  | 1600
+  | 1440
+  | 1200
+  | 1069
+  | 1068
+  | 1025
+  | 1024
+  | 1023
+  | 900
+  | 834
+  | 833
+  | 736
+  | 735
+  | 734
+  | 641
+  | 640
+  | 390
+  | 375;
 
 // apple.com's widths but its 1600, which a case names where the window's max-width reads otherwise there
 export const widths: readonly Width[] = [1200, 900, 390];
@@ -99,7 +119,9 @@ function boxValue(box: ProbeAt["box"], prop: string, state: string | undefined):
   return length === undefined ? undefined : `${String(length)}px`;
 }
 
-const allWidths: readonly Width[] = [1920, 1600, 1440, 1200, 1024, 1023, 900, 834, 833, 735, 734, 640, 639, 390, 375];
+const allWidths: readonly Width[] = [
+  1920, 1600, 1440, 1200, 1025, 1024, 1023, 900, 834, 833, 736, 735, 734, 641, 640, 390, 375,
+];
 
 function widthKeys(byWidth: Readonly<Partial<Record<Width, unknown>>>): Width[] {
   return allWidths.filter((width) => width in byWidth);
@@ -132,12 +154,30 @@ export function kit(reason: string, values: Readonly<Record<string, KitValue>>):
   };
 }
 
-// the console's one width that changes a part's layout, the toolkit's (decision 20)
-const consoleStep = 640;
+// the console's steps, each the last width of a band (decision 20): the page scale's phone to 640px, the stacked table
+// to 735px, the sidebar's sheet to 1023px, the toolkit's Content's middle room to 1024px
+export const consoleSteps: readonly Width[] = [640, 735, 1023, 1024];
+
+// App Store Connect's desktop window, where a record holds a part's own sizes, which do not move with the window's
+const desktop = 1920;
+
+function band(width: number): number {
+  return consoleSteps.filter((step) => step < width).length;
+}
+
+// a band's widths, as an error names them
+function bandName(band: number): string {
+  const low = band === 0 ? 0 : (consoleSteps[band - 1] ?? 0) + 1;
+  const high = consoleSteps[band];
+  if (high === undefined) {
+    return `from ${String(low)}px`;
+  }
+  return low === high ? `at ${String(low)}px` : `from ${String(low)}px to ${String(high)}px`;
+}
 
 // a probe of App Store Connect's page, read at its one window's width: one read at a desktop's a value that does not
-// move with the window's (a console part's own sizes), one read below the console's 640px step a phone's layout, which
-// the console draws below it alone; its text was SF, so a width is no record's
+// move with the window's (a console part's own sizes), one read at another the layout of its band alone, between the
+// same console steps; its text was SF, so a width is no record's
 export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & string, props: readonly string[]): Wanted {
   refuseWidths(`asc(${page.name}, "${probe}")`, props);
   return {
@@ -145,19 +185,20 @@ export function asc<P extends AscPage>(page: P, probe: keyof P["probes"] & strin
     props,
     widths: [],
     at(width) {
-      if (page.width < consoleStep && width >= consoleStep) {
+      const read = band(page.width);
+      if (page.width !== desktop && read !== band(width)) {
         throw new Error(
-          `asc(${page.name}, "${probe}"): read in a window ${String(page.width)}px wide, a phone's layout, which the console draws below ${String(consoleStep)}px alone`,
+          `asc(${page.name}, "${probe}"): read in a window ${String(page.width)}px wide, a layout the console draws ${bandName(read)} alone, not at ${String(width)}px: move the check to a case of widths ${bandName(read)}, or read ${page.name} again at a width of the case's band`,
         );
       }
-      const read = page.probes[probe];
-      if (read === undefined) {
+      const probed = page.probes[probe];
+      if (probed === undefined) {
         throw new Error(`${page.file} has no ${probe}`);
       }
       const wants = new Map<string, Want>();
       for (const prop of props) {
-        const box = prop === "box-height" ? read.box?.height : undefined;
-        const value = box === undefined ? read.styles[prop] : `${String(box)}px`;
+        const box = prop === "box-height" ? probed.box?.height : undefined;
+        const value = box === undefined ? probed.styles[prop] : `${String(box)}px`;
         if (value === undefined) {
           throw new Error(`${page.file} has no ${prop} in ${page.name}:${probe}`);
         }

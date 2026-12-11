@@ -435,10 +435,20 @@ test("an App Store Connect want names its page, probe and window, at every width
   assert.throws(() => asc(ascPage, "button", ["box-width"]), /reads no width/);
 });
 
-test("an App Store Connect want read at a phone's width holds below the console's step alone", () => {
+test("an App Store Connect want read at a narrower window holds between the console's steps around it alone", () => {
   const narrow = { ...ascPage, width: 390 } as const satisfies AscPage;
-  assert.equal(asc(narrow, "button", ["color"]).at(639).get("color")?.value, "oklch(0 0 0 / 0.85)");
-  assert.throws(() => asc(narrow, "button", ["color"]).at(640), /read in a window 390px wide, a phone's layout/);
+  assert.equal(asc(narrow, "button", ["color"]).at(640).get("color")?.value, "oklch(0 0 0 / 0.85)");
+  assert.throws(
+    () => asc(narrow, "button", ["color"]).at(641),
+    /read in a window 390px wide, a layout the console draws from 0px to 640px alone, not at 641px/,
+  );
+  const tablet = { ...ascPage, width: 1024 } as const satisfies AscPage;
+  assert.equal(asc(tablet, "button", ["color"]).at(1024).get("color")?.value, "oklch(0 0 0 / 0.85)");
+  assert.throws(() => asc(tablet, "button", ["color"]).at(1023), /draws at 1024px alone, not at 1023px/);
+  assert.throws(() => asc(tablet, "button", ["color"]).at(1025), /not at 1025px/);
+  const wide = { ...ascPage, width: 1025 } as const satisfies AscPage;
+  assert.equal(asc(wide, "button", ["color"]).at(1600).get("color")?.value, "oklch(0 0 0 / 0.85)");
+  assert.throws(() => asc(wide, "button", ["color"]).at(390), /draws from 1025px alone, not at 390px: move the check/);
 });
 
 test("a token's want is computed in the page on its property, a box's on height or width", () => {

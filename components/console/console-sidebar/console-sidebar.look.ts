@@ -1,4 +1,6 @@
-import { kit, look, tb } from "../../../test/harness/look.ts";
+import { asc, kit, look, tb } from "../../../test/harness/look.ts";
+import { overview1023 } from "../../../reference/asc/records/overview-1023.ts";
+import { overview1024 } from "../../../reference/asc/records/overview-1024.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const sidebar = ".cui-console-sidebar";
@@ -169,6 +171,18 @@ look(import.meta.dirname, [
         want: kit("below 1024px, the page's button that opens it, shown", { display: "inline-flex" }),
       },
     ],
+  },
+  {
+    name: "sidebar at its step",
+    example: "sidebar",
+    widths: [1024],
+    checks: [{ target: sidebar, want: asc(overview1024, "sidebar", ["display"]) }],
+  },
+  {
+    name: "sidebar below its step",
+    example: "open",
+    widths: [1023],
+    checks: [{ target: sidebar, want: asc(overview1023, "sidebar.column", ["display"]) }],
   },
   {
     name: "sidebar open button wide",

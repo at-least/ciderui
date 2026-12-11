@@ -30,8 +30,8 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro -v "$PWD/../swift-typed-html":/s
   mkdir -p /work/ciderui /work/swift-typed-html
   tar -C /src/ciderui --exclude=./.build --exclude=./.git --exclude=./.claude --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
   # The container holds no GitHub key: TypedHTML resolves from the checkout beside this one, its .git and tags included,
-  # at the version Package.resolved pins.
-  tar -C /src/swift-typed-html --exclude=./.build -cf - . | tar -C /work/swift-typed-html -xf -
+  # at the version Package.resolved pins; not its agents'"'"' worktrees (.claude), whose builds change as they are read.
+  tar -C /src/swift-typed-html --exclude=./.build --exclude=./.claude -cf - . | tar -C /work/swift-typed-html -xf -
   git config --global --add safe.directory "*"
   # The shared configuration, so the lint fixture'"'"'s package resolves through it too.
   mkdir -p ~/.swiftpm/configuration

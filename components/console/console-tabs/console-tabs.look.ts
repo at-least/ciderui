@@ -47,7 +47,7 @@ look(import.meta.dirname, [
         target: rest,
         state: "focus",
         want: kit(
-          "the tab focused from the keyboard, base.css's ring, as every control's (rule 9), where the toolkit draws 3px of the blue at 0.15; under 640px inside the tab, its row a scroller",
+          "the tab focused from the keyboard, base.css's ring, as every control's (rule 9), where the toolkit draws 3px of the blue at 0.15; to 640px inside the tab, its row a scroller",
           {
             "outline-style": "solid",
             "outline-color": "rgb(0, 113, 227)",
@@ -110,11 +110,11 @@ look(import.meta.dirname, [
   {
     name: "tabs many on a phone",
     example: "many",
-    widths: [375],
+    widths: [640, 375],
     checks: [
       {
         target: ".cui-console-tabs",
-        want: kit("a phone: one row (no second hairline), scrolling sideways", {
+        want: kit("a phone, to the page scale's 640px: one row (no second hairline), scrolling sideways", {
           "flex-wrap": "nowrap",
           "overflow-x": "auto",
           "box-height": "31px",
@@ -144,7 +144,7 @@ look(import.meta.dirname, [
   {
     name: "tabs many wide",
     example: "many",
-    widths: [1200],
+    widths: [1200, 641],
     checks: [
       {
         target: ".cui-console-tabs",

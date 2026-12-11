@@ -6,6 +6,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { steps } from "../../scripts/gate.ts";
 import { root, sets } from "../harness/parts.ts";
+import { consoleSteps } from "../harness/want.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 
 function read(path: string): string {
@@ -70,6 +71,31 @@ test("the type steps at the md breakpoint", () => {
   assert.ok(steps.length > 0, "type.css has no step");
   for (const step of steps) {
     assert.equal(step, md, `type.css steps at ${String(step)}, md at ${md}`);
+  }
+});
+
+// a width query a console part may write: each side of each console step, the last width of its band (decision 20)
+export function consoleWidthQueries(): Set<string> {
+  return new Set(
+    consoleSteps.flatMap((step) => [
+      `width <= ${String(step)}px`,
+      `width > ${String(step)}px`,
+      `width < ${String(step + 1)}px`,
+      `width >= ${String(step + 1)}px`,
+    ]),
+  );
+}
+
+test("a console part steps at the console's steps alone, each written as a side of one", () => {
+  const allowed = consoleWidthQueries();
+  for (const path of partStylesheets().filter((one) => one.startsWith("components/console/"))) {
+    for (const match of read(path).matchAll(/@media \((width [^)]*)\)/g)) {
+      const query = match[1] ?? "";
+      assert.ok(
+        allowed.has(query),
+        `${path}: @media (${query}) is no side of a console step: write one of ${[...allowed].join(", ")} (decision 20), or add the step to test/harness/want.ts's consoleSteps with its record`,
+      );
+    }
   }
 });
 

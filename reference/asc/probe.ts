@@ -23,6 +23,8 @@ import { fillPath, isObject, pageCall, recordsDir, save, unwrap, wrongPage } fro
 import { specs } from "./pages.ts";
 import type { Spec } from "./pages.ts";
 
+type Cookie = Parameters<BrowserContext["addCookies"]>[0][number];
+
 const origin = "https://appstoreconnect.apple.com";
 const profile = join(homedir(), "Library", "Application Support", "ciderui-signed-in");
 const cookiesFile = join(profile, "cookies.json");
@@ -74,8 +76,37 @@ function chrome(width: number): Promise<BrowserContext> {
 async function restoreCookies(context: BrowserContext): Promise<void> {
   const cookies = readJSON(cookiesFile);
   if (Array.isArray(cookies)) {
-    await context.addCookies(cookies);
+    await context.addCookies(cookies.map(cookieOf));
   }
+}
+
+// a cookie as cookies.json holds it, field by field: a partitionKey a string or none (Chrome hands back an
+// unpartitioned cookie's as null, which addCookies refuses)
+export function cookieOf(entry: unknown): Cookie {
+  const field = (key: string): unknown => (isObject(entry) ? entry[key] : undefined);
+  const name = field("name");
+  const value = field("value");
+  const domain = field("domain");
+  const path = field("path");
+  if (typeof name !== "string" || typeof value !== "string" || typeof domain !== "string" || typeof path !== "string") {
+    throw new Error(`${cookiesFile}: a cookie with no name, value, domain or path: sign in again (--login)`);
+  }
+  const expires = field("expires");
+  const httpOnly = field("httpOnly");
+  const secure = field("secure");
+  const sameSite = field("sameSite");
+  const partitionKey = field("partitionKey");
+  return {
+    name,
+    value,
+    domain,
+    path,
+    ...(typeof expires === "number" ? { expires } : {}),
+    ...(typeof httpOnly === "boolean" ? { httpOnly } : {}),
+    ...(typeof secure === "boolean" ? { secure } : {}),
+    ...(sameSite === "Strict" || sameSite === "Lax" || sameSite === "None" ? { sameSite } : {}),
+    ...(typeof partitionKey === "string" ? { partitionKey } : {}),
+  };
 }
 
 async function login(): Promise<void> {
@@ -115,6 +146,26 @@ async function run(name: string, spec: Spec): Promise<unknown> {
     // App Store Connect renders its body by script about 2 s after load
     await page.waitForFunction(() => document.body.innerText.trim().length > 0, undefined, { timeout: 60_000 });
     await page.waitForTimeout(textSettles);
+    // a part the page fetches after its text (the analytics page's crash list) is waited for, up to a minute: every
+    // probe's element on the page, but one a shadow root holds or one read hidden. One still missing then fails the
+    // run's check, naming it
+    if ("probes" in spec) {
+      const shown = spec.probes.filter((probe) => probe.shadow === undefined && probe.unseen !== true);
+      await page
+        .waitForFunction(
+          (selects) =>
+            selects.every((select) =>
+              [...document.querySelectorAll(select)].some((el) => el.getClientRects().length > 0),
+            ),
+          shown.map((probe) => probe.select),
+          { timeout: 60_000 },
+        )
+        .catch((error: unknown) => {
+          if (!(error instanceof Error && error.name === "TimeoutError")) {
+            throw error;
+          }
+        });
+    }
     // nothing is written from a page the sign-in sent elsewhere
     const wrong = wrongPage(name, spec, path, page.url());
     if (wrong !== undefined) {

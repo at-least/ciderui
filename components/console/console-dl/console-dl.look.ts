@@ -7,7 +7,7 @@ look(import.meta.dirname, [
   {
     name: "dl",
     example: "dl",
-    widths: [1200, 640],
+    widths: [1200, 641],
     checks: [
       {
         target: ".cui-console-dl",
@@ -44,7 +44,7 @@ look(import.meta.dirname, [
         target: ".cui-console-dl",
         safari: "the labels' column as wide as the longest label, a text's width, which Safari draws in SF",
         want: kit("a label column as wide as its longest label, the values in the rest", {
-          "grid-template-columns": { 1200: "76.8281px 1115.17px", 640: "76.8281px 555.172px" },
+          "grid-template-columns": { 1200: "76.8281px 1115.17px", 641: "76.8281px 556.172px" },
         }),
       },
       {
@@ -56,7 +56,7 @@ look(import.meta.dirname, [
   {
     name: "dl phone",
     example: "dl",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: ".cui-console-dl",

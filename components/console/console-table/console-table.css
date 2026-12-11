@@ -9,7 +9,7 @@
     font-weight: 400;
     letter-spacing: normal;
 
-    @media (width >= 640px) {
+    @media (width > 640px) {
       font-size: 13px;
       line-height: 18px;
     }
@@ -24,7 +24,7 @@
       text-align: left;
       vertical-align: middle;
 
-      @media (width >= 640px) {
+      @media (width > 640px) {
         font-size: 12px;
         line-height: 16px;
         font-weight: 600;
@@ -111,9 +111,9 @@
     font-weight: 400;
   }
 
-  /* App Store Connect stacks from 735px down; the console steps at the toolkit's 640px (decision 103) */
+  /* App Store Connect's builds stack from 735px down (decision 103) */
   .cui-console-table[data-stack] {
-    @media (width < 640px) {
+    @media (width < 736px) {
       &,
       :where(tbody) {
         display: block;
@@ -161,6 +161,12 @@
         font-size: 15px;
         line-height: 20px;
         font-weight: 500;
+
+        @media (width > 640px) {
+          font-size: 12px;
+          line-height: 16px;
+          font-weight: 600;
+        }
       }
 
       /* after :where(td)'s display: same specificity. 19px to its rule and 20px from it, the 15px gap and 5px more */

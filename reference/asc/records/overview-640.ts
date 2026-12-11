@@ -1,0 +1,32 @@
+// Written by node reference/asc/probe.ts from App Store Connect's overview-640 page: the probes a look table or a sweep reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const overview640 = {
+  file: "reference/asc/records/overview-640.ts",
+  name: "overview-640",
+  path: "/apps/<app>/analytics/overview",
+  browser: "Chrome/158.0.0.0",
+  date: "2026-12-11T04:18:18.437Z",
+  width: 640,
+  probes: {
+    content: {
+      styles: {
+        "padding-left": "16px",
+        "padding-right": "16px",
+      },
+      box: { width: 640, height: 1932 },
+    },
+    text: {
+      styles: {
+        "font-family":
+          '-system-ui, -apple-system, "system-ui", "Apple Color Emoji", "SF Pro", "SF Pro Icons", "Helvetica Neue", HelveticaNeue, Helvetica, Arial, sans-serif',
+        "font-size": "16px",
+        "line-height": "21px",
+        "font-weight": "400",
+        "letter-spacing": "normal",
+        color: "oklch(0 0 0 / 0.85)",
+      },
+      box: { width: 389.594, height: 21 },
+    },
+  },
+} as const satisfies AscPage;

@@ -15,7 +15,7 @@
     font-weight: 400;
     letter-spacing: normal;
 
-    @media (width >= 640px) {
+    @media (width > 640px) {
       min-height: 40px;
       padding-inline-end: 30px;
     }
@@ -65,7 +65,7 @@
     line-height: 21px;
     font-weight: 600;
 
-    @media (width >= 640px) {
+    @media (width > 640px) {
       font-size: 13px;
       line-height: 18px;
       font-weight: 500;
@@ -76,7 +76,7 @@
     :where(.cui-console-banner-title) + & {
       margin-top: 0.625rem;
 
-      @media (width >= 640px) {
+      @media (width > 640px) {
         margin-top: 0.5rem;
       }
     }

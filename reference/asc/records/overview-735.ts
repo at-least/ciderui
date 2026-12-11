@@ -1,0 +1,20 @@
+// Written by node reference/asc/probe.ts from App Store Connect's overview-735 page: the probes a look table or a sweep reads.
+import type { AscPage } from "../../../test/harness/record.ts";
+
+export const overview735 = {
+  file: "reference/asc/records/overview-735.ts",
+  name: "overview-735",
+  path: "/apps/<app>/analytics/overview",
+  browser: "Chrome/158.0.0.0",
+  date: "2026-12-11T04:30:30.225Z",
+  width: 735,
+  probes: {
+    content: {
+      styles: {
+        "padding-left": "24px",
+        "padding-right": "24px",
+      },
+      box: { width: 735, height: 1910 },
+    },
+  },
+} as const satisfies AscPage;

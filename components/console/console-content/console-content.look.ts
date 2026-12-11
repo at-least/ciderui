@@ -1,4 +1,13 @@
-import { kit, look, tb } from "../../../test/harness/look.ts";
+import { asc, kit, look, tb } from "../../../test/harness/look.ts";
+import { overview1023 } from "../../../reference/asc/records/overview-1023.ts";
+import { overview1024 } from "../../../reference/asc/records/overview-1024.ts";
+import { overview1025 } from "../../../reference/asc/records/overview-1025.ts";
+import { overview1068 } from "../../../reference/asc/records/overview-1068.ts";
+import { overview1069 } from "../../../reference/asc/records/overview-1069.ts";
+import { overview735 } from "../../../reference/asc/records/overview-735.ts";
+import { overview736 } from "../../../reference/asc/records/overview-736.ts";
+import { overview640 } from "../../../reference/asc/records/overview-640.ts";
+import { overview641 } from "../../../reference/asc/records/overview-641.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const content = ".cui-console-content";
@@ -8,7 +17,7 @@ look(import.meta.dirname, [
   {
     name: "content wide",
     example: "content",
-    widths: [1920, 1440, 1024],
+    widths: [1920, 1440, 1025],
     checks: [
       {
         target: content,
@@ -19,27 +28,28 @@ look(import.meta.dirname, [
           "column-gap": "space-spacer-30",
         }),
       },
+      { target: content, want: asc(overview1025, "content", ["padding-left", "padding-right"]) },
       {
         target: content,
         want: kit(
           "centered at its widest; the sidebar's 225px (App Store Connect's menu: analytics menu.item) beside the page",
           {
-            "box-left": { 1920: "240px", 1440: "0px", 1024: "0px" },
-            "grid-template-columns": { 1920: "225px 1105px", 1440: "225px 1105px", 1024: "225px 689px" },
+            "box-left": { 1920: "240px", 1440: "0px", 1025: "0px" },
+            "grid-template-columns": { 1920: "225px 1105px", 1440: "225px 1105px", 1025: "225px 690px" },
           },
         ),
       },
       {
         target: `${content} .cui-console-menu-item[aria-current]`,
         want: kit("the sidebar's items flush with the column, as the analytics menu's are", {
-          "box-left": { 1920: "280px", 1440: "40px", 1024: "40px" },
+          "box-left": { 1920: "280px", 1440: "40px", 1025: "40px" },
           "box-width": "225px",
         }),
       },
       {
         target: `${content} main`,
         want: kit("the page 30px past the sidebar's column", {
-          "box-left": { 1920: "535px", 1440: "295px", 1024: "295px" },
+          "box-left": { 1920: "535px", 1440: "295px", 1025: "295px" },
         }),
       },
       {
@@ -60,9 +70,36 @@ look(import.meta.dirname, [
     ],
   },
   {
+    name: "content at the sidebar's step",
+    example: "content",
+    widths: [1024],
+    checks: [
+      {
+        target: content,
+        want: tb(tokens, {
+          "padding-left": "component-Content-legacy-md-paddingInline",
+          "padding-right": "component-Content-legacy-md-paddingInline",
+        }),
+      },
+      { target: content, want: asc(overview1024, "content", ["padding-left", "padding-right"]) },
+      { target: `${content} .cui-console-sidebar`, want: asc(overview1024, "sidebar", ["display"]) },
+      {
+        target: content,
+        want: kit("the sidebar beside the page from 1024px, in the middle room the toolkit's Content keeps to 1024px", {
+          "grid-template-columns": "225px 721px",
+        }),
+      },
+      {
+        target: `${content} .cui-console-menu-item[aria-current]`,
+        want: kit("the sidebar's items flush with the column", { "box-left": "24px" }),
+      },
+      { target: `${content} main`, want: kit("the page 30px past the sidebar's column", { "box-left": "279px" }) },
+    ],
+  },
+  {
     name: "content tablet",
     example: "content",
-    widths: [1023, 640],
+    widths: [1023, 641],
     checks: [
       {
         target: content,
@@ -79,9 +116,47 @@ look(import.meta.dirname, [
     ],
   },
   {
+    name: "content below the sidebar's step",
+    example: "content",
+    widths: [1023],
+    checks: [
+      { target: content, want: asc(overview1023, "content", ["padding-left", "padding-right"]) },
+      { target: `${content} .cui-console-sidebar`, want: asc(overview1023, "sidebar.column", ["display"]) },
+    ],
+  },
+  {
+    name: "content across App Store Connect's older steps",
+    example: "content",
+    widths: [1069, 1068],
+    checks: [
+      { target: content, want: asc(overview1069, "content", ["padding-left", "padding-right"]) },
+      { target: content, want: asc(overview1068, "content", ["padding-left", "padding-right"]) },
+      { target: `${content} .cui-console-sidebar`, want: asc(overview1069, "sidebar", ["display"]) },
+      { target: `${content} .cui-console-sidebar`, want: asc(overview1068, "sidebar", ["display"]) },
+    ],
+  },
+  {
+    name: "content at App Store Connect's older phone step",
+    example: "content",
+    widths: [736],
+    checks: [{ target: content, want: asc(overview736, "content", ["padding-left", "padding-right"]) }],
+  },
+  {
+    name: "content below App Store Connect's older phone step",
+    example: "content",
+    widths: [735],
+    checks: [{ target: content, want: asc(overview735, "content", ["padding-left", "padding-right"]) }],
+  },
+  {
+    name: "content past the phone's step",
+    example: "content",
+    widths: [641],
+    checks: [{ target: content, want: asc(overview641, "content", ["padding-left", "padding-right"]) }],
+  },
+  {
     name: "content phone",
     example: "content",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: content,
@@ -90,6 +165,7 @@ look(import.meta.dirname, [
           "padding-right": "component-Content-legacy-sm-paddingInline",
         }),
       },
+      { target: content, want: asc(overview640, "content", ["padding-left", "padding-right"]) },
     ],
   },
   {

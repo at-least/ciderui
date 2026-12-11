@@ -6,18 +6,18 @@ look(import.meta.dirname, [
   {
     name: "console prose",
     example: "prose",
-    widths: [1200, 390],
+    widths: [1200, 641, 640, 390],
     checks: [
       {
         target: `${prose} > p + p`,
         want: kit(
           "the console's body (cui-console-body, 16px on a phone as the page's), blocks cui-prose's 14px on 25px apart in the console's line",
           {
-            "font-size": { 1200: "13px", 390: "16px" },
-            "line-height": { 1200: "18px", 390: "21px" },
+            "font-size": { 1200: "13px", 641: "13px", 640: "16px", 390: "16px" },
+            "line-height": { 1200: "18px", 641: "18px", 640: "21px", 390: "21px" },
             "font-weight": "400",
             color: "oklch(0 0 0 / 0.85)",
-            "margin-top": { 1200: "10px", 390: "12px" },
+            "margin-top": { 1200: "10px", 641: "10px", 640: "12px", 390: "12px" },
           },
         ),
       },
@@ -30,8 +30,8 @@ look(import.meta.dirname, [
         want: kit(
           "one rung under the section's title (cui-console-h5-emph), 20px under the text as the section's blocks",
           {
-            "font-size": { 1200: "15px", 390: "18px" },
-            "line-height": { 1200: "20px", 390: "22px" },
+            "font-size": { 1200: "15px", 641: "15px", 640: "18px", 390: "18px" },
+            "line-height": { 1200: "20px", 641: "20px", 640: "22px", 390: "22px" },
             "font-weight": "600",
             "margin-top": "20px",
           },
@@ -40,8 +40,8 @@ look(import.meta.dirname, [
       {
         target: `${prose} > h3`,
         want: kit("the body's size at 600", {
-          "font-size": { 1200: "13px", 390: "16px" },
-          "line-height": { 1200: "18px", 390: "21px" },
+          "font-size": { 1200: "13px", 641: "13px", 640: "16px", 390: "16px" },
+          "line-height": { 1200: "18px", 641: "18px", 640: "21px", 390: "21px" },
           "font-weight": "600",
           "margin-top": "20px",
         }),
@@ -58,7 +58,9 @@ look(import.meta.dirname, [
       { target: `${prose} > ol`, want: kit("numbered", { "list-style-type": "decimal" }) },
       {
         target: `${prose} > ul > li + li`,
-        want: kit("items 0.4em apart, as cui-prose's", { "margin-top": { 1200: "5.2px", 390: "6.4px" } }),
+        want: kit("items 0.4em apart, as cui-prose's", {
+          "margin-top": { 1200: "5.2px", 641: "5.2px", 640: "6.4px", 390: "6.4px" },
+        }),
       },
       { target: `${prose} b`, want: kit("bold at 600, the console's emphasis", { "font-weight": "600" }) },
       {
@@ -81,9 +83,9 @@ look(import.meta.dirname, [
       {
         target: `${prose} th`,
         want: kit("cui-console-table's column label, flush at the table's start", {
-          "font-size": { 1200: "12px", 390: "15px" },
-          "line-height": { 1200: "16px", 390: "20px" },
-          "font-weight": { 1200: "600", 390: "500" },
+          "font-size": { 1200: "12px", 641: "12px", 640: "15px", 390: "15px" },
+          "line-height": { 1200: "16px", 641: "16px", 640: "20px", 390: "20px" },
+          "font-weight": { 1200: "600", 641: "600", 640: "500", 390: "500" },
           color: "oklch(0.359 0.012 285.8 / 0.76)",
           "padding-top": "9px",
           "padding-left": "0px",
@@ -106,7 +108,7 @@ look(import.meta.dirname, [
   {
     name: "console prose code, quote and rule",
     example: "code",
-    widths: [1200, 390],
+    widths: [1200, 641, 640, 390],
     checks: [
       {
         target: `${prose} > pre`,
@@ -134,7 +136,9 @@ look(import.meta.dirname, [
       },
       {
         target: `${prose} > blockquote > p + p`,
-        want: kit("a quote's paragraphs as far apart as the text's", { "margin-top": { 1200: "10px", 390: "12px" } }),
+        want: kit("a quote's paragraphs as far apart as the text's", {
+          "margin-top": { 1200: "10px", 641: "10px", 640: "12px", 390: "12px" },
+        }),
       },
       {
         target: `${prose} > hr`,

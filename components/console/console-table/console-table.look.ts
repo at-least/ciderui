@@ -1,6 +1,8 @@
 import { asc, kit, look, tb } from "../../../test/harness/look.ts";
 import { analytics } from "../../../reference/asc/records/analytics.ts";
 import { hoverRow } from "../../../reference/asc/records/hover-row.ts";
+import { testflight735 } from "../../../reference/asc/records/testflight-735.ts";
+import { testflight736 } from "../../../reference/asc/records/testflight-736.ts";
 import { testflightNarrow } from "../../../reference/asc/records/testflight-narrow.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
@@ -8,7 +10,7 @@ look(import.meta.dirname, [
   {
     name: "table",
     example: "table",
-    widths: [1600, 1200, 640],
+    widths: [1600, 1200, 736],
     checks: [
       {
         target: "thead th",
@@ -115,7 +117,7 @@ look(import.meta.dirname, [
       { target: "tbody tr:first-child", want: kit("a row that is a link, all of it", { cursor: "pointer" }) },
       {
         target: ".cui-console-table",
-        want: kit("the full width of its place", { "box-width": { 1600: "1600px", 1200: "1200px", 640: "640px" } }),
+        want: kit("the full width of its place", { "box-width": { 1600: "1600px", 1200: "1200px", 736: "736px" } }),
       },
       {
         target: "tbody tr:first-child td:first-child",
@@ -128,7 +130,7 @@ look(import.meta.dirname, [
   {
     name: "table phone",
     example: "table",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: "thead th",
@@ -246,7 +248,7 @@ look(import.meta.dirname, [
   {
     name: "table stacked",
     example: "stack",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: "tbody tr:first-child",
@@ -262,7 +264,7 @@ look(import.meta.dirname, [
       {
         target: "tbody tr:first-child",
         want: kit(
-          "below 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
+          "to 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
           { display: "grid" },
         ),
       },
@@ -270,8 +272,8 @@ look(import.meta.dirname, [
         target: "tbody tr:first-child",
         chromium: "the labels' column as wide as the widest label, which WebKit shapes in Inter a fraction wider",
         want: kit(
-          "below 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
-          { "grid-template-columns": { 639: "87.625px 536.375px", 390: "87.625px 287.375px" } },
+          "to 640px a row is a block of two columns, the labels' as wide as the widest of them (App Store Connect's builds at 390px: no table, each build a list of its columns' labels and values beside them)",
+          { "grid-template-columns": { 640: "87.625px 537.375px", 390: "87.625px 287.375px" } },
         ),
       },
       { target: "tbody tr:first-child", want: asc(testflightNarrow, "list", ["column-gap", "row-gap"]) },
@@ -447,13 +449,67 @@ look(import.meta.dirname, [
     ],
   },
   {
+    name: "table stacked past the phone's step",
+    example: "stack",
+    widths: [735, 641],
+    checks: [
+      {
+        target: "tbody tr:first-child",
+        want: kit("to 735px a row is a block of two columns, as App Store Connect's builds stack from 735px down", {
+          display: "grid",
+        }),
+      },
+      {
+        target: "tbody tr:first-child td:nth-child(2)",
+        pseudo: "::before",
+        want: tb(tokens, {
+          "font-size": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-fontSize",
+          "line-height": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-lineHeight",
+          "font-weight": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-fontWeight",
+        }),
+      },
+      {
+        target: "thead th",
+        want: tb(tokens, {
+          "font-size": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-fontSize",
+          "line-height": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-lineHeight",
+          "font-weight": "component-Table-anatomy-TH-variant-pageScale-desktop-textStyle-fontWeight",
+        }),
+      },
+      {
+        target: ".cui-console-table",
+        want: tb(tokens, {
+          "font-size": "typography-textStyle-bodyRegular-fontSize",
+          "line-height": "typography-textStyle-bodyRegular-lineHeight",
+        }),
+      },
+    ],
+  },
+  {
+    name: "table stacked at its step",
+    example: "stack",
+    widths: [735],
+    checks: [
+      { target: ".cui-console-table", want: asc(testflight735, "grid", ["display"]) },
+      { target: "tbody tr:first-child", want: asc(testflight735, "row", ["padding-top", "padding-bottom"]) },
+    ],
+  },
+  {
+    name: "table past its stacking step",
+    example: "stack",
+    widths: [736],
+    checks: [{ target: ".cui-console-table", want: asc(testflight736, "grid", ["display"]) }],
+  },
+  {
     name: "table stacked desktop",
     example: "stack",
-    widths: [1200],
+    widths: [1200, 736],
     checks: [
       {
         target: "tbody tr:first-child td:nth-child(2)",
-        want: kit("from 640px a stacking table is a table", { display: "table-cell" }),
+        want: kit("from 736px a stacking table is a table, as App Store Connect's builds are", {
+          display: "table-cell",
+        }),
       },
     ],
   },

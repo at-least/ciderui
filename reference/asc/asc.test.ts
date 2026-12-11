@@ -26,6 +26,7 @@ import {
   verify,
   wrongPage,
 } from "./asc.ts";
+import { cookieOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 import { specs } from "./pages.ts";
 import type { Spec } from "./pages.ts";
@@ -255,4 +256,14 @@ test("the tokens record holds each token a reader names, or one a literal ending
       `records/tokens.ts holds ${token}, which no reader names: node reference/asc/probe.ts --run tokens`,
     );
   }
+});
+
+test("a kept cookie's null partitionKey is dropped, a string one kept, and one with no name refused", () => {
+  const kept = { name: "a", value: "b", domain: ".apple.com", path: "/", expires: -1, sameSite: "Lax" };
+  assert.deepEqual(cookieOf({ ...kept, partitionKey: null }), kept);
+  assert.deepEqual(cookieOf({ ...kept, partitionKey: "https://apple.com" }), {
+    ...kept,
+    partitionKey: "https://apple.com",
+  });
+  assert.throws(() => cookieOf({ value: "b", domain: ".apple.com", path: "/" }), /sign in again/);
 });

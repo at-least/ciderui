@@ -55,7 +55,7 @@ look(import.meta.dirname, [
   {
     name: "banner",
     example: "banner",
-    widths: [1600, 1200, 640],
+    widths: [1600, 1200, 641],
     checks: [
       {
         target: banner,
@@ -117,7 +117,7 @@ look(import.meta.dirname, [
   {
     name: "banner phone",
     example: "banner",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: banner,
@@ -142,7 +142,7 @@ look(import.meta.dirname, [
       {
         target: ".cui-console-banner-icon",
         want: kit(
-          "its icon 20px tall below 640px too: the toolkit's 30px is SF Symbols' size, where a Lucide icon at 30px outweighs its 16px title",
+          "its icon 20px tall to 640px too: the toolkit's 30px is SF Symbols' size, where a Lucide icon at 30px outweighs its 16px title",
           { "box-height": "20px" },
         ),
       },

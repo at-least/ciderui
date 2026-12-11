@@ -16,7 +16,7 @@ look(import.meta.dirname, [
   {
     name: "fields",
     example: "fields",
-    widths: [1200],
+    widths: [1200, 641],
     checks: [
       {
         target: name,
@@ -144,7 +144,7 @@ look(import.meta.dirname, [
   {
     name: "fields phone",
     example: "fields",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: name,

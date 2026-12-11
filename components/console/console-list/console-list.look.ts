@@ -9,7 +9,7 @@ look(import.meta.dirname, [
   {
     name: "list",
     example: "list",
-    widths: [1200, 640],
+    widths: [1200, 641],
     checks: [
       {
         target: ".cui-console-list-title",
@@ -78,7 +78,7 @@ look(import.meta.dirname, [
   {
     name: "list phone",
     example: "list",
-    widths: [639, 390],
+    widths: [640, 390],
     checks: [
       {
         target: `${row} .cui-console-list-title`,
