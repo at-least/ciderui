@@ -1,0 +1,185 @@
+import Foundation
+import SourceRules
+import Testing
+
+@testable import CiderLintRules
+
+@Test(
+  arguments: [
+    (
+      "let c = \"cui-btn\"",
+      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = \"p-4 hover:text-(--cui-c-text)\"",
+      "1: \"hover:text-(--cui-c-text)\": a theme slot's utility: write hover:text-body, the sets' name for this color"
+    ),
+    (
+      "let c = \"border-(--cui-c-console-field-border)/50\"",
+      "1: \"border-(--cui-c-console-field-border)/50\": a theme slot's utility: write border-border/50, the sets' name for this color"
+    ),
+    (
+      "let c = \"cui-headline\"",
+      "1: \"cui-headline\": ciderui's class: write TypeStyle.headline.class"
+    ),
+    (
+      "let c = \"cui-console-h1-plus-emph\"",
+      "1: \"cui-console-h1-plus-emph\": ciderui's class: write ConsoleTypeStyle.h1PlusEmph.class"
+    ),
+    (
+      "let c = \"cui-console-link-back\"",
+      "1: \"cui-console-link-back\": ciderui's class or id, written by its parts alone: use ConsoleContent"
+    ),
+    (
+      "let c = \"cui-console-header\"",
+      "1: \"cui-console-header\": ciderui's class or id, written by its parts alone: use ConsoleContent or ConsoleSection"
+    ),
+    (
+      "let id = \"cui-globalnav-post-\\(n)\"",
+      "1: \"cui-globalnav-post-\": ciderui's class or id, written by its parts alone: use GlobalNav"
+    ),
+    (
+      "let s = \"\"\"\n  <p class=\\\"x cui-zzz\\\">\n  \"\"\"",
+      "2: \"cui-zzz\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
+    ),
+    (
+      "let c = \"\\(on ? \"cui-btn\" : \"\")\"",
+      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = \"x\\tbg-(--cui-c-bg)\"",
+      "1: \"bg-(--cui-c-bg)\": a theme slot's utility: write bg-page, the sets' name for this color"
+    ),
+    (
+      "let c = \"!text-(--cui-c-text)\"",
+      "1: \"!text-(--cui-c-text)\": a theme slot's utility: write !text-body, the sets' name for this color"
+    ),
+    (
+      "let c = \"group-[.cui-btn]:underline\"",
+      "1: \"group-[.cui-btn]:underline\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let s = \"color: var(--cui-c-text)\"",
+      "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt) or the part that draws it"
+    ),
+  ])
+func ciderLintRefusesAPlantedLine(source: String, want: String) {
+  #expect(siteFindings(source).map(\.description) == [want])
+}
+
+@Test(
+  arguments: [
+    "// cui-btn\nlet c = TypeStyle.headline.class",
+    "/// writes `text-(--cui-c-text)`\nlet c = \"text-body\"",
+    "let c = \"text-(--brand) bg-alt\"",
+  ])
+func ciderLintPassesACleanSource(source: String) {
+  #expect(siteFindings(source).map(\.description) == [])
+}
+
+/// Each string of a module's Kit.swift: its text, the function it is written in (`typeClass`, `schemeClass`), the case
+/// it is the value of (`case .headline: "cui-headline"`) and the constant (`static let btn: Class = "cui-btn"`).
+private func kitStrings(_ module: String) throws -> [(
+  text: String, function: String, caseName: String?, constant: String?
+)] {
+  let tokens = lex(
+    try String(
+      contentsOf: root.appendingPathComponent("swift/Sources/\(module)/Kit.swift"), encoding: .utf8)
+  )
+  var function = ""
+  var found: [(text: String, function: String, caseName: String?, constant: String?)] = []
+  for (index, token) in tokens.enumerated() {
+    if token.text == "func", index + 1 < tokens.count {
+      function = tokens[index + 1].text
+    }
+    guard token.kind == .string, token.text.hasPrefix("cui-") else { continue }
+    let isCase =
+      index >= 4 && tokens[index - 4].text == "case" && tokens[index - 3].text == "."
+      && tokens[index - 1].text == ":"
+    let isConstant = index >= 5 && tokens[index - 5].text == "let" && tokens[index - 1].text == "="
+    found.append(
+      (
+        token.text, function, isCase ? tokens[index - 2].text : nil,
+        isConstant ? tokens[index - 4].text : nil
+      ))
+  }
+  return found
+}
+
+private func publicTypes(ofModule module: String) throws -> Set<String> {
+  let folder = root.appendingPathComponent("swift/Sources/\(module)")
+  return try Set(
+    FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".swift") }
+      .flatMap {
+        publicTypes(try String(contentsOf: folder.appendingPathComponent($0), encoding: .utf8))
+      })
+}
+
+/// The parts of a module whose file reads each Kit constant (`Kit.btn` in PillButton.swift), a support file's
+/// (Skip.swift, Support.swift) not counted: it writes for several parts.
+private func writers(ofModule module: String, publicTypes: Set<String>) throws -> [String: Set<
+  String
+>] {
+  let folder = root.appendingPathComponent("swift/Sources/\(module)")
+  var writers: [String: Set<String>] = [:]
+  for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
+    let part = String(file.dropLast(".swift".count))
+    guard file.hasSuffix(".swift"), publicTypes.contains(part) else { continue }
+    let tokens = lex(try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8))
+    for index in tokens.indices.dropLast(2)
+    where tokens[index].text == "Kit" && tokens[index + 1].text == "." {
+      writers[tokens[index + 2].text, default: []].insert(part)
+    }
+  }
+  return writers
+}
+
+/// Every class and id a set's Kit.swift names, but its styles', is one CiderLint names a part for, a part whose file
+/// writes it where one does, and each part named is a public type of the sets.
+@Test func ciderLintNamesAPartForEveryKitName() throws {
+  let types = try publicTypes(ofModule: "CiderSite").union(publicTypes(ofModule: "CiderConsole"))
+  var unnamed: [String] = []
+  var wrong: [String] = []
+  for module in ["CiderSite", "CiderConsole"] {
+    let writers = try writers(ofModule: module, publicTypes: types)
+    for string in try kitStrings(module) where string.caseName == nil && string.text != "cui-" {
+      guard let parts = partOfName(string.text) else {
+        unnamed.append("\(module): \(string.text)")
+        continue
+      }
+      if let constant = string.constant, let written = writers[constant],
+        written.isDisjoint(with: parts)
+      {
+        wrong.append("\(string.text): \(parts), written by \(written.sorted())")
+      }
+    }
+  }
+  #expect(wrong == [], "partsOfPrefix names a part that does not write the name")
+  #expect(
+    unnamed == [], "add the block to partsOfPrefix in swift/Sources/CiderLintRules/SiteRules.swift")
+  let missing = Set(partsOfPrefix.values.joined()).subtracting(types)
+  #expect(missing == [], "partsOfPrefix names a part no set declares public")
+}
+
+/// Each case of `TypeStyle`, `Scheme` and `ConsoleTypeStyle` with its class, as both Kit.swift files write them, is
+/// the Swift CiderLint names for that class.
+@Test func ciderLintNamesEachStyleCase() throws {
+  let enums = [
+    "CiderSite typeClass": "TypeStyle", "CiderSite schemeClass": "Scheme",
+    "CiderConsole typeClass": "ConsoleTypeStyle", "CiderConsole schemeClass": "Scheme",
+  ]
+  var cases: [String: String] = [:]
+  for module in ["CiderSite", "CiderConsole"] {
+    for string in try kitStrings(module) {
+      guard let caseName = string.caseName else { continue }
+      let name = try #require(
+        enums["\(module) \(string.function)"], "\(module): \(string.function)")
+      cases[string.text] = "\(name).\(caseName).class"
+    }
+  }
+  #expect(Set(cases.keys).symmetricDifference(styleOfClass.keys).sorted() == [])
+  let differing = cases.filter { styleOfClass[$0.key]?.hasPrefix($0.value) != true }.sorted {
+    $0.key < $1.key
+  }
+  #expect(differing.map { "\($0.key): \($0.value)" } == [], "styleOfClass: \(styleOfClass)")
+}

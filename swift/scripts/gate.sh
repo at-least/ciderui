@@ -22,6 +22,7 @@ if ! (cd "$snapshot" && git diff --no-index --exit-code before after); then
 fi
 swift test --skip-build
 swift/scripts/compile-fail.sh
+swift/scripts/plugin.sh
 echo "swift gate: host checks passed in $((SECONDS - started))s"
 swift/scripts/linux.sh
 echo "GATE PASS in $((SECONDS - started))s"

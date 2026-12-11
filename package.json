@@ -21,7 +21,8 @@
     "gate": "node scripts/gate.ts",
     "pictures": "node scripts/pictures.ts",
     "pw": "node scripts/pw.ts",
-    "safari": "node scripts/safari.ts"
+    "safari": "node scripts/safari.ts",
+    "slots": "node scripts/slots.ts"
   },
   "engines": {
     "node": ">=24.18.1"

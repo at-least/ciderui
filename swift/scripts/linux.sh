@@ -32,10 +32,12 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro -v "$PWD/../swift-typed-html":/s
     tar -C /src/$checkout --exclude=./.build --exclude=./.git --exclude=./.claude --exclude=./node_modules -cf - . | tar -C /work/$checkout -xf -
   done
   cd /work/ciderui
-  swift test 2>&1' 2>&1) || {
+  swift test 2>&1
+  swift/scripts/plugin.sh 2>&1' 2>&1) || {
   grep -vE '^(◇|↳|✔)' <<<"$out" >&2
-  echo "linux: swift test failed in $image" >&2
+  echo "linux: swift test or the plugin failed in $image" >&2
   exit 1
 }
 tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
+grep -E '^plugin: ' <<<"$out" | sed 's/^/linux: /'

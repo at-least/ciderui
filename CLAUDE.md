@@ -25,6 +25,8 @@ is written for agents.
   `--ios` on the iOS simulator's iPhone (the checkout's own device), at integration on `main`. The
   screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
+- `npm run slots` — writes CiderLint's table of each theme slot's utility (decision 104) after a
+  change to theme.css or a set's slots; `test/stylesheets/` fails until it is run.
 - `go run ./scripts/port-records` — writes the records the look tables and the sweeps
   (`test/**/*.ts` but `test/harness/`) read from the Go records: `reference/apple.com/records/` (the
   probes of `record(...)` calls of a page imported from there), `reference/asc/records/` (of

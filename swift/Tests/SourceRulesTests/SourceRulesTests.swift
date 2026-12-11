@@ -58,6 +58,8 @@ func aCleanShapeIsNotRefused(source: String) {
 let unlintedTargets = [
   "generate": "writes Swift source, no page",
   "SourceRulesTests": "reads this package's files, builds no page",
+  "CiderLintRules": "reads a site's sources, builds no page",
+  "ciderui-lint": "reads a site's sources, builds no page",
 ]
 
 @Test func everyTargetThatBuildsPagesUsesTheLintPlugin() throws {

@@ -55,7 +55,7 @@ go tool ciderui css public/utilities.css ./pages ./layout
 
 ### In Swift
 
-The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on [TypedHTML](https://github.com/newlix/swift-typed-html), with Swift 6.2 and the standard library alone, on macOS and Linux. TypedHTML is taken by its local path while the two are developed together, so a site takes both checkouts side by side: `.package(path: "../ciderui")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`.
+The package is this repository (`Package.swift` at its root, its sources in `swift/`): `CiderSite` for apple.com's look, `CiderConsole` for the console's, `CiderIcons` for Lucide, `CiderFonts` for the faces the stylesheets name, on [TypedHTML](https://github.com/newlix/swift-typed-html), with Swift 6.2 and the standard library alone, on macOS and Linux. TypedHTML is taken by its local path while the two are developed together, so a site takes both checkouts side by side: `.package(path: "../ciderui")` in its manifest, a target's product `.product(name: "CiderSite", package: "ciderui")`. A target that builds pages takes `plugins: [.plugin(name: "CiderLint", package: "ciderui")]` too, and its build fails on a `cui-` class or a theme slot's utility (`text-(--cui-c-text)`) in its sources, each error naming the part, the style or the utility to write instead.
 
 ```swift
 import CiderIcons

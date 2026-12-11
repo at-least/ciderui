@@ -6,7 +6,7 @@ import { basename, join } from "node:path";
 import { test } from "node:test";
 import { steps } from "../../scripts/gate.ts";
 import { root, sets } from "../harness/parts.ts";
-import { slotBindings, slotUtilities, themeColors } from "../harness/slots.ts";
+import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
 
 function read(path: string): string {
   return readFileSync(join(root, path), "utf8");
@@ -183,4 +183,16 @@ test("each set binds every theme color theme.css reads to one slot, and no slot 
   assert.equal(both.utilities.get("text-(--cui-c-text)"), "text-body");
   assert.equal(both.utilities.get("border-(--cui-c-console-field-border)"), "border-border");
   assert.equal(both.utilities.get("bg-(--cui-c-console-card)"), "bg-alt");
+});
+
+test("CiderLint's table of each slot's utility is the one the built sheets give", () => {
+  const { utilities } = slotUtilities(
+    themeColors(read("theme.css")),
+    ...sets.map((set) => slotBindings(read(`dist/${set}.css`), `${set}.css`)),
+  );
+  assert.equal(
+    read(slotTablePath),
+    slotTableSwift(utilities),
+    `${slotTablePath} is not the sets' table: npm run slots writes it`,
+  );
 });

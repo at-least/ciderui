@@ -17,6 +17,8 @@ let package = Package(
     .library(name: "CiderConsole", targets: ["CiderConsole"]),
     .library(name: "CiderIcons", targets: ["CiderIcons"]),
     .library(name: "CiderFonts", targets: ["CiderFonts"]),
+    // Decision 104: a site's own sources hold no cui- name and no theme slot's utility.
+    .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
     .package(path: "../swift-typed-html")
@@ -36,6 +38,16 @@ let package = Package(
       swiftSettings: library, plugins: lint),
     .target(
       name: "CiderFonts", path: "swift/Sources/CiderFonts", swiftSettings: library, plugins: lint),
+    .target(
+      name: "CiderLintRules",
+      dependencies: [.product(name: "SourceRules", package: "swift-typed-html")],
+      path: "swift/Sources/CiderLintRules", swiftSettings: strict),
+    .executableTarget(
+      name: "ciderui-lint", dependencies: ["CiderLintRules"], path: "swift/Sources/ciderui-lint",
+      swiftSettings: strict),
+    .plugin(
+      name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"],
+      path: "swift/Plugins/CiderLint"),
     .executableTarget(name: "generate", path: "swift/Sources/generate", swiftSettings: gated),
     .executableTarget(
       name: "examples",
@@ -56,7 +68,7 @@ let package = Package(
       path: "swift/Tests/CiderIconsTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "SourceRulesTests",
-      dependencies: [.product(name: "SourceRules", package: "swift-typed-html")],
+      dependencies: ["CiderLintRules", .product(name: "SourceRules", package: "swift-typed-html")],
       path: "swift/Tests/SourceRulesTests", swiftSettings: gated),
   ]
 )
