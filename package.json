@@ -19,6 +19,7 @@
   "scripts": {
     "dist": "node scripts/dist.ts",
     "gate": "node scripts/gate.ts",
+    "pictures": "node scripts/pictures.ts",
     "pw": "node scripts/pw.ts",
     "safari": "node scripts/safari.ts"
   },

@@ -8,11 +8,12 @@ is written for agents.
 
 - `go run ./scripts/gate` — the gate: host-only checks, then the browser half in one Docker image.
   Run once before a commit. The host half needs the network: the pinned tools on a first run,
-  `govulncheck` on every run. Iterate narrow before it: `go test ./go/console`, or the pictures
-  `go run ./scripts/docker go test -count=1 -tags browser ./test/pictures`.
-- `UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures` re-records
-  the pictures (each picture unlike its record is left under `test/pictures-changed`, untracked:
-  look before keeping).
+  `govulncheck` on every run. Iterate narrow before it: `go test ./go/console`.
+- `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
+  HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
+  changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming
+  exactly the pictures changed (it prints the line to write), and names the directory of each
+  changed picture's before, after and diff: look at them.
 - `npm run gate` — the TypeScript half's gate (decision 102): tsc, eslint, prettier, `dist/`
   (`npm run dist`, Tailwind), the harness's unit tests, `npm audit` (it needs the network), the
   records' port, `swift/scripts/gate.sh`, then every look table and sweep in Playwright's image,

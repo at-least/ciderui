@@ -48,12 +48,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: go run ./scripts/gate")
 		os.Exit(2)
 	}
-	// scripts/docker forwards UPDATE_GOLDEN into the container, where a gate run
-	// would overwrite pictures.json instead of checking it
-	if os.Getenv(records.UpdateEnv) != "" {
-		fmt.Fprintln(os.Stderr, "gate: "+records.UpdateEnv+" is refused: gate verifies records; re-record the pictures with "+records.ChromiumRecord+" ./test/pictures")
-		os.Exit(2)
-	}
 	if os.Getenv(records.ChromeEnv) != "" {
 		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker go run ./reference/<site>")
 		os.Exit(2)

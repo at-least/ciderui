@@ -2,16 +2,10 @@ package browser
 
 import (
 	"errors"
-	"fmt"
 	"maps"
-	"slices"
 	"strings"
-	"sync/atomic"
 	"testing"
-	"testing/synctest"
-	"time"
 
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/records"
 )
 
@@ -52,47 +46,6 @@ func errString(err error) string {
 	return err.Error()
 }
 
-func TestRewriteFontURLsServesTheUnquotedFontsPath(t *testing.T) {
-	t.Parallel()
-	for _, tc := range []struct {
-		name    string
-		css     string
-		want    string
-		wantErr string
-	}{
-		{
-			name: "two unquoted fonts",
-			css:  `@font-face{src:url(fonts/inter.woff2) format("woff2"),url(fonts/mono.woff2)}`,
-			want: `@font-face{src:url(` + fontsOrigin + `inter.woff2) format("woff2"),url(` + fontsOrigin + `mono.woff2)}`,
-		},
-		{
-			name: "no font",
-			css:  `body{color:#000}`,
-			want: `body{color:#000}`,
-		},
-		{
-			name:    "a double-quoted font",
-			css:     `@font-face{src:url("fonts/inter.woff2")}`,
-			wantErr: "browser: the stylesheet names its fonts in a form not rewritten here",
-		},
-		{
-			name:    "a single-quoted font",
-			css:     `@font-face{src:url('fonts/inter.woff2')}`,
-			wantErr: "browser: the stylesheet names its fonts in a form not rewritten here",
-		},
-		{
-			name:    "a parent-relative font",
-			css:     `@font-face{src:url(../../fonts/inter.woff2)}`,
-			wantErr: "browser: the stylesheet names its fonts in a form not rewritten here",
-		},
-	} {
-		got, err := rewriteFontURLs(tc.css)
-		if errString(err) != tc.wantErr || (tc.wantErr == "" && got != tc.want) {
-			t.Errorf("rewriteFontURLs(%s) = (%q, %q), want (%q, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
-		}
-	}
-}
-
 func TestSiteRouteTargetServesTheSiteAtItsOrigin(t *testing.T) {
 	t.Parallel()
 	const origin = "https://check.test/"
@@ -131,9 +84,9 @@ func TestDecodeReadValuesTakesAnObjectOfStrings(t *testing.T) {
 		{name: "a string", raw: "not-a-map", wantErr: "browser: read #hero gave not-a-map"},
 		{name: "a number", raw: map[string]any{"width": 42}, wantErr: "browser: read #hero width gave 42"},
 	} {
-		got, err := DecodeReadValues("#hero", tc.raw)
+		got, err := decodeReadValues("#hero", tc.raw)
 		if !maps.Equal(got, tc.want) || errString(err) != tc.wantErr {
-			t.Errorf("DecodeReadValues(%s) = (%v, %q), want (%v, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
+			t.Errorf("decodeReadValues(%s) = (%v, %q), want (%v, %q)", tc.name, got, errString(err), tc.want, tc.wantErr)
 		}
 	}
 }
@@ -162,234 +115,6 @@ func TestDecodeReadsAnAnswerIntoTheGivenValue(t *testing.T) {
 	}
 }
 
-func panicOf(fn func()) (recovered any) {
-	defer func() { recovered = recover() }()
-	fn()
-	return nil
-}
-
-type failRecorder struct {
-	testing.TB
-	failures []string
-}
-
-var halted = new(int)
-
-func (r *failRecorder) Helper() {}
-func (r *failRecorder) Fatalf(format string, args ...any) {
-	r.failures = append(r.failures, fmt.Sprintf(format, args...))
-	panic(halted)
-}
-
-func TestNewPoolRefusesALimitThatIsNotPositive(t *testing.T) {
-	t.Parallel()
-	recorder := &failRecorder{}
-	if got := panicOf(func() { NewPool(recorder, kit.Repo{Root: t.TempDir()}, 0, true) }); got != any(halted) {
-		t.Errorf("NewPool(limit 0) went on (panicked with %v), want it to stop the test", got)
-	}
-	want := []string{"browser: pool limit 0 must be positive"}
-	if !slices.Equal(recorder.failures, want) {
-		t.Errorf("NewPool(limit 0) told the test %q, want %q", recorder.failures, want)
-	}
-}
-
-func TestDocumentSetsAStylesheetAndAMarkupInOnePage(t *testing.T) {
-	t.Parallel()
-	want := `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>p{color:red}</style></head><body><p>text</p></body></html>`
-	if got := Document(`p{color:red}`, `<p>text</p>`); got != want {
-		t.Errorf("Document(a stylesheet, a paragraph) = %q, want %q", got, want)
-	}
-}
-
-func holdUntil(pool *Pool, hold chan struct{}, done chan<- error) {
-	done <- pool.Use(func(*Browser) error {
-		<-hold
-		return nil
-	})
-}
-
-func TestPoolUseLendsUpToItsLimitBrowsersAndNoMore(t *testing.T) {
-	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
-		// two takers launch at once, as the pool lets them
-		var launched atomic.Int32
-		pool := newPool(2, func() (*Browser, error) {
-			launched.Add(1)
-			return &Browser{}, nil
-		})
-		hold, done := make(chan struct{}), make(chan error, 3)
-		go holdUntil(pool, hold, done)
-		go holdUntil(pool, hold, done)
-		synctest.Wait()
-		if launched.Load() != 2 {
-			t.Errorf("two uses of a pool of 2 launched %d browsers, want 2", launched.Load())
-		}
-		go holdUntil(pool, hold, done)
-		synctest.Wait()
-		select {
-		case err := <-done:
-			t.Fatalf("a third use of a pool of 2 whose two browsers are held ended with %v, want it still waiting", err)
-		default:
-		}
-		close(hold)
-		for waiting := 3; waiting > 0; waiting-- {
-			select {
-			case err := <-done:
-				if err != nil {
-					t.Errorf("a use of a pool of 2 = %v, want nil", err)
-				}
-			case <-time.After(time.Minute):
-				t.Fatalf("after every holder gave its browser back %d of 3 uses are still waiting, want none", waiting)
-			}
-		}
-		if launched.Load() != 2 {
-			t.Errorf("three uses of a pool of 2, two at a time, launched %d browsers, want 2", launched.Load())
-		}
-	})
-}
-
-func TestPoolUseKeepsEveryBrowserGivenBackForTheNextTaker(t *testing.T) {
-	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
-		// two takers launch at once, as the pool lets them
-		var launched atomic.Int32
-		pool := newPool(2, func() (*Browser, error) {
-			launched.Add(1)
-			return &Browser{}, nil
-		})
-		hold, done := make(chan struct{}), make(chan error, 2)
-		go holdUntil(pool, hold, done)
-		go holdUntil(pool, hold, done)
-		synctest.Wait()
-		close(hold)
-		for given := 2; given > 0; given-- {
-			select {
-			case err := <-done:
-				if err != nil {
-					t.Errorf("a use of a pool of 2 = %v, want nil", err)
-				}
-			case <-time.After(time.Minute):
-				t.Fatalf("after hold closed %d of 2 uses still hold their browser, want both given back with nobody waiting", given)
-			}
-		}
-		for range 2 {
-			if err := pool.Use(func(*Browser) error { return nil }); err != nil {
-				t.Fatalf("a use after two browsers were given back = %v, want nil", err)
-			}
-		}
-		if launched.Load() != 2 {
-			t.Errorf("two uses after two browsers were given back launched %d in all, want the 2 already launched", launched.Load())
-		}
-	})
-}
-
-func TestPoolUseGivesABrowserReturnedToTheTakerWaitingForIt(t *testing.T) {
-	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
-		launched := 0
-		pool := newPool(1, func() (*Browser, error) {
-			launched++
-			return &Browser{}, nil
-		})
-		lent, hold, done := make(chan *Browser, 2), make(chan struct{}), make(chan error, 2)
-		use := func() {
-			done <- pool.Use(func(browser *Browser) error {
-				lent <- browser
-				<-hold
-				return nil
-			})
-		}
-		go use()
-		first := <-lent
-		go use()
-		synctest.Wait()
-		close(hold)
-		synctest.Wait()
-		select {
-		case second := <-lent:
-			if second != first {
-				t.Errorf("the taker that waited was lent %p, want the browser given back %p", second, first)
-			}
-		default:
-			t.Fatal("the taker that waited behind a use of a pool of 1 is still waiting after the browser was given back, want it lent that browser")
-		}
-		for waiting := 2; waiting > 0; waiting-- {
-			select {
-			case err := <-done:
-				if err != nil {
-					t.Errorf("a use of a pool of 1 = %v, want nil", err)
-				}
-			case <-time.After(time.Minute):
-				t.Fatalf("%d of 2 uses of a pool of 1 are still waiting, want none", waiting)
-			}
-		}
-		if launched != 1 {
-			t.Errorf("two uses of a pool of 1, one behind the other, launched %d browsers, want 1", launched)
-		}
-	})
-}
-
-func TestPoolUseReturnsTheLaunchErrorToATakerWaitingBehindIt(t *testing.T) {
-	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
-		noBrowser := errors.New("launch: no browser")
-		release := make(chan struct{})
-		pool := newPool(1, func() (*Browser, error) {
-			<-release
-			return nil, noBrowser
-		})
-		results := make(chan error, 2)
-		for range 2 {
-			go func() { results <- pool.Use(func(*Browser) error { return nil }) }()
-		}
-		synctest.Wait()
-		close(release)
-		for returned := range 2 {
-			select {
-			case err := <-results:
-				if !errors.Is(err, noBrowser) {
-					t.Errorf("Use on a pool of 1 whose launch fails = %v, want %v", err, noBrowser)
-				}
-			case <-time.After(time.Minute):
-				t.Fatalf("Use on a pool of 1 whose launch fails: %d of 2 takers returned a minute after it failed, want both with %v", returned, noBrowser)
-			}
-		}
-	})
-}
-
-// a select between an idle browser and a right to launch takes either, so twenty-one uses of the one
-// browser are not luck
-func TestPoolUseLendsABrowserGivenBackBeforeItLaunchesAnother(t *testing.T) {
-	t.Parallel()
-	launched := 0
-	pool := newPool(2, func() (*Browser, error) {
-		launched++
-		return &Browser{}, nil
-	})
-	for range 21 {
-		if err := pool.Use(func(*Browser) error { return nil }); err != nil {
-			t.Fatalf("Use on a pool of 2 whose launch succeeds = %v, want nil", err)
-		}
-	}
-	if launched != 1 {
-		t.Errorf("21 uses in turn of a pool of 2 launched %d browsers, want 1", launched)
-	}
-}
-
-func TestPoolUseReturnsItsUsersErrorAndTakesTheBrowserBack(t *testing.T) {
-	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
-		pool := newPool(1, func() (*Browser, error) { return &Browser{}, nil })
-		spoilt := errors.New("the page was spoilt")
-		if err := pool.Use(func(*Browser) error { return spoilt }); !errors.Is(err, spoilt) {
-			t.Errorf("Use(a user that fails) = %v, want %v", err, spoilt)
-		}
-		if err := pool.Use(func(*Browser) error { return nil }); err != nil {
-			t.Errorf("Use after a user that failed = %v, want nil", err)
-		}
-	})
-}
-
 func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) {
 	t.Parallel()
 	page := &Page{}
@@ -398,12 +123,12 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 	}
 	page.noteUnserved(errors.New("browser: font inter.woff2: no such file"))
 	page.noteUnserved(errors.New("browser: site app.js: no content type for its extension"))
-	const refused = "browser: resize width 0 must be positive"
-	if got, want := errString(page.Resize(0)), "browser: font inter.woff2: no such file\nbrowser: site app.js: no content type for its extension\n"+refused; got != want {
-		t.Errorf("Resize(0) after two requests went unanswered = %q, want %q", got, want)
+	own := errors.New("browser: read p: no element")
+	if got, want := errString(page.withUnserved(own)), "browser: font inter.woff2: no such file\nbrowser: site app.js: no content type for its extension\n"+own.Error(); got != want {
+		t.Errorf("the next call's error after two requests went unanswered = %q, want %q", got, want)
 	}
-	if got := errString(page.Resize(0)); got != refused {
-		t.Errorf("Resize(0) again = %q, want %q alone", got, refused)
+	if got := errString(page.withUnserved(own)); got != own.Error() {
+		t.Errorf("the call after = %q, want %q alone", got, own.Error())
 	}
 	if err := page.withUnserved(nil); err != nil {
 		t.Errorf("withUnserved(nil) after the unanswered requests were returned = %v, want nil", err)
@@ -411,7 +136,7 @@ func TestPageReturnsAnUnservedRequestOnceWithTheNextCallsOwnError(t *testing.T) 
 }
 
 func TestLaunchOutsideTheImageNamesTheCommandThatRunsOnce(t *testing.T) {
-	_, err := launch(t, "fonts", false)
+	_, err := launch(t, false)
 	want := "the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>"
 	if got := errString(err); got != want {
 		t.Errorf("launch outside the image = %q, want %q", got, want)

@@ -3,8 +3,6 @@ package records
 
 import "fmt"
 
-const UpdateEnv = "UPDATE_GOLDEN"
-
 // with ChromeEnv at 1 scripts/docker builds the image with Google Chrome too (reference/chrome.Dockerfile), for a
 // probe of a page Playwright's Chromium cannot play
 const ChromeEnv = "CIDERUI_CHROME"
@@ -12,8 +10,8 @@ const ChromeEnv = "CIDERUI_CHROME"
 // test/Dockerfile's image sets ContainerEnv to 1: the browser tests run there alone
 const ContainerEnv = "CIDERUI_CONTAINER"
 
-// any value but empty and "1" is refused: read as off, UPDATE_GOLDEN=true verifies a case against the record it was
-// told to rewrite, in silence
+// any value but empty and "1" is refused: read as off, CIDERUI_CHROME=true would run without the Chrome it asked for,
+// in silence
 func Switch(name, value, use string) (bool, error) {
 	switch value {
 	case "":
@@ -26,14 +24,6 @@ func Switch(name, value, use string) (bool, error) {
 
 // -count=1: go test's cache knows nothing of the browser
 const ImageTest = "go run ./scripts/docker go test -count=1 -tags browser"
-
-const ChromiumRecord = UpdateEnv + "=1 " + ImageTest
-
-const ChangedPicturesDir = "test/pictures-changed"
-
-func Recording(value, command string) (bool, error) {
-	return Switch(UpdateEnv, value, "a record is re-recorded by "+command)
-}
 
 func InImage(value string) (bool, error) {
 	return Switch(ContainerEnv, value, "test/Dockerfile's image sets it to 1")

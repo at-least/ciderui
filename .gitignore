@@ -1,5 +1,4 @@
 .claude/worktrees/
-test/pictures-changed/
 /docker
 /gate
 /safari

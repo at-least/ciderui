@@ -180,7 +180,7 @@ linters:
       - path: ^internal/harness/[^/]+\.go$
         linters: [forbidigo]
         text: package main alone
-      # tests read the environment for subprocess setup and picture recording
+      # tests read the environment for subprocess setup
       - path: _test\.go$
         linters: [forbidigo]
         text: package main alone

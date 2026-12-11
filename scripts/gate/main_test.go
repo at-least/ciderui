@@ -26,7 +26,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	cmd := exec.Command(os.Args[0], args...)
 	var env []string
 	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runGateMain+"=") {
+		if !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runGateMain+"=") {
 			env = append(env, entry)
 		}
 	}
@@ -101,8 +101,6 @@ func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T)
 		value string
 		want  string
 	}{
-		{name: "UPDATE_GOLDEN=1", value: "UPDATE_GOLDEN=1", want: "UPDATE_GOLDEN=1 go run ./scripts/docker go test"},
-		{name: "UPDATE_GOLDEN=true", value: "UPDATE_GOLDEN=true", want: "UPDATE_GOLDEN=1 go run ./scripts/docker go test"},
 		{name: "CIDERUI_CHROME=1", value: "CIDERUI_CHROME=1", want: "CIDERUI_CHROME is refused"},
 		{name: "CIDERUI_CHROME=true", value: "CIDERUI_CHROME=true", want: "CIDERUI_CHROME is refused"},
 	}
@@ -302,14 +300,14 @@ func TestCheckStatementCoverageRefusesAPackageTheProfileLacks(t *testing.T) {
 }
 
 func TestSummarizeBrowserNamesTheThreeSlowestPassedPackagesSlowestFirstWithoutTheModulesPath(t *testing.T) {
-	input := "ok  \tgithub.com/at-least/ciderui/zola\t9.200s\nok  \tgithub.com/at-least/ciderui/internal/kit\t0.380s\nok  \tgithub.com/at-least/ciderui/test/pictures\t11.000s\nok  \tgithub.com/at-least/ciderui/internal/browser\t7.512s\n"
+	input := "ok  \tgithub.com/at-least/ciderui/zola\t9.200s\nok  \tgithub.com/at-least/ciderui/internal/kit\t0.380s\nok  \tgithub.com/at-least/ciderui/acceptance\t11.000s\nok  \tgithub.com/at-least/ciderui/internal/browser\t7.512s\n"
 	stdout, stderr, code := summarizeBrowser(
 		strings.NewReader(input),
 		func(string) {},
 		func() error { return nil },
 		func() time.Duration { return 72 * time.Second },
 	)
-	wantStdout := "gate: 4 browser packages passed in 72s; slowest: test/pictures 11.000s, zola 9.200s, internal/browser 7.512s\n"
+	wantStdout := "gate: 4 browser packages passed in 72s; slowest: acceptance 11.000s, zola 9.200s, internal/browser 7.512s\n"
 	if code != 0 || stdout != wantStdout || stderr != "" {
 		t.Errorf("summarizeBrowser(four passed) = code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, "")
 	}

@@ -39,8 +39,9 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 4. The part's browser cases: `npm run pw -- components/<set>/<name> --project=chromium`. A failure's
    table names the stylesheet to mend, or the want's source when the look moved on purpose.
 5. A new or changed example has no value yet: its look table's is written in it, with its reason
-   or its record; its pictures are re-recorded by `CLAUDE.md`'s command, which leaves the new pngs
-   under `test/pictures-changed`: look at them.
+   or its record; its pictures are compared at integration by `npm run pictures`, which names the
+   directory of each changed picture's before, after and diff: look at them, and name them in the
+   commit's `Pictures-changed:` line.
 6. `go run ./scripts/gate` and `npm run gate`, then one commit for the step (rule 14).
 
 ## Pitfalls

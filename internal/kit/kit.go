@@ -37,28 +37,17 @@ func FindRepo(dir string) (Repo, error) {
 	}
 }
 
-type Surface struct {
-	Name, Open, Close string
-}
-
+// a set, a folder of components/
 type Set struct {
-	Name  string
-	Frame Surface
+	Name string
 }
 
-var Sets = []Set{
-	{Name: "site"},
-	{
-		Name:  "console",
-		Frame: Surface{Open: `<div class="cui-console-page">`, Close: `</div>`},
-	},
-}
+var Sets = []Set{{Name: "site"}, {Name: "console"}}
 
 type Part struct {
-	Set   string
-	Name  string
-	Dir   string
-	Frame Surface
+	Set  string
+	Name string
+	Dir  string
 }
 
 // Parts returns components sorted by name, pinning CSS import order for equal-specificity rules.
@@ -73,7 +62,7 @@ func (r Repo) Parts() ([]Part, error) {
 			if !entry.IsDir() {
 				continue
 			}
-			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name(), Frame: set.Frame})
+			parts = append(parts, Part{Set: set.Name, Name: entry.Name(), Dir: "components/" + set.Name + "/" + entry.Name()})
 		}
 	}
 	slices.SortStableFunc(parts, func(left, right Part) int { return strings.Compare(left.Name, right.Name) })
@@ -149,14 +138,6 @@ func (r Repo) Compile(tools *pinned.Cache, sheet Sheet) (string, error) {
 		return "", err
 	}
 	return tailwindSource(tools, entry)
-}
-
-func (r Repo) Shipped(set string) (string, error) {
-	raw, err := os.ReadFile(filepath.Join(r.Root, "dist", set+".css"))
-	if err != nil {
-		return "", fmt.Errorf("kit: %w", err)
-	}
-	return string(raw), nil
 }
 
 var utilityName = regexp.MustCompile(`(?m)^@utility (cui-[\w-]+)`)
@@ -318,20 +299,6 @@ func (r Repo) ReferenceDir(site string) string { return filepath.Join(r.Root, "r
 
 func (r Repo) ResultsDir(site string) string { return filepath.Join(r.ReferenceDir(site), "results") }
 
-func (r Repo) ExampleFiles(part Part) ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join(r.Root, part.Dir, "examples"))
-	if err != nil {
-		return nil, fmt.Errorf("kit: %w", err)
-	}
-	var files []string
-	for _, entry := range entries {
-		if strings.HasSuffix(entry.Name(), ".html") {
-			files = append(files, entry.Name())
-		}
-	}
-	return files, nil
-}
-
 func (r Repo) ExampleHTML(part Part, file string) (string, error) {
 	raw, err := os.ReadFile(filepath.Join(r.Root, part.Dir, "examples", file))
 	if err != nil {
@@ -339,13 +306,3 @@ func (r Repo) ExampleHTML(part Part, file string) (string, error) {
 	}
 	return string(raw), nil
 }
-
-func (r Repo) FramedExampleHTML(part Part, file string) (string, error) {
-	html, err := r.ExampleHTML(part, file)
-	if err != nil {
-		return "", err
-	}
-	return framed(part, html), nil
-}
-
-func framed(part Part, html string) string { return part.Frame.Open + html + part.Frame.Close }

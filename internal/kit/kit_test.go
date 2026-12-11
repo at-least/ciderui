@@ -107,20 +107,16 @@ func TestPartsListsEachDirectoryUnderASetByName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Repo{%s}.Parts(): %v", root, err)
 	}
-	sets := map[string]Set{}
-	for _, set := range Sets {
-		sets[set.Name] = set
-	}
 	want := []Part{
-		{Set: "console", Name: "alpha", Dir: "components/console/alpha", Frame: sets["console"].Frame},
-		{Set: "site", Name: "beta", Dir: "components/site/beta", Frame: sets["site"].Frame},
-		{Set: "console", Name: "gamma", Dir: "components/console/gamma", Frame: sets["console"].Frame},
+		{Set: "console", Name: "alpha", Dir: "components/console/alpha"},
+		{Set: "site", Name: "beta", Dir: "components/site/beta"},
+		{Set: "console", Name: "gamma", Dir: "components/console/gamma"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("Repo{%s}.Parts() = %+v, want %+v", root, got, want)
 	}
 	for i := range want {
-		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir || got[i].Frame != want[i].Frame {
+		if got[i].Set != want[i].Set || got[i].Name != want[i].Name || got[i].Dir != want[i].Dir {
 			t.Errorf("Repo{%s}.Parts()[%d] = %+v, want %+v", root, i, got[i], want[i])
 		}
 	}
@@ -346,15 +342,6 @@ func TestWriteAllWritesANewSheetWithMode0644(t *testing.T) {
 	}
 }
 
-func TestExampleFilesRefusesAPartWithNoExamples(t *testing.T) {
-	root := t.TempDir()
-	part := Part{Set: "site", Name: "x", Dir: "components/site/x"}
-	_, err := Repo{Root: root}.ExampleFiles(part)
-	if want := "kit: open " + filepath.Join(root, "components/site/x/examples"); err == nil || !strings.HasPrefix(err.Error(), want) {
-		t.Errorf("ExampleFiles(a part with no examples) = %v, want an error starting %q", err, want)
-	}
-}
-
 func thisRepo(t *testing.T) Repo {
 	t.Helper()
 	repo, err := FindRepo(".")
@@ -374,79 +361,28 @@ func aConsolePart(t *testing.T, repo Repo) (Part, string) {
 		if part.Set != "console" {
 			continue
 		}
-		files, err := repo.ExampleFiles(part)
+		files, err := filepath.Glob(filepath.Join(repo.Root, part.Dir, "examples", "*.html"))
 		if err != nil {
-			t.Fatalf("ExampleFiles(%s): %v", part.Name, err)
+			t.Fatal(err)
 		}
 		if len(files) == 0 {
 			continue
 		}
-		return part, files[0]
+		return part, filepath.Base(files[0])
 	}
 	t.Fatal("no part of the console set under the repository's root has an example page")
 	return Part{}, ""
 }
 
-func TestExampleFilesAndExampleHTMLReadAPartsPagesUnderTheRoot(t *testing.T) {
+func TestExampleHTMLReadsAPartsPageUnderTheRoot(t *testing.T) {
 	repo := thisRepo(t)
 	part, file := aConsolePart(t, repo)
-	entries, err := os.ReadDir(filepath.Join(repo.Root, part.Dir, "examples"))
-	if err != nil {
-		t.Fatalf("ReadDir(%s/examples): %v", part.Dir, err)
-	}
-	var want []string
-	for _, entry := range entries {
-		if filepath.Ext(entry.Name()) == ".html" {
-			want = append(want, entry.Name())
-		}
-	}
-	files, err := repo.ExampleFiles(part)
-	if err != nil || !slices.Equal(files, want) {
-		t.Errorf("ExampleFiles(%s) = (%q, %v), want (%q, nil)", part.Name, files, err, want)
-	}
 	markup, err := os.ReadFile(filepath.Join(repo.Root, part.Dir, "examples", file))
 	if err != nil {
 		t.Fatalf("ReadFile(%s/examples/%s): %v", part.Dir, file, err)
 	}
 	if got, err := repo.ExampleHTML(part, file); err != nil || got != string(markup) {
 		t.Errorf("ExampleHTML(%s, %s) = (%d bytes, %v), want the file's %d bytes and no error", part.Name, file, len(got), err, len(markup))
-	}
-}
-
-func TestFramedExampleHTMLFramesAConsolePartInTheConsolePage(t *testing.T) {
-	repo := thisRepo(t)
-	part, file := aConsolePart(t, repo)
-	markup, err := os.ReadFile(filepath.Join(repo.Root, part.Dir, "examples", file))
-	if err != nil {
-		t.Fatalf("ReadFile(%s/examples/%s): %v", part.Dir, file, err)
-	}
-	if part.Frame.Open != `<div class="cui-console-page">` || part.Frame.Close != `</div>` {
-		t.Fatalf("the console set's frame is %q…%q, want the console page's", part.Frame.Open, part.Frame.Close)
-	}
-	got, err := repo.FramedExampleHTML(part, file)
-	if want := part.Frame.Open + string(markup) + part.Frame.Close; err != nil || got != want {
-		t.Errorf("FramedExampleHTML(%s, %s) = (%q, %v), want (%q, nil)", part.Name, file, got, err, want)
-	}
-}
-
-func TestFramedSetsAnExampleInItsSetsFrame(t *testing.T) {
-	t.Parallel()
-	for _, tc := range []struct {
-		set  string
-		want string
-	}{
-		{set: "site", want: "<p>example</p>"},
-		{set: "console", want: `<div class="cui-console-page"><p>example</p></div>`},
-	} {
-		var part Part
-		for _, set := range Sets {
-			if set.Name == tc.set {
-				part = Part{Set: set.Name, Frame: set.Frame}
-			}
-		}
-		if got := framed(part, "<p>example</p>"); got != tc.want {
-			t.Errorf("framed(a %s part, <p>example</p>) = %q, want %q", tc.set, got, tc.want)
-		}
 	}
 }
 
@@ -467,22 +403,6 @@ func TestReferenceDirAndResultsDirNameASitesDirectories(t *testing.T) {
 		if got := repo.ResultsDir(site); got != want {
 			t.Errorf("ResultsDir(%q) = %q, want %q", site, got, want)
 		}
-	}
-}
-
-func TestShippedReadsASetsSheetFromDist(t *testing.T) {
-	repo := thisRepo(t)
-	for _, set := range Sets {
-		want, err := os.ReadFile(filepath.Join(repo.Root, "dist", set.Name+".css"))
-		if err != nil {
-			t.Fatalf("ReadFile(dist/%s.css): %v", set.Name, err)
-		}
-		if got, err := repo.Shipped(set.Name); err != nil || got != string(want) {
-			t.Errorf("Shipped(%s) = (%d bytes, %v), want dist/%s.css's %d bytes and no error", set.Name, len(got), err, set.Name, len(want))
-		}
-	}
-	if got, err := repo.Shipped("no-such-set"); got != "" || !errors.Is(err, os.ErrNotExist) || !strings.HasPrefix(err.Error(), "kit: ") {
-		t.Errorf("Shipped(no-such-set) = (%q, %v), want (\"\", the kit's error that the sheet does not exist)", got, err)
 	}
 }
 

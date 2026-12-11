@@ -18,11 +18,12 @@ export interface Part {
 }
 
 // every part, by name across both sets: the order a set's stylesheet imports them in, which equal-specificity rules
-// are drawn in (decision 22); a file beside the parts' directories is none
-export function parts(): Part[] {
+// are drawn in (decision 22); a file beside the parts' directories is none. From a tree other than this checkout's
+// (another commit's, test/pictures/) where from names one
+export function parts(from: string = root): Part[] {
   return sets
     .flatMap((set) =>
-      readdirSync(join(root, "components", set), { withFileTypes: true })
+      readdirSync(join(from, "components", set), { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => ({ set, name: entry.name, dir: `components/${set}/${entry.name}` })),
     )
@@ -39,16 +40,16 @@ export interface Example {
 }
 
 // every example of every part, the parts in parts()'s order, each part's by file name
-export function everyExample(): Example[] {
-  return parts().flatMap((part) =>
-    readdirSync(join(root, part.dir, "examples"))
+export function everyExample(from: string = root): Example[] {
+  return parts(from).flatMap((part) =>
+    readdirSync(join(from, part.dir, "examples"))
       .filter((file) => file.endsWith(".html"))
       .toSorted()
       .map((file) => ({
         set: part.set,
         part: part.name,
         id: file.slice(0, -".html".length),
-        markup: readFileSync(join(root, part.dir, "examples", file), "utf8"),
+        markup: readFileSync(join(from, part.dir, "examples", file), "utf8"),
       })),
   );
 }

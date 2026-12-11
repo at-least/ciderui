@@ -6,40 +6,35 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"sync"
 	"testing"
 
-	"github.com/at-least/ciderui/internal/kit"
 	"github.com/at-least/ciderui/internal/probe"
 	"github.com/at-least/ciderui/internal/records"
 	"github.com/mxschmitt/playwright-go"
 )
 
 const (
-	DefaultWidth  = 1200
+	defaultWidth  = 1200
 	DefaultHeight = 800
 )
 
 type Browser struct {
 	browser playwright.Browser
-	fonts   string
 }
 
-func Launch(tb testing.TB, repo kit.Repo, inImage bool) *Browser {
+func Launch(tb testing.TB, inImage bool) *Browser {
 	tb.Helper()
-	launched, err := launch(tb, fontsDir(repo), inImage)
+	launched, err := launch(tb, inImage)
 	if err != nil {
 		tb.Fatalf("browser: %v", err)
 	}
 	return launched
 }
 
-func fontsDir(repo kit.Repo) string { return filepath.Join(repo.Root, "fonts") }
-
-// an error is returned for the caller to report from its own goroutine: tb.Fatal is the test goroutine's alone
-func launch(tb testing.TB, fonts string, inImage bool) (*Browser, error) {
+// Launch's refusal outside the image as an error, which the package's test reads
+func launch(tb testing.TB, inImage bool) (*Browser, error) {
 	tb.Helper()
 	if !inImage {
 		return nil, errors.New("the browser runs only in test/Dockerfile's image: " + records.ImageTest + " <package>")
@@ -56,59 +51,7 @@ func launch(tb testing.TB, fonts string, inImage bool) (*Browser, error) {
 			tb.Errorf("browser: stop: %v", err)
 		}
 	})
-	return &Browser{browser: launched.Browser, fonts: fonts}, nil
-}
-
-// each browser has a playwright-go pipe of its own: the pipe's Send holds no lock, so concurrent messages over
-// 4 KiB on one pipe interleave
-type Pool struct {
-	idle     chan *Browser
-	launches chan struct{}
-	launch   func() (*Browser, error)
-}
-
-func NewPool(tb testing.TB, repo kit.Repo, limit int, inImage bool) *Pool {
-	tb.Helper()
-	if limit <= 0 {
-		tb.Fatalf("browser: pool limit %d must be positive", limit)
-	}
-	return newPool(limit, func() (*Browser, error) { return launch(tb, fontsDir(repo), inImage) })
-}
-
-func newPool(limit int, launch func() (*Browser, error)) *Pool {
-	pool := &Pool{idle: make(chan *Browser, limit), launches: make(chan struct{}, limit), launch: launch}
-	for range limit {
-		pool.launches <- struct{}{}
-	}
-	return pool
-}
-
-func (p *Pool) Use(use func(*Browser) error) error {
-	lent, err := p.take()
-	if err != nil {
-		return err
-	}
-	defer func() { p.idle <- lent }()
-	return use(lent)
-}
-
-func (p *Pool) take() (*Browser, error) {
-	select {
-	case idle := <-p.idle:
-		return idle, nil
-	default:
-	}
-	select {
-	case idle := <-p.idle:
-		return idle, nil
-	case <-p.launches:
-	}
-	launched, err := p.launch()
-	if err != nil {
-		p.launches <- struct{}{}
-		return nil, err
-	}
-	return launched, nil
+	return &Browser{browser: launched.Browser}, nil
 }
 
 type Options struct {
@@ -118,8 +61,6 @@ type Options struct {
 type Page struct {
 	page     playwright.Page
 	context  playwright.BrowserContext
-	height   int
-	fonts    string
 	mu       sync.Mutex
 	unserved []error
 }
@@ -138,11 +79,6 @@ func (p *Page) withUnserved(err error) error {
 	return errors.Join(errors.Join(unserved...), err)
 }
 
-// fonts are served from an in-memory origin while the page stays about:blank so (0, 0) never hovers content and #fragment links stay local.
-const fontsOrigin = "http://ciderui.test/fonts/"
-
-var unrewrittenFont = regexp.MustCompile(`url\(["']?(\.\./)*fonts/`)
-
 func validateViewport(width, height int) error {
 	if width <= 0 || height <= 0 {
 		return fmt.Errorf("browser: viewport %dx%d must be positive", width, height)
@@ -155,35 +91,6 @@ func buildContextOptions(options Options) (playwright.BrowserNewContextOptions, 
 		return playwright.BrowserNewContextOptions{}, err
 	}
 	return playwright.BrowserNewContextOptions{Viewport: &playwright.Size{Width: options.Width, Height: options.Height}}, nil
-}
-
-func rewriteFontURLs(css string) (string, error) {
-	served := strings.ReplaceAll(css, "url(fonts/", "url("+fontsOrigin)
-	// a form not rewritten would load from about:blank and fail silently, its text drawn in a fallback face
-	if unrewrittenFont.MatchString(served) {
-		return "", errors.New("browser: the stylesheet names its fonts in a form not rewritten here")
-	}
-	return served, nil
-}
-
-func Document(css, body string) string {
-	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>` + css + `</style></head><body>` + body + `</body></html>`
-}
-
-func (b *Browser) Open(css, html string, options Options) (*Page, error) {
-	served, err := rewriteFontURLs(css)
-	if err != nil {
-		return nil, err
-	}
-	opened, err := b.newPage(options)
-	if err != nil {
-		return nil, err
-	}
-	if err := opened.load(served, html); err != nil {
-		opened.context.Close()
-		return nil, err
-	}
-	return opened, nil
 }
 
 var siteTypes = map[string]string{".html": "text/html", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png", ".svg": "image/svg+xml"}
@@ -259,44 +166,7 @@ func (b *Browser) newPage(options Options) (*Page, error) {
 		context.Close()
 		return nil, fmt.Errorf("browser: page: %w", err)
 	}
-	return &Page{page: page, context: context, height: options.Height, fonts: b.fonts}, nil
-}
-
-// FailedFaces gives each font face of the page that did not load, once the page's fonts are ready: document.fonts.ready
-// resolves when a face failed too, its text then drawn in a fallback face, and a file served whole that is no font
-// leaves no unserved request, only its face's status
-const FailedFaces = `() => document.fonts.ready.then((faces) => [...faces].filter((face) => face.status === 'error').map((face) => [face.family, face.style, face.weight, face.unicodeRange].join(' ')))`
-
-func FacesLoaded(failedFaces any) error {
-	var failed []string
-	if err := Decode(failedFaces, &failed); err != nil {
-		return err
-	}
-	faces := make([]error, len(failed))
-	for i, face := range failed {
-		faces[i] = fmt.Errorf("browser: font face %s did not load", face)
-	}
-	return errors.Join(faces...)
-}
-
-// load writes the page of css, its fonts already rewritten to fontsOrigin, and html
-func (p *Page) load(css, html string) error {
-	// about:blank's origin is opaque: a font from another needs CORS
-	err := p.context.Route(fontsOrigin+"*", func(route playwright.Route) {
-		name := strings.TrimPrefix(route.Request().URL(), fontsOrigin)
-		p.serve(route, "font "+name, filepath.Join(p.fonts, name), playwright.RouteFulfillOptions{ContentType: playwright.String("font/woff2"), Headers: map[string]string{"access-control-allow-origin": "*"}})
-	})
-	if err != nil {
-		return fmt.Errorf("browser: route: %w", err)
-	}
-	if err = p.page.SetContent(Document(css, html)); err != nil {
-		return fmt.Errorf("browser: content: %w", err)
-	}
-	raw, err := p.page.Evaluate(FailedFaces)
-	if err != nil {
-		return fmt.Errorf("browser: fonts: %w", err)
-	}
-	return p.withUnserved(FacesLoaded(raw))
+	return &Page{page: page, context: context}, nil
 }
 
 func (p *Page) Close() error { return p.withUnserved(p.context.Close()) }
@@ -313,21 +183,9 @@ func (p *Page) Go(url string) error {
 	return p.withUnserved(nil)
 }
 
-func (p *Page) Screenshot() ([]byte, error) {
-	picture, err := p.page.Screenshot(playwright.PageScreenshotOptions{
-		FullPage:   playwright.Bool(true),
-		Animations: playwright.ScreenshotAnimationsDisabled,
-		Caret:      playwright.ScreenshotCaretHide,
-	})
-	if err != nil {
-		return nil, p.withUnserved(fmt.Errorf("browser: screenshot: %w", err))
-	}
-	return picture, p.withUnserved(nil)
-}
-
 // CSS.supports(name, 'initial') holds every property and every custom property and refuses a misspelt one,
 // measured in the image's Chromium and in Safari 27.2
-const ReadValues = `([selector, props, pseudo]) => {
+const readValues = `([selector, props, pseudo]) => {
   const el = document.querySelector(selector);
   if (!el) throw new Error('no element for ' + selector);
   const cs = getComputedStyle(el, pseudo || null);
@@ -358,14 +216,14 @@ func (p *Page) Read(selector string, props []string) (map[string]string, error) 
 }
 
 func (p *Page) read(selector string, props []string) (map[string]string, error) {
-	raw, err := p.page.Evaluate(ReadValues, []any{selector, props, nil})
+	raw, err := p.page.Evaluate(readValues, []any{selector, props, nil})
 	if err != nil {
 		return nil, fmt.Errorf("browser: read %s: %w", selector, err)
 	}
-	return DecodeReadValues(selector, raw)
+	return decodeReadValues(selector, raw)
 }
 
-func DecodeReadValues(selector string, raw any) (map[string]string, error) {
+func decodeReadValues(selector string, raw any) (map[string]string, error) {
 	fields, ok := raw.(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("browser: read %s gave %v", selector, raw)
@@ -379,31 +237,6 @@ func DecodeReadValues(selector string, raw any) (map[string]string, error) {
 		values[prop] = text
 	}
 	return values, nil
-}
-
-const SettleScript = `async () => {
-  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  await frames();
-  const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity);
-  await Promise.all(running.map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
-  await frames();
-}`
-
-func (p *Page) Settle() error {
-	if _, err := p.page.Evaluate(SettleScript); err != nil {
-		return p.withUnserved(fmt.Errorf("browser: settle: %w", err))
-	}
-	return p.withUnserved(nil)
-}
-
-func (p *Page) Resize(width int) error {
-	if width <= 0 {
-		return p.withUnserved(fmt.Errorf("browser: resize width %d must be positive", width))
-	}
-	if err := p.page.SetViewportSize(width, p.height); err != nil {
-		return p.withUnserved(fmt.Errorf("browser: resize %d: %w", width, err))
-	}
-	return p.Settle()
 }
 
 func Decode(value any, into any) error {

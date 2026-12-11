@@ -13,7 +13,7 @@ export const image =
   "mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e";
 
 export const root = join(import.meta.dirname, "..");
-const workdir = "/src/ciderui";
+export const workdir = "/src/ciderui";
 export const container = `ciderui-pw-${createHash("sha256").update(root).digest("hex").slice(0, 12)}`;
 
 function docker(args: readonly string[]): { status: number; stdout: string } {

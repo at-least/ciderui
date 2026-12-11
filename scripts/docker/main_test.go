@@ -31,7 +31,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	cmd := exec.Command(os.Args[0], args...)
 	var env []string
 	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "UPDATE_GOLDEN=") && !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runDockerMain+"=") {
+		if !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runDockerMain+"=") {
 			env = append(env, entry)
 		}
 	}
@@ -46,16 +46,6 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	return cmd.ProcessState.ExitCode(), out.String(), errOut.String()
 }
 
-func TestMainRefusesUpdateGoldenButOneOnStderrAndExitsTwo(t *testing.T) {
-	for _, value := range []string{"true", "0"} {
-		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
-		code, stdout, stderr := runSubprocess(t, []string{runDockerMain + "=1", "UPDATE_GOLDEN=" + value, "PATH=" + t.TempDir()}, "go", "test", "./test/pictures")
-		if want := "docker: UPDATE_GOLDEN=" + value + " is refused: a record is re-recorded by UPDATE_GOLDEN=1 go run ./scripts/docker go test -count=1 -tags browser ./test/pictures\n"; code != 2 || stdout != "" || stderr != want {
-			t.Errorf("UPDATE_GOLDEN=%q: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", value, code, stdout, stderr, "", want)
-		}
-	}
-}
-
 func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	for _, value := range []string{"true", "0"} {
 		// no docker on the subprocess's PATH: were the refusal dropped, nothing could start
@@ -66,39 +56,11 @@ func TestMainRefusesChromeButOneOnStderrAndExitsTwo(t *testing.T) {
 	}
 }
 
-func TestSwitchesReadsEachOnAtOneAndOffEmpty(t *testing.T) {
-	for _, tc := range []struct {
-		updateGolden, chrome      string
-		wantRecording, wantChrome bool
-	}{
-		{updateGolden: "", chrome: "", wantRecording: false, wantChrome: false},
-		{updateGolden: "1", chrome: "", wantRecording: true, wantChrome: false},
-		{updateGolden: "", chrome: "1", wantRecording: false, wantChrome: true},
-		{updateGolden: "1", chrome: "1", wantRecording: true, wantChrome: true},
-	} {
-		recording, chrome, err := switches(tc.updateGolden, tc.chrome)
-		if err != nil || recording != tc.wantRecording || chrome != tc.wantChrome {
-			t.Errorf("switches(%q, %q) = (%t, %t, %v), want (%t, %t, nil)", tc.updateGolden, tc.chrome, recording, chrome, err, tc.wantRecording, tc.wantChrome)
+func TestSwitchesReadsChromeOnAtOneAndOffEmpty(t *testing.T) {
+	for value, want := range map[string]bool{"": false, "1": true} {
+		if got, err := switches(value); err != nil || got != want {
+			t.Errorf("switches(%q) = (%t, %v), want (%t, nil)", value, got, err, want)
 		}
-	}
-}
-
-func TestChangedPicturesCountsWhatTheRunLeftToLookAt(t *testing.T) {
-	root := t.TempDir()
-	if got, err := changedPictures(root); err != nil || got != 0 {
-		t.Errorf("changedPictures(no directory) = (%d, %v), want (0, nil)", got, err)
-	}
-	dir := filepath.Join(root, "test", "pictures-changed")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"btn-default-390.png", "btn-default-1200.png"} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte("PNG"), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if got, err := changedPictures(root); err != nil || got != 2 {
-		t.Errorf("changedPictures(two pictures) = (%d, %v), want (2, nil)", got, err)
 	}
 }
 
@@ -162,7 +124,7 @@ func TestCopyBackWritesWhatTheContainersWrittenTarHolds(t *testing.T) {
 // what was extracted may be short of what the container wrote
 func TestCopyBackFailsWhenDockerCpDid(t *testing.T) {
 	fakeDocker(t, map[string]string{
-		"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{}\n", linkname: ""}}),
+		"FAKE_WRITTEN_TAR": writtenTarFile(t, []tarEntrySpec{{name: "./reference/x/results/x.go", typeflag: tar.TypeReg, mode: 0o644, body: "{}\n", linkname: ""}}),
 		"FAKE_DOCKER_EXIT": "3",
 	})
 	err := copyBack("container", t.TempDir())
@@ -206,12 +168,12 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 		},
 		{
 			name:    "aPartBesideAReader",
-			command: []string{"go", "test", "-tags", "browser", "./internal/browser", "./test/pictures"},
+			command: []string{"go", "test", "-tags", "browser", "./internal/browser", "./zola"},
 			want:    true,
 		},
 		{
-			name:    "aReaderUnderTest",
-			command: []string{"go", "test", "-tags", "browser", "./test/pictures"},
+			name:    "theAcceptanceTests",
+			command: []string{"go", "test", "./acceptance"},
 			want:    true,
 		},
 		{
@@ -225,14 +187,14 @@ func TestReadsDistIsTrueOfACommandThatNamesAReaderOfDistOrNoPackage(t *testing.T
 			want:    false,
 		},
 		{
-			name:    "aPatternOverTheReaders",
+			name:    "aPatternOverNoReader",
 			command: []string{"go", "test", "-tags", "browser", "./test/"},
-			want:    true,
+			want:    false,
 		},
 		{
 			name:    "everyPackageUnderTest",
 			command: []string{"go", "test", "-tags", "browser", "./test/..."},
-			want:    true,
+			want:    false,
 		},
 		{
 			name:    "everyPackage",
@@ -323,7 +285,7 @@ func TestDistReadersAreThePackagesReadingDist(t *testing.T) {
 }
 
 func TestBrowserHalfNamesEachBrowserPackageOnce(t *testing.T) {
-	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/pictures", "./zola"}
+	want := []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./zola"}
 	if !slices.Equal(browserHalf, want) {
 		t.Errorf("browserHalf = %q, want %q", browserHalf, want)
 	}
@@ -364,7 +326,7 @@ func TestExtractWrittenTarKeepsAnEntrysPermissionBits(t *testing.T) {
 
 func TestExtractWrittenTarFindsWrittenTarNamedUnderDotSlash(t *testing.T) {
 	dstRoot := t.TempDir()
-	inner := buildTarBytes(t, []tarEntrySpec{{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{}\n", linkname: ""}})
+	inner := buildTarBytes(t, []tarEntrySpec{{name: "./reference/x/results/x.go", typeflag: tar.TypeReg, mode: 0o644, body: "{}\n", linkname: ""}})
 	outer := buildTarBytes(t, []tarEntrySpec{{name: "./written.tar", typeflag: tar.TypeReg, mode: 0o644, body: string(inner), linkname: ""}})
 	if count, err := extractWrittenTar(bytes.NewBuffer(outer), dstRoot); err != nil || count != 1 {
 		t.Errorf("extractWrittenTar(./written.tar) = (%d, %v), want (1, nil)", count, err)
@@ -380,7 +342,7 @@ func TestExtractWrittenTarRefusesAWrittenTarThatIsNoFile(t *testing.T) {
 
 func TestRepositoryFilesTakesWhatGitListsAndIsOnDisk(t *testing.T) {
 	root := t.TempDir()
-	tracked := []string{"go.mod", "components/site/btn/btn.css", "deleted.go", "test/pictures-changed/btn-390.png"}
+	tracked := []string{"go.mod", "components/site/btn/btn.css", "deleted.go"}
 	for _, file := range append(slices.Clone(tracked), "untracked.go") {
 		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o755); err != nil {
 			t.Fatalf("MkdirAll(%s): %v", file, err)
@@ -430,8 +392,8 @@ func TestRepositoryFilesLeavesOutWhatGitIgnores(t *testing.T) {
 	}
 }
 
-func TestListedPathsLeavesOutTheEmptyNameAndChangedPictures(t *testing.T) {
-	listing := "go.mod\x00test/pictures-changed/btn-390.png\x00components/site/btn/btn.css\x00"
+func TestListedPathsLeavesOutTheEmptyName(t *testing.T) {
+	listing := "go.mod\x00components/site/btn/btn.css\x00"
 	if got, want := listedPaths(listing), []string{"go.mod", "components/site/btn/btn.css"}; !slices.Equal(got, want) {
 		t.Errorf("listedPaths(%q) = %q, want %q", listing, got, want)
 	}
@@ -626,24 +588,11 @@ func TestLabelledImageRefusesMoreThanOneCarryingTheLabel(t *testing.T) {
 	}
 }
 
-func TestCreateArgsRunTheCommandWrappedToLeaveItsWrittenFilesAndPassUpdateGoldenWhenRecording(t *testing.T) {
+func TestCreateArgsRunTheCommandWrappedToLeaveItsWrittenFiles(t *testing.T) {
 	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
-	head := []string{"create", "--init", "--ipc=host", "-v", "ciderui-gocache:/root/.cache/go-build"}
-	tail := []string{"sha256:aaaa", "sh", "-c", wrap, "run", "go", "test", "./x"}
-	cases := []struct {
-		name      string
-		recording bool
-		want      []string
-	}{
-		{name: "verifying", recording: false, want: slices.Concat(head, tail)},
-		{name: "recording", recording: true, want: slices.Concat(head, []string{"-e", "UPDATE_GOLDEN=1"}, tail)},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := createArgs("sha256:aaaa", tc.recording, []string{"go", "test", "./x"}); !slices.Equal(got, tc.want) {
-				t.Errorf("createArgs(recording %v) = %q, want %q", tc.recording, got, tc.want)
-			}
-		})
+	want := []string{"create", "--init", "--ipc=host", "-v", "ciderui-gocache:/root/.cache/go-build", "sha256:aaaa", "sh", "-c", wrap, "run", "go", "test", "./x"}
+	if got := createArgs("sha256:aaaa", []string{"go", "test", "./x"}); !slices.Equal(got, want) {
+		t.Errorf("createArgs = %q, want %q", got, want)
 	}
 }
 
@@ -876,7 +825,7 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 	dstRoot := t.TempDir()
 	stream := buildOuterWrittenTar(t, []tarEntrySpec{
 		{name: "./dist/site.css", typeflag: tar.TypeReg, mode: 0o644, body: "{\"a\": 1}\n", linkname: ""},
-		{name: "./test/pictures.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
+		{name: "./reference/stack/results/chromium.json", typeflag: tar.TypeReg, mode: 0o644, body: "{\"btn/default.html at 390\": \"abc\"}\n", linkname: ""},
 		{name: "test/pictures-changed/btn-default-390.png", typeflag: tar.TypeReg, mode: 0o644, body: "PNGDATA", linkname: ""},
 	})
 	count, err := extractWrittenTar(stream, dstRoot)
@@ -887,8 +836,8 @@ func TestExtractWrittenTarWritesEachEntryUnderTheRoot(t *testing.T) {
 		t.Errorf("extractWrittenTar() count = %d, want 3", count)
 	}
 	wantFiles := map[string]string{
-		"dist/site.css":      "{\"a\": 1}\n",
-		"test/pictures.json": "{\"btn/default.html at 390\": \"abc\"}\n",
+		"dist/site.css":                             "{\"a\": 1}\n",
+		"reference/stack/results/chromium.json":     "{\"btn/default.html at 390\": \"abc\"}\n",
 		"test/pictures-changed/btn-default-390.png": "PNGDATA",
 	}
 	for relPath, wantBody := range wantFiles {
@@ -940,7 +889,7 @@ func TestCleanArchivePathGivesThePathUnderTheRootAndRefusesTheRootGitsAndWhatLea
 		wantErr string
 	}{
 		{entry: "./dist/site.css", want: "dist/site.css", wantErr: ""},
-		{entry: "test/pictures.json", want: "test/pictures.json", wantErr: ""},
+		{entry: "reference/stack/results/chromium.json", want: "reference/stack/results/chromium.json", wantErr: ""},
 		{entry: ".gitignore", want: ".gitignore", wantErr: ""},
 		{entry: "./.github/workflows/gate.yml", want: ".github/workflows/gate.yml", wantErr: ""},
 		{entry: ".", want: "", wantErr: `unsafe archive path "."`},

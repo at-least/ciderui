@@ -30,7 +30,7 @@ const (
 // -count=1: go test's cache knows nothing of the browser. The test directories are named one by one: test/probes
 // runs reference/'s local-page probes again, whose waits a slow machine can fail, and no commit's gate fails on
 // that (decision 64)
-var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./test/pictures", "./zola"}
+var browserHalf = []string{"go", "test", "-count=1", "-tags", "browser", "./internal/browser", "./zola"}
 
 // the files the image's build reads: test/Dockerfile.dockerignore admits these
 // alone, and their bytes name the image
@@ -43,16 +43,12 @@ func chromeBaseTag(id string) string {
 	return image + ":" + id[len("sha256:"):len("sha256:")+12]
 }
 
-func switches(updateGolden, chrome string) (recording, withChrome bool, err error) {
-	if recording, err = records.Recording(updateGolden, records.ChromiumRecord+" ./test/pictures"); err != nil {
-		return false, false, err
-	}
-	withChrome, err = records.Switch(records.ChromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+records.ChromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
-	return recording, withChrome, err
+func switches(chrome string) (bool, error) {
+	return records.Switch(records.ChromeEnv, chrome, "the image with Google Chrome too, for a probe of a page Playwright's Chromium cannot play, is built by "+records.ChromeEnv+"=1 go run ./scripts/docker go run ./reference/<site>")
 }
 
 func main() {
-	recording, chrome, err := switches(os.Getenv(records.UpdateEnv), os.Getenv(records.ChromeEnv))
+	chrome, err := switches(os.Getenv(records.ChromeEnv))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(2)
@@ -71,7 +67,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
 	}
-	status, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient), command, recording, chrome)
+	status, err := run(repo, pinned.New(cacheDir, os.Environ(), http.DefaultClient), command, chrome)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "docker:", err)
 		os.Exit(1)
@@ -89,7 +85,7 @@ func docker(args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome bool) (int, error) {
+func run(repo kit.Repo, tools *pinned.Cache, command []string, chrome bool) (int, error) {
 	root := repo.Root
 	if readsDist(command) {
 		if err := repo.WriteAll(tools); err != nil {
@@ -109,7 +105,7 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 			return 0, err
 		}
 	}
-	container, err := docker(createArgs(id, recording, command)...)
+	container, err := docker(createArgs(id, command)...)
 	if err != nil {
 		return 0, err
 	}
@@ -140,44 +136,20 @@ func run(repo kit.Repo, tools *pinned.Cache, command []string, recording, chrome
 		}
 		status = exit.ExitCode()
 	}
-	// emptied once the command has run, not in the test: that runs in the container, which never holds this
-	// directory (left out by repositoryFiles), and the copy back only adds files. A run that failed before its
-	// command leaves the last run's pictures.
-	if err := os.RemoveAll(filepath.Join(root, records.ChangedPicturesDir)); err != nil {
-		return 0, err
-	}
 	if err := copyBack(container, root); err != nil {
 		return 0, err
-	}
-	pictures, picturesErr := changedPictures(root)
-	if picturesErr != nil {
-		return 0, picturesErr
-	}
-	if pictures > 0 {
-		fmt.Printf("docker: %d changed picture(s) to look at in %s\n", pictures, records.ChangedPicturesDir)
 	}
 	return status, nil
 }
 
 // as the image's root: the copy back's tar gives the written files the caller's ownership
-func createArgs(id string, recording bool, command []string) []string {
+func createArgs(id string, command []string) []string {
 	args := []string{
 		"create", "--init", "--ipc=host",
 		"-v", "ciderui-gocache:/root/.cache/go-build",
 	}
-	if recording {
-		args = append(args, "-e", records.UpdateEnv+"=1")
-	}
 	const wrap = `touch /tmp/stamp && "$@"; status=$?; find . -type f -newer /tmp/stamp > /tmp/written && tar -cf /tmp/written.tar -T /tmp/written; exit $status`
 	return append(append(args, id, "sh", "-c", wrap, "run"), command...)
-}
-
-func changedPictures(root string) (int, error) {
-	entries, err := os.ReadDir(filepath.Join(root, records.ChangedPicturesDir))
-	if errors.Is(err, os.ErrNotExist) {
-		return 0, nil
-	}
-	return len(entries), err
 }
 
 func ensureTestImage(root string) (string, error) {
@@ -495,17 +467,17 @@ func repositoryFiles(root string) ([]string, error) {
 func listedPaths(listing string) []string {
 	var paths []string
 	for path := range strings.SplitSeq(listing, "\x00") {
-		if path != "" && !strings.HasPrefix(path, records.ChangedPicturesDir+"/") {
+		if path != "" {
 			paths = append(paths, path)
 		}
 	}
 	return paths
 }
 
-// the packages that read dist/ as written: the tests under test/ that serve it (kit.Repo.Shipped), the
-// theme's test site, and the acceptance tests embedding it (the root package is `.` or plain, and reaches the list
+// the packages that read dist/ as written: the theme's test site and the acceptance tests embedding it (the root
+// package is `.` or plain, and reaches the list
 // through a command that names no package of ./)
-var distReaders = []string{"./acceptance", "./test/pictures", "./zola"}
+var distReaders = []string{"./acceptance", "./zola"}
 
 // with no package of ./ named, dist/ is rebuilt as well: a stale one fails a test silently, and a
 // rebuild costs two seconds (measured on the mini)

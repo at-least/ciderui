@@ -41,7 +41,6 @@ type layout struct {
 }
 
 func TestNoPageScrollsSideways(t *testing.T) {
-	repo := harness.Repo(t)
 	out := buildSite(t, nil)
 	origin := siteOrigin(t)
 	var paths []string
@@ -49,7 +48,7 @@ func TestNoPageScrollsSideways(t *testing.T) {
 		paths = append(paths, strings.TrimSuffix(filepath.ToSlash(path), "index.html"))
 	}
 	slices.Sort(paths)
-	b := browser.Launch(t, repo, harness.InImage(t))
+	b := browser.Launch(t, harness.InImage(t))
 	for _, width := range []int{320, 390, 834, 1600} {
 		page, err := b.OpenSite(origin, out, width, browser.DefaultHeight)
 		if err != nil {
@@ -95,10 +94,9 @@ func TestNoPageScrollsSideways(t *testing.T) {
 }
 
 func TestTheThemeDrawsItsHeaderItsMeasureAndTheRoomOverItsListAsItsStylesheetSays(t *testing.T) {
-	repo := harness.Repo(t)
 	out := buildSite(t, nil)
 	origin := siteOrigin(t)
-	page, err := browser.Launch(t, repo, harness.InImage(t)).OpenSite(origin, out, 1600, browser.DefaultHeight)
+	page, err := browser.Launch(t, harness.InImage(t)).OpenSite(origin, out, 1600, browser.DefaultHeight)
 	if err != nil {
 		t.Fatal(err)
 	}

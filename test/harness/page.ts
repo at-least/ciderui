@@ -77,10 +77,10 @@ export interface PageOptions {
   readonly reducedMotion: boolean;
 }
 
-async function routeFonts(context: BrowserContext): Promise<void> {
+async function routeFonts(context: BrowserContext, fonts: string): Promise<void> {
   await context.route(`${fontsOrigin}*`, (route) =>
     route.fulfill({
-      path: join(root, "fonts", route.request().url().slice(fontsOrigin.length)),
+      path: join(fonts, route.request().url().slice(fontsOrigin.length)),
       contentType: "font/woff2",
       headers: { "access-control-allow-origin": "*" },
     }),
@@ -101,13 +101,14 @@ export async function open(browser: Browser, set: Set, body: Body, options: Page
   return openDocument(browser, html(set, body), options);
 }
 
-// a page of a document (html() or sweepDocument()), every face loaded and the emulated media what the options and the
-// settings asked
+// a page of a document (html() or sweepDocument()), every face loaded from fonts (this checkout's, or another commit's
+// tree's, test/pictures/) and the emulated media what the options and the settings asked
 export async function openDocument(
   browser: Browser,
   shown: string,
   options: PageOptions,
   settings: Settings = asSet,
+  fonts: string = join(root, "fonts"),
 ): Promise<Page> {
   const context = await browser.newContext({
     viewport: { width: options.width, height: options.height },
@@ -117,7 +118,7 @@ export async function openDocument(
     colorScheme: settings.systemDark ? "dark" : "light",
     contrast: settings.moreContrast ? "more" : "no-preference",
   });
-  await routeFonts(context);
+  await routeFonts(context, fonts);
   const page = await context.newPage();
   await page.setContent(shown);
   await ready(playwrightDriver(page), options);
