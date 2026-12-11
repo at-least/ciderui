@@ -67,7 +67,7 @@ struct Refusals: Sendable {
   ) throws -> [String] {
     let parameters = partInit.parameters
     var twins: [String] = []
-    func twin(_ message: String, _ replaced: [Parameter]) {
+    func twin(_ message: String, parameters replaced: [Parameter]) {
       let list = replaced.map { "    " + $0.written(qualifying: partInit.type, types: types) }
       twins.append(
         """
@@ -87,7 +87,7 @@ struct Refusals: Sendable {
       let optional = parameter.type.hasSuffix("?")
       replaced[place] = Parameter(
         label: parameter.label, type: optional ? "String?" : "String", defaultText: "")
-      twin(message, replaced)
+      twin(message, parameters: replaced)
     }
     // "One at least" written as one list.
     for (place, first) in parameters.enumerated() {
@@ -99,7 +99,7 @@ struct Refusals: Sendable {
       replaced.remove(at: otherPlace)
       twin(
         "\(partInit.type) takes \(first.label): the first and \(others): the rest, so it has one at least",
-        replaced)
+        parameters: replaced)
     }
     // A required parameter left out whose value the compiler's error does not say how to write.
     for (place, parameter) in parameters.enumerated() where !parameter.isPlain {
@@ -113,7 +113,7 @@ struct Refusals: Sendable {
       phrasesUsed.insert(key)
       var replaced = parameters
       replaced.remove(at: place)
-      twin("\(partInit.type) requires \(parameter.label): \(phrase)", replaced)
+      twin("\(partInit.type) requires \(parameter.label): \(phrase)", parameters: replaced)
     }
     for (index, substitution) in substitutions.enumerated() where substitution.type == partInit.type
     {
@@ -123,7 +123,7 @@ struct Refusals: Sendable {
       substitutionsUsed.insert(index)
       var replaced = parameters
       replaced.replaceSubrange(place...place, with: try substitution.written.map(parameter))
-      twin(substitution.message, replaced)
+      twin(substitution.message, parameters: replaced)
     }
     return twins
   }

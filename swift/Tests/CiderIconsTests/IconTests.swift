@@ -32,7 +32,7 @@ import Testing
     #"{"x-shape": [["polyline", {"points": "1 2 3 4"}], ["ellipse", {"ry": "4", "cx": ".5", "cy": "-2", "rx": "3"}], ["circle", {"cx": "1", "cy": "1", "r": "1", "fill": "currentColor"}]]}"#
   )
   #expect(
-    icons.flatMap(\.shapes).map(\.swift) == [
+    icons.flatMap(\.shapes).map(\.call) == [
       #"Polyline(points: "1 2 3 4", fileID: fileID, line: line)"#,
       "Ellipse(cx: 0.5, cy: -2, rx: 3, ry: 4, fileID: fileID, line: line)",
       "Circle(cx: 1, cy: 1, r: 1, fill: .currentColor, fileID: fileID, line: line)",

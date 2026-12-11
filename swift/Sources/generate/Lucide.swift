@@ -26,7 +26,7 @@ struct LucideSpec {
 
         """
       for shape in icon.shapes {
-        out += "        \(shape.swift),\n"
+        out += "        \(shape.call),\n"
       }
       out += """
               ])
@@ -55,7 +55,7 @@ struct LucideShape {
   let type: String
   let arguments: [(label: String, value: String)]
 
-  var swift: String {
+  var call: String {
     let written = arguments.map { "\($0.label): \($0.value)" } + ["fileID: fileID", "line: line"]
     return "\(type)(\(written.joined(separator: ", ")))"
   }
@@ -104,11 +104,11 @@ func readLucide(root: String) throws -> LucideSpec {
   let json = try String(contentsOfFile: package + "icon-nodes.json", encoding: .utf8)
   guard
     let fields = try JSONSerialization.jsonObject(with: Data(manifest.utf8)) as? [String: Any],
-    let number = fields["version"] as? String
+    let version = fields["version"] as? String
   else {
     throw SpecError(description: "node_modules/lucide-static/package.json names no version")
   }
-  return LucideSpec(version: number, icons: try lucideIcons(json))
+  return LucideSpec(version: version, icons: try lucideIcons(json))
 }
 
 func lucideIcons(_ json: String) throws -> [LucideIcon] {
@@ -146,7 +146,7 @@ func lucideIcons(_ json: String) throws -> [LucideIcon] {
       var arguments: [(label: String, value: String)] = []
       for (key, kind) in typed.attributes {
         guard let text = given[key] else { continue }
-        guard let value = swiftValue(text, kind) else {
+        guard let value = swiftValue(text, as: kind) else {
           throw SpecError(
             description: "\(name): <\(tag)>'s \(key) \"\(text)\" is not a value its type takes")
         }
@@ -173,7 +173,7 @@ func isLucideName(_ name: String) -> Bool {
     && name.first?.isLetter == true
 }
 
-func swiftValue(_ text: String, _ kind: LucideValue) -> String? {
+func swiftValue(_ text: String, as kind: LucideValue) -> String? {
   switch kind {
   case .number:
     let sign = text.hasPrefix("-") ? "-" : ""
@@ -184,7 +184,7 @@ func swiftValue(_ text: String, _ kind: LucideValue) -> String? {
     let whole = parts[0].isEmpty ? "0" : String(parts[0])
     return sign + whole + (parts.count == 2 ? ".\(parts[1])" : "")
   case .length:
-    return swiftValue(text, .number).map { ".number(\($0))" }
+    return swiftValue(text, as: .number).map { ".number(\($0))" }
   case .string:
     return text.contains(where: { "\"\\#".contains($0) }) ? nil : "\"\(text)\""
   case .paint:
@@ -196,7 +196,7 @@ func swiftValue(_ text: String, _ kind: LucideValue) -> String? {
   }
 }
 
-/// An object's members in file order, which Foundation's reader sorts.
+/// A value of icon-nodes.json: a string, an array or an object, its members in file order, which Foundation's reader sorts.
 indirect enum JSON {
   case string(String)
   case array([JSON])
@@ -295,12 +295,12 @@ struct JSONParser {
     }
   }
 
-  private func peek(_ byte: UInt8) -> Bool {
+  private func isNext(_ byte: UInt8) -> Bool {
     position < bytes.count && bytes[position] == byte
   }
 
   private mutating func consume(_ byte: UInt8) -> Bool {
-    guard peek(byte) else { return false }
+    guard isNext(byte) else { return false }
     position += 1
     return true
   }
