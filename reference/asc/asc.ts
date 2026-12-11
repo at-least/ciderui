@@ -131,6 +131,11 @@ export function verify(name: string, spec: Spec, file: Readonly<Record<string, u
   if (!same(result["readerDigest"], digest(tokens ? tokensReader : probeReader))) {
     fails.push(`the page ran another reader than ${tokens ? "tokens.js" : "reader.js"}`);
   }
+  if (!/^chrome \d+\.\d+\.\d+\.\d+ on [a-z0-9]+$/.test(text(result["browser"]))) {
+    fails.push(
+      `browser ${text(result["browser"])} is not "chrome <full version> on <os>": run the reader as it is now`,
+    );
+  }
   if (text(result["path"]) !== spec.path) {
     fails.push(`read on ${text(result["path"])}, not ${spec.path}`);
   }

@@ -261,7 +261,7 @@ export async function onScreen<T>(screen: Screen, work: () => Promise<T>): Promi
   }
 }
 
-function report(target: Target, tally: Tally): void {
+function report(target: Target, tally: Tally, seconds: number): void {
   for (const line of tally.failures) {
     console.log(line);
   }
@@ -270,7 +270,7 @@ function report(target: Target, tally: Tally): void {
   }
   const skipped = [...tally.skips.values()].reduce((a, b) => a + b, 0);
   console.log(
-    `safari ${target}: ${String(tally.passed)} passed, ${String(tally.failed)} failed, ${String(skipped)} skipped`,
+    `safari ${target}: ${String(tally.passed)} passed, ${String(tally.failed)} failed, ${String(skipped)} skipped in ${seconds.toFixed(0)}s`,
   );
 }
 
@@ -292,6 +292,7 @@ if (import.meta.main) {
   const target: Target = args.includes("--ios") ? "ios" : "mac";
   const parts = args.filter((arg) => arg !== "--ios");
   const files = lookFiles(parts);
+  const started = Date.now();
   buildDist();
   const screen = macScreen(`npm run safari in ${root}, pid ${String(process.pid)}`, target === "mac");
   const tally = await onScreen(screen, async () =>
@@ -301,6 +302,6 @@ if (import.meta.main) {
     console.error(`safari: ${lockedScreen}`);
     process.exit(1);
   }
-  report(target, tally);
+  report(target, tally, (Date.now() - started) / 1000);
   process.exit(tally.failed === 0 ? 0 : 1);
 }

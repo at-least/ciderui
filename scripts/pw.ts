@@ -65,8 +65,16 @@ export async function playwright(args: readonly string[]): Promise<number> {
   const result = spawnSync("docker", ["exec", ...envArgs, container, "npx", "playwright", "test", ...args], {
     stdio: "inherit",
   });
-  console.log(`pw: the run's output is ${container}:${runDir}`);
-  return result.status ?? 1;
+  const status = result.status ?? 1;
+  // what a trace in runDir was made from, so it is read without rerunning
+  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim();
+  const changed = spawnSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).stdout.trim() !== "";
+  const record = { args, head, changed, firefox: env.CIDERUI_FIREFOX === "1", status };
+  spawnSync("docker", ["exec", "-i", container, "sh", "-c", `mkdir -p ${runDir} && cat > ${runDir}/run.json`], {
+    input: JSON.stringify(record, null, 1) + "\n",
+  });
+  console.log(`pw: the run's output is ${container}:${runDir}, its arguments and commit in run.json`);
+  return status;
 }
 
 if (import.meta.main) {

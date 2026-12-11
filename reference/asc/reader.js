@@ -30,7 +30,11 @@ async function reader(probes) {
   const result = {
     path: location.pathname.replace(/\d{6,}/g, '<app>').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '<team>'),
     window: [innerWidth, innerHeight, devicePixelRatio],
-    browser: navigator.userAgent.match(/Chrome\/[\d.]+/)[0],
+    browser: await (async () => {
+      const ua = await navigator.userAgentData.getHighEntropyValues(['fullVersionList']);
+      const chrome = ua.fullVersionList.find((b) => b.brand === 'Google Chrome');
+      return `chrome ${chrome.version} on ${{ macOS: 'darwin', Linux: 'linux', Windows: 'win32' }[ua.platform] ?? ua.platform}`;
+    })(),
     date: new Date().toISOString(),
     probes: read,
     probesDigest: await sha(canon(probes)),

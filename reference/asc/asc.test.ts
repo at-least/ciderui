@@ -43,7 +43,7 @@ function handed(spec: Spec, path: string, key: string, read: unknown, reader: st
   const result = {
     path,
     window: [spec.width, 907, 2],
-    browser: "Chrome/154.0.0.0",
+    browser: "chrome 154.0.7559.110 on darwin",
     date: "2026-10-24T03:56:03.339Z",
     [key]: read,
     probesDigest: digest(canonical(specGiven(spec))),
@@ -64,7 +64,7 @@ test("a result the page handed back passes, its ok line naming what was read", (
   assert.deepEqual(
     verify("overview", probeSpec, handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader)),
     {
-      ok: "ok overview: 1 probes, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z",
+      ok: "ok overview: 1 probes, /apps/<app>/overview, chrome 154.0.7559.110 on darwin, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z",
     },
   );
   const tokens: Spec = {
@@ -78,7 +78,9 @@ test("a result the page handed back passes, its ok line naming what was read", (
       tokens,
       handed(tokens, tokens.path, "tokens", { "--tb-color-bg": "rgb(255, 255, 255)" }, tokensReader),
     ),
-    { ok: "ok tokens: 1 tokens, /apps/<app>/overview, Chrome/154.0.0.0, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z" },
+    {
+      ok: "ok tokens: 1 tokens, /apps/<app>/overview, chrome 154.0.7559.110 on darwin, 1920 x 907 x 2, 2026-10-24T03:56:03.339Z",
+    },
   );
 });
 
@@ -266,4 +268,13 @@ test("a kept cookie's null partitionKey is dropped, a string one kept, and one w
     partitionKey: "https://apple.com",
   });
   assert.throws(() => cookieOf({ value: "b", domain: ".apple.com", path: "/" }), /sign in again/);
+});
+
+test("a result whose browser names no full version and OS is refused, so a record says what read it", () => {
+  const result = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
+  delete result["sha256"];
+  const old = { ...result, browser: "Chrome/154.0.0.0" };
+  assert.deepEqual(verify("overview", probeSpec, { ...old, sha256: digest(canonical(old)) }), {
+    fails: ['browser Chrome/154.0.0.0 is not "chrome <full version> on <os>": run the reader as it is now'],
+  });
 });

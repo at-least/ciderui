@@ -32,7 +32,8 @@ export const steps: readonly Step[] = [
   { name: "swift", command: ["swift/scripts/gate.sh"], mend: "the Swift kit's gate: its output is above" },
 ];
 
-function run(step: Step): boolean {
+// a step's name and seconds when it passed, so the gate's last line can say where the time went
+function run(step: Step): string | undefined {
   const started = Date.now();
   const [command, ...args] = step.command;
   // a Swift build's log runs past spawnSync's 1 MiB
@@ -41,27 +42,32 @@ function run(step: Step): boolean {
   const passed = result.status === 0 && (step.passes?.(result.stdout) ?? true);
   if (passed) {
     console.log(`gate: ${step.name} ${seconds}s`);
-    return true;
+    return `${step.name} ${seconds}s`;
   }
   if (result.error !== undefined) {
     console.error(`gate: ${step.name}: ${command} did not run: ${result.error.message}`);
-    return false;
+    return undefined;
   }
   process.stdout.write(result.stdout);
   process.stderr.write(result.stderr);
   console.error(`gate: ${step.name} failed in ${seconds}s: ${step.mend}`);
-  return false;
+  return undefined;
 }
 
 if (import.meta.main) {
   const started = Date.now();
+  const times: string[] = [];
   for (const step of steps) {
-    if (!run(step)) {
+    const time = run(step);
+    if (time === undefined) {
       process.exit(1);
     }
+    times.push(time);
   }
+  const browsers = Date.now();
   const status = await playwright([]);
+  times.push(`pw ${((Date.now() - browsers) / 1000).toFixed(1)}s`);
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
-  console.log(status === 0 ? `gate: passed in ${seconds}s` : `gate: failed in ${seconds}s`);
+  console.log(`gate: ${status === 0 ? "passed" : "failed"} in ${seconds}s (${times.join(", ")})`);
   process.exit(status);
 }

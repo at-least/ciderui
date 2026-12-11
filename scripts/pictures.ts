@@ -60,6 +60,10 @@ function main(base: string): number {
       mkdirSync(join(trees, side), { recursive: true });
       run("tar", ["-x", "-C", join(trees, side)], run("git", ["archive", rev, "dist", "fonts", "components"]));
     }
+    // the commits compared, as base names a branch that moves on with each push
+    const commit = (rev: string): string => run("git", ["rev-parse", "--short", rev]).toString().trim();
+    const baseCommit = commit(base);
+    const headCommit = commit("HEAD");
     const examples = Object.fromEntries(sides.map((side) => [side, everyExample(join(trees, side)).length]));
     ensureContainer();
     const status = spawnSync(
@@ -113,7 +117,7 @@ function main(base: string): number {
     const message = run("git", ["log", "-1", "--format=%B", "HEAD"]).toString();
     const wrong = verdict(changed, message);
     console.log(
-      `pictures: ${String(compared.length)} compared between ${base} and HEAD, ${String(changed.size)} changed${changed.size > 0 ? `: ${[...changed].toSorted().join(", ")}` : ""}`,
+      `pictures: ${String(compared.length)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${changed.size > 0 ? `: ${[...changed].toSorted().join(", ")}` : ""}`,
     );
     if (wrong !== "") {
       console.error(`pictures: HEAD's message: ${wrong}`);
