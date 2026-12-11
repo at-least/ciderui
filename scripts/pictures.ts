@@ -37,8 +37,10 @@ function isManifest(value: unknown): value is Manifest {
     value !== null &&
     "compared" in value &&
     Array.isArray(value.compared) &&
+    value.compared.every((one) => typeof one === "string") &&
     "changed" in value &&
     Array.isArray(value.changed) &&
+    value.changed.every((one) => typeof one === "string") &&
     "base" in value &&
     typeof value.base === "number" &&
     "head" in value &&
