@@ -121,11 +121,11 @@ extension ConsoleField.Control {
   @available(
     *, unavailable,
     message:
-      "min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100)"
+      "autocomplete takes a ConsoleField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
   )
-  public static func input<Bound>(
+  public static func input(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: String? = nil, pattern: String? = nil, min: Bound, max: Bound? = nil
+    autocomplete: String, pattern: String? = nil
   ) -> Self {
     fatalError("unavailable")
   }
@@ -137,7 +137,20 @@ extension ConsoleField.Control {
   )
   public static func input<Bound>(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: String? = nil, pattern: String? = nil, max: Bound
+    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, min: Bound,
+    max: Bound? = nil
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "min and max are a number's bounds, in its kind: type: .number(1...100), .number(1...) or .number(...100)"
+  )
+  public static func input<Bound>(
+    type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
+    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, max: Bound
   ) -> Self {
     fatalError("unavailable")
   }
@@ -147,7 +160,7 @@ extension ConsoleField.Control {
   )
   public static func input(
     type: ConsoleField.InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-    autocomplete: String? = nil, pattern: String? = nil, autofocus: Bool
+    autocomplete: ConsoleField.Autocomplete? = nil, pattern: String? = nil, autofocus: Bool
   ) -> Self {
     fatalError("unavailable")
   }

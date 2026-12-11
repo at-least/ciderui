@@ -74,7 +74,8 @@ public struct PillButton: PhrasingPart {
   enum OwnData {
     static let size: StaticString = "size"
     static let variant: StaticString = "variant"
-    static let names = [size, variant].map(\.description)
+    /// Each name, and the parameter that writes it.
+    static let setters = [size.description: "size:", variant.description: "variant:"]
   }
 
   /// A name the pill writes itself traps whether it writes it this time or not, as a page's would draw the pill.
@@ -86,7 +87,7 @@ public struct PillButton: PhrasingPart {
     ) {
       attribute = CallSite(fileID: fileID, line: line).scriptData(
         name: name, value: value, type: "PillButton.ScriptData", owner: "the pill",
-        own: OwnData.names, setBy: "variant: or size:")
+        own: OwnData.setters)
     }
   }
 }

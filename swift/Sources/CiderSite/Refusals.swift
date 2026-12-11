@@ -111,7 +111,9 @@ extension GlobalNav.Action {
   }
 }
 
-@available(*, unavailable, message: "a TextField.Kind is .text, .email or .tel")
+@available(
+  *, unavailable, message: "a TextField.Kind is .email or .tel; a text field leaves type out"
+)
 extension TextField.Kind: ExpressibleByStringLiteral {
   public init(stringLiteral value: String) {
     fatalError("unavailable")
@@ -119,11 +121,14 @@ extension TextField.Kind: ExpressibleByStringLiteral {
 }
 
 extension TextField.Kind {
+  @available(*, unavailable, message: "a text input is the default: leave type out")
+  public static var text: Self { .email }
+
   @available(
     *, unavailable,
     message: "TextField draws apple.com's text, email and tel fields, and has no password field"
   )
-  public static var password: Self { .text }
+  public static var password: Self { .email }
 }
 
 @available(*, unavailable, message: "an option is OptionGroup.Option(value:title:)")

@@ -46,7 +46,8 @@ is written for agents.
   and the SDK it names); `swift run generate` rewrites
   `swift/Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
   `swift/Sources/*/*Stylesheet.generated.swift` from `dist/`,
-  `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/` and each set's
+  `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
+  `Autocomplete.generated.swift` from `swift/Sources/generate/Autocomplete.swift` and each set's
   `Refusals.generated.swift` from its parts (never edited by hand): after a change of a part's init,
   `swift run generate`; after a change of the look, `npm run dist`, then `swift run generate`, then
   the Swift gate. `swift run examples` writes every `components/*/*/examples/*.html` from

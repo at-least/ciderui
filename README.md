@@ -38,29 +38,27 @@ import TypedHTML
 
 let page = Page(
   lang: "en", title: "Sign In",
-  children: [
+  beforeMain: [
     GlobalNav(
       wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
       ariaLabel: "Global", skipLabel: "Skip to Content", openAriaLabel: "Menu",
-      closeAriaLabel: "Close"),
-    Main(
-      id: "main", tabindex: -1,
+      closeAriaLabel: "Close")
+  ],
+  main: [
+    Form(
+      action: "/sign-in", method: .post,
       children: [
-        Form(
-          action: "/sign-in", method: .post,
-          children: [
-            TextField(
-              id: "email", type: .email, label: "Email", autocomplete: "email",
-              validity: .error("Please enter a valid email address.")),
-            PillButton(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
-          ])
-      ]),
+        TextField(
+          id: "email", type: .email, label: "Email", autocomplete: .email,
+          validity: .error("Please enter a valid email address.")),
+        PillButton(label: "Continue", action: .submit(), icon: Lucide.arrowRight()),
+      ])
   ])
 
 let html = page.document.render()
 ```
 
-A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, as `text/css; charset=utf-8` with `Cache-Control: public, max-age=31536000, immutable`, and each of `CiderFonts`'s `Font.all`, the faces the stylesheets name, its `bytes` at its `path` as `font/woff2` with `Cache-Control: public, max-age=86400` (its name carries no hash).
+The page writes the `<main id="main">` the global nav's skip link goes to, around `main:`, between `beforeMain:` and `afterMain:`. A part writes its own classes, ids and ARIA, so a page cannot misspell one: the field's input is `id="email"`, its error line `id="email-error"`, wired by `aria-describedby`, and the field takes no `aria:` to undo it. A pill is a link or a button by its `action`, so `.link("/store", disabled: true)` does not compile; a nav with no link, or a field given a `name:` apart from its `id:`, does not either. Words a part requires (a label, an accessible name) are TypedHTML's `Words`, a literal, and empty ones trap where the part is written, naming that line. A site's test calls `page.document.check()`. The page links its set's stylesheet itself; the site serves it, `SiteStylesheet.text` (or `ConsoleStylesheet.text`) at its `path`, which changes with it, as `text/css; charset=utf-8` with `Cache-Control: public, max-age=31536000, immutable`, and each of `CiderFonts`'s `Font.all`, the faces the stylesheets name, its `bytes` at its `path` as `font/woff2` with `Cache-Control: public, max-age=86400` (its name carries no hash).
 
 ### Your own utilities
 

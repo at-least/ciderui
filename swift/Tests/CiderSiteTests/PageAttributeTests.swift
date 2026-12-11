@@ -22,7 +22,7 @@ private let pageClass: [Class] = ["page-class"]
     want: #"class="cui-btn cui-btn-full-width page-class""#),
   ClassCase(
     testDescription: "a field",
-    node: TextField(id: "x", type: .text, label: "X", class: pageClass),
+    node: TextField(id: "x", label: "X", class: pageClass),
     want: #"class="cui-field-input page-class""#),
   ClassCase(
     testDescription: "an option group",
@@ -58,28 +58,28 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
 
 @Test func aFieldKeepsThePagesInputAttributes() {
   let field = TextField(
-    id: "zip", type: .text, label: "ZIP Code", value: "10001", required: true,
+    id: "zip", label: "ZIP Code", value: "10001", required: true,
     pattern: "[0-9]{5}",
     inputmode: .numeric, hx: Hx(request: .get("/zip")))
   #expect(
     field.render().contains(
-      #"<input name="zip" pattern="[0-9]{5}" placeholder=" " required type="text" value="10001" id="zip" class="cui-field-input" inputmode="numeric" hx-get="/zip">"#
+      #"<input name="zip" pattern="[0-9]{5}" placeholder=" " required value="10001" id="zip" class="cui-field-input" inputmode="numeric" hx-get="/zip">"#
     ), "got: \(field.render())")
 }
 
 @Test func aFieldKeepsThePagesSpellingAttributes() {
   let field = TextField(
-    id: "sn", type: .text, label: "Serial Number", autocomplete: "off", required: true,
+    id: "sn", label: "Serial Number", autocomplete: .off, required: true,
     spellcheck: false, autocapitalize: .off, autocorrect: false)
   #expect(
     field.render().contains(
-      #"<input autocomplete="off" name="sn" placeholder=" " required type="text" id="sn" class="cui-field-input" autocapitalize="off" autocorrect="off" spellcheck="false">"#
+      #"<input autocomplete="off" name="sn" placeholder=" " required id="sn" class="cui-field-input" autocapitalize="off" autocorrect="off" spellcheck="false">"#
     ), "got: \(field.render())")
 }
 
 @Test func aTextFieldWiresItsLines() {
   let field = TextField(
-    id: "invoice", type: .text, label: "Invoice", validity: .error("Too short."),
+    id: "invoice", label: "Invoice", validity: .error("Too short."),
     help: "On the receipt.")
   #expect(
     field.render().contains(
@@ -136,4 +136,9 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   let got = group.render()
   let htmx = ##"hx-post="/invoice" hx-target="#invoice" hx-swap="outerHTML" hx-trigger="change""##
   #expect(got.components(separatedBy: htmx).count == 3, "got: \(got)")
+}
+
+@Test func anAutofillTokenIsWrittenAsTheTokenItNames() {
+  let field = TextField(id: "password", label: "Password", autocomplete: .currentPassword)
+  #expect(field.render().contains(#"autocomplete="current-password""#), "got: \(field.render())")
 }

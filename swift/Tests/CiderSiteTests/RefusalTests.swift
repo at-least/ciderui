@@ -58,3 +58,13 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
   let kind = Parameter(label: "kind", type: "Kind?", defaultText: "")
   #expect(kind.written(qualifying: "GlobalNav.Link", types: types) == "kind: Kind?")
 }
+
+@Test(arguments: autocompletes.map(\.module))
+func theAutocompleteTokensAreWhatTheGeneratorWritesNow(module: String) throws {
+  let autocomplete = try #require(autocompletes.first { $0.module == module })
+  let got = try String(
+    contentsOfFile: repositoryRoot + "/" + autocomplete.generatedPath, encoding: .utf8)
+  // a Bool, so a failure prints the fix and not both files
+  let isFresh = got == autocomplete.source
+  #expect(isFresh, "\(autocomplete.generatedPath) is stale: run swift run generate")
+}

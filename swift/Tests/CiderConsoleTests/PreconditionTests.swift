@@ -101,7 +101,7 @@ private func tableOfAnEmptyColumn() {
   }
   expectTrap(
     result, line: line,
-    "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:, destructive: or size:"
+    "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:; give the page's script a name of its own"
   )
 }
 
@@ -111,7 +111,8 @@ private func tableOfAnEmptyColumn() {
     _ = ConsoleButton.ScriptData(name: "color", value: "x")
   }
   expectTrap(
-    result, line: line, "ConsoleButton.ScriptData name \"color\": data-color is the button's own")
+    result, line: line,
+    "ConsoleButton.ScriptData name \"color\": data-color is the button's own, set by destructive:;")
 }
 
 @Test func aButtonsScriptDataOfItsSizeTraps() async {
@@ -120,7 +121,8 @@ private func tableOfAnEmptyColumn() {
     _ = ConsoleButton.ScriptData(name: "size", value: "x")
   }
   expectTrap(
-    result, line: line, "ConsoleButton.ScriptData name \"size\": data-size is the button's own")
+    result, line: line,
+    "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;")
 }
 
 @Test func aBackOfNoHrefTraps() async {

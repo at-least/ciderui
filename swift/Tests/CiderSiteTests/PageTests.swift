@@ -7,12 +7,26 @@ import TypedHTML
   let page = Page(
     lang: "zh-Hant", title: "Store",
     head: [Link(href: "/site.css", rel: "stylesheet")],
-    children: [Main(id: "main", tabindex: -1, children: [Ribbon(children: ["Hi"])])])
+    beforeMain: [Ribbon(children: ["Before"])], main: [Ribbon(children: ["Hi"])],
+    mainClass: ["pt-10"], afterMain: [Script(src: "/after.js")])
   #expect(
     page.document.render()
-      == #"<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Store</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="\#(SiteStylesheet.path)" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body><main id="main" tabindex="-1"><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Hi</p></div></div></main></body></html>"#
+      == #"<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>Store</title><meta name="viewport" content="width=device-width, initial-scale=1"><link href="\#(SiteStylesheet.path)" rel="stylesheet"><link href="/site.css" rel="stylesheet"></head><body><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Before</p></div></div><main id="main" class="pt-10" tabindex="-1"><div class="cui-ribbon"><div class="cui-ribbon-content"><p>Hi</p></div></div></main><script src="/after.js"></script></body></html>"#
   )
   #expect(page.document.check() == [])
+}
+
+/// Decision 111: the page writes the one main, so a `Main` given in its content or around it is refused by the page's
+/// check, as no type refuses it.
+@Test func aMainThePageGivesIsRefusedByItsCheck() {
+  let inside = Page(lang: "en", title: "Store", main: [Main(children: ["Hi"])])
+  #expect(
+    inside.document.check().map(\.description).contains { $0.contains("<main> inside <main>") },
+    "got: \(inside.document.check())")
+  let after = Page(lang: "en", title: "Store", main: [], afterMain: [Main(children: ["Hi"])])
+  #expect(
+    after.document.check().map(\.description).contains { $0.contains("a second visible <main>") },
+    "got: \(after.document.check())")
 }
 
 @Test func aRefusalInsideAPartNamesTheSitesLine() {

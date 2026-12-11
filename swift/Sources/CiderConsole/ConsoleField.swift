@@ -54,7 +54,7 @@ public struct ConsoleField: FlowPart {
   }
 
   private static func input(
-    type: InputKind?, value: String?, placeholder: String?, autocomplete: String?,
+    type: InputKind?, value: String?, placeholder: String?, autocomplete: Autocomplete?,
     pattern: String?, disabled: Bool, name: FormName?, required: Bool, autofocus: Bool, id: ID,
     class: [Class], aria: ARIA?, hx: Hx?, site: CallSite
   ) -> Input {
@@ -63,7 +63,7 @@ public struct ConsoleField: FlowPart {
       "ConsoleField pattern: a number input ignores pattern (HTML's input element): bound it by .number(1...10), or take digits as text with the pattern"
     )
     return Input(
-      autocomplete: autocomplete, disabled: disabled, max: type?.max.map(String.init),
+      autocomplete: autocomplete?.token, disabled: disabled, max: type?.max.map(String.init),
       min: type?.min.map(String.init), name: name, pattern: pattern, placeholder: placeholder,
       required: required, type: type?.inputType, value: value, id: id, class: `class`,
       autofocus: autofocus, aria: aria, hx: hx, fileID: site.fileID, line: site.line)
@@ -72,7 +72,7 @@ public struct ConsoleField: FlowPart {
   public enum Control: Sendable {
     case input(
       type: InputKind? = nil, value: String? = nil, placeholder: String? = nil,
-      autocomplete: String? = nil, pattern: String? = nil)
+      autocomplete: Autocomplete? = nil, pattern: String? = nil)
     case textarea(text: String = "", placeholder: String? = nil, rows: Int? = nil)
     case select(options: [any SelectOption])
   }

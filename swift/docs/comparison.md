@@ -44,7 +44,7 @@ trap in each element a part builds of them, not counted:
 | call | rule | sites |
 |---|---|---|
 | `requireURL` | an empty URL | 6 |
-| `requirePageClasses` | a page's class of the kit's | 16 |
+| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:` since decision 111) | 17 |
 | `requireDistinct` | two items of one href | 2 |
 | `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
 | `require` | a pattern on a number input, in `ConsoleField`'s (decision 110) | 1 |
@@ -61,7 +61,7 @@ trap in each element a part builds of them, not counted:
 | 5 | `need.Unset("site.Dl", "Element", "Children")` | `DescriptionList(items:)` builds its rows (`description-list-children`) | compile |
 | 6 | `need.Field("site.Field.Input", "a Name")` | `TextField(id: ID)` required, the input's id and, as `FormName(id)`, its name; `""` traps in TypedHTML's `FormName` rule, whitespace in its `ID` rule, where the input takes it | runtime (ID) |
 | 7 | `need.Field("site.Field", "a Label")` | `label: Words` | runtime (Words) |
-| 8 | `need.Unset` Field `Input.Type` | `type: TextField.Kind` (`text-field-type`) | compile |
+| 8 | `need.Unset` Field `Input.Type` | `type: TextField.Kind?`, nil a text input (`text-field-type`, `text-field-type-text`) | compile |
 | 9 | `need.Unset` Field `Input.ID` | the field's `id:` is the input's id and name, so no `name:` apart (`text-field-name`) | compile |
 | 10 | `need.Unset` Field `Input.Placeholder` | no `placeholder:` (`text-field-placeholder`) | compile |
 | 11 | `need.Unset` Field `Input.ARIA.Describedby` | no `aria:` (decision 95; `text-field-aria`) | compile |
@@ -229,7 +229,7 @@ and the rest) are the tool's, not rules.
 | `site.Message[E]{Element, Error}` | `Message(content:error:id:class:)`, `Message.Content` |
 | `site.OptionGroup{Input, Value, Options}`, `Option` | `OptionGroup(name:value:options:disabled:required:class:hx:)`, `OptionGroup.Option(value:title:detail:)` |
 | `site.Prose`, `site.Ribbon` | `Prose(children:)`, `Ribbon(children:)` |
-| `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:head:children:)` |
+| `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:head:beforeMain:main:mainClass:afterMain:)`, which writes the `<main>` (decision 111) |
 | `site.Type…` | `TypeStyle`; none in Go: `Scheme` |
 | `ConsoleBadge`, `ConsoleBanner`, `ConsoleStatus` | `ConsoleBadge(label:color:)`, `ConsoleBanner(color:title:body:actions:)`, `ConsoleStatus(label:detail:color:)` |
 | `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:scriptData:)` and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Variant?`, `.Size?`, `.ScriptData` |

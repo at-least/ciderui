@@ -2,4 +2,4 @@
 import CiderSite
 
 let lang = "en"
-let page = Page(lang: lang, title: "Store", children: [])
+let page = Page(lang: lang, title: "Store", main: [])

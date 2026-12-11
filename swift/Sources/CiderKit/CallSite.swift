@@ -17,15 +17,17 @@ package struct CallSite: Sendable {
     require(url != "", "\(parameter) is empty: give the URL it links to")
   }
 
-  /// Decision 96: a page's script data on a part, refused where its name is one the part writes (`own`), whether it
-  /// writes it this time or not, as the part's stylesheet would draw it.
+  /// Decision 96: a page's script data on a part, refused where its name is one the part writes, whether it writes it
+  /// this time or not, as the part's stylesheet would draw it. `own` maps each such name to the parameter that writes
+  /// it, which the refusal names (decision 115).
   package func scriptData(
-    name: StaticString, value: String, type: String, owner: String, own: [String], setBy: String
+    name: StaticString, value: String, type: String, owner: String, own: [String: String]
   ) -> DataAttribute {
     let text = name.description
+    let setter = own[text]
     require(
-      !own.contains(text),
-      "\(type) name \"\(text)\": data-\(text) is \(owner)'s own, set by \(setBy); give the page's script a name of its own"
+      setter == nil,
+      "\(type) name \"\(text)\": data-\(text) is \(owner)'s own, set by \(setter ?? ""); give the page's script a name of its own"
     )
     return DataAttribute(name: name, value: value, fileID: fileID, line: line)
   }

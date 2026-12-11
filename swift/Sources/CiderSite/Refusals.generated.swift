@@ -281,7 +281,10 @@ extension Page {
     lang: String,
     title: Words,
     head: [any Metadata] = [],
-    children: [any Flow],
+    beforeMain: [any Flow] = [],
+    main: [any Flow],
+    mainClass: [Class] = [],
+    afterMain: [any Flow] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -293,19 +296,55 @@ extension Page {
     lang: LanguageTag,
     title: String,
     head: [any Metadata] = [],
-    children: [any Flow],
+    beforeMain: [any Flow] = [],
+    main: [any Flow],
+    mainClass: [Class] = [],
+    afterMain: [any Flow] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "Page takes children: [...] of the site set's parts; a console page is CiderConsole's ConsolePage(lang:content:)")
+  @available(*, unavailable, message: "Page takes main: [...] of the site set's parts; a console page is CiderConsole's ConsolePage(lang:content:)")
   public init(
     lang: LanguageTag,
     title: Words,
     head: [any Metadata] = [],
+    beforeMain: [any Flow] = [],
     content: any Flow,
+    mainClass: [Class] = [],
+    afterMain: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Page writes the <main id=\"main\" tabindex=\"-1\"> itself: its content is main: [...], what stands before it (the GlobalNav, a Ribbon) beforeMain: [...], what follows it (the GlobalFooter, scripts, dialogs) afterMain: [...]")
+  public init(
+    lang: LanguageTag,
+    title: Words,
+    head: [any Metadata] = [],
+    beforeMain: [any Flow] = [],
+    children: [any Flow],
+    mainClass: [Class] = [],
+    afterMain: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Page writes the <main> itself: main: takes what it holds, [...], and mainClass: its classes")
+  public init(
+    lang: LanguageTag,
+    title: Words,
+    head: [any Metadata] = [],
+    beforeMain: [any Flow] = [],
+    main: Main,
+    mainClass: [Class] = [],
+    afterMain: [any Flow] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -451,13 +490,13 @@ extension TextField {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     id: String,
-    type: Kind,
+    type: Kind? = nil,
     label: Words,
     value: String? = nil,
-    autocomplete: String? = nil,
+    autocomplete: Autocomplete? = nil,
     validity: Validity? = nil,
-    help: String? = nil,
-    prefix: String? = nil,
+    help: Words? = nil,
+    prefix: Words? = nil,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,
@@ -476,13 +515,13 @@ extension TextField {
   @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
     id: ID,
-    type: Kind,
+    type: Kind? = nil,
     label: String,
     value: String? = nil,
-    autocomplete: String? = nil,
+    autocomplete: Autocomplete? = nil,
     validity: Validity? = nil,
-    help: String? = nil,
-    prefix: String? = nil,
+    help: Words? = nil,
+    prefix: Words? = nil,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,
@@ -498,15 +537,41 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "TextField requires type: .text, .email or .tel")
+  @available(*, unavailable, message: "help takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
     id: ID,
+    type: Kind? = nil,
     label: Words,
     value: String? = nil,
-    autocomplete: String? = nil,
+    autocomplete: Autocomplete? = nil,
     validity: Validity? = nil,
-    help: String? = nil,
-    prefix: String? = nil,
+    help: String?,
+    prefix: Words? = nil,
+    disabled: Bool = false,
+    required: Bool = false,
+    pattern: String? = nil,
+    inputmode: Inputmode? = nil,
+    spellcheck: Bool? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "prefix takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID,
+    type: Kind? = nil,
+    label: Words,
+    value: String? = nil,
+    autocomplete: Autocomplete? = nil,
+    validity: Validity? = nil,
+    help: Words? = nil,
+    prefix: String?,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,
@@ -525,13 +590,13 @@ extension TextField {
   @available(*, unavailable, message: "an error is validity: .error(\"…\"), which draws the invalid edge with it")
   public init(
     id: ID,
-    type: Kind,
+    type: Kind? = nil,
     label: Words,
     value: String? = nil,
-    autocomplete: String? = nil,
+    autocomplete: Autocomplete? = nil,
     error: String,
-    help: String? = nil,
-    prefix: String? = nil,
+    help: Words? = nil,
+    prefix: Words? = nil,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,
@@ -547,16 +612,41 @@ extension TextField {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "type takes a TextField.Kind, the fields apple.com draws: .text, .email or .tel")
+  @available(*, unavailable, message: "type takes a TextField.Kind, the fields apple.com draws: .email or .tel, or a text field with type left out")
   public init(
     id: ID,
     type: InputType,
     label: Words,
     value: String? = nil,
-    autocomplete: String? = nil,
+    autocomplete: Autocomplete? = nil,
     validity: Validity? = nil,
-    help: String? = nil,
-    prefix: String? = nil,
+    help: Words? = nil,
+    prefix: Words? = nil,
+    disabled: Bool = false,
+    required: Bool = false,
+    pattern: String? = nil,
+    inputmode: Inputmode? = nil,
+    spellcheck: Bool? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "autocomplete takes a TextField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on")
+  public init(
+    id: ID,
+    type: Kind? = nil,
+    label: Words,
+    value: String? = nil,
+    autocomplete: String,
+    validity: Validity? = nil,
+    help: Words? = nil,
+    prefix: Words? = nil,
     disabled: Bool = false,
     required: Bool = false,
     pattern: String? = nil,

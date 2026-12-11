@@ -27,7 +27,7 @@ private func expectTrap(
 @Test func aPageOfNoTitleTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = Page(lang: "en", title: " ", children: [])
+    _ = Page(lang: "en", title: " ", main: [])
   }
   expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
 }
@@ -46,6 +46,30 @@ private func expectTrap(
     _ = TextField(id: "e mail", type: .email, label: "Email", help: "Once a month.")
   }
   expectTrap(result, line: line, "ID \"e mail\": an id is one token")
+}
+
+@Test func aTextFieldOfEmptyHelpTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = TextField(id: "email", type: .email, label: "Email", help: "")
+  }
+  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
+}
+
+@Test func aTextFieldOfAnEmptyPrefixTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = TextField(id: "amount", label: "Amount", prefix: " ")
+  }
+  expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
+}
+
+@Test func aPagesMainClassOfTheKitsTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Page(lang: "en", title: "Store", main: [], mainClass: ["cui-btn"])
+  }
+  expectTrap(result, line: line, #"Page main class "cui-btn": the class is the kit's"#)
 }
 
 @Test func aGlobalNavOfNoHomeTraps() async {
@@ -78,7 +102,7 @@ private func expectTrap(
 @Test func aPageOfNoLangTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = Page(lang: "", title: "x", children: [])
+    _ = Page(lang: "", title: "x", main: [])
   }
   expectTrap(result, line: line, #"LanguageTag "": a language tag is BCP 47's"#)
 }
@@ -132,7 +156,7 @@ private func expectTrap(
   }
   expectTrap(
     result, line: line,
-    "PillButton.ScriptData name \"variant\": data-variant is the pill's own, set by variant: or size:"
+    "PillButton.ScriptData name \"variant\": data-variant is the pill's own, set by variant:; give the page's script a name of its own"
   )
 }
 
@@ -141,5 +165,7 @@ private func expectTrap(
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton.ScriptData(name: "size", value: "x")
   }
-  expectTrap(result, line: line, "PillButton.ScriptData name \"size\": data-size is the pill's own")
+  expectTrap(
+    result, line: line,
+    "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;")
 }

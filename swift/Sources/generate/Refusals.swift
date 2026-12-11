@@ -165,7 +165,6 @@ let refusals = [
     module: "CiderSite",
     requiredPhrases: [
       "PillButton.action": ".link(\"/path\"), .button() or .submit()",
-      "TextField.type": ".text, .email or .tel",
       "GlobalNav.link": "the first GlobalNav.Link(label:action:), otherLinks: the rest",
       "GlobalNav.Link.action":
         ".link(\"/path\"), or .post(\"/path\") for a change a GET must not make",
@@ -201,11 +200,28 @@ let refusals = [
         message: "an error is validity: .error(\"…\"), which draws the invalid edge with it"),
       Substitution(
         type: "TextField", label: "type", written: ["type: InputType"],
-        message: "type takes a TextField.Kind, the fields apple.com draws: .text, .email or .tel"),
-      Substitution(
-        type: "Page", label: "children", written: ["content: any Flow"],
         message:
-          "Page takes children: [...] of the site set's parts; a console page is CiderConsole's ConsolePage(lang:content:)"
+          "type takes a TextField.Kind, the fields apple.com draws: .email or .tel, or a text field with type left out"
+      ),
+      Substitution(
+        type: "TextField", label: "autocomplete", written: ["autocomplete: String"],
+        message:
+          "autocomplete takes a TextField.Autocomplete, an autofill field name of HTML's: .email, .currentPassword, .postalCode, or .off and .on"
+      ),
+      Substitution(
+        type: "Page", label: "main", written: ["content: any Flow"],
+        message:
+          "Page takes main: [...] of the site set's parts; a console page is CiderConsole's ConsolePage(lang:content:)"
+      ),
+      Substitution(
+        type: "Page", label: "main", written: ["children: [any Flow]"],
+        message:
+          "Page writes the <main id=\"main\" tabindex=\"-1\"> itself: its content is main: [...], what stands before it (the GlobalNav, a Ribbon) beforeMain: [...], what follows it (the GlobalFooter, scripts, dialogs) afterMain: [...]"
+      ),
+      Substitution(
+        type: "Page", label: "main", written: ["main: Main"],
+        message:
+          "Page writes the <main> itself: main: takes what it holds, [...], and mainClass: its classes"
       ),
     ]),
   Refusals(

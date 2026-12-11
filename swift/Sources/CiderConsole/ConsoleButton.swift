@@ -113,7 +113,10 @@ public struct ConsoleButton: PhrasingPart {
     static let color: StaticString = "color"
     static let variant: StaticString = "variant"
     static let size: StaticString = "size"
-    static let names = [color, variant, size].map(\.description)
+    /// Each name, and the parameter that writes it.
+    static let setters = [
+      color.description: "destructive:", variant.description: "variant:", size.description: "size:",
+    ]
   }
 
   /// A name the button writes itself traps whether it writes it this time or not, as a page's would draw the button.
@@ -125,7 +128,7 @@ public struct ConsoleButton: PhrasingPart {
     ) {
       attribute = CallSite(fileID: fileID, line: line).scriptData(
         name: name, value: value, type: "ConsoleButton.ScriptData", owner: "the button",
-        own: OwnData.names, setBy: "variant:, destructive: or size:")
+        own: OwnData.setters)
     }
   }
 }

@@ -16,6 +16,12 @@ enum Generate {
     try fontsSource(root: repositoryRoot).write(
       toFile: repositoryRoot + "/" + fontsPath, atomically: true, encoding: .utf8)
     print("wrote \(fontsPath) from fonts/")
+    for autocomplete in autocompletes {
+      try autocomplete.source.write(
+        toFile: repositoryRoot + "/" + autocomplete.generatedPath, atomically: true,
+        encoding: .utf8)
+      print("wrote \(autocomplete.generatedPath) from HTML's autofill field names")
+    }
     for refusal in refusals {
       try refusal.source(root: repositoryRoot).write(
         toFile: repositoryRoot + "/" + refusal.generatedPath, atomically: true, encoding: .utf8)

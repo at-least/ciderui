@@ -69,42 +69,42 @@ let siteExamples: [Example] = [
     [Section(class: [Scheme.dark.class], children: [buy(variant: .secondaryNeutral)])]
   },
   Example(site: "field", id: "field") {
-    [TextField(id: "email", type: .email, label: "Email", autocomplete: "email")]
+    [TextField(id: "email", type: .email, label: "Email", autocomplete: .email)]
   },
   Example(site: "field", id: "long") {
     [
       TextField(
         id: "email", type: .email,
         label: "A label far longer than the field it names on a phone, and longer still",
-        autocomplete: "email")
+        autocomplete: .email)
     ]
   },
   Example(site: "field", id: "filled") {
     [
       TextField(
-        id: "zip", type: .text, label: "ZIP Code", value: "10001", autocomplete: "postal-code")
+        id: "zip", label: "ZIP Code", value: "10001", autocomplete: .postalCode)
     ]
   },
   Example(site: "field", id: "error") {
     [
       TextField(
-        id: "recipient", type: .email, label: "Recipient Email Address", autocomplete: "email",
+        id: "recipient", type: .email, label: "Recipient Email Address", autocomplete: .email,
         validity: .error("Please enter a valid email address."))
     ]
   },
   Example(site: "field", id: "disabled") {
     [
       TextField(
-        id: "sender", type: .text, label: "Sender Name", autocomplete: "name", disabled: true)
+        id: "sender", label: "Sender Name", autocomplete: .name, disabled: true)
     ]
   },
   Example(site: "field", id: "prefix") {
-    [TextField(id: "amount", type: .text, label: "Other Amount", prefix: "$")]
+    [TextField(id: "amount", label: "Other Amount", prefix: "$")]
   },
   Example(site: "field", id: "help") {
     [
       TextField(
-        id: "account", type: .email, label: "Account Email", autocomplete: "email",
+        id: "account", type: .email, label: "Account Email", autocomplete: .email,
         help: "The same one you use in the app.")
     ]
   },

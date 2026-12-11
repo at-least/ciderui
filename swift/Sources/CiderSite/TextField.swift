@@ -4,10 +4,12 @@ import TypedHTML
 public struct TextField: FlowPart {
   public let content: [any Flow]
 
-  /// `.invalid`: the red edge with no words, for a value too short to judge.
+  /// `type` nil: a text input, which writes no type (decision 112). `.invalid`: the red edge with no words, for a
+  /// value too short to judge.
   public init(
-    id: ID, type: Kind, label: Words, value: String? = nil, autocomplete: String? = nil,
-    validity: Validity? = nil, help: String? = nil, prefix: String? = nil,
+    id: ID, type: Kind? = nil, label: Words, value: String? = nil,
+    autocomplete: Autocomplete? = nil, validity: Validity? = nil, help: Words? = nil,
+    prefix: Words? = nil,
     disabled: Bool = false, required: Bool = false, pattern: String? = nil,
     inputmode: Inputmode? = nil, spellcheck: Bool? = nil, autocapitalize: Autocapitalize? = nil,
     autocorrect: Bool? = nil, class: [Class] = [], hx: Hx? = nil,
@@ -25,8 +27,9 @@ public struct TextField: FlowPart {
     }
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
     let input = Input(
-      autocomplete: autocomplete, disabled: disabled, name: FormName(id), pattern: pattern,
-      placeholder: " ", required: required, type: type.inputType, value: value, id: id,
+      autocomplete: autocomplete?.token, disabled: disabled, name: FormName(id),
+      pattern: pattern, placeholder: " ", required: required, type: type?.inputType, value: value,
+      id: id,
       class: [Kit.fieldInput] + `class`, autocapitalize: autocapitalize, autocorrect: autocorrect,
       inputmode: inputmode, spellcheck: spellcheck,
       aria: prefix == nil && help == nil && validity == nil
@@ -61,14 +64,13 @@ public struct TextField: FlowPart {
     content = pieces
   }
 
+  /// The text fields apple.com draws but text, which is `type` left out.
   public enum Kind: Sendable {
-    case text
     case email
     case tel
 
     var inputType: InputType {
       switch self {
-      case .text: .text
       case .email: .email
       case .tel: .tel
       }
