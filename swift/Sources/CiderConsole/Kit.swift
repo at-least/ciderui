@@ -69,7 +69,6 @@ package enum Kit {
   package static let menuTitle: Class = "cui-console-menu-title"
   package static let menuRule: Class = "cui-console-menu-rule"
   package static let menuItem: Class = "cui-console-menu-item"
-  package static let menuIcon: Class = "cui-console-menu-icon"
   package static let menuLabel: Class = "cui-console-menu-label"
   package static let status: Class = "cui-console-status"
   package static let statusMark: Class = "cui-console-status-mark"
@@ -89,7 +88,7 @@ package enum Kit {
     disclosureChevron, dl, empty, emptyIcon, emptyTitle, emptyDetail, field, fieldLabel, fieldInput,
     fieldError, select, selectChevron, header, headerDetail, list, listRow, listTitle, listDetail,
     message, page, prose, section, sidebar, sidebarHeader, sidebarWordmark, sidebarClose,
-    sidebarBody, sidebarFooter, sidebarOpen, menu, menuTitle, menuRule, menuItem, menuIcon,
+    sidebarBody, sidebarFooter, sidebarOpen, menu, menuTitle, menuRule, menuItem,
     menuLabel, status, statusMark, statusDetail, table, tableLink, tableDetail, tableFigure, tabs,
     tab,
   ]

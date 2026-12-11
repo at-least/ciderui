@@ -19,9 +19,9 @@ private func expectTrap(
 
 private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
   _ = ConsoleSidebar(
-    ariaLabel: "Console", home: home, wordmark: "Acme", skipLabel: "Skip", openAriaLabel: "Menu",
-    closeAriaLabel: "Close",
+    wordmark: "Acme", home: home,
     section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+    ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close",
     fileID: fileID, line: line)
 }
 
@@ -33,14 +33,11 @@ private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt 
   expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
 }
 
-private let emptyScaleLine = #line + 2
-private func chartOfAnEmptyScale() {
-  let scale = ConsoleChart.Scale(peak: "", half: "12")
+private let emptyPeakLabelLine = #line + 2
+private func chartOfAnEmptyPeakLabel() {
   _ = ConsoleChart(
-    ariaLabel: "Events", scale: scale, axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
-    plot: ConsoleChart.Plot(
-      viewBox: ViewBox(minX: 0, minY: 0, width: 1, height: 1), height: .number(1)),
-    bars: [])
+    ariaLabel: "Events", peakLabel: { _ in "" }, axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
+    bars: [ConsoleChart.Bar(title: "Mon: 1", value: 1)])
 }
 
 private let emptyColumnLine = #line + 3
@@ -50,11 +47,11 @@ private func tableOfAnEmptyColumn() {
   _ = ConsoleTable(column: job, otherColumns: [empty], rows: [])
 }
 
-@Test func aChartScaleOfNoPeakTrapsOnItsLine() async {
+@Test func aChartsEmptyPeakLabelTrapsOnTheChartsLine() async {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    chartOfAnEmptyScale()
+    chartOfAnEmptyPeakLabel()
   }
-  expectTrap(result, line: emptyScaleLine, #"Words "" are empty or whitespace"#)
+  expectTrap(result, line: emptyPeakLabelLine, #"Words "" are empty or whitespace"#)
 }
 
 @Test func aTableColumnOfNoLabelTrapsOnItsLine() async {
@@ -76,9 +73,9 @@ private func tableOfAnEmptyColumn() {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleSidebar(
-      ariaLabel: "Console", home: "/", wordmark: "", skipLabel: "Skip", openAriaLabel: "Menu",
-      closeAriaLabel: "Close",
-      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")))
+      wordmark: "", home: "/",
+      section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
   expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
 }
@@ -170,12 +167,11 @@ private func tableOfAnEmptyColumn() {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleSidebar(
-      ariaLabel: "Console", home: "/", wordmark: "Acme", skipLabel: "Skip", openAriaLabel: "Menu",
-      closeAriaLabel: "Close",
+      wordmark: "Acme", home: "/",
       section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
       otherSections: [
         ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "All Jobs"))
-      ])
+      ], ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
   expectTrap(
     result, line: line, "ConsoleSidebar items 1 and 2 have one href: give each its own page")
@@ -184,7 +180,7 @@ private func tableOfAnEmptyColumn() {
 @Test func aSidebarItemOfNoHrefTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsoleSidebar.Item(href: "", label: "Jobs", icon: Lucide.bell)
+    _ = ConsoleSidebar.Item(href: "", label: "Jobs", icon: Lucide.bell())
   }
   expectTrap(result, line: line, "ConsoleSidebar.Item href is empty")
 }
@@ -208,16 +204,6 @@ private func tableOfAnEmptyColumn() {
     _ = ConsoleTabs.Tab(label: "Overview", href: "")
   }
   expectTrap(result, line: line, "ConsoleTabs.Tab href is empty")
-}
-
-@Test func aChartBarGivenAKitClassTraps() async {
-  let line = #line + 1
-  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-    _ = ConsoleChart.Bar(
-      title: "Oct 22: 8", x: 0, y: 0, width: 1, height: 1, class: ["cui-console-chart-mark"])
-  }
-  expectTrap(
-    result, line: line, "ConsoleChart.Bar class \"cui-console-chart-mark\": the class is the kit's")
 }
 
 @Test func aNumberFieldGivenAPatternTraps() async {

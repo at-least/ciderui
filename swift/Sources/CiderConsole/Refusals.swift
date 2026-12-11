@@ -207,3 +207,54 @@ extension ConsoleMessage.Content {
     fatalError("unavailable")
   }
 }
+
+// The chart's form before decision 117, its plot's geometry and its scale's words the page's: the chart now lays out
+// its bars and writes its scale from them. One init for the old call, which named both, beside no init of the chart's.
+
+extension ConsoleChart {
+  @available(
+    *, unavailable,
+    message:
+      "the chart lays out its bars and writes its scale from them: leave plot out, each bar ConsoleChart.Bar(title:value:), the words at the peak peakLabel: { \"peak \\($0)\" }"
+  )
+  public init(
+    ariaLabel: Words, scale: Scale? = nil, empty: String? = nil, axis: Axis, plot: Plot,
+    bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message: "the chart draws its own plot: leave plot out, each bar ConsoleChart.Bar(title:value:)"
+  )
+  public struct Plot: Sendable {
+    @available(
+      *, unavailable,
+      message:
+        "the chart draws its own plot: leave plot out, each bar ConsoleChart.Bar(title:value:)"
+    )
+    public init(
+      viewBox: ViewBox, height: SVGLength, class: [Class] = [], fileID: StaticString = #fileID,
+      line: UInt = #line
+    ) {
+      fatalError("unavailable")
+    }
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the half"
+  )
+  public struct Scale: Sendable {
+    @available(
+      *, unavailable,
+      message:
+        "the chart writes its scale from its bars: peakLabel: { \"peak \\($0)\" } gives the words at the peak, and the chart writes the half"
+    )
+    public init(peak: Words, half: Words, fileID: StaticString = #fileID, line: UInt = #line) {
+      fatalError("unavailable")
+    }
+  }
+}

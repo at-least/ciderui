@@ -27,23 +27,14 @@ private func textLink(_ href: URLValue, _ words: String) -> ConsoleLink {
   ConsoleLink(href: href, children: [words])
 }
 
-private func plot() -> ConsoleChart.Plot {
-  ConsoleChart.Plot(
-    viewBox: ViewBox(minX: 0, minY: 0, width: 600, height: 140), height: .number(140))
-}
-
-private func bar(_ title: Words, _ x: Double, _ y: Double, _ height: Double) -> ConsoleChart.Bar {
-  ConsoleChart.Bar(title: title, x: x, y: y, width: 80, height: height)
-}
-
 private func sidebar(
   current: URLValue, footer: [any Flow], _ section: ConsoleSidebar.Section,
   _ otherSections: [ConsoleSidebar.Section] = []
 ) -> ConsoleSidebar {
   ConsoleSidebar(
-    ariaLabel: "CrashCart", home: "#home", wordmark: "CrashCart", skipLabel: "Skip to Content",
-    openAriaLabel: "Menu", closeAriaLabel: "Close", footer: footer, section: section,
-    otherSections: otherSections, current: current)
+    wordmark: "CrashCart", home: "#home", section: section, otherSections: otherSections,
+    ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+    closeAriaLabel: "Close", footer: footer, current: current)
 }
 
 private func message(_ words: String, error: Bool = false) -> ConsoleMessage {
@@ -110,14 +101,15 @@ private func crashCartSidebar() -> ConsoleSidebar {
         children: [ConsoleButton(label: "Sign Out", action: .submit(), variant: .plain)])
     ],
     ConsoleSidebar.Section(
-      item: ConsoleSidebar.Item(href: "#projects", label: "All Projects", icon: Lucide.layoutGrid),
-      otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug)]),
+      item: ConsoleSidebar.Item(
+        href: "#projects", label: "All Projects", icon: Lucide.layoutGrid()),
+      otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug())]),
     [
       ConsoleSidebar.Section(
         title: "Projects", item: ConsoleSidebar.Item(href: "#shop", label: "Shop"),
         otherItems: [ConsoleSidebar.Item(href: "#demo", label: "Demo Shop")]),
       ConsoleSidebar.Section(
-        item: ConsoleSidebar.Item(href: "#alerts", label: "Alerts", icon: Lucide.bell)),
+        item: ConsoleSidebar.Item(href: "#alerts", label: "Alerts", icon: Lucide.bell())),
     ])
 }
 
@@ -277,11 +269,12 @@ let consoleExamples: [Example] = [
         [
           ConsoleChart(
             ariaLabel: "Events: 46, peak 24 in one day",
-            scale: ConsoleChart.Scale(peak: "peak 24 · Oct 27", half: "12"),
-            axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), plot: plot(),
+            peakLabel: { "peak \($0) · Oct 27" },
+            axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"),
             bars: [
-              bar("Oct 22: 8", 3, 95, 45), bar("Oct 24: 14", 89, 61, 79),
-              bar("Oct 27: 24", 175, 4, 136),
+              ConsoleChart.Bar(title: "Oct 22: 8", value: 8),
+              ConsoleChart.Bar(title: "Oct 24: 14", value: 14),
+              ConsoleChart.Bar(title: "Oct 27: 24", value: 24),
             ])
         ])
     ]
@@ -294,11 +287,12 @@ let consoleExamples: [Example] = [
           ConsoleCard(children: [
             ConsoleChart(
               ariaLabel: "Events: 46, peak 24 in one day",
-              scale: ConsoleChart.Scale(peak: "peak 24 · Oct 27", half: "12"),
-              axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), plot: plot(),
+              peakLabel: { "peak \($0) · Oct 27" },
+              axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"),
               bars: [
-                bar("Oct 22: 8", 3, 95, 45), bar("Oct 24: 14", 89, 61, 79),
-                bar("Oct 27: 24", 175, 4, 136),
+                ConsoleChart.Bar(title: "Oct 22: 8", value: 8),
+                ConsoleChart.Bar(title: "Oct 24: 14", value: 14),
+                ConsoleChart.Bar(title: "Oct 27: 24", value: 24),
               ])
           ])
         ])
@@ -311,7 +305,7 @@ let consoleExamples: [Example] = [
         [
           ConsoleChart(
             ariaLabel: "Events: 0", empty: "No unhandled errors in this window",
-            axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), plot: plot(), bars: [])
+            axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), bars: [])
         ])
     ]
   },
@@ -530,11 +524,12 @@ let consoleExamples: [Example] = [
             [
               try piece(
                 of: ConsoleSidebar(
-                  ariaLabel: "CrashCart", home: "#home", wordmark: "CrashCart",
-                  skipLabel: "Skip to Content", openAriaLabel: "Menu", closeAriaLabel: "Close",
+                  wordmark: "CrashCart", home: "#home",
                   section: ConsoleSidebar.Section(
                     item: ConsoleSidebar.Item(
-                      href: "#a", label: "App Store Product Page Optimization"))),
+                      href: "#a", label: "App Store Product Page Optimization")),
+                  ariaLabel: "CrashCart", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+                  closeAriaLabel: "Close"),
                 tag: "div", holding: "cui-console-sidebar-body", inside: true)
             ])
         ])

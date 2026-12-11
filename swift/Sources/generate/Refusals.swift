@@ -160,6 +160,10 @@ struct Substitution: Sendable {
   let message: String
 }
 
+/// Every part's `icon:` given phrasing: one message, as the parameter is one type (decision 109).
+private let iconIsAGlyph =
+  "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
+
 let refusals = [
   Refusals(
     module: "CiderSite",
@@ -181,9 +185,7 @@ let refusals = [
         message: "a pill's words are label: Words, its glyph icon:, and it holds nothing else"),
       Substitution(
         type: "PillButton", label: "icon", written: ["icon: any Phrasing"],
-        message:
-          "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
-      ),
+        message: iconIsAGlyph),
       Substitution(
         type: "PillButton", label: "scriptData", written: ["dataset: [DataAttribute]"],
         message:
@@ -244,9 +246,6 @@ let refusals = [
         "the first ConsoleTableColumn(label:) { (row: Row) in ... }, otherColumns: the rest",
       "ConsoleTableColumn.cell": "a closure writing the cell of a record, { (row: Row) in ... }",
       "ConsoleChart.axis": "ConsoleChart.Axis(start:end:), the words under the plot's ends",
-      "ConsoleChart.plot": "ConsoleChart.Plot(viewBox:height:), the bars' geometry",
-      "ConsoleChart.Plot.viewBox": "ViewBox(minX:minY:width:height:)",
-      "ConsoleChart.Plot.height": ".number(120), an SVGLength",
       "ConsoleMessage.content": ".line([...]) for phrasing, or .blocks([...]) for flow",
     ],
     substitutions: [
@@ -271,9 +270,7 @@ let refusals = [
           "a console button's words are label: Words, its glyph icon:, and it holds nothing else"),
       Substitution(
         type: "ConsoleButton", label: "icon", written: ["icon: any Phrasing"],
-        message:
-          "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
-      ),
+        message: iconIsAGlyph),
       Substitution(
         type: "ConsoleButton", label: "scriptData", written: ["dataset: [DataAttribute]"],
         message:
@@ -305,14 +302,18 @@ let refusals = [
         type: "ConsoleMessage", label: "content", written: ["text: String"],
         message: "a message's words are content: .line([\"…\"])"),
       Substitution(
-        type: "ConsoleSidebar.Item", label: "icon", written: ["icon: String"],
+        type: "ConsoleSidebar.Item", label: "icon", written: ["icon: any Phrasing"],
+        message: iconIsAGlyph),
+      Substitution(
+        type: "ConsoleChart", label: "peakLabel", written: ["peakLabel: Words"],
         message:
-          "icon takes a Lucide function uncalled, as Lucide.bell: the menu calls it with its own class"
+          "peakLabel writes the words at the peak from the peak the chart reads off its bars: peakLabel: { \"peak \\($0)\" }"
       ),
       Substitution(
-        type: "ConsoleSidebar.Item", label: "icon", written: ["icon: SVG"],
+        type: "ConsoleChart.Bar", label: "value",
+        written: ["x: Double", "y: Double", "width: Double", "height: Double"],
         message:
-          "icon takes a Lucide function uncalled, as Lucide.bell: the menu calls it with its own class"
+          "a bar is its words and its value, ConsoleChart.Bar(title:value:): the chart lays out every bar"
       ),
       Substitution(
         type: "ConsolePage", label: "content", written: ["title: Words", "children: [any Flow]"],
@@ -341,7 +342,7 @@ struct Parameter: Equatable {
   var isPlain: Bool {
     !defaultText.isEmpty || type.hasPrefix("[")
       || [
-        "String", "Words", "ID", "FormName", "LanguageTag", "URLValue", "Bool", "Double",
+        "String", "Words", "ID", "FormName", "LanguageTag", "URLValue", "Bool", "Int", "Double",
         "StaticString",
       ].contains(type)
   }

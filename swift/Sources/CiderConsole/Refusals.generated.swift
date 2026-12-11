@@ -259,10 +259,9 @@ extension ConsoleChart {
   @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
     ariaLabel: String,
-    scale: Scale? = nil,
+    peakLabel: ((Int) -> Words)? = nil,
     empty: String? = nil,
     axis: Axis,
-    plot: Plot,
     bars: [Bar],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -273,9 +272,8 @@ extension ConsoleChart {
   @available(*, unavailable, message: "ConsoleChart requires axis: ConsoleChart.Axis(start:end:), the words under the plot's ends")
   public init(
     ariaLabel: Words,
-    scale: Scale? = nil,
+    peakLabel: ((Int) -> Words)? = nil,
     empty: String? = nil,
-    plot: Plot,
     bars: [Bar],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -283,35 +281,13 @@ extension ConsoleChart {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ConsoleChart requires plot: ConsoleChart.Plot(viewBox:height:), the bars' geometry")
+  @available(*, unavailable, message: "peakLabel writes the words at the peak from the peak the chart reads off its bars: peakLabel: { \"peak \\($0)\" }")
   public init(
     ariaLabel: Words,
-    scale: Scale? = nil,
+    peakLabel: Words,
     empty: String? = nil,
     axis: Axis,
     bars: [Bar],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-}
-
-extension ConsoleChart.Scale {
-  @available(*, unavailable, message: "peak takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
-  public init(
-    peak: String,
-    half: Words,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "half takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
-  public init(
-    peak: Words,
-    half: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -341,38 +317,24 @@ extension ConsoleChart.Axis {
   }
 }
 
-extension ConsoleChart.Plot {
-  @available(*, unavailable, message: "ConsoleChart.Plot requires viewBox: ViewBox(minX:minY:width:height:)")
-  public init(
-    height: SVGLength,
-    class: [Class] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "ConsoleChart.Plot requires height: .number(120), an SVGLength")
-  public init(
-    viewBox: ViewBox,
-    class: [Class] = [],
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-}
-
 extension ConsoleChart.Bar {
   @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
     title: String,
+    value: Int,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a bar is its words and its value, ConsoleChart.Bar(title:value:): the chart lays out every bar")
+  public init(
+    title: Words,
     x: Double,
     y: Double,
     width: Double,
     height: Double,
-    rx: Double? = nil,
-    class: [Class] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -849,17 +811,17 @@ extension ConsolePage {
 }
 
 extension ConsoleSidebar {
-  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "wordmark takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    ariaLabel: String,
+    wordmark: String,
     home: URLValue,
-    wordmark: Words,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -869,15 +831,15 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "home takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
-    ariaLabel: Words,
-    home: String,
     wordmark: Words,
+    home: String,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -885,17 +847,17 @@ extension ConsoleSidebar {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "wordmark takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  @available(*, unavailable, message: "ariaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    ariaLabel: Words,
+    wordmark: Words,
     home: URLValue,
-    wordmark: String,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: String,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -905,15 +867,15 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "skipLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    ariaLabel: Words,
-    home: URLValue,
     wordmark: Words,
+    home: URLValue,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: String,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -923,15 +885,15 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "openAriaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    ariaLabel: Words,
-    home: URLValue,
     wordmark: Words,
+    home: URLValue,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: String,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -941,15 +903,15 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "closeAriaLabel takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
-    ariaLabel: Words,
-    home: URLValue,
     wordmark: Words,
+    home: URLValue,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: String,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -959,15 +921,15 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "current takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
   public init(
-    ariaLabel: Words,
-    home: URLValue,
     wordmark: Words,
+    home: URLValue,
+    section: Section,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    section: Section,
-    otherSections: [Section] = [],
     current: String?,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -977,14 +939,14 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "ConsoleSidebar takes section: the first and otherSections: the rest, so it has one at least")
   public init(
-    ariaLabel: Words,
-    home: URLValue,
     wordmark: Words,
+    home: URLValue,
+    sections: [Section],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    sections: [Section],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -994,14 +956,14 @@ extension ConsoleSidebar {
 
   @available(*, unavailable, message: "ConsoleSidebar requires section: the first ConsoleSidebar.Section(title:item:), otherSections: the rest")
   public init(
-    ariaLabel: Words,
-    home: URLValue,
     wordmark: Words,
+    home: URLValue,
+    otherSections: [Section] = [],
+    ariaLabel: Words,
     skipLabel: Words,
     openAriaLabel: Words,
     closeAriaLabel: Words,
     footer: [any Flow] = [],
-    otherSections: [Section] = [],
     current: URLValue? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -1033,7 +995,7 @@ extension ConsoleSidebar.Item {
   public init(
     href: String,
     label: Words,
-    icon: Lucide.Icon? = nil,
+    icon: SVG? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -1044,29 +1006,18 @@ extension ConsoleSidebar.Item {
   public init(
     href: URLValue,
     label: String,
-    icon: Lucide.Icon? = nil,
+    icon: SVG? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "icon takes a Lucide function uncalled, as Lucide.bell: the menu calls it with its own class")
+  @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
   public init(
     href: URLValue,
     label: Words,
-    icon: String,
-    fileID: StaticString = #fileID,
-    line: UInt = #line
-  ) {
-    fatalError("unavailable")
-  }
-
-  @available(*, unavailable, message: "icon takes a Lucide function uncalled, as Lucide.bell: the menu calls it with its own class")
-  public init(
-    href: URLValue,
-    label: Words,
-    icon: SVG,
+    icon: any Phrasing,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {

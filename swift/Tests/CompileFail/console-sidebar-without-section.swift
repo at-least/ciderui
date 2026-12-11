@@ -2,5 +2,5 @@
 import CiderConsole
 
 let sidebar = ConsoleSidebar(
-  ariaLabel: "Console", home: "/", wordmark: "Acme", skipLabel: "Skip to Content",
+  wordmark: "Acme", home: "/", ariaLabel: "Console", skipLabel: "Skip to Content",
   openAriaLabel: "Menu", closeAriaLabel: "Close")

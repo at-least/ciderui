@@ -39,6 +39,12 @@
       background-color: var(--cui-c-console-neutral-fill-quinary);
     }
 
+    & > :where(svg) {
+      flex: none;
+      width: 24px;
+      height: 20px;
+    }
+
     &[aria-current="page"] {
       background-color: var(--cui-c-console-neutral-fill-quaternary);
       font-weight: 500;
@@ -48,12 +54,6 @@
         color: HighlightText;
       }
     }
-  }
-
-  .cui-console-menu-icon {
-    flex: none;
-    width: 24px;
-    height: 20px;
   }
 
   .cui-console-menu-label {

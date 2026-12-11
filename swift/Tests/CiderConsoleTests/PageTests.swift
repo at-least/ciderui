@@ -7,11 +7,11 @@ import TypedHTML
 private func content(title: Words, wordmark: Words) -> ConsoleContent {
   ConsoleContent(
     sidebar: ConsoleSidebar(
-      ariaLabel: "Console", home: "/", wordmark: wordmark, skipLabel: "Skip to Content",
-      openAriaLabel: "Menu", closeAriaLabel: "Close",
+      wordmark: wordmark, home: "/",
       section: ConsoleSidebar.Section(
-        item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs", icon: Lucide.clock)),
-      current: "/jobs"),
+        item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs", icon: Lucide.clock())),
+      ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+      closeAriaLabel: "Close", current: "/jobs"),
     title: title)
 }
 

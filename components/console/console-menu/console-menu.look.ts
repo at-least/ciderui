@@ -108,7 +108,7 @@ look(import.meta.dirname, [
         }),
       },
       {
-        target: ".cui-console-menu-icon",
+        target: `${item} > svg`,
         want: kit(
           "its icon Lucide's, 20px in 24px (the toolkit's art's least width): the toolkit draws SF Symbols at its text's size",
           { "box-width": "24px", "box-height": "20px" },

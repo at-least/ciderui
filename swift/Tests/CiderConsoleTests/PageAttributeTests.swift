@@ -47,17 +47,6 @@ private let pageClass: [Class] = ["page-class"]
       column: ConsoleTableColumn(label: "Job") { $0 }, rows: [String](),
       body: ConsoleTableBody(id: "jobs", class: pageClass)),
     want: #"<tbody id="jobs" class="page-class"></tbody>"#),
-  ConsoleClassCase(
-    testDescription: "a chart's plot and bar",
-    node: ConsoleChart(
-      ariaLabel: "Events: 1", axis: ConsoleChart.Axis(start: "a", end: "b"),
-      plot: ConsoleChart.Plot(
-        viewBox: ViewBox(minX: 0, minY: 0, width: 1, height: 1), height: .number(1),
-        class: pageClass),
-      bars: [ConsoleChart.Bar(title: "1", x: 0, y: 0, width: 1, height: 1, class: ["bar-class"])]),
-    want:
-      #"class="cui-console-chart-svg page-class"><g class="cui-console-chart-bar"><title>1</title><rect x="0" y="0" width="1" height="1" class="cui-console-chart-mark bar-class"/>"#
-  ),
 ])
 func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let got = part.node.render()

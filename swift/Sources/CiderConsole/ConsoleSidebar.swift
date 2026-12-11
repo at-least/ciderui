@@ -8,9 +8,9 @@ public struct ConsoleSidebar: FlowPart {
   let openAriaLabel: Words
 
   public init(
-    ariaLabel: Words, home: URLValue, wordmark: Words, skipLabel: Words, openAriaLabel: Words,
-    closeAriaLabel: Words, footer: [any Flow] = [], section: Section,
-    otherSections: [Section] = [], current: URLValue? = nil, fileID: StaticString = #fileID,
+    wordmark: Words, home: URLValue, section: Section, otherSections: [Section] = [],
+    ariaLabel: Words, skipLabel: Words, openAriaLabel: Words, closeAriaLabel: Words,
+    footer: [any Flow] = [], current: URLValue? = nil, fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
@@ -28,7 +28,7 @@ public struct ConsoleSidebar: FlowPart {
       for item in section.items {
         var words: [any Phrasing] = []
         if let icon = item.icon {
-          words.append(icon([Kit.menuIcon], item.site.fileID, item.site.line))
+          words.append(icon)
         }
         words.append(
           Span(
@@ -78,11 +78,11 @@ public struct ConsoleSidebar: FlowPart {
   public struct Item: Sendable {
     let href: URLValue
     let label: Words
-    let icon: Lucide.Icon?
+    let icon: SVG?
     let site: CallSite
 
     public init(
-      href: URLValue, label: Words, icon: Lucide.Icon? = nil, fileID: StaticString = #fileID,
+      href: URLValue, label: Words, icon: SVG? = nil, fileID: StaticString = #fileID,
       line: UInt = #line
     ) {
       let site = CallSite(fileID: fileID, line: line)

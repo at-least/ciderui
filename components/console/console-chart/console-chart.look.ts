@@ -61,7 +61,7 @@ look(import.meta.dirname, [
       },
       {
         target: `${chart}-svg`,
-        want: kit("its height the page's, the svg's 140", { "box-height": "140px", display: "block" }),
+        want: kit("its height the kit's, the svg's 140 (decision 117)", { "box-height": "140px", display: "block" }),
       },
       {
         target: `${chart}-svg`,

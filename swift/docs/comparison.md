@@ -22,14 +22,14 @@ Where a check went:
 | | compile | by construction | runtime | check() | gone | total |
 |---|---|---|---|---|---|---|
 | site | 16 | 2 | 15 | 1 | 1 | 35 |
-| console | 23 | 11 | 30 | 1 | 1 | 66 |
-| both | 39 | 13 | 45 | 2 | 2 | 101 |
+| console | 22 | 13 | 29 | 1 | 1 | 66 |
+| both | 38 | 15 | 44 | 2 | 2 | 101 |
 
 The runtime rows by rule (a test derives this table and the one above from the rows below, decision 100):
 
 | rule | rows |
 |---|---|
-| Words | 27 |
+| Words | 26 |
 | URL | 6 |
 | ID | 4 |
 | kit class | 2 |
@@ -44,7 +44,7 @@ trap in each element a part builds of them, not counted:
 | call | rule | sites |
 |---|---|---|
 | `requireURL` | an empty URL | 6 |
-| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:` since decision 111) | 17 |
+| `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:` since decision 111; the chart's plot and bars none since decision 117) | 15 |
 | `requireDistinct` | two items of one href | 2 |
 | `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
 | `require` | a pattern on a number input, in `ConsoleField`'s (decision 110) | 1 |
@@ -112,9 +112,9 @@ trap in each element a part builds of them, not counted:
 | 16 | `need.Field` Chart "an AriaLabel" | `ariaLabel: Words` | runtime (Words) |
 | 17 | `need.Field` Chart.Axis "a Start" | `ConsoleChart.Axis(start: Words, end: Words)` (`console-chart-without-axis`) | runtime (Words) |
 | 18 | `need.Field` Chart.Axis "an End" | the same | runtime (Words) |
-| 19 | `need.Unset` Chart `Plot.Children` | `ConsoleChart.Plot` has no children (`console-chart-plot-children`) | compile |
-| 20 | `need.Field` Chart.Scale "a Peak" | `ConsoleChart.Scale(peak: Words, half: Words)` | runtime (Words) |
-| 21 | `need.Field` Chart.Scale "a Half" | the same (`console-chart-scale-without-half`) | runtime (Words) |
+| 19 | `need.Unset` Chart `Plot.Children` | no plot: the chart draws its own from its bars (decision 117; `console-chart-plot`) | by construction |
+| 20 | `need.Field` Chart.Scale "a Peak" | `peakLabel: (Int) -> Words`, the page's words from the peak the chart reads off its bars (decision 117) | runtime (Words) |
+| 21 | `need.Field` Chart.Scale "a Half" | the chart writes it, half the peak (decision 117; `console-chart-scale`) | by construction |
 | 22 | `need.Unset` Chart.Bars[i] `Mark.Children` | `ConsoleChart.Bar` has no children | by construction |
 | 23 | `need.Unset` Chart.Bars[i] `Mark.Fill` | no `fill:` (`console-chart-bar-fill`) | compile |
 | 24–30 | `need.Unset` Chart.Bars[i] `Mark.FillOpacity`, `Stroke`, `StrokeWidth`, `StrokeOpacity`, `Opacity`, `VectorEffect`, `Style` | no such parameter: the paint is console-chart.css's | by construction (7) |
@@ -234,7 +234,7 @@ and the rest) are the tool's, not rules.
 | `ConsoleBadge`, `ConsoleBanner`, `ConsoleStatus` | `ConsoleBadge(label:color:)`, `ConsoleBanner(color:title:body:actions:)`, `ConsoleStatus(label:detail:color:)` |
 | `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:scriptData:)` and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Variant?`, `.Size?`, `.ScriptData` |
 | `ConsoleCard`, `ConsoleCode`, `ConsoleLink`, `ConsoleProse` | `ConsoleCard(title:actions:children:)`, `ConsoleCode(id:class:scriptData:children:)` and `.ScriptData`, `ConsoleLink(href:download:id:class:children:)`, `ConsoleProse(children:)` |
-| `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:scale:empty:axis:plot:bars:)`, `.Scale`, `.Axis`, `.Plot`, `.Bar` |
+| `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:peakLabel:empty:axis:bars:)`, `.Axis(start:end:)`, `.Bar(title:value:)`: the chart lays out its bars and writes its scale (decision 117) |
 | `ConsoleCheckbox{Input, Label}` | `ConsoleCheckbox(label:name:value:checked:disabled:required:id:class:aria:hx:)` |
 | `ConsoleContent{Sidebar, Back, Title, Detail, Children}` | `ConsoleContent(sidebar:back:title:detail:children:)`, `ConsoleContent.Back(href:label:)` |
 | `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` |
@@ -243,7 +243,7 @@ and the rest) are the tool's, not rules.
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |
 | `ConsoleMessage[E]{Element, Error}` | `ConsoleMessage(content:error:id:class:)` and `ConsoleMessage(content:error:preservedID:class:)` for `hx-preserve`, `.Content` |
 | `ConsolePage{Lang, Head, Scheme, Content, Overlays}` | `ConsolePage(lang:head:scheme:content:overlays:)` |
-| `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(ariaLabel:home:wordmark:skipLabel:openAriaLabel:closeAriaLabel:footer:section:otherSections:current:)`, `.Section(title:item:otherItems:)`, `.Item(href:label:icon:)` |
+| `ConsoleSection`, `ConsoleSidebar{…}`, `ConsoleMenuSection`, `ConsoleMenuItem` | `ConsoleSection(title:detail:children:)`, `ConsoleSidebar(wordmark:home:section:otherSections:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:footer:current:)`, `.Section(title:item:otherItems:)`, `.Item(href:label:icon:)` |
 | `ConsoleTable{Columns, Rows, Body}`, `ConsoleTableCell` | `ConsoleTable<Row>(column:otherColumns:rows:body:)`, `.row(_:)`, `ConsoleTableColumn<Row>(label:figure:cell:)`, `ConsoleTableBody(id:class:hx:)`, `ConsoleTableCell(href:label:detail:)` |
 | `ConsoleTabs{AriaLabel, Tabs, Current}`, `ConsoleTab` | `ConsoleTabs(ariaLabel:tab:otherTabs:current:)`, `ConsoleTabs.Tab(label:href:)` |
 | `ConsoleType…` | `ConsoleTypeStyle` |
