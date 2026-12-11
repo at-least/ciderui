@@ -504,7 +504,6 @@ GlobalNavLink
 glyph
 go
 Go
-goes
 gone
 group
 Group
