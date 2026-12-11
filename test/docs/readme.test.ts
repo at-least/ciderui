@@ -36,3 +36,35 @@ test("README's own utilities build a site's classes on the kit's theme", () => {
     rmSync(site, { recursive: true, force: true });
   }
 });
+
+test("README's package line names the newest tag, so a site copying it gets the kit as it is", () => {
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  const named = readme.match(/ciderui\.git", from: "(\d+)\.(\d+)\.(\d+)"/);
+  assert.ok(named !== null, 'README.md holds no `.package(url: "https://github.com/at-least/ciderui.git", from: …)`');
+  const tags = spawnSync("git", ["tag", "--merged", "HEAD", "--list", "[0-9]*.[0-9]*.[0-9]*"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.equal(tags.status, 0, tags.stderr);
+  const version = (text: string): number[] => text.split(".").map(Number);
+  const newer = (a: number[], b: number[]): boolean => {
+    for (const [at, part] of a.entries()) {
+      const other = b[at] ?? 0;
+      if (part !== other) {
+        return part > other;
+      }
+    }
+    return false;
+  };
+  const readmeVersion = named.slice(1, 4).map(Number);
+  const newest = tags.stdout
+    .trim()
+    .split("\n")
+    .filter((tag) => tag !== "")
+    .map(version)
+    .reduce((best, tag) => (newer(tag, best) ? tag : best), [0, 0, 0]);
+  assert.ok(
+    !newer(newest, readmeVersion),
+    `README.md's \`from: "${readmeVersion.join(".")}"\` is older than the tag ${newest.join(".")}: write from: "${newest.join(".")}"`,
+  );
+});
