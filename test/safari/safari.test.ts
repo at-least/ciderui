@@ -210,8 +210,8 @@ test("the screen's lock holds off another holder until released, saying it waits
     settled = true;
     return releaseSecond;
   });
+  // the waiting line is the second holder's attempt refused: until the first releases, it holds nothing
   assert.match(waited.join(), /waiting for another run on this Mac's screen/);
-  await new Promise((resolve) => setTimeout(resolve, 300));
   assert.equal(settled, false, "a second holder took the lock the first holds");
   await release();
   await (

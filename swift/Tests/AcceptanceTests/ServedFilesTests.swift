@@ -1,0 +1,68 @@
+import CiderConsole
+import CiderFonts
+import CiderIcons
+import CiderSite
+import Foundation
+import Testing
+
+// What a site serves: each stylesheet at its path, and beside it under fonts/ each face the stylesheet names.
+
+private func fontURLs(_ text: String) -> [String] {
+  text.components(separatedBy: "url(").dropFirst().map { $0.prefix { $0 != ")" } }
+    .filter { $0.hasPrefix("fonts/") }.map(String.init)
+}
+
+private func beside(_ path: String, _ relative: String) -> String {
+  String(path[...path.lastIndex(of: "/")!]) + relative
+}
+
+struct Sheet: Sendable, CustomTestStringConvertible {
+  let testDescription: String
+  let path: String
+  let text: String
+}
+
+@Test(arguments: [
+  Sheet(testDescription: "the site's", path: SiteStylesheet.path, text: SiteStylesheet.text),
+  Sheet(
+    testDescription: "the console's", path: ConsoleStylesheet.path, text: ConsoleStylesheet.text),
+])
+func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) {
+  let (path, text) = (sheet.path, sheet.text)
+  let served = Set(Font.all.map(\.path))
+  let named = fontURLs(text)
+  #expect(!named.isEmpty)
+  for url in named {
+    #expect(served.contains(beside(path, url)), "\(url) beside \(path); served: \(served)")
+  }
+}
+
+@Test func eachFontIsAWholeWOFF2() {
+  #expect(Font.all.count == 6)
+  for font in Font.all {
+    #expect(font.path.hasPrefix("/ciderui/fonts/") && font.path.hasSuffix(".woff2"), "\(font.path)")
+    #expect(Array(font.bytes.prefix(4)) == Array("wOF2".utf8), "\(font.path)")
+    // a WOFF2 header's bytes 8 to 11 are the file's length, big-endian
+    let length = font.bytes[8...11].reduce(0) { $0 << 8 | Int($1) }
+    #expect(length == font.bytes.count, "\(font.path)")
+  }
+}
+
+/// The repository's fonts/, which the stylesheets' faces are drawn from.
+private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+  .appending(path: "../../../fonts").standardized
+
+@Test func eachFontServesTheBytesOfItsFile() throws {
+  for font in Font.all {
+    let file = fonts.appending(path: String(font.path.dropFirst("/ciderui/fonts/".count)))
+    #expect(try Data(contentsOf: file) == Data(font.bytes), "\(file.path)")
+  }
+}
+
+@Test func anIconsClassOfTwoNamesTrapsNamingLucide() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Lucide.check(class: ["a b"])
+  }
+  expectTrap(result, line: line, #"Lucide class: Class "a b": a Class is one class name"#)
+}

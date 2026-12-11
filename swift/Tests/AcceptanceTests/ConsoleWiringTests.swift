@@ -1,0 +1,262 @@
+import CiderConsole
+import CiderIcons
+import Testing
+import TypedHTML
+
+// The markup the console set's stylesheet and assistive technology read: each part's classes, ids and their wiring,
+// roles and data-* variants, read back from what the part renders.
+
+private func sidebar(
+  _ sections: [ConsoleSidebar.Section], current: URLValue? = nil
+) -> ConsoleSidebar {
+  ConsoleSidebar(
+    wordmark: "Acme", home: "/", section: sections[0], otherSections: Array(sections.dropFirst()),
+    ariaLabel: "Console", skipLabel: "Skip to Content", openAriaLabel: "Menu",
+    closeAriaLabel: "Close", current: current)
+}
+
+@Test func aConsolePageOfTheLightSchemeHoldsItsRootLightAndWritesOverlaysAfterTheContent() {
+  let page = ConsolePage(
+    lang: "en", scheme: .light, content: ConsoleContent(title: "Jobs"),
+    overlays: [
+      ConsoleDialog(id: "d", title: "T", action: ConsoleButton(label: "OK", action: .submit()))
+    ])
+  let got = page.document.render()
+  #expect(got.hasPrefix(#"<!DOCTYPE html><html class="cui-light" lang="en">"#), "got: \(got)")
+  #expect(got.contains(#"</main></div><dialog id="d""#), "got: \(got)")
+  #expect(got.contains(#"<body class="cui-console-page">"#), "got: \(got)")
+}
+
+@Test func aConsoleContentWritesItsBackLinkAndDetail() {
+  let got = ConsoleContent(
+    back: ConsoleContent.Back(href: "/jobs", label: "Jobs"), title: "Job 1", detail: "Ran today."
+  )
+  .render()
+  #expect(
+    got.contains(#"<a href="/jobs" class="cui-console-link cui-console-link-back"><svg"#),
+    "got: \(got)")
+  #expect(got.contains("</svg>Jobs</a>"), "got: \(got)")
+  #expect(got.contains(#"<p class="cui-console-header-detail">Ran today.</p>"#), "got: \(got)")
+  #expect(!ConsoleContent(title: "Job", detail: "").render().contains("cui-console-header-detail"))
+}
+
+@Test func aSidebarWiresItsPopoverSkipLinkAndButtons() {
+  let side = sidebar([
+    ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs"))
+  ])
+  let got = ConsoleContent(sidebar: side, title: "Jobs").render()
+  #expect(
+    got.contains(
+      ##"<a href="#main" class="cui-console-btn cui-console-skip" data-variant="filled">Skip to Content</a>"##
+    ), "got: \(got)")
+  #expect(
+    got.contains(
+      #"<nav id="cui-console-sidebar" class="cui-console-sidebar" popover="auto" aria-label="Console">"#
+    ), "got: \(got)")
+  #expect(
+    got.contains(
+      #"<button popovertarget="cui-console-sidebar" popovertargetaction="hide" type="button" class="cui-console-btn cui-console-btn-icon cui-console-sidebar-close" autofocus aria-label="Close" data-variant="plain">"#
+    ), "got: \(got)")
+  #expect(
+    got.contains(
+      #"<button popovertarget="cui-console-sidebar" type="button" class="cui-console-btn cui-console-btn-icon cui-console-sidebar-open" aria-label="Menu" data-variant="plain">"#
+    ), "got: \(got)")
+}
+
+@Test func aSidebarMarksTheCurrentItemAndTitlesOrRulesItsSections() {
+  let got = sidebar(
+    [
+      ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
+      ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/logs", label: "Logs")),
+      ConsoleSidebar.Section(
+        title: "Admin", item: ConsoleSidebar.Item(href: "/users", label: "Users")),
+    ], current: "/logs"
+  )
+  .render()
+  #expect(
+    got.contains(
+      #"<div class="cui-console-sidebar-body cui-console-menu"><a href="/jobs" class="cui-console-menu-item"><span class="cui-console-menu-label">Jobs</span></a><hr class="cui-console-menu-rule"><a href="/logs" class="cui-console-menu-item" aria-current="page"><span class="cui-console-menu-label">Logs</span></a><p class="cui-console-menu-title">Admin</p><a href="/users" class="cui-console-menu-item">"#
+    ), "got: \(got)")
+}
+
+@Test func tabsMarkTheCurrentTab() {
+  let got = ConsoleTabs(
+    ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Overview", href: "/"),
+    otherTabs: [ConsoleTabs.Tab(label: "Issues", href: "/issues")], current: "/issues"
+  )
+  .render()
+  #expect(
+    got
+      == #"<nav class="cui-console-tabs" aria-label="Project"><a href="/" class="cui-console-tab">Overview</a><a href="/issues" class="cui-console-tab" aria-current="page">Issues</a></nav>"#,
+    "got: \(got)")
+}
+
+@Test func aConsoleButtonWritesItsColorSizeVariantAndCommand() {
+  let got = ConsoleButton(
+    label: "Delete", action: .command("show-modal", for: "confirm"), variant: .plain,
+    size: .small, destructive: true
+  )
+  .render()
+  #expect(
+    got
+      == #"<button command="show-modal" commandfor="confirm" type="button" class="cui-console-btn" data-color="error" data-variant="plain" data-size="sm">Delete</button>"#,
+    "got: \(got)")
+}
+
+@Test func aConsoleFieldWiresItsErrorLineAndSelect() {
+  let got = ConsoleField(
+    label: "Course", error: "Pick one.", id: "course", control: .select(options: []),
+    disabled: true, required: true
+  )
+  .render()
+  #expect(
+    got.hasPrefix(
+      #"<div class="cui-console-field"><label for="course" class="cui-console-field-label">Course</label><span class="cui-console-select"><select disabled required id="course" class="cui-console-field-input" aria-describedby="course-error" aria-invalid="true"></select><svg"#
+    ), "got: \(got)")
+  #expect(got.contains(#"class="cui-console-select-chevron""#), "got: \(got)")
+  #expect(
+    got.hasSuffix(
+      #"</span><p id="course-error" class="cui-console-field-error">Pick one.</p></div>"#),
+    "got: \(got)")
+  let note = ConsoleField(label: "Note", id: "note", control: .textarea(), disabled: true).render()
+  #expect(note.contains(#"<textarea disabled id="note""#), "got: \(note)")
+}
+
+@Test func aConsoleFieldOfAnEmptyNameTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleField(label: "Name", id: "name", control: .input(), name: "")
+  }
+  expectTrap(result, line: line, #"ConsoleField name: FormName """#)
+}
+
+@Test func aDialogsBodyIsTheIDItsDescriptionNames() {
+  let got = ConsoleDialog(
+    id: "d", title: "Delete?", children: [P(children: ["Gone for good."])],
+    action: ConsoleButton(label: "OK", action: .submit())
+  )
+  .render()
+  #expect(
+    got.contains(
+      #"<div id="d-body"><p>Gone for good.</p></div><form method="dialog" class="cui-console-dialog-actions">"#
+    ), "got: \(got)")
+}
+
+@Test func aTableWritesItsHeadersScopeFiguresLabelsAndEmptyCells() {
+  let table = ConsoleTable(
+    column: ConsoleTableColumn<Int>(label: "Job") {
+      ConsoleTableCell(href: URLValue("/jobs/\($0)"), label: "#\($0)")
+    },
+    otherColumns: [ConsoleTableColumn<Int>(label: "Count", figure: true) { _ in nil }],
+    rows: [1]
+  )
+  .render()
+  #expect(
+    table
+      == #"<table class="cui-console-table" data-stack=""><thead><tr><th scope="col">Job</th><th scope="col" class="cui-console-table-figure">Count</th></tr></thead><tbody><tr><td><a href="/jobs/1" class="cui-console-table-link">#1</a></td><td class="cui-console-table-figure" data-label="Count">—</td></tr></tbody></table>"#,
+    "got: \(table)")
+}
+
+@Test func aChartNamesItselfHidesItsScaleAndAxisAndWritesHalfAnOddPeak() {
+  let got = ConsoleChart(
+    ariaLabel: "Events: 3", peakLabel: { "\($0) a day" }, empty: "None yet.",
+    axis: ConsoleChart.Axis(start: "Mon", end: "Sun"),
+    bars: [ConsoleChart.Bar(title: "Mon: 3", value: 3)]
+  )
+  .render()
+  #expect(
+    got.hasPrefix(#"<figure class="cui-console-chart" aria-label="Events: 3">"#), "got: \(got)")
+  #expect(
+    got.contains(
+      #"<span class="cui-console-chart-scale" aria-hidden="true" data-at="half">1.5</span>"#),
+    "got: \(got)")
+  #expect(got.contains(#"<p class="cui-console-chart-empty">None yet.</p>"#), "got: \(got)")
+  #expect(
+    got.contains(
+      #"<div class="cui-console-chart-axis" aria-hidden="true"><span>Mon</span><span>Sun</span></div>"#
+    ), "got: \(got)")
+}
+
+@Test func anAxisOfAnEmptyStartTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleChart.Axis(start: "", end: "Sun")
+  }
+  expectTrap(result, line: line, #"ConsoleChart.Axis start: Words "" are empty or whitespace"#)
+}
+
+@Test func aBadgeAndAStatusWriteTheirColorAndDetail() {
+  #expect(
+    P(children: [ConsoleBadge(label: "New", color: .success)]).render()
+      == #"<p><span class="cui-console-badge" data-color="success">New</span></p>"#)
+  #expect(
+    P(children: [ConsoleStatus(label: "Up", detail: "2 days", color: .success)]).render()
+      == #"<p><span class="cui-console-status" data-color="success"><span class="cui-console-status-mark"></span>Up</span><span class="cui-console-status-detail">2 days</span></p>"#
+  )
+}
+
+@Test func anErrorBannerIsAnAlertAndEachColorItsGlyph() {
+  let error = ConsoleBanner(color: .error, title: "Failed").render()
+  let warning = ConsoleBanner(color: .warning, title: "Slow").render()
+  #expect(
+    error.hasPrefix(#"<div class="cui-console-banner" role="alert" data-color="error"><svg"#),
+    "got: \(error)")
+  #expect(
+    warning.hasPrefix(#"<div class="cui-console-banner" role="status" data-color="warning"><svg"#),
+    "got: \(warning)")
+  #expect(error.contains(#"class="cui-console-banner-icon""#), "got: \(error)")
+  #expect(
+    warning.contains(Lucide.triangleAlert(class: ["cui-console-banner-icon"]).render()),
+    "got: \(warning)")
+}
+
+@Test func aCheckboxIsACheckboxBesideAHiddenBox() {
+  let got = P(children: [ConsoleCheckbox(label: "Mute", name: "mute")]).render()
+  #expect(
+    got.hasPrefix(
+      #"<p><label class="cui-console-checkbox"><input name="mute" type="checkbox" class="cui-console-checkbox-input"><span class="cui-console-checkbox-box" aria-hidden="true"><svg"#
+    ), "got: \(got)")
+}
+
+@Test func anErrorConsoleMessageIsAnAlert() {
+  #expect(
+    ConsoleMessage(content: .line(["Failed."]), error: true).render()
+      == #"<p class="cui-console-message" role="alert" data-state="error">Failed.</p>"#)
+}
+
+@Test func aDisclosureAndAnEmptyStateWriteTheirParts() {
+  let disclosure = ConsoleDisclosure(title: "More", children: []).render()
+  #expect(
+    disclosure.hasPrefix(
+      #"<details class="cui-console-disclosure"><summary class="cui-console-disclosure-summary"><svg"#
+    ), "got: \(disclosure)")
+  let large = ConsoleEmptyState(size: .large, title: "No jobs").render()
+  let small = ConsoleEmptyState(size: .small, title: "No jobs", detail: "Add one.").render()
+  #expect(
+    large.hasPrefix(#"<div class="cui-console-empty" data-size="lg"><svg"#)
+      && large.contains(#"class="cui-console-empty-icon""#), "got: \(large)")
+  #expect(
+    small
+      == #"<div class="cui-console-empty" data-size="sm"><p class="cui-console-empty-title">No jobs</p><p class="cui-console-empty-detail">Add one.</p></div>"#,
+    "got: \(small)")
+}
+
+@Test func aCardOfActionsAloneHeadsItAndAListRowWritesItsDetail() {
+  let card = ConsoleCard(actions: [ConsoleButton(label: "Edit", action: .button())]).render()
+  #expect(
+    card
+      == #"<div class="cui-console-card"><div class="cui-console-card-header"><button type="button" class="cui-console-btn">Edit</button></div></div>"#,
+    "got: \(card)")
+  #expect(
+    ConsoleList(rows: [ConsoleList.Row(title: "A", detail: "b")]).render()
+      == #"<div class="cui-console-list"><div class="cui-console-list-row"><span class="cui-console-list-title">A</span><span class="cui-console-list-detail">b</span></div></div>"#
+  )
+}
+
+@Test func aSectionAndADescriptionListWriteTheirClasses() {
+  let section = ConsoleSection(title: "Jobs", children: []).render()
+  #expect(section.hasPrefix(#"<section class="cui-console-section">"#), "got: \(section)")
+  let dl = ConsoleDescriptionList(items: [ConsoleDescriptionList.Item(term: "A", details: ["b"])])
+    .render()
+  #expect(dl == #"<dl class="cui-console-dl"><dt>A</dt><dd>b</dd></dl>"#, "got: \(dl)")
+}
