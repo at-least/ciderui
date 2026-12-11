@@ -7,13 +7,9 @@ import Testing
 
 // What a site serves: each stylesheet at its path, and beside it under fonts/ each face the stylesheet names.
 
-private func fontURLs(_ text: String) -> [String] {
+private func fontURLs(in text: String) -> [String] {
   text.components(separatedBy: "url(").dropFirst().map { $0.prefix { $0 != ")" } }
     .filter { $0.hasPrefix("fonts/") }.map(String.init)
-}
-
-private func beside(_ path: String, _ relative: String) -> String {
-  String(path[...path.lastIndex(of: "/")!]) + relative
 }
 
 struct Sheet: Sendable, CustomTestStringConvertible {
@@ -27,13 +23,15 @@ struct Sheet: Sendable, CustomTestStringConvertible {
   Sheet(
     testDescription: "the console's", path: ConsoleStylesheet.path, text: ConsoleStylesheet.text),
 ])
-func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) {
+func eachFaceAStylesheetNamesIsAFontServedBesideIt(_ sheet: Sheet) throws {
   let (path, text) = (sheet.path, sheet.text)
+  let slash = try #require(path.lastIndex(of: "/"), "a / in the stylesheet's path \(path)")
+  let directory = String(path[...slash])
   let served = Set(Font.all.map(\.path))
-  let named = fontURLs(text)
+  let named = fontURLs(in: text)
   #expect(!named.isEmpty)
   for url in named {
-    #expect(served.contains(beside(path, url)), "\(url) beside \(path); served: \(served)")
+    #expect(served.contains(directory + url), "\(url) beside \(path); served: \(served)")
   }
 }
 
@@ -64,5 +62,5 @@ private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Lucide.check(class: ["a b"])
   }
-  expectTrap(result, line: line, #"Lucide class: Class "a b": a Class is one class name"#)
+  expectTrap(result, line: line, saying: #"Lucide class: Class "a b": a Class is one class name"#)
 }

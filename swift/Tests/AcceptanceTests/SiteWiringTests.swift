@@ -5,7 +5,7 @@ import TypedHTML
 // The markup the site set's stylesheet and assistive technology read: each part's classes, ids and their wiring,
 // roles and data-* variants, read back from what the part renders.
 
-private func nav(_ link: GlobalNav.Link, _ otherLinks: [GlobalNav.Link] = []) -> String {
+private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> String {
   GlobalNav(
     wordmark: "Cider", home: "/", link: link, otherLinks: otherLinks, ariaLabel: "Global",
     skipLabel: "Skip to Content", openAriaLabel: "Menu", closeAriaLabel: "Close"
@@ -56,7 +56,7 @@ private func nav(_ link: GlobalNav.Link, _ otherLinks: [GlobalNav.Link] = []) ->
 @Test func aGlobalNavPostLinkSubmitsAHiddenFormOfItsOwn() {
   let got = nav(
     GlobalNav.Link(label: "Store", action: .link("/store")),
-    [GlobalNav.Link(label: "Sign Out", action: .post("/sign-out"))])
+    otherLinks: [GlobalNav.Link(label: "Sign Out", action: .post("/sign-out"))])
   #expect(
     got.contains(
       #"<button form="cui-globalnav-post-2" type="submit" class="cui-globalnav-link">Sign Out</button>"#
@@ -74,7 +74,7 @@ private func nav(_ link: GlobalNav.Link, _ otherLinks: [GlobalNav.Link] = []) ->
       wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
       ariaLabel: "Global", skipLabel: "", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
-  expectTrap(result, line: line, #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
+  expectTrap(result, line: line, saying: #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
 }
 
 @Test func aTextFieldWiresItsPrefixAndHelpByID() {

@@ -127,7 +127,7 @@ private func sidebar(
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleField(label: "Name", id: "name", control: .input(), name: "")
   }
-  expectTrap(result, line: line, #"ConsoleField name: FormName """#)
+  expectTrap(result, line: line, saying: #"ConsoleField name: FormName """#)
 }
 
 @Test func aDialogsBodyIsTheIDItsDescriptionNames() {
@@ -182,7 +182,8 @@ private func sidebar(
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleChart.Axis(start: "", end: "Sun")
   }
-  expectTrap(result, line: line, #"ConsoleChart.Axis start: Words "" are empty or whitespace"#)
+  expectTrap(
+    result, line: line, saying: #"ConsoleChart.Axis start: Words "" are empty or whitespace"#)
 }
 
 @Test func aBadgeAndAStatusWriteTheirColorAndDetail() {
