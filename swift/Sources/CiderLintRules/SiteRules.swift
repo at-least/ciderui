@@ -63,7 +63,7 @@ private func isSeparator(_ character: Character) -> Bool {
 /// `name` is `word` from its `cui-`.
 private func fix(for word: String, name: String) -> String {
   if let utility = slotUtility(word) {
-    return "a theme slot's utility: write \(utility), the sets' name for this color"
+    return "reads ciderui's color variable directly: write \(utility)"
   }
   if word.contains("--cui-") {
     return

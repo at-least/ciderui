@@ -125,7 +125,7 @@ export async function collect(load: () => Promise<void>): Promise<readonly Plann
 }
 
 // look declares a part's cases, a test each: dir is the part's directory (import.meta.dirname), its examples the
-// committed ones, its stylesheet dist/<set>.css as it ships
+// committed ones, its stylesheet dist/<set>.css as it ships, or a Zola theme part's the theme's pages' two
 export function look(dir: string, cases: readonly Case[]): void {
   const planned = plan(dir, cases);
   if (collecting !== undefined) {

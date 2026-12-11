@@ -15,7 +15,7 @@ import { rest } from "../harness/input.ts";
 import { body, checkSkipped, collect, runCase } from "../harness/look.ts";
 import { judge } from "../harness/matcher.ts";
 import { defaultHeight, html, ready } from "../harness/page.ts";
-import { parts, root } from "../harness/parts.ts";
+import { parts, root, themeParts } from "../harness/parts.ts";
 import { iosPress } from "../../reference/press/ios-records.ts";
 import type { Check, PlannedCase, PlannedLook } from "../harness/plan.ts";
 import type { Width } from "../harness/want.ts";
@@ -95,11 +95,14 @@ export function screenLocked(ioreg: string): boolean {
 
 // the parts a run reads: those named, each a directory of components/<set>/, or every one; a name of none refused
 export function lookFiles(names: readonly string[]): string[] {
-  const all = parts();
+  const all = [
+    ...parts().map((part) => ({ name: part.name, dir: part.dir })),
+    ...themeParts().map((name) => ({ name, dir: `test/zola/${name}` })),
+  ];
   const unknown = names.filter((name) => !all.some((part) => part.name === name));
   if (unknown.length > 0) {
     throw new Error(
-      `safari: no part ${unknown.join(", ")}: a part is a directory of components/site or components/console`,
+      `safari: no part ${unknown.join(", ")}: a part is a directory of components/site, components/console or, the Zola theme's, test/zola`,
     );
   }
   return all

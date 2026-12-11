@@ -1,7 +1,7 @@
 // The kit's parts as the repository holds them, one directory each under components/<set>/ (rule 1): what Tailwind
 // builds (scripts/dist.ts), what a Safari run reads (test/safari/) and what a sweep reads every example of. Nothing
 // here imports a browser, so a script reads it too.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const root = join(import.meta.dirname, "..", "..");
@@ -28,6 +28,17 @@ export function parts(from: string = root): Part[] {
         .map((entry) => ({ set, name: entry.name, dir: `components/${set}/${entry.name}` })),
     )
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+// the Zola theme's own parts, which no set holds (decision 116): each a directory of test/zola holding its look,
+// <name>.look.ts, and its examples, its rules zola/css/<name>.css
+export function themeParts(): string[] {
+  return readdirSync(join(root, "test", "zola"), { withFileTypes: true })
+    .filter(
+      (entry) => entry.isDirectory() && existsSync(join(root, "test", "zola", entry.name, `${entry.name}.look.ts`)),
+    )
+    .map((entry) => entry.name)
+    .toSorted();
 }
 
 // one committed example of a part, as a sweep reads every one: a new part is held with no line of its own

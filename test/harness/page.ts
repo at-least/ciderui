@@ -27,14 +27,23 @@ function served(css: string, named: string, fonts: string): string {
   return moved;
 }
 
-// dist/<set>.css as it ships, its fonts served from fonts
-function sheet(set: Set, fonts: string): string {
-  const key = `${set} ${fonts}`;
+// the sheets a look's page links: a set's, or the Zola theme's pages' two (decision 116)
+export type Sheet = Set | "zola";
+
+// each file a page of the sheet links, in order, as it ships
+const sheetFiles = (name: Sheet): string[] =>
+  name === "zola" ? ["dist/site.css", "zola/static/ciderui-zola.css"] : [`dist/${name}.css`];
+
+// the sheet as it ships, its fonts served from fonts
+function sheet(name: Sheet, fonts: string): string {
+  const key = `${name} ${fonts}`;
   const cached = sheets.get(key);
   if (cached !== undefined) {
     return cached;
   }
-  const css = served(readFileSync(join(root, "dist", `${set}.css`), "utf8"), `dist/${set}.css`, fonts);
+  const css = sheetFiles(name)
+    .map((file) => served(readFileSync(join(root, file), "utf8"), file, fonts))
+    .join("\n");
   sheets.set(key, css);
   return css;
 }
@@ -64,7 +73,7 @@ export interface Body {
 // the document of an example: a dark one inside a cui-dark section (a dark part of a light page, where a part is read
 // in one), in the page's language, the window's width its layout's as a page's viewport sets it (a phone's Safari lays
 // out 980px without it), its fonts from fonts
-export function html(set: Set, body: Body, fonts: string = fontsOrigin): string {
+export function html(set: Sheet, body: Body, fonts: string = fontsOrigin): string {
   const shown = body.dark ? `<section class="cui-dark">${body.example}</section>` : body.example;
   return `<!doctype html><html lang="${body.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${sheet(set, fonts)}</style></head><body>${shown}</body></html>`;
 }
@@ -97,7 +106,7 @@ export interface Settings {
 const asSet: Settings = { systemDark: false, moreContrast: false };
 
 // a page of body on the set's stylesheet, every face loaded and the emulated media what the options asked
-export async function open(browser: Browser, set: Set, body: Body, options: PageOptions): Promise<Page> {
+export async function open(browser: Browser, set: Sheet, body: Body, options: PageOptions): Promise<Page> {
   return openDocument(browser, html(set, body), options);
 }
 

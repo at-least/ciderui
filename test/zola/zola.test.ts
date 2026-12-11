@@ -395,15 +395,19 @@ test("the nav's wordmark links the home page, and the footer's line where the si
   }
 });
 
+// each example's file and the template that writes it: a site part's, or the theme's own part's (decision 116)
 const markupCases: readonly (readonly [string, string])[] = [
-  ["globalnav/globalnav", `{{ <cui_globalnav wordmark="Cider" home="/" links={${nav}} ${words} /> }}`],
-  ["footer/footer", `{{ <cui_footer copyright="Example Inc." href="/company/" /> }}`],
   [
-    "footer/directory",
+    "components/site/globalnav/examples/globalnav.html",
+    `{{ <cui_globalnav wordmark="Cider" home="/" links={${nav}} ${words} /> }}`,
+  ],
+  ["components/site/footer/examples/footer.html", `{{ <cui_footer copyright="Example Inc." href="/company/" /> }}`],
+  [
+    "components/site/footer/examples/directory.html",
     `{{ <cui_footer copyright="Example Inc." href="/company/" directory_aria_label="Directory" directory={[{"title": "Products", "links": [{"label": "Store", "href": "/store/"}, {"label": "Laptops", "href": "/laptops/"}, {"label": "Phones", "href": "/phones/"}]}, {"title": "Account", "links": [{"label": "Your Account", "href": "/account/"}, {"label": "Order History", "href": "/orders/"}]}]} /> }}`,
   ],
   [
-    "list/list",
+    "test/zola/list/examples/list.html",
     `{% <cui_list> %}${[
       `{{ <cui_list_row title="Software keyboard fails to appear in a playground app" href="#keyboard" detail="The on-screen keyboard does not appear when editing a text field in an app made and run in Swift Playgrounds. It happens in a new, empty app too, with no code of its own." aside="3 replies · 8m" /> }}`,
       `{{ <cui_list_row title="Enrollment still pending after ten days" href="#enrollment" detail="Payment went through and the ID was sent the same day." aside="12 replies · 2h" /> }}`,
@@ -432,9 +436,7 @@ test("the components write the examples the theme alone writes", async () => {
     const after = html.split(`<!--begin ${example}-->`)[1];
     assert.ok(after !== undefined, `${example}: no begin comment in the built page`);
     const [markup] = after.split(`<!--end ${example}-->`);
-    const [part = "", file = ""] = example.split("/");
-    const want = read(`components/site/${part}/examples/${file}.html`);
-    assert.equal(trimmed(markup ?? ""), trimmed(want), example);
+    assert.equal(trimmed(markup ?? ""), trimmed(read(example)), example);
   }
 });
 

@@ -10,7 +10,7 @@ if out=$(swift build --package-path $fixture --scratch-path .build/lint-fixture 
 fi
 for line in \
   "$fixture/Sources/Site/Planted.swift:2: error: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton" \
-  "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": a theme slot's utility: write text-body, the sets' name for this color"; do
+  "$fixture/Sources/Site/Planted.swift:3: error: \"text-(--cui-c-text)\": reads ciderui's color variable directly: write text-body"; do
   grep -qxF "$PWD/$line" <<<"$out" || {
     grep -E 'error|warning' <<<"$out" | cut -c1-400 >&2
     echo "plugin: no line \"$PWD/$line\" in the fixture's build" >&2

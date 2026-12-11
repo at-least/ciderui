@@ -30,7 +30,8 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    `swift/Sources/CiderConsole/Console<Part>.swift`, named by decision 98), and its fixture in
    `swift/Sources/examples/SiteExamples.swift` or `ConsoleExamples.swift`; a `cui-` class or id
    written only in its module's `Kit.swift` (decision 83). `swift test`.
-2. `swift run examples`, and read the diff of the examples it wrote.
+2. `npm run generate` (the examples, `dist/` with CiderLint's slot table, the Swift kit's generated
+   sources), and read the diff of what it wrote.
 3. The part's browser cases: `npm run pw -- components/<set>/<name> --project=chromium`. A failure's
    table names the stylesheet to mend, or the want's source when the look moved on purpose.
 4. A new or changed example has no value yet: its look table's is written in it, with its reason

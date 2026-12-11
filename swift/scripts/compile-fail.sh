@@ -2,11 +2,22 @@
 # Decision 107. Each snippet's first error holds the text its first line names (an unavailable init's message is named
 # without the init's labels, which every new parameter changes), and each snippet is a row of
 # swift/docs/compile-errors.md. Warnings are errors, as in a site's target that takes TypedHTML's lint plugin.
+# Usage: swift/scripts/compile-fail.sh [<fixture>]: every fixture, or the one of swift/Tests/CompileFail/<fixture>.swift
+# alone (its first error, the table's rows left unread).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-swift build --product CiderSite >/dev/null
-swift build --product CiderIcons >/dev/null
-swift build --product CiderConsole >/dev/null
+only=${1:-}
+if [ -n "$only" ] && [ ! -f "swift/Tests/CompileFail/$only.swift" ]; then
+  echo "compile-fail: no fixture swift/Tests/CompileFail/$only.swift: name a file of swift/Tests/CompileFail without .swift" >&2
+  exit 2
+fi
+for product in CiderSite CiderIcons CiderConsole; do
+  if ! out=$(swift build --product $product 2>&1); then
+    echo "$out" >&2
+    echo "compile-fail: swift build --product $product failed: the kit does not build, its errors are above" >&2
+    exit 1
+  fi
+done
 bin=$(swift build --show-bin-path)
 modules=$bin/Modules
 [ -d "$modules" ] || modules=$bin
@@ -23,6 +34,15 @@ check() {
 }
 export -f check
 export modules
+if [ -n "$only" ]; then
+  failure=$(check "swift/Tests/CompileFail/$only.swift")
+  if [ -n "$failure" ]; then
+    echo "$failure" >&2
+    exit 1
+  fi
+  echo "compile-fail: $only held"
+  exit 0
+fi
 failures=$(ls swift/Tests/CompileFail/*.swift | xargs -P "$(sysctl -n hw.ncpu)" -I {} bash -c 'check "$1"' _ {})
 table=swift/docs/compile-errors.md
 # the first table's rows: | mistake | code | before | now | named |

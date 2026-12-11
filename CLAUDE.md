@@ -7,7 +7,7 @@ is written for agents.
 ## Commands
 
 - `npm run gate` — the gate (decisions 102, 106): tsc, eslint, prettier, `dist/` (`npm run dist`,
-  Tailwind), the unit tests (`test/`, `reference/`; the Zola theme's with its pinned Zola),
+  Tailwind; it fails where a committed generated file was stale), the unit tests (`test/`, `reference/`; the Zola theme's with its pinned Zola),
   `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in
   Playwright's image, Chromium and WebKit. Run once before a commit. `npm ci` first in a new
   checkout, which the Swift gate needs too (Lucide is npm's). Iterate narrow:
@@ -19,12 +19,13 @@ is written for agents.
   changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming
   exactly the pictures changed (it prints the line to write), and names the directory of each
   changed picture's before, after and diff: look at them.
-- `npm run safari -- [--ios] [<part>...]` — the look tables in real Safari on this Mac's host, or with
-  `--ios` on the iOS simulator's iPhone (the checkout's own device), at integration on `main`. The
-  screen must be unlocked and shown; the run waits on the macOS UI tests' lock
+- `npm run generate` — every generated file, after changing a part: `swift run examples`, then
+  `dist/`, the Zola theme's sheet and CiderLint's slot table (`npm run dist`, decision 104), then
+  `swift run generate`; read the diff of what it wrote.
+- `npm run safari -- [--mac | --ios] [<part>...]` — the look tables in real Safari on this Mac's
+  host, then on the iOS simulator's iPhone (the checkout's own device), at integration on `main`;
+  `--mac` or `--ios` runs one alone. The screen must be unlocked and shown; the run waits on the macOS UI tests' lock
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
-- `npm run slots` — writes CiderLint's table of each theme slot's utility (decision 104) after a
-  change to theme.css or a set's slots; `test/stylesheets/` fails until it is run.
 - `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in the image
   `scripts/pw.ts` names (its header's command): writes `reference/apple.com/records/<page>.ts`, the
   probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
@@ -38,7 +39,7 @@ is written for agents.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`);
-  `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh`, the refusals, each
+  `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh [<fixture>]`, the refusals (one alone where named), each
   `swift/Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
   `swift/docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
   it); `swift/scripts/linux.sh`, the products cross-compiled with
@@ -48,11 +49,9 @@ is written for agents.
   `swift/Sources/*/*Stylesheet.generated.swift` from `dist/`,
   `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/`, each set's
   `Autocomplete.generated.swift` from `swift/Sources/generate/Autocomplete.swift` and each set's
-  `Refusals.generated.swift` from its parts (never edited by hand): after a change of a part's init,
-  `swift run generate`; after a change of the look, `npm run dist`, then `swift run generate`, then
-  the Swift gate. `swift run examples` writes every `components/*/*/examples/*.html` from
-  `swift/Sources/examples` (decision 78): after a change of a part's markup, before the browser
-  cases.
+  `Refusals.generated.swift` from its parts (never edited by hand); `swift run examples` writes every
+  `components/*/*/examples/*.html` from `swift/Sources/examples` (decision 78). `npm run generate`
+  runs both, with `npm run dist` between.
 
 ## Working here
 

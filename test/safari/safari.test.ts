@@ -12,6 +12,7 @@ import {
   holdLight,
   holdLock,
   onScreen,
+  parseArguments,
   parseSimctl,
   restoreLeft,
   screenLockPath,
@@ -85,6 +86,7 @@ test("a run refuses a locked screen, read off ioreg", () => {
 test("a run reads the parts named, every part with none, and refuses a name of no part", () => {
   assert.deepEqual(lookFiles(["console-table"]), [join(dir, "console-table.look.ts")]);
   assert.ok(lookFiles([]).length > 30);
+  assert.deepEqual(lookFiles(["list"]), [join(root, "test", "zola", "list", "list.look.ts")]);
   assert.throws(() => lookFiles(["console-tabel"]), /no part console-tabel/);
 });
 
@@ -351,4 +353,12 @@ test("a run's report lists every reason by count", () => {
 
 test("the screen's lock is the one the mini's xcodebuild takes", () => {
   assert.equal(screenLockPath, join(homedir(), "Library", "Caches", "macos-ui-tests.lock"));
+});
+
+test("npm run safari reads the Mac then the iPhone, --mac or --ios one alone, and refuses another option", () => {
+  assert.deepEqual(parseArguments([]), { targets: ["mac", "ios"], parts: [] });
+  assert.deepEqual(parseArguments(["btn", "--ios"]), { targets: ["ios"], parts: ["btn"] });
+  assert.deepEqual(parseArguments(["--mac", "btn", "field"]), { targets: ["mac"], parts: ["btn", "field"] });
+  assert.throws(() => parseArguments(["--mac", "--ios"]), /--mac and --ios together: write neither to read both/);
+  assert.throws(() => parseArguments(["--iphone"]), /no option --iphone: write --mac, --ios or neither/);
 });

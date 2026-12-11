@@ -12,7 +12,10 @@ test("a page of the kit's classes, one main and its references whole passes", ()
 
 test("each rule refuses its planted break, naming the element", () => {
   for (const [page, want] of [
-    [`<a class="cui-bnt" href="/">x</a>`, `<a class="cui-bnt" href="/">: cui-bnt is no class of dist/site.css`],
+    [
+      `<a class="cui-bnt" href="/">x</a>`,
+      `<a class="cui-bnt" href="/">: cui-bnt is no class of dist/site.css or zola/static/ciderui-zola.css`,
+    ],
     [`<p class="a" class="b">x</p>`, `<p class="a" class="b">: class is written twice`],
     [`<p id="">x</p>`, `<p id="">: id="" is no id: one token, not empty`],
     [`<p id="a b">x</p>`, `<p id="a b">: id="a b" is no id: one token, not empty`],
@@ -33,6 +36,6 @@ test("each rule refuses its planted break, naming the element", () => {
 
 test("a > inside an attribute's value ends no tag", () => {
   assert.deepEqual(markupProblems(`<a title="a>b" class="cui-nope" href="/">x</a>`, classes), [
-    `<a title="a>b" class="cui-nope" href="/">: cui-nope is no class of dist/site.css`,
+    `<a title="a>b" class="cui-nope" href="/">: cui-nope is no class of dist/site.css or zola/static/ciderui-zola.css`,
   ]);
 });

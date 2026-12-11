@@ -32,7 +32,17 @@ export function summary(tally: Tally): string {
   return `\npw: ${String(tally.passed)} passed, ${String(tally.failed)} failed${skipped} in ${(tally.ms / 1000).toFixed(1)}s (${tally.status}); slowest: ${slowest}`;
 }
 
-// a failure as it comes, then one line: the counts, the time and the slowest files
+// a string as one word of a POSIX shell's command line
+const shellWord = (text: string): string => (/^[\w./:=@-]+$/.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`);
+
+// the command that runs a failed test again alone: its file, its project and its title as -g's regular expression,
+// anchored at the end of the title path Playwright matches, so a case whose title another's starts is not run too
+export function rerun(file: string, project: string, title: string): string {
+  const pattern = `${title.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
+  return `npm run pw -- ${shellWord(file)} --project=${shellWord(project)} -g ${shellWord(pattern)}`;
+}
+
+// a failure as it comes, its rerun and its trace, then one line: the counts, the time and the slowest files
 export default class Quiet implements Reporter {
   private passed = 0;
   private failed = 0;
@@ -55,6 +65,10 @@ export default class Quiet implements Reporter {
     console.log(`\n✘ [${project}] ${test.title} (${file})`);
     for (const error of result.errors) {
       console.log(error.message ?? error.value ?? "");
+    }
+    console.log(`rerun: ${rerun(file, project, test.title)}`);
+    for (const trace of result.attachments.filter((one) => one.name === "trace" && one.path !== undefined)) {
+      console.log(`trace: ${trace.path ?? ""} (the container's; npx playwright show-trace reads it)`);
     }
   }
 

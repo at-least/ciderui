@@ -2,8 +2,7 @@ import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { defaultHeight } from "./page.ts";
 import { root } from "./parts.ts";
-import type { Lang } from "./page.ts";
-import type { Set } from "./parts.ts";
+import type { Lang, Sheet } from "./page.ts";
 import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
 
@@ -75,7 +74,7 @@ export interface PlannedCase {
 }
 
 export interface PlannedLook {
-  readonly set: Set;
+  readonly set: Sheet;
   readonly part: string;
   readonly css: string;
   readonly cases: readonly PlannedCase[];
@@ -86,8 +85,17 @@ export interface PlannedLook {
 export function plan(dir: string, cases: readonly Case[]): PlannedLook {
   const where = relative(root, dir).split(sep);
   const [top, set, part] = where;
-  if (where.length !== 3 || top !== "components" || (set !== "site" && set !== "console") || part === undefined) {
-    throw new Error(`look: ${dir} is no part's directory (components/<set>/<name>): pass import.meta.dirname`);
+  // a set's part, its sheet the set's, or the Zola theme's (decision 116), its sheet the theme's pages' two
+  const sheet: Sheet | undefined =
+    top === "components" && (set === "site" || set === "console")
+      ? set
+      : top === "test" && set === "zola"
+        ? set
+        : undefined;
+  if (where.length !== 3 || sheet === undefined || part === undefined) {
+    throw new Error(
+      `look: ${dir} is no part's directory (components/<set>/<name>) and no Zola theme part's (test/zola/<name>): pass import.meta.dirname`,
+    );
   }
   const names = new Set<string>();
   const planned = cases.map((testCase): PlannedCase => {
@@ -145,5 +153,6 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
       steps,
     };
   });
-  return { set, part, css: `components/${set}/${part}/${part}.css`, cases: planned };
+  const css = sheet === "zola" ? `zola/css/${part}.css` : `components/${sheet}/${part}/${part}.css`;
+  return { set: sheet, part, css, cases: planned };
 }

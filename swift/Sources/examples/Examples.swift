@@ -15,11 +15,9 @@ enum WriteExamples {
 
 let everyExample = siteExamples + consoleExamples
 
-/// The Zola theme's footer directory and list, which no Swift part writes (decisions 47, 76): written by hand, and
-/// test/zola/zola.test.ts holds the theme to them.
-let handWritten: Set = [
-  "components/site/footer/examples/directory.html", "components/site/list/examples/list.html",
-]
+/// The Zola theme's footer directory, which no Swift part writes (decision 47): written by hand, and
+/// test/zola/zola.test.ts holds the theme to it.
+let handWritten: Set = ["components/site/footer/examples/directory.html"]
 
 struct Example: Sendable, CustomStringConvertible {
   let path: String

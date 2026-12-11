@@ -127,6 +127,14 @@ test("the gate builds dist/ before the unit tests read it", () => {
   );
 });
 
+test("the gate's dist step fails where the build rewrote a committed file, naming npm run generate", () => {
+  const dist = steps.find((step) => step.name === "dist");
+  assert.ok(dist?.passes !== undefined, "scripts/gate.ts's dist step has no passes: a stale dist/ would pass");
+  assert.equal(dist.passes(""), true);
+  assert.equal(dist.passes("dist: rewrote dist/site.css\n"), false);
+  assert.match(dist.mend, /npm run generate/);
+});
+
 const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary);--font-sans:var(--cui-font)}";
 const binding = ":root{--cui-set-text-secondary:var(--cui-c-text-2)}";
 
@@ -219,6 +227,6 @@ test("CiderLint's table of each slot's utility is the one the built sheets give"
   assert.equal(
     read(slotTablePath),
     slotTableSwift(utilities),
-    `${slotTablePath} is not the sets' table: npm run slots writes it`,
+    `${slotTablePath} is not the sets' table: npm run dist writes it`,
   );
 });

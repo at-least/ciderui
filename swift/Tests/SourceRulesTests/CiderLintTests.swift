@@ -12,11 +12,11 @@ import Testing
     ),
     (
       "let c = \"p-4 hover:text-(--cui-c-text)\"",
-      "1: \"hover:text-(--cui-c-text)\": a theme slot's utility: write hover:text-body, the sets' name for this color"
+      "1: \"hover:text-(--cui-c-text)\": reads ciderui's color variable directly: write hover:text-body"
     ),
     (
       "let c = \"border-(--cui-c-console-field-border)/50\"",
-      "1: \"border-(--cui-c-console-field-border)/50\": a theme slot's utility: write border-border/50, the sets' name for this color"
+      "1: \"border-(--cui-c-console-field-border)/50\": reads ciderui's color variable directly: write border-border/50"
     ),
     (
       "let c = \"cui-headline\"",
@@ -48,11 +48,11 @@ import Testing
     ),
     (
       "let c = \"x\\tbg-(--cui-c-bg)\"",
-      "1: \"bg-(--cui-c-bg)\": a theme slot's utility: write bg-page, the sets' name for this color"
+      "1: \"bg-(--cui-c-bg)\": reads ciderui's color variable directly: write bg-page"
     ),
     (
       "let c = \"!text-(--cui-c-text)\"",
-      "1: \"!text-(--cui-c-text)\": a theme slot's utility: write !text-body, the sets' name for this color"
+      "1: \"!text-(--cui-c-text)\": reads ciderui's color variable directly: write !text-body"
     ),
     (
       "let c = \"group-[.cui-btn]:underline\"",

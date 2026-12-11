@@ -29,11 +29,11 @@ test("a commit passes naming exactly the pictures changed, and fails naming one 
   assert.equal(verdict(new Set(), message("Pictures-changed: none")), "");
   assert.equal(
     verdict(new Set([btn390]), message(line(changed))),
-    `named and not changed: ${btn900}; write Pictures-changed: ${btn390}`,
+    `1 named and not changed; write Pictures-changed: ${btn390}`,
   );
   assert.equal(
     verdict(changed, message(`Pictures-changed: ${btn390}`)),
-    `changed and not named: ${btn900}; write Pictures-changed: ${btn390}, ${btn900}`,
+    `1 changed and not named; write Pictures-changed: ${btn390}, ${btn900}`,
   );
   assert.equal(
     verdict(new Set(), message("")),

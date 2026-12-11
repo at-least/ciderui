@@ -1,4 +1,4 @@
-import { kit, look, record } from "../../../test/harness/look.ts";
+import { kit, look, record } from "../../harness/look.ts";
 import { forumsList } from "../../../reference/apple.com/records/forums-list.ts";
 
 const row = ".cui-list-row";

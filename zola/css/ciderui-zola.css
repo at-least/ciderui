@@ -1,4 +1,5 @@
 @import "../../type.css";
+@import "./list.css";
 
 @layer components {
   /* the footer's column (cui-footer-content), so the two edges line up; its 52px and 80px are guessed,

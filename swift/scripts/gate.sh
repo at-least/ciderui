@@ -3,7 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 started=$SECONDS
-swift/scripts/swift-format.sh lint
+swift/scripts/swift-format.sh lint || {
+  echo "swift gate: swift-format lint failed: swift/scripts/swift-format.sh format rewrites what it names" >&2
+  exit 1
+}
 swift build --build-tests
 # The examples are what the parts write (decision 78): written again, none may change. Here alone: linux.sh's tests
 # run on a copy of the checkout, where a rewritten file reaches no one.
@@ -20,7 +23,13 @@ if ! (cd "$snapshot" && git diff --no-index --exit-code before after); then
   echo "swift gate: the examples above are not what the parts write; swift run examples, run here, wrote them: look at the change and keep it with the part's, or fix the part" >&2
   exit 1
 fi
-swift test --skip-build
+# On success one count line; on failure every line but the passing tests' and XCTest's empty runs, an issue's ↳ kept.
+out=$(swift test --skip-build 2>&1) || {
+  grep -vE "^(◇|✔)|^Test Suite 'All tests' |^	 Executed 0 tests" <<<"$out" >&2
+  echo "swift gate: swift test failed on the host: the failures are above" >&2
+  exit 1
+}
+echo "swift gate: $(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}') tests passed on the host"
 swift/scripts/compile-fail.sh
 swift/scripts/plugin.sh
 echo "swift gate: host checks passed in $((SECONDS - started))s"

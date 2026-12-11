@@ -1,6 +1,6 @@
-// npm run safari -- [--ios] [<part>...]: the parts' look tables in real Safari on this Mac's host, at integration
-// (decision 66); --ios in Safari on the iOS simulator's iPhone, a device of this checkout's own. The screen must be
-// unlocked and shown: a locked screen's Safari draws no frame and takes no input.
+// npm run safari -- [--mac | --ios] [<part>...]: the parts' look tables in real Safari on this Mac's host, then in
+// Safari on the iOS simulator's iPhone, a device of this checkout's own, at integration (decision 66); --mac or --ios
+// reads one alone. The screen must be unlocked and shown: a locked screen's Safari draws no frame and takes no input.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -287,21 +287,52 @@ export function macScreenLocked(): boolean {
 export const lockedScreen =
   "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown";
 
-if (import.meta.main) {
-  const args = process.argv.slice(2);
-  const target: Target = args.includes("--ios") ? "ios" : "mac";
-  const parts = args.filter((arg) => arg !== "--ios");
-  const files = lookFiles(parts);
+export interface Arguments {
+  readonly targets: readonly Target[];
+  readonly parts: readonly string[];
+}
+
+// the command's arguments: the Mac and then the iPhone, or the one --mac or --ios names, and the parts named
+export function parseArguments(args: readonly string[]): Arguments {
+  const flags = args.filter((arg) => arg.startsWith("-"));
+  const unknown = flags.filter((flag) => flag !== "--mac" && flag !== "--ios");
+  if (unknown.length > 0) {
+    throw new Error(`safari: no option ${unknown.join(", ")}: write --mac, --ios or neither (both, the Mac first)`);
+  }
+  if (flags.includes("--mac") && flags.includes("--ios")) {
+    throw new Error("safari: --mac and --ios together: write neither to read both");
+  }
+  const targets: Target[] = flags.includes("--mac") ? ["mac"] : flags.includes("--ios") ? ["ios"] : ["mac", "ios"];
+  return { targets, parts: args.filter((arg) => !arg.startsWith("-")) };
+}
+
+// a target's run; false where a case failed or the screen was locked
+async function runTarget(target: Target, files: readonly string[]): Promise<boolean> {
   const started = Date.now();
-  buildDist();
   const screen = macScreen(`npm run safari in ${root}, pid ${String(process.pid)}`, target === "mac");
   const tally = await onScreen(screen, async () =>
     macScreenLocked() ? undefined : runSafari(target === "mac" ? { target } : { target, device: device() }, files),
   );
   if (tally === undefined) {
     console.error(`safari: ${lockedScreen}`);
-    process.exit(1);
+    return false;
   }
   report(target, tally, (Date.now() - started) / 1000);
-  process.exit(tally.failed === 0 ? 0 : 1);
+  return tally.failed === 0;
+}
+
+if (import.meta.main) {
+  try {
+    const { targets, parts } = parseArguments(process.argv.slice(2));
+    const files = lookFiles(parts);
+    buildDist();
+    let passed = true;
+    for (const target of targets) {
+      passed = (await runTarget(target, files)) && passed;
+    }
+    process.exit(passed ? 0 : 1);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 }

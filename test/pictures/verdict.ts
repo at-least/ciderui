@@ -32,21 +32,22 @@ export function line(changed: ReadonlySet<string>): string {
   return `${trailer}: ${changed.size === 0 ? "none" : [...changed].toSorted().join(", ")}`;
 }
 
-// what is wrong with a commit's message against the pictures changed: nothing, or why and the line to write
+// what is wrong with a commit's message against the pictures changed: nothing, or how many it misses and names wrongly,
+// then the line to write, the one place the names are printed
 export function verdict(changed: ReadonlySet<string>, message: string): string {
   const said = named(message);
   const want = line(changed);
   if (said === undefined) {
     return `the commit names no ${trailer}: line: write ${want}`;
   }
-  const unnamed = [...changed].filter((one) => !said.has(one)).toSorted();
-  const unchanged = [...said].filter((one) => !changed.has(one)).toSorted();
+  const unnamed = [...changed].filter((one) => !said.has(one));
+  const unchanged = [...said].filter((one) => !changed.has(one));
   if (unnamed.length === 0 && unchanged.length === 0) {
     return "";
   }
   return [
-    ...(unnamed.length > 0 ? [`changed and not named: ${unnamed.join(", ")}`] : []),
-    ...(unchanged.length > 0 ? [`named and not changed: ${unchanged.join(", ")}`] : []),
+    ...(unnamed.length > 0 ? [`${String(unnamed.length)} changed and not named`] : []),
+    ...(unchanged.length > 0 ? [`${String(unchanged.length)} named and not changed`] : []),
     `write ${want}`,
   ].join("; ");
 }

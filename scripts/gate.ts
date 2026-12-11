@@ -1,8 +1,10 @@
 // npm run gate: the gate (decision 106), in order, each step's output shown only when it fails: tsc, eslint,
-// prettier, dist/ (the unit tests and the Swift kit's tests read it), the harness's and the probes' unit tests (the
+// prettier, dist/ (the unit tests and the Swift kit's tests read it; a committed file it rewrites fails the step, as
+// the tree held a stale one), the harness's and the probes' unit tests (the
 // probes' hold each record to what the looks and sweeps read), npm audit, the Swift kit's gate, then the looks and
 // sweeps in Playwright's image, Chromium and WebKit.
 import { spawnSync } from "node:child_process";
+import { rewrote } from "./dist.ts";
 import { playwright, root } from "./pw.ts";
 
 interface Step {
@@ -18,7 +20,12 @@ export const steps: readonly Step[] = [
   { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names" },
   { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names" },
   { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write ." },
-  { name: "dist", command: ["node", "scripts/dist.ts"], mend: "Tailwind refused a stylesheet: its error is above" },
+  {
+    name: "dist",
+    command: ["node", "scripts/dist.ts"],
+    mend: "the files it names above were stale and are rewritten now: keep them with the change (npm run generate writes every generated file), or mend the error above",
+    passes: (stdout) => !stdout.includes(rewrote),
+  },
   {
     name: "unit",
     command: ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
@@ -54,13 +61,13 @@ function run(step: Step): string | undefined {
   return undefined;
 }
 
-if (import.meta.main) {
+async function main(): Promise<number> {
   const started = Date.now();
   const times: string[] = [];
   for (const step of steps) {
     const time = run(step);
     if (time === undefined) {
-      process.exit(1);
+      return 1;
     }
     times.push(time);
   }
@@ -69,5 +76,14 @@ if (import.meta.main) {
   times.push(`pw ${((Date.now() - browsers) / 1000).toFixed(1)}s`);
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`gate: ${status === 0 ? "passed" : "failed"} in ${seconds}s (${times.join(", ")})`);
-  process.exit(status);
+  return status;
+}
+
+if (import.meta.main) {
+  try {
+    process.exit(await main());
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 }

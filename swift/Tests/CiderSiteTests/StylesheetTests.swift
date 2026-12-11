@@ -12,7 +12,7 @@ import Testing
   let isFresh = got == sheet.source(css: css)
   #expect(
     isFresh,
-    "\(sheet.generatedPath) is not \(sheet.distPath): run swift run generate after npm run dist")
+    "\(sheet.generatedPath) is not \(sheet.distPath): run npm run generate")
   let isDist = SiteStylesheet.text == css
   #expect(
     isDist,

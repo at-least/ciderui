@@ -13,7 +13,7 @@ import { chromiumArgs, html } from "./page.ts";
 import { parts, root, sets } from "./parts.ts";
 import { plan } from "./plan.ts";
 import { readValues } from "./read.ts";
-import { summary } from "./reporter.ts";
+import { rerun, summary } from "./reporter.ts";
 import type { Tally } from "./reporter.ts";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
@@ -244,6 +244,17 @@ test("the run's line names its counts, a skip only where one was, and its three 
     "\npw: 3 passed, 1 failed in 5.4s (failed); slowest: b.look.ts 4.0s, d.look.ts 3.0s, c.look.ts 2.0s",
   );
   assert.match(summary({ ...tally, skipped: 2 }), /^\npw: 3 passed, 1 failed, 2 skipped in/);
+});
+
+test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {
+  assert.equal(
+    rerun("components/site/btn/btn.look.ts", "chromium", "btn touch press"),
+    "npm run pw -- components/site/btn/btn.look.ts --project=chromium -g 'btn touch press$'",
+  );
+  assert.equal(
+    rerun("test/axe/axe.spec.ts", "webkit", "list (zh) at 390px: it's"),
+    `npm run pw -- test/axe/axe.spec.ts --project=webkit -g 'list \\(zh\\) at 390px: it'\\''s$'`,
+  );
 });
 
 interface Rect {

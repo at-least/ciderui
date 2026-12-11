@@ -78,5 +78,10 @@ export async function playwright(args: readonly string[]): Promise<number> {
 }
 
 if (import.meta.main) {
-  process.exit(await playwright(process.argv.slice(2)));
+  try {
+    process.exit(await playwright(process.argv.slice(2)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 }

@@ -69,7 +69,8 @@ function stalePaths(file: string, text: string, names: ReadonlySet<string>, exis
 }
 
 interface DesignCounts {
-  readonly decisions: number;
+  // the numbers DESIGN.md's decisions hold: a cite names one of them
+  readonly decisions: ReadonlySet<number>;
   readonly rules: number;
   readonly withdrawn: readonly number[];
 }
@@ -88,10 +89,10 @@ function staleCites(text: string, counts: DesignCounts): string[] {
         continue;
       }
       const isDecision = kind.toLowerCase() === "decision";
-      const limit = isDecision ? counts.decisions : counts.rules;
       for (const [digits] of numbers.matchAll(/\d+/g)) {
         const n = Number(digits);
-        if (n < 1 || n > limit || (isDecision && counts.withdrawn.includes(n) && !saysWithdrawn)) {
+        const held = isDecision ? counts.decisions.has(n) : n >= 1 && n <= counts.rules;
+        if (!held || (isDecision && counts.withdrawn.includes(n) && !saysWithdrawn)) {
           stale.push(whole);
         }
       }
@@ -118,13 +119,11 @@ function staleClasses(text: string, classes: ReadonlySet<string>): string[] {
   return stale;
 }
 
-// every cui- class of the two built sheets
+// every cui- class of the two built sheets and the Zola theme's (its own parts', decision 116)
 function kitClasses(): Set<string> {
   return new Set(
-    sets.flatMap((set) =>
-      [...readFileSync(join(root, "dist", `${set}.css`), "utf8").matchAll(/\.(cui-[\w-]+)/g)].map(
-        ([, name = ""]) => name,
-      ),
+    [...sets.map((set) => `dist/${set}.css`), "zola/static/ciderui-zola.css"].flatMap((sheet) =>
+      [...readFileSync(join(root, sheet), "utf8").matchAll(/\.(cui-[\w-]+)/g)].map(([, name = ""]) => name),
     ),
   );
 }
@@ -149,9 +148,9 @@ test("a stale path, cite or class is found, and what is there passes", () => {
   assert.deepEqual(
     staleCites(
       "decision 3\nrule 2\ndecision 25, 2026-11-06\nrule 15\nsee decision 7\ndecisions 7 and 8 withdrawn\nTypedHTML decision 40\ndecision 100\nTypedHTML's decision 3\n",
-      { decisions: 25, rules: 14, withdrawn: [7] },
+      { decisions: new Set([...Array.from({ length: 24 }, (_, i) => i + 1), 100]), rules: 14, withdrawn: [7] },
     ),
-    ["rule 15", "decision 7", "decision 100", `TypedHTML's decision 3 (write "TypedHTML decision")`],
+    ["decision 25", "rule 15", "decision 7", `TypedHTML's decision 3 (write "TypedHTML decision")`],
   );
   assert.deepEqual(
     staleClasses(
@@ -180,13 +179,13 @@ test("every path a document or a comment names exists, every cite is DESIGN.md's
   );
   const items = [...design.slice(decisionsAt).matchAll(numberedItem)];
   const counts: DesignCounts = {
-    decisions: items.length,
+    decisions: new Set(items.map(([, n = ""]) => Number(n))),
     rules: [...design.slice(rulesAt, tokensAt).matchAll(numberedItem)].length,
     withdrawn: items.filter(([, , withdrawn]) => withdrawn !== undefined).map(([, n = ""]) => Number(n)),
   };
   assert.ok(
-    counts.decisions > 0 && counts.rules > 0 && counts.withdrawn.length > 0,
-    `read ${String(counts.decisions)} decisions, ${String(counts.rules)} rules, ${String(counts.withdrawn.length)} withdrawn from DESIGN.md`,
+    counts.decisions.size > 0 && counts.rules > 0 && counts.withdrawn.length > 0,
+    `read ${String(counts.decisions.size)} decisions, ${String(counts.rules)} rules, ${String(counts.withdrawn.length)} withdrawn from DESIGN.md`,
   );
   const files = repositoryFiles();
   const names = new Set(files.map((file) => posix.basename(file)));
