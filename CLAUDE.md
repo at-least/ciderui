@@ -15,8 +15,8 @@ is written for agents.
   exactly the pictures changed (it prints the line to write), and names the directory of each
   changed picture's before, after and diff: look at them.
 - `npm run gate` — the TypeScript half's gate (decision 102): tsc, eslint, prettier, `dist/`
-  (`npm run dist`, Tailwind), the harness's unit tests, `npm audit` (it needs the network), the
-  records' port, `swift/scripts/gate.sh`, then every look table and sweep in Playwright's image,
+  (`npm run dist`, Tailwind), the harness's and the probes' unit tests (`test/`, `reference/`),
+  `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in Playwright's image,
   Chromium and WebKit. Run once before a commit, beside the Go gate until Go goes. `npm install`
   first in a new checkout. Iterate narrow: `npm run pw -- components/<set>/<name> --project=chromium`
   or a sweep's `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the
@@ -27,9 +27,11 @@ is written for agents.
   (`~/Library/Caches/macos-ui-tests.lock`), sets the Mac's appearance light and gives it back.
 - `npm run slots` — writes CiderLint's table of each theme slot's utility (decision 104) after a
   change to theme.css or a set's slots; `test/stylesheets/` fails until it is run.
-- `go run ./scripts/port-records` — writes the records the look tables and the sweeps
-  (`test/**/*.ts` but `test/harness/`) read from the Go records: `reference/apple.com/records/` (the
-  probes of `record(...)` calls of a page imported from there). Run after a reader names a new probe.
+- `node reference/apple.com/probe.ts <page>` — apple.com's page read live, run by hand in the image
+  `scripts/pw.ts` names (its header's command): writes `reference/apple.com/records/<page>.ts`, the
+  probes the look tables and the sweeps (`record(...)` calls of a page imported from there) read.
+  A reader naming a probe no record holds fails `reference/apple.com/apple.test.ts` and tsc: run
+  the page again, or write the value `kit(reason)`.
 - `node reference/asc/probe.ts --login | --run <spec>` — App Store Connect, read live in the owner's
   signed-in Chrome, run by hand: writes `reference/asc/records/` (the probes of `asc(...)` calls and
   the tokens a reader of `tokens.ts` names) once what the page handed back passes its check.

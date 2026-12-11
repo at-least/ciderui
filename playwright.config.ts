@@ -9,7 +9,7 @@ const engines = switchOn("CIDERUI_FIREFOX", process.env["CIDERUI_FIREFOX"], "at 
 
 export default defineConfig({
   testDir: ".",
-  testMatch: ["components/*/*/*.look.ts", "test/*/*.spec.ts"],
+  testMatch: ["components/*/*/*.look.ts", "test/*/*.spec.ts", "reference/*/*.spec.ts"],
   outputDir: process.env["CIDERUI_RUN_DIR"] ?? "test-results",
   fullyParallel: true,
   forbidOnly: true,

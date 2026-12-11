@@ -1,0 +1,120 @@
+import type { Page } from "../spec.ts";
+import { at, typeProps, boxProps, motionProps, focusProps, flexProps } from "../spec.ts";
+import { tvPlayerOpen, tvPlayerURL } from "./tv-player.ts";
+
+export function tvPlayerPlaylist(): Page {
+  const item = "#playlist-tab-pane .shelf-grid__list-item:first-child";
+  return {
+    url: tvPlayerURL,
+    browser: "chrome",
+    wait: 2000,
+    widths: [1600, 1200],
+    probes: [
+      ...tvPlayerOpen(),
+      {
+        name: "tab",
+        select: "#playlist-tab-trigger",
+        props: [...typeProps, ...boxProps, "height", "cursor", ...focusProps],
+        box: true,
+        states: ["hover", "focus-visible"],
+      },
+      {
+        name: "paused",
+        click: "button.playback-play__pause",
+        afterClick: 1500,
+        pointer: at(800, 200),
+        select: "button.playback-play__play",
+        props: ["opacity"],
+      },
+      {
+        name: "tab.chosen",
+        click: "#playlist-tab-trigger",
+        afterClick: 1500,
+        pointer: at(800, 200),
+        select: "#playlist-tab-trigger",
+        props: [...typeProps, ...boxProps, "height", "cursor", "aria-selected"],
+        box: true,
+        position: true,
+        states: ["hover"],
+      },
+      {
+        name: "pane",
+        select: "#playlist-tab-pane",
+        props: [...boxProps, ...motionProps, "opacity"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "row",
+        select: "#playlist-tab-pane .shelf-grid__list",
+        props: [
+          ...flexProps,
+          ...boxProps,
+          "grid-auto-flow",
+          "grid-auto-columns",
+          "grid-template-columns",
+          "overflow-x",
+          "scroll-snap-type",
+          "scroll-padding-left",
+          "padding-left",
+          "padding-right",
+        ],
+        box: true,
+        position: true,
+      },
+      {
+        name: "item",
+        select: item,
+        props: [...boxProps, "padding-left", "padding-right", "scroll-snap-align"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "lockup",
+        select: item + " .lockup",
+        props: [...boxProps, "overflow-x", "cursor", "aspect-ratio", ...focusProps, ...motionProps, "transform"],
+        vars: ["--lockup-aspect-ratio", "--lockup-border-radius"],
+        box: true,
+        position: true,
+        states: ["hover", "focus-visible"],
+      },
+      {
+        name: "lockup.after",
+        select: item + " .lockup",
+        pseudo: "::after",
+        props: [...boxProps, "content", "position", "inset", "opacity"],
+      },
+      {
+        name: "lockup.grid",
+        select: item + " .lockup .grid",
+        props: [...boxProps, "overflow-x"],
+        box: true,
+        position: true,
+      },
+      { name: "artwork", select: item + " .artwork", props: [...boxProps, "overflow-x"], box: true },
+      {
+        name: "title",
+        select: item + " .metadata .title",
+        props: [...typeProps, "padding-left", "padding-right"],
+        box: true,
+        position: true,
+      },
+      { name: "line", select: item + " .progress-and-attribution", props: typeProps, box: true, position: true },
+      {
+        name: "gradient",
+        select: item + " .legibility-gradient",
+        props: ["background-image", "opacity"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "paddle",
+        select: "#playlist-tab-pane .shelf-grid-nav__arrow--right",
+        props: [...boxProps, "color", "opacity", "width", "height"],
+        box: true,
+        position: true,
+        states: ["hover"],
+      },
+    ],
+  };
+}

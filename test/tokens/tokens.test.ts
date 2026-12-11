@@ -205,7 +205,7 @@ const sources: Readonly<Record<string, keyof typeof toolkitRecord.tokens>> = {
 };
 
 // the prefixes of the tokens a source is read among, every color role and the palette's steps, each ramp walked: these
-// literals are what scripts/port-records ports them by (a literal ending in "-"), so a name built at run time is ported
+// literals are what reference/records.ts records them by (a literal ending in "-"), so a name built at run time is recorded
 const rolePrefix = "color-role-";
 const palettePrefix = "color-palette-";
 
@@ -513,7 +513,7 @@ function toolkitValue(key: string): string {
   const found = toolkit.get(key);
   assert.ok(
     found !== undefined,
-    `${toolkitRecord.file} holds no ${key}: name it, or a prefix of it ending in "-", in a string literal here and run go run ./scripts/port-records`,
+    `${toolkitRecord.file} holds no ${key}: name it, or a prefix of it ending in "-", in a string literal here and run node reference/asc/probe.ts --run tokens`,
   );
   return found;
 }

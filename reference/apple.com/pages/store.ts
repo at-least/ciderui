@@ -1,0 +1,341 @@
+import type { Page, Probe } from "../spec.ts";
+import { typeProps, boxProps, motionProps, linkProps, focusProps, pageProps, textProps } from "../spec.ts";
+
+export function store(): Page {
+  const ladder = [
+    "headline-super",
+    "headline-elevated",
+    "headline",
+    "headline-reduced",
+    "headline-standalone",
+    "eyebrow-super",
+    "eyebrow-elevated",
+    "eyebrow",
+    "eyebrow-reduced",
+    "intro-elevated",
+    "intro",
+    "body",
+    "body-tight",
+    "body-reduced",
+    "body-reduced-tight",
+    "caption",
+    "label",
+    "callout",
+    "tout",
+    "quote",
+    "quote-reduced",
+    "manifesto",
+  ];
+  const buttonClasses = [
+    "",
+    "button-secondary",
+    "button-neutral",
+    "button-secondary-neutral",
+    "button-super",
+    "button-elevated",
+    "button-reduced",
+    "button-block",
+    "button-light",
+    "button-dark",
+  ];
+  const states = ["hover", "active", "focus-visible"];
+  const buttonName = (c: string): string => {
+    if (c === "") {
+      return "button";
+    }
+    return "button." + c.replace("button-", "");
+  };
+  const types: Probe[] = ladder.map((c) => ({
+    name: "type.t-" + c,
+    inject: '<p class="t-' + c + '">Sample text</p>',
+    into: ".rs-page-content, main, body",
+    props: typeProps,
+  }));
+  const buttons: Probe[] = buttonClasses.map((c) => ({
+    name: buttonName(c),
+    inject: '<a href="#" class="button ' + c + '">Buy</a>',
+    into: ".rs-page-content, main, body",
+    props: [...typeProps, ...boxProps, ...textProps, "width", ...focusProps, ...motionProps],
+    box: true,
+    states: states,
+  }));
+  const disabled: Probe[] = ["", "button-secondary", "button-neutral"].map((c) => ({
+    name: buttonName(c) + ".disabled",
+    inject: '<button class="button ' + c + '" disabled>Buy</button>',
+    into: ".rs-page-content, main, body",
+    props: [...typeProps, ...boxProps, ...textProps],
+    box: true,
+    states: ["hover"],
+  }));
+  const light = ".rf-ccard-40.rf-card-msgtag-orange:not(.rf-ccard-darkbg):not(.rf-ccard-withvideo)";
+  const dark = ".rf-ccard-40.rf-ccard-darkbg.rf-card-msgtag-orange:not(.rf-ccard-withvideo)";
+  const plain = '.rf-ccard:not([class*="msgtag"]):not(.rf-ccard-darkbg):not(.rf-ccard-withvideo)';
+  const shelf = ".rs-cardsshelf:has(.rf-ccard-40)";
+  return {
+    url: "https://www.apple.com/store",
+    probes: [
+      { name: "type.none", inject: "<p>Sample text</p>", into: ".rs-page-content, main, body", props: typeProps },
+      ...types,
+      ...buttons,
+      ...disabled,
+      { name: "page.body", select: "body", props: pageProps },
+      { name: "page.strong", select: "main strong, main b, .rs-page-content strong, body strong", props: typeProps },
+      { name: "header", select: "h1.rs-shop-header", props: [...typeProps, "margin-top", "margin-bottom"] },
+      { name: "header.tagline", select: ".rs-shop-header + *, .rs-shop-subheader", props: typeProps },
+      {
+        name: "quicklink",
+        select: ".rs-quicklinks-button",
+        props: [...typeProps, ...boxProps],
+        box: true,
+        states: ["hover"],
+      },
+      {
+        name: "quicklinks",
+        select: ".rs-quicklinks",
+        props: ["margin-left", "margin-right", "padding-top", "padding-bottom"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "quicklinks.title",
+        select: ".rs-quicklinks-title",
+        props: [...typeProps, "margin-left", "margin-right", "padding-bottom", "margin-top", "margin-bottom"],
+        box: true,
+      },
+      {
+        name: "quicklinks.list",
+        select: ".rs-quicklinks-list",
+        props: ["display", "flex-wrap", "padding-top", "padding-right", "padding-bottom", "padding-left", "margin-top"],
+        box: true,
+      },
+      {
+        name: "quicklinks.item",
+        select: ".rs-quicklinks-item",
+        props: ["display", "padding-top", "padding-right", "padding-bottom", "padding-left"],
+        box: true,
+      },
+      {
+        name: "quicklinks.item-second",
+        select: ".rs-quicklinks-item:nth-child(2)",
+        props: ["display"],
+        box: true,
+        position: true,
+      },
+      { name: "productnav.title", select: ".rf-productnav-card-title", props: [...typeProps, "display", "text-align"] },
+      { name: "productnav.image", select: ".rf-productnav-card-image img", props: ["width", "height"], box: true },
+      { name: "productnav", select: ".rs-productnav-cardsshelf", props: ["padding-top", "padding-bottom"], box: true },
+      {
+        name: "productnav.crop",
+        select: ".rs-productnav-cardsshelf .rf-cards-scroller-crop",
+        props: ["height", "padding-bottom"],
+        box: true,
+      },
+      {
+        name: "productnav.card",
+        select: ".rs-productnav-cardsshelf .rf-cards-scroller-itemview",
+        props: ["margin-right", "transform"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "productnav.card-second",
+        select: ".rs-productnav-cardsshelf [data-core-scroller-item]:nth-child(2) .rf-cards-scroller-itemview",
+        props: ["transform"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "productnav.content",
+        select: ".rs-productnav-cardsshelf .rf-productnav-card-content",
+        props: ["padding-top", "padding-right", "padding-bottom", "padding-left"],
+        box: true,
+      },
+      {
+        name: "productnav.image-box",
+        select: ".rs-productnav-cardsshelf .rf-productnav-card-image",
+        props: ["padding-bottom", "text-align"],
+        box: true,
+      },
+      {
+        name: "shelf",
+        select: shelf,
+        props: ["padding-top", "padding-bottom", "position", "background-color"],
+        box: true,
+      },
+      {
+        name: "shelf.header",
+        select: shelf + " .rs-cards-shelf-header",
+        props: ["margin-left", "margin-right", "padding-top", "padding-bottom"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "shelf.mainheader",
+        select: shelf + " .rs-cards-shelf-mainheader",
+        props: [...typeProps, "display", "margin-top", "margin-bottom"],
+      },
+      { name: "shelf.subheader", select: shelf + " .rs-cards-shelf-secondaryheader", props: [...typeProps, "display"] },
+      {
+        name: "shelf.crop",
+        select: shelf + " .rf-cards-scroller-crop",
+        props: ["overflow-x", "overflow-y", "padding-bottom", "height"],
+        box: true,
+      },
+      {
+        name: "shelf.scroller",
+        select: shelf + " .rf-cards-scroller-content",
+        props: ["overflow-x", "overflow-y", "scroll-snap-type", "overscroll-behavior-x"],
+        box: true,
+      },
+      {
+        name: "shelf.platter",
+        select: shelf + " .rf-cards-scroller-platter",
+        props: ["display", "padding-top", "padding-bottom"],
+        box: true,
+      },
+      {
+        name: "shelf.item",
+        select: shelf + " [data-core-scroller-item]",
+        props: ["scroll-snap-align", "scroll-snap-stop"],
+        box: true,
+      },
+      {
+        name: "shelf.card",
+        select: shelf + " .rf-cards-scroller-itemview",
+        props: ["margin-right", "transform"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "shelf.card-second",
+        select: shelf + " [data-core-scroller-item]:nth-child(2) .rf-cards-scroller-itemview",
+        props: ["transform"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "shelf.card-last",
+        select: shelf + " [data-core-scroller-item]:last-child .rf-cards-scroller-itemview",
+        props: ["margin-right", "padding-right", "transform"],
+        box: true,
+      },
+      // a dark card's plain eyebrow is read on a copy the probe adds with apple.com's classes: no
+      // dark card on the page has one
+      {
+        name: "card",
+        select: light + " .rf-ccard-content",
+        props: [
+          ...boxProps,
+          "transform",
+          "overflow",
+          "display",
+          "flex-direction",
+          "position",
+          "color",
+          "cursor",
+          ...motionProps,
+        ],
+        box: true,
+        states: ["hover", "focus-within"],
+      },
+      {
+        name: "card.dark",
+        select: dark + " .rf-ccard-content",
+        props: [...boxProps, "transform", "overflow"],
+        box: true,
+        states: ["hover"],
+      },
+      {
+        name: "card.media",
+        select: light + " .rf-ccard-img-full",
+        props: ["display", "object-fit", "position"],
+        box: true,
+        widths: [1600, 1200, 900],
+      },
+      {
+        name: "card.info",
+        select: light + " .rf-ccard-content-info",
+        props: ["padding-top", "padding-right", "padding-bottom", "padding-left", "position"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "card.tag",
+        select: light + " .rf-ccard-content-header-eyebrow",
+        props: [...typeProps, "margin-top", "margin-bottom", "padding-top", "padding-bottom", "text-transform"],
+      },
+      {
+        name: "card.eyebrow",
+        select: plain + " .rf-ccard-content-header-eyebrow",
+        props: [...typeProps, "margin-top", "margin-bottom", "padding-top", "padding-bottom", "text-transform"],
+      },
+      {
+        name: "card.header",
+        select: light + " .rf-ccard-content-header",
+        props: [...typeProps, "margin-top", "margin-bottom", "padding-top", "padding-bottom"],
+      },
+      {
+        name: "card.header-first",
+        select: ".rf-ccard-content-info > .rf-ccard-content-header:first-child",
+        props: [...typeProps, "padding-top"],
+      },
+      {
+        name: "card.link",
+        select: light + " .rf-ccard-content-headerlink",
+        props: [...typeProps, "display", ...linkProps, "cursor"],
+        states: ["hover"],
+      },
+      {
+        name: "card.desc",
+        select: light + " .rf-ccard-content-desc",
+        props: [...typeProps, "margin-top", "padding-top", "padding-bottom"],
+      },
+      {
+        name: "card.description",
+        select: light + " .rf-ccard-content-desccontent",
+        props: [...typeProps, "display", "padding-top", "padding-bottom"],
+      },
+      { name: "card.price", select: light + " .rf-ccard-content-descprice", props: typeProps },
+      { name: "card.dark-tag", select: dark + " .rf-ccard-content-header-eyebrow", props: ["color"] },
+      {
+        name: "card.dark-eyebrow",
+        inject:
+          '<div class="rf-ccard rf-ccard-40 rf-ccard-darkbg rf-card-bgblack"><div class="rf-ccard-content"><div class="rf-ccard-content-info"><h3 class="rf-ccard-content-header-eyebrow">Apple Specialist</h3></div></div></div>',
+        into: ".rs-page-content, main, body",
+        select: ".rf-ccard-content-header-eyebrow",
+        props: ["color"],
+      },
+      { name: "card.dark-header", select: dark + " .rf-ccard-content-header", props: ["color"] },
+      { name: "card.dark-link", select: dark + " .rf-ccard-content-headerlink", props: ["color"] },
+      { name: "card.dark-desc", select: dark + " .rf-ccard-content-desc", props: ["color"] },
+      { name: "card.dark-price", select: dark + " .rf-ccard-content-descprice", props: ["color"] },
+      {
+        name: "shelf.paddle",
+        select: shelf + " .paddlenav-arrow-next",
+        props: [
+          ...boxProps,
+          "width",
+          "height",
+          "color",
+          "opacity",
+          "transform",
+          "position",
+          "top",
+          "right",
+          ...motionProps,
+        ],
+        box: true,
+        position: true,
+        states: ["hover", "active"],
+      },
+      {
+        name: "shelf.paddle-previous",
+        select: shelf + " .paddlenav-arrow-previous",
+        props: ["opacity", "transform", "position", "left", "top", "margin-top", ...motionProps],
+        box: true,
+        position: true,
+      },
+      { name: "shelf.paddles", select: shelf + " .rf-cards-scroller", props: ["position"], box: true, position: true },
+    ],
+  };
+}

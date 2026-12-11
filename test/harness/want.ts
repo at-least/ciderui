@@ -44,7 +44,7 @@ function refuseWidths(call: string, props: readonly string[]): void {
   }
 }
 
-// a probe of a ported page, its name written as a literal: scripts/port-records ports the probes it finds so; apple.com
+// a probe of a recorded page, its name written as a literal: reference/records.ts finds the probes a record holds so; apple.com
 // drew SF where the image draws Inter, so a width is the text's and is no record's
 export function record<P extends ApplePage>(
   page: P,

@@ -1,0 +1,121 @@
+import type { Page } from "../spec.ts";
+import { typeProps, boxProps, motionProps, linkProps, pageProps, textProps, flexProps } from "../spec.ts";
+
+// No ribbon is read here: 800ms in, it was mid-motion; the ribbon's spec reads one once its motion has run.
+export function iphone(): Page {
+  return {
+    url: "https://www.apple.com/iphone/",
+    probes: [
+      { name: "page.body", select: "body", props: pageProps },
+      {
+        name: "link.more",
+        select: "main a.icon-wrapper:not(.section-header-cta-link)",
+        props: [...typeProps, ...linkProps, ...textProps],
+        states: ["hover", "focus-visible"],
+      },
+      {
+        name: "link.more-copy",
+        select: "main a.icon-wrapper:not(.section-header-cta-link) .icon-copy",
+        stateOn: "main a.icon-wrapper:not(.section-header-cta-link)",
+        props: [...typeProps, ...linkProps],
+        states: ["hover"],
+      },
+      {
+        name: "link.more-icon",
+        select: "main a.icon-wrapper:not(.section-header-cta-link) .icon-after",
+        props: [
+          "display",
+          "font-size",
+          "line-height",
+          "padding-left",
+          "margin-left",
+          "vertical-align",
+          "position",
+          "top",
+        ],
+        box: true,
+      },
+      {
+        name: "link.more-glyph",
+        select: "main a.icon-wrapper:not(.section-header-cta-link) .icon-after",
+        pseudo: "::after",
+        props: [
+          "content",
+          "font-family",
+          "font-size",
+          "line-height",
+          "font-weight",
+          "display",
+          "padding-left",
+          "margin-left",
+          "top",
+          "position",
+          "vertical-align",
+          "color",
+          "text-decoration-line",
+        ],
+      },
+      {
+        name: "link.inline",
+        inject: '<p>Text with <a href="#cui">a link</a> in it.</p>',
+        into: "main",
+        select: "a",
+        props: [...typeProps, ...linkProps],
+        states: ["hover", "focus-visible", "active"],
+      },
+      {
+        name: "link.section-header",
+        select: "main a.section-header-cta-link",
+        props: [...typeProps, ...linkProps],
+        states: ["hover"],
+      },
+      {
+        name: "content",
+        select: "main .viewport-content",
+        props: ["width", "max-width", "margin-left", "margin-right", "padding-left", "padding-right"],
+        box: true,
+      },
+      { name: "section.incentive", select: "main section.section-incentive", props: boxProps },
+      { name: "section.image-accordion", select: "main section.section-image-accordion", props: boxProps },
+      { name: "section.header", select: "main .section-header", props: [...boxProps, ...flexProps], box: true },
+      { name: "section.headline", select: "main .section-header-headline", props: [...typeProps, "margin-bottom"] },
+      {
+        name: "paddle",
+        select: "main .paddlenav-arrow-next:not([disabled])",
+        props: [...boxProps, "width", "height", "color", "opacity", "cursor", ...motionProps],
+        box: true,
+        states: ["hover", "active", "focus-visible"],
+      },
+      {
+        name: "paddle.icon",
+        select: "main .paddlenav-arrow-next:not([disabled]) svg",
+        props: ["width", "height", "fill", "color"],
+        box: true,
+      },
+      {
+        name: "paddle.disabled",
+        select: "main .paddlenav-arrow[disabled]",
+        props: ["opacity", "background-color", "color", "cursor", "pointer-events"],
+      },
+      {
+        name: "gallery.dot",
+        select: "main .dotnav-link:not(.current)",
+        props: ["width", "height", "background-color", "border-top-left-radius", "padding-top", ...motionProps],
+        box: true,
+        states: ["hover"],
+      },
+      {
+        name: "gallery.dot-current",
+        select: "main .dotnav-link.current",
+        props: ["width", "height", "background-color", "border-top-left-radius", "padding-top"],
+        box: true,
+      },
+      {
+        name: "gallery.dot-fill",
+        select: "main .dotnav-link.current",
+        pseudo: "::after",
+        props: ["width", "height", "background-color", "border-top-left-radius", "position", "content"],
+      },
+    ],
+  };
+}

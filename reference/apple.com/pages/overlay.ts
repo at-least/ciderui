@@ -1,0 +1,122 @@
+import type { Page } from "../spec.ts";
+import { boxProps, motionProps, blurProps, focusProps } from "../spec.ts";
+
+// Opened by a click at the first width; it stays open as the window narrows, so its probes are a spec of
+// their own. The store steps it at 736/737px, where its own media queries are, not at 735.
+export function overlay(): Page {
+  const space = [
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+  ];
+
+  return {
+    url: "https://www.apple.com/shop/buy-iphone/iphone-18-pro",
+    widths: [1600, 1200, 900, 816, 737, 736, 735, 734, 640, 390],
+    wait: 2500,
+    probes: [
+      {
+        name: "overlay",
+        click: "a.rc-decisionsection-button",
+        animations: ".rc-overlay",
+        select: ".rc-overlay",
+        props: [
+          "position",
+          "top",
+          "left",
+          "z-index",
+          "display",
+          "align-items",
+          "justify-content",
+          "overflow-x",
+          "overflow-y",
+          "overscroll-behavior",
+          "background-color",
+          "opacity",
+          ...blurProps,
+          ...motionProps,
+        ],
+        box: true,
+      },
+      { name: "root", select: "html", props: ["overflow-x", "overflow-y"] },
+      {
+        name: "dialog",
+        select: '.rc-overlay [role="dialog"][aria-modal="true"]',
+        props: ["position", "width", "max-width", "margin-left", "margin-right", "outline-style"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "panel",
+        select: ".rc-overlay-popup-outer",
+        props: [
+          ...boxProps,
+          "margin-right",
+          "margin-left",
+          "border-top-right-radius",
+          "border-bottom-left-radius",
+          "border-bottom-right-radius",
+          "overflow-x",
+          "overflow-y",
+          "display",
+          "flex-direction",
+          "color",
+        ],
+        box: true,
+        position: true,
+      },
+      { name: "content", select: ".rc-overlay-popup-content", props: space, box: true, position: true },
+      {
+        name: "close",
+        select: ".rc-overlay-close",
+        props: [
+          "width",
+          "height",
+          ...space,
+          "display",
+          "align-items",
+          "justify-content",
+          "background-color",
+          "border-top-width",
+          "cursor",
+          "z-index",
+          "position",
+        ],
+        box: true,
+        position: true,
+        states: ["focus-visible"],
+      },
+      {
+        name: "close.focus",
+        select: ".rc-overlay-close",
+        props: focusProps,
+        states: ["focus-visible", "focus+focus-visible"],
+      },
+      {
+        name: "close.circle",
+        select: ".rc-overlay-close .rc-overlay-closesvg",
+        props: ["width", "height", "background-color", "color", "border-top-left-radius", ...motionProps],
+        box: true,
+        states: ["hover"],
+      },
+      {
+        name: "close.circle-hover",
+        select: ".rc-overlay-close .rc-overlay-closesvg",
+        stateOn: ".rc-overlay-close",
+        props: ["background-color", "color"],
+        states: ["hover", "active"],
+      },
+      {
+        name: "close.icon",
+        select: ".rc-overlay-close svg",
+        props: ["width", "height", "fill", "top", "right", "position"],
+        box: true,
+      },
+    ],
+  };
+}

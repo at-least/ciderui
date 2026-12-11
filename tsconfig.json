@@ -28,6 +28,7 @@
     "reference/*.ts",
     "reference/*/records/*.ts",
     "reference/*/*.ts",
+    "reference/*/pages/*.ts",
     "scripts/**/*.ts"
   ]
 }

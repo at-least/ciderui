@@ -9,3 +9,5 @@
 .swiftpm/
 /node_modules/
 /test-results/
+
+swift/Tests/LintFixture/Package.resolved

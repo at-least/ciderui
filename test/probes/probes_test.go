@@ -38,7 +38,7 @@ var probes = []probe{
 
 var notRun = map[string]string{
 	"anchor":    "reads apple.com live",
-	"apple.com": "reads apple.com live (its report step prints what it read)",
+	"apple.com": "reads apple.com live, in TypeScript",
 	"asc":       "reads App Store Connect live, signed in, in TypeScript",
 	"icons":     "reads apple.com live",
 	"press":     "reads apple.com live, in TypeScript",

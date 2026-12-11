@@ -1,4 +1,4 @@
-// Ported by go run ./scripts/port-records from reference/apple.com/results/bag.go: the probes a look table or a sweep reads.
+// Written by node reference/apple.com/probe.ts from https://www.apple.com/shop/bag: the probes a look table or a sweep reads.
 import type { ApplePage } from "../../../test/harness/record.ts";
 
 export const bag = {

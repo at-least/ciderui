@@ -35,6 +35,9 @@ export default defineConfig(
     files: ["playwright.config.ts", "test/harness/reporter.ts", "eslint.config.js"],
     rules: { "no-restricted-syntax": "off" },
   },
+  // apple.com's probe forces a state on apple.com's own page, where no real input reaches it (a link's :focus-visible
+  // with no keyboard path to it, a frame's element), and taps through Chromium's touch events: a record, not a check
+  { files: ["reference/apple.com/probe.ts"], rules: { "no-restricted-properties": "off" } },
   // node:test's test() returns a promise its runner awaits
   { files: ["**/*.test.ts"], rules: { "@typescript-eslint/no-floating-promises": "off" } },
 );

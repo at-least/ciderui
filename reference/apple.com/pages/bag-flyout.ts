@@ -1,0 +1,290 @@
+import type { Page } from "../spec.ts";
+import { at, typeProps, motionProps, blurProps, linkProps, focusProps } from "../spec.ts";
+
+// The flyout's markup is its script's, fetched (/shop/bag/flyout), an empty bag's. The pointer leaving the
+// flyout closes it, so from 834px it moves into the flyout's room left of its content, 200px down, which
+// hovers nothing and which the flyout holds before its markup has come (0.9s after the click: 174px tall at
+// 0.3s); to 833px into the sheet below its links. The page is read with its locale banner above the nav (70px
+// from 834px, 135px to 833px), so a box's top is the nav's top plus its own.
+export function bagFlyout(): Page {
+  const fly = "#globalnav-submenu-bag";
+  const linked = fly + " .ac-gn-bagview-nav-link-orders";
+  const space = [
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+  ];
+  const item = ["opacity", "transform", "transition-delay", ...motionProps];
+  const wide = [1600, 1200, 900, 834];
+  const phone = [833, 390];
+  const motions = "#globalnav, #globalnav-curtain";
+  const room = at(100, 200);
+
+  return {
+    url: "https://www.apple.com/",
+    widths: [1600, 1200, 900, 834, 833, 390],
+    wait: 2500,
+    probes: [
+      {
+        name: "nav",
+        click: "#globalnav-menubutton-link-bag",
+        pointer: room,
+        animations: motions,
+        select: "#globalnav",
+        props: ["height", "position", "background-color", ...blurProps, "z-index"],
+        vars: ["--globalnav-background", "--globalnav-backdrop-filter"],
+        box: true,
+        position: true,
+        widths: wide,
+      },
+      {
+        name: "nav.phone",
+        click: "#globalnav-menubutton-link-bag",
+        pointer: at(200, 850),
+        animations: motions,
+        select: "#globalnav",
+        props: ["height", "position", "background-color", ...blurProps, "z-index"],
+        vars: ["--globalnav-background", "--globalnav-backdrop-filter"],
+        box: true,
+        position: true,
+        widths: phone,
+      },
+      {
+        name: "nav.content",
+        select: "#globalnav .globalnav-content",
+        props: ["position", "z-index", "height", "background-color", ...blurProps],
+        box: true,
+        position: true,
+      },
+      { name: "root", select: "html", props: ["overflow-y"] },
+      { name: "body", select: "body", props: ["overflow-y"] },
+      {
+        name: "link.bag",
+        select: "#globalnav-menubutton-link-bag",
+        props: ["color", "opacity", "visibility", ...motionProps],
+        box: true,
+        position: true,
+      },
+      { name: "link.other", select: "#globalnav .globalnav-link-mac", props: ["color", "opacity", "visibility"] },
+      { name: "link.search", select: "#globalnav .globalnav-link-search", props: ["color", "opacity", "visibility"] },
+      {
+        name: "menutrigger",
+        select: "#globalnav-menutrigger-button",
+        props: ["color", "opacity", "visibility", ...motionProps],
+        box: true,
+        position: true,
+        widths: phone,
+      },
+      {
+        name: "flyout",
+        select: fly,
+        props: [
+          "position",
+          "top",
+          "left",
+          "right",
+          "height",
+          "max-height",
+          ...space,
+          "background-color",
+          ...blurProps,
+          "color",
+          "overflow-y",
+          "z-index",
+          "visibility",
+          ...motionProps,
+        ],
+        vars: ["--r-globalnav-flyout-height", "--r-globalnav-flyout-rate"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "flyout.scroll",
+        select: fly + " .globalnav-flyout-scroll-container",
+        props: ["height", "max-height", "overflow-y", ...space],
+        box: true,
+        position: true,
+      },
+      {
+        name: "flyout.content",
+        select: fly + " .globalnav-flyout-content",
+        props: ["max-width", ...space, "box-sizing"],
+        box: true,
+        position: true,
+      },
+      { name: "bag", select: fly + " .ac-gn-bagview-content", props: space, box: true, position: true },
+      {
+        name: "bag.header",
+        select: fly + " .ac-gn-bagview-header",
+        props: [...typeProps, ...space, ...item],
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.subheader",
+        select: fly + " .ac-gn-bagview-subheader",
+        props: [...typeProps, ...space, ...item],
+        box: true,
+        position: true,
+      },
+      { name: "bag.nav", select: fly + " .ac-gn-bagview-nav-item-wrapper", props: space, box: true, position: true },
+      {
+        name: "bag.nav-header",
+        select: fly + " .ac-gn-bagview-nav-item-header",
+        props: [...typeProps, ...space, ...item],
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.nav-list",
+        select: fly + " .ac-gn-bagview-nav-item-wrapper ul",
+        props: [...space, "list-style-type"],
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.nav-item",
+        select: fly + " .ac-gn-bagview-nav-item-orders",
+        props: [...space, "display", ...item],
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.nav-item2",
+        select: fly + " .ac-gn-bagview-nav-item-yoursaves",
+        props: item,
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.nav-item-last",
+        select: fly + " .ac-gn-bagview-nav-item-signIn",
+        props: item,
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.nav-image",
+        select: linked + " .ac-gn-bagview-nav-image-container",
+        props: ["position", "left", "top", "display", ...space],
+        box: true,
+        position: true,
+      },
+      {
+        name: "bag.nav-image-regular",
+        select: linked + " .ac-gn-bagview-nav-image-regular svg",
+        props: ["width", "height", "fill", "color"],
+        box: true,
+        position: true,
+        widths: wide,
+      },
+      {
+        name: "bag.nav-path",
+        select: linked + " .ac-gn-bagview-nav-image-regular path",
+        props: ["fill"],
+        widths: wide,
+      },
+      {
+        name: "bag.nav-image-compact",
+        select: linked + " .ac-gn-bagview-nav-image-compact svg",
+        props: ["width", "height", "fill", "color"],
+        box: true,
+        position: true,
+        widths: phone,
+      },
+      {
+        name: "bag.nav-path-compact",
+        select: linked + " .ac-gn-bagview-nav-image-compact path",
+        props: ["fill"],
+        widths: phone,
+      },
+      {
+        name: "curtain",
+        select: "#globalnav-curtain",
+        props: [
+          "position",
+          "top",
+          "z-index",
+          "background-color",
+          ...blurProps,
+          "opacity",
+          "visibility",
+          ...motionProps,
+        ],
+        box: true,
+        position: true,
+      },
+      // the forced states last, as the search's spec does
+      {
+        name: "bag.subheader-link",
+        select: fly + " .ac-gn-bagview-subheader a",
+        props: [...typeProps, ...linkProps, ...focusProps],
+        box: true,
+        position: true,
+        states: ["hover", "focus-visible"],
+      },
+      {
+        name: "bag.nav-link",
+        select: linked,
+        props: [
+          ...typeProps,
+          ...space,
+          "display",
+          "align-items",
+          "position",
+          "text-decoration-line",
+          "background-color",
+          "border-top-left-radius",
+          ...focusProps,
+          ...motionProps,
+        ],
+        box: true,
+        position: true,
+        states: ["hover", "focus-visible"],
+      },
+      // hovered itself: apple.com's rule is the link's :hover and the text's, so the link's hover
+      // forced alone leaves the text #333336
+      {
+        name: "bag.nav-text",
+        select: linked + " .ac-gn-bagview-nav-text",
+        props: [...typeProps, ...space, "display", ...motionProps],
+        box: true,
+        position: true,
+        states: ["hover"],
+      },
+      {
+        name: "bag.nav-icon",
+        select: linked + " .ac-gn-bagview-nav-image-regular svg",
+        stateOn: linked,
+        props: ["color", "fill", ...motionProps],
+        states: ["hover"],
+        widths: wide,
+      },
+      {
+        name: "bag.nav-icon-compact",
+        select: linked + " .ac-gn-bagview-nav-image-compact svg",
+        stateOn: linked,
+        props: ["color", "fill", ...motionProps],
+        states: ["hover"],
+        widths: phone,
+      },
+      // last: the pointer leaving for the curtain closes the flyout
+      {
+        name: "left",
+        hoverAt: at(400, 800),
+        hovered: 1500,
+        animations: motions,
+        select: fly,
+        props: ["height", "visibility"],
+        box: true,
+        widths: [834],
+      },
+      { name: "left.button", select: "#globalnav-menubutton-link-bag", props: ["color"], widths: [834] },
+    ],
+  };
+}

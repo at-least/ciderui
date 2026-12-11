@@ -1,0 +1,675 @@
+// node reference/apple.com/probe.ts <page>: pages.ts's spec of that name read at each of its widths, each probe's
+// computed styles, and the records a look table or a sweep reads written from it (records/<page>.ts, apple.ts), run by
+// hand, as a run changes the record. Run in the image scripts/pw.ts names, so the record names its Chromium, the
+// checkout mounted writable:
+//
+//	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/apple.com/probe.ts <page>
+//
+// The pages read in Google Chrome (browser chrome: the tv-player pages, which Playwright's Chromium cannot play) need
+// Chrome in the image: reference/chrome.Dockerfile's, built by go run ./scripts/docker while the Go gate lasts.
+//
+// A probe that matches nothing at a width is printed NULL and fails the run (the record is written without it there).
+// A page no reader reads is read, and nothing is written. What reading it cannot show:
+//   - browser chrome: Google Chrome plays what needs Widevine (chrome.Dockerfile's image).
+//   - select's " >>> " steps into a shadow root: tv.apple.com's controls keep their parts behind theirs. inject: for a
+//     class the page defines but may not use.
+//   - states are forced through the DevTools protocol, transitions off, animations left running: ended, a filled
+//     animation's value read as its base's, the state's own as it seemed, and it ran again once the still style went
+//     (ribbon:ribbon.link). A frame's element is found in the page's own session, so only a frame in the page's
+//     process can have its states forced; another fails the run.
+//   - set's value sets an input's value with no event: the page's script hears nothing.
+//   - click leaves the page so for later probes and widths, so a spec puts such probes last or in a spec of their own.
+//     The pointer then leaves for the window's bottom corner, or pointer inside what opened, where leaving it closes it.
+//   - tap is on a touch spec alone, through the DevTools protocol's touch events, which Chromium's gesture recognizer
+//     makes a tap of; a page scrolled after it keeps what it hovered.
+//   - hover moves in twelve steps, as a hand does: apple.com's script opens a flyout on its own mouseover, 120ms on.
+//   - image never records the picture, the page's asset: what it draws (viewBox, shapes, paint); any other value than
+//     a base64 data: SVG fails the run.
+//   - touch: the DevTools protocol's emulation before a reload makes (hover: none) match; the run fails if
+//     (hover: hover) still matches.
+import { chromium } from "@playwright/test";
+import type { CDPSession, Frame, Page as Window } from "@playwright/test";
+import { chromiumArgs } from "../../test/harness/page.ts";
+import { root } from "../../test/harness/parts.ts";
+import { readsIn, writeRecord } from "../records.ts";
+import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
+import { specs } from "./pages.ts";
+import { defaultWidths, given } from "./spec.ts";
+import type { Page, Point, Probe } from "./spec.ts";
+import { join } from "node:path";
+
+// puts the probe on the page: its scroll, its blur, its set; the element tagged to be read (and the one its state is
+// forced on), injected first where it is markup; the element's head as the record names it, or null where it matched
+// nothing
+const place = `async (probe) => {
+  const y = probe.scroll ?? 0;
+  if (window.scrollY !== y) {
+    window.scrollTo(0, y);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
+  }
+  if (probe.blur) document.activeElement?.blur();
+  for (const step of probe.set ?? []) {
+    const target = document.querySelector(step.selector);
+    if (!target) return null;
+    switch (step.kind) {
+      case 'attr': target.setAttribute(step.name, step.value); break;
+      case 'noAttr': target.removeAttribute(step.name); break;
+      case 'value': target.value = step.value; break;
+      case 'addClass': target.classList.add(step.value); break;
+      default: throw new Error(\`unknown set kind: \${step.kind}\`);
+    }
+  }
+  // what a blur or a set moves (the page's script checking a field, a
+  // label's transition) settled before it is read
+  if (probe.blur || probe.set) await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 900))));
+  const roots = (root) => [root, ...[...root.querySelectorAll('*')].filter(e => e.shadowRoot).flatMap(e => roots(e.shadowRoot))];
+  for (const root of roots(document)) {
+    root.querySelectorAll('[data-cui-probe]').forEach(e => e.removeAttribute('data-cui-probe'));
+    root.querySelectorAll('[data-cui-state]').forEach(e => e.removeAttribute('data-cui-state'));
+  }
+  document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove());
+  let scope = document;
+  let el;
+  if (probe.inject) {
+    const host = probe.into ? document.querySelector(probe.into) : document.body;
+    if (!host) return null;
+    const t = document.createElement('template');
+    t.innerHTML = probe.inject.trim();
+    const node = t.content.firstElementChild;
+    node.setAttribute('data-cui-injected', '');
+    host.append(node);
+    scope = node;
+    el = probe.select ? (node.matches(probe.select) ? node : node.querySelector(probe.select)) : node;
+  } else {
+    el = probe.select.split(' >>> ').reduce((root, part) => root && (root === document ? root : root.shadowRoot)?.querySelector(part), document);
+  }
+  if (!el) return null;
+  const on = probe.stateOn ? scope.querySelector(probe.stateOn) ?? document.querySelector(probe.stateOn) : el;
+  if (!on) return null;
+  el.setAttribute('data-cui-probe', '');
+  on.setAttribute('data-cui-state', '');
+  // without the probe's tags, and without query strings (the store's carry
+  // session ids)
+  return el.outerHTML.replace(/ data-cui-[a-z]+=""/g, '').replace(/(href|src|srcset)="([^"?]*)\\?[^"]*"/g, '$1="$2?…"').slice(0, 240);
+}`;
+
+const watchAnimations = `(within) => {
+  const seen = new Set();
+  const t0 = performance.now();
+  window.cuiAnimations = [];
+  const name = (e) => \`\${e.tagName.toLowerCase()}\${e.id ? '#' + e.id : ''}\${[...e.classList].slice(0, 3).map(c => '.' + c).join('')}\`;
+  const look = () => {
+    for (const a of document.getAnimations()) {
+      const target = a.effect?.target;
+      if (seen.has(a) || !target?.closest?.(within)) continue;
+      seen.add(a);
+      const timing = a.effect.getTiming();
+      const frames = a.effect.getKeyframes();
+      const what = a.transitionProperty ?? a.animationName;
+      const prop = Object.keys(frames[0] ?? {}).find(k => !['offset', 'computedOffset', 'easing', 'composite'].includes(k));
+      window.cuiAnimations.push({
+        kind: a.constructor.name, what, on: name(target), duration: timing.duration, delay: Math.round(timing.delay * 100) / 100, direction: timing.direction,
+        // a transition's timing is its effect's, an animation's its keyframes'
+        easing: a.transitionProperty ? timing.easing : frames[0]?.easing,
+        from: prop ? frames[0][prop] : null, to: prop ? frames.at(-1)[prop] : null,
+        seen: Math.round(performance.now() - t0),
+      });
+    }
+  };
+  window.cuiWatch = setInterval(look, 4);
+}`;
+
+const read = `(probe) => {
+  // in the document or a shadow root in it
+  const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
+  const el = walk(document, '[data-cui-probe]');
+  const cs = getComputedStyle(el, probe.pseudo ?? null);
+  const out = { styles: {} };
+  for (const p of probe.props ?? []) out.styles[p] = cs.getPropertyValue(p);
+  for (const v of probe.vars ?? []) out.styles[v] = cs.getPropertyValue(v).trim();
+  for (const p of probe.image ?? []) {
+    const m = cs.getPropertyValue(p).match(/^url\\("data:image\\/svg\\+xml;base64,([A-Za-z0-9+/=]+)"\\)$/);
+    if (!m) throw new Error(\`\${probe.name}: \${p} is not a base64 SVG\`);
+    const svg = new DOMParser().parseFromString(atob(m[1]), 'image/svg+xml').documentElement;
+    const paint = (e, a) => e.closest(\`[\${a}]\`)?.getAttribute(a) ?? null;
+    out.styles[p] = { viewBox: svg.getAttribute('viewBox'), shapes: [...svg.querySelectorAll('circle, ellipse, rect, path, polygon, polyline, line')].map(e => ({ shape: e.tagName, fill: paint(e, 'fill'), stroke: paint(e, 'stroke') })) };
+  }
+  if (probe.keyframes) {
+    out.keyframes = {};
+    for (const name of cs.animationName.split(',').map(n => n.trim()).filter(n => n !== 'none')) {
+      let rule = null;
+      for (const sheet of document.styleSheets) {
+        // a stylesheet from another origin cannot be read: the rule, if it is
+        // there, stays not found, and the run fails
+        let rules;
+        try { rules = sheet.cssRules; } catch { continue; }
+        rule = [...rules].find(r => r.type === CSSRule.KEYFRAMES_RULE && r.name === name) ?? rule;
+      }
+      out.keyframes[name] = rule && [...rule.cssRules].map(k => ({ at: k.keyText, style: k.style.cssText }));
+    }
+  }
+  if (probe.sections) {
+    const [section, attribute, row] = probe.sections;
+    out.sections = [...el.querySelectorAll(section)].map(s => [s.getAttribute(attribute), s.querySelectorAll(row).length]);
+  }
+  if (probe.matches) out.matches = Object.fromEntries(probe.matches.map(s => [s, el.matches(s)]));
+  if (probe.box) {
+    const r = el.getBoundingClientRect();
+    out.box = { width: r.width, height: r.height, ...(probe.position ? { top: r.top, left: r.left } : {}) };
+  }
+  return out;
+}`;
+
+// the page functions a probe is handed to, for a test of the keys they read
+export const pageFunctions = { place, read } as const;
+
+const animationsWatched = `() => { clearInterval(window.cuiWatch); return window.cuiAnimations; }`;
+
+const removeInjected = `() => document.querySelectorAll('[data-cui-injected]').forEach(e => e.remove())`;
+
+const settleFor = `(ms) => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))`;
+
+const still = `*, *::before, *::after { transition: none !important; }`;
+
+// a document's style does not reach into a shadow root: one there too
+const stillInShadow = `() => {
+  const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
+  const root = walk(document, '[data-cui-state]').getRootNode();
+  if (root === document) return;
+  const still = document.createElement('style');
+  still.textContent = '*, *::before, *::after { transition: none !important; }';
+  still.setAttribute('data-cui-still', '');
+  root.append(still);
+}`;
+
+// the state's last change must land while transitions are still off, or it starts one that a later probe reads in
+// flight: flush, then remove
+const unstill = `() => {
+  const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
+  void document.body.offsetHeight;
+  for (let still; (still = walk(document, '[data-cui-still]'));) still.remove();
+}`;
+
+// an in-page function's value as the page's own JSON.stringify writes it, so an object keeps its keys' order. Sent as
+// an expression that calls it: Playwright evaluates a string as an expression, so a function's text would be its value,
+// never called; and no eval in the page, which a page's policy may forbid
+async function call(frame: Frame, fn: string, arg: unknown): Promise<unknown> {
+  const text: unknown = await frame.evaluate(
+    `(async () => { const v = await (${fn})(${JSON.stringify(arg ?? null)}); return v === undefined ? undefined : JSON.stringify(v); })()`,
+  );
+  return typeof text === "string" ? JSON.parse(text) : undefined;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+interface Session {
+  readonly window: Window;
+  readonly devTools: CDPSession;
+  readonly touch: boolean;
+}
+
+interface DomNode {
+  readonly nodeId?: number;
+  readonly attributes?: readonly string[];
+  readonly children?: readonly DomNode[];
+  readonly shadowRoots?: readonly DomNode[];
+  readonly contentDocument?: DomNode;
+}
+
+// a DevTools node as DOM.getDocument gives it, its children, shadow roots and a frame's document kept
+export function domNode(value: unknown): DomNode {
+  if (!isObject(value)) {
+    throw new Error("DOM.getDocument gave no node");
+  }
+  const list = (key: string): DomNode[] | undefined => {
+    const items = value[key];
+    return Array.isArray(items) ? items.map(domNode) : undefined;
+  };
+  const nodeId = value["nodeId"];
+  const attributes = value["attributes"];
+  const children = list("children");
+  const shadowRoots = list("shadowRoots");
+  const content = value["contentDocument"];
+  return {
+    ...(typeof nodeId === "number" ? { nodeId } : {}),
+    ...(Array.isArray(attributes) ? { attributes: attributes.map(String) } : {}),
+    ...(children === undefined ? {} : { children }),
+    ...(shadowRoots === undefined ? {} : { shadowRoots }),
+    ...(content === undefined ? {} : { contentDocument: domNode(content) }),
+  };
+}
+
+export function find(
+  node: DomNode,
+  attribute: string,
+  keys: readonly ("children" | "shadowRoots" | "contentDocument")[],
+): DomNode | undefined {
+  if (node.attributes?.includes(attribute) === true) {
+    return node;
+  }
+  for (const key of keys) {
+    const under = key === "contentDocument" ? [node.contentDocument ?? []].flat() : (node[key] ?? []);
+    for (const child of under) {
+      const found = find(child, attribute, keys);
+      if (found !== undefined) {
+        return found;
+      }
+    }
+  }
+  return undefined;
+}
+
+// the element tagged for its state, in the page's whole tree: a frame's document is reached through its iframe
+async function stateNode(session: Session, frame: Frame): Promise<number | undefined> {
+  const { devTools } = session;
+  if (frame === session.window.mainFrame()) {
+    const { root } = await devTools.send("DOM.getDocument", { depth: 0 });
+    const { nodeId } = await devTools.send("DOM.querySelector", { nodeId: root.nodeId, selector: "[data-cui-state]" });
+    if (nodeId !== 0) {
+      return nodeId;
+    }
+    // in a shadow root, which DOM.querySelector does not enter
+    const whole = await devTools.send("DOM.getDocument", { depth: -1, pierce: true });
+    return find(domNode(whole.root), "data-cui-state", ["children", "shadowRoots"])?.nodeId;
+  }
+  const iframe = await frame.frameElement();
+  await iframe.evaluate((e) => {
+    if (e instanceof Element) {
+      e.setAttribute("data-cui-frame", "");
+    }
+  });
+  const whole = await devTools.send("DOM.getDocument", { depth: -1, pierce: true });
+  await iframe.evaluate((e) => {
+    if (e instanceof Element) {
+      e.removeAttribute("data-cui-frame");
+    }
+  });
+  const doc = find(domNode(whole.root), "data-cui-frame", [
+    "children",
+    "contentDocument",
+    "shadowRoots",
+  ])?.contentDocument;
+  if (doc?.nodeId === undefined) {
+    throw new Error(`the page's session does not reach the document of ${frame.url()}`);
+  }
+  const { nodeId } = await devTools.send("DOM.querySelector", { nodeId: doc.nodeId, selector: "[data-cui-state]" });
+  return nodeId;
+}
+
+function frameOf(session: Session, probe: Probe): Frame {
+  if (probe.frame === undefined) {
+    return session.window.mainFrame();
+  }
+  const frame = session.window.frames().find((f) => f.url().includes(probe.frame ?? ""));
+  if (frame === undefined) {
+    throw new Error(`no frame whose URL holds ${probe.frame}`);
+  }
+  return frame;
+}
+
+export type Action =
+  | { readonly kind: "none" }
+  | { readonly kind: "hover"; readonly target?: string; readonly at?: Point }
+  | { readonly kind: "tap"; readonly target: string }
+  | { readonly kind: "type"; readonly keys: readonly string[] }
+  | { readonly kind: "click"; readonly target?: string; readonly at?: Point };
+
+export function actionOf(probe: Probe, touch: boolean): Action {
+  if (probe.hover !== undefined || probe.hoverAt !== undefined) {
+    if (touch) {
+      throw new Error(`${probe.name}: a hover on a touch spec`);
+    }
+    return {
+      kind: "hover",
+      ...(probe.hover === undefined ? {} : { target: probe.hover }),
+      ...(probe.hoverAt === undefined ? {} : { at: probe.hoverAt }),
+    };
+  }
+  if (probe.tap !== undefined) {
+    if (!touch) {
+      throw new Error(`${probe.name}: a tap on a spec that is not touch`);
+    }
+    return { kind: "tap", target: probe.tap };
+  }
+  if (probe.type !== undefined && probe.type.length > 0) {
+    return { kind: "type", keys: probe.type };
+  }
+  if (probe.click !== undefined || probe.clickAt !== undefined) {
+    return {
+      kind: "click",
+      ...(probe.click === undefined ? {} : { target: probe.click }),
+      ...(probe.clickAt === undefined ? {} : { at: probe.clickAt }),
+    };
+  }
+  return { kind: "none" };
+}
+
+// what a tap, typing or a click opens stays so as the window narrows, so each is taken at the probe's first width
+// alone; what the pointer opens a resize may close, so a hover is taken at every width
+export function actionAt(action: Action, first: boolean): Action {
+  return first || action.kind === "hover" ? action : { kind: "none" };
+}
+
+// the keyframes rules a read names that the page's stylesheets lack, held as null
+export function keyframeNulls(entry: Readonly<Record<string, unknown>>): string[] {
+  const keyframes = entry["keyframes"];
+  return isObject(keyframes)
+    ? Object.entries(keyframes)
+        .filter(([, frames]) => frames === null)
+        .map(([rule]) => rule)
+    : [];
+}
+
+// a probe that read nothing where the page was asked for it, or a keyframes rule it names that the page's stylesheets
+// lack
+export interface Null {
+  readonly width: number;
+  readonly probe: Probe;
+  readonly keyframes?: string;
+}
+
+class Reading {
+  // the probes whose action was taken: a tap, typing or a click is taken at the first width alone, a hover at each
+  private readonly taken = new Set<string>();
+  private readonly frames = new Set<Frame>();
+  readonly nulls: Null[] = [];
+
+  private readonly page: Page;
+  private readonly session: Session;
+
+  constructor(page: Page, session: Session) {
+    this.page = page;
+    this.session = session;
+  }
+
+  private settle(ms: number): Promise<unknown> {
+    return call(this.session.window.mainFrame(), settleFor, ms);
+  }
+
+  async atWidth(width: number): Promise<Record<string, unknown>> {
+    await this.session.window.setViewportSize({ width, height: 900 });
+    await this.settle(this.page.settle ?? 800);
+    const got: Record<string, unknown> = {};
+    for (const probe of this.page.probes) {
+      if (probe.widths !== undefined && probe.widths.length > 0 && !probe.widths.includes(width)) {
+        continue;
+      }
+      const frame = frameOf(this.session, probe);
+      got[probe.name] = await this.probe(frame, probe, width);
+    }
+    for (const frame of this.frames) {
+      await call(frame, removeInjected, null);
+    }
+    return got;
+  }
+
+  private async probe(frame: Frame, probe: Probe, width: number): Promise<unknown> {
+    const named = actionOf(probe, this.session.touch);
+    const first = named.kind !== "none" && !this.taken.has(probe.name);
+    const action = actionAt(named, first);
+    if (first) {
+      this.taken.add(probe.name);
+    }
+    const watched = first && probe.animations !== undefined;
+    if (watched) {
+      await call(frame, watchAnimations, probe.animations);
+    }
+    await this.perform(frame, probe, action, width);
+    this.frames.add(frame);
+    const head = await call(frame, place, given(probe));
+    if (head === null || head === undefined) {
+      this.nulls.push({ width, probe });
+      return null;
+    }
+    if (typeof head !== "string") {
+      throw new Error(`${probe.name}: place gave no text`);
+    }
+    return this.read(frame, probe, head, width, watched);
+  }
+
+  private async perform(frame: Frame, probe: Probe, action: Action, width: number): Promise<void> {
+    const mouse = this.session.window.mouse;
+    switch (action.kind) {
+      case "hover": {
+        // a probe's scroll before the pointer moves, so what it hovers is in the window (the read's own scroll then
+        // finds it there)
+        if (probe.scroll !== undefined && probe.scroll !== 0) {
+          await call(frame, "(y) => window.scrollTo(0, y)", probe.scroll);
+          await this.settle(900);
+        }
+        let to: readonly [number, number];
+        if (action.at !== undefined) {
+          to = action.at(width);
+        } else {
+          const box = await frame
+            .locator(action.target ?? "")
+            .first()
+            .boundingBox();
+          if (box === null || box.width === 0 || box.height === 0) {
+            throw new Error(`${probe.name}: ${action.target ?? ""} has no box to hover`);
+          }
+          to = [box.x + box.width / 2, box.y + box.height / 2];
+        }
+        await mouse.move(to[0], to[1], { steps: 12 });
+        await this.session.window.waitForTimeout(probe.hovered ?? 1500);
+        if (probe.pointer !== undefined) {
+          const [x, y] = probe.pointer(width);
+          await mouse.move(x, y, { steps: 6 });
+          await this.settle(900);
+        }
+        return;
+      }
+      case "tap": {
+        const target = frame.locator(action.target).first();
+        await target.evaluate((e) => {
+          e.scrollIntoView({ block: "center" });
+        });
+        await this.settle(900);
+        const box = await target.boundingBox();
+        if (box === null || box.width === 0 || box.height === 0) {
+          throw new Error(`${probe.name}: ${action.target} has no box to tap`);
+        }
+        const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        await this.session.devTools.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+        await this.session.devTools.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await this.settle(900);
+        return;
+      }
+      case "type":
+        for (const key of action.keys) {
+          await this.session.window.keyboard.press(key);
+          await this.session.window.waitForTimeout(150);
+        }
+        await this.session.window.waitForTimeout(probe.typed ?? 2500);
+        return;
+      case "click": {
+        // a point: the window clicked there (what a layer over the element would take a click on it for)
+        if (action.at !== undefined) {
+          const [x, y] = action.at(width);
+          await mouse.click(x, y);
+        } else {
+          await frame.click(action.target ?? "");
+        }
+        // the pointer off what it clicked, which it would leave hovered, to the window's bottom corner; or, once what
+        // the click opened has opened, to pointer, a point inside it, which the pointer leaving would close (moved at
+        // once, it lands beyond what is still growing)
+        if (probe.pointer !== undefined) {
+          await this.settle(900);
+        }
+        const [x, y] = probe.pointer?.(width) ?? [0, 899];
+        await mouse.move(x, y);
+        if (probe.afterClick === undefined) {
+          await this.settle(900);
+        } else {
+          await this.session.window.waitForTimeout(probe.afterClick);
+        }
+        return;
+      }
+      case "none":
+        return;
+    }
+  }
+
+  private async read(frame: Frame, probe: Probe, head: string, width: number, watched: boolean): Promise<unknown> {
+    const values = await call(frame, read, given(probe));
+    if (!isObject(values)) {
+      throw new Error(`${probe.name}: read gave no object`);
+    }
+    let entry: Record<string, unknown> = { html: strip(head), ...values };
+    for (const rule of keyframeNulls(entry)) {
+      this.nulls.push({ width, probe, keyframes: rule });
+    }
+    if (watched) {
+      entry = { ...entry, animations: await call(frame, animationsWatched, null) };
+    }
+    if (probe.states !== undefined && probe.states.length > 0) {
+      entry = { ...entry, states: await this.forceStates(frame, probe) };
+    }
+    return entry;
+  }
+
+  private async forceStates(frame: Frame, probe: Probe): Promise<Record<string, unknown>> {
+    const nodeId = await stateNode(this.session, frame);
+    if (nodeId === undefined || nodeId === 0) {
+      throw new Error(`${probe.name}: the DevTools session does not see the tagged element`);
+    }
+    const tag = await frame.addStyleTag({ content: still });
+    await tag.evaluate((e) => {
+      if (e instanceof Element) {
+        e.setAttribute("data-cui-still", "");
+      }
+    });
+    await call(frame, stillInShadow, null);
+    const states: Record<string, unknown> = {};
+    for (const state of probe.states ?? []) {
+      // a state may be several at once: "focus+focus-visible"
+      await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: state.split("+") });
+      const under = await call(frame, read, given(probe));
+      if (!isObject(under)) {
+        throw new Error(`${probe.name}: read gave no object`);
+      }
+      states[state] = under["styles"];
+      await this.session.devTools.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+    }
+    await call(frame, unstill, null);
+    return states;
+  }
+}
+
+// without the page's words, so a record says where a value was read, not what the page says
+export function strip(head: string): string {
+  return head.replace(/>[^<]*/g, ">").replace(/ (aria-label|alt|title|placeholder)="[^"]+("|$)/g, ' $1="…$2');
+}
+
+async function prepare(window: Window, page: Page): Promise<Session> {
+  const reload = async (): Promise<void> => {
+    await window.reload({ waitUntil: "load" });
+  };
+  if (page.colorScheme !== undefined) {
+    await window.emulateMedia({ colorScheme: page.colorScheme });
+    await reload();
+  }
+  const devTools = await window.context().newCDPSession(window);
+  const touch = page.touch === true;
+  if (touch) {
+    // (hover: none) matches on the touch screen the DevTools protocol emulates, which an emulated hover media feature
+    // does not make in Chromium
+    await devTools.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    await reload();
+    if (await window.evaluate(() => matchMedia("(hover: hover)").matches)) {
+      throw new Error("(hover: hover) matches on the emulated touch screen");
+    }
+  }
+  await devTools.send("DOM.enable");
+  await devTools.send("CSS.enable");
+  return { window, devTools, touch };
+}
+
+// the page read: its reading as the page's functions handed it back, and the probes that matched nothing
+export async function measure(page: Page): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[] }> {
+  const browserName = page.browser ?? "chromium";
+  const browser = await chromium.launch(browserName === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
+  try {
+    const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
+    const session = await prepare(window, page);
+    const final = new URL(window.url());
+    const date = new Date().toISOString();
+    const reading = new Reading(page, session);
+    if (page.wait !== undefined && page.wait > 0) {
+      await window.waitForTimeout(page.wait);
+    }
+    const byWidth = new Map<number, Record<string, unknown>>();
+    for (const width of page.widths ?? defaultWidths) {
+      byWidth.set(width, await reading.atWidth(width));
+    }
+    return {
+      raw: {
+        url: page.url,
+        finalUrl: `${final.protocol}//${final.host}${final.pathname === "" ? "/" : final.pathname}`,
+        browser: `${browserName} ${browser.version()} on ${process.platform}`,
+        date,
+        widths: Object.fromEntries(
+          [...byWidth].sort(([a], [b]) => a - b).map(([width, probes]) => [String(width), probes]),
+        ),
+      },
+      nulls: reading.nulls,
+    };
+  } finally {
+    await browser.close();
+  }
+}
+
+// the run's report: a line for each probe that read nothing where it was asked for (a keyframes rule the page lacks,
+// which Go's probe counted and did not print, its own line), then the summary
+export function lines(
+  name: string,
+  page: Page,
+  raw: Readonly<Record<string, unknown>>,
+  nulls: readonly Null[],
+): string[] {
+  const widths = (page.widths ?? defaultWidths).join(", ");
+  return [
+    ...nulls.map(({ width, probe, keyframes }) =>
+      keyframes === undefined
+        ? `NULL ${String(width)}px ${probe.name}: ${probe.select ?? ""} ${probe.inject ?? ""} ${probe.into ?? ""} ${probe.stateOn ?? ""}`
+        : `NULL ${String(width)}px ${probe.name}: @keyframes ${keyframes} not found`,
+    ),
+    `${name}: ${String(page.probes.length)} probes at ${widths}px, ${String(nulls.length)} null; ${String(raw["browser"])}; ${String(raw["finalUrl"])}`,
+  ];
+}
+
+export function specOf(name: string | undefined): Page {
+  const build = name === undefined ? undefined : specs[name];
+  if (build === undefined) {
+    throw new Error(`${name === undefined ? "no page" : `no page ${name}`}: one of ${Object.keys(specs).join(", ")}`);
+  }
+  return build();
+}
+
+async function main(name: string | undefined): Promise<boolean> {
+  const page = specOf(name);
+  const { raw, nulls } = await measure(page);
+  const report = lines(name ?? "", page, raw, nulls);
+  const probes = readsIn(root).apple.get(ident(name ?? ""));
+  if (probes === undefined) {
+    report.splice(-1, 0, `${name ?? ""}: no look table or sweep reads it: nothing written`);
+  } else {
+    const path = join(recordsDir, `${name ?? ""}.ts`);
+    await writeRecord(path, pageRecord(readingOf(name ?? "", raw), probes));
+    report.splice(-1, 0, `${name ?? ""}: wrote ${path}`);
+  }
+  console.log(report.join("\n"));
+  return nulls.length === 0;
+}
+
+if (import.meta.main) {
+  try {
+    process.exit((await main(process.argv[2])) ? 0 : 1);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}
