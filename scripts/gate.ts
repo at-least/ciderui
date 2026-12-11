@@ -19,7 +19,11 @@ export const steps: readonly Step[] = [
   { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names" },
   { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write ." },
   { name: "dist", command: ["node", "scripts/dist.ts"], mend: "Tailwind refused a stylesheet: its error is above" },
-  { name: "unit", command: ["node", "--test", "test/**/*.test.ts"], mend: "fix what the failing test names" },
+  {
+    name: "unit",
+    command: ["node", "--test", "test/**/*.test.ts", "reference/**/*.test.ts"],
+    mend: "fix what the failing test names",
+  },
   {
     name: "audit",
     command: ["npm", "audit"],
@@ -32,15 +36,7 @@ export const steps: readonly Step[] = [
   },
   {
     name: "records ported",
-    command: [
-      "git",
-      "status",
-      "--porcelain",
-      "--",
-      "reference/apple.com/records",
-      "reference/asc/records",
-      "reference/tracking/table.ts",
-    ],
+    command: ["git", "status", "--porcelain", "--", "reference/apple.com/records", "reference/asc/records"],
     // a record staged is a record kept: the gate runs before its commit
     passes: (stdout) => stdout.split("\n").every((line) => line === "" || line[1] === " "),
     mend: "go run ./scripts/port-records wrote the records above anew: look at the change and git add it with the table or test that reads it",

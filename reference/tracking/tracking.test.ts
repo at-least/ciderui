@@ -1,0 +1,459 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { root } from "../../test/harness/parts.ts";
+import { tracking } from "./table.ts";
+import {
+  analysis,
+  browserOf,
+  analyze,
+  analyzeInter,
+  analyzeVerify,
+  deriveTable,
+  fontStack,
+  formatTables,
+  load,
+  modeOf,
+  padEnd,
+  padStart,
+  parseResult,
+  recordText,
+  resultsDir,
+  scale,
+  scaleArgument,
+  scaleAt,
+  signed,
+  tableArgument,
+  tablePath,
+  tableText,
+  weights,
+} from "./tracking.ts";
+import type { Result, Row } from "./tracking.ts";
+
+const characters = 58;
+
+function row(values: Partial<Row> & Pick<Row, "size" | "weight">): Row {
+  return { text: 0, display: 0, sys: 0, fams: {}, web: 0, inter: 0, inter0: 0, web0: 0, ...values };
+}
+
+// every size and weight, system-ui deltaEm a character wider than the size's cut
+function measured(browser: string, deltaEm: number): Result {
+  const rows = scale.flatMap(({ size, cut }) =>
+    weights.map((weight) => {
+      const offset = deltaEm * characters * size;
+      return row({ size, weight, text: 500, display: 520, sys: (cut === "Text" ? 500 : 520) + offset });
+    }),
+  );
+  return { browser, ua: `${browser}/1.0`, rows };
+}
+
+function interResult(deltaEm: number, inter0DeltaEm: number): Result {
+  const rows = scale.flatMap(({ size }) =>
+    weights.map((weight) =>
+      row({
+        size,
+        weight,
+        web: 500,
+        inter: 500 + deltaEm * characters * size,
+        inter0: 510 + inter0DeltaEm * characters * size,
+        web0: 510,
+      }),
+    ),
+  );
+  return { browser: "Safari", ua: "Safari/1.0", rows };
+}
+
+test("derive takes the browsers' mean delta from apple.com's letter-spacing", () => {
+  const got = deriveTable(measured("Safari", 0.004), measured("Chrome", 0.002));
+  assert.ok(Math.abs(got.maxGap - 0.002) < 1e-12);
+  assert.ok(Math.abs(deriveTable(measured("Safari", 0.002), measured("Chrome", 0.004)).maxGap - 0.002) < 1e-12);
+  // apple.com's letter-spacing at each size less the 0.003em the two browsers average
+  const want = [
+    -0.013, -0.019, -0.025, 0.009, 0.008, 0.006, 0.004, 0.001, -0.003, -0.006, -0.008, -0.012, -0.018, -0.018,
+  ];
+  assert.deepEqual(
+    got.rows,
+    scale.map(({ size }, i) => ({ size, em: want[i] })),
+  );
+  assert.ok(tableText(got.rows).includes("  { size: 12, em: -0.013 },\n  { size: 14, em: -0.019 },\n"));
+});
+
+test("derive keeps four places of the letter-spacing", () => {
+  // 12px: apple.com's -0.01em less 0.00426em is -0.01426em
+  assert.deepEqual(deriveTable(measured("Safari", 0.00426), measured("Chrome", 0.00426)).rows[0], {
+    size: 12,
+    em: -0.0143,
+  });
+});
+
+test("derive fails naming the row a browser lacks", () => {
+  const chrome = measured("Chrome", 0.002);
+  assert.throws(() => deriveTable(measured("Safari", 0.004), { ...chrome, rows: chrome.rows.slice(0, -1) }), {
+    message: "tracking: Chrome has no row at 96px and 600",
+  });
+});
+
+test("table.ts is what derive writes from the recorded Safari and Chrome measurements", () => {
+  const derived = deriveTable(load(resultsDir, "safari-measure"), load(resultsDir, "chrome-measure"));
+  assert.equal(tableText(derived.rows), readFileSync(tablePath, "utf8"), "node reference/tracking/probe.ts derive");
+  assert.deepEqual(derived.rows, tracking);
+});
+
+test("MEASURED.md holds the tables of the recorded results", () => {
+  const runs = {
+    safari: load(resultsDir, "safari-measure"),
+    chrome: load(resultsDir, "chrome-measure"),
+    ios: load(resultsDir, "ios-measure"),
+    inter: load(resultsDir, "safari-inter"),
+  };
+  const document = readFileSync(join(import.meta.dirname, "MEASURED.md"), "utf8");
+  for (const table of formatTables(runs, tracking).trim().split("\n\n")) {
+    assert.ok(
+      document.includes(table),
+      `MEASURED.md lacks the table node reference/tracking/probe.ts tables gives:\n${table}`,
+    );
+  }
+});
+
+test("the tables write each size's deltas per weight and browser", () => {
+  // Safari 0.002em wide at 400 and 0.003em at 600, so a weight's cell is told from the other's
+  const base = measured("Safari", 0.002);
+  const safari = {
+    ...base,
+    rows: base.rows.map((one) => (one.weight === 600 ? { ...one, sys: one.sys + 0.001 * 58 * one.size } : one)),
+  };
+  // ciderui's letter-spacing 0.001em over apple.com's, so its column is told from apple.com's
+  const ours = scale.map(({ size, letterSpacing }) => ({ size, em: letterSpacing + 0.001 }));
+  const got = formatTables(
+    { safari, chrome: measured("Chrome", -0.001), ios: measured("iOS", 0), inter: interResult(-0.005, 0.001) },
+    ours,
+  );
+  assert.ok(
+    got.startsWith(
+      "| size | apple.com cut | apple.com letter-spacing | Δ at 400 (Safari / Chrome / iOS) | Δ at 600 (Safari / Chrome / iOS) | ciderui letter-spacing |\n" +
+        "| ---: | --- | ---: | ---: | ---: | ---: |\n" +
+        "| 12px | Text | −0.0100 | +0.0020 / −0.0010 / +0.0000 | +0.0030 / −0.0010 / +0.0000 | −0.0090 |\n",
+    ),
+    got,
+  );
+  assert.ok(
+    got.includes(
+      "| 19px | Display | +0.0120 | +0.0020 / −0.0010 / +0.0000 | +0.0030 / −0.0010 / +0.0000 | +0.0130 |\n",
+    ),
+  );
+  assert.ok(
+    got.includes(
+      "\n\n| size | Δ at 400 | Δ at 600 | Inter alone at 400 | Inter alone at 600 |\n| ---: | ---: | ---: | ---: | ---: |\n| 12px | −0.0050 | −0.0050 | −0.0110 | −0.0110 |\n",
+    ),
+  );
+});
+
+test("the tables fail naming what a result or the table lacks", () => {
+  const runs = {
+    safari: measured("Safari", 0.002),
+    chrome: measured("Chrome", -0.001),
+    ios: measured("iOS", 0),
+    inter: interResult(-0.005, 0.001),
+  };
+  const apple = scale.map(({ size, letterSpacing }) => ({ size, em: letterSpacing }));
+  assert.throws(() => formatTables({ ...runs, inter: { ...runs.inter, rows: runs.inter.rows.slice(0, 1) } }, apple), {
+    message: "tracking: Safari has no row at 12px and 600",
+  });
+  assert.throws(() => formatTables(runs, apple.slice(0, -1)), { message: "table.ts has no 96" });
+});
+
+const stack = `-apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
+
+test("verify holds the stack within its tolerance and fails a name not read", () => {
+  const families = ["system-ui", "-apple-system", "BlinkMacSystemFont", stack];
+  const within = 0.0005 * characters * 17;
+  const outside = 0.0025 * characters * 17;
+  const one = (fams: Record<string, number>): Result => ({
+    browser: "Safari",
+    ua: "Safari/1.0",
+    rows: [row({ size: 17, weight: 400, web: 500, fams })],
+  });
+  let got = analyzeVerify(
+    "Safari",
+    one({
+      "system-ui": 500 + within,
+      "-apple-system": 500 + within,
+      BlinkMacSystemFont: 500 - within,
+      [stack]: 500 + within,
+    }),
+    stack,
+    families,
+  );
+  assert.ok(
+    got.pass && got.report.includes("PASS:") && got.report.includes(`the stack (${stack}): 0.0005em within 0.0015`),
+  );
+  got = analyzeVerify(
+    "Safari",
+    one({ "system-ui": 500, "-apple-system": 500, BlinkMacSystemFont: 500, [stack]: 500 + outside }),
+    stack,
+    families,
+  );
+  assert.ok(
+    !got.pass && got.report.includes("FAIL:") && got.report.includes(`the stack (${stack}): 0.0025em OUTSIDE 0.0015`),
+  );
+  got = analyzeVerify(
+    "Safari",
+    one({ "system-ui": 500, "-apple-system": 500, BlinkMacSystemFont: 500 }),
+    stack,
+    families,
+  );
+  assert.ok(!got.pass && got.report.includes("NaN") && got.report.includes("FAIL:"));
+});
+
+test("a mode is one of the three, never a default", () => {
+  assert.equal(modeOf("measure"), "measure");
+  assert.equal(modeOf("verify"), "verify");
+  assert.equal(modeOf("inter"), "inter");
+  assert.throws(() => modeOf(""), { message: "no mode: one of measure, verify, inter" });
+  assert.throws(() => modeOf("tables"), { message: "mode tables: one of measure, verify, inter" });
+});
+
+test("an analysis refuses a result of no rows", () => {
+  for (const mode of ["measure", "verify", "inter"] as const) {
+    assert.throws(
+      () => analysis(mode, "Safari", { browser: "Safari", ua: "", rows: [] }, { stack: "", families: [] }),
+      {
+        message: "tracking: Safari measured no rows",
+      },
+    );
+  }
+});
+
+test("each mode gives its verdict and report", () => {
+  const font = { stack, families: ["system-ui", stack] };
+  const verified: Result = {
+    browser: "Safari",
+    ua: "Safari/1.0",
+    rows: [row({ size: 17, weight: 400, web: 500, fams: { "system-ui": 500.5, [stack]: 500.5 } })],
+  };
+  const undrawn = interResult(0, 0);
+  const cases = [
+    {
+      got: analysis("measure", "Safari", measured("Safari", 0.01), font),
+      pass: false,
+      line: "FAIL: system-ui off apple.com's cut by 0.003em or more somewhere",
+    },
+    {
+      got: analysis("measure", "Safari", measured("Safari", 0.001), font),
+      pass: true,
+      line: "PASS: system-ui within 0.003em of apple.com's cut at every size",
+    },
+    {
+      got: analysis("verify", "Safari", verified, font),
+      pass: true,
+      line: "PASS: the kit's font stack at ciderui's letter-spacing lands on apple.com's widths",
+    },
+    {
+      got: analysis("inter", "Safari", interResult(-0.005, 0.001), font),
+      pass: true,
+      line: "worst |Δ| Inter at ciderui's letter-spacing: 0.0050em a character",
+    },
+    {
+      got: analysis(
+        "inter",
+        "Safari",
+        { ...undrawn, rows: undrawn.rows.slice(0, 1).map((one) => ({ ...one, inter0: 0 })) },
+        font,
+      ),
+      pass: false,
+      line: "worst |Δ| Inter at ciderui's letter-spacing: 0.0000em a character",
+    },
+  ];
+  for (const { got, pass, line } of cases) {
+    assert.equal(got.pass, pass, got.report);
+    assert.ok(got.report.includes(line), got.report);
+  }
+});
+
+test("a size's cut and letter-spacing are the scale's", () => {
+  assert.deepEqual(scaleAt(17), { size: 17, cut: "Text", letterSpacing: -0.022 });
+  assert.deepEqual(scaleAt(19), { size: 19, cut: "Display", letterSpacing: 0.012 });
+  assert.deepEqual(scaleAt(32), { size: 32, cut: "Display", letterSpacing: 0.004 });
+  assert.throws(() => scaleAt(18), { message: "tracking: no size 18 in the scale" });
+});
+
+test("the font stack is the kit's --cui-font after the three system names", () => {
+  const { stack: kit, families } = fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
+  // tokens.css's --cui-font opens with the two names a browser on a Mac has one of
+  assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
+  assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
+  assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });
+});
+
+test("signed writes four places with a plus from zero up; padding counts characters", () => {
+  assert.equal(signed(0), "+0.0000");
+  assert.equal(signed(0.0123), "+0.0123");
+  assert.equal(signed(-0.5), "-0.5000");
+  // JavaScript's toFixed: a half away from zero, a negative zero unsigned
+  assert.equal(signed(0.03125), "+0.0313");
+  assert.equal(signed(-0.03125), "-0.0313");
+  assert.equal(signed(-0), "+0.0000");
+  assert.equal(signed(NaN), "NaN");
+  assert.equal(padStart("ab", 4), "  ab");
+  assert.equal(padEnd("ab", 4), "ab  ");
+  assert.equal(padStart("Δx", 4), "  Δx");
+  assert.equal(padEnd("Δx", 4), "Δx  ");
+  assert.equal(padStart("abcde", 4), "abcde");
+});
+
+test("measure reports each row against its cut and fails when one is off", () => {
+  // the sample is 58 characters: 0.001em a character is 0.986px at 17px, 1.102px at 19px
+  const got = analyze("Safari", {
+    browser: "Safari",
+    ua: "Safari/1.0",
+    rows: [
+      row({ size: 17, weight: 400, text: 500, display: 520, sys: 500.986 }),
+      row({ size: 19, weight: 600, text: 500, display: 520, sys: 515.592 }),
+      row({ size: 40, weight: 400, text: 500, display: 520, sys: 520 }),
+    ],
+  });
+  assert.equal(got.pass, false);
+  assert.equal(
+    got.report,
+    "\nSafari\nSafari/1.0\n" +
+      "size weight cut      apple-ls  Δ(sys−cut)em  Δ(sys−Text)  Δ(sys−Display)  ok\n" +
+      "  17    400 Text      -0.0220       +0.0010      +0.0010         -0.0193  yes\n" +
+      "  19    600 Display   +0.0120       -0.0040      +0.0141         -0.0040  NO\n" +
+      "  40    400 Display   +0.0000       +0.0000      +0.0086         +0.0000  yes\n" +
+      "FAIL: system-ui off apple.com's cut by 0.003em or more somewhere\n",
+  );
+  // 2.088px over 58 characters at 12px is 0.003em a character, the tolerance itself
+  assert.equal(
+    analyze("Safari", { browser: "Safari", ua: "", rows: [row({ size: 12, weight: 400, sys: 2.088 })] }).pass,
+    false,
+  );
+  const off = { browser: "Safari", ua: "", rows: [row({ size: 18, weight: 400 })] };
+  assert.throws(() => analyze("Safari", off), { message: "tracking: no size 18 in the scale" });
+  assert.throws(() => analyzeInter("Safari", off), { message: "tracking: no size 18 in the scale" });
+});
+
+test("verify reports each name's worst and passes on the stack's alone", () => {
+  const kit = "-apple-system, Inter";
+  // at 17px 0.001em a character is 0.986px; at 40px, 2.32px
+  const got = analyzeVerify(
+    "Chrome",
+    {
+      browser: "Chrome",
+      ua: "Chrome/1.0",
+      rows: [
+        row({ size: 17, weight: 400, web: 500, fams: { "system-ui": 502.958, [kit]: 499.014 } }),
+        row({ size: 40, weight: 600, web: 500, fams: { "system-ui": 500, [kit]: 500.464 } }),
+      ],
+    },
+    kit,
+    ["system-ui", kit],
+  );
+  assert.equal(got.pass, true);
+  assert.equal(
+    got.report,
+    "\nChrome\nChrome/1.0\n" +
+      "Δ(name at ciderui ls − apple.com cut at apple.com ls), em per character\n" +
+      "size weight           system-ui           the stack\n" +
+      "  17    400             +0.0030             -0.0010\n" +
+      "  40    600             +0.0000             +0.0002\n" +
+      "worst |Δ| system-ui: 0.0030em OUTSIDE 0.0015\n" +
+      "worst |Δ| the stack (-apple-system, Inter): 0.0010em within 0.0015\n" +
+      "PASS: the kit's font stack at ciderui's letter-spacing lands on apple.com's widths\n",
+  );
+  // 1.044px over 58 characters at 12px is 0.0015em a character, the tolerance itself
+  const edge = analyzeVerify(
+    "Chrome",
+    { browser: "Chrome", ua: "", rows: [row({ size: 12, weight: 400, fams: { [kit]: 1.044 } })] },
+    kit,
+    [kit],
+  );
+  assert.equal(edge.pass, false);
+  assert.ok(edge.report.includes("worst |Δ| the stack (-apple-system, Inter): 0.0015em OUTSIDE 0.0015\n"));
+});
+
+test("inter reports Inter's distance and the letter-spacing it would need, and fails where it drew nothing", () => {
+  const got = analyzeInter("Safari", {
+    browser: "Safari",
+    ua: "Safari/1.0",
+    rows: [
+      row({ size: 17, weight: 400, web: 500, inter: 495.07, inter0: 501.972, web0: 500 }),
+      row({ size: 40, weight: 600, web: 500, inter: 502.32, inter0: 495.36, web0: 500 }),
+    ],
+  });
+  assert.equal(got.pass, true);
+  assert.equal(
+    got.report,
+    "\nSafari\nSafari/1.0\n" +
+      "size weight  Δ(Inter at ciderui ls − apple.com)  Inter alone: ls to land on apple.com\n" +
+      "  17    400                            -0.0050                               -0.0240\n" +
+      "  40    600                            +0.0010                               +0.0020\n" +
+      "worst |Δ| Inter at ciderui's letter-spacing: 0.0050em a character\n",
+  );
+  const undrawn = analyzeInter("Safari", {
+    browser: "Safari",
+    ua: "",
+    rows: [
+      row({ size: 17, weight: 400, web: 500, inter: 500, web0: 500 }),
+      row({ size: 40, weight: 600, web: 500, inter: 500, inter0: 495.36, web0: 500 }),
+    ],
+  });
+  assert.equal(undrawn.pass, false);
+});
+
+test("the page's arguments are written as its scripts read them", () => {
+  assert.equal(
+    JSON.stringify(
+      tableArgument([
+        { size: 12, em: -0.0105 },
+        { size: 14, em: 0.5 },
+      ]),
+    ),
+    `{"12":-0.0105,"14":0.5}`,
+  );
+  const got = JSON.stringify(scaleArgument());
+  assert.ok(got.startsWith(`{"12":["Text",-0.01],"14":["Text",-0.016],`), got);
+  assert.ok(got.endsWith(`,"96":["Display",-0.015]}`), got);
+});
+
+test("a result's widths are numbers, one not read (absent, or null as the page writes NaN) 0", () => {
+  const got = parseResult(
+    { browser: "Safari", ua: "Safari/1.0", rows: [{ size: 17, weight: 400, sys: 500, fams: { "system-ui": null } }] },
+    "a result",
+  );
+  assert.deepEqual(got, {
+    browser: "Safari",
+    ua: "Safari/1.0",
+    rows: [row({ size: 17, weight: 400, sys: 500, fams: { "system-ui": 0 } })],
+  });
+  assert.throws(() => parseResult({ rows: [{ size: "17" }] }, "a result"), {
+    message: "a result: rows[0]: size is not a number",
+  });
+  assert.throws(() => parseResult({ browser: "Safari" }, "a result"), { message: "a result: no object with rows" });
+});
+
+test("a run's record is the browser, the date, then what the page handed back, indented one space", () => {
+  const text = recordText("safari 27.2 on macOS 27.2", "2026-12-11T00:00:00.000Z", { ua: "UA", rows: [] });
+  assert.equal(
+    text,
+    '{\n "browser": "safari 27.2 on macOS 27.2",\n "date": "2026-12-11T00:00:00.000Z",\n "ua": "UA",\n "rows": []\n}',
+  );
+  // each stored result has that shape: written again from its parts, it is its own bytes
+  for (const name of ["safari-measure", "chrome-verify", "firefox-inter"]) {
+    const stored = readFileSync(join(resultsDir, `${name}.json`), "utf8");
+    const { browser, date, ...got } = objectOf(JSON.parse(stored));
+    assert.equal(recordText(String(browser), String(date), got), stored, name);
+  }
+});
+
+function objectOf(value: unknown): Record<string, unknown> {
+  assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
+  return Object.fromEntries(Object.entries(value));
+}
+
+test("a browser is one of the five, named", () => {
+  assert.equal(browserOf("safari"), "safari");
+  assert.equal(browserOf("firefox"), "firefox");
+  assert.throws(() => browserOf(undefined), { message: "no browser: one of safari, ios, chrome, chromium, firefox" });
+  assert.throws(() => browserOf("edge"), { message: "browser edge: one of safari, ios, chrome, chromium, firefox" });
+});

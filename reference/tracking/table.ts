@@ -1,5 +1,5 @@
-// Ported by go run ./scripts/port-records from reference/tracking/table/table.go: the letter-spacing at each of
-// apple.com's sizes, ascending, in em (reference/tracking/MEASURED.md).
+// Written by node reference/tracking/probe.ts derive from the Safari and Chrome measurements: the letter-spacing at
+// each of apple.com's sizes, ascending, in em (reference/tracking/MEASURED.md).
 export const tracking: readonly { readonly size: number; readonly em: number }[] = [
   { size: 12, em: -0.0105 },
   { size: 14, em: -0.0058 },

@@ -156,7 +156,7 @@ async function serve(): Promise<Pages> {
   };
 }
 
-type Browser = Awaited<ReturnType<typeof remote>>;
+export type Browser = Awaited<ReturnType<typeof remote>>;
 
 // a window Safari cannot be given: the Mac's screen holds none so tall, or the iPhone's is its own
 class WindowRefused extends Error {}
@@ -301,6 +301,22 @@ export interface Session {
   readonly device?: string;
 }
 
+// a WebDriver session in Safari on the target, which the caller ends (deleteSession); the caller holds the screen's
+// lock (scripts/safari.ts's onScreen), as safaridriver drives the one Safari
+export async function openSafari(session: Session): Promise<Browser> {
+  // safaridriver's own capabilities, which WebdriverIO's types do not name
+  const iPhone = {
+    browserName: "safari",
+    platformName: "iOS",
+    "safari:useSimulator": true,
+    ...(session.device === undefined ? {} : { "safari:deviceUDID": session.device }),
+  };
+  return remote({
+    logLevel: "error",
+    capabilities: session.target === "mac" ? { browserName: "safari" } : iPhone,
+  });
+}
+
 // every case of the parts' look tables read in one Safari session
 export async function runSafari(session: Session, files: readonly string[]): Promise<Tally> {
   const looks = await collect(async () => {
@@ -310,17 +326,7 @@ export async function runSafari(session: Session, files: readonly string[]): Pro
   });
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
   const pages = await serve();
-  // safaridriver's own capabilities, which WebdriverIO's types do not name
-  const iPhone = {
-    browserName: "safari",
-    platformName: "iOS",
-    "safari:useSimulator": true,
-    ...(session.device === undefined ? {} : { "safari:deviceUDID": session.device }),
-  };
-  const browser = await remote({
-    logLevel: "error",
-    capabilities: session.target === "mac" ? { browserName: "safari" } : iPhone,
-  });
+  const browser = await openSafari(session);
   try {
     for (const look of looks) {
       for (const testCase of look.cases) {

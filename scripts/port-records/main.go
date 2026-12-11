@@ -2,11 +2,10 @@
 // last (stage 5, after which the TypeScript records are the records): reference/apple.com/records/<page>.ts, each
 // apple.com probe a look or a sweep reads (record(<page>, "<probe>", …), <page> imported from there) from
 // reference/apple.com/results, whole and at every width it was read at; reference/asc/records/<page>.ts, each App Store
-// Connect probe (asc(<page>, "<probe>")) from reference/asc/results; reference/asc/records/tokens.ts, each toolkit token
-// a reader names in a string literal, or every token whose name a literal ending in "-" starts (a sweep walking the
-// palette), in the record's order, where it imports tokens from there; and reference/tracking/table.ts, the tracking
-// table. A reader is a components/**/*.look.ts or a test/**/*.ts but the harness's own (test/harness/, whose unit tests
-// read pages of their own).
+// Connect probe (asc(<page>, "<probe>")) from reference/asc/results; and reference/asc/records/tokens.ts, each toolkit
+// token a reader names in a string literal, or every token whose name a literal ending in "-" starts (a sweep walking
+// the palette), in the record's order, where it imports tokens from there. A reader is a components/**/*.look.ts or a
+// test/**/*.ts but the harness's own (test/harness/, whose unit tests read pages of their own).
 package main
 
 import (
@@ -26,7 +25,6 @@ import (
 	"github.com/at-least/ciderui/internal/reference"
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
 	asc "github.com/at-least/ciderui/reference/asc/results"
-	"github.com/at-least/ciderui/reference/tracking/table"
 )
 
 var (
@@ -76,28 +74,7 @@ func run() error {
 			return err
 		}
 	}
-	return writeTracking(repo.Root, filepath.Join(repo.Root, "reference", "tracking", "table.ts"))
-}
-
-// the tracking table as TypeScript, which the sweeps read beside the Go table reference/tracking derives: written
-// whole on every run, as it is one table, not probes a reader picks, until reference/tracking's derive writes it
-func writeTracking(root, path string) error {
-	if err := os.WriteFile(path, []byte(trackingTS()), 0o644); err != nil {
-		return err
-	}
-	return prettier(root, path)
-}
-
-func trackingTS() string {
-	var b strings.Builder
-	b.WriteString("// Ported by go run ./scripts/port-records from reference/tracking/table/table.go: the letter-spacing at each of\n")
-	b.WriteString("// apple.com's sizes, ascending, in em (reference/tracking/MEASURED.md).\n")
-	b.WriteString("export const tracking: readonly { readonly size: number; readonly em: number }[] = [\n")
-	for _, row := range table.CUITracking {
-		fmt.Fprintf(&b, "  { size: %d, em: %s },\n", row.Size, num(row.Em))
-	}
-	b.WriteString("];\n")
-	return b.String()
+	return nil
 }
 
 // the records are TypeScript the gate's prettier holds

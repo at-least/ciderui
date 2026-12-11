@@ -122,7 +122,7 @@ export function chooseDevice(
 }
 
 // this checkout's device, created if it is not there, booted, light, Safari's remote automation on
-function device(): string {
+export function device(): string {
   const name = deviceName(root);
   const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
   const chosen = chooseDevice(parseSimctl(listed), name);
@@ -186,8 +186,8 @@ export function holdLight(marker: string, appearance: Appearance, owner: string)
 }
 
 // one run on the Mac's screen at a time: the lock every project's macOS UI tests take (the mini's xcodebuild, by
-// /usr/bin/lockf, which is flock(2)), and internal/probe's Safari probes, as XCUITest clicks the one screen, a run
-// switches the Mac's appearance and a Safari session quits a Safari another runs
+// /usr/bin/lockf, which is flock(2)), internal/probe's Safari probes and reference/tracking/probe.ts's Safari runs, as
+// XCUITest clicks the one screen, a run switches the Mac's appearance and a Safari session quits a Safari another runs
 export const screenLockPath = join(homedir(), "Library", "Caches", "macos-ui-tests.lock");
 
 // holds the lock at path until the returned release, saying so through waiting while another holds it. A child lockf
@@ -274,28 +274,31 @@ function report(target: Target, tally: Tally): void {
   );
 }
 
+// this Mac's screen, as a run on it holds it: owner names the run in the marker a dark Mac held light leaves
+export function macScreen(owner: string, light: boolean): Screen {
+  return { lock: screenLockPath, marker: appearanceMarker, appearance: macAppearance, light, owner };
+}
+
+// whether this Mac's screen is locked, where Safari draws no frame and takes no input
+export function macScreenLocked(): boolean {
+  return screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]));
+}
+
+export const lockedScreen =
+  "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown";
+
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const target: Target = args.includes("--ios") ? "ios" : "mac";
   const parts = args.filter((arg) => arg !== "--ios");
   const files = lookFiles(parts);
   buildDist();
-  const screen: Screen = {
-    lock: screenLockPath,
-    marker: appearanceMarker,
-    appearance: macAppearance,
-    light: target === "mac",
-    owner: `npm run safari in ${root}, pid ${String(process.pid)}`,
-  };
+  const screen = macScreen(`npm run safari in ${root}, pid ${String(process.pid)}`, target === "mac");
   const tally = await onScreen(screen, async () =>
-    screenLocked(run("ioreg", ["-n", "Root", "-d1", "-a"]))
-      ? undefined
-      : runSafari(target === "mac" ? { target } : { target, device: device() }, files),
+    macScreenLocked() ? undefined : runSafari(target === "mac" ? { target } : { target, device: device() }, files),
   );
   if (tally === undefined) {
-    console.error(
-      "safari: the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown",
-    );
+    console.error(`safari: ${lockedScreen}`);
     process.exit(1);
   }
   report(target, tally);

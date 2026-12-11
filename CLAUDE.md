@@ -31,8 +31,9 @@ is written for agents.
   (`test/**/*.ts` but `test/harness/`) read from the Go records: `reference/apple.com/records/` (the
   probes of `record(...)` calls of a page imported from there), `reference/asc/records/` (of
   `asc(...)` calls) and its `tokens.ts` (each toolkit token a reader names in a string literal, and
-  every one a literal ending in `-` starts), and `reference/tracking/table.ts`. Run after a reader
-  names a new probe or token.
+  every one a literal ending in `-` starts). Run after a reader names a new probe or token.
+- `node reference/tracking/probe.ts derive|tables|analyze|run` — the tracking probe
+  (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML's checkout beside this one,

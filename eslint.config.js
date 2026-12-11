@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-// the .js under reference/ are scripts the Go probes put into a page
+// the .js under reference/ are scripts a probe puts into a page
 export default defineConfig(
   {
     ignores: ["node_modules/", "swift/", ".build/", "test-results/", "dist/", "zola/", "reference/**/*.js"],

@@ -1,0 +1,402 @@
+// What reference/tracking's probe reads and writes, apart from the browsers (probe.ts): apple.com's scale, the analyses
+// of a run's result, the table of ciderui's letter-spacing derived from the Safari and Chrome measurements (table.ts)
+// and MEASURED.md's two tables. A result is results/<browser>-<mode>.json, as a run wrote it.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export const here = import.meta.dirname;
+export const resultsDir = join(here, "results");
+export const tablePath = join(here, "table.ts");
+
+export interface ScaleEntry {
+  readonly size: number;
+  readonly cut: "Text" | "Display";
+  readonly letterSpacing: number;
+}
+
+// apple.com's scale (measured, ../apple.com/: the store's t- ladder and the home page's 56px): the size, the cut it
+// sets at that size, and its letter-spacing in em. 32px and 48px are the store's and the product page's (+0.004em,
+// -0.003em), not the home page's (+0.002em, -0.002em).
+export const scale: readonly ScaleEntry[] = [
+  { size: 12, cut: "Text", letterSpacing: -0.01 },
+  { size: 14, cut: "Text", letterSpacing: -0.016 },
+  { size: 17, cut: "Text", letterSpacing: -0.022 },
+  { size: 19, cut: "Display", letterSpacing: 0.012 },
+  { size: 21, cut: "Display", letterSpacing: 0.011 },
+  { size: 24, cut: "Display", letterSpacing: 0.009 },
+  { size: 28, cut: "Display", letterSpacing: 0.007 },
+  { size: 32, cut: "Display", letterSpacing: 0.004 },
+  { size: 40, cut: "Display", letterSpacing: 0 },
+  { size: 48, cut: "Display", letterSpacing: -0.003 },
+  { size: 56, cut: "Display", letterSpacing: -0.005 },
+  { size: 64, cut: "Display", letterSpacing: -0.009 },
+  { size: 80, cut: "Display", letterSpacing: -0.015 },
+  { size: 96, cut: "Display", letterSpacing: -0.015 },
+];
+
+export function scaleAt(size: number): ScaleEntry {
+  const entry = scale.find((one) => one.size === size);
+  if (entry === undefined) {
+    throw new Error(`tracking: no size ${String(size)} in the scale`);
+  }
+  return entry;
+}
+
+export const weights: readonly number[] = [400, 600];
+
+export const sample = "Sphinx of black quartz judge my vow 0123456789 AVATAR Wave";
+
+export const interFont = "fonts/inter-roman-latin.woff2";
+
+// decided before the run: system-ui matches apple.com's cut within 0.003em per character (apple.com's smallest
+// nonzero letter-spacing is 0.002em)
+export const tolerance = 0.003;
+
+// verify: decided before the run, the kit's own font stack (tokens.css's --cui-font, whichever of its names the
+// browser has: -apple-system in Safari, BlinkMacSystemFont in Chrome, which has no -apple-system) at ciderui's
+// letter-spacing within 0.0015em per character of apple.com's text (the table averages two weights and two browsers;
+// at 56px 0.0015em is 0.08px a character); each name read beside it, system-ui too, which derived it
+export const verifyTolerance = 0.0015;
+
+// tokens.css's --cui-font, and the names verify reads: the three system names, then the stack itself
+export function fontStack(tokensCSS: string): { stack: string; families: string[] } {
+  const match = /--cui-font:\s*([^;]+);/.exec(tokensCSS);
+  const stack = match?.[1];
+  if (stack === undefined) {
+    throw new Error("tokens.css: no --cui-font declaration");
+  }
+  return { stack, families: ["system-ui", "-apple-system", "BlinkMacSystemFont", stack] };
+}
+
+// a row of a run's result: each width in px, a width not read 0 (a mode reads some of them)
+export interface Row {
+  readonly size: number;
+  readonly weight: number;
+  readonly text: number;
+  readonly display: number;
+  readonly sys: number;
+  readonly fams: Readonly<Record<string, number>>;
+  readonly web: number;
+  readonly inter: number;
+  readonly inter0: number;
+  readonly web0: number;
+}
+
+export interface Result {
+  readonly browser: string;
+  readonly ua: string;
+  readonly rows: readonly Row[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// a width not read is 0, as is one the page could not read (NaN, which its JSON.stringify writes null)
+function numberAt(row: Record<string, unknown>, key: string, at: string): number {
+  const value = row[key];
+  if (value === undefined || value === null) {
+    return 0;
+  }
+  if (typeof value !== "number") {
+    throw new Error(`${at}: ${key} is not a number`);
+  }
+  return value;
+}
+
+// a run's result as the page handed it back, or as results/ holds it
+export function parseResult(json: unknown, at: string): Result {
+  if (!isRecord(json) || !Array.isArray(json["rows"])) {
+    throw new Error(`${at}: no object with rows`);
+  }
+  const rows = json["rows"].map((row: unknown, i): Row => {
+    const where = `${at}: rows[${String(i)}]`;
+    if (!isRecord(row)) {
+      throw new Error(`${where} is not an object`);
+    }
+    const fams: Record<string, number> = {};
+    const given = row["fams"];
+    if (given !== undefined) {
+      if (!isRecord(given)) {
+        throw new Error(`${where}: fams is not an object`);
+      }
+      for (const name of Object.keys(given)) {
+        fams[name] = numberAt(given, name, `${where}: fams`);
+      }
+    }
+    return {
+      size: numberAt(row, "size", where),
+      weight: numberAt(row, "weight", where),
+      text: numberAt(row, "text", where),
+      display: numberAt(row, "display", where),
+      sys: numberAt(row, "sys", where),
+      fams,
+      web: numberAt(row, "web", where),
+      inter: numberAt(row, "inter", where),
+      inter0: numberAt(row, "inter0", where),
+      web0: numberAt(row, "web0", where),
+    };
+  });
+  const text = (key: string): string => {
+    const value = json[key];
+    return typeof value === "string" ? value : "";
+  };
+  return { browser: text("browser"), ua: text("ua"), rows };
+}
+
+// what a run writes to results/<browser>-<mode>.json: the browser, the date and what the page handed back, in that
+// order, each level indented one space
+export function recordText(browser: string, date: string, got: object): string {
+  return JSON.stringify({ browser, date, ...got }, null, 1);
+}
+
+export function load(dir: string, name: string): Result {
+  const at = `results/${name}.json`;
+  return parseResult(JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8")), at);
+}
+
+export function find(result: Result, size: number, weight: number): Row {
+  const row = result.rows.find((one) => one.size === size && one.weight === weight);
+  if (row === undefined) {
+    throw new Error(`tracking: ${result.browser} has no row at ${String(size)}px and ${String(weight)}`);
+  }
+  return row;
+}
+
+const sampleCharacters = Array.from(sample).length;
+
+export function emDelta(pxDelta: number, size: number): number {
+  return pxDelta / (sampleCharacters * size);
+}
+
+export function cutDelta(row: Row, cut: ScaleEntry["cut"]): number {
+  return emDelta(row.sys - (cut === "Text" ? row.text : row.display), row.size);
+}
+
+export function signed(value: number): string {
+  return value >= 0 ? `+${value.toFixed(4)}` : value.toFixed(4);
+}
+
+// padded to a width in characters
+export function padStart(text: string, width: number): string {
+  return " ".repeat(Math.max(0, width - Array.from(text).length)) + text;
+}
+
+export function padEnd(text: string, width: number): string {
+  return text + " ".repeat(Math.max(0, width - Array.from(text).length));
+}
+
+export interface Analysis {
+  readonly pass: boolean;
+  readonly report: string;
+}
+
+export function analyze(label: string, measured: Result): Analysis {
+  let out = `\n${label}\n${measured.ua}\n`;
+  out += "size weight cut      apple-ls  Δ(sys−cut)em  Δ(sys−Text)  Δ(sys−Display)  ok\n";
+  let pass = true;
+  for (const row of measured.rows) {
+    const { cut, letterSpacing } = scaleAt(row.size);
+    const delta = cutDelta(row, cut);
+    const ok = Math.abs(delta) < tolerance;
+    pass &&= ok;
+    out += `${[
+      padStart(String(row.size), 4),
+      padStart(String(row.weight), 6),
+      padEnd(cut, 8),
+      padStart(signed(letterSpacing), 8),
+    ].join(" ")}  ${[
+      padStart(signed(delta), 12),
+      padStart(signed(emDelta(row.sys - row.text, row.size)), 11),
+      padStart(signed(emDelta(row.sys - row.display, row.size)), 14),
+      ok ? "yes" : "NO",
+    ].join("  ")}\n`;
+  }
+  out += pass
+    ? `PASS: system-ui within ${String(tolerance)}em of apple.com's cut at every size\n`
+    : `FAIL: system-ui off apple.com's cut by ${String(tolerance)}em or more somewhere\n`;
+  return { pass, report: out };
+}
+
+export function analyzeVerify(label: string, measured: Result, stack: string, families: readonly string[]): Analysis {
+  let out = `\n${label}\n${measured.ua}\n`;
+  out += "Δ(name at ciderui ls − apple.com cut at apple.com ls), em per character\n";
+  out += "size weight";
+  for (const family of families) {
+    out += padStart(family === stack ? "the stack" : family, 20);
+  }
+  out += "\n";
+  const worst = new Map<string, number>();
+  for (const row of measured.rows) {
+    let cells = "";
+    for (const family of families) {
+      // an unread name is NaN: its column prints NaN and the run fails
+      const delta = emDelta((row.fams[family] ?? NaN) - row.web, row.size);
+      worst.set(family, Math.max(worst.get(family) ?? 0, Math.abs(delta)));
+      cells += padStart(signed(delta), 20);
+    }
+    out += `${padStart(String(row.size), 4)} ${padStart(String(row.weight), 6)}${cells}\n`;
+  }
+  for (const family of families) {
+    const name = family === stack ? `the stack (${stack})` : family;
+    const at = worst.get(family) ?? 0;
+    out += `worst |Δ| ${name}: ${at.toFixed(4)}em ${at < verifyTolerance ? "within" : "OUTSIDE"} ${String(verifyTolerance)}\n`;
+  }
+  const pass = (worst.get(stack) ?? 0) < verifyTolerance;
+  out += pass
+    ? "PASS: the kit's font stack at ciderui's letter-spacing lands on apple.com's widths\n"
+    : "FAIL: the kit's font stack at ciderui's letter-spacing misses apple.com's widths\n";
+  return { pass, report: out };
+}
+
+// inter: no pass mark for the distance, which is what is being measured; the run fails only if Inter did not load
+// (inter.js throws) or drew nothing
+export function analyzeInter(label: string, measured: Result): Analysis {
+  let out = `\n${label}\n${measured.ua}\n`;
+  out += "size weight  Δ(Inter at ciderui ls − apple.com)  Inter alone: ls to land on apple.com\n";
+  let drew = true;
+  let worst = -Infinity;
+  for (const row of measured.rows) {
+    drew &&= row.inter0 > 0;
+    const delta = emDelta(row.inter - row.web, row.size);
+    const own = scaleAt(row.size).letterSpacing - emDelta(row.inter0 - row.web0, row.size);
+    worst = Math.max(worst, Math.abs(delta));
+    out += `${padStart(String(row.size), 4)} ${padStart(String(row.weight), 6)}  ${padStart(signed(delta), 33)}  ${padStart(signed(own), 36)}\n`;
+  }
+  out += `worst |Δ| Inter at ciderui's letter-spacing: ${worst.toFixed(4)}em a character\n`;
+  return { pass: drew, report: out };
+}
+
+export const browsers = ["safari", "ios", "chrome", "chromium", "firefox"] as const;
+export type BrowserName = (typeof browsers)[number];
+
+// Playwright's Chromium and Firefox are read on Linux, in the image scripts/pw.ts names: the records' control
+export const linuxBrowsers: readonly BrowserName[] = ["chromium", "firefox"];
+
+export function browserOf(named: string | undefined): BrowserName {
+  const browser = browsers.find((one) => one === named);
+  if (browser === undefined) {
+    throw new Error(`${named === undefined ? "no browser" : `browser ${named}`}: one of ${browsers.join(", ")}`);
+  }
+  return browser;
+}
+
+export const modes = ["measure", "verify", "inter"] as const;
+export type Mode = (typeof modes)[number];
+
+// never a default, which would run measure over its record
+export function modeOf(named: string): Mode {
+  const mode = modes.find((one) => one === named);
+  if (mode === undefined) {
+    throw new Error(`${named === "" ? "no mode" : `mode ${named}`}: one of ${modes.join(", ")}`);
+  }
+  return mode;
+}
+
+export function analysis(
+  mode: Mode,
+  label: string,
+  measured: Result,
+  font: { stack: string; families: readonly string[] },
+): Analysis {
+  if (measured.rows.length === 0) {
+    throw new Error(`tracking: ${label} measured no rows`);
+  }
+  switch (mode) {
+    case "measure":
+      return analyze(label, measured);
+    case "verify":
+      return analyzeVerify(label, measured, font.stack, font.families);
+    case "inter":
+      return analyzeInter(label, measured);
+  }
+}
+
+export interface Tracking {
+  readonly size: number;
+  readonly em: number;
+}
+
+export interface Derived {
+  readonly rows: readonly Tracking[];
+  readonly maxGap: number;
+}
+
+// the letter-spacing system-ui needs per size: apple.com's value minus the measured Δ, averaged over both browsers and
+// both weights, kept to four places
+export function deriveTable(safari: Result, chrome: Result): Derived {
+  let maxGap = 0;
+  const rows = scale.map(({ size, cut, letterSpacing }) => {
+    const deltas: number[] = [];
+    for (const weight of weights) {
+      const sa = cutDelta(find(safari, size, weight), cut);
+      const ch = cutDelta(find(chrome, size, weight), cut);
+      maxGap = Math.max(maxGap, Math.abs(sa - ch));
+      deltas.push(sa, ch);
+    }
+    const mean = deltas.reduce((sum, delta) => sum + delta) / deltas.length;
+    return { size, em: Number((letterSpacing - mean).toFixed(4)) };
+  });
+  return { rows, maxGap };
+}
+
+// table.ts as derive writes it, the text prettier keeps
+export function tableText(rows: readonly Tracking[]): string {
+  return [
+    "// Written by node reference/tracking/probe.ts derive from the Safari and Chrome measurements: the letter-spacing at",
+    "// each of apple.com's sizes, ascending, in em (reference/tracking/MEASURED.md).",
+    "export const tracking: readonly { readonly size: number; readonly em: number }[] = [",
+    ...rows.map(({ size, em }) => `  { size: ${String(size)}, em: ${String(em)} },`),
+    "];",
+    "",
+  ].join("\n");
+}
+
+// what MEASURED.md's tables are made from: Safari's, Chrome's and iOS's measure runs and Safari's inter run
+export interface TableRuns {
+  readonly safari: Result;
+  readonly chrome: Result;
+  readonly ios: Result;
+  readonly inter: Result;
+}
+
+function em(value: number): string {
+  return `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(4)}`;
+}
+
+export function formatTables(runs: TableRuns, tracking: readonly Tracking[]): string {
+  const ciderui = new Map(tracking.map(({ size, em }) => [size, em]));
+  const measured = [runs.safari, runs.chrome, runs.ios];
+  let out =
+    "| size | apple.com cut | apple.com letter-spacing | Δ at 400 (Safari / Chrome / iOS) | Δ at 600 (Safari / Chrome / iOS) | ciderui letter-spacing |\n";
+  out += "| ---: | --- | ---: | ---: | ---: | ---: |\n";
+  for (const { size, cut, letterSpacing } of scale) {
+    const cells = weights.map((weight) =>
+      measured.map((result) => em(cutDelta(find(result, size, weight), cut))).join(" / "),
+    );
+    const ours = ciderui.get(size);
+    if (ours === undefined) {
+      throw new Error(`table.ts has no ${String(size)}`);
+    }
+    out += `| ${String(size)}px | ${cut} | ${em(letterSpacing)} | ${cells.join(" | ")} | ${em(ours)} |\n`;
+  }
+  out += "\n";
+  out += "| size | Δ at 400 | Δ at 600 | Inter alone at 400 | Inter alone at 600 |\n";
+  out += "| ---: | ---: | ---: | ---: | ---: |\n";
+  for (const { size, letterSpacing } of scale) {
+    const rows = weights.map((weight) => find(runs.inter, size, weight));
+    const deltas = rows.map((row) => em(emDelta(row.inter - row.web, size)));
+    const alone = rows.map((row) => em(letterSpacing - emDelta(row.inter0 - row.web0, size)));
+    out += `| ${String(size)}px | ${[...deltas, ...alone].join(" | ")} |\n`;
+  }
+  return out;
+}
+
+// the arguments a mode's page script (measure.js, verify.js, inter.js) is called with
+export function scaleArgument(): Record<string, [string, number]> {
+  return Object.fromEntries(scale.map(({ size, cut, letterSpacing }) => [String(size), [cut, letterSpacing]]));
+}
+
+export function tableArgument(rows: readonly Tracking[]): Record<string, number> {
+  return Object.fromEntries(rows.map(({ size, em }) => [String(size), em]));
+}

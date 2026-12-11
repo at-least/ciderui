@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/at-least/ciderui/reference/tracking/table"
 )
 
 func TestWalkPortsOnlyThePagesImportedFromTheRecords(t *testing.T) {
@@ -145,12 +143,5 @@ const a = record(page, "button", ["color"]);
 	}
 	if want := map[string]map[string]bool{"home": {"button": true}}; !maps.EqualFunc(read.apple, want, maps.Equal) {
 		t.Errorf("walk's apple = %v, want %v", read.apple, want)
-	}
-}
-
-func TestTrackingTSIsTheTableRowByRow(t *testing.T) {
-	text := trackingTS()
-	if !strings.Contains(text, "  { size: 17, em: 0.0029 },\n") || strings.Count(text, "{ size: ") != len(table.CUITracking) {
-		t.Errorf("trackingTS = %q, want a row a size of table.CUITracking", text)
 	}
 }

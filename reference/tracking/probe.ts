@@ -1,0 +1,212 @@
+// node reference/tracking/probe.ts <step>: how far system-ui's widths sit from apple.com's own cut (SF Pro Text, SF Pro
+// Display) at apple.com's sizes, and the letter-spacing that lands the kit's font stack on them (MEASURED.md). One step
+// a run:
+//
+//	run <browser> <mode>      the mode's script (<mode>.js) in https://www.apple.com/ in the browser, its result written
+//	                          to results/<browser>-<mode>.json, then analyzed; run by hand, as it changes the record
+//	analyze <browser> <mode>  that analysis of the result written before
+//	derive                    table.ts, ciderui's letter-spacing, from the Safari and Chrome measurements
+//	tables                    MEASURED.md's two tables, from results/ and table.ts
+//
+// The browsers: safari and ios through safaridriver (Safari's "Allow remote automation" on; ios on this checkout's
+// own simulator device), holding the Mac screen's lock as npm run safari does, in the Safari WebdriverIO opens (where
+// the Go probe this replaced quit a running Safari first and kept the display awake with caffeinate); chrome (the
+// installed Google Chrome) through Playwright on this Mac; chromium and firefox through Playwright on Linux, the
+// records' control, in the image scripts/pw.ts names with this checkout mounted writable:
+//
+//	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/tracking/probe.ts run chromium measure
+//
+// The modes: measure, verify, inter.
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium, firefox } from "@playwright/test";
+import { device, lockedScreen, macScreen, macScreenLocked, onScreen } from "../../scripts/safari.ts";
+import { chromiumArgs } from "../../test/harness/page.ts";
+import { root } from "../../test/harness/parts.ts";
+import { openSafari } from "../../test/safari/safari.ts";
+import { tracking } from "./table.ts";
+import {
+  analysis,
+  browserOf,
+  deriveTable,
+  fontStack,
+  formatTables,
+  here,
+  interFont,
+  linuxBrowsers,
+  load,
+  modeOf,
+  parseResult,
+  recordText,
+  resultsDir,
+  sample,
+  scale,
+  scaleArgument,
+  tableArgument,
+  tablePath,
+  tableText,
+  weights,
+} from "./tracking.ts";
+import type { BrowserName, Mode } from "./tracking.ts";
+
+function font(): { stack: string; families: string[] } {
+  return fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
+}
+
+// the mode's script, called with its arguments, as an expression whose value is a promise of the result
+function expression(mode: Mode): string {
+  const sizes = scale.map(({ size }) => size);
+  const args: Record<Mode, () => unknown[]> = {
+    measure: () => [sizes, weights, sample],
+    verify: () => [scaleArgument(), tableArgument(tracking), weights, sample, font().families],
+    inter: () => [
+      scaleArgument(),
+      tableArgument(tracking),
+      weights,
+      sample,
+      readFileSync(join(root, interFont)).toString("base64"),
+    ],
+  };
+  const source = readFileSync(join(here, `${mode}.js`), "utf8");
+  return `(async () => {\n${source}\nreturn ${mode}(...${JSON.stringify(args[mode]())});\n})()`;
+}
+
+interface Read {
+  readonly label: string;
+  readonly json: string;
+}
+
+const page = "https://www.apple.com/";
+
+async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: string): Promise<Read> {
+  const engine = name === "firefox" ? firefox : chromium;
+  const browser = await engine.launch(
+    name === "chrome" ? { channel: "chrome" } : name === "chromium" ? { args: [...chromiumArgs] } : {},
+  );
+  try {
+    const opened = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await opened.goto(page, { waitUntil: "load", timeout: 120_000 });
+    const json = await opened.evaluate(`${expr}.then((v) => JSON.stringify(v))`);
+    if (typeof json !== "string") {
+      throw new Error(`${name}: the page gave no JSON text`);
+    }
+    return { label: `${name} ${browser.version()} on ${process.platform}`, json };
+  } finally {
+    await browser.close();
+  }
+}
+
+async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
+  const screen = macScreen(`node reference/tracking/probe.ts in ${root}, pid ${String(process.pid)}`, false);
+  return onScreen(screen, async () => {
+    if (macScreenLocked()) {
+      throw new Error(`tracking: ${lockedScreen}`);
+    }
+    const browser = await openSafari(name === "safari" ? { target: "mac" } : { target: "ios", device: device() });
+    try {
+      await browser.setTimeout({ script: 120_000, pageLoad: 180_000 });
+      await browser.url(page);
+      const capabilities = browser.capabilities;
+      const platform = "safari:platformVersion" in capabilities ? String(capabilities["safari:platformVersion"]) : "";
+      const label =
+        `safari ${capabilities.browserVersion ?? ""} on ${capabilities.platformName ?? ""} ${platform}`.trim();
+      // Safari's Error.stack names its functions and never its message: a message the stack lacks is put before it
+      const reply: unknown = await browser.executeScript(
+        `return (${expr}).then((v) => ({ json: JSON.stringify(v) }), (e) => ({ error: e instanceof Error && e.stack && !e.stack.includes(e.message) ? String(e) + "\\n" + e.stack : String((e && e.stack) || e) }));`,
+        [],
+      );
+      if (typeof reply !== "object" || reply === null) {
+        throw new Error(`${name}: the page gave no reply`);
+      }
+      if ("error" in reply) {
+        throw new Error(`${name}: ${String(reply.error)}`);
+      }
+      if (!("json" in reply) || typeof reply.json !== "string") {
+        throw new Error(`${name}: the page gave no JSON text`);
+      }
+      return { label, json: reply.json };
+    } finally {
+      await browser.deleteSession();
+    }
+  });
+}
+
+// the analysis's font: the stack and its names, which verify alone reads
+function fontOf(mode: Mode): { stack: string; families: string[] } {
+  return mode === "verify" ? font() : { stack: "", families: [] };
+}
+
+async function run(name: BrowserName, mode: Mode): Promise<boolean> {
+  if (linuxBrowsers.includes(name) && process.platform !== "linux") {
+    throw new Error(
+      `tracking: ${name} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${name} ${mode}`,
+    );
+  }
+  const expr = expression(mode);
+  const read = name === "safari" || name === "ios" ? await viaSafari(name, expr) : await viaPlaywright(name, expr);
+  const got: unknown = JSON.parse(read.json);
+  if (typeof got !== "object" || got === null || Array.isArray(got)) {
+    throw new Error(`${mode}() gave no object`);
+  }
+  writeFileSync(join(resultsDir, `${name}-${mode}.json`), recordText(read.label, new Date().toISOString(), got));
+  const { pass, report } = analysis(mode, read.label, parseResult(got, `${name} ${mode}`), fontOf(mode));
+  process.stdout.write(report);
+  return pass;
+}
+
+function reanalyze(name: BrowserName, mode: Mode): boolean {
+  const measured = load(resultsDir, `${name}-${mode}`);
+  const { pass, report } = analysis(mode, measured.browser, measured, fontOf(mode));
+  process.stdout.write(report);
+  return pass;
+}
+
+function derive(): boolean {
+  const safari = load(resultsDir, "safari-measure");
+  const chrome = load(resultsDir, "chrome-measure");
+  const derived = deriveTable(safari, chrome);
+  console.log(`${safari.browser} | ${chrome.browser}`);
+  console.log(`max |Δ safari − Δ chrome| over all sizes and weights: ${derived.maxGap.toFixed(5)} em`);
+  console.log(`letter-spacing for system-ui (em): ${JSON.stringify(tableArgument(derived.rows))}`);
+  writeFileSync(tablePath, tableText(derived.rows));
+  execFileSync("npx", ["prettier", "--log-level=warn", "--write", tablePath], { cwd: root, stdio: "inherit" });
+  return true;
+}
+
+function tables(): boolean {
+  const runs = {
+    safari: load(resultsDir, "safari-measure"),
+    chrome: load(resultsDir, "chrome-measure"),
+    ios: load(resultsDir, "ios-measure"),
+    inter: load(resultsDir, "safari-inter"),
+  };
+  process.stdout.write(formatTables(runs, tracking));
+  return true;
+}
+
+async function main(step: string | undefined, browser: string | undefined, mode: string | undefined): Promise<boolean> {
+  switch (step) {
+    case "run":
+      return run(browserOf(browser), modeOf(mode ?? ""));
+    case "analyze":
+      return reanalyze(browserOf(browser), modeOf(mode ?? ""));
+    case "derive":
+      return derive();
+    case "tables":
+      return tables();
+    default:
+      console.error("usage: node reference/tracking/probe.ts run|analyze <browser> <mode> | derive | tables");
+      process.exit(2);
+  }
+}
+
+if (import.meta.main) {
+  const [step, browser, mode] = process.argv.slice(2);
+  try {
+    process.exit((await main(step, browser, mode)) ? 0 : 1);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}
