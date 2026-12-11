@@ -1,13 +1,13 @@
 //go:build browser
 
 // The kit's rules that hold for every part, read off every example, not listed
-// per part: a new part is held to them with no line of its own.
+// per part: a new part is held to them with no line of its own. Rule 5 is
+// test/stylesheets/'s, read off the built sheets.
 package rules
 
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,32 +20,6 @@ import (
 	apple "github.com/at-least/ciderui/reference/apple.com/results"
 	"github.com/at-least/ciderui/reference/tracking/table"
 )
-
-// rule 5: what (hover: hover) gates, a touch screen never matches
-// (internal/browser fails a touch page where it does)
-func hoverOutsideItsQuery(text string) []string {
-	var enclosing, found []string
-	start := 0
-	for i := 0; i < len(text); i++ {
-		switch text[i] {
-		case '{':
-			prelude := strings.TrimSpace(text[start:i])
-			enclosing = append(enclosing, prelude)
-			if !strings.HasPrefix(prelude, "@") && strings.Contains(prelude, ":hover") && !slices.ContainsFunc(enclosing, func(p string) bool { return strings.Contains(p, "(hover:hover)") }) {
-				found = append(found, prelude)
-			}
-			start = i + 1
-		case '}':
-			if len(enclosing) > 0 {
-				enclosing = enclosing[:len(enclosing)-1]
-			}
-			start = i + 1
-		case ';':
-			start = i + 1
-		}
-	}
-	return found
-}
 
 const keyboardReachable = `a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"])`
 
@@ -201,17 +175,6 @@ func readTurn(repo kit.Repo, b *browser.Browser, worker int, examples []example,
 		}
 	}
 	return nil
-}
-
-func TestEveryHoverRuleASetShipsSitsInsideAHoverQuery(t *testing.T) {
-	repo := harness.Repo(t)
-	for _, set := range kit.Sets {
-		css, err := repo.Shipped(set.Name)
-		if err != nil {
-			t.Fatal(err)
-		}
-		check.Equal(t, set.Name+": every :hover sits inside (hover: hover) (rule 5)", strings.Join(hoverOutsideItsQuery(css), " | "), "")
-	}
 }
 
 func TestEveryExamplesColorsHoldStillItsTextTracksAsFittedAndItsControlsDrawTheOneFocusRing(t *testing.T) {

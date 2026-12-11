@@ -8,7 +8,8 @@ import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
 import config from "../../playwright.config.ts";
 import { skipped } from "./look.ts";
-import { chromiumArgs, html, root } from "./page.ts";
+import { chromiumArgs, html } from "./page.ts";
+import { parts, root, sets } from "./parts.ts";
 import { plan } from "./plan.ts";
 import { readValues } from "./read.ts";
 import { summary } from "./reporter.ts";
@@ -180,17 +181,19 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
 });
 
 test("a part's proof is its look table, and no part keeps a Go test or a golden record", () => {
-  for (const set of ["site", "console"]) {
-    const dirs = readdirSync(join(root, "components", set), { withFileTypes: true }).filter((entry) =>
-      entry.isDirectory(),
+  for (const part of parts()) {
+    assert.ok(existsSync(join(root, part.dir, `${part.name}.look.ts`)), `${part.dir} has no ${part.name}.look.ts`);
+    const stale = readdirSync(join(root, part.dir)).filter(
+      (file) => file.endsWith("_test.go") || file.startsWith("golden"),
     );
-    for (const { name: part } of dirs) {
-      const dir = join(root, "components", set, part);
-      assert.ok(existsSync(join(dir, `${part}.look.ts`)), `components/${set}/${part} has no ${part}.look.ts`);
-      const stale = readdirSync(dir).filter((file) => file.endsWith("_test.go") || file.startsWith("golden"));
-      assert.deepEqual(stale, [], `components/${set}/${part} keeps ${stale.join(", ")}: decision 102 deleted them`);
-    }
+    assert.deepEqual(stale, [], `${part.dir} keeps ${stale.join(", ")}: decision 102 deleted them`);
   }
+});
+
+test("the parts are listed by name across both sets, a set's sheet importing them in that order (decision 22)", () => {
+  const names = parts().map((part) => part.name);
+  assert.deepEqual(names, names.toSorted());
+  assert.ok(new Set(parts().map((part) => part.set)).size === sets.length, "a set lists no part");
 });
 
 test("an example is written in the page's language, a dark one inside a cui-dark section", () => {

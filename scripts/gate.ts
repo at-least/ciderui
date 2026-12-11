@@ -1,6 +1,6 @@
 // npm run gate: the TypeScript half's gate, in order, each step's output shown only when it fails: tsc, eslint,
-// prettier, the harness's unit tests, npm audit, the records ported from the Go records (until the Go records go), dist/ (the
-// Swift kit's tests read it), the Swift kit's gate, then the looks and sweeps in Playwright's image, Chromium and WebKit.
+// prettier, dist/ (the unit tests and the Swift kit's tests read it), the harness's unit tests, npm audit, the records
+// ported from the Go records (until the Go records go), the Swift kit's gate, then the looks and sweeps in Playwright's image, Chromium and WebKit.
 import { spawnSync } from "node:child_process";
 import { playwright, root } from "./pw.ts";
 
@@ -17,6 +17,7 @@ const steps: readonly Step[] = [
   { name: "tsc", command: ["npx", "tsc", "-p", "."], mend: "fix the types it names" },
   { name: "eslint", command: ["npx", "eslint", "--max-warnings=0", "."], mend: "fix what it names" },
   { name: "prettier", command: ["npx", "prettier", "--check", "."], mend: "npx prettier --write ." },
+  { name: "dist", command: ["node", "scripts/dist.ts"], mend: "Tailwind refused a stylesheet: its error is above" },
   { name: "unit", command: ["node", "--test", "test/**/*.test.ts"], mend: "fix what the failing test names" },
   {
     name: "audit",
@@ -35,7 +36,6 @@ const steps: readonly Step[] = [
     passes: (stdout) => stdout.split("\n").every((line) => line === "" || line[1] === " "),
     mend: "go run ./scripts/port-records wrote the records above anew: look at the change and git add it with the look table that reads it",
   },
-  { name: "dist", command: ["node", "scripts/dist.ts"], mend: "Tailwind refused a stylesheet: its error is above" },
   { name: "swift", command: ["swift/scripts/gate.sh"], mend: "the Swift kit's gate: its output is above" },
 ];
 

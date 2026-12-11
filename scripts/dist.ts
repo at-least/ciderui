@@ -3,28 +3,9 @@
 // of the parts' @utility rules, and every utility an example writes (decision 34). pw.ts runs it before each run, so a
 // run reads the stylesheets as the tree's CSS makes them.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-const root = join(import.meta.dirname, "..");
-const sets = ["site", "console"] as const;
-
-interface Part {
-  readonly set: string;
-  readonly name: string;
-  readonly dir: string;
-}
-
-// sorted by name across both sets: the import order of equal-specificity rules
-function parts(): Part[] {
-  return sets
-    .flatMap((set) =>
-      readdirSync(join(root, "components", set), { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => ({ set, name: entry.name, dir: `components/${set}/${entry.name}` })),
-    )
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-}
+import { parts, root, sets } from "../test/harness/parts.ts";
 
 function utilities(sheet: string): string[] {
   return [...readFileSync(join(root, sheet), "utf8").matchAll(/^@utility (cui-[\w-]+)/gm)].map(([, name = ""]) => name);

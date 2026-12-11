@@ -1,80 +1,10 @@
 package ciderui
 
 import (
-	"os"
-	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
 )
-
-func partStylesheets(t *testing.T) []string {
-	t.Helper()
-	paths, err := filepath.Glob("components/*/*/*.css")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(paths) == 0 {
-		t.Fatal("the repository holds no part's stylesheet")
-	}
-	return paths
-}
-
-// a stylesheet read from the working tree, where the sources alone are: the module embeds theme.css,
-// utilities.css and the built dist, which every test reads through css or Assets
-func source(t *testing.T, path string) string {
-	t.Helper()
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(raw)
-}
-
-func TestNoPartHasAHeader(t *testing.T) {
-	for _, p := range partStylesheets(t) {
-		if strings.HasPrefix(strings.TrimSpace(source(t, p)), "/*") {
-			t.Errorf("%s opens with a comment", p)
-		}
-	}
-}
-
-func TestTypeStepsAtTheMdBreakpoint(t *testing.T) {
-	md := regexp.MustCompile(`--breakpoint-md: (\d+px);`).FindStringSubmatch(css("theme.css"))[1]
-	steps := regexp.MustCompile(`width >= (\d+px)`).FindAllStringSubmatch(source(t, "type.css"), -1)
-	if len(steps) == 0 {
-		t.Fatal("type.css has no step")
-	}
-	for _, step := range steps {
-		if step[1] != md {
-			t.Errorf("type.css steps at %s, md: at %s", step[1], md)
-		}
-	}
-}
-
-func TestNoPartResetsItsMarginOverAContainer(t *testing.T) {
-	for _, path := range partStylesheets(t) {
-		text := source(t, path)
-		part := strings.TrimSuffix(filepath.Base(path), ".css")
-		at := strings.Index(text, "\n  .cui-"+part+" {\n")
-		if at < 0 {
-			continue
-		}
-		block, _, _ := strings.Cut(text[at+1:], "\n  }\n")
-		for _, line := range strings.Split(block, "\n") {
-			if line == "    margin: 0;" {
-				t.Errorf("%s: .cui-%s sets %s", path, part, strings.TrimSpace(line))
-			}
-		}
-	}
-}
-
-func TestBtnIconRuleAddsNoSpecificity(t *testing.T) {
-	if !strings.Contains(source(t, "components/site/btn/btn.css"), ":where(.cui-btn) > :where(*)") {
-		t.Error("components/site/btn/btn.css: .cui-btn's child fallback must sit behind :where(.cui-btn) > :where(*) (rule 4)")
-	}
-}
 
 func TestReadSelectorNamesTheKitsClassesAlone(t *testing.T) {
 	t.Parallel()

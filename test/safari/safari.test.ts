@@ -18,7 +18,7 @@ import {
 import type { Appearance } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
 import { collect, kit } from "../harness/look.ts";
-import { root } from "../harness/page.ts";
+import { root } from "../harness/parts.ts";
 import { plan } from "../harness/plan.ts";
 import type { Case, PlannedCase } from "../harness/plan.ts";
 import { caseSkipped, lookFiles, safariCheckSkipped, screenLocked, widthsIn } from "./safari.ts";

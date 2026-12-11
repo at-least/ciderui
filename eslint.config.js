@@ -2,19 +2,10 @@ import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-// the .js under reference/ and test/axe are scripts the Go probes and tests put into a page
+// the .js under reference/ are scripts the Go probes put into a page
 export default defineConfig(
   {
-    ignores: [
-      "node_modules/",
-      "swift/",
-      ".build/",
-      "test-results/",
-      "dist/",
-      "zola/",
-      "reference/**/*.js",
-      "test/axe/*.mjs",
-    ],
+    ignores: ["node_modules/", "swift/", ".build/", "test-results/", "dist/", "zola/", "reference/**/*.js"],
   },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

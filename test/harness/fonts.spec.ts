@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { open, root } from "./page.ts";
+import { open } from "./page.ts";
+import { root } from "./parts.ts";
 
 // page.ts answers the stylesheet's fonts from fonts/: a face it failed to answer would draw a fallback with no error
 test("every face of fonts/ loads from the kit's fonts, through page.ts's route", async ({ browser }) => {

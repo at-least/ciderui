@@ -5,7 +5,7 @@
 // with its reason, and every skip is counted in the run's report.
 import { createServer } from "node:http";
 import type { Server } from "node:http";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Key, remote } from "webdriverio";
@@ -14,7 +14,8 @@ import type { Driver } from "../harness/driver.ts";
 import { rest } from "../harness/input.ts";
 import { body, checkSkipped, collect, runCase } from "../harness/look.ts";
 import { judge } from "../harness/matcher.ts";
-import { defaultHeight, html, ready, root } from "../harness/page.ts";
+import { defaultHeight, html, ready } from "../harness/page.ts";
+import { parts, root } from "../harness/parts.ts";
 import type { Check, PlannedCase, PlannedLook } from "../harness/plan.ts";
 import type { Width } from "../harness/want.ts";
 
@@ -79,18 +80,16 @@ export function screenLocked(ioreg: string): boolean {
 
 // the parts a run reads: those named, each a directory of components/<set>/, or every one; a name of none refused
 export function lookFiles(names: readonly string[]): string[] {
-  const parts = ["site", "console"].flatMap((set) =>
-    readdirSync(join(root, "components", set)).map((name) => ({ name, dir: join(root, "components", set, name) })),
-  );
-  const unknown = names.filter((name) => !parts.some((part) => part.name === name));
+  const all = parts();
+  const unknown = names.filter((name) => !all.some((part) => part.name === name));
   if (unknown.length > 0) {
     throw new Error(
       `safari: no part ${unknown.join(", ")}: a part is a directory of components/site or components/console`,
     );
   }
-  return parts
+  return all
     .filter((part) => names.length === 0 || names.includes(part.name))
-    .map((part) => join(part.dir, `${part.name}.look.ts`));
+    .map((part) => join(root, part.dir, `${part.name}.look.ts`));
 }
 
 // a page and the faces it names, served from 127.0.0.1: each case's document at a path of its own, so none is cached

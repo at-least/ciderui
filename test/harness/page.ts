@@ -4,10 +4,8 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { failedFaces, listenForCancelledClicks, matchesMedia, playwrightDriver } from "./driver.ts";
 import type { Driver } from "./driver.ts";
 import { settle } from "./input.ts";
-
-export const root = join(import.meta.dirname, "..", "..");
-
-export type Set = "site" | "console";
+import { root } from "./parts.ts";
+import type { Set } from "./parts.ts";
 
 // Chromium on Linux hints each glyph to a whole pixel without it; apple.com's records and the Go tests' reads were
 // taken with it (reference/tracking/)

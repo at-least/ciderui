@@ -4,8 +4,9 @@ import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
 import { playwrightDriver } from "./driver.ts";
 import { focus, give, rest } from "./input.ts";
-import { defaultHeight as height, open, root } from "./page.ts";
-import type { Set } from "./page.ts";
+import { defaultHeight as height, open } from "./page.ts";
+import { root } from "./parts.ts";
+import type { Set } from "./parts.ts";
 import { computeTokens } from "./read.ts";
 
 // the harness's input and its in-page reads, on committed examples

@@ -6,7 +6,7 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { buildDist } from "./dist.ts";
-import { root } from "../test/harness/page.ts";
+import { root } from "../test/harness/parts.ts";
 import { lookFiles, runSafari, screenLocked } from "../test/safari/safari.ts";
 import type { Tally, Target } from "../test/safari/safari.ts";
 

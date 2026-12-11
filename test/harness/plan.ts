@@ -1,7 +1,9 @@
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { defaultHeight, root } from "./page.ts";
-import type { Lang, Set } from "./page.ts";
+import { defaultHeight } from "./page.ts";
+import { root } from "./parts.ts";
+import type { Lang } from "./page.ts";
+import type { Set } from "./parts.ts";
 import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
 
