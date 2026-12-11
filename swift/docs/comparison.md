@@ -1,7 +1,7 @@
 # ciderui's Go checks and where the Swift design catches them
 
-The Go kit is gone (decision 106); this is the record of its port, its Go names those of the tag go-last
-(`swift/docs/go-last-names.txt`, which `swift/scripts/go-last-names.sh` writes). ciderui's Go parts (`go/site`, `go/console`) checked at run time what Go's types cannot hold: each `need.*`,
+The Go kit is gone (decision 106); this is the record of its port, its Go names those of the tag go-last and the
+commits before it (`swift/docs/go-last-names.txt`, which `swift/scripts/go-last-names.sh` writes). ciderui's Go parts (`go/site`, `go/console`) checked at run time what Go's types cannot hold: each `need.*`,
 `attr.Dataset` and `panic` of a part, the document's, the `CheckMarkup` run and `ciderui check`'s `cui-` rule. This file
 maps each to where the Swift design catches it, then compares what each language's API can say.
 
@@ -156,7 +156,7 @@ trap in each element a part builds of them, not counted:
 
 ## The markup checks' rules
 
-ciderui's `CheckMarkup` (markup.go, with what it knows of each class read off the built stylesheets by sheet.go),
+ciderui's Go `CheckMarkup` (markup.go, with what it knows of each class read off the built stylesheets by sheet.go),
 which `site.Page`, `ConsolePage` and `example.Render` ran under `go test`, and `ciderui check` (exhaustruct and thtml's
 analyzer) refused markup by these rules. Each is sorted by where the Swift kit stands on it (decision 101):
 
@@ -165,7 +165,7 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 - **ported**: a Swift test, a TypedHTML trap where the value is made, TypedHTML's `check()`, a TypeScript test of
   this repository over the built stylesheets (decision 102), or CiderLint over a site's own sources at build (decision
   104) refuses it; the tests this kit adds were each seen failing on a planted break.
-- **dropped**: nothing refuses it, and the row says why. `CheckMarkup` read the whole page, including the elements a
+- **dropped**: nothing refuses it, and the row says why. Go's `CheckMarkup` read the whole page, including the elements a
   site built; no test in this repository sees a site's page, and TypedHTML's `check()` takes no kit rules (TypedHTML
   decision 44), so a site's half of a rule is CiderLint's where its sources show it and dropped where they do not.
 
@@ -210,8 +210,8 @@ analyzer) refused markup by these rules. Each is sorted by where the Swift kit s
 | 33 | thtml: a `role` or `aria-*` on an element ARIA in HTML gives none | TypedHTML's `check()` | ported |
 | 34 | thtml: Go's shapes: a literal without field names, `new`, a pointer, a part declared by embedding, a pointer receiver, an `HTML` method missing, a `Render` never called, a `FlowPart` used as a value, a `Group` that only adds a level | Go's; a Swift part is a struct of TypedHTML's part protocols, which the compiler holds | dropped |
 
-The parts' own refusals (`go/internal/need`, `attr.Dataset`, `document.Page`'s) are the two sets' tables above, a
-row each; `go/internal/glyph` refuses nothing; `go/internal/example`'s `Check` (an example equal to what its Go part writes) is the Swift gate's `swift run examples` step (decision 78). `ciderui check`'s other tests (`TestExitCodeIsThreeForADiagnosticAndOneForAFailure`
+The Go parts' own refusals (`go/internal/need`, `attr.Dataset`, `document.Page`'s) are the two sets' tables above, a
+row each; `go/internal/glyph` refuses nothing; `go/internal/example`'s `Check` (an example equal to what its Go part writes) is the Swift gate's `swift run examples` step (decision 78). `ciderui check`'s other Go tests (`TestExitCodeIsThreeForADiagnosticAndOneForAFailure`
 and the rest) are the tool's, not rules.
 
 ## Each part's API
@@ -279,7 +279,7 @@ and the rest) are the tool's, not rules.
   a field or a dialog, a message's data (decisions 95 and 96).
 - **Any key in a dataset.** Go's `thtml.Dataset` is a map a page fills; the Swift kit takes data only where a site
   needed it, through `ConsoleButton.ScriptData`.
-- **Checks over the whole markup.** `CheckMarkup` reads the rendered page's classes and `data-*`/`aria-*` values
+- **Checks over the whole markup.** Go's `CheckMarkup` reads the rendered page's classes and `data-*`/`aria-*` values
   against the stylesheets, a site's own elements among them; the Swift kit holds its own markup to those rules and,
   of a site's, only what CiderLint reads in its sources, a `cui-` name and a theme slot's utility (rows 2, 7 and 21 of
   "The markup checks' rules"; its dropped rows are the rest).

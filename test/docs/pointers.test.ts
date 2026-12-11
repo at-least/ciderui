@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { root, sets } from "../harness/parts.ts";
 
 // `go` stays: a document naming a .go path names what is gone
-const pathExtension = String.raw`\.(?:md|css|go|mjs|js|json|html|swift|yml|ts)`;
+const pathExtension = String.raw`\.(?:md|css|go|mjs|js|json|html|swift|yml|ts|sh|toml|txt)`;
 const backtickedPath = new RegExp("`([\\w./@*-]+(?:" + pathExtension + "|/))`", "g");
 const repositoryPath = new RegExp(
   String.raw`(?:^|[^\w./-])((?:components|reference|scripts|test|go|swift)/[\w./-]*` + pathExtension + String.raw`)\b`,

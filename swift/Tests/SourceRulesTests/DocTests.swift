@@ -18,38 +18,63 @@ private func swiftNames() throws -> SwiftNames {
   return try SwiftNames(sources: sources + [read(root.appendingPathComponent("Package.swift"))])
 }
 
-/// The Go kit is gone (decision 106): the Go names a document may cite are go-last's, as swift/scripts/go-last-names.sh
-/// writes them.
-private func goLastNames() throws -> Set<String> {
-  Set(
-    try read(root.appendingPathComponent("swift/docs/go-last-names.txt")).split(separator: "\n")
-      .map(String.init))
-}
-
-/// DESIGN.md's other sections also name withdrawn parts and the Go kit's names as history, which no code holds, so they
-/// are not read.
-func swiftSection(_ design: String) -> String {
-  let start = design.range(of: "\n## The Swift kit\n")
-  guard let start else { return "" }
-  let end = design.range(of: "\n## ", range: start.upperBound..<design.endIndex)
-  return String(design[start.lowerBound..<(end?.lowerBound ?? design.endIndex)])
-}
-
-@Test(arguments: ["DESIGN.md", "swift/docs/comparison.md"])
-func everyNameADocumentCitesExists(document: String) throws {
-  let go = try goLastNames()
-  #expect(
-    go.count > 100,
-    "swift/docs/go-last-names.txt holds \(go.count) names: run swift/scripts/go-last-names.sh")
-  var text = try read(root.appendingPathComponent(document))
-  if document == "DESIGN.md" {
-    text = swiftSection(text)
-    #expect(!text.isEmpty, "DESIGN.md lost its \"## The Swift kit\" heading")
+/// What a document may cite besides the Swift kit's names (decision 100). The Go kit is gone (decision 106): its names
+/// are those of go-last and the commits before it, as swift/scripts/go-last-names.sh writes them.
+private func otherNames() throws -> OtherNames {
+  let typeScript = try files(under: root, suffix: ".ts").map {
+    try read($0).replacing(#/\/\*(?s:.*?)\*\/|\/\/[^\n]*/#, with: "")
   }
-  let stale = try staleNames(text, swift: swiftNames(), go: go)
+  let stylesheets = try files(under: root, suffix: ".css").filter { !$0.path.contains("/dist/") }
+    .map { try read($0).replacing(#/\/\*(?s:.*?)\*\//#, with: "") }
+  return OtherNames(
+    typeScriptWords: Set(
+      typeScript.flatMap { $0.matches(of: #/[A-Za-z_$][A-Za-z0-9_$]*/#).map { String($0.output) } }),
+    typeScriptDeclared: Set(
+      typeScript.flatMap {
+        $0.matches(
+          of: #/\b(?:interface|type|class|enum|function|const|let)\s+([A-Za-z_$][A-Za-z0-9_$]*)/#
+        )
+        .map { String($0.output.1) }
+      }),
+    stylesheets: Set(
+      stylesheets.flatMap {
+        $0.matches(of: #/[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_][A-Za-z0-9_-]*)*/#).map {
+          String($0.output)
+        }
+      }),
+    rootFiles: Set(try FileManager.default.contentsOfDirectory(atPath: root.path)),
+    go: Set(
+      try read(root.appendingPathComponent("swift/docs/go-last-names.txt")).split(separator: "\n")
+        .map(String.init)))
+}
+
+/// The documents whose names are read, every section: the agents' (the rules under .claude among them) and README's.
+/// swift/scripts/go-last-names.sh reads the same.
+let documents =
+  ["DESIGN.md", "README.md", "CLAUDE.md", "swift/docs/comparison.md"]
+  + files(under: root.appendingPathComponent(".claude/rules"), suffix: ".md").map {
+    String($0.path.dropFirst(root.path.count + 1))
+  }
+
+@Test(arguments: documents)
+func everyNameADocumentCitesExists(document: String) throws {
+  let other = try otherNames()
+  #expect(
+    other.go.count > 100,
+    "swift/docs/go-last-names.txt holds \(other.go.count) names: run swift/scripts/go-last-names.sh"
+  )
+  let script = try read(root.appendingPathComponent("swift/scripts/go-last-names.sh"))
+  #expect(
+    script.contains(document.hasPrefix(".claude/rules/") ? ".claude/rules/*.md" : document),
+    "swift/scripts/go-last-names.sh does not read \(document): add it to its list of documents")
+  let text = try read(root.appendingPathComponent(document))
+  let stale = try staleNames(text, swift: swiftNames(), other: other)
   #expect(
     stale.map(\.description) == [],
-    "\(document) cites names the code lacks: fix each, or, a Go name of go-last, run swift/scripts/go-last-names.sh"
+    """
+    \(document) cites names the code lacks: fix each; a name gone is cited in a clause that says so (Go, go-last, \
+    withdrawn, gone) and, Go's, is in the Go kit's history (run swift/scripts/go-last-names.sh)
+    """
   )
 }
 
@@ -78,7 +103,7 @@ func everyNameADocumentCitesExists(document: String) throws {
     """
   ])
   let document = """
-    Prose cites `PillButton(label:action:)`, `.submit(disabled:)`, `.link(_:)`, `check()`, `site.Btn` and `hidden`.
+    Prose cites `PillButton(label:action:)`, `.submit(disabled:)`, `.link(_:)`, `check()` and `hidden`.
     Stale: `PillButtonX`, `PillButton(title:)`, `.submit(enabled:)`, `CallSite.text(of:named:)`,
     `TextField(name:title:)`, `TextField(other:)`, `PillButton.Action.submit(value:)`, `Pill
     Button`, then `NoSuchThing`.
@@ -87,14 +112,45 @@ func everyNameADocumentCitesExists(document: String) throws {
     |---|---|
     | `Btn` | `PillButton` |
     | `PillButton` | `Btn` |
+
+    1. **A live decision** names `Btn` and `site.Btn`. The Go kit's `site.Btn` went, `Btn` is gone, `NoSuchThing` too.
+    2. **Withdrawn by decision 1.** `Btn` and `NoSuchThing`.
+       Still withdrawn: `NoSuchThing`.
+    3. **Live again**: `Btn`; Go's `Btn`; `Btn` (Go's), `Btn`.
+    4. **Clauses**: (Go's `Btn`.) Then `Btn`. Of go-last: `Btn`! Withdrawn `Btn`? Go's `Btn`
+    - `Btn` alone in a list item.
+    5. **Withdrawn by decision 2**: `Btn`.
+
+    `Btn` after a blank line.
+    6. **Withdrawn by decision 3**: `Btn`.
+    ## A heading `Btn`
+
+    7. **Others**: `runCase` and `getBBox()`, `Driver`; not `runCase(of:)`, `Runner`, `.none` or `License`;
+    `CIDERUI_FIREFOX`, `PillButton.swift`, `GrayText`, `section.footnotes`, `LICENSE`.
+
+    ```text
+    `NoSuchThing`
+    ```
+    8. **A span over a list line**: `Pill
+    - Button`.
+    9. Gone: `Btn` (and `Btn`); `Btn`. Then `Btn`.
+    10. Names (the Go kit's `Btn`) and `Btn`.
     """
-  let got = staleNames(document, swift: swift, go: ["site", "Btn", "Check"])
+  let other = OtherNames(
+    typeScriptWords: ["runCase", "getBBox", "Runner"], typeScriptDeclared: ["Driver"],
+    stylesheets: ["GrayText", "none", "section.footnotes"], rootFiles: ["LICENSE"],
+    go: ["site", "Btn", "Check"])
+  let got = staleNames(document, swift: swift, other: other)
   #expect(
     got.map(\.description) == [
       "2: `PillButtonX`", "2: `PillButton(title:)`", "2: `.submit(enabled:)`",
       "2: `CallSite.text(of:named:)`", "3: `TextField(name:title:)`", "3: `TextField(other:)`",
       "3: `PillButton.Action.submit(value:)`", "3: `Pill\nButton`", "4: `NoSuchThing`",
-      "9: `PillButton`", "9: `Btn`",
+      "9: `PillButton`", "9: `Btn`", "11: `Btn`", "11: `site.Btn`", "11: `NoSuchThing`",
+      "14: `Btn`", "14: `Btn`", "14: `Btn`", "15: `Btn`", "16: `Btn`", "19: `Btn`", "21: `Btn`",
+      "23: `runCase(of:)`", "23: `Runner`", "23: `.none`", "23: `License`", "29: `Pill\n- Button`",
+      "31: `Btn`",
+      "32: `Btn`",
     ])
 }
 

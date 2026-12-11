@@ -125,10 +125,17 @@ struct SwiftNames {
   }
 }
 
-enum Citing {
+/// Where a span stands, which says what may hold the name it cites. A decision marked withdrawn is history kept whole,
+/// and its spans are not read.
+enum Citing: Equatable {
+  /// A table's column other than Go's: the Swift kit's.
   case swift
+  /// A table's Go column: the Go kit's, as of go-last and the commits before it.
   case go
-  case either
+  /// A clause that says nothing is gone: the code's now.
+  case live
+  /// A clause that says Go's or gone (`Go`, `go-last`, `withdrawn`, `gone`): the code's now or the Go kit's.
+  case history
 }
 
 struct StaleName: Equatable, CustomStringConvertible {
@@ -143,12 +150,14 @@ struct StaleName: Equatable, CustomStringConvertible {
 func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)] {
   var spans: [(Int, String, Citing)] = []
   var columns: [String] = []
-  var paragraph: [(line: Int, text: String)] = []
+  var paragraph: [(line: Int, text: String, withdrawn: Bool)] = []
+  var withdrawn = false
+  var fenced = false
   func endParagraph() {
-    let text = paragraph.map(\.text).joined(separator: "\n")
-    for (offset, span) in codeSpansOf(text) {
-      let line = paragraph[text[..<offset].filter { $0 == "\n" }.count].line
-      spans.append((line, span, .either))
+    let text = Array(paragraph.map(\.text).joined(separator: "\n"))
+    for (offset, span, citing) in clauseSpans(text) {
+      let line = paragraph[text[..<offset].filter { $0 == "\n" }.count]
+      if !line.withdrawn { spans.append((line.line, span, citing)) }
     }
     paragraph = []
   }
@@ -156,12 +165,24 @@ func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)
     .enumerated()
   {
     let text = String(line)
+    // a fenced block is code or a drawing, not a citing sentence
+    if text.trimmingCharacters(in: .whitespaces).hasPrefix("```") {
+      endParagraph()
+      fenced.toggle()
+      continue
+    }
+    if fenced { continue }
+    if text.trimmingCharacters(in: .whitespaces).isEmpty || text.hasPrefix("#") {
+      withdrawn = false
+    } else if text.prefixMatch(of: #/\d+\. /#) != nil {
+      withdrawn = text.prefixMatch(of: #/\d+\. \*\*Withdrawn/#) != nil
+    }
     guard text.hasPrefix("|") else {
       columns = []
       if text.trimmingCharacters(in: .whitespaces).isEmpty {
         endParagraph()
       } else {
-        paragraph.append((offset + 1, text))
+        paragraph.append((offset + 1, text, withdrawn))
       }
       continue
     }
@@ -173,11 +194,89 @@ func codeSpans(_ markdown: String) -> [(line: Int, span: String, citing: Citing)
     }
     for (place, cell) in cells.enumerated() {
       let citing: Citing = place < columns.count && columns[place] == "Go" ? .go : .swift
-      spans += codeSpansOf(cell).map { (offset + 1, $0.span, citing) }
+      spans += codeSpansOf(Array(cell)).map { (offset + 1, $0.span, citing) }
     }
   }
   endParagraph()
   return spans
+}
+
+/// A paragraph's code spans, each read as its clause says. A clause ends at a sentence's end (a period, a question or
+/// an exclamation mark that whitespace follows, or a parenthesis closing after one), at a semicolon, or where a list
+/// item or a heading starts its line. A parenthesis is a clause inside its own: the clause around it marks it, and it
+/// does not mark the clause around it (`(the Go kit's names)` beside today's names). A marked clause that ends in a
+/// colon marks the clauses of the list it starts, to the sentence's end ("Withdrawn: A; B"). So a word that
+/// marks history marks the names it speaks of, not every name of a decision's long sentence.
+private func clauseSpans(_ text: [Character]) -> [(offset: Int, span: String, citing: Citing)] {
+  struct Clause {
+    var words = ""
+    var spans: [Int] = []
+    // spans of the parentheses closed inside it, each with whether its own words marked it
+    var inner: [(span: Int, marked: Bool)] = []
+    // a list a marked clause's colon started
+    var listed = false
+    var marked: Bool {
+      listed
+        || words.contains(#/\bGo\b|\bgo-last\b|[Ww]ithdrawn|\b[Gg]one\b/#.wordBoundaryKind(.simple))
+    }
+  }
+  let spans = codeSpansOf(text)
+  var found: [(span: Int, marked: Bool)] = []
+  var clauses = [Clause()]
+  func close() {
+    let clause = clauses.removeLast()
+    let resolved =
+      clause.spans.map { ($0, clause.marked) }
+      + clause.inner.map { ($0.span, $0.marked || clause.marked) }
+    if clauses.isEmpty {
+      found += resolved
+    } else {
+      clauses[clauses.count - 1].inner += resolved
+    }
+  }
+  func restart(keepingList: Bool) {
+    let listed = keepingList && clauses[clauses.count - 1].listed
+    close()
+    clauses.append(Clause(listed: listed))
+  }
+  var next = 0
+  var index = 0
+  while index < text.count {
+    if next < spans.count, index == spans[next].offset {
+      clauses[clauses.count - 1].spans.append(next)
+      index = spans[next].end
+      next += 1
+      continue
+    }
+    let character = text[index]
+    let followedBySpace = index + 1 == text.count || text[index + 1].isWhitespace
+    switch character {
+    case "(":
+      clauses.append(Clause())
+    case ")" where clauses.count > 1:
+      close()
+      if followedBySpace, index > 0, ".?!".contains(text[index - 1]) {
+        restart(keepingList: false)
+      }
+    case _ where ".?!".contains(character) && followedBySpace:
+      restart(keepingList: false)
+    case ";":
+      restart(keepingList: true)
+    case ":":
+      if clauses[clauses.count - 1].marked { clauses[clauses.count - 1].listed = true }
+      clauses[clauses.count - 1].words.append(character)
+    case "\n" where String(text[(index + 1)...]).prefixMatch(of: #/\s*(?:\d+\.|[-*]|#+) /#) != nil:
+      while clauses.count > 1 { close() }
+      restart(keepingList: false)
+    default:
+      clauses[clauses.count - 1].words.append(character)
+    }
+    index += 1
+  }
+  while !clauses.isEmpty { close() }
+  return found.sorted { $0.span < $1.span }.map {
+    (spans[$0.span].offset, spans[$0.span].span, $0.marked ? .history : .live)
+  }
 }
 
 private func tableCells(_ row: String) -> [String] {
@@ -196,22 +295,48 @@ private func tableCells(_ row: String) -> [String] {
   return cells
 }
 
-private func codeSpansOf(_ text: String) -> [(offset: String.Index, span: String)] {
-  var spans: [(String.Index, String)] = []
-  var rest = Substring(text)
-  while let open = rest.firstIndex(of: "`") {
-    let fence = rest[open...].hasPrefix("``") ? "``" : "`"
-    let start = rest.index(open, offsetBy: fence.count)
-    guard let close = rest[start...].range(of: fence) else { break }
-    spans.append((open, String(rest[start..<close.lowerBound])))
-    rest = rest[close.upperBound...]
+/// Each code span, from the offset of its opening backquote to the end of its closing one.
+private func codeSpansOf(_ text: [Character]) -> [(offset: Int, end: Int, span: String)] {
+  var spans: [(Int, Int, String)] = []
+  var index = 0
+  while let open = text[index...].firstIndex(of: "`") {
+    let fence = open + 1 < text.count && text[open + 1] == "`" ? 2 : 1
+    let start = open + fence
+    var close = start
+    while close + fence <= text.count, text[close..<(close + fence)].contains(where: { $0 != "`" })
+    {
+      close += 1
+    }
+    guard close + fence <= text.count else { break }
+    spans.append((open, close + fence, String(text[start..<close])))
+    index = close + fence
   }
   return spans
 }
 
 let standardLibrary: Set<String> = ["precondition"]
 
-func staleNames(_ markdown: String, swift: SwiftNames, go: Set<String>) -> [StaleName] {
+/// A span ending in one of these is a path, which test/docs/pointers.test.ts holds.
+private let pathExtensions: Set<String> = [
+  "css", "go", "html", "js", "json", "md", "mjs", "sh", "swift", "toml", "ts", "txt", "yml",
+]
+
+/// What a document may cite besides the Swift kit's names.
+struct OtherNames {
+  /// The repository's TypeScript, its comments left out: `words`, any lowercase name alone or called with no labels
+  /// (`consoleSteps`, `getBBox()`); `declared`, a type, a function or a constant it declares (`Driver`).
+  var typeScriptWords: Set<String>
+  var typeScriptDeclared: Set<String>
+  /// The tokens of its stylesheets, comments left out, a selector's dots kept: a font's or a system color's name
+  /// (`GrayText`), a selector (`section.footnotes`), cited whole.
+  var stylesheets: Set<String>
+  /// The names at the repository's root, a file with no extension among them (`LICENSE`), matched exactly.
+  var rootFiles: Set<String>
+  /// The Go kit's, as of go-last and the commits before it.
+  var go: Set<String>
+}
+
+func staleNames(_ markdown: String, swift: SwiftNames, other: OtherNames) -> [StaleName] {
   var stale: [StaleName] = []
   let namePattern =
     #/^(\.?)([A-Za-z_][A-Za-z0-9_]*)(?:<[A-Za-z, ]*>)?((?:\.[A-Za-z_][A-Za-z0-9_]*)*)(?:\(([^()]*)\))?\??$/#
@@ -233,16 +358,30 @@ func staleNames(_ markdown: String, swift: SwiftNames, go: Set<String>) -> [Stal
     {
       continue
     }
+    // an environment variable (`CIDERUI_FIREFOX`) is no Swift name
+    if head.contains("_"), head.allSatisfy({ $0.isUppercase || $0.isNumber || $0 == "_" }) {
+      continue
+    }
+    if let last = members.last, pathExtensions.contains(last), arguments == nil { continue }
+    if other.rootFiles.contains(span) || (!leadingDot && other.stylesheets.contains(span)) {
+      continue
+    }
     let names = [head] + members
-    let found: (String) -> Bool =
-      switch citing {
-      case .swift: { swift.words.contains($0) }
-      case .go: { go.contains($0) }
-      case .either: { swift.words.contains($0) || go.contains($0) }
-      }
     // a Go package's name (`need`, `site`) is no identifier of the code it qualifies
     let checked =
       !leadingDot && head.first?.isLowercase == true && !members.isEmpty ? members : names
+    if !leadingDot, members.isEmpty, (arguments ?? "").isEmpty,
+      head.first?.isLowercase == true
+        ? other.typeScriptWords.contains(head) : other.typeScriptDeclared.contains(head)
+    {
+      continue
+    }
+    let found: (String) -> Bool =
+      switch citing {
+      case .swift, .live: { swift.words.contains($0) }
+      case .go: { other.go.contains($0) }
+      case .history: { swift.words.contains($0) || other.go.contains($0) }
+      }
     if !checked.allSatisfy(found) {
       stale.append(StaleName(line: line, span: span))
       continue
@@ -250,8 +389,8 @@ func staleNames(_ markdown: String, swift: SwiftNames, go: Set<String>) -> [Stal
     guard citing != .go, let arguments, isLabels,
       arguments.allSatisfy({ $0.isLetter || $0 == "_" || $0 == ":" })
     else { continue }
-    // a Go call cited in prose (`example.Check`) is not Swift's to declare
-    if citing == .either, !checked.allSatisfy(swift.words.contains) { continue }
+    // a Go call is not Swift's to declare
+    if !checked.allSatisfy(swift.words.contains) { continue }
     let labels = arguments.split(separator: ":").map(String.init)
     let callee = names[names.count - 1]
     let path = (names + (callee.first?.isUppercase == true ? ["init"] : [])).joined(separator: ".")
