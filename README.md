@@ -76,7 +76,7 @@ A set's stylesheet ships the utilities its examples write and no other: any othe
 The theme in `zola/` draws a [Zola](https://www.getzola.org) site (0.23.6 or later) in the same look: the global nav, the footer, its pages as a list, the markdown in apple.com's article type. It needs nothing but Zola. Add ciderui as a submodule and name the theme:
 
 ```sh
-git submodule add git@github.com:at-least/ciderui.git themes/ciderui
+git submodule add https://github.com/at-least/ciderui themes/ciderui
 ```
 
 ```toml
