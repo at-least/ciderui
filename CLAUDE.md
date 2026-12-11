@@ -37,8 +37,7 @@ is written for agents.
   (`reference/tracking/MEASURED.md`): `derive` writes `reference/tracking/table.ts` from its results.
 - `swift/scripts/gate.sh` — the Swift kit's gate, run by `npm run gate` and alone from any directory;
   it prints `GATE PASS`.
-- The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by URL and version, its checkout
-  beside this one, `../swift-typed-html`, read by the Linux step): `swift build`, `swift test` (iterate with `--filter`);
+- The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`);
   `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh`, the refusals, each
   `swift/Tests/CompileFail/*.swift` failing with the error its first line names (a new refusal is
   added before the code that makes it); `swift/scripts/linux.sh`, the products cross-compiled with
@@ -55,8 +54,7 @@ is written for agents.
 ## Working here
 
 - An intermittent browser test failure is traced to its root cause; never rerun until it passes.
-- Parallel agents get a worktree each (`git worktree add --detach ../ciderui-<task> main`: beside
-  this checkout, as the Linux step reads TypedHTML at `../swift-typed-html`) and iterate
+- Parallel agents get a worktree each (`git worktree add --detach ../ciderui-<task> main`) and iterate
   host-only; the full gate runs once, at integration, because Playwright's image contends for one
   Docker. Remove a worktree only after its commits are on `main`.
 - A measured number names its source (`reference/`); a guess says so.
