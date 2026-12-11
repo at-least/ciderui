@@ -21,7 +21,7 @@ let package = Package(
     .plugin(name: "CiderLint", targets: ["CiderLint"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/newlix/swift-typed-html.git", from: "0.2.0")
+    .package(url: "https://github.com/newlix/swift-typed-html.git", from: "0.3.0")
   ],
   targets: [
     .target(
