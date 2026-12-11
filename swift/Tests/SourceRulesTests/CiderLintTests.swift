@@ -143,7 +143,7 @@ private func writers(ofModule module: String, publicTypes: Set<String>) throws -
   for module in ["CiderSite", "CiderConsole"] {
     let writers = try writers(ofModule: module, publicTypes: types)
     for string in try kitStrings(module) where string.caseName == nil && string.text != "cui-" {
-      guard let parts = partOfName(string.text) else {
+      guard let parts = parts(ofName: string.text) else {
         unnamed.append("\(module): \(string.text)")
         continue
       }

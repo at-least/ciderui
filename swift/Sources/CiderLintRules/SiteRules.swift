@@ -72,7 +72,7 @@ private func fix(for word: String, name: String) -> String {
   if let style = styleOfClass[name] {
     return "ciderui's class: write \(style)"
   }
-  if let parts = partOfName(name) {
+  if let parts = parts(ofName: name) {
     return
       "ciderui's class or id, written by its parts alone: use \(parts.joined(separator: " or "))"
   }
@@ -101,8 +101,8 @@ private func slotUtility(_ word: String) -> String? {
   return variants + utility + word[word.index(after: close)...]
 }
 
-/// The part a kit name belongs to, by the longest of `partsOfPrefix`'s prefixes it is or starts with before a `-`.
-func partOfName(_ name: String) -> [String]? {
+/// The public parts that write a kit name, by the longest of `partsOfPrefix`'s prefixes it is or starts with before a `-`.
+func parts(ofName name: String) -> [String]? {
   partsOfPrefix.filter { name == $0.key || name.hasPrefix($0.key + "-") }.max {
     $0.key.count < $1.key.count
   }?.value
