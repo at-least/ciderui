@@ -86,8 +86,8 @@ func (c Cache) FetchLucide() (string, error) {
 	return c.ensurePkg(lucidePkg, filepath.Join(c.dir, lucidePkg.sha256, "package"))
 }
 
-// the test image (Linux) runs the browser half alone, which reads Tailwind and Zola, and needs no Lucide: only
-// the host's build-lucide reads it. The host (a Mac) runs the gate's own checks too
+// what each machine's checks once read; nothing calls Fetch since the Zola theme's checks and Lucide moved to npm's
+// TypeScript (decisions 61, 88), and internal/pinned goes with the Go kit
 type tool struct {
 	name  string
 	fetch func(Cache) (string, error)

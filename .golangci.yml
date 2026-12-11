@@ -2,7 +2,6 @@
 version: "2"
 run:
   tests: true
-  build-tags: [browser]
   relative-path-mode: gitroot
 issues:
   max-issues-per-linter: 0
@@ -48,14 +47,12 @@ linters:
     nakedret:
       max-func-lines: 5
     ireturn:
-      # playwright-go exposes Page, BrowserContext, Frame and ElementHandle only as interfaces
       allow:
         - anon
         - error
         - empty
         - stdlib
         - generic
-        - 'github\.com/mxschmitt/playwright-go\.(Page|BrowserContext|Frame|ElementHandle)'
     perfsprint:
       int-conversion: false
       integer-format: false
@@ -75,7 +72,6 @@ linters:
         - (*os.File).Close
         - (io.Closer).Close
         - (*net/http.Server).Close
-        - (github.com/mxschmitt/playwright-go.BrowserContext).Close
         - os.Remove
         - os.RemoveAll
         # a hash's Write never fails (hash.Hash's contract)
@@ -102,12 +98,11 @@ linters:
           files:
             - $all
             - "!$test"
-            - "!**/scripts/docker/*.go"
             - "!**/scripts/gate/*.go"
             - "!**/internal/pinned/*.go"
           deny:
             - pkg: os/exec
-              desc: run outside programs only in package main (scripts/{docker,gate,safari}) or their own access package (internal/pinned)
+              desc: run outside programs only in package main (scripts/gate) or their own access package (internal/pinned)
         log:
           files:
             - $all
@@ -149,9 +144,6 @@ linters:
         - pkg: ^reflect$
           pattern: ^reflect\.DeepEqual$
           msg: compare with == or slices.Equal, maps.Equal
-        - pkg: ^github\.com/mxschmitt/playwright-go$
-          pattern: ^playwright\.Run$
-          msg: launch Playwright only in internal/browser
         - pkg: ^log/slog$
           pattern: ^slog\.(New|NewJSONHandler|NewTextHandler|NewLogLogger|Default|SetDefault|SetLogLoggerLevel)$
           msg: the logger is made once in main and passed down; a test's is its own
@@ -166,22 +158,10 @@ linters:
       - path: ^(go/cmd/[^/]+|scripts/[^/]+)/[^/]+\.go$
         linters: [forbidigo]
         text: (package main alone|context\.Background starts in main)
-      # internal/browser is the Playwright runner of the Go tests that remain
-      - path: ^internal/browser/[^/]+\.go$
-        linters: [forbidigo]
-        text: launch Playwright only in
-      # internal/harness is the sweeps' own harness (CIDERUI_CONTAINER; Tools builds the pinned tools a test reads)
-      - path: ^internal/harness/[^/]+\.go$
-        linters: [forbidigo]
-        text: package main alone
       # tests read the environment for subprocess setup
       - path: _test\.go$
         linters: [forbidigo]
         text: package main alone
-      # playwright-go marks Page.WaitForTimeout and selector-based Page.Click/Hover/Dblclick deprecated; the browser tests' first-match selectors rely on their semantics
-      - path: ^internal/browser/[^/]+\.go$
-        linters: [staticcheck]
-        text: 'SA1019: .*playwright-go\.(Page|Frame)\)\.(WaitForTimeout|Click|Dblclick|Hover) is deprecated'
       # a function literal taking *testing.T is a subtest or table row, where t.Helper() would attribute failures to the loop
       - linters: [thelper]
         source: (^|[^A-Za-z0-9_] ?)func\(

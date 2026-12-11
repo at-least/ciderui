@@ -21,6 +21,10 @@ for arch in x86_64 aarch64; do
   done
   echo "linux: CiderSite, CiderConsole, CiderIcons and CiderFonts build for $arch-swift-linux-musl"
 done
+[ -f node_modules/lucide-static/icon-nodes.json ] || {
+  echo "linux: node_modules/lucide-static is not installed, which the tests read: run npm ci" >&2
+  exit 1
+}
 # The container's .build is a named volume, so the Linux build is incremental; one per checkout, so two worktrees'
 # runs do not build into one.
 volume=ciderui-swift-linux-$(printf %s "$PWD" | shasum | cut -c1-12)
@@ -29,6 +33,9 @@ out=$(docker run --rm -v "$PWD":/src/ciderui:ro -v "$PWD/../swift-typed-html":/s
   set -euo pipefail
   mkdir -p /work/ciderui /work/swift-typed-html
   tar -C /src/ciderui --exclude=./.build --exclude=./.git --exclude=./.claude --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
+  # Lucide, from npm (decision 88): the one package the Swift tests read.
+  mkdir -p /work/ciderui/node_modules/lucide-static
+  cp /src/ciderui/node_modules/lucide-static/package.json /src/ciderui/node_modules/lucide-static/icon-nodes.json /work/ciderui/node_modules/lucide-static/
   # The container holds no GitHub key: TypedHTML resolves from the checkout beside this one, its .git and tags included,
   # at the version Package.resolved pins; not its agents'"'"' worktrees (.claude), whose builds change as they are read.
   tar -C /src/swift-typed-html --exclude=./.build --exclude=./.claude -cf - . | tar -C /work/swift-typed-html -xf -

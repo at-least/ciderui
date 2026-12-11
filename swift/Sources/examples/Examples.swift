@@ -16,7 +16,7 @@ enum WriteExamples {
 let everyExample = siteExamples + consoleExamples
 
 /// The Zola theme's footer directory and list, which no Swift part writes (decisions 47, 76): written by hand, and
-/// zola/markup_test.go holds the theme to them.
+/// test/zola/zola.test.ts holds the theme to them.
 let handWritten: Set = [
   "components/site/footer/examples/directory.html", "components/site/list/examples/list.html",
 ]

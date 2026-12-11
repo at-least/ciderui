@@ -1,13 +1,10 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
-	"cmp"
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"path"
@@ -20,8 +17,6 @@ import (
 	"time"
 
 	"github.com/at-least/ciderui/internal/kit"
-	"github.com/at-least/ciderui/internal/pinned"
-	"github.com/at-least/ciderui/internal/records"
 )
 
 // os/exec copies non-*os.File Stdout and Stderr on separate goroutines, so a
@@ -48,29 +43,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, "usage: go run ./scripts/gate")
 		os.Exit(2)
 	}
-	if os.Getenv(records.ChromeEnv) != "" {
-		fmt.Fprintln(os.Stderr, "gate: CIDERUI_CHROME is refused: the gate verifies records made in test/Dockerfile's image; CIDERUI_CHROME=1 is for a probe of a page Playwright's Chromium cannot play: CIDERUI_CHROME=1 go run ./scripts/docker node reference/apple.com/probe.ts <page>")
-		os.Exit(2)
-	}
-	cacheDir, err := os.UserCacheDir()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "gate:", err)
-		os.Exit(1)
-	}
 	hostStarted := time.Now()
 	repo, err := kit.FindRepo(".")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gate:", err)
 		os.Exit(1)
 	}
-	// every pinned tool is fetched first, so a cold cache is heard here, not in the middle of a check
-	tools := pinned.New(cacheDir, os.Environ(), http.DefaultClient)
-	if err := tools.Fetch(); err != nil {
-		fmt.Fprintln(os.Stderr, "gate:", err)
-		os.Exit(1)
-	}
-	// dist/ is regenerated rather than checked, so a CSS edit needs only one gate run
-	if err := repo.WriteAll(tools); err != nil {
+	// dist/, which the Go module embeds, is npm run dist's alone: written first, so the tests read the tree's CSS
+	if _, err := run(repo.Root, "node", "scripts/dist.ts"); err != nil {
 		fmt.Fprintln(os.Stderr, "gate: dist:", err)
 		os.Exit(1)
 	}
@@ -79,7 +59,6 @@ func main() {
 		os.Exit(1)
 	}
 	fmt.Print(hostSummary(time.Since(hostStarted)))
-	os.Exit(browser(repo))
 }
 
 func hostSummary(elapsed time.Duration) string {
@@ -105,11 +84,8 @@ var (
 	statementsOf = []string{"go/site", "go/console"}
 )
 
-// the host's checks, over the dist/ main wrote
+// the host's checks, over the dist/ npm run dist wrote
 func host(repo kit.Repo) error {
-	if _, err := run(repo.Root, "go", "run", "./scripts/build-lucide", "--check"); err != nil {
-		return err
-	}
 	unformatted, err := run(repo.Root, "go", "tool", "golangci-lint", "fmt", "--diff")
 	if err != nil {
 		return err
@@ -126,7 +102,7 @@ func host(repo kit.Repo) error {
 	if err != nil {
 		return err
 	}
-	if _, vetErr := run(repo.Root, "go", "vet", "-tags", "browser", "-vettool="+strings.TrimSpace(globalwrites), "./..."); vetErr != nil {
+	if _, vetErr := run(repo.Root, "go", "vet", "-vettool="+strings.TrimSpace(globalwrites), "./..."); vetErr != nil {
 		return vetErr
 	}
 	// a known vulnerability in a function the module reaches, the standard library's or a
@@ -246,107 +222,4 @@ func checkStatementCoverage(profile string, packages []string) error {
 	return nil
 }
 
-func browser(repo kit.Repo) int {
-	started := time.Now()
-	cmd := exec.Command("go", "run", "./scripts/docker")
-	cmd.Dir = repo.Root
-	cmd.Stderr = os.Stderr
-	pipe, err := cmd.StdoutPipe()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "gate:", err)
-		return 1
-	}
-	if err := cmd.Start(); err != nil {
-		fmt.Fprintln(os.Stderr, "gate:", err)
-		return 1
-	}
-	stdout, stderr, code := summarizeBrowser(pipe, func(line string) { fmt.Println(line) }, cmd.Wait, func() time.Duration { return time.Since(started) })
-	if stdout != "" {
-		fmt.Print(stdout)
-	}
-	if stderr != "" {
-		fmt.Fprint(os.Stderr, stderr)
-	}
-	return code
-}
-
-// the last line names every failed package: it is the one a reader of the tail sees
-func summarizeBrowser(pipe io.Reader, onLine func(string), wait func() error, elapsed func() time.Duration) (stdout, stderr string, code int) {
-	passed, failed := 0, []string{}
-	var timed []timedPackage
-	lines := bufio.NewScanner(pipe)
-	lines.Buffer(make([]byte, 1<<20), 1<<24)
-	for lines.Scan() {
-		line := lines.Text()
-		switch {
-		case strings.HasPrefix(line, "ok  \t"):
-			passed++
-			if each, ok := timedPackageOf(line); ok {
-				timed = append(timed, each)
-			}
-			continue
-		case strings.HasPrefix(line, "?   \t"):
-			continue
-		case strings.HasPrefix(line, "FAIL\t"):
-			if fields := strings.Fields(line); len(fields) > 1 {
-				failed = append(failed, fields[1])
-			}
-		}
-		onLine(line)
-	}
-	if err := lines.Err(); err != nil {
-		var errs []string
-		errs = append(errs, fmt.Sprintln("gate:", err))
-		if _, copyErr := io.Copy(io.Discard, pipe); copyErr != nil {
-			errs = append(errs, fmt.Sprintln("gate:", copyErr))
-		}
-		if waitErr := wait(); waitErr != nil {
-			errs = append(errs, fmt.Sprintln("gate:", waitErr))
-		}
-		return "", strings.Join(errs, ""), 1
-	}
-	err := wait()
-	seconds := int(elapsed().Seconds())
-	if len(failed) > 0 {
-		return "", fmt.Sprintf("gate: %d browser packages passed, failed: %s, in %ds (%v)\n", passed, strings.Join(failed, " "), seconds, err), 1
-	}
-	if err != nil {
-		return "", fmt.Sprintf("gate: browser failed in %ds (%v)\n", seconds, err), 1
-	}
-	return fmt.Sprintf("gate: %d browser packages passed in %ds%s\n", passed, seconds, slowest(timed)), "", 0
-}
-
-const (
-	modulePrefix = "github.com/at-least/ciderui/"
-	slowestShown = 3
-)
-
-// seconds as go test printed them ("7.512s"), and their number to sort by
-type timedPackage struct {
-	name, printed string
-	seconds       float64
-}
-
-func timedPackageOf(okLine string) (timedPackage, bool) {
-	fields := strings.Fields(okLine)
-	seconds, err := strconv.ParseFloat(strings.TrimSuffix(fields[2], "s"), 64)
-	if err != nil {
-		return timedPackage{name: "", printed: "", seconds: 0}, false
-	}
-	return timedPackage{name: strings.TrimPrefix(fields[1], modulePrefix), printed: fields[2], seconds: seconds}, true
-}
-
-func slowest(passed []timedPackage) string {
-	byTime := slices.SortedStableFunc(slices.Values(passed), func(a, b timedPackage) int { return cmp.Compare(b.seconds, a.seconds) })
-	if len(byTime) > slowestShown {
-		byTime = byTime[:slowestShown]
-	}
-	var named []string
-	for _, each := range byTime {
-		named = append(named, each.name+" "+each.printed)
-	}
-	if len(named) == 0 {
-		return ""
-	}
-	return "; slowest: " + strings.Join(named, ", ")
-}
+const modulePrefix = "github.com/at-least/ciderui/"

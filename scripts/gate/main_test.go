@@ -26,7 +26,7 @@ func runSubprocess(t *testing.T, extraEnv []string, args ...string) (code int, s
 	cmd := exec.Command(os.Args[0], args...)
 	var env []string
 	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "CIDERUI_CHROME=") && !strings.HasPrefix(entry, runGateMain+"=") {
+		if !strings.HasPrefix(entry, runGateMain+"=") {
 			env = append(env, entry)
 		}
 	}
@@ -91,133 +91,6 @@ func TestMainRefusesArgumentsOnStderrAndExitsTwo(t *testing.T) {
 	code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", "PATH=" + t.TempDir()}, "check")
 	if want := "usage: go run ./scripts/gate\n"; code != 2 || stdout != "" || stderr != want {
 		t.Errorf("gate check: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q stderr=%q", code, stdout, stderr, "", want)
-	}
-}
-
-// the browser half verifies the records made in test/Dockerfile's image (decision 64)
-func TestMainRefusesWhatTheBrowserHalfWouldReadOnStderrAndExitsTwo(t *testing.T) {
-	cases := []struct {
-		name  string
-		value string
-		want  string
-	}{
-		{name: "CIDERUI_CHROME=1", value: "CIDERUI_CHROME=1", want: "CIDERUI_CHROME is refused"},
-		{name: "CIDERUI_CHROME=true", value: "CIDERUI_CHROME=true", want: "CIDERUI_CHROME is refused"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			code, stdout, stderr := runSubprocess(t, []string{runGateMain + "=1", tc.value, "PATH=" + t.TempDir()})
-			if code != 2 || stdout != "" || !strings.HasPrefix(stderr, "gate: ") || !strings.Contains(stderr, tc.want) {
-				t.Errorf("%s: got code=%d stdout=%q stderr=%q, want code=2 stdout=%q and %q on stderr", tc.value, code, stdout, stderr, "", tc.want)
-			}
-		})
-	}
-}
-
-func TestSummarizeBrowserDropsPassingAndNoTestLines(t *testing.T) {
-	var streamed strings.Builder
-	stdout, stderr, code := summarizeBrowser(
-		strings.NewReader("ok  \texample.com/a\t0.1s\n?   \texample.com/b\t[no test files]\n"),
-		func(line string) { streamed.WriteString(line + "\n") },
-		func() error { return nil },
-		func() time.Duration { return 12 * time.Second },
-	)
-	wantStdout := "gate: 1 browser packages passed in 12s; slowest: example.com/a 0.1s\n"
-	if code != 0 || streamed.String() != "" || stdout != wantStdout || stderr != "" {
-		t.Errorf("summarizeBrowser(passing) = code=%d streamed=%q stdout=%q stderr=%q, want code=0 streamed=%q stdout=%q stderr=%q",
-			code, streamed.String(), stdout, stderr, "", wantStdout, "")
-	}
-}
-
-func TestSummarizeBrowserStreamsAndListsEveryFailedPackage(t *testing.T) {
-	input := "ok  \texample.com/a\t0.1s\n--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\n"
-	var streamed strings.Builder
-	stdout, stderr, code := summarizeBrowser(
-		strings.NewReader(input),
-		func(line string) { streamed.WriteString(line + "\n") },
-		func() error { return errors.New("exit status 1") },
-		func() time.Duration { return 12 * time.Second },
-	)
-	wantStreamed := "--- FAIL: TestB (0.01s)\nFAIL\texample.com/b\t0.2s\nFAIL\texample.com/c\n"
-	wantStderr := "gate: 1 browser packages passed, failed: example.com/b example.com/c, in 12s (exit status 1)\n"
-	if code != 1 || streamed.String() != wantStreamed || stdout != "" || stderr != wantStderr {
-		t.Errorf("summarizeBrowser(failing packages) = code=%d streamed=%q stdout=%q stderr=%q, want code=1 streamed=%q stdout=%q stderr=%q",
-			code, streamed.String(), stdout, stderr, wantStreamed, "", wantStderr)
-	}
-}
-
-func TestSummarizeBrowserNamesTheOneFailedPackage(t *testing.T) {
-	stdout, stderr, code := summarizeBrowser(
-		strings.NewReader("ok  \texample.com/a\t0.1s\nFAIL\texample.com/b\t0.2s\n"),
-		func(string) {},
-		func() error { return errors.New("exit status 1") },
-		func() time.Duration { return 12 * time.Second },
-	)
-	wantStderr := "gate: 1 browser packages passed, failed: example.com/b, in 12s (exit status 1)\n"
-	if code != 1 || stdout != "" || stderr != wantStderr {
-		t.Errorf("summarizeBrowser(one failed package) = code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q",
-			code, stdout, stderr, "", wantStderr)
-	}
-}
-
-// a failed case prints a diff of two sheets on one line, past the 64 KiB a scanner takes unasked
-func TestSummarizeBrowserStreamsALineOfAHundredThousandBytes(t *testing.T) {
-	long := strings.Repeat("x", 100_000)
-	var streamed strings.Builder
-	stdout, stderr, code := summarizeBrowser(
-		strings.NewReader(long+"\n"),
-		func(line string) { streamed.WriteString(line + "\n") },
-		func() error { return nil },
-		func() time.Duration { return 12 * time.Second },
-	)
-	wantStdout := "gate: 0 browser packages passed in 12s\n"
-	if code != 0 || streamed.String() != long+"\n" || stdout != wantStdout || stderr != "" {
-		t.Errorf("summarizeBrowser(a line of 100000 bytes) = code=%d streamed %d bytes stdout=%q stderr=%q, want code=0 streamed %d bytes stdout=%q stderr=%q",
-			code, streamed.Len(), stdout, stderr, len(long)+1, wantStdout, "")
-	}
-}
-
-func TestSummarizeBrowserReportsWaitErrorWithoutNamedFailure(t *testing.T) {
-	var streamed strings.Builder
-	stdout, stderr, code := summarizeBrowser(
-		strings.NewReader("FAIL\t\n"),
-		func(line string) { streamed.WriteString(line + "\n") },
-		func() error { return errors.New("exit status 1") },
-		func() time.Duration { return 12 * time.Second },
-	)
-	wantStderr := "gate: browser failed in 12s (exit status 1)\n"
-	if code != 1 || streamed.String() != "FAIL\t\n" || stdout != "" || stderr != wantStderr {
-		t.Errorf("summarizeBrowser(wait error) = code=%d streamed=%q stdout=%q stderr=%q, want code=1 streamed=%q stdout=%q stderr=%q",
-			code, streamed.String(), stdout, stderr, "FAIL\t\n", "", wantStderr)
-	}
-}
-
-type errReader struct {
-	err error
-}
-
-func (r errReader) Read([]byte) (int, error) {
-	return 0, r.err
-}
-
-func TestSummarizeBrowserReportsScannerDrainAndWaitErrors(t *testing.T) {
-	waited := false
-	stdout, stderr, code := summarizeBrowser(
-		errReader{err: errors.New("pipe broke")},
-		func(string) {},
-		func() error {
-			waited = true
-			return errors.New("exit status 2")
-		},
-		func() time.Duration { return 5 * time.Second },
-	)
-	if !waited {
-		t.Errorf("summarizeBrowser(scanner error) called wait = false, want true")
-	}
-	wantStderr := "gate: pipe broke\ngate: pipe broke\ngate: exit status 2\n"
-	if code != 1 || stdout != "" || stderr != wantStderr {
-		t.Errorf("summarizeBrowser(scanner error) = code=%d stdout=%q stderr=%q, want code=1 stdout=%q stderr=%q",
-			code, stdout, stderr, "", wantStderr)
 	}
 }
 
@@ -296,20 +169,6 @@ func TestCheckStatementCoverageRefusesAPackageTheProfileLacks(t *testing.T) {
 	want := "a statement of go/site no test runs: the coverage profile holds none of it"
 	if err := checkStatementCoverage(profile, []string{"go/site"}); err == nil || err.Error() != want {
 		t.Errorf("checkStatementCoverage(subpackage only) = %v, want %q", err, want)
-	}
-}
-
-func TestSummarizeBrowserNamesTheThreeSlowestPassedPackagesSlowestFirstWithoutTheModulesPath(t *testing.T) {
-	input := "ok  \tgithub.com/at-least/ciderui/zola\t9.200s\nok  \tgithub.com/at-least/ciderui/internal/kit\t0.380s\nok  \tgithub.com/at-least/ciderui/acceptance\t11.000s\nok  \tgithub.com/at-least/ciderui/internal/browser\t7.512s\n"
-	stdout, stderr, code := summarizeBrowser(
-		strings.NewReader(input),
-		func(string) {},
-		func() error { return nil },
-		func() time.Duration { return 72 * time.Second },
-	)
-	wantStdout := "gate: 4 browser packages passed in 72s; slowest: acceptance 11.000s, zola 9.200s, internal/browser 7.512s\n"
-	if code != 0 || stdout != wantStdout || stderr != "" {
-		t.Errorf("summarizeBrowser(four passed) = code=%d stdout=%q stderr=%q, want code=0 stdout=%q stderr=%q", code, stdout, stderr, wantStdout, "")
 	}
 }
 

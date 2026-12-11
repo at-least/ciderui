@@ -1,7 +1,0 @@
-# the repository reaches a container through scripts/docker's
-# docker cp, not this context; scripts/docker hashes the files admitted here
-*
-!go.mod
-!go.sum
-!internal/pinned/pinned.go
-!scripts/fetch/main.go

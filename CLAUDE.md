@@ -6,9 +6,9 @@ is written for agents.
 
 ## Commands
 
-- `go run ./scripts/gate` — the gate: host-only checks, then the browser half in one Docker image.
-  Run once before a commit. The host half needs the network: the pinned tools on a first run,
-  `govulncheck` on every run. Iterate narrow before it: `go test ./go/console`.
+- `go run ./scripts/gate` — the Go kit's gate, host checks alone, until Go goes. Run once before a
+  commit. It needs the network: `govulncheck` on every run. Iterate narrow before it:
+  `go test ./go/console`.
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming
@@ -46,10 +46,10 @@ is written for agents.
   added before the code that makes it); `swift/scripts/linux.sh`, the products cross-compiled with
   the Static Linux SDK and the tests in Docker's `swift:6.4.2` (decision 91: the swift.org toolchain
   and the SDK it names); `swift run generate` rewrites
-  `swift/Sources/CiderIcons/Lucide.generated.swift` from `swift/spec/lucide/` and
+  `swift/Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`) and
   `swift/Sources/*/*Stylesheet.generated.swift` from `dist/` and
   `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/` (never edited by hand): after a
-  change of the look, the Go gate (which writes `dist/`), then `swift run generate`, then the
+  change of the look, `npm run dist`, then `swift run generate`, then the
   Swift gate. `swift run examples` writes every `components/*/*/examples/*.html` from
   `swift/Sources/examples` (decision 78): after a change of a part's markup, before the browser
   cases.
@@ -59,7 +59,7 @@ is written for agents.
 - An intermittent browser test failure is traced to its root cause; never rerun until it passes.
 - Parallel agents get a worktree each (`git worktree add --detach ../ciderui-<task> main`: beside
   this checkout, as the Linux step reads TypedHTML at `../swift-typed-html`) and iterate
-  host-only; the full gate runs once, at integration, because the browser half contends for one
+  host-only; the full gate runs once, at integration, because Playwright's image contends for one
   Docker. Remove a worktree only after its commits are on `main`.
 - `go/internal/…` is importable only from under `go/`.
 - A measured number names its source (`reference/`); a guess says so.

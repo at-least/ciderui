@@ -180,6 +180,14 @@ test("the image is Playwright's at the version the lockfile installs, whose brow
   );
 });
 
+test("apple.com's probe of the pages only Chrome plays runs on that image, Chrome beside its Chromium", () => {
+  const dockerfile = readFileSync(join(root, "reference", "chrome.Dockerfile"), "utf8");
+  assert.deepEqual(
+    dockerfile.split("\n").filter((line) => line.startsWith("FROM ")),
+    [`FROM ${image}`],
+  );
+});
+
 test("a part's proof is its look table, and no part keeps a Go test or a golden record", () => {
   for (const part of parts()) {
     assert.ok(existsSync(join(root, part.dir, `${part.name}.look.ts`)), `${part.dir} has no ${part.name}.look.ts`);

@@ -5,10 +5,9 @@
 //
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/apple.com/probe.ts <page>
 //
-// The pages read in Google Chrome (browser chrome: the tv-player pages, which Playwright's Chromium cannot play) need
-// Chrome in the image: reference/chrome.Dockerfile's, while the Go gate lasts
-//
-//	CIDERUI_CHROME=1 go run ./scripts/docker node reference/apple.com/probe.ts tv-player
+// The pages read in Google Chrome (browser chrome: the four tv-player pages, which Playwright's Chromium cannot play)
+// run in reference/chrome.Dockerfile's image, that image with Chrome beside its Chromium, by the commands its header
+// names.
 //
 // A probe that matches nothing at a width is printed NULL and fails the run (the record is written without it there).
 // A page no reader reads is read, and nothing is written. What reading it cannot show:

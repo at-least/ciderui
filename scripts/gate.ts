@@ -60,7 +60,7 @@ if (import.meta.main) {
       process.exit(1);
     }
   }
-  const status = playwright([]);
+  const status = await playwright([]);
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(status === 0 ? `gate: passed in ${seconds}s` : `gate: failed in ${seconds}s`);
   process.exit(status);

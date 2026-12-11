@@ -14,7 +14,7 @@ import (
 	"github.com/newlix/thtml"
 )
 
-// written by the gate and by scripts/docker, as every run begins
+// written by npm run dist, which both gates run first
 //
 //go:embed dist
 var dist embed.FS

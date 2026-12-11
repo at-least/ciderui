@@ -1,10 +1,12 @@
 // npm run pw -- [playwright test's arguments]: the looks and sweeps in Playwright's image, in a container kept running
 // for this checkout (its tree mounted read-only), so a run after the first starts in a second, on the stylesheets the
-// tree's CSS makes (dist.ts, run first). A run's output (a failure's trace) goes to a directory of its own under the
+// tree's CSS makes (dist.ts, run first) and the Zola theme's test site as the tree builds it (test/zola/site.ts, built
+// on the host with the pinned Zola). A run's output (a failure's trace) goes to a directory of its own under the
 // container's /tmp, named on the last line.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { buildTestSite } from "../test/zola/site.ts";
 import { buildDist } from "./dist.ts";
 
 // the official image at @playwright/test's version (package.json), pinned by digest: its browsers and fonts the same
@@ -53,8 +55,9 @@ export function ensureContainer(): void {
 
 // runs playwright test with args in the container, CIDERUI_FIREFOX passed through; its output streams through, and its
 // status is the run's
-export function playwright(args: readonly string[]): number {
+export async function playwright(args: readonly string[]): Promise<number> {
   buildDist();
+  await buildTestSite();
   ensureContainer();
   const runDir = `/tmp/ciderui-run-${new Date().toISOString().replaceAll(/[:.]/g, "-")}`;
   const env = { CIDERUI_FIREFOX: process.env["CIDERUI_FIREFOX"] ?? "", CIDERUI_RUN_DIR: runDir };
@@ -67,5 +70,5 @@ export function playwright(args: readonly string[]): number {
 }
 
 if (import.meta.main) {
-  process.exit(playwright(process.argv.slice(2)));
+  process.exit(await playwright(process.argv.slice(2)));
 }
