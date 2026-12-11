@@ -50,9 +50,6 @@ public struct PillButton: PhrasingPart {
     case secondary
     case secondaryNeutral
 
-    @available(*, unavailable, message: "the primary pill is the default: leave variant out")
-    public static var primary: Variant { .secondary }
-
     var value: String {
       switch self {
       case .secondary: "secondary"
@@ -63,9 +60,6 @@ public struct PillButton: PhrasingPart {
 
   public enum Size: Sendable {
     case large
-
-    @available(*, unavailable, message: "the medium pill is the default: leave size out")
-    public static var medium: Size { .large }
 
     var value: String {
       switch self {

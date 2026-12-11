@@ -1,4 +1,4 @@
-// error: missing argument for parameter 'axis' in call
+// error: ConsoleChart requires axis: ConsoleChart.Axis(start:end:), the words under the plot's ends
 import CiderConsole
 import TypedHTML
 

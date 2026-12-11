@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'SVG' to expected argument type 'Lucide.Icon'
+// error: icon takes a Lucide function uncalled, as Lucide.bell: the menu calls it with its own class
 import CiderConsole
 import CiderIcons
 

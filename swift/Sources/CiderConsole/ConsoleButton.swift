@@ -89,9 +89,6 @@ public struct ConsoleButton: PhrasingPart {
     case filled
     case plain
 
-    @available(*, unavailable, message: "the gray button is the default: leave variant out")
-    public static var gray: Variant { .filled }
-
     var value: String {
       switch self {
       case .filled: "filled"
@@ -103,9 +100,6 @@ public struct ConsoleButton: PhrasingPart {
   public enum Size: Sendable {
     case small
     case large
-
-    @available(*, unavailable, message: "the medium button is the default: leave size out")
-    public static var medium: Size { .small }
 
     var value: String {
       switch self {

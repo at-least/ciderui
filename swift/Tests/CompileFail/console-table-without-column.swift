@@ -1,4 +1,4 @@
-// error: missing argument for parameter 'column' in call
+// error: ConsoleTable requires column: the first ConsoleTableColumn(label:) { (row: Row) in ... }, otherColumns: the rest
 import CiderConsole
 
 let table = ConsoleTable(rows: ["backup"])

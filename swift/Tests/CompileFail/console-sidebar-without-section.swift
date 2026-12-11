@@ -1,4 +1,4 @@
-// error: missing argument for parameter 'section' in call
+// error: ConsoleSidebar requires section: the first ConsoleSidebar.Section(title:item:), otherSections: the rest
 import CiderConsole
 
 let sidebar = ConsoleSidebar(

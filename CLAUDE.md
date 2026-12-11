@@ -39,15 +39,17 @@ is written for agents.
   it prints `GATE PASS`.
 - The Swift kit (`swift/`, its `Package.swift` at the root; TypedHTML by its https URL and version): `swift build`, `swift test` (iterate with `--filter`);
   `swift/scripts/swift-format.sh format|lint`; `swift/scripts/compile-fail.sh`, the refusals, each
-  `swift/Tests/CompileFail/*.swift` failing with the error its first line names (a new refusal is
-  added before the code that makes it); `swift/scripts/linux.sh`, the products cross-compiled with
+  `swift/Tests/CompileFail/*.swift`'s first error the one its first line names and each a row of
+  `swift/docs/compile-errors.md` (decision 107; a new refusal is added before the code that makes
+  it); `swift/scripts/linux.sh`, the products cross-compiled with
   the Static Linux SDK and the tests in Docker's `swift:6.4.2` (decision 91: the swift.org toolchain
   and the SDK it names); `swift run generate` rewrites
-  `swift/Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`) and
-  `swift/Sources/*/*Stylesheet.generated.swift` from `dist/` and
-  `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/` (never edited by hand): after a
-  change of the look, `npm run dist`, then `swift run generate`, then the
-  Swift gate. `swift run examples` writes every `components/*/*/examples/*.html` from
+  `swift/Sources/CiderIcons/Lucide.generated.swift` from npm's lucide-static (`npm ci`),
+  `swift/Sources/*/*Stylesheet.generated.swift` from `dist/`,
+  `swift/Sources/CiderFonts/Font.generated.swift` from `fonts/` and each set's
+  `Refusals.generated.swift` from its parts (never edited by hand): after a change of a part's init,
+  `swift run generate`; after a change of the look, `npm run dist`, then `swift run generate`, then
+  the Swift gate. `swift run examples` writes every `components/*/*/examples/*.html` from
   `swift/Sources/examples` (decision 78): after a change of a part's markup, before the browser
   cases.
 

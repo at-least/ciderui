@@ -1,4 +1,4 @@
-// error: missing argument for parameter 'size' in call
+// error: ConsoleEmptyState requires size: .small or .large
 import CiderConsole
 
 let empty = ConsoleEmptyState(title: "No Jobs")

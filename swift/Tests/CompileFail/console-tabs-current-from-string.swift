@@ -1,0 +1,6 @@
+// error: current takes a URLValue, not a String: write URLValue(text) for a URL made at run time
+import CiderConsole
+
+let path = "/jobs"
+let tabs = ConsoleTabs(
+  ariaLabel: "Project", tab: ConsoleTabs.Tab(label: "Jobs", href: "/jobs"), current: path)

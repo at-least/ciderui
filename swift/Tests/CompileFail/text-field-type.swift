@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'InputType' to expected argument type 'TextField.Kind'
+// error: type takes a TextField.Kind, the fields apple.com draws: .text, .email or .tel
 import CiderSite
 import TypedHTML
 

@@ -16,6 +16,11 @@ enum Generate {
     try fontsSource(root: repositoryRoot).write(
       toFile: repositoryRoot + "/" + fontsPath, atomically: true, encoding: .utf8)
     print("wrote \(fontsPath) from fonts/")
+    for refusal in refusals {
+      try refusal.source(root: repositoryRoot).write(
+        toFile: repositoryRoot + "/" + refusal.generatedPath, atomically: true, encoding: .utf8)
+      print("wrote \(refusal.generatedPath) from \(refusal.sourcesPath)")
+    }
   }
 }
 
