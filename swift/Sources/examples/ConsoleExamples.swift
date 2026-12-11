@@ -2,7 +2,7 @@ import CiderConsole
 import CiderIcons
 @_spi(Raw) import TypedHTML
 
-private func div(_ classes: [Class], _ children: [any Flow]) -> Div {
+private func div(_ classes: [Class], children: [any Flow]) -> Div {
   Div(class: classes, children: children)
 }
 
@@ -11,7 +11,7 @@ private func p(_ words: String) -> P {
 }
 
 private func button(
-  _ label: Words, _ variant: ConsoleButton.Variant? = nil, size: ConsoleButton.Size? = nil,
+  _ label: Words, variant: ConsoleButton.Variant? = nil, size: ConsoleButton.Size? = nil,
   destructive: Bool = false, disabled: Bool = false
 ) -> ConsoleButton {
   ConsoleButton(
@@ -20,16 +20,16 @@ private func button(
 }
 
 private func row(_ children: [any Flow]) -> Div {
-  div(["flex", "flex-wrap", "items-center", "gap-3"], children)
+  div(["flex", "flex-wrap", "items-center", "gap-3"], children: children)
 }
 
-private func textLink(_ href: URLValue, _ words: String) -> ConsoleLink {
+private func textLink(_ href: URLValue, words: String) -> ConsoleLink {
   ConsoleLink(href: href, children: [words])
 }
 
 private func sidebar(
-  current: URLValue, footer: [any Flow], _ section: ConsoleSidebar.Section,
-  _ otherSections: [ConsoleSidebar.Section] = []
+  current: URLValue, footer: [any Flow], section: ConsoleSidebar.Section,
+  otherSections: [ConsoleSidebar.Section] = []
 ) -> ConsoleSidebar {
   ConsoleSidebar(
     wordmark: "CrashCart", home: "#home", section: section, otherSections: otherSections,
@@ -41,13 +41,12 @@ private func message(_ words: String, error: Bool = false) -> ConsoleMessage {
   ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), error: error)
 }
 
-private func status(_ label: String, _ color: ConsoleColor, detail: String? = nil) -> ConsoleStatus
-{
+private func status(_ label: String, color: ConsoleColor, detail: String? = nil) -> ConsoleStatus {
   ConsoleStatus(label: label, detail: detail, color: color)
 }
 
 /// The header examples show a header alone, cut from the part's markup.
-private func headerOf(_ part: any Flow, _ before: String, _ after: String) throws -> Raw {
+private func header(of part: any Flow, prefix before: String, suffix after: String) throws -> Raw {
   let got = part.render()
   guard got.hasPrefix(before), got.hasSuffix(after) else {
     throw HeaderNotFound(got: got)
@@ -100,11 +99,11 @@ private func crashCartSidebar() -> ConsoleSidebar {
         action: "#sign-out", method: .post,
         children: [ConsoleButton(label: "Sign Out", action: .submit(), variant: .plain)])
     ],
-    ConsoleSidebar.Section(
+    section: ConsoleSidebar.Section(
       item: ConsoleSidebar.Item(
         href: "#projects", label: "All Projects", icon: Lucide.layoutGrid()),
       otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues", icon: Lucide.bug())]),
-    [
+    otherSections: [
       ConsoleSidebar.Section(
         title: "Projects", item: ConsoleSidebar.Item(href: "#shop", label: "Shop"),
         otherItems: [ConsoleSidebar.Item(href: "#demo", label: "Demo Shop")]),
@@ -122,14 +121,16 @@ private func prose(_ markdown: String) -> [any Flow] {
   [
     div(
       [Kit.page, "max-w-xl"],
-      [ConsoleProse(children: [Raw(reason: "a markdown renderer's HTML", html: markdown)])])
+      children: [
+        ConsoleProse(children: [Raw(reason: "a markdown renderer's HTML", html: markdown)])
+      ])
   ]
 }
 
 private struct ControlRow: Sendable {
   let id: String
   let name: String
-  let own: Bool
+  let isOwn: Bool
 }
 
 let consoleExamples: [Example] = [
@@ -150,7 +151,7 @@ let consoleExamples: [Example] = [
       ConsoleBanner(
         color: .warning, title: "Symbols are missing",
         body: [
-          "Upload a dSYM in ", textLink("#settings", "Settings"),
+          "Upload a dSYM in ", textLink("#settings", words: "Settings"),
           " to see function names in this crash.",
         ],
         actions: [ConsoleButton(label: "Upload dSYM", action: .link("#upload"), size: .small)])
@@ -160,23 +161,23 @@ let consoleExamples: [Example] = [
     [
       div(
         ["grid", "gap-3"],
-        [
+        children: [
           ConsoleBanner(
             color: .info,
             body: [
               "A new version of the SDK is out. Read the ",
-              textLink("#release-notes", "release notes"), ".",
+              textLink("#release-notes", words: "release notes"), ".",
             ]),
           ConsoleBanner(
             color: .success,
             body: [
-              "The alert channel works. See the ", textLink("#delivery-log", "delivery log"),
+              "The alert channel works. See the ", textLink("#delivery-log", words: "delivery log"),
               ".",
             ]),
           ConsoleBanner(
             color: .error,
             body: [
-              "The upload failed. ", textLink("#retry", "Try again"),
+              "The upload failed. ", textLink("#retry", words: "Try again"),
               " or check your connection.",
             ]),
         ])
@@ -185,9 +186,10 @@ let consoleExamples: [Example] = [
   Example(console: "btn", id: "variants") {
     [
       row([
-        button("Compare"), button("Resolve", .filled), button("See All", .plain),
-        button("Delete", destructive: true), button("Delete Project", .filled, destructive: true),
-        button("Remove", .plain, destructive: true),
+        button("Compare"), button("Resolve", variant: .filled), button("See All", variant: .plain),
+        button("Delete", destructive: true),
+        button("Delete Project", variant: .filled, destructive: true),
+        button("Remove", variant: .plain, destructive: true),
       ])
     ]
   },
@@ -197,8 +199,8 @@ let consoleExamples: [Example] = [
   Example(console: "btn", id: "disabled") {
     [
       row([
-        button("Compare", disabled: true), button("Resolve", .filled, disabled: true),
-        button("See All", .plain, disabled: true),
+        button("Compare", disabled: true), button("Resolve", variant: .filled, disabled: true),
+        button("See All", variant: .plain, disabled: true),
         button("Delete", destructive: true, disabled: true),
       ])
     ]
@@ -218,7 +220,7 @@ let consoleExamples: [Example] = [
     [
       div(
         ["flex", "w-[300px]"],
-        [
+        children: [
           Input(type: .text, class: ["flex-1"], aria: ARIA(label: "Prompt")),
           button("Generate Again"),
         ])
@@ -234,7 +236,7 @@ let consoleExamples: [Example] = [
     [
       div(
         ["flex", "gap-3"],
-        [
+        children: [
           Button(
             type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
             dataset: [DataAttribute(name: "size", value: "sm")], children: [Lucide.copy()]),
@@ -266,7 +268,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-xl"],
-        [
+        children: [
           ConsoleChart(
             ariaLabel: "Events: 46, peak 24 in one day",
             peakLabel: { "peak \($0) · Oct 27" },
@@ -283,7 +285,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-xl"],
-        [
+        children: [
           ConsoleCard(children: [
             ConsoleChart(
               ariaLabel: "Events: 46, peak 24 in one day",
@@ -302,7 +304,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-xl"],
-        [
+        children: [
           ConsoleChart(
             ariaLabel: "Events: 0", empty: "No unhandled errors in this window",
             axis: ConsoleChart.Axis(start: "Oct 22", end: "Oct 28"), bars: [])
@@ -313,7 +315,7 @@ let consoleExamples: [Example] = [
     [
       div(
         ["grid", "gap-3"],
-        [
+        children: [
           ConsoleCheckbox(label: "Mute this issue", name: "mute"),
           ConsoleCheckbox(label: "Notify me when it comes back", name: "notify", checked: true),
           ConsoleCheckbox(label: "Share with every project", name: "share", disabled: true),
@@ -324,7 +326,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "grid", "gap-3"],
-        [
+        children: [
           P(children: ["Type ", ConsoleCode(children: ["shop"]), " to confirm."]),
           P(children: [
             ConsoleCode(class: ["break-all"], children: ["cc_pub_7f3a9e2b41d0c8e6"])
@@ -336,11 +338,11 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        [
+        children: [
           ConsoleContent(
             sidebar: sidebar(
               current: "#projects", footer: [],
-              ConsoleSidebar.Section(
+              section: ConsoleSidebar.Section(
                 item: ConsoleSidebar.Item(href: "#projects", label: "All Projects"),
                 otherItems: [ConsoleSidebar.Item(href: "#issues", label: "All Issues")])),
             title: "All Projects",
@@ -352,7 +354,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        [
+        children: [
           ConsoleContent(
             title: "Findings",
             children: [
@@ -377,7 +379,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "grid", "gap-3"],
-        [
+        children: [
           ConsoleDisclosure(
             title: "12 system frames", children: [p("libsystem_kernel.dylib __pthread_kill + 8")]),
           ConsoleDisclosure(title: "Source", children: [p("let total = items.reduce(0, +)")]),
@@ -411,7 +413,7 @@ let consoleExamples: [Example] = [
     [
       div(
         ["grid", "max-w-80", "gap-4"],
-        [
+        children: [
           ConsoleField(label: "Project Name", id: "project", control: .input(value: "Shop")),
           ConsoleField(
             label: "Search", id: "search",
@@ -441,10 +443,11 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-4xl"],
-        [
-          try headerOf(
-            ConsoleContent(title: "Issues", detail: "New and regressed issues in this project."),
-            contentBefore, contentAfter),
+        children: [
+          try header(
+            of: ConsoleContent(
+              title: "Issues", detail: "New and regressed issues in this project."),
+            prefix: contentBefore, suffix: contentAfter),
           p("The page’s content."),
         ])
     ]
@@ -453,11 +456,11 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-4xl"],
-        [
-          try headerOf(
-            ConsoleSection(
+        children: [
+          try header(
+            of: ConsoleSection(
               title: "Alerts", detail: "Who hears about a new issue, and how.", children: []),
-            #"<section class="cui-console-section">"#, "</section>"),
+            prefix: #"<section class="cui-console-section">"#, suffix: "</section>"),
           p("The section’s content."),
         ])
     ]
@@ -466,22 +469,22 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-4xl"],
-        [
-          try headerOf(
-            ConsoleContent(
+        children: [
+          try header(
+            of: ConsoleContent(
               back: ConsoleContent.Back(href: "#needs-you", label: "Needs You"),
-              title: "Checkout times out"), contentBefore, contentAfter)
+              title: "Checkout times out"), prefix: contentBefore, suffix: contentAfter)
         ])
     ]
   },
   Example(console: "link", id: "link") {
-    [div([Kit.page], [P(children: [textLink("#all", "See All")])])]
+    [div([Kit.page], children: [P(children: [textLink("#all", words: "See All")])])]
   },
   Example(console: "list", id: "list") {
     [
       div(
         ["max-w-md"],
-        [
+        children: [
           ConsoleList(rows: [
             ConsoleList.Row(title: "Shop App", detail: "8 open issues · crash-free 99.2%"),
             ConsoleList.Row(title: "Orders API", detail: "2 open issues"),
@@ -494,7 +497,7 @@ let consoleExamples: [Example] = [
     [
       div(
         ["max-w-md"],
-        [
+        children: [
           ConsoleList(rows: [
             ConsoleList.Row(
               title: "nightly-backup", detail: "Last run 4 hours ago",
@@ -507,7 +510,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.menu],
-        [
+        children: [
           try piece(
             of: crashCartSidebar(), tag: "div", holding: "cui-console-sidebar-body", inside: true)
         ]
@@ -518,10 +521,10 @@ let consoleExamples: [Example] = [
     [
       div(
         ["w-48"],
-        [
+        children: [
           div(
             [Kit.menu],
-            [
+            children: [
               try piece(
                 of: ConsoleSidebar(
                   wordmark: "CrashCart", home: "#home",
@@ -539,7 +542,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-md"],
-        [
+        children: [
           message("Saved."), message("The batch could not be saved. Try again.", error: true),
           message(""),
         ])
@@ -549,7 +552,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "grid", "gap-2", "p-6"],
-        [
+        children: [
           H2(class: [ConsoleTypeStyle.h4Emph.class], children: ["Acquisition"]),
           p("First-time downloads fell 44% over the last 90 days."),
         ])
@@ -560,7 +563,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        [
+        children: [
           P(
             id: "variant", class: [ConsoleTypeStyle.body.class, "md:cui-console-h1"],
             children: ["v"]),
@@ -572,7 +575,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        ConsoleTypeStyle.allCases.map { rung in
+        children: ConsoleTypeStyle.allCases.map { rung in
           P(
             class: [rung.class],
             children: [String(rung.class.name.dropFirst("cui-console-".count))])
@@ -583,7 +586,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "w-[200px]"],
-        [
+        children: [
           ConsoleProse(children: [
             Raw(
               reason: "a markdown renderer's HTML",
@@ -598,7 +601,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        [
+        children: [
           ConsoleCard(children: [
             ConsoleProse(children: [
               Raw(reason: "a markdown renderer's HTML", html: "<pre><code>x</code></pre>")
@@ -608,7 +611,11 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "prose", id: "part") {
-    [div([Kit.page], [ConsoleProse(children: [P(children: [textLink("#", "Open")])])])]
+    [
+      div(
+        [Kit.page],
+        children: [ConsoleProse(children: [P(children: [textLink("#", words: "Open")])])])
+    ]
   },
   Example(console: "prose", id: "prose") {
     prose(
@@ -639,7 +646,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page, "max-w-4xl"],
-        [
+        children: [
           ConsoleSection(
             title: "Alerts", detail: "Who hears about a new issue, and how.",
             children: [p("A section’s first block."), p("Its second.")])
@@ -650,7 +657,7 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        [
+        children: [
           try piece(
             of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
             holding: "cui-console-sidebar-open"),
@@ -658,26 +665,29 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  Example(console: "sidebar", id: "sidebar") { [div([Kit.page], [crashCartSidebar()])] },
+  Example(console: "sidebar", id: "sidebar") { [div([Kit.page], children: [crashCartSidebar()])] },
   Example(console: "skip", id: "skip") {
     [
       try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-skip"),
-      div([Kit.page], [Main(id: "main", tabindex: -1, children: ["The page"])]),
+      div([Kit.page], children: [Main(id: "main", tabindex: -1, children: ["The page"])]),
     ]
   },
   Example(console: "status", id: "status") {
-    [div([Kit.page], [status("No response", .warning)])]
+    [div([Kit.page], children: [status("No response", color: .warning)])]
   },
   Example(console: "status", id: "detail") {
-    [div([Kit.page], [status("No response", .warning, detail: "Timed out · 10 s")])]
+    [
+      div(
+        [Kit.page], children: [status("No response", color: .warning, detail: "Timed out · 10 s")])
+    ]
   },
   Example(console: "status", id: "colors") {
     [
       div(
         [Kit.page, "flex", "flex-col", "gap-3"],
-        [
-          status("Plenty left", .success), status("Under half", .warning),
-          status("Under a quarter", .error), status("Not yet used", .info),
+        children: [
+          status("Plenty left", color: .success), status("Under half", color: .warning),
+          status("Under a quarter", color: .error), status("Not yet used", color: .info),
         ])
     ]
   },
@@ -686,10 +696,10 @@ let consoleExamples: [Example] = [
     [
       div(
         [Kit.page],
-        [
+        children: [
           ConsoleTable(
             column: ConsoleTableColumn(label: "Select") { (row: ControlRow) in
-              row.own
+              row.isOwn
                 ? ConsoleCheckbox(
                   label: "", name: "project", value: row.id, checked: true,
                   aria: ARIA(label: "Select \(row.name)")) : nil
@@ -697,7 +707,7 @@ let consoleExamples: [Example] = [
             otherColumns: [
               ConsoleTableColumn(label: "Project") { $0.name },
               ConsoleTableColumn(label: "Actions") { (row: ControlRow) in
-                row.own
+                row.isOwn
                   ? nil
                   : Div(children: [
                     ConsoleButton(
@@ -712,8 +722,8 @@ let consoleExamples: [Example] = [
               },
             ],
             rows: [
-              ControlRow(id: "shop", name: "Shop App", own: false),
-              ControlRow(id: "orders", name: "Orders API", own: true),
+              ControlRow(id: "shop", name: "Shop App", isOwn: false),
+              ControlRow(id: "orders", name: "Orders API", isOwn: true),
             ])
         ])
     ]
@@ -729,7 +739,7 @@ let consoleExamples: [Example] = [
           ConsoleTableColumn(label: "Actions") { _ in
             ConsoleButton(label: "Edit…", action: .button(), variant: .plain)
           },
-          ConsoleTableColumn(label: "Docs") { _ in textLink("#docs", "Docs") },
+          ConsoleTableColumn(label: "Docs") { _ in textLink("#docs", words: "Docs") },
         ],
         rows: [0])
     ]
@@ -760,7 +770,7 @@ let consoleExamples: [Example] = [
       ConsoleTable(
         column: ConsoleTableColumn(label: "Select") { (issue: Issue) in
           ConsoleCheckbox(
-            label: "", name: "issue", value: issue.value, checked: issue.selected,
+            label: "", name: "issue", value: issue.value, checked: issue.isSelected,
             aria: ARIA(label: "Select \(issue.name)"))
         },
         otherColumns: [
@@ -774,11 +784,11 @@ let consoleExamples: [Example] = [
           Issue(
             value: "npe", href: "#npe", name: "NullPointerException",
             place: "CartFragment in renderItems", events: "348", lastSeen: "3h ago",
-            selected: true),
+            isSelected: true),
           Issue(
             value: "abrt", href: "#abrt", name: "SIGABRT",
             place: "CheckoutViewController.total.getter", events: "281", lastSeen: "3h ago",
-            selected: false),
+            isSelected: false),
         ])
     ]
   },
@@ -828,7 +838,7 @@ struct Issue {
   let place: String
   let events: String
   let lastSeen: String
-  let selected: Bool
+  let isSelected: Bool
 }
 
 struct Job {
