@@ -15,7 +15,7 @@ public struct ConsoleBanner: FlowPart {
       content = []
       return
     }
-    var words = site.optionalP(Kit.bannerTitle, title)
+    var words = site.optionalP(Kit.bannerTitle, words: title)
     if !body.isEmpty {
       words.append(Div(class: [Kit.bannerBody], children: body, fileID: fileID, line: line))
     }

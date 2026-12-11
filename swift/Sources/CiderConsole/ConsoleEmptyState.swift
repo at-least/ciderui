@@ -16,7 +16,7 @@ public struct ConsoleEmptyState: FlowPart {
       inside.append(Lucide.inbox(class: [Kit.emptyIcon], fileID: fileID, line: line))
     }
     inside.append(P(class: [Kit.emptyTitle], children: [title], fileID: fileID, line: line))
-    inside += site.optionalP(Kit.emptyDetail, detail)
+    inside += site.optionalP(Kit.emptyDetail, words: detail)
     content = [
       Div(
         class: [Kit.empty],

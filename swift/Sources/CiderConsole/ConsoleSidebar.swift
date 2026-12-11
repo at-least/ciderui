@@ -21,7 +21,8 @@ public struct ConsoleSidebar: FlowPart {
     site.check(openAriaLabel, named: "ConsoleSidebar openAriaLabel")
     site.check(closeAriaLabel, named: "ConsoleSidebar closeAriaLabel")
     let sections = [section] + otherSections
-    site.requireDistinct(sections.flatMap { $0.items.map(\.href) }, "ConsoleSidebar", "items")
+    site.requireDistinct(
+      sections.flatMap { $0.items.map(\.href) }, part: "ConsoleSidebar", items: "items")
     var menu: [any Flow] = []
     for (place, section) in sections.enumerated() {
       if let title = section.title {
@@ -40,7 +41,8 @@ public struct ConsoleSidebar: FlowPart {
             class: [Kit.menuLabel], children: [item.label], fileID: item.site.fileID,
             line: item.site.line))
         menu.append(
-          item.site.pageLink(Kit.menuItem, item.href, current: item.href == current, words))
+          item.site.pageLink(
+            Kit.menuItem, href: item.href, current: item.href == current, children: words))
       }
     }
     content = [

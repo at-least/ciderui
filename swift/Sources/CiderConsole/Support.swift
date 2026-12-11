@@ -3,17 +3,17 @@ import CiderKit
 import TypedHTML
 
 extension CallSite {
-  func optionalP(_ kit: Class, _ words: String?) -> [any Flow] {
+  func optionalP(_ kit: Class, words: String?) -> [any Flow] {
     guard let words, !words.isEmpty else { return [] }
     return [P(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 
-  func optionalSpan(_ kit: Class, _ words: String?) -> [any Phrasing] {
+  func optionalSpan(_ kit: Class, words: String?) -> [any Phrasing] {
     guard let words, !words.isEmpty else { return [] }
     return [Span(class: [kit], children: [words], fileID: fileID, line: line)]
   }
 
-  func pageLink(_ kit: Class, _ href: URLValue, current: Bool, _ children: [any Phrasing]) -> A {
+  func pageLink(_ kit: Class, href: URLValue, current: Bool, children: [any Phrasing]) -> A {
     A(
       href: href, class: [kit],
       aria: current ? ARIA(current: .page, fileID: fileID, line: line) : nil,
@@ -22,7 +22,8 @@ extension CallSite {
 
   func header(_ heading: [any Flow], detail: String?) -> Header {
     Header(
-      class: [Kit.header], children: heading + optionalP(Kit.headerDetail, detail), fileID: fileID,
+      class: [Kit.header], children: heading + optionalP(Kit.headerDetail, words: detail),
+      fileID: fileID,
       line: line)
   }
 

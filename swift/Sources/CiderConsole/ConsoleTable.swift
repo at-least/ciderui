@@ -28,7 +28,7 @@ public struct ConsoleTable<Row>: FlowPart {
         rows: .bodies([
           Tbody(
             id: body.id, class: body.class, hx: body.hx,
-            rows: rows.map { Self.row($0, columns, site) }, fileID: body.site.fileID,
+            rows: rows.map { Self.row($0, columns: columns, site: site) }, fileID: body.site.fileID,
             line: body.site.line)
         ]), fileID: fileID, line: line)
     ]
@@ -36,11 +36,10 @@ public struct ConsoleTable<Row>: FlowPart {
   }
 
   public func row(_ row: Row, fileID: StaticString = #fileID, line: UInt = #line) -> Tr {
-    Self.row(row, columns, CallSite(fileID: fileID, line: line))
+    Self.row(row, columns: columns, site: CallSite(fileID: fileID, line: line))
   }
 
-  private static func row(_ row: Row, _ columns: [ConsoleTableColumn<Row>], _ site: CallSite) -> Tr
-  {
+  private static func row(_ row: Row, columns: [ConsoleTableColumn<Row>], site: CallSite) -> Tr {
     Tr(
       cells: columns.enumerated().map { place, column in
         let dataset =
@@ -59,7 +58,7 @@ public struct ConsoleTable<Row>: FlowPart {
 
 public struct ConsoleTableColumn<Row>: Sendable {
   let label: Words
-  let figure: Bool
+  let isFigure: Bool
   let cell: @Sendable (Row) -> (any Flow)?
   let site: CallSite
 
@@ -70,13 +69,13 @@ public struct ConsoleTableColumn<Row>: Sendable {
     let site = CallSite(fileID: fileID, line: line)
     site.check(label, named: "ConsoleTableColumn label")
     self.label = label
-    self.figure = figure
+    self.isFigure = figure
     self.cell = cell
     self.site = site
   }
 
   var figureClass: [Class] {
-    figure ? [Kit.tableFigure] : []
+    isFigure ? [Kit.tableFigure] : []
   }
 }
 
@@ -117,6 +116,6 @@ public struct ConsoleTableCell: PhrasingPart {
         words.append(label)
       }
     }
-    content = words + site.optionalSpan(Kit.tableDetail, detail)
+    content = words + site.optionalSpan(Kit.tableDetail, words: detail)
   }
 }

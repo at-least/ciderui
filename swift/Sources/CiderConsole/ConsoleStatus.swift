@@ -19,6 +19,6 @@ public struct ConsoleStatus: PhrasingPart {
           class: [Kit.status],
           dataset: [DataAttribute(name: "color", value: color.value, fileID: fileID, line: line)],
           children: status, fileID: fileID, line: line)
-      ] + site.optionalSpan(Kit.statusDetail, detail)
+      ] + site.optionalSpan(Kit.statusDetail, words: detail)
   }
 }

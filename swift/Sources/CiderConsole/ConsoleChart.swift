@@ -32,7 +32,7 @@ public struct ConsoleChart: FlowPart {
           children: [Self.half(of: peak)], fileID: fileID, line: line),
       ]
     }
-    inside += site.optionalP(Kit.chartEmpty, empty)
+    inside += site.optionalP(Kit.chartEmpty, words: empty)
     let layout = Layout(count: bars.count, peak: peak)
     // preserveAspectRatio none: the bars stretch to the plot's box, as the grid's lines do
     inside.append(

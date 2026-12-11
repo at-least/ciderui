@@ -11,12 +11,13 @@ public struct ConsoleTabs: FlowPart {
     let site = CallSite(fileID: fileID, line: line)
     site.check(ariaLabel, named: "ConsoleTabs ariaLabel")
     let tabs = [tab] + otherTabs
-    site.requireDistinct(tabs.map(\.href), "ConsoleTabs", "tabs")
+    site.requireDistinct(tabs.map(\.href), part: "ConsoleTabs", items: "tabs")
     content = [
       Nav(
         class: [Kit.tabs], aria: ARIA(label: ariaLabel, fileID: fileID, line: line),
         children: tabs.map { tab in
-          tab.site.pageLink(Kit.tab, tab.href, current: tab.href == current, [tab.label])
+          tab.site.pageLink(
+            Kit.tab, href: tab.href, current: tab.href == current, children: [tab.label])
         }, fileID: fileID, line: line)
     ]
   }
@@ -38,7 +39,7 @@ public struct ConsoleTabs: FlowPart {
 }
 
 extension CallSite {
-  func requireDistinct(_ hrefs: [URLValue], _ part: String, _ items: String) {
+  func requireDistinct(_ hrefs: [URLValue], part: String, items: String) {
     for (place, href) in hrefs.enumerated() {
       if let first = hrefs[..<place].firstIndex(of: href) {
         require(

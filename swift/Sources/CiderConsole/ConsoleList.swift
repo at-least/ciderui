@@ -15,8 +15,8 @@ public struct ConsoleList: FlowPart {
         class: [Kit.list],
         children: rows.map { row in
           let words =
-            site.optionalSpan(Kit.listTitle, row.title)
-            + site.optionalSpan(Kit.listDetail, row.detail)
+            site.optionalSpan(Kit.listTitle, words: row.title)
+            + site.optionalSpan(Kit.listDetail, words: row.detail)
           return Div(
             class: [Kit.listRow], children: words.map { $0 as any Flow } + row.children,
             fileID: fileID, line: line)
