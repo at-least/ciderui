@@ -27,10 +27,15 @@ volume=ciderui-swift-linux-$(printf %s "$PWD" | shasum | cut -c1-12)
 out=$(docker run --rm -v "$PWD":/src/ciderui:ro -v "$PWD/../swift-typed-html":/src/swift-typed-html:ro \
   -v "$volume":/work/ciderui/.build "$image" bash -c '
   set -euo pipefail
-  for checkout in ciderui swift-typed-html; do
-    mkdir -p /work/$checkout
-    tar -C /src/$checkout --exclude=./.build --exclude=./.git --exclude=./.claude --exclude=./node_modules -cf - . | tar -C /work/$checkout -xf -
-  done
+  mkdir -p /work/ciderui /work/swift-typed-html
+  tar -C /src/ciderui --exclude=./.build --exclude=./.git --exclude=./.claude --exclude=./node_modules -cf - . | tar -C /work/ciderui -xf -
+  # The container holds no GitHub key: TypedHTML resolves from the checkout beside this one, its .git and tags included,
+  # at the version Package.resolved pins.
+  tar -C /src/swift-typed-html --exclude=./.build -cf - . | tar -C /work/swift-typed-html -xf -
+  git config --global --add safe.directory "*"
+  # The shared configuration, so the lint fixture'"'"'s package resolves through it too.
+  mkdir -p ~/.swiftpm/configuration
+  echo '"'"'{"object":[{"mirror":"/work/swift-typed-html","original":"git@github.com:newlix/swift-typed-html.git"}],"version":1}'"'"' >~/.swiftpm/configuration/mirrors.json
   cd /work/ciderui
   swift test 2>&1
   swift/scripts/plugin.sh 2>&1' 2>&1) || {
