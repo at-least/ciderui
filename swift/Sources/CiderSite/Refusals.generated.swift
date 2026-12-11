@@ -316,7 +316,7 @@ extension PillButton {
   public init(
     label: String,
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     fullWidth: Bool = false,
@@ -334,7 +334,7 @@ extension PillButton {
   public init(
     label: Words,
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     fullWidth: Bool = false,
@@ -351,7 +351,7 @@ extension PillButton {
   @available(*, unavailable, message: "PillButton requires action: .link(\"/path\"), .button() or .submit()")
   public init(
     label: Words,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     fullWidth: Bool = false,
@@ -369,7 +369,7 @@ extension PillButton {
   public init(
     label: Words,
     href: URLValue,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     fullWidth: Bool = false,
@@ -387,7 +387,25 @@ extension PillButton {
   public init(
     label: [any Phrasing],
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    fullWidth: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
+  public init(
+    label: Words,
+    action: Action,
+    icon: any Phrasing,
     variant: Variant? = nil,
     size: Size? = nil,
     fullWidth: Bool = false,

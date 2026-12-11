@@ -35,7 +35,7 @@ extension ConsoleButton {
   public init(
     label: String,
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -54,7 +54,7 @@ extension ConsoleButton {
   public init(
     label: Words,
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -72,7 +72,7 @@ extension ConsoleButton {
   @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(\"show-modal\", for: id)")
   public init(
     label: Words,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -91,7 +91,7 @@ extension ConsoleButton {
   public init(
     label: Words,
     href: URLValue,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -110,7 +110,26 @@ extension ConsoleButton {
   public init(
     label: [any Phrasing],
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    destructive: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
+  public init(
+    label: Words,
+    action: Action,
+    icon: any Phrasing,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -130,7 +149,7 @@ extension ConsoleButton {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     action: Action,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -147,7 +166,7 @@ extension ConsoleButton {
 
   @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(\"show-modal\", for: id)")
   public init(
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,
@@ -165,7 +184,25 @@ extension ConsoleButton {
   @available(*, unavailable, message: "a console button links by action: .link(\"/path\"); .button(), .submit() and .command(_:for:) are buttons")
   public init(
     href: URLValue,
-    icon: (any Phrasing)? = nil,
+    icon: SVG? = nil,
+    variant: Variant? = nil,
+    size: Size? = nil,
+    destructive: Bool = false,
+    id: ID,
+    class: [Class] = [],
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    scriptData: [ScriptData] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:")
+  public init(
+    action: Action,
+    icon: any Phrasing,
     variant: Variant? = nil,
     size: Size? = nil,
     destructive: Bool = false,

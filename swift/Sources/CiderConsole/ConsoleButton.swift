@@ -5,7 +5,7 @@ public struct ConsoleButton: PhrasingPart {
   public let content: [any Phrasing]
 
   public init(
-    label: Words, action: Action, icon: (any Phrasing)? = nil, variant: Variant? = nil,
+    label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
     aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID, line: UInt = #line
@@ -17,7 +17,7 @@ public struct ConsoleButton: PhrasingPart {
   }
 
   public init(
-    action: Action, icon: (any Phrasing)? = nil, variant: Variant? = nil, size: Size? = nil,
+    action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
     destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx? = nil,
     scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) {
@@ -28,13 +28,13 @@ public struct ConsoleButton: PhrasingPart {
   }
 
   private static func content(
-    label: Words?, action: Action, icon: (any Phrasing)?, variant: Variant?, size: Size?,
+    label: Words?, action: Action, icon: SVG?, variant: Variant?, size: Size?,
     destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, scriptData: [ScriptData],
     site: CallSite
   ) -> [any Phrasing] {
     site.requirePageClasses(`class`, "ConsoleButton")
     let (fileID, line) = (site.fileID, site.line)
-    let children: [any Phrasing] = [icon, label].compactMap { $0 }
+    let children = ([icon, label] as [(any Phrasing)?]).compactMap { $0 }
     var dataset: [DataAttribute] = []
     if destructive {
       dataset.append(DataAttribute(name: OwnData.color, value: "error", fileID: fileID, line: line))

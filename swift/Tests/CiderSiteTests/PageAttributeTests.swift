@@ -99,3 +99,15 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
     options: [OptionGroup.Option(value: "256", title: "256GB", detail: "")])
   #expect(!group.render().contains("cui-option-detail"))
 }
+
+/// Decision 109: an icon is an `SVG`, a page's own as a Lucide icon, drawn before the label.
+@Test func aPillDrawsThePagesOwnSVGBeforeItsLabel() {
+  let mark = SVG(
+    viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18),
+    children: [Path(d: "M0 0h18v18H0z", fill: .color("#4285F4"))])
+  let pill = PillButton(label: "Sign in", action: .button(), icon: mark)
+  #expect(
+    pill.render()
+      == ##"<button type="button" class="cui-btn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
+  )
+}

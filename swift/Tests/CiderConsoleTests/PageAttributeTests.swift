@@ -140,3 +140,15 @@ func thePagesClassFollowsTheConsoleKits(_ part: ConsoleClassCase) {
   let table = jobsTable()
   #expect(table.render().contains(table.row(jobs[1]).render()))
 }
+
+/// Decision 109: an icon is an `SVG`, a page's own as a Lucide icon, drawn before the label.
+@Test func aConsoleButtonDrawsThePagesOwnSVGBeforeItsLabel() {
+  let mark = SVG(
+    viewBox: ViewBox(minX: 0, minY: 0, width: 18, height: 18),
+    children: [Path(d: "M0 0h18v18H0z", fill: .color("#4285F4"))])
+  let button = ConsoleButton(label: "Sign in", action: .button(), icon: mark, size: .large)
+  #expect(
+    button.render()
+      == ##"<button type="button" class="cui-console-btn" data-size="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M0 0h18v18H0z" fill="#4285F4"/></svg>Sign in</button>"##
+  )
+}

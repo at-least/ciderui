@@ -3,7 +3,8 @@
 Decision 107, TypedHTML decision 45's method applied to `CiderSite`, `CiderConsole` and `CiderIcons`; `CiderFonts`
 has no row, as a page writes nothing of it: a site's router reads `Font.all`, each its `path` and `bytes`. Each row is a
 mistake an agent makes writing pages with the kit, the fixture `swift/Tests/CompileFail/<mistake>.swift` (its code),
-and the compiler's first error under `-warnings-as-errors` before decision 107 and now; `swift/scripts/compile-fail.sh`
+and the compiler's first error under `-warnings-as-errors` before decision 107 (decision 109 for an
+`icon:` given phrasing, which compiled before it) and now; `swift/scripts/compile-fail.sh`
 holds each fixture's first error to its first line and to its row's Now (its Before where Now is "same"), each row to
 a fixture, and the counts below to the Named column. A first error names the fix
 when it says what to write, or when the change is plain from it alone: wrap a value in a list, drop an argument, take
@@ -11,7 +12,7 @@ a label it names, call a function, write the type it names as the given one is w
 whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stands for the label list the compiler prints
 before an unavailable init's message.
 
-Named the fix: 63 of 170 before, 162 of 170 now. The 8 left cannot be improved, each for the reason in its row. A new
+Named the fix: 63 of 175 before, 167 of 175 now. The 8 left cannot be improved, each for the reason in its row. A new
 mistake gets a fixture and a row here, its refusal added before the code that makes it (CLAUDE.md).
 
 | Mistake | Code | Before | Now | Named |
@@ -35,6 +36,8 @@ mistake gets a fixture and a row here, its refusal added before the code that ma
 | console-button-disabled-link | `let button = ConsoleButton(label: "Open", action: .link("/open", disabled: true))` | extra argument 'disabled' in call | same | yes → yes |
 | console-button-gray-variant | `let button = ConsoleButton(label: "Open", action: .button(), variant: .gray)` | 'gray' is unavailable: the gray button is the default: leave variant out | same | yes → yes |
 | console-button-href | `let button = ConsoleButton(label: "Open", href: "/jobs")` | extra argument 'href' in call | init(…) is unavailable: a console button links by action: .link("/path"); .button(), .submit() and .command(_:for:) are buttons | no → yes |
+| console-button-icon-from-span | `let button = ConsoleButton(action: .button(), icon: Span(children: ["+"]), id: "add")` | compiled: icon: took any phrasing (decision 73), and wrote the span | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
+| console-button-icon-from-string | `let button = ConsoleButton(label: "Add", action: .button(), icon: "plus")` | compiled: icon: took any phrasing (decision 73), and wrote the word | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
 | console-button-icon-not-called | `let button = ConsoleButton(label: "Add", action: .button(), icon: Lucide.plus)` | function produces expected type 'SVG'; did you mean to call it with '()'? | same | yes → yes |
 | console-button-label-children | `let button = ConsoleButton(label: [Span(children: ["Open"])], action: .button())` | cannot convert value of type '[Span]' to expected argument type 'Words' | init(…) is unavailable: a console button's words are label: Words, its glyph icon:, and it holds nothing else | no → yes |
 | console-button-label-from-string | `let label = "Open" / let button = ConsoleButton(label: label, action: .button())` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: label takes Words, not a String: pass along the Words the text was made as, or write "\(text)" for a String known never to be empty | no → yes |
@@ -128,6 +131,9 @@ mistake gets a fixture and a row here, its refusal added before the code that ma
 | globalnav-without-links | `let nav = GlobalNav( / wordmark: "Cider", home: "/", ariaLabel: "Global", skipLabel: "Skip to Content", / openAriaLabel: "Menu", / closeAriaLabel: "Close")` | missing argument for parameter 'link' in call | init(…) is unavailable: GlobalNav requires link: the first GlobalNav.Link(label:action:), otherLinks: the rest | no → yes |
 | globalnav-without-skip-label | `let nav = GlobalNav( / wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")), / ariaLabel: "Global", openAriaLabel: "Menu", closeAriaLabel: "Close")` | missing argument for parameter 'skipLabel' in call | same | yes → yes |
 | icon-class-from-string | `let icon = Lucide.check(class: "inline")` | cannot convert value of type 'String' to expected argument type '[Class]' | same | yes → yes |
+| icon-from-img | `let pill = PillButton(label: "Sign in", action: .button(), icon: Img(alt: .decorative, src: "/google.svg"))` | compiled: icon: took any phrasing (decision 73), and wrote the image | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
+| icon-from-span | `let pill = PillButton(label: "Added", action: .button(), icon: Span(children: ["check"]))` | compiled: icon: took any phrasing (decision 73), and wrote the span | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
+| icon-from-string | `let pill = PillButton(label: "Added", action: .button(), icon: "check")` | compiled: icon: took any phrasing (decision 73), and wrote the word | init(…) is unavailable: icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label: | no → yes |
 | icon-not-called | `let pill = PillButton(label: "Added", action: .button(), icon: Lucide.check)` | function produces expected type 'SVG'; did you mean to call it with '()'? | same | yes → yes |
 | kit-class | `let card = Div(class: [Kit.btn], children: [])` | cannot find 'Kit' in scope | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
 | message-blocks-in-line | `let result = Message(content: .line([Div(children: [])]))` | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | 'line' is unavailable: a line takes phrasing content: flow content is .blocks([...]), written in a <div> | no → yes |
@@ -197,7 +203,6 @@ No fixture holds these, as no compile error can: each is refused later, or by no
 | site-part-in-console-page | `ConsoleContent(title: "Jobs", children: [PillButton(label: "Buy", action: .button())])` | nothing: both sets' parts are TypedHTML's `Flow`, and no site made it (decision 101, the markup rules' row 4) |
 | kit-class-literal | `Div(class: ["cui-btn"], children: [])` | CiderLint at the site's build, naming the part that writes the class (decision 104) |
 | kit-class-on-a-part | `PillButton(label: "Buy", action: .button(), class: ["cui-btn-full-width"])` | CiderLint at the site's build; a class made at run time traps where the part is written (decision 85) |
-| icon-as-its-name | `PillButton(label: "Added", action: .button(), icon: "check")` | nothing: `icon:` takes any phrasing (decision 73: totality's sign-in mark), so a `String` is written as the word; an icon is `Lucide.check()` |
 | assets-not-routed | a site serving `Page`s, not `SiteStylesheet.path` and `Font.all` | nothing in the kit: the page links the stylesheet's path, which the site routes (decision 90); its absence is the browser's 404 |
 | empty-words | `PillButton(label: "", action: .button())` | TypedHTML's `Words` trap where the part is written (decision 94) |
 | empty-href | `ConsoleTabs.Tab(label: "Jobs", href: "")` | the kit's trap where the tab is written (decision 85) |

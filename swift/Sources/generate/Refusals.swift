@@ -181,6 +181,11 @@ let refusals = [
         type: "PillButton", label: "label", written: ["label: [any Phrasing]"],
         message: "a pill's words are label: Words, its glyph icon:, and it holds nothing else"),
       Substitution(
+        type: "PillButton", label: "icon", written: ["icon: any Phrasing"],
+        message:
+          "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
+      ),
+      Substitution(
         type: "Message", label: "content", written: ["text: String"],
         message: "a message's words are content: .line([\"…\"])"),
       Substitution(
@@ -243,6 +248,11 @@ let refusals = [
         type: "ConsoleButton", label: "label", written: ["label: [any Phrasing]"],
         message:
           "a console button's words are label: Words, its glyph icon:, and it holds nothing else"),
+      Substitution(
+        type: "ConsoleButton", label: "icon", written: ["icon: any Phrasing"],
+        message:
+          "icon is a glyph, an SVG: a Lucide icon called, as Lucide.check(), or the page's own SVG(viewBox:children:); words go in label:"
+      ),
       Substitution(
         type: "ConsoleMessage", label: "content", written: ["text: String"],
         message: "a message's words are content: .line([\"…\"])"),

@@ -5,7 +5,7 @@ public struct PillButton: PhrasingPart {
   public let content: [any Phrasing]
 
   public init(
-    label: Words, action: Action, icon: (any Phrasing)? = nil, variant: Variant? = nil,
+    label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, fullWidth: Bool = false, id: ID? = nil, class: [Class] = [],
     aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
