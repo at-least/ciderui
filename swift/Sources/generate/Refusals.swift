@@ -330,6 +330,9 @@ let refusals = [
 struct PartInit {
   let type: String
   let parameters: [Parameter]
+  /// The init's first line, counted from 1, and its lines through its closing brace.
+  let line: Int
+  let text: String
 }
 
 struct Parameter: Equatable {
@@ -391,10 +394,19 @@ func partInits(in source: String, types declared: inout Set<String>) throws -> [
       inits.append(
         PartInit(
           type: types.map(\.name).joined(separator: "."),
-          parameters: try topLevelParts(ofParenthesized: rest).map(parameter)))
+          parameters: try topLevelParts(ofParenthesized: rest).map(parameter), line: place + 1,
+          text: declaration(in: lines, at: place)))
     }
   }
   return inits
+}
+
+/// The lines of the declaration starting at `place` through its closing brace, the first line after it at its own
+/// indentation that is `}` (swift-format's layout).
+func declaration(in lines: [Substring], at place: Int) -> String {
+  let indent = lines[place].prefix { $0 == " " }
+  let end = lines[place...].firstIndex { $0 == indent + "}" } ?? lines.count - 1
+  return lines[place...end].joined(separator: "\n")
 }
 
 /// The comma-separated parts of the parenthesized list `text` starts with, each its spaces collapsed: a comma inside

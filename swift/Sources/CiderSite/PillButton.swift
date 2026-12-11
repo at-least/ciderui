@@ -10,7 +10,10 @@ public struct PillButton: PhrasingPart {
     aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "PillButton")
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(label, named: "PillButton label")
+    site.check(id, named: "PillButton id")
+    site.requirePageClasses(`class`, named: "PillButton class")
     let children: [any Phrasing] = (icon.map { [$0] } ?? []) + [label]
     var dataset: [DataAttribute] = []
     if let size {

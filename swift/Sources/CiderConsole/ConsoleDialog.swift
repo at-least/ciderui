@@ -12,7 +12,8 @@ public struct ConsoleDialog: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "ConsoleDialog")
+    site.check(id, named: "ConsoleDialog id")
+    site.requirePageClasses(`class`, named: "ConsoleDialog class")
     let titleID = id.extended(by: "-title", fileID: fileID, line: line)
     let bodyID = id.extended(by: "-body", fileID: fileID, line: line)
     var inside: [any Flow] = [

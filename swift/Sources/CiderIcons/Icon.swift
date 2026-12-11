@@ -8,7 +8,10 @@ public enum Lucide: Sendable {
   static func icon(
     class: [Class], fileID: StaticString, line: UInt, shapes: [any SVGContent]
   ) -> SVG {
-    SVG(
+    for name in `class` {
+      name.check(named: "Lucide class", fileID: fileID, line: line)
+    }
+    return SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .em(1), height: .em(1),
       fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
       strokeLinejoin: .round, class: `class`, aria: ARIA(hidden: true, fileID: fileID, line: line),

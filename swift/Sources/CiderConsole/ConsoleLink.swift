@@ -9,7 +9,8 @@ public struct ConsoleLink: PhrasingPart {
     children: [any Phrasing], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "ConsoleLink")
+    site.check(id, named: "ConsoleLink id")
+    site.requirePageClasses(`class`, named: "ConsoleLink class")
     content = [
       A(
         href: href, download: download, id: id, class: [Kit.link] + `class`, children: children,

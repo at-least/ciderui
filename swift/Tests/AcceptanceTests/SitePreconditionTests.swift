@@ -7,7 +7,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton(label: "", action: .button())
   }
-  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
+  expectTrap(result, line: line, #"PillButton label: Words "" are empty or whitespace"#)
 }
 
 @Test func aPageOfNoTitleTraps() async {
@@ -15,7 +15,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Page(lang: "en", title: " ", main: [])
   }
-  expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
+  expectTrap(result, line: line, #"Page title: Words " " are empty or whitespace"#)
 }
 
 @Test func aTextFieldOfAnEmptyIDTraps() async {
@@ -23,7 +23,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "", type: .email, label: "Email")
   }
-  expectTrap(result, line: line, #"FormName "": a form control's name is not empty"#)
+  expectTrap(result, line: line, #"TextField id: ID "": an id is one token"#)
 }
 
 @Test func aTextFieldIDWithASpaceTraps() async {
@@ -31,7 +31,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "e mail", type: .email, label: "Email", help: "Once a month.")
   }
-  expectTrap(result, line: line, "ID \"e mail\": an id is one token")
+  expectTrap(result, line: line, "TextField id: ID \"e mail\": an id is one token")
 }
 
 @Test func aTextFieldOfEmptyHelpTraps() async {
@@ -39,7 +39,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "email", type: .email, label: "Email", help: "")
   }
-  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
+  expectTrap(result, line: line, #"TextField help: Words "" are empty or whitespace"#)
 }
 
 @Test func aTextFieldOfAnEmptyPrefixTraps() async {
@@ -47,7 +47,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "amount", label: "Amount", prefix: " ")
   }
-  expectTrap(result, line: line, #"Words " " are empty or whitespace"#)
+  expectTrap(result, line: line, #"TextField prefix: Words " " are empty or whitespace"#)
 }
 
 @Test func aPagesMainClassOfTheKitsTraps() async {
@@ -55,7 +55,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Page(lang: "en", title: "Store", main: [], mainClass: ["cui-btn"])
   }
-  expectTrap(result, line: line, #"Page main class "cui-btn": the class is the kit's"#)
+  expectTrap(result, line: line, #"Page mainClass "cui-btn": the class is the kit's"#)
 }
 
 @Test func aGlobalNavOfNoHomeTraps() async {
@@ -82,7 +82,7 @@ import TypedHTML
     _ = OptionGroup(
       name: "stor age", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")])
   }
-  expectTrap(result, line: line, "ID \"stor age\": an id is one token")
+  expectTrap(result, line: line, "OptionGroup name: ID \"stor age\": an id is one token")
 }
 
 @Test func aPageOfNoLangTraps() async {
@@ -90,7 +90,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Page(lang: "", title: "x", main: [])
   }
-  expectTrap(result, line: line, #"LanguageTag "": a language tag is BCP 47's"#)
+  expectTrap(result, line: line, #"Page lang: LanguageTag "": a language tag is BCP 47's"#)
 }
 
 @Test func aPartGivenAKitClassTraps() async {
@@ -108,7 +108,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton(label: "Buy", action: .button(), class: ["a b"])
   }
-  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+  expectTrap(result, line: line, #"PillButton class: Class "a b": a Class is one class name"#)
 }
 
 @Test func aDescriptionListsClassOfTwoNamesTrapsUnrendered() async {
@@ -116,7 +116,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = DescriptionList(items: [], class: ["a b"])
   }
-  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+  expectTrap(result, line: line, #"DescriptionList class: Class "a b": a Class is one class name"#)
 }
 
 @Test func aTextLinksClassOfTwoNamesTrapsUnrendered() async {
@@ -124,7 +124,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextLink(href: "/x", class: ["a b"], children: ["x"])
   }
-  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+  expectTrap(result, line: line, #"TextLink class: Class "a b": a Class is one class name"#)
 }
 
 @Test func aMessagesClassOfTwoNamesTrapsUnrendered() async {
@@ -132,7 +132,7 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Message(content: .line([]), class: ["a b"])
   }
-  expectTrap(result, line: line, #"Class "a b": a Class is one class name"#)
+  expectTrap(result, line: line, #"Message class: Class "a b": a Class is one class name"#)
 }
 
 @Test func aPillsScriptDataOfThePillsOwnNameTraps() async {

@@ -9,7 +9,9 @@ public struct DescriptionList: FlowPart {
     items: [Item], id: ID? = nil, class: [Class] = [], fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
-    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "DescriptionList")
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(id, named: "DescriptionList id")
+    site.requirePageClasses(`class`, named: "DescriptionList class")
     let rows = items.map { item in
       DlDiv(
         group: DlGroup(

@@ -132,8 +132,9 @@ package enum Kit {
 }
 
 extension CallSite {
-  func requirePageClasses(_ classes: [Class], _ part: String) {
-    requirePageClasses(classes, part, isKits: Kit.isKits, vocabulary: "ConsoleTypeStyle")
+  func requirePageClasses(_ classes: [Class], named parameter: String) {
+    requirePageClasses(
+      classes, named: parameter, isKits: Kit.isKits, vocabulary: "ConsoleTypeStyle")
   }
 }
 

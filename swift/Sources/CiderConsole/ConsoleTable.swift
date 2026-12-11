@@ -68,6 +68,7 @@ public struct ConsoleTableColumn<Row>: Sendable {
     cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(label, named: "ConsoleTableColumn label")
     self.label = label
     self.figure = figure
     self.cell = cell
@@ -90,7 +91,8 @@ public struct ConsoleTableBody: Sendable {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "ConsoleTableBody")
+    site.check(id, named: "ConsoleTableBody id")
+    site.requirePageClasses(`class`, named: "ConsoleTableBody class")
     self.id = id
     self.class = `class`
     self.hx = hx

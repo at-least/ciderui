@@ -11,7 +11,10 @@ public struct ConsoleField: FlowPart {
     class: [Class] = [], hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "ConsoleField")
+    site.check(label, named: "ConsoleField label")
+    site.check(id, named: "ConsoleField id")
+    site.check(name, named: "ConsoleField name")
+    site.requirePageClasses(`class`, named: "ConsoleField class")
     let error = error.map { (words: $0, id: id.extended(by: "-error", fileID: fileID, line: line)) }
     let aria = error.map {
       ARIA(describedby: [$0.id], invalid: .true, fileID: fileID, line: line)

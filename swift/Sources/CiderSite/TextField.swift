@@ -16,7 +16,12 @@ public struct TextField: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "TextField")
+    site.check(id, named: "TextField id")
+    site.check(FormName(id), named: "TextField id")
+    site.check(label, named: "TextField label")
+    site.check(help, named: "TextField help")
+    site.check(prefix, named: "TextField prefix")
+    site.requirePageClasses(`class`, named: "TextField class")
     let prefix = prefix.map {
       (words: $0, id: id.extended(by: "-prefix", fileID: fileID, line: line))
     }

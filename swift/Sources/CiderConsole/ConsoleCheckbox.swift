@@ -11,7 +11,9 @@ public struct ConsoleCheckbox: PhrasingPart {
     aria: ARIA? = nil, hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "ConsoleCheckbox")
+    site.check(name, named: "ConsoleCheckbox name")
+    site.check(id, named: "ConsoleCheckbox id")
+    site.requirePageClasses(`class`, named: "ConsoleCheckbox class")
     content = [
       Label(
         class: [Kit.checkbox],

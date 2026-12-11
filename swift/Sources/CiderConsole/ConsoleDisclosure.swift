@@ -8,6 +8,7 @@ public struct ConsoleDisclosure: FlowPart {
   public init(
     title: Words, children: [any Flow], fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    CallSite(fileID: fileID, line: line).check(title, named: "ConsoleDisclosure title")
     content = [
       Details(
         class: [Kit.disclosure],

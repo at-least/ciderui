@@ -10,7 +10,9 @@ public struct Message: FlowPart {
     content: Content, error: Bool = false, id: ID? = nil, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "Message")
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(id, named: "Message id")
+    site.requirePageClasses(`class`, named: "Message class")
     let dataset =
       error ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
     let classes = [Kit.message] + `class`

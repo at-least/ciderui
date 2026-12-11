@@ -9,6 +9,7 @@ public struct ConsoleTabs: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(ariaLabel, named: "ConsoleTabs ariaLabel")
     let tabs = [tab] + otherTabs
     site.requireDistinct(tabs.map(\.href), "ConsoleTabs", "tabs")
     content = [
@@ -27,6 +28,7 @@ public struct ConsoleTabs: FlowPart {
 
     public init(label: Words, href: URLValue, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
+      site.check(label, named: "ConsoleTabs.Tab label")
       self.label = label
       site.requireURL(href, named: "ConsoleTabs.Tab href")
       self.href = href

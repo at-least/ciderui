@@ -11,7 +11,12 @@ public struct GlobalNav: FlowPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(wordmark, named: "GlobalNav wordmark")
     site.requireURL(home, named: "GlobalNav home")
+    site.check(ariaLabel, named: "GlobalNav ariaLabel")
+    site.check(skipLabel, named: "GlobalNav skipLabel")
+    site.check(openAriaLabel, named: "GlobalNav openAriaLabel")
+    site.check(closeAriaLabel, named: "GlobalNav closeAriaLabel")
     var items = [
       Li(
         children: [
@@ -90,6 +95,7 @@ public struct GlobalNav: FlowPart {
 
     public init(label: Words, action: Action, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
+      site.check(label, named: "GlobalNav.Link label")
       self.label = label
       switch action {
       case .link(let href), .post(let href):

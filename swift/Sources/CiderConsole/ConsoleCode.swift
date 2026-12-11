@@ -9,7 +9,8 @@ public struct ConsoleCode: PhrasingPart {
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "ConsoleCode")
+    site.check(id, named: "ConsoleCode id")
+    site.requirePageClasses(`class`, named: "ConsoleCode class")
     content = [
       Code(
         id: id, class: [Kit.code] + `class`, dataset: scriptData.map(\.attribute),

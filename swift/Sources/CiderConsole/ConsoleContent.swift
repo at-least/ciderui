@@ -13,6 +13,7 @@ public struct ConsoleContent: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(title, named: "ConsoleContent title")
     var outside: [any Flow] = []
     var main: [any Flow] = []
     if let sidebar {
@@ -51,6 +52,7 @@ public struct ConsoleContent: FlowPart {
     public init(href: URLValue, label: Words, fileID: StaticString = #fileID, line: UInt = #line) {
       let site = CallSite(fileID: fileID, line: line)
       site.requireURL(href, named: "ConsoleContent.Back href")
+      site.check(label, named: "ConsoleContent.Back label")
       self.label = label
       self.href = href
       self.site = site

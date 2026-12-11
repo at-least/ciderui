@@ -14,14 +14,17 @@ public struct ConsoleChart: FlowPart {
     bars: [Bar], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(ariaLabel, named: "ConsoleChart ariaLabel")
     let hidden = ARIA(hidden: true, fileID: fileID, line: line)
     let peak = bars.map(\.value).max() ?? 0
     var inside: [any Flow] = []
     if let peakLabel, peak > 0 {
+      let peakWords = peakLabel(peak)
+      site.check(peakWords, named: "ConsoleChart peakLabel")
       inside += [
         Self.grid(site),
         Span(
-          class: [Kit.chartScale], aria: hidden, children: [peakLabel(peak)], fileID: fileID,
+          class: [Kit.chartScale], aria: hidden, children: [peakWords], fileID: fileID,
           line: line),
         Span(
           class: [Kit.chartScale], aria: hidden,
@@ -114,9 +117,11 @@ public struct ConsoleChart: FlowPart {
     let site: CallSite
 
     public init(start: Words, end: Words, fileID: StaticString = #fileID, line: UInt = #line) {
+      site = CallSite(fileID: fileID, line: line)
+      site.check(start, named: "ConsoleChart.Axis start")
+      site.check(end, named: "ConsoleChart.Axis end")
       self.start = start
       self.end = end
-      site = CallSite(fileID: fileID, line: line)
     }
   }
 
@@ -127,9 +132,10 @@ public struct ConsoleChart: FlowPart {
 
     /// `title` is the bar's words when the pointer rests on it ("Oct 22: 8"); `value` its count.
     public init(title: Words, value: Int, fileID: StaticString = #fileID, line: UInt = #line) {
+      site = CallSite(fileID: fileID, line: line)
+      site.check(title, named: "ConsoleChart.Bar title")
       self.title = title
       self.value = value
-      site = CallSite(fileID: fileID, line: line)
     }
   }
 }

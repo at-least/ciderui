@@ -7,6 +7,7 @@ public struct GlobalFooter: FlowPart {
   public init(
     copyright: Words, href: URLValue?, fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    CallSite(fileID: fileID, line: line).check(copyright, named: "GlobalFooter copyright")
     let words: [any Phrasing] = [copyright]
     let legal: [any Phrasing] =
       if let href {

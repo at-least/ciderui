@@ -32,7 +32,12 @@ public struct ConsoleButton: PhrasingPart {
     destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, scriptData: [ScriptData],
     site: CallSite
   ) -> [any Phrasing] {
-    site.requirePageClasses(`class`, "ConsoleButton")
+    site.check(label, named: "ConsoleButton label")
+    site.check(id, named: "ConsoleButton id")
+    if case .command(_, let target, _) = action {
+      site.check(target, named: "ConsoleButton .command(for:)")
+    }
+    site.requirePageClasses(`class`, named: "ConsoleButton class")
     let (fileID, line) = (site.fileID, site.line)
     let children = ([icon, label] as [(any Phrasing)?]).compactMap { $0 }
     var dataset: [DataAttribute] = []

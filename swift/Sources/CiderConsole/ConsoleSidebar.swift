@@ -14,7 +14,12 @@ public struct ConsoleSidebar: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
+    site.check(wordmark, named: "ConsoleSidebar wordmark")
     site.requireURL(home, named: "ConsoleSidebar home")
+    site.check(ariaLabel, named: "ConsoleSidebar ariaLabel")
+    site.check(skipLabel, named: "ConsoleSidebar skipLabel")
+    site.check(openAriaLabel, named: "ConsoleSidebar openAriaLabel")
+    site.check(closeAriaLabel, named: "ConsoleSidebar closeAriaLabel")
     let sections = [section] + otherSections
     site.requireDistinct(sections.flatMap { $0.items.map(\.href) }, "ConsoleSidebar", "items")
     var menu: [any Flow] = []
@@ -87,6 +92,7 @@ public struct ConsoleSidebar: FlowPart {
     ) {
       let site = CallSite(fileID: fileID, line: line)
       site.requireURL(href, named: "ConsoleSidebar.Item href")
+      site.check(label, named: "ConsoleSidebar.Item label")
       self.label = label
       self.href = href
       self.icon = icon

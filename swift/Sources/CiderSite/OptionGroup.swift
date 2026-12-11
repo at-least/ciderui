@@ -10,7 +10,9 @@ public struct OptionGroup: FlowPart {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    site.requirePageClasses(`class`, "OptionGroup")
+    site.check(name, named: "OptionGroup name")
+    site.check(FormName(name), named: "OptionGroup name")
+    site.requirePageClasses(`class`, named: "OptionGroup class")
     content = options.enumerated().map { place, option in
       let id = name.extended(by: "-\(place)", fileID: fileID, line: line)
       var title: [any Phrasing] = [option.title]

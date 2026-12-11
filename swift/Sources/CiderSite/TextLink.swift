@@ -8,7 +8,9 @@ public struct TextLink: PhrasingPart {
     href: URLValue, id: ID? = nil, class: [Class] = [], children: [any Phrasing],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    CallSite(fileID: fileID, line: line).requirePageClasses(`class`, "TextLink")
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(id, named: "TextLink id")
+    site.requirePageClasses(`class`, named: "TextLink class")
     content = [
       A(
         href: href, id: id, class: [Kit.link] + `class`, children: children, fileID: fileID,

@@ -10,9 +10,10 @@ public struct ConsoleMessage: FlowPart {
     content message: Content, error: Bool = false, id: ID? = nil, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(id, named: "ConsoleMessage id")
     content = Self.content(
-      message, error: error, id: id, preserve: false, class: `class`,
-      site: CallSite(fileID: fileID, line: line))
+      message, error: error, id: id, preserve: false, class: `class`, site: site)
   }
 
   /// `hx-preserve="true"`: htmx keeps the message through a swap that brings it again, finding it by this id.
@@ -20,15 +21,16 @@ public struct ConsoleMessage: FlowPart {
     content message: Content, error: Bool = false, preservedID: ID, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(preservedID, named: "ConsoleMessage preservedID")
     content = Self.content(
-      message, error: error, id: preservedID, preserve: true, class: `class`,
-      site: CallSite(fileID: fileID, line: line))
+      message, error: error, id: preservedID, preserve: true, class: `class`, site: site)
   }
 
   private static func content(
     _ message: Content, error: Bool, id: ID?, preserve: Bool, class: [Class], site: CallSite
   ) -> [any Flow] {
-    site.requirePageClasses(`class`, "ConsoleMessage")
+    site.requirePageClasses(`class`, named: "ConsoleMessage class")
     let (fileID, line) = (site.fileID, site.line)
     let state =
       error ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []

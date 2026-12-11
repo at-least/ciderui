@@ -16,7 +16,7 @@ private func sidebar(home: URLValue, fileID: StaticString = #fileID, line: UInt 
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton(label: "", action: .button())
   }
-  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
+  expectTrap(result, line: line, #"ConsoleButton label: Words "" are empty or whitespace"#)
 }
 
 private let emptyPeakLabelLine = #line + 2
@@ -37,14 +37,16 @@ private func tableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     chartOfAnEmptyPeakLabel()
   }
-  expectTrap(result, line: emptyPeakLabelLine, #"Words "" are empty or whitespace"#)
+  expectTrap(
+    result, line: emptyPeakLabelLine, #"ConsoleChart peakLabel: Words "" are empty or whitespace"#)
 }
 
 @Test func aTableColumnOfNoLabelTrapsOnItsLine() async {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     tableOfAnEmptyColumn()
   }
-  expectTrap(result, line: emptyColumnLine, #"Words "" are empty or whitespace"#)
+  expectTrap(
+    result, line: emptyColumnLine, #"ConsoleTableColumn label: Words "" are empty or whitespace"#)
 }
 
 @Test func aContentOfNoTitleTraps() async {
@@ -52,7 +54,7 @@ private func tableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleContent(title: "")
   }
-  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
+  expectTrap(result, line: line, #"ConsoleContent title: Words "" are empty or whitespace"#)
 }
 
 @Test func aSidebarOfNoWordmarkTraps() async {
@@ -63,7 +65,7 @@ private func tableOfAnEmptyColumn() {
       section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
       ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
-  expectTrap(result, line: line, #"Words "" are empty or whitespace"#)
+  expectTrap(result, line: line, #"ConsoleSidebar wordmark: Words "" are empty or whitespace"#)
 }
 
 @Test func aButtonGivenAKitClassTraps() async {
@@ -122,7 +124,7 @@ private func tableOfAnEmptyColumn() {
     _ = ConsoleDialog(
       id: "con firm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))
   }
-  expectTrap(result, line: line, "ID \"con firm\": an id is one token")
+  expectTrap(result, line: line, "ConsoleDialog id: ID \"con firm\": an id is one token")
 }
 
 @Test func aFieldOfAnEmptyIDTraps() async {
@@ -130,7 +132,7 @@ private func tableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleField(label: "Name", id: "", control: .input())
   }
-  expectTrap(result, line: line, "ID \"\": an id is one token")
+  expectTrap(result, line: line, "ConsoleField id: ID \"\": an id is one token")
 }
 
 @Test func aConsolePageOfNoLangTraps() async {
@@ -138,7 +140,7 @@ private func tableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsolePage(lang: "", content: ConsoleContent(title: "Jobs"))
   }
-  expectTrap(result, line: line, "LanguageTag \"\": a language tag is BCP 47's")
+  expectTrap(result, line: line, "ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's")
 }
 
 @Test func aSidebarOfNoHomeTraps() async {

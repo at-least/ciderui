@@ -12,7 +12,10 @@ public struct Page: Sendable {
     main: [any Flow], mainClass: [Class] = [], afterMain: [any Flow] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
-    CallSite(fileID: fileID, line: line).requirePageClasses(mainClass, "Page main")
+    let site = CallSite(fileID: fileID, line: line)
+    site.check(lang, named: "Page lang")
+    site.check(title, named: "Page title")
+    site.requirePageClasses(mainClass, named: "Page mainClass")
     let kit: [any Metadata] = [
       Meta(
         name: "viewport", content: "width=device-width, initial-scale=1", fileID: fileID, line: line
