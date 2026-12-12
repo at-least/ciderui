@@ -232,6 +232,7 @@ and the rest) are the tool's, not rules.
 | `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:head:beforeMain:main:mainClass:afterMain:)`, which writes the `<main>` (decision 111) |
 | `site.Type…` | `TypeStyle`; none in Go: `Scheme` |
 | `ConsoleBadge`, `ConsoleBanner`, `ConsoleStatus` | `ConsoleBadge(label:color:)`, `ConsoleBanner(color:title:body:actions:)`, `ConsoleStatus(label:detail:color:)` |
+| `ConsoleColorNeutral`, a badge's color | `ConsoleBadge(label:)`, `color:` left out: neutral is no `ConsoleColor` (`.neutral` refused, `console-badge-neutral`) |
 | `ConsoleBtn[E]{Element, Label, Icon, Variant, Size, Destructive}` | `ConsoleButton(label:action:icon:variant:size:destructive:id:class:aria:hx:confirm:scriptData:)` and `ConsoleButton(action:…id:…)` for a script's words; `.Action`, `.Command`, `.Variant?`, `.Size?`, `.ScriptData`; `ConsoleConfirm(action:detail:destructive:)`, its `dataset` a form's |
 | `ConsoleCard`, `ConsoleCode`, `ConsoleLink`, `ConsoleProse` | `ConsoleCard(title:actions:children:)`, `ConsoleCode(id:class:scriptData:children:)` and `.ScriptData`, `ConsoleLink(href:download:id:class:children:)`, `ConsoleProse(children:)` |
 | `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:peakLabel:empty:axis:bars:)`, `.Axis(start:end:)`, `.Bar(title:value:)`: the chart lays out its bars and writes its scale (decision 117) |
