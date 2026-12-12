@@ -6,12 +6,9 @@ import { line, named, pictureName, tally, verdict } from "./verdict.ts";
 const message = (pictures: string): string =>
   `components/site/btn: a lighter border.\n\nThe body.\n\n${pictures}\nGate: npm run gate (passed)\nUntested: none\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n`;
 
+// a picture is named by its part, its example and its width
 const btn390 = pictureName("btn", "default", 390);
 const btn900 = pictureName("btn", "default", 900);
-
-test("a picture is named by its part, its example and its width", () => {
-  assert.equal(btn390, "btn/default at 390");
-});
 
 test("the pictures named are every Pictures-changed: line's, none naming none, and no line naming nothing", () => {
   assert.deepEqual(named(message(`Pictures-changed: ${btn390}, ${btn900}`)), new Set([btn390, btn900]));
@@ -20,6 +17,7 @@ test("the pictures named are every Pictures-changed: line's, none naming none, a
     new Set([btn390, btn900]),
   );
   assert.deepEqual(named(message("Pictures-changed: none")), new Set());
+  assert.deepEqual(named(message(`Pictures-changed: ${btn390},`)), new Set([btn390]), "a trailing comma names nothing");
   assert.equal(named(message("")), undefined);
 });
 

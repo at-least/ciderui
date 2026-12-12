@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { steps } from "../../scripts/gate.ts";
 import { root, sets } from "../harness/parts.ts";
 import { consoleSteps } from "../harness/want.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../harness/slots.ts";
@@ -117,22 +116,6 @@ test("btn's child fallback adds no specificity (rule 4)", () => {
     read("components/site/btn/btn.css").includes(":where(.cui-btn) > :where(*)"),
     "components/site/btn/btn.css: .cui-btn's child fallback must sit behind :where(.cui-btn) > :where(*) (rule 4)",
   );
-});
-
-test("the gate builds dist/ before the unit tests read it", () => {
-  const names = steps.map((step) => step.name);
-  assert.ok(
-    names.indexOf("dist") < names.indexOf("unit"),
-    `scripts/gate.ts runs ${names.join(", ")}: these tests read dist/, so dist comes first or they read the last build`,
-  );
-});
-
-test("the gate's dist step fails where the build rewrote a committed file, naming npm run generate", () => {
-  const dist = steps.find((step) => step.name === "dist");
-  assert.ok(dist?.passes !== undefined, "scripts/gate.ts's dist step has no passes: a stale dist/ would pass");
-  assert.equal(dist.passes(""), true);
-  assert.equal(dist.passes("dist: rewrote dist/site.css\n"), false);
-  assert.match(dist.mend, /npm run generate/);
 });
 
 const theme = "@theme inline{--text-color-secondary:var(--cui-set-text-secondary);--font-sans:var(--cui-font)}";

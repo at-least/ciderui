@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,13 +11,15 @@ import {
   deviceName,
   holdLight,
   holdLock,
+  lockedScreen,
   onScreen,
   parseArguments,
   parseSimctl,
   restoreLeft,
   screenLockPath,
+  stopSignals,
 } from "../../scripts/safari.ts";
-import type { Appearance } from "../../scripts/safari.ts";
+import type { Appearance, SimRuntime } from "../../scripts/safari.ts";
 import { call } from "../harness/driver.ts";
 import { root } from "../harness/parts.ts";
 import { screenLocked, skipLines } from "./safari.ts";
@@ -75,6 +77,39 @@ test("the checkout's device is the newest iOS runtime's of its name, available, 
   assert.throws(() => parseSimctl({ devices: {} }), /wrote no devices and runtimes/);
   assert.throws(() => parseSimctl({ devices: { x: [{ name: "a" }] }, runtimes: [] }), /wrote no udid/);
   assert.throws(() => chooseDevice(parseSimctl({ devices: {}, runtimes: [] }), "a"), /no iOS simulator runtime/);
+});
+
+test("simctl's list is read field by field: a list or a field of another shape is refused, a device of no list none", () => {
+  for (const json of [null, "devices", { devices: null, runtimes: [] }, { devices: {}, runtimes: {} }]) {
+    assert.throws(() => parseSimctl(json), /^Error: safari: xcrun simctl list --json wrote no devices and runtimes$/);
+  }
+  assert.throws(
+    () => parseSimctl({ devices: {}, runtimes: [{ identifier: "r", platform: "iOS", version: 27 }] }),
+    /^Error: safari: xcrun simctl list --json wrote no version where a device or a runtime has one$/,
+  );
+  const listed = parseSimctl({
+    devices: { r: "not a list", s: [{ name: "a", udid: "U", state: "Shutdown" }] },
+    runtimes: [{ identifier: "r", platform: "iOS", version: "27.2" }],
+  });
+  assert.deepEqual(listed.devices.get("r"), []);
+  assert.deepEqual(listed.devices.get("s"), [{ name: "a", udid: "U", state: "Shutdown", isAvailable: false }]);
+  assert.deepEqual(listed.runtimes, [{ identifier: "r", platform: "iOS", version: "27.2", isAvailable: false }]);
+});
+
+test("the newest runtime is the highest version read as numbers, and one of no devices is passed over", () => {
+  const runtime = (version: string): SimRuntime => ({
+    identifier: `iOS-${version}`,
+    platform: "iOS",
+    version,
+    isAvailable: true,
+  });
+  const device = { name: "ciderui-ciderui", udid: "OLD", state: "Shutdown", isAvailable: true };
+  const listed = {
+    devices: new Map([["iOS-27.9", [device]]]),
+    runtimes: [runtime("27.9"), runtime("27.10")],
+  };
+  assert.deepEqual(chooseDevice(listed, "ciderui-ciderui"), { device });
+  assert.deepEqual(chooseDevice(listed, "ciderui-other"), { create: "iOS-27.10" });
 });
 
 // an appearance a file holds, so no test switches the Mac's own
@@ -140,6 +175,27 @@ test("a dark Mac is held light and given back, and a light one is not switched",
   holdLight(marker, fileAppearance(mac), "run two")();
   assert.equal(readFileSync(mac, "utf8"), "light");
   assert.equal(existsSync(marker), false);
+});
+
+test("a dark Mac held light leaves a marker naming the run, and with no marker nothing is given back", () => {
+  const dir = scratch();
+  const marker = join(dir, "marker");
+  const mac = join(dir, "appearance");
+  writeFileSync(mac, "dark");
+  holdLight(marker, fileAppearance(mac), "npm run safari, pid 7");
+  assert.equal(readFileSync(marker, "utf8"), "npm run safari, pid 7\n");
+  writeFileSync(mac, "light");
+  rmSync(marker);
+  assert.equal(restoreLeft(marker, fileAppearance(mac)), false);
+  assert.equal(readFileSync(mac, "utf8"), "light", "a Mac no run left light was switched dark");
+});
+
+test("a run is stopped by SIGINT and SIGTERM alone, a locked screen named with what it blocks", () => {
+  assert.deepEqual(stopSignals, ["SIGINT", "SIGTERM"]);
+  assert.equal(
+    lockedScreen,
+    "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown",
+  );
 });
 
 test("a run killed outright releases the screen's lock, and the next run gives back the dark it left light", async (context) => {
@@ -270,4 +326,5 @@ test("npm run safari reads the Mac then the iPhone, --mac or --ios one alone, an
   assert.deepEqual(parseArguments(["--mac", "btn", "field"]), { targets: ["mac"], parts: ["btn", "field"] });
   assert.throws(() => parseArguments(["--mac", "--ios"]), /--mac and --ios together: write neither to read both/);
   assert.throws(() => parseArguments(["--iphone"]), /no option --iphone: write --mac, --ios or neither/);
+  assert.throws(() => parseArguments(["--iphone", "-v"]), /^Error: safari: no option --iphone, -v: /);
 });
