@@ -101,7 +101,7 @@ function writeInContainer(path: string, text: string): string | undefined {
   return result.status === 0 ? undefined : result.stderr;
 }
 
-export interface Run {
+interface Run {
   // playwright test's arguments
   readonly args: readonly string[];
   // CIDERUI_FIREFOX's value, which playwright.config.ts refuses unless it is 1 or empty

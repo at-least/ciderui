@@ -17,6 +17,7 @@ import {
   pageRecord,
   probeReader,
   readOf,
+  recordOf,
   recordsDir,
   save,
   specGiven,
@@ -216,37 +217,39 @@ test("the reader's output is its result with its sha256 beside it, or refused", 
   assert.throws(() => unwrap("a", { sha256: [1] }), { message: "a: the reader handed back no result and sha256" });
 });
 
-test("save writes nothing of a result that fails, and the record its readers read of one that passes", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "ciderui-asc-"));
+test("a result that fails is no record, one that passes its readers' record, one nobody reads none", () => {
   const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
-  const tampered = { ...handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader), sha256: digest("x") };
-  assert.deepEqual(await save("hover-row", probeSpec, tampered, reads, dir), {
+  const valid = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
+  assert.deepEqual(recordOf("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, "dir"), {
     pass: false,
     lines: ["FAIL hover-row: the result is not what the page handed back (its digest differs)"],
   });
-  assert.deepEqual(readdirSync(dir), []);
-  const passed = await save(
-    "hover-row",
-    probeSpec,
-    handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader),
-    reads,
-    dir,
-  );
+  const passed = recordOf("hover-row", probeSpec, valid, reads, "dir");
   assert.equal(passed.pass, true);
+  const { record } = passed;
+  assert.ok(record !== undefined, "a passing result read by a reader is no record");
+  assert.equal(record.path, join("dir", "hover-row.ts"));
+  assert.match(record.text, /title/);
+  const unread = recordOf("crashes", probeSpec, valid, reads, "dir");
+  assert.equal(unread.record, undefined);
+  assert.deepEqual(unread.lines.at(-1), "crashes: no look table or sweep reads it: nothing written");
+});
+
+test("save writes the record of a result that passes as prettier keeps it, and nothing of one that fails", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ciderui-asc-"));
+  const reads = { apple: new Map(), asc: new Map([["hoverRow", new Set(["title"])]]), tokens: new Set<string>() };
+  const valid = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
+  assert.equal((await save("hover-row", probeSpec, { ...valid, sha256: digest("x") }, reads, dir)).pass, false);
+  assert.deepEqual(readdirSync(dir), []);
+  const passed = await save("hover-row", probeSpec, valid, reads, dir);
+  assert.equal(passed.pass, true);
+  assert.equal(passed.lines.at(-1), `hover-row: wrote ${join(dir, "hover-row.ts")}`);
   assert.deepEqual(readdirSync(dir), ["hover-row.ts"]);
   assert.ok(
     readFileSync(join(dir, "hover-row.ts"), "utf8").includes(
       '    title: {\n      styles: {\n        "font-size": "24px",',
     ),
   );
-  const unread = await save(
-    "crashes",
-    probeSpec,
-    handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader),
-    reads,
-    dir,
-  );
-  assert.deepEqual(unread.lines.at(-1), "crashes: no look table or sweep reads it: nothing written");
 });
 
 test("the tokens record holds each token a reader names, or one a literal ending in - starts, and no other", () => {

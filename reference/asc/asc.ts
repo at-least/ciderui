@@ -322,7 +322,7 @@ export function tokensRecord(read: Read, literals: ReadonlySet<string>): string 
 
 // what the page handed back judged, and the record its readers read made of it where it passes: the lines to print
 // (the verdict, or that nothing is to be written) and the record's path in dir and text, where a reader reads it
-function recordOf(
+export function recordOf(
   name: string,
   spec: Spec,
   file: unknown,

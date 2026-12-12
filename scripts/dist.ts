@@ -4,7 +4,7 @@
 // (test/harness/sheets.ts) into node_modules/.cache, each from its entry in test/harness/built.ts, the manifest of what
 // each was built from (built.ts's manifestPath, which a run refuses a stale sheet by), and CiderLint's table of each
 // theme slot's utility (test/harness/slots.ts's slotTablePath) from theme.css and both sets' built sheets (decision
-// 104). pw.ts runs it before each run, so a run reads the stylesheets as the tree's CSS makes them. It prints each
+// 104). npm run pw runs it before each run (npm run gate in its dist step), so a run reads the stylesheets as the tree's CSS makes them. It prints each
 // committed file it rewrote, which the gate refuses (decision 106).
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";

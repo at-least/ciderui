@@ -44,10 +44,10 @@ export async function buildSite(dir: string, extra: Readonly<Record<string, stri
   return { ok: built.status === 0, publicDir, log: `${built.stdout}${built.stderr}` };
 }
 
-// the test site as it is, built where the image reads it (node_modules' cache, under the tree it mounts): pw.ts builds
-// it before a run, and test/zola/layout.spec.ts serves it. Each run's build is a directory of its own, named by a
-// pointer file a rename replaces, so a run started beside another never reads a site half built or removed; a build
-// is removed an hour after it was made.
+// the test site as it is, built where the image reads it (node_modules' cache, under the tree it mounts): npm run pw
+// and npm run gate build it before a run, and test/zola/layout.spec.ts serves it. Each run's build is a directory of
+// its own, named by a pointer file a rename replaces, so a run started beside another never reads a site half built
+// or removed; a build is removed an hour after it was made.
 export const builtSiteDir = join(root, "node_modules", ".cache", "ciderui-zola-site");
 const pointer = join(builtSiteDir, "public-dir");
 const kept = 60 * 60 * 1000;

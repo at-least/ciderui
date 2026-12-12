@@ -52,7 +52,7 @@ function isManifest(value: unknown): value is Manifest {
   );
 }
 
-// a comparison's result, kept under the base's and HEAD's tree ids and drawnByHash: a run after only HEAD's message was
+// a comparison's result, kept under the base's and HEAD's tree ids and readDrawnByHash: a run after only HEAD's message was
 // amended reads it and checks the message alone
 interface Kept {
   readonly compared: number;
@@ -78,9 +78,9 @@ function isKept(value: unknown): value is Kept {
 // outside the trees' cache, which each run empties
 const keptDir = join(root, "node_modules", ".cache", "ciderui-pictures-kept");
 
-// what draws both sides' pictures, hashed: the spec and every file of the harness (widths among them), Playwright's
-// config and its image
-function drawnByHash(): string {
+// what draws both sides' pictures, read from the tree and hashed: the spec and every file of the harness (widths among
+// them), Playwright's config and its image
+function readDrawnByHash(): string {
   const files = [
     "playwright.config.ts",
     ...["test/pictures", "test/harness"].flatMap((dir) =>
@@ -159,7 +159,7 @@ function main(base: string): number {
   const baseCommit = git(["rev-parse", "--short", base], "pictures");
   const headCommit = git(["rev-parse", "--short", "HEAD"], "pictures");
   const trees = `${git(["rev-parse", `${base}^{tree}`], "pictures")}-${git(["rev-parse", "HEAD^{tree}"], "pictures")}`;
-  const keptPath = join(keptDir, `${trees}-${drawnByHash()}.json`);
+  const keptPath = join(keptDir, `${trees}-${readDrawnByHash()}.json`);
   const before: unknown = existsSync(keptPath) ? JSON.parse(readFileSync(keptPath, "utf8")) : undefined;
   let result = isKept(before) ? before : undefined;
   if (result === undefined) {
