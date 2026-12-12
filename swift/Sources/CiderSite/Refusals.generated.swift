@@ -211,7 +211,7 @@ extension Message {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     content: Content,
-    error: Bool = false,
+    isError: Bool = false,
     id: String?,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -222,7 +222,7 @@ extension Message {
 
   @available(*, unavailable, message: "Message requires content: .line([...]) for phrasing, or .blocks([...]) for flow")
   public init(
-    error: Bool = false,
+    isError: Bool = false,
     id: ID? = nil,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -234,7 +234,19 @@ extension Message {
   @available(*, unavailable, message: "a message's words are content: .line([\"…\"])")
   public init(
     text: String,
-    error: Bool = false,
+    isError: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "an error message is isError: true, written role=\"alert\" and drawn in the error color")
+  public init(
+    content: Content,
+    error: Bool,
     id: ID? = nil,
     class: [Class] = [],
     fileID: StaticString = #fileID,

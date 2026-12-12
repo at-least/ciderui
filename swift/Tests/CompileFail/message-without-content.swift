@@ -1,4 +1,4 @@
 // error: Message requires content: .line([...]) for phrasing, or .blocks([...]) for flow
 import CiderSite
 
-let message = Message(error: true)
+let message = Message(isError: true)

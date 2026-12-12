@@ -1,22 +1,22 @@
 import CiderKit
 import TypedHTML
 
-/// `role="alert"` when an error, announced though the page loads with it; otherwise `role="status"`, announced when a
+/// `role="alert"` when `isError`, announced though the page loads with it; otherwise `role="status"`, announced when a
 /// script writes it, so its content may be none.
 public struct Message: FlowPart {
   public let content: [any Flow]
 
   public init(
-    content: Content, error: Bool = false, id: ID? = nil, class: [Class] = [],
+    content: Content, isError: Bool = false, id: ID? = nil, class: [Class] = [],
     fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
     site.check(id, named: "Message id")
     site.requirePageClasses(`class`, named: "Message class")
     let dataset =
-      error ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
+      isError ? [DataAttribute(name: "state", value: "error", fileID: fileID, line: line)] : []
     let classes = [Kit.message] + `class`
-    let role: Role = error ? .alert : .status
+    let role: Role = isError ? .alert : .status
     switch content {
     case .line(let children):
       self.content = [

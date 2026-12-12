@@ -12,7 +12,7 @@ a label it names, call a function, write the type it names as the given one is w
 whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stands for the label list the compiler prints
 before an unavailable init's message.
 
-Named the fix: 60 of 196 before, 188 of 196 now. The 8 left cannot be improved, each for the reason in its row. A new
+Named the fix: 60 of 197 before, 189 of 197 now. The 8 left cannot be improved, each for the reason in its row. A new
 mistake gets a fixture and a row here, its refusal added before the code that makes it (CLAUDE.md).
 
 | Mistake | Code | Before | Now | Named |
@@ -152,10 +152,11 @@ mistake gets a fixture and a row here, its refusal added before the code that ma
 | kit-class | `let card = Div(class: [Kit.btn], children: [])` | cannot find 'Kit' in scope | same | no → no: `Kit` is the package's own enum (decision 83): a public unavailable declaration of the name would redeclare it |
 | message-blocks-in-line | `let result = Message(content: .line([Div(children: [])]))` | cannot convert value of type 'Div' to expected element type 'Array<any Phrasing>.ArrayLiteralElement' (aka 'any Phrasing') | 'line' is unavailable: a line takes phrasing content: flow content is .blocks([...]), written in a <div> | no → yes |
 | message-dataset | `let result = Message(content: .line([]), dataset: [DataAttribute(name: "state", value: "error")])` | extra argument 'dataset' in call | same | yes → yes |
+| message-error-label | `let message = Message(content: .line(["Failed."]), error: true)` | compiled: the Bool was `error:` (decision 76) | init(…) is unavailable: an error message is isError: true, written role="alert" and drawn in the error color | no → yes |
 | message-line-not-a-list | `let message = Message(content: .line("Saved"))` | cannot convert value of type 'String' to expected argument type '[any Phrasing]' | same | yes → yes |
 | message-role | `let result = Message(content: .line([]), role: .alert)` | extra argument 'role' in call | same | yes → yes |
 | message-text | `let message = Message(text: "Saved")` | extra argument 'text' in call | init(…) is unavailable: a message's words are content: .line(["…"]) | no → yes |
-| message-without-content | `let message = Message(error: true)` | missing argument for parameter 'content' in call | init(…) is unavailable: Message requires content: .line([...]) for phrasing, or .blocks([...]) for flow | no → yes |
+| message-without-content | `let message = Message(isError: true)` | missing argument for parameter 'content' in call | init(…) is unavailable: Message requires content: .line([...]) for phrasing, or .blocks([...]) for flow | no → yes |
 | option-checked | `let group = OptionGroup(name: "model", value: nil, options: [], checked: true)` | extra argument 'checked' in call | same | yes → yes |
 | option-group-name-from-string | `let name = "model" / let group = OptionGroup(name: name, value: nil, options: [])` | cannot convert value of type 'String' to expected argument type 'ID' | init(…) is unavailable: name takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token | no → yes |
 | option-group-option-hx | `let option = OptionGroup.Option( / value: "personal", title: "Personal", hx: Hx(request: .post("/invoice")))` | extra argument 'hx' in call | init(…) is unavailable: htmx is the group's: OptionGroup(hx:), which writes it on each radio | no → yes |

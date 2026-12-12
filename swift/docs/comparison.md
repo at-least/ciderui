@@ -226,7 +226,7 @@ and the rest) are the tool's, not rules.
 | `site.Footer{Copyright, Href}` | `GlobalFooter(copyright:href:)` |
 | `site.GlobalNav{…}`, `GlobalNavLink` | `GlobalNav(wordmark:home:link:otherLinks:ariaLabel:skipLabel:openAriaLabel:closeAriaLabel:)`, `GlobalNav.Link(label:action:)`, `GlobalNav.Action` |
 | `site.Link{Element}` | `TextLink(href:id:class:children:)` |
-| `site.Message[E]{Element, Error}` | `Message(content:error:id:class:)`, `Message.Content` |
+| `site.Message[E]{Element, Error}` | `Message(content:isError:id:class:)`, `Message.Content` |
 | `site.OptionGroup{Input, Value, Options}`, `Option` | `OptionGroup(name:value:options:disabled:required:class:hx:)`, `OptionGroup.Option(value:title:detail:)` |
 | `site.Prose`, `site.Ribbon` | `Prose(children:)`, `Ribbon(children:)` |
 | `site.Page{Lang, Title, Head, Children}` | `Page(lang:title:head:beforeMain:main:mainClass:afterMain:)`, which writes the `<main>` (decision 111) |

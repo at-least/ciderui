@@ -131,7 +131,7 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
 }
 
 @Test func anErrorMessageIsAnAlertTheStylesheetDrawsRed() {
-  let got = Message(content: .line(["Failed."]), error: true).render()
+  let got = Message(content: .line(["Failed."]), isError: true).render()
   #expect(
     got == #"<p class="cui-message" role="alert" data-state="error">Failed.</p>"#, "got: \(got)")
 }

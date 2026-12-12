@@ -176,7 +176,7 @@ let siteExamples: [Example] = [
         class: ["max-w-[460px]"],
         children: [
           Message(content: .line(["We sent a code to 0912 345 678."])),
-          Message(content: .line(["That code has expired. Ask for a new one."]), error: true),
+          Message(content: .line(["That code has expired. Ask for a new one."]), isError: true),
           Message(content: .line([])),
         ])
     ]

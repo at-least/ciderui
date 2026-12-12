@@ -195,6 +195,11 @@ let refusals = [
         type: "Message", label: "content", written: ["text: String"],
         message: "a message's words are content: .line([\"…\"])"),
       Substitution(
+        type: "Message", label: "isError", written: ["error: Bool"],
+        message:
+          "an error message is isError: true, written role=\"alert\" and drawn in the error color"
+      ),
+      Substitution(
         type: "GlobalNav.Link", label: "action", written: ["href: URLValue"],
         message: "a nav link goes by action: .link(\"/path\"), or .post(\"/path\")"),
       Substitution(
