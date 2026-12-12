@@ -267,7 +267,7 @@ let siteExamples: [Example] = [
   Example(site: "skip", id: "skip") {
     [
       Skip(label: "Skip to Content", site: CallSite(fileID: #fileID, line: #line)),
-      Main(id: "main", tabindex: -1, children: ["The page"]),
+      Main(id: MainLandmark.id, tabindex: -1, children: ["The page"]),
     ]
   },
   Example(site: "ribbon", id: "ribbon") {

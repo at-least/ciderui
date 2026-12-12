@@ -1,10 +1,7 @@
 import CiderConsole
 import CiderIcons
+import CiderKit
 @_spi(Raw) import TypedHTML
-
-private func div(_ classes: [Class], children: [any Flow]) -> Div {
-  Div(class: classes, children: children)
-}
 
 private func p(_ words: String) -> P {
   P(children: [words])
@@ -20,7 +17,7 @@ private func button(
 }
 
 private func row(_ children: [any Flow]) -> Div {
-  div(["flex", "flex-wrap", "items-center", "gap-3"], children: children)
+  Div(class: ["flex", "flex-wrap", "items-center", "gap-3"], children: children)
 }
 
 private func textLink(_ href: URLValue, words: String) -> ConsoleLink {
@@ -39,10 +36,6 @@ private func sidebar(
 
 private func message(_ words: String, isError: Bool = false) -> ConsoleMessage {
   ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), isError: isError)
-}
-
-private func status(_ label: String, color: ConsoleColor, detail: String? = nil) -> ConsoleStatus {
-  ConsoleStatus(label: label, detail: detail, color: color)
 }
 
 /// The header examples show a header alone, cut from the part's markup.
@@ -119,8 +112,8 @@ private let contentAfter = "</main></div>"
 /// What a markdown renderer writes, a `<pre>`'s lines kept.
 private func prose(_ markdown: String) -> [any Flow] {
   [
-    div(
-      [Kit.page, "max-w-xl"],
+    Div(
+      class: [Kit.page, "max-w-xl"],
       children: [
         ConsoleProse(children: [Raw(reason: "a markdown renderer's HTML", html: markdown)])
       ])
@@ -159,8 +152,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "banner", id: "colors") {
     [
-      div(
-        ["grid", "gap-3"],
+      Div(
+        class: ["grid", "gap-3"],
         children: [
           ConsoleBanner(
             color: .info,
@@ -218,8 +211,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "btn", id: "row") {
     [
-      div(
-        ["flex", "w-[300px]"],
+      Div(
+        class: ["flex", "w-[300px]"],
         children: [
           Input(type: .text, class: ["flex-1"], aria: ARIA(label: "Prompt")),
           button("Generate Again"),
@@ -234,8 +227,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "btn", id: "icon-sizes") {
     [
-      div(
-        ["flex", "gap-3"],
+      Div(
+        class: ["flex", "gap-3"],
         children: [
           Button(
             type: .button, class: [Kit.btn, Kit.btnIcon], aria: ARIA(label: "Copy"),
@@ -266,8 +259,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "chart", id: "chart") {
     [
-      div(
-        [Kit.page, "max-w-xl"],
+      Div(
+        class: [Kit.page, "max-w-xl"],
         children: [
           ConsoleChart(
             ariaLabel: "Events: 46, peak 24 in one day",
@@ -283,8 +276,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "chart", id: "card") {
     [
-      div(
-        [Kit.page, "max-w-xl"],
+      Div(
+        class: [Kit.page, "max-w-xl"],
         children: [
           ConsoleCard(children: [
             ConsoleChart(
@@ -302,8 +295,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "chart", id: "empty") {
     [
-      div(
-        [Kit.page, "max-w-xl"],
+      Div(
+        class: [Kit.page, "max-w-xl"],
         children: [
           ConsoleChart(
             ariaLabel: "Events: 0", empty: "No unhandled errors in this window",
@@ -313,8 +306,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "checkbox", id: "checkbox") {
     [
-      div(
-        ["grid", "gap-3"],
+      Div(
+        class: ["grid", "gap-3"],
         children: [
           ConsoleCheckbox(label: "Mute this issue", name: "mute"),
           ConsoleCheckbox(label: "Notify me when it comes back", name: "notify", checked: true),
@@ -324,8 +317,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "code", id: "code") {
     [
-      div(
-        [Kit.page, "grid", "gap-3"],
+      Div(
+        class: [Kit.page, "grid", "gap-3"],
         children: [
           P(children: ["Type ", ConsoleCode(children: ["shop"]), " to confirm."]),
           P(children: [
@@ -336,8 +329,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "content", id: "content") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [
           ConsoleContent(
             sidebar: sidebar(
@@ -352,8 +345,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "content", id: "rhythm") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [
           ConsoleContent(
             title: "Findings",
@@ -377,8 +370,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "disclosure", id: "disclosure") {
     [
-      div(
-        [Kit.page, "grid", "gap-3"],
+      Div(
+        class: [Kit.page, "grid", "gap-3"],
         children: [
           ConsoleDisclosure(
             title: "12 system frames", children: [p("libsystem_kernel.dylib __pthread_kill + 8")]),
@@ -411,8 +404,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "field", id: "fields") {
     [
-      div(
-        ["grid", "max-w-80", "gap-4"],
+      Div(
+        class: ["grid", "max-w-80", "gap-4"],
         children: [
           ConsoleField(label: "Project Name", id: "project", control: .input(value: "Shop")),
           ConsoleField(
@@ -441,8 +434,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "header", id: "page") {
     [
-      div(
-        [Kit.page, "max-w-4xl"],
+      Div(
+        class: [Kit.page, "max-w-4xl"],
         children: [
           try header(
             of: ConsoleContent(
@@ -454,8 +447,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "header", id: "section") {
     [
-      div(
-        [Kit.page, "max-w-4xl"],
+      Div(
+        class: [Kit.page, "max-w-4xl"],
         children: [
           try header(
             of: ConsoleSection(
@@ -467,8 +460,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "header", id: "back") {
     [
-      div(
-        [Kit.page, "max-w-4xl"],
+      Div(
+        class: [Kit.page, "max-w-4xl"],
         children: [
           try header(
             of: ConsoleContent(
@@ -478,12 +471,12 @@ let consoleExamples: [Example] = [
     ]
   },
   Example(console: "link", id: "link") {
-    [div([Kit.page], children: [P(children: [textLink("#all", words: "See All")])])]
+    [Div(class: [Kit.page], children: [P(children: [textLink("#all", words: "See All")])])]
   },
   Example(console: "list", id: "list") {
     [
-      div(
-        ["max-w-md"],
+      Div(
+        class: ["max-w-md"],
         children: [
           ConsoleList(rows: [
             ConsoleList.Row(title: "Shop App", detail: "8 open issues · crash-free 99.2%"),
@@ -495,8 +488,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "list", id: "content") {
     [
-      div(
-        ["max-w-md"],
+      Div(
+        class: ["max-w-md"],
         children: [
           ConsoleList(rows: [
             ConsoleList.Row(
@@ -508,8 +501,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "menu", id: "menu") {
     [
-      div(
-        [Kit.menu],
+      Div(
+        class: [Kit.menu],
         children: [
           try piece(
             of: crashCartSidebar(), tag: "div", holding: "cui-console-sidebar-body", inside: true)
@@ -519,11 +512,11 @@ let consoleExamples: [Example] = [
   },
   Example(console: "menu", id: "long") {
     [
-      div(
-        ["w-48"],
+      Div(
+        class: ["w-48"],
         children: [
-          div(
-            [Kit.menu],
+          Div(
+            class: [Kit.menu],
             children: [
               try piece(
                 of: ConsoleSidebar(
@@ -540,8 +533,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "message", id: "message") {
     [
-      div(
-        [Kit.page, "max-w-md"],
+      Div(
+        class: [Kit.page, "max-w-md"],
         children: [
           message("Saved."), message("The batch could not be saved. Try again.", isError: true),
           message(""),
@@ -550,8 +543,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "page", id: "page") {
     [
-      div(
-        [Kit.page, "grid", "gap-2", "p-6"],
+      Div(
+        class: [Kit.page, "grid", "gap-2", "p-6"],
         children: [
           H2(class: [ConsoleTypeStyle.h4Emph.class], children: ["Acquisition"]),
           p("First-time downloads fell 44% over the last 90 days."),
@@ -561,8 +554,8 @@ let consoleExamples: [Example] = [
   // a type rung is a utility: a variant composes with one, and a plain utility wins over one (type.css)
   Example(console: "page", id: "composes") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [
           P(
             id: "variant", class: [ConsoleTypeStyle.body.class, "md:cui-console-h1"],
@@ -573,8 +566,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "page", id: "type") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: ConsoleTypeStyle.allCases.map { rung in
           P(
             class: [rung.class],
@@ -584,8 +577,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "prose", id: "long") {
     [
-      div(
-        [Kit.page, "w-[200px]"],
+      Div(
+        class: [Kit.page, "w-[200px]"],
         children: [
           ConsoleProse(children: [
             Raw(
@@ -599,8 +592,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "prose", id: "card") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [
           ConsoleCard(children: [
             ConsoleProse(children: [
@@ -612,8 +605,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "prose", id: "part") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [ConsoleProse(children: [P(children: [textLink("#", words: "Open")])])])
     ]
   },
@@ -644,8 +637,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "section", id: "section") {
     [
-      div(
-        [Kit.page, "max-w-4xl"],
+      Div(
+        class: [Kit.page, "max-w-4xl"],
         children: [
           ConsoleSection(
             title: "Alerts", detail: "Who hears about a new issue, and how.",
@@ -655,8 +648,8 @@ let consoleExamples: [Example] = [
   },
   Example(console: "sidebar", id: "open") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [
           try piece(
             of: ConsoleContent(sidebar: crashCartSidebar(), title: "Issues"), tag: "button",
@@ -665,37 +658,45 @@ let consoleExamples: [Example] = [
         ])
     ]
   },
-  Example(console: "sidebar", id: "sidebar") { [div([Kit.page], children: [crashCartSidebar()])] },
+  Example(console: "sidebar", id: "sidebar") {
+    [Div(class: [Kit.page], children: [crashCartSidebar()])]
+  },
   Example(console: "skip", id: "skip") {
     [
       try piece(of: crashCartSidebar(), tag: "a", holding: "cui-console-skip"),
-      div([Kit.page], children: [Main(id: "main", tabindex: -1, children: ["The page"])]),
+      Div(
+        class: [Kit.page],
+        children: [Main(id: MainLandmark.id, tabindex: -1, children: ["The page"])]),
     ]
   },
   Example(console: "status", id: "status") {
-    [div([Kit.page], children: [status("No response", color: .warning)])]
+    [Div(class: [Kit.page], children: [ConsoleStatus(label: "No response", color: .warning)])]
   },
   Example(console: "status", id: "detail") {
     [
-      div(
-        [Kit.page], children: [status("No response", color: .warning, detail: "Timed out · 10 s")])
+      Div(
+        class: [Kit.page],
+        children: [ConsoleStatus(label: "No response", detail: "Timed out · 10 s", color: .warning)]
+      )
     ]
   },
   Example(console: "status", id: "colors") {
     [
-      div(
-        [Kit.page, "flex", "flex-col", "gap-3"],
+      Div(
+        class: [Kit.page, "flex", "flex-col", "gap-3"],
         children: [
-          status("Plenty left", color: .success), status("Under half", color: .warning),
-          status("Under a quarter", color: .error), status("Not yet used", color: .info),
+          ConsoleStatus(label: "Plenty left", color: .success),
+          ConsoleStatus(label: "Under half", color: .warning),
+          ConsoleStatus(label: "Under a quarter", color: .error),
+          ConsoleStatus(label: "Not yet used", color: .info),
         ])
     ]
   },
   // a checkbox that is a cell's own control selects its row; one inside a cell's dialog is that control's
   Example(console: "table", id: "controls") {
     [
-      div(
-        [Kit.page],
+      Div(
+        class: [Kit.page],
         children: [
           ConsoleTable(
             column: ConsoleTableColumn(label: "Select") { (row: ControlRow) in
