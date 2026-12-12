@@ -16,7 +16,6 @@
 //	docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <image> node reference/tracking/probe.ts run chromium measure
 //
 // The modes: measure, verify, inter.
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
@@ -24,6 +23,7 @@ import { bootDevice, lockedScreen, macScreen, macScreenLocked, onScreen, stopSig
 import { chromiumArgs } from "../../test/harness/page.ts";
 import { root } from "../../test/harness/parts.ts";
 import { openSafari } from "../../test/safari/safari.ts";
+import { writeRecord } from "../records.ts";
 import { tracking } from "./table.ts";
 import {
   analysis,
@@ -165,15 +165,14 @@ function reanalyze(name: BrowserName, mode: Mode): boolean {
   return pass;
 }
 
-function derive(): boolean {
+async function derive(): Promise<boolean> {
   const safari = load(resultsDir, "safari-measure");
   const chrome = load(resultsDir, "chrome-measure");
   const derived = deriveTable(safari, chrome);
   console.log(`${safari.browser} | ${chrome.browser}`);
   console.log(`max |Δ safari − Δ chrome| over all sizes and weights: ${derived.maxGap.toFixed(5)} em`);
   console.log(`letter-spacing for system-ui (em): ${JSON.stringify(tableArgument(derived.rows))}`);
-  writeFileSync(tablePath, tableText(derived.rows));
-  execFileSync("npx", ["prettier", "--log-level=warn", "--write", tablePath], { cwd: root, stdio: "inherit" });
+  await writeRecord(tablePath, tableText(derived.rows));
   return true;
 }
 
