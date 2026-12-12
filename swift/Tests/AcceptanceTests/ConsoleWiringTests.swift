@@ -141,7 +141,9 @@ private func sidebar(
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleField(label: "Name", id: "name", control: .input(), name: "")
   }
-  expectTrap(result, line: line, saying: #"ConsoleField name: FormName """#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains(#"ConsoleField name: FormName """#), "stderr: \(stderr)")
 }
 
 @Test func aDialogsBodyIsTheIDItsDescriptionNames() {
@@ -235,8 +237,11 @@ private func sidebar(
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleChart.Axis(start: "", end: "Sun")
   }
-  expectTrap(
-    result, line: line, saying: #"ConsoleChart.Axis start: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleChart.Axis start: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aBadgeAndAStatusWriteTheirColorAndDetail() {

@@ -62,5 +62,8 @@ private let fonts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Lucide.check(class: ["a b"])
   }
-  expectTrap(result, line: line, saying: #"Lucide class: Class "a b": a Class is one class name"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"Lucide class: Class "a b": a Class is one class name"#), "stderr: \(stderr)")
 }

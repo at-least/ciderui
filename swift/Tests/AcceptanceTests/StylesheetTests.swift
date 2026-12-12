@@ -17,6 +17,11 @@ import Testing
   #expect(ConsoleStylesheet.vary == "Accept-Encoding")
 }
 
+struct GzipRefused: Error, CustomStringConvertible {
+  let status: Int32
+  var description: String { "gzip -dc exited \(status): the bytes are no gzip it reads" }
+}
+
 /// What the system's gzip reads from `bytes`, which it checks against their CRC-32 and length.
 private func gunzipped(_ bytes: [UInt8]) throws -> String {
   let file = FileManager.default.temporaryDirectory.appending(
@@ -31,7 +36,7 @@ private func gunzipped(_ bytes: [UInt8]) throws -> String {
   try gzip.run()
   let data = output.fileHandleForReading.readDataToEndOfFile()
   gzip.waitUntilExit()
-  #expect(gzip.terminationStatus == 0, "gzip -dc exited \(gzip.terminationStatus)")
+  guard gzip.terminationStatus == 0 else { throw GzipRefused(status: gzip.terminationStatus) }
   return String(decoding: data, as: UTF8.self)
 }
 

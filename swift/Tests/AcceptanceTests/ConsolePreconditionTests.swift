@@ -16,7 +16,10 @@ private func writeSidebar(home: URLValue, fileID: StaticString = #fileID, line: 
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton(label: "", action: .button())
   }
-  expectTrap(result, line: line, saying: #"ConsoleButton label: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleButton label: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 private let emptyPeakLabelLine = #line + 2
@@ -37,18 +40,22 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     writeChartOfAnEmptyPeakLabel()
   }
-  expectTrap(
-    result, line: emptyPeakLabelLine,
-    saying: #"ConsoleChart peakLabel: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(emptyPeakLabelLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleChart peakLabel: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aTableColumnOfNoLabelTrapsOnItsLine() async {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     writeTableOfAnEmptyColumn()
   }
-  expectTrap(
-    result, line: emptyColumnLine,
-    saying: #"ConsoleTableColumn label: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(emptyColumnLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleTableColumn label: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aContentOfNoTitleTraps() async {
@@ -56,7 +63,11 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleContent(title: "")
   }
-  expectTrap(result, line: line, saying: #"ConsoleContent title: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleContent title: Words "" are empty or whitespace"#), "stderr: \(stderr)"
+  )
 }
 
 @Test func aSidebarOfNoWordmarkTraps() async {
@@ -67,8 +78,11 @@ private func writeTableOfAnEmptyColumn() {
       section: ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "Jobs")),
       ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
-  expectTrap(
-    result, line: line, saying: #"ConsoleSidebar wordmark: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleSidebar wordmark: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aButtonGivenAKitClassTraps() async {
@@ -76,11 +90,12 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton(label: "Save", action: .submit(), class: ["cui-console-btn-icon"])
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       "ConsoleButton class \"cui-console-btn-icon\": the class is the kit's, written by its parts: give a class of the page's own, or ConsoleTypeStyle's"
-  )
+    ), "stderr: \(stderr)")
 }
 
 @Test func aButtonsScriptDataOfTheButtonsOwnNameTraps() async {
@@ -88,11 +103,12 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton.ScriptData(name: "variant", value: "x")
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       "ConsoleButton.ScriptData name \"variant\": data-variant is the button's own, set by variant:; give the page's script a name of its own"
-  )
+    ), "stderr: \(stderr)")
 }
 
 @Test func aButtonsScriptDataOfItsColorTraps() async {
@@ -100,11 +116,12 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton.ScriptData(name: "color", value: "x")
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       "ConsoleButton.ScriptData name \"color\": data-color is the button's own, set by destructive:;"
-  )
+    ), "stderr: \(stderr)")
 }
 
 @Test func aButtonsScriptDataOfTheConfirmDialogsTrapsNamingConfirm() async {
@@ -112,11 +129,12 @@ private func writeTableOfAnEmptyColumn() {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton.ScriptData(name: "confirm-action", value: "Delete")
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       "ConsoleButton.ScriptData name \"confirm-action\": data-confirm-action is the button's own, set by confirm:;"
-  )
+    ), "stderr: \(stderr)")
 }
 
 extension ConsoleTableBody {
@@ -130,7 +148,9 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleTableBody(hx: Hx(swapOOB: .replace)).table(of: ["backup"])
   }
-  expectTrap(result, line: line, saying: "Tbody's hx gives swapOOB: .replace with no id")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("Tbody's hx gives swapOOB: .replace with no id"), "stderr: \(stderr)")
 }
 
 @Test func aDialogOfAnEmptyTitleTrapsNamingTheScriptsSpelling() async {
@@ -138,11 +158,12 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleDialog(id: "d", title: "", action: ConsoleButton(label: "OK", action: .submit()))
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       "ConsoleDialog title is empty: a dialog whose title the page's script writes is ConsoleDialog(scriptTitledID:)"
-  )
+    ), "stderr: \(stderr)")
 }
 
 @Test func aDialogOfABlankTitleTrapsNamingItsParameter() async {
@@ -150,7 +171,11 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleDialog(id: "d", title: " ", action: ConsoleButton(label: "OK", action: .submit()))
   }
-  expectTrap(result, line: line, saying: #"ConsoleDialog title: Words " " are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleDialog title: Words " " are empty or whitespace"#), "stderr: \(stderr)"
+  )
 }
 
 @Test func aConfirmOfEmptyWordsTrapsNamingItsParameter() async {
@@ -158,8 +183,11 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleConfirm(action: "Delete", detail: " ")
   }
-  expectTrap(
-    result, line: line, saying: #"ConsoleConfirm detail: Words " " are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleConfirm detail: Words " " are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aButtonsScriptDataOfItsSizeTraps() async {
@@ -167,9 +195,12 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton.ScriptData(name: "size", value: "x")
   }
-  expectTrap(
-    result, line: line,
-    saying: "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "ConsoleButton.ScriptData name \"size\": data-size is the button's own, set by size:;"),
+    "stderr: \(stderr)")
 }
 
 @Test func aBackOfNoHrefTraps() async {
@@ -177,8 +208,11 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleContent.Back(href: "", label: "Jobs")
   }
-  expectTrap(
-    result, line: line, saying: "ConsoleContent.Back href is empty: give the URL it links to")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("ConsoleContent.Back href is empty: give the URL it links to"),
+    "stderr: \(stderr)")
 }
 
 @Test func aDialogIDWithASpaceTraps() async {
@@ -187,7 +221,10 @@ extension ConsoleTableBody {
     _ = ConsoleDialog(
       id: "con firm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))
   }
-  expectTrap(result, line: line, saying: "ConsoleDialog id: ID \"con firm\": an id is one token")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("ConsoleDialog id: ID \"con firm\": an id is one token"), "stderr: \(stderr)")
 }
 
 @Test func aFieldOfAnEmptyIDTraps() async {
@@ -195,7 +232,9 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleField(label: "Name", id: "", control: .input())
   }
-  expectTrap(result, line: line, saying: "ConsoleField id: ID \"\": an id is one token")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("ConsoleField id: ID \"\": an id is one token"), "stderr: \(stderr)")
 }
 
 @Test func aConsolePageOfNoLangTraps() async {
@@ -203,8 +242,11 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsolePage(lang: "", content: ConsoleContent(title: "Jobs"))
   }
-  expectTrap(
-    result, line: line, saying: "ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("ConsolePage lang: LanguageTag \"\": a language tag is BCP 47's"),
+    "stderr: \(stderr)")
 }
 
 @Test func aSidebarOfNoHomeTraps() async {
@@ -212,7 +254,9 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     writeSidebar(home: "")
   }
-  expectTrap(result, line: line, saying: "ConsoleSidebar home is empty")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("ConsoleSidebar home is empty"), "stderr: \(stderr)")
 }
 
 @Test func aSidebarOfTwoItemsOfOneHrefTraps() async {
@@ -225,9 +269,11 @@ extension ConsoleTableBody {
         ConsoleSidebar.Section(item: ConsoleSidebar.Item(href: "/jobs", label: "All Jobs"))
       ], ariaLabel: "Console", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
-  expectTrap(
-    result, line: line, saying: "ConsoleSidebar items 1 and 2 have one href: give each its own page"
-  )
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("ConsoleSidebar items 1 and 2 have one href: give each its own page"),
+    "stderr: \(stderr)")
 }
 
 @Test func aSidebarItemOfNoHrefTraps() async {
@@ -235,7 +281,9 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleSidebar.Item(href: "", label: "Jobs", icon: Lucide.bell())
   }
-  expectTrap(result, line: line, saying: "ConsoleSidebar.Item href is empty")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("ConsoleSidebar.Item href is empty"), "stderr: \(stderr)")
 }
 
 @Test func tabsOfTwoTabsOfOneHrefTraps() async {
@@ -248,7 +296,9 @@ extension ConsoleTableBody {
         ConsoleTabs.Tab(label: "Home", href: "/"),
       ])
   }
-  expectTrap(result, line: line, saying: "ConsoleTabs tabs 1 and 3 have one href")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("ConsoleTabs tabs 1 and 3 have one href"), "stderr: \(stderr)")
 }
 
 @Test func aTabOfNoHrefTraps() async {
@@ -256,7 +306,9 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleTabs.Tab(label: "Overview", href: "")
   }
-  expectTrap(result, line: line, saying: "ConsoleTabs.Tab href is empty")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("ConsoleTabs.Tab href is empty"), "stderr: \(stderr)")
 }
 
 @Test func aNumberFieldGivenAPatternTraps() async {
@@ -265,9 +317,11 @@ extension ConsoleTableBody {
     _ = ConsoleField(
       label: "Count", id: "n", control: .input(type: .number, pattern: "[0-9]+"))
   }
-  expectTrap(
-    result, line: line,
-    saying: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("ConsoleField pattern: a number input ignores pattern (HTML's input element)"),
+    "stderr: \(stderr)")
 }
 
 @Test func aCustomCommandWithoutDashesTraps() async {
@@ -275,11 +329,12 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleButton(label: "Run", action: .command(.custom("run"), for: "job"))
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       #"ConsoleButton .custom("run"): a custom command starts with "--" (HTML's button element): write .custom("--run")"#
-  )
+    ), "stderr: \(stderr)")
 }
 
 @Test func aFieldOfAnEmptyErrorTraps() async {
@@ -287,5 +342,8 @@ extension ConsoleTableBody {
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = ConsoleField(label: "Name", error: "", id: "name", control: .input())
   }
-  expectTrap(result, line: line, saying: #"ConsoleField error: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"ConsoleField error: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }

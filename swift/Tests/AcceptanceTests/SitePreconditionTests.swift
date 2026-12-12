@@ -7,7 +7,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton(label: "", action: .button())
   }
-  expectTrap(result, line: line, saying: #"PillButton label: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"PillButton label: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 @Test func aPageOfNoTitleTraps() async {
@@ -15,7 +18,9 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Page(lang: "en", title: " ", main: [])
   }
-  expectTrap(result, line: line, saying: #"Page title: Words " " are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains(#"Page title: Words " " are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 @Test func aTextFieldOfAnEmptyIDTraps() async {
@@ -23,7 +28,9 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "", type: .email, label: "Email")
   }
-  expectTrap(result, line: line, saying: #"TextField id: ID "": an id is one token"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains(#"TextField id: ID "": an id is one token"#), "stderr: \(stderr)")
 }
 
 @Test func aTextFieldIDWithASpaceTraps() async {
@@ -31,7 +38,9 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "e mail", type: .email, label: "Email", help: "Once a month.")
   }
-  expectTrap(result, line: line, saying: "TextField id: ID \"e mail\": an id is one token")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("TextField id: ID \"e mail\": an id is one token"), "stderr: \(stderr)")
 }
 
 @Test func aTextFieldOfEmptyHelpTraps() async {
@@ -39,7 +48,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "email", type: .email, label: "Email", help: "")
   }
-  expectTrap(result, line: line, saying: #"TextField help: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"TextField help: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 @Test func aTextFieldOfAnEmptyPrefixTraps() async {
@@ -47,7 +59,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "amount", label: "Amount", prefix: " ")
   }
-  expectTrap(result, line: line, saying: #"TextField prefix: Words " " are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"TextField prefix: Words " " are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 @Test func aPagesMainClassOfTheKitsTraps() async {
@@ -55,7 +70,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Page(lang: "en", title: "Store", main: [], mainClass: ["cui-btn"])
   }
-  expectTrap(result, line: line, saying: #"Page mainClass "cui-btn": the class is the kit's"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"Page mainClass "cui-btn": the class is the kit's"#), "stderr: \(stderr)")
 }
 
 @Test func aGlobalNavOfNoHomeTraps() async {
@@ -65,7 +83,9 @@ import TypedHTML
       wordmark: "Cider", home: "", link: GlobalNav.Link(label: "Store", action: .link("/store")),
       ariaLabel: "Global", skipLabel: "Skip", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
-  expectTrap(result, line: line, saying: "GlobalNav home is empty: give the URL it links to")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(stderr.contains("GlobalNav home is empty: give the URL it links to"), "stderr: \(stderr)")
 }
 
 @Test func aGlobalNavLinkOfNoURLTraps() async {
@@ -73,8 +93,11 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = GlobalNav.Link(label: "Sign Out", action: .post(""))
   }
-  expectTrap(
-    result, line: line, saying: "GlobalNav.Link action's URL is empty: give the URL it links to")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("GlobalNav.Link action's URL is empty: give the URL it links to"),
+    "stderr: \(stderr)")
 }
 
 @Test func anOptionGroupNameWithASpaceTraps() async {
@@ -83,7 +106,10 @@ import TypedHTML
     _ = OptionGroup(
       name: "stor age", value: nil, options: [OptionGroup.Option(value: "256", title: "256GB")])
   }
-  expectTrap(result, line: line, saying: "OptionGroup name: ID \"stor age\": an id is one token")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("OptionGroup name: ID \"stor age\": an id is one token"), "stderr: \(stderr)")
 }
 
 @Test func anOptionOfAnEmptyTitleTrapsOnItsLine() async {
@@ -91,8 +117,11 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = OptionGroup.Option(value: "256", title: "")
   }
-  expectTrap(
-    result, line: line, saying: #"OptionGroup.Option title: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"OptionGroup.Option title: Words "" are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func anOptionOfAnEmptyDetailTrapsOnItsLine() async {
@@ -100,8 +129,11 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = OptionGroup.Option(value: "256", title: "256GB", detail: " ")
   }
-  expectTrap(
-    result, line: line, saying: #"OptionGroup.Option detail: Words " " are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"OptionGroup.Option detail: Words " " are empty or whitespace"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aTextFieldOfAnEmptyErrorTraps() async {
@@ -109,7 +141,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextField(id: "invoice", label: "Invoice", validity: .error(""))
   }
-  expectTrap(result, line: line, saying: #"TextField validity: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"TextField validity: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 @Test func aPageOfNoLangTraps() async {
@@ -117,7 +152,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Page(lang: "", title: "x", main: [])
   }
-  expectTrap(result, line: line, saying: #"Page lang: LanguageTag "": a language tag is BCP 47's"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"Page lang: LanguageTag "": a language tag is BCP 47's"#), "stderr: \(stderr)")
 }
 
 @Test func aPartGivenAKitClassTraps() async {
@@ -125,9 +163,12 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton(label: "Buy", action: .button(), class: ["cui-btn-full-width"])
   }
-  expectTrap(
-    result, line: line,
-    saying: #"PillButton class "cui-btn-full-width": the class is the kit's, written by its parts"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"PillButton class "cui-btn-full-width": the class is the kit's, written by its parts"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aPillsClassOfTwoNamesTrapsUnrendered() async {
@@ -135,8 +176,11 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton(label: "Buy", action: .button(), class: ["a b"])
   }
-  expectTrap(
-    result, line: line, saying: #"PillButton class: Class "a b": a Class is one class name"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"PillButton class: Class "a b": a Class is one class name"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aDescriptionListsClassOfTwoNamesTrapsUnrendered() async {
@@ -144,8 +188,11 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = DescriptionList(items: [], class: ["a b"])
   }
-  expectTrap(
-    result, line: line, saying: #"DescriptionList class: Class "a b": a Class is one class name"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"DescriptionList class: Class "a b": a Class is one class name"#),
+    "stderr: \(stderr)")
 }
 
 @Test func aTextLinksClassOfTwoNamesTrapsUnrendered() async {
@@ -153,7 +200,11 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = TextLink(href: "/x", class: ["a b"], children: ["x"])
   }
-  expectTrap(result, line: line, saying: #"TextLink class: Class "a b": a Class is one class name"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"TextLink class: Class "a b": a Class is one class name"#), "stderr: \(stderr)"
+  )
 }
 
 @Test func aMessagesClassOfTwoNamesTrapsUnrendered() async {
@@ -161,7 +212,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Message(content: .line([]), class: ["a b"])
   }
-  expectTrap(result, line: line, saying: #"Message class: Class "a b": a Class is one class name"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"Message class: Class "a b": a Class is one class name"#), "stderr: \(stderr)")
 }
 
 @Test func aPillsScriptDataOfThePillsOwnNameTraps() async {
@@ -169,11 +223,12 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton.ScriptData(name: "variant", value: "x")
   }
-  expectTrap(
-    result, line: line,
-    saying:
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
       "PillButton.ScriptData name \"variant\": data-variant is the pill's own, set by variant:; give the page's script a name of its own"
-  )
+    ), "stderr: \(stderr)")
 }
 
 @Test func aPillsScriptDataOfItsSizeTraps() async {
@@ -181,7 +236,10 @@ import TypedHTML
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = PillButton.ScriptData(name: "size", value: "x")
   }
-  expectTrap(
-    result, line: line,
-    saying: "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;")
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "PillButton.ScriptData name \"size\": data-size is the pill's own, set by size:;"),
+    "stderr: \(stderr)")
 }

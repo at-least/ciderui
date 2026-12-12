@@ -74,7 +74,10 @@ private func nav(_ link: GlobalNav.Link, otherLinks: [GlobalNav.Link] = []) -> S
       wordmark: "Cider", home: "/", link: GlobalNav.Link(label: "Store", action: .link("/store")),
       ariaLabel: "Global", skipLabel: "", openAriaLabel: "Menu", closeAriaLabel: "Close")
   }
-  expectTrap(result, line: line, saying: #"GlobalNav skipLabel: Words "" are empty or whitespace"#)
+  let stderr = standardError(of: result)
+  #expect(stderr.contains("\(#fileID):\(line): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(#"GlobalNav skipLabel: Words "" are empty or whitespace"#), "stderr: \(stderr)")
 }
 
 @Test func aTextFieldWiresItsPrefixAndHelpByID() {

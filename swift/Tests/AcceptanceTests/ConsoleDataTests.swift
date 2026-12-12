@@ -106,7 +106,8 @@ private func chart(_ values: [Int]) -> String {
     #expect(!got.contains("cui-console-chart-scale"), "\(values) got: \(got)")
     let bars = got.split(separator: "<rect").count - 1
     let flat = got.split(separator: #"height="0""#).count - 1
-    #expect(bars == values.count && flat == bars, "\(values) got: \(got)")
+    #expect(bars == values.count, "\(values) got: \(got)")
+    #expect(flat == bars, "\(values) got: \(got)")
   }
 }
 

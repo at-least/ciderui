@@ -1,14 +1,9 @@
 import Testing
 
-// An exit test's trap names its `#expect` line: the macro moves the body into a function of its own.
+// An exit test's trap names its `#expect` line: the macro moves the body into a function of its own. Each test reads
+// the trap's standard error and checks its file (`#fileID`), its line and its words itself.
 
-func expectTrap(
-  _ result: ExitTest.Result?, line: Int, saying words: String,
-  sourceLocation: SourceLocation = #_sourceLocation
-) {
-  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(
-    stderr.contains("\(sourceLocation.fileID):\(line): "), "stderr: \(stderr)",
-    sourceLocation: sourceLocation)
-  #expect(stderr.contains(words), "stderr: \(stderr)", sourceLocation: sourceLocation)
+/// What the exited process wrote to its standard error, as text.
+func standardError(of result: ExitTest.Result?) -> String {
+  String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
 }
