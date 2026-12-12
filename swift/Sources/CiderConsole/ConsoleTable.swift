@@ -3,6 +3,8 @@ import TypedHTML
 
 public struct ConsoleTable<Row>: FlowPart {
   public let content: [any Flow]
+  /// The `<tbody>` the table writes, alone: a reply that swaps the rows renders it.
+  public let tbody: Tbody
   let columns: [ConsoleTableColumn<Row>]
 
   public init(
@@ -20,18 +22,17 @@ public struct ConsoleTable<Row>: FlowPart {
               fileID: column.site.fileID, line: column.site.line)
           }, fileID: fileID, line: line)
       ], fileID: fileID, line: line)
+    let tbody = Tbody(
+      id: body.id, class: body.class, hx: body.hx,
+      rows: rows.map { Self.row($0, columns: columns, site: site) }, fileID: body.site.fileID,
+      line: body.site.line)
     content = [
       Table(
         class: [Kit.table],
         dataset: [DataAttribute(name: "stack", value: "", fileID: fileID, line: line)],
-        head: head,
-        rows: .bodies([
-          Tbody(
-            id: body.id, class: body.class, hx: body.hx,
-            rows: rows.map { Self.row($0, columns: columns, site: site) }, fileID: body.site.fileID,
-            line: body.site.line)
-        ]), fileID: fileID, line: line)
+        head: head, rows: .bodies([tbody]), fileID: fileID, line: line)
     ]
+    self.tbody = tbody
     self.columns = columns
   }
 

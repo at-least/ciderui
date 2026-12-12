@@ -12,7 +12,7 @@ a label it names, call a function, write the type it names as the given one is w
 whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stands for the label list the compiler prints
 before an unavailable init's message.
 
-Named the fix: 60 of 197 before, 189 of 197 now. The 8 left cannot be improved, each for the reason in its row. A new
+Named the fix: 60 of 198 before, 190 of 198 now. The 8 left cannot be improved, each for the reason in its row. A new
 mistake gets a fixture and a row here, its refusal added before the code that makes it (CLAUDE.md).
 
 | Mistake | Code | Before | Now | Named |
@@ -120,6 +120,7 @@ mistake gets a fixture and a row here, its refusal added before the code that ma
 | console-status-without-color | `let status = ConsoleStatus(label: "Running")` | missing argument for parameter 'color' in call | init(…) is unavailable: ConsoleStatus requires color: .info, .success, .warning or .error | no → yes |
 | console-tab-go-name | `let tab = ConsoleTab(label: "Jobs", href: "/jobs")` | cannot find 'ConsoleTab' in scope | 'ConsoleTab' has been renamed to 'ConsoleTabs.Tab' | no → yes |
 | console-table-body-children | `let body = ConsoleTableBody(id: "jobs", rows: [])` | extra argument 'rows' in call | same | yes → yes |
+| console-table-body-property | `let table = ConsoleTable( / column: ConsoleTableColumn(label: "Job") { (job: String) in job }, rows: ["backup"]) / let reply = table.body.render()` | value of type 'ConsoleTable<String>' has no member 'body' | 'body' is unavailable: a table's <tbody> alone, for a reply that swaps its rows, is tbody; body: is what its init takes, a ConsoleTableBody | no → yes |
 | console-table-cell-returns-int | `struct Job { let runs: Int } / let column = ConsoleTableColumn(label: "Runs") { (job: Job) in job.runs }` | conformance of 'Int' to 'Flow' is unavailable: a number is no text: write "\(number)", or the words it counts | same | yes → yes |
 | console-table-column-figure-label | `let column = ConsoleTableColumn(label: "Runs", figure: true) { (runs: Int) in "\(runs)" }` | compiled: the Bool was `figure:` (decision 97) | init(…) is unavailable: a figure column is isFigure: true, its cells aligned to the end | no → yes |
 | console-table-column-of-another-row | `let table = ConsoleTable( / column: ConsoleTableColumn(label: "Runs") { (runs: Int) in "\(runs)" }, rows: ["backup"])` | cannot convert value of type 'String' to expected element type 'Int' | same | yes → yes |

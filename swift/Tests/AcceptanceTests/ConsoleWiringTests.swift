@@ -171,6 +171,21 @@ private func sidebar(
     "got: \(table)")
 }
 
+/// Decision 124: a reply that swaps the rows writes the table's `<tbody>` alone, from the same columns and rows.
+@Test func aTablesBodyAloneIsTheBodyInsideTheTable() throws {
+  let table = ConsoleTable(
+    column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" },
+    otherColumns: [ConsoleTableColumn<Int>(label: "Count", isFigure: true) { "\($0 * 2)" }],
+    rows: [1, 2], body: ConsoleTableBody(id: "jobs", hx: Hx(trigger: [HxTrigger(.load)])))
+  let whole = table.render()
+  let start = try #require(whole.range(of: "<tbody"))
+  let end = try #require(whole.range(of: "</tbody>"))
+  #expect(table.tbody.render() == String(whole[start.lowerBound..<end.upperBound]))
+  #expect(
+    table.tbody.render().hasPrefix(#"<tbody id="jobs" hx-trigger="load"><tr><td>#1</td>"#),
+    "got: \(table.tbody.render())")
+}
+
 @Test func aChartNamesItselfHidesItsScaleAndAxisAndWritesHalfAnOddPeak() {
   let got = ConsoleChart(
     ariaLabel: "Events: 3", peakLabel: { "\($0) a day" }, empty: "None yet.",
