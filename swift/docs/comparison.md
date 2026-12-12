@@ -47,7 +47,7 @@ trap in each element a part builds of them, not counted:
 | `requirePageClasses` | a page's class of the kit's (`Page`'s `mainClass:` since decision 111; the chart's plot and bars none since decision 117) | 15 |
 | `requireDistinct` | two items of one href | 2 |
 | `scriptData` | a page's `data-*` of the part's own, in `ConsoleButton.ScriptData`'s and `PillButton.ScriptData`'s inits | 2 |
-| `require` | a pattern on a number input, in `ConsoleField`'s (decision 110); a custom command without `--`, in `ConsoleButton`'s (decision 122) | 2 |
+| `require` | a pattern on a number input, in `ConsoleField`'s (decision 110); a custom command without `--`, in `ConsoleButton`'s (decision 122); an empty title, in `ConsoleDialog`'s (decision 126) | 3 |
 | `extended` | TypedHTML's id rule, on an id a part derives | 7 |
 
 ## The site set's checks
@@ -237,7 +237,7 @@ and the rest) are the tool's, not rules.
 | `ConsoleChart{AriaLabel, Scale, Empty, Axis, Plot, Bars}` | `ConsoleChart(ariaLabel:peakLabel:empty:axis:bars:)`, `.Axis(start:end:)`, `.Bar(title:value:)`: the chart lays out its bars and writes its scale (decision 117) |
 | `ConsoleCheckbox{Input, Label}` | `ConsoleCheckbox(label:name:value:checked:disabled:required:id:class:aria:hx:)` |
 | `ConsoleContent{Sidebar, Back, Title, Detail, Children}` | `ConsoleContent(sidebar:back:title:detail:children:)`, `ConsoleContent.Back(href:label:)` |
-| `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` |
+| `ConsoleDialog{Element, Title, Children, Actions}` | `ConsoleDialog(id:title:children:action:otherActions:class:hx:)` and `ConsoleDialog(scriptTitledID:…)` for a title the page's script writes |
 | `ConsoleDisclosure`, `ConsoleDl`, `ConsoleEmpty` | `ConsoleDisclosure(title:children:)`, `ConsoleDescriptionList(items:)` and `.Item`, `ConsoleEmptyState(size:title:detail:)` and `.Size` |
 | `ConsoleField[C]{Label, Error, Control}` | `ConsoleField(label:error:id:control:name:disabled:required:autofocus:class:hx:)`, `.Control`, `.InputKind` |
 | `ConsoleList{Rows}`, `ConsoleListRow` | `ConsoleList(rows:)`, `ConsoleList.Row(title:detail:children:)` |

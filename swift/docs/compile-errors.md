@@ -12,7 +12,7 @@ a label it names, call a function, write the type it names as the given one is w
 whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stands for the label list the compiler prints
 before an unavailable init's message.
 
-Named the fix: 60 of 201 before, 193 of 201 now. The 8 left cannot be improved, each for the reason in its row. A new
+Named the fix: 60 of 202 before, 194 of 202 now. The 8 left cannot be improved, each for the reason in its row. A new
 mistake gets a fixture and a row here, its refusal added before the code that makes it (CLAUDE.md).
 
 | Mistake | Code | Before | Now | Named |
@@ -70,6 +70,7 @@ mistake gets a fixture and a row here, its refusal added before the code that ma
 | console-dialog-aria | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()), / aria: ARIA(labelledby: ["other"]))` | extra argument 'aria' in call | same | yes → yes |
 | console-dialog-id-from-string | `let id = "confirm" / let dialog = ConsoleDialog( / id: id, title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))` | cannot convert value of type 'String' to expected argument type 'ID' | init(…) is unavailable: id takes an ID, not a String: pass along the ID the value was made as, or write "\(text)" for a String known to be one token | no → yes |
 | console-dialog-open | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()), open: true / )` | extra argument 'open' in call | same | yes → yes |
+| console-dialog-title-from-string | `let title = "Delete job 12?" / let dialog = ConsoleDialog( / id: "confirm", title: title, action: ConsoleButton(label: "OK", action: .submit()))` | compiled: the title was a `String`, `""` an empty heading (decision 126) | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write "\(text)" for a String known never to be empty | no → yes |
 | console-dialog-without-action | `let dialog = ConsoleDialog(id: "delete", title: "Delete?")` | missing argument for parameter 'action' in call | init(…) is unavailable: ConsoleDialog requires action: the first ConsoleButton(label:action:), otherActions: the rest | no → yes |
 | console-dialog-without-id | `let dialog = ConsoleDialog(title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()))` | missing argument for parameter 'id' in call | same | yes → yes |
 | console-dl-go-name | `let list = ConsoleDl(items: [])` | cannot find 'ConsoleDl' in scope | 'ConsoleDl' has been renamed to 'ConsoleDescriptionList' | no → yes |

@@ -43,10 +43,6 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     testDescription: "a section of no title", node: ConsoleSection(title: "", children: []),
     want: #"<h2 class="cui-console-h4-emph"></h2>"#),
   ConsoleDataCase(
-    testDescription: "a dialog of no title, for a script to fill",
-    node: ConsoleDialog(id: "d", title: "", action: ConsoleButton(label: "OK", action: .submit())),
-    want: #"<h2 id="d-title" class="cui-console-dialog-title"></h2>"#),
-  ConsoleDataCase(
     testDescription: "an empty message, for a script to fill",
     node: ConsoleMessage(content: .line([])),
     want: #"<p class="cui-console-message" role="status"></p>"#),

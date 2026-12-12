@@ -119,6 +119,26 @@ private func writeTableOfAnEmptyColumn() {
   )
 }
 
+@Test func aDialogOfAnEmptyTitleTrapsNamingTheScriptsSpelling() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleDialog(id: "d", title: "", action: ConsoleButton(label: "OK", action: .submit()))
+  }
+  expectTrap(
+    result, line: line,
+    saying:
+      "ConsoleDialog title is empty: a dialog whose title the page's script writes is ConsoleDialog(scriptTitledID:)"
+  )
+}
+
+@Test func aDialogOfABlankTitleTrapsNamingItsParameter() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleDialog(id: "d", title: " ", action: ConsoleButton(label: "OK", action: .submit()))
+  }
+  expectTrap(result, line: line, saying: #"ConsoleDialog title: Words " " are empty or whitespace"#)
+}
+
 @Test func aConfirmOfEmptyWordsTrapsNamingItsParameter() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {

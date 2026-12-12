@@ -483,6 +483,21 @@ extension ConsoleDialog {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     id: String,
+    title: Words,
+    children: [any Flow] = [],
+    action: any Phrasing,
+    otherActions: [any Phrasing] = [],
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID,
     title: String,
     children: [any Flow] = [],
     action: any Phrasing,
@@ -498,7 +513,7 @@ extension ConsoleDialog {
   @available(*, unavailable, message: "ConsoleDialog takes action: the first and otherActions: the rest, so it has one at least")
   public init(
     id: ID,
-    title: String,
+    title: Words,
     children: [any Flow] = [],
     actions: [any Phrasing],
     class: [Class] = [],
@@ -512,7 +527,49 @@ extension ConsoleDialog {
   @available(*, unavailable, message: "ConsoleDialog requires action: the first ConsoleButton(label:action:), otherActions: the rest")
   public init(
     id: ID,
-    title: String,
+    title: Words,
+    children: [any Flow] = [],
+    otherActions: [any Phrasing] = [],
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleDialog {
+  @available(*, unavailable, message: "scriptTitledID takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    scriptTitledID: String,
+    children: [any Flow] = [],
+    action: any Phrasing,
+    otherActions: [any Phrasing] = [],
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ConsoleDialog takes action: the first and otherActions: the rest, so it has one at least")
+  public init(
+    scriptTitledID: ID,
+    children: [any Flow] = [],
+    actions: [any Phrasing],
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ConsoleDialog requires action: the first ConsoleButton(label:action:), otherActions: the rest")
+  public init(
+    scriptTitledID: ID,
     children: [any Flow] = [],
     otherActions: [any Phrasing] = [],
     class: [Class] = [],
