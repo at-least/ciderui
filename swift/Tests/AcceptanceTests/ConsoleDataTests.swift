@@ -37,8 +37,16 @@ struct ConsoleDataCase: Sendable, CustomTestStringConvertible {
     want: "<tbody></tbody>"),
   ConsoleDataCase(
     testDescription: "a table cell of no label",
-    node: P(children: [ConsoleTableCell(href: "/x", label: "")]),
+    node: P(children: [ConsoleTableCell(label: "")]),
     want: "<p></p>"),
+  ConsoleDataCase(
+    testDescription: "a table cell link of no label, its href the words",
+    node: P(children: [ConsoleTableCell(href: "/jobs/12", label: "")]),
+    want: #"<p><a href="/jobs/12" class="cui-console-table-link">/jobs/12</a></p>"#),
+  ConsoleDataCase(
+    testDescription: "a table cell link of a blank label, its href the words",
+    node: P(children: [ConsoleTableCell(href: "/jobs/12", label: " ")]),
+    want: #"<p><a href="/jobs/12" class="cui-console-table-link">/jobs/12</a></p>"#),
   ConsoleDataCase(
     testDescription: "a section of no title", node: ConsoleSection(title: "", children: []),
     want: #"<h2 class="cui-console-h4-emph"></h2>"#),

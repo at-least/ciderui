@@ -281,3 +281,11 @@ extension ConsoleTableBody {
       #"ConsoleButton .custom("run"): a custom command starts with "--" (HTML's button element): write .custom("--run")"#
   )
 }
+
+@Test func aFieldOfAnEmptyErrorTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleField(label: "Name", error: "", id: "name", control: .input())
+  }
+  expectTrap(result, line: line, saying: #"ConsoleField error: Words "" are empty or whitespace"#)
+}

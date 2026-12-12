@@ -620,7 +620,25 @@ extension ConsoleField {
   @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
     label: String,
-    error: String? = nil,
+    error: Words? = nil,
+    id: ID,
+    control: Control,
+    name: FormName? = nil,
+    disabled: Bool = false,
+    required: Bool = false,
+    autofocus: Bool = false,
+    class: [Class] = [],
+    hx: Hx? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "error takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    label: Words,
+    error: String?,
     id: ID,
     control: Control,
     name: FormName? = nil,
@@ -638,7 +656,7 @@ extension ConsoleField {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     label: Words,
-    error: String? = nil,
+    error: Words? = nil,
     id: String,
     control: Control,
     name: FormName? = nil,
@@ -656,7 +674,7 @@ extension ConsoleField {
   @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
   public init(
     label: Words,
-    error: String? = nil,
+    error: Words? = nil,
     id: ID,
     control: Control,
     name: String?,
@@ -674,7 +692,7 @@ extension ConsoleField {
   @available(*, unavailable, message: "ConsoleField requires control: .input(), .textarea() or .select(options: [...])")
   public init(
     label: Words,
-    error: String? = nil,
+    error: Words? = nil,
     id: ID,
     name: FormName? = nil,
     disabled: Bool = false,
@@ -691,7 +709,7 @@ extension ConsoleField {
   @available(*, unavailable, message: "pattern is the input's: control: .input(pattern: \"…\")")
   public init(
     label: Words,
-    error: String? = nil,
+    error: Words? = nil,
     id: ID,
     control: Control,
     name: FormName? = nil,

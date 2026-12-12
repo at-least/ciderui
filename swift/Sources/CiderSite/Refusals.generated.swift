@@ -287,6 +287,30 @@ extension OptionGroup {
   }
 }
 
+extension OptionGroup.Option {
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    value: String,
+    title: String,
+    detail: Words? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "detail takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    value: String,
+    title: Words,
+    detail: String?,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
 extension Page {
   @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
   public init(

@@ -86,6 +86,32 @@ import TypedHTML
   expectTrap(result, line: line, saying: "OptionGroup name: ID \"stor age\": an id is one token")
 }
 
+@Test func anOptionOfAnEmptyTitleTrapsOnItsLine() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = OptionGroup.Option(value: "256", title: "")
+  }
+  expectTrap(
+    result, line: line, saying: #"OptionGroup.Option title: Words "" are empty or whitespace"#)
+}
+
+@Test func anOptionOfAnEmptyDetailTrapsOnItsLine() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = OptionGroup.Option(value: "256", title: "256GB", detail: " ")
+  }
+  expectTrap(
+    result, line: line, saying: #"OptionGroup.Option detail: Words " " are empty or whitespace"#)
+}
+
+@Test func aTextFieldOfAnEmptyErrorTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = TextField(id: "invoice", label: "Invoice", validity: .error(""))
+  }
+  expectTrap(result, line: line, saying: #"TextField validity: Words "" are empty or whitespace"#)
+}
+
 @Test func aPageOfNoLangTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {

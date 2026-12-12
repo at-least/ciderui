@@ -6,12 +6,13 @@ public struct ConsoleField: FlowPart {
   public let content: [any Flow]
 
   public init(
-    label: Words, error: String? = nil, id: ID, control: Control, name: FormName? = nil,
+    label: Words, error: Words? = nil, id: ID, control: Control, name: FormName? = nil,
     disabled: Bool = false, required: Bool = false, autofocus: Bool = false,
     class: [Class] = [], hx: Hx? = nil, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
     site.check(label, named: "ConsoleField label")
+    site.check(error, named: "ConsoleField error")
     site.check(id, named: "ConsoleField id")
     site.check(name, named: "ConsoleField name")
     site.requirePageClasses(`class`, named: "ConsoleField class")

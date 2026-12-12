@@ -93,13 +93,6 @@ func thePagesClassFollowsTheKits(_ part: ClassCase) {
   #expect(pill.render().contains(#"class="cui-btn cui-dark cui-caption""#), "got: \(pill.render())")
 }
 
-@Test func anOptionOfAnEmptyDetailWritesNone() {
-  let group = OptionGroup(
-    name: "storage", value: nil,
-    options: [OptionGroup.Option(value: "256", title: "256GB", detail: "")])
-  #expect(!group.render().contains("cui-option-detail"))
-}
-
 /// Decision 109: an icon is an `SVG`, a page's own as a Lucide icon, drawn before the label.
 @Test func aPillDrawsThePagesOwnSVGBeforeItsLabel() {
   let mark = SVG(

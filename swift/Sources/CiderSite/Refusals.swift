@@ -131,6 +131,17 @@ extension TextField.Kind {
   public static var password: Self { .email }
 }
 
+extension TextField.Validity {
+  @available(
+    *, unavailable,
+    message:
+      "error takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty"
+  )
+  public static func error(_ text: String) -> Self {
+    fatalError("unavailable")
+  }
+}
+
 @available(*, unavailable, message: "an option is OptionGroup.Option(value:title:)")
 extension OptionGroup.Option: ExpressibleByStringLiteral {
   public init(stringLiteral value: String) {
@@ -143,7 +154,7 @@ extension OptionGroup.Option {
     *, unavailable,
     message: "htmx is the group's: OptionGroup(hx:), which writes it on each radio"
   )
-  public init(value: String, title: String, detail: String? = nil, hx: Hx) {
+  public init(value: String, title: Words, detail: Words? = nil, hx: Hx) {
     fatalError("unavailable")
   }
 }

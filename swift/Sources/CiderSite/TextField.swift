@@ -26,8 +26,9 @@ public struct TextField: FlowPart {
       (words: $0, id: id.extended(by: "-prefix", fileID: fileID, line: line))
     }
     let help = help.map { (words: $0, id: id.extended(by: "-help", fileID: fileID, line: line)) }
-    var error: (words: String, id: ID)?
+    var error: (words: Words, id: ID)?
     if case .error(let words) = validity {
+      site.check(words, named: "TextField validity")
       error = (words, id.extended(by: "-error", fileID: fileID, line: line))
     }
     // placeholder " ": the label reads :placeholder-shown to tell the field empty
@@ -84,6 +85,6 @@ public struct TextField: FlowPart {
 
   public enum Validity: Equatable, Sendable {
     case invalid
-    case error(String)
+    case error(Words)
   }
 }

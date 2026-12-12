@@ -29,24 +29,28 @@ private func storage(value: String?, options: [OptionGroup.Option]) -> OptionGro
     testDescription: "an option group of no options", node: storage(value: nil, options: []),
     want: ""),
   DataCase(
-    testDescription: "an option of no value or title",
-    node: storage(value: nil, options: [OptionGroup.Option(value: "", title: "")]),
+    testDescription: "an option of no value",
+    node: storage(value: "", options: [OptionGroup.Option(value: "", title: "Any")]),
     want:
-      #"<input name="storage" type="radio" value="" id="storage-0" class="cui-option-input"><label for="storage-0" class="cui-option-label"><span class="cui-option-title"></span></label>"#
+      #"<input checked name="storage" type="radio" value="" id="storage-0" class="cui-option-input">"#
   ),
   DataCase(
-    testDescription: "two options of one value",
+    testDescription: "a value no option has, checking none",
+    node: storage(value: "1TB", options: [OptionGroup.Option(value: "256", title: "256GB")]),
+    want:
+      #"<input name="storage" type="radio" value="256" id="storage-0" class="cui-option-input">"#
+  ),
+  DataCase(
+    testDescription: "two options of one value, the first checked",
     node: storage(
-      value: nil,
+      value: "256",
       options: [
         OptionGroup.Option(value: "256", title: "256GB"),
-        OptionGroup.Option(value: "256", title: "256GB"),
+        OptionGroup.Option(value: "256", title: "256 GB"),
       ]),
-    want: #"id="storage-1""#),
-  DataCase(
-    testDescription: "a value no option has",
-    node: storage(value: "1TB", options: [OptionGroup.Option(value: "256", title: "256GB")]),
-    want: #"<input name="storage" type="radio" value="256""#),
+    want:
+      #"<input checked name="storage" type="radio" value="256" id="storage-0" class="cui-option-input"><label for="storage-0" class="cui-option-label"><span class="cui-option-title">256GB</span></label></div><div class="cui-option"><input name="storage" type="radio" value="256" id="storage-1" class="cui-option-input">"#
+  ),
   DataCase(
     testDescription: "an empty message, for a script to fill", node: Message(content: .line([])),
     want: #"<p class="cui-message" role="status"></p>"#),
