@@ -49,6 +49,13 @@ test("a :hover outside (hover: hover) is found, minified or nested, and one insi
   assert.deepEqual(hoverOutsideItsQuery("@media (hover:hover){a:hover{color:red}}"), []);
   assert.deepEqual(hoverOutsideItsQuery(".x {\n  @media (hover: hover) {\n    &:hover { color: red; }\n  }\n}"), []);
   assert.deepEqual(hoverOutsideItsQuery("@media (hover:hover){a{color:red}}b:hover{color:red}"), ["b:hover"]);
+  assert.deepEqual(hoverOutsideItsQuery("@media (hover:hover){.x{&:hover{color:red}}}"), [], "a query two rules out");
+  assert.deepEqual(
+    hoverOutsideItsQuery("a{color:red;&:hover{color:blue}}"),
+    ["&:hover"],
+    "a prelude after a declaration",
+  );
+  assert.deepEqual(hoverOutsideItsQuery("@supports selector(:hover){a{color:red}}"), [], "an at-rule's condition");
 });
 
 test("every :hover a set ships sits inside (hover: hover) (rule 5)", () => {
@@ -152,6 +159,34 @@ test("a theme color is read off an @theme rule naming a set's variable alone, an
   assert.throws(
     () => themeColors("@theme inline{--animate-x:x 1s;@keyframes x{to{opacity:0}}--color-link:var(--cui-set-link)}"),
     /an @theme rule holds a rule of its own \(@keyframes x\)/,
+  );
+});
+
+test("a theme color is read through spaces and comments, a commented declaration none, an unclosed @theme to its end", () => {
+  const utilities = (themeCSS: string): string[] => themeColors(themeCSS).map((color) => color.utility);
+  assert.deepEqual(
+    utilities(
+      "@theme inline{ --text-color-a : var(--cui-set-a) ; /* --text-color-z:var(--cui-set-z) */ --text-color-b:var(--cui-set-b) /* b */}",
+    ),
+    ["text-a", "text-b"],
+  );
+  assert.deepEqual(utilities("@theme inline{--text-color-a:var(--cui-set-a)"), ["text-a"]);
+  for (const value of ["x var(--cui-set-a)", "var(--cui-set-a) x", "calc(var(--cui-set-a))"]) {
+    assert.deepEqual(utilities(`@theme inline{--text-color-a:${value}}`), [], value);
+  }
+  assert.throws(
+    () => themeColors("@theme inline{--animate-x:x 1s; @keyframes x {to{opacity:0}}}"),
+    /an @theme rule holds a rule of its own \(@keyframes x\):/,
+  );
+});
+
+test("a set's binding is read through the spaces around its value", () => {
+  assert.deepEqual(
+    slotBindings(":root{--cui-set-a: var(--cui-c-x) ;--cui-set-b:var(--cui-c-y)}", "site.css").bindings,
+    new Map([
+      ["--cui-set-a", "--cui-c-x"],
+      ["--cui-set-b", "--cui-c-y"],
+    ]),
   );
 });
 
