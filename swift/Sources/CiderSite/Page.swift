@@ -23,7 +23,8 @@ public struct Page: Sendable {
       Link(href: URLValue(SiteStylesheet.path), rel: "stylesheet", fileID: fileID, line: line),
     ]
     let written = Main(
-      id: "main", class: mainClass, tabindex: -1, children: main, fileID: fileID, line: line)
+      id: MainLandmark.id, class: mainClass, tabindex: -1, children: main, fileID: fileID,
+      line: line)
     document = Document(
       lang: lang, head: Head(title: title, children: kit + head, fileID: fileID, line: line),
       body: Body(children: beforeMain + [written] + afterMain, fileID: fileID, line: line),

@@ -7,7 +7,7 @@ package struct Skip: PhrasingPart {
   package init(label: Words, site: CallSite) {
     content = [
       A(
-        href: "#main", class: [Kit.btn, Kit.skip], children: [label], fileID: site.fileID,
+        href: MainLandmark.href, class: [Kit.btn, Kit.skip], children: [label], fileID: site.fileID,
         line: site.line)
     ]
   }

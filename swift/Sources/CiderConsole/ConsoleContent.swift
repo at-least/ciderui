@@ -34,7 +34,7 @@ public struct ConsoleContent: FlowPart {
     main.append(site.header(header, detail: detail))
     outside.append(
       Main(
-        id: "main", class: [Kit.contentMain], tabindex: -1, children: main + children,
+        id: MainLandmark.id, class: [Kit.contentMain], tabindex: -1, children: main + children,
         fileID: fileID, line: line))
     content = [Div(class: [Kit.content], children: outside, fileID: fileID, line: line)]
     self.sidebar = sidebar

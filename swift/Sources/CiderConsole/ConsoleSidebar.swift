@@ -47,7 +47,7 @@ public struct ConsoleSidebar: FlowPart {
     }
     content = [
       A(
-        href: "#main", class: [Kit.btn, Kit.skip],
+        href: MainLandmark.href, class: [Kit.btn, Kit.skip],
         dataset: [DataAttribute(name: "variant", value: "filled", fileID: fileID, line: line)],
         children: [skipLabel], fileID: fileID, line: line),
       Nav(
