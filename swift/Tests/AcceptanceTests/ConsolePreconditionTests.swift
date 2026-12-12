@@ -119,6 +119,20 @@ private func writeTableOfAnEmptyColumn() {
   )
 }
 
+extension ConsoleTableBody {
+  fileprivate func table(of rows: [String]) -> ConsoleTable<String> {
+    ConsoleTable(column: ConsoleTableColumn(label: "Job") { $0 }, rows: rows, body: self)
+  }
+}
+
+@Test func aTablesBodyOutOfBandWithNoIDTrapsOnItsLine() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleTableBody(hx: Hx(swapOOB: .replace)).table(of: ["backup"])
+  }
+  expectTrap(result, line: line, saying: "Tbody's hx gives swapOOB: .replace with no id")
+}
+
 @Test func aDialogOfAnEmptyTitleTrapsNamingTheScriptsSpelling() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {

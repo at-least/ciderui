@@ -200,6 +200,16 @@ private func sidebar(
     "got: \(table.tbody.render())")
 }
 
+/// Decision 124: a reply marks the body out of band through its `hx:`, htmx swapping it for the body of its id.
+@Test func aTablesBodyOutOfBandCarriesItsIDAndTheSwap() {
+  let table = ConsoleTable(
+    column: ConsoleTableColumn<Int>(label: "Job") { "#\($0)" }, rows: [1],
+    body: ConsoleTableBody(id: "jobs", hx: Hx(swapOOB: .replace)))
+  #expect(
+    table.tbody.render() == #"<tbody id="jobs" hx-swap-oob="true"><tr><td>#1</td></tr></tbody>"#,
+    "got: \(table.tbody.render())")
+}
+
 @Test func aChartNamesItselfHidesItsScaleAndAxisAndWritesHalfAnOddPeak() {
   let got = ConsoleChart(
     ariaLabel: "Events: 3", peakLabel: { "\($0) a day" }, empty: "None yet.",
