@@ -19,7 +19,10 @@ enum Generate {
         ))
     }
     outputs.append(
-      (fontsPath, try fontsSource(root: repositoryRoot), "wrote \(fontsPath) from fonts/"))
+      (
+        fontsPath, fontsSource(try readFonts(root: repositoryRoot)),
+        "wrote \(fontsPath) from fonts/"
+      ))
     for autocomplete in autocompletes {
       outputs.append(
         (
@@ -30,7 +33,8 @@ enum Generate {
     for refusal in refusals {
       outputs.append(
         (
-          refusal.generatedPath, try refusal.source(root: repositoryRoot),
+          refusal.generatedPath,
+          try refusal.source(files: readPartFiles(of: refusal.module, root: repositoryRoot)),
           "wrote \(refusal.generatedPath) from \(refusal.sourcesPath)"
         ))
     }

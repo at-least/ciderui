@@ -15,11 +15,6 @@ struct Refusals: Sendable {
   var sourcesPath: String { generate.sourcesPath(of: module) }
   var generatedPath: String { "\(sourcesPath)/Refusals.generated.swift" }
 
-  /// The generated file, from the module's parts as they are on disk.
-  func source(root: String) throws -> String {
-    try source(files: partFiles(of: module, root: root))
-  }
-
   /// The generated file, from the module's part files in the order given.
   func source(files: [SourceFile]) throws -> String {
     var inits: [PartInit] = []
@@ -354,7 +349,7 @@ func sourcesPath(of module: String) -> String {
 
 /// The files of a module the reader takes, in name order: each `.swift` file but the generated ones and the
 /// hand-written `Refusals.swift`, beside no part's init.
-func partFiles(of module: String, root: String) throws -> [SourceFile] {
+func readPartFiles(of module: String, root: String) throws -> [SourceFile] {
   let folder = sourcesPath(of: module)
   return try FileManager.default.contentsOfDirectory(atPath: root + "/" + folder)
     .filter {
