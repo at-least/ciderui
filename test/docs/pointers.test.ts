@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { test } from "node:test";
 import { root, sets } from "../harness/parts.ts";
@@ -16,14 +15,18 @@ const designCite = /(TypedHTML(?:'s)? )?\b([Dd]ecision|[Rr]ule)s? (\d{1,3}(?:(?:
 const namedClass = /(?:^|[^\w/-])(cui-[a-z][\w-]*)(\*?)/g;
 const numberedItem = /^(\d+)\. \*\*(Withdrawn)?/gm;
 
-// git's files, the untracked among them before git add; .claude/worktrees is git's to skip
-function repositoryFiles(): string[] {
-  return execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
-    cwd: root,
-    encoding: "utf8",
-  })
-    .trim()
-    .split("\n");
+// the directories .gitignore names: built, installed, or another checkout's (.claude/worktrees)
+const ignoredDirs = new Set(["node_modules", ".build", ".swiftpm", ".git", "test-results", "worktrees"]);
+
+// the repository's files, the untracked among them before git add, read from the tree
+function repositoryFiles(dir = ""): string[] {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    const path = posix.join(dir, entry.name);
+    if (!entry.isDirectory()) {
+      return [path];
+    }
+    return ignoredDirs.has(entry.name) ? [] : repositoryFiles(path);
+  });
 }
 
 function globMatches(pattern: string, names: Iterable<string>): boolean {
@@ -128,30 +131,36 @@ function kitClasses(): Set<string> {
   );
 }
 
-test("a stale path, cite or class is found, and what is there passes", () => {
-  const exists = new Set(["a/here.css", "here.css"]);
+test("a stale path is found once, a glob's star within one directory, and what is there passes", () => {
+  const exists = new Set(["a/here.css", "here.css", "b/c/deep.css"]);
   const names = new Set(["elsewhere.html"]);
   assert.deepEqual(
     stalePaths(
       "a/doc.md",
-      "`here.css` `elsewhere.html` `/v/url.css` `pkg@1/x.js` `gone.css` `a/gone/` `*.css` `a/*.css` `gone/*.css` test/gone.mjs",
+      "`here.css` `elsewhere.html` `/v/url.css` `pkg@1/x.js` `gone.css` `gone.css` `a/gone/` `*.css` `a/*.css` `gone/*.css` `b/*.css` test/gone.mjs",
       names,
       exists,
     ),
-    ["gone.css", "a/gone/", "gone/*.css", "test/gone.mjs"],
+    ["gone.css", "a/gone/", "gone/*.css", "b/*.css", "test/gone.mjs"],
   );
   assert.deepEqual(
     stalePaths("a/code.ts", "`gone.css`", names, exists),
     [],
     "outside a document a backticked name is code",
   );
+});
+
+test("a cite of a decision or rule DESIGN.md does not hold, or of one withdrawn on a line not saying so, is found", () => {
   assert.deepEqual(
     staleCites(
-      "decision 3\nrule 2\ndecision 25, 2026-11-06\nrule 15\nsee decision 7\ndecisions 7 and 8 withdrawn\nTypedHTML decision 40\ndecision 100\nTypedHTML's decision 3\n",
+      "decision 3\nrule 2\ndecision 25, 2026-11-06\nrule 15\nrule 0\nsee decision 7\ndecisions 7 and 8 withdrawn\nTypedHTML decision 40\ndecision 100\nTypedHTML's decision 3\n",
       { decisions: new Set([...Array.from({ length: 24 }, (_, i) => i + 1), 100]), rules: 14, withdrawn: [7] },
     ),
-    ["decision 25", "rule 15", "decision 7", `TypedHTML's decision 3 (write "TypedHTML decision")`],
+    ["decision 25", "rule 15", "rule 0", "decision 7", `TypedHTML's decision 3 (write "TypedHTML decision")`],
   );
+});
+
+test("a class the kit does not hold is found, a name ending * any class it starts, a line saying withdrawn passed", () => {
   assert.deepEqual(
     staleClasses(
       "`cui-btn` `cui-btn-*` `--cui-gone` `cui-tile` `cui-docs-*`\n`cui-gone` withdrawn\n",
