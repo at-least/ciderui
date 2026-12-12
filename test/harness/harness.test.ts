@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
 import config from "../../playwright.config.ts";
-import { html } from "./document.ts";
+import { fontsOrigin, html, readSheet, shipped, sweepDocument } from "./document.ts";
 import { checkLabel } from "./run.ts";
 import { verdict } from "./judge.ts";
 import { chromiumArgs } from "./page.ts";
-import { parts, root, sets, themeParts } from "./parts.ts";
+import { everyExample, framed, on, parts, root, surfaces, themeParts } from "./parts.ts";
 import { look } from "./plan.ts";
+import type { PlannedCase } from "./plan.ts";
 import { readValues } from "./read.ts";
 import { alone, rerun, summary } from "./reporter.ts";
 import type { Tally } from "./reporter.ts";
@@ -43,28 +43,45 @@ const page = {
   },
 } as const satisfies ApplePage;
 
-test("a color function's parts are compared to three decimals", () => {
-  assert.ok(same("color", "oklch(0.542 0.162 251.899994)", "oklch(0.542 0.162 251.9)"));
-  assert.ok(!same("color", "oklch(0.542 0.162 251.8)", "oklch(0.542 0.162 251.9)"));
+test("a color function's parts are compared to three decimals, the function alone", () => {
+  assert.equal(same("color", "oklch(0.542 0.162 251.899994)", "oklch(0.542 0.162 251.9)"), true);
+  assert.equal(same("color", "oklch(0.542 0.162 251.8)", "oklch(0.542 0.162 251.9)"), false);
+  assert.equal(
+    same("background", "linear oklch(0.5421 0 0)", "linear oklch(0.542 0 0)"),
+    false,
+    "a color function inside another value is rounded",
+  );
+  assert.equal(
+    same("background", "oklch(0.5421 0 0) fixed", "oklch(0.542 0 0) fixed"),
+    false,
+    "a color function before another value is rounded",
+  );
 });
 
-test("a font family is compared unquoted", () => {
-  assert.ok(same("font-family", "Inter, Helvetica Neue", 'Inter, "Helvetica Neue"'));
-  assert.ok(!same("content", "none", '"none"'));
+test("a font family is compared unquoted, and another family is not it", () => {
+  assert.equal(same("font-family", "Inter, Helvetica Neue", 'Inter, "Helvetica Neue"'), true);
+  assert.equal(same("font-family", "Inter", "Helvetica"), false);
+  assert.equal(same("content", "none", '"none"'), false, "a quote outside a font family is compared");
 });
 
-test("a length is its want within a thirty-second of a pixel, and nothing else is near", () => {
-  assert.ok(same("line-height", "18px", "18.0008px"));
-  assert.ok(same("margin-top", "-0.01px", "0.01px"));
-  assert.ok(!same("line-height", "18.0625px", "18px"));
-  assert.ok(!same("opacity", "0.42", "0.4201"));
+test("a length is its want within a thirty-second of a pixel, the bound in, and nothing else is near", () => {
+  assert.equal(same("line-height", "18px", "18.0008px"), true);
+  assert.equal(same("margin-top", "-0.01px", "0.01px"), true);
+  assert.equal(same("line-height", "18.03125px", "18px"), true, "a length a thirty-second off is its want");
+  assert.equal(same("line-height", "18.0625px", "18px"), false);
+  assert.equal(same("opacity", "0.42", "0.4201"), false);
+  assert.equal(same("border", "solid 8px", "solid 8.01px"), true, "a word beside a near length is compared as is");
 });
 
-test("a record's want names its file, probe, state, width, browser and day", () => {
-  const want = record(page, "button", ["color"], { state: "hover" }).at(1200).get("color");
-  assert.deepEqual(want, {
+test("a record's want is its probe's value at the width and property the case says, naming its file, probe, state, width, browser and day", () => {
+  assert.deepEqual(record(page, "button", ["color"], { state: "hover" }).at(1200).get("color"), {
     value: "rgb(1, 1, 1)",
     source: "fixture.ts test:button:hover color at 1200px (chromium 151 on linux, 2026-10-19)",
+  });
+  const moved = record(page, "button", ["background-color"], { at: { 390: 900 }, as: { "background-color": "color" } });
+  assert.deepEqual(moved.at(390).get("background-color"), {
+    value: "rgb(2, 2, 2)",
+    source: "fixture.ts test:button color at 900px (chromium 151 on linux, 2026-10-19)",
   });
 });
 
@@ -76,11 +93,15 @@ test("a record's box is its probe's at rest", () => {
     () => record(page, "button", ["box-height"], { state: "hover" }).at(1200),
     /no box-height in test:button:hover/,
   );
-});
-
-test("a record reads another width or property where the case says", () => {
-  const wants = record(page, "button", ["background-color"], { at: { 390: 900 }, as: { "background-color": "color" } });
-  assert.equal(wants.at(390).get("background-color")?.value, "rgb(2, 2, 2)");
+  const unplaced = {
+    ...page,
+    probes: { button: { 1200: { styles: {}, states: {}, box: { width: 28, height: 36 } } } },
+  } as const satisfies ApplePage;
+  assert.throws(
+    () => record(unplaced, "button", ["box-right"]).at(1200),
+    /fixture\.ts has no box-right in test:button at 1200px/,
+    "a box read with no left has no right",
+  );
 });
 
 test("a record fails, naming its file, on a width, state or property it does not hold", () => {
@@ -93,7 +114,11 @@ test("a record fails, naming its file, on a width, state or property it does not
 });
 
 test("a record reads no width: apple.com's text is SF, the image's Inter", () => {
-  assert.throws(() => record(page, "button", ["box-width"]), /reads no width/);
+  assert.throws(
+    () => record(page, "button", ["box-width"]),
+    /^Error: record\(test, "button"\): a record reads no width \(box-width\): it is the text's$/,
+  );
+  assert.throws(() => record(page, "button", ["width"]), /a record reads no width \(width\)/);
 });
 
 test("a kit value needs its reason, and a value at each width the case reads", () => {
@@ -103,7 +128,7 @@ test("a kit value needs its reason, and a value at each width the case reads", (
   assert.throws(() => wants.at(390), /box-width has no value at 390px/);
 });
 
-test("a verdict prints the properties not their want, each with its source, and the stylesheet to mend", () => {
+test("a verdict prints the properties not their want in one table, each with its source, and the stylesheet to mend", () => {
   const wants = record(page, "button", ["color", "line-height"]).at(1200);
   const look = {
     label: "btn default at 1200px: .cui-btn",
@@ -112,15 +137,19 @@ test("a verdict prints the properties not their want, each with its source, and 
     wants,
     css: "components/site/btn/btn.css",
   };
-  assert.equal(verdict(look, { color: "rgb(0, 0, 0)", "line-height": "18px" }).pass, true);
-  const failed = verdict(look, { color: "rgb(9, 9, 9)", "line-height": "18px" });
+  assert.deepEqual(verdict(look, { color: "rgb(0, 0, 0)", "line-height": "18px" }), {
+    pass: true,
+    message: "btn default at 1200px: .cui-btn: every property is its want",
+  });
+  const failed = verdict(look, { color: "rgb(9, 9, 9)" });
   assert.equal(failed.pass, false);
   assert.equal(
     failed.message,
     [
-      "btn default at 1200px: .cui-btn: 1 of 2 properties are not their want",
-      "  property  read          wanted        source",
-      "  color     rgb(9, 9, 9)  rgb(0, 0, 0)  fixture.ts test:button color at 1200px (chromium 151 on linux, 2026-10-19)",
+      "btn default at 1200px: .cui-btn: 2 of 2 properties are not their want",
+      "  property     read          wanted        source",
+      "  color        rgb(9, 9, 9)  rgb(0, 0, 0)  fixture.ts test:button color at 1200px (chromium 151 on linux, 2026-10-19)",
+      "  line-height                18.0008px     fixture.ts test:button line-height at 1200px (chromium 151 on linux, 2026-10-19)",
       "Mend components/site/btn/btn.css; where the look moved on purpose, its want (the record, or the kit value and its reason) moves with it.",
     ].join("\n"),
   );
@@ -132,7 +161,7 @@ test("a table resolves every want when it loads, naming the part, the case and t
   const planned = look(btn, [
     { name: "default", example: "default", checks: [{ target: ".cui-btn", want: kit("why", { color: "red" }) }] },
   ]);
-  assert.equal(planned.css, "components/site/btn/btn.css");
+  assert.deepEqual([planned.set, planned.part, planned.css], ["site", "btn", "components/site/btn/btn.css"]);
   assert.deepEqual([...(planned.cases[0]?.steps.keys() ?? [])], [1200, 900, 390]);
   assert.throws(
     () =>
@@ -143,8 +172,18 @@ test("a table resolves every want when it loads, naming the part, the case and t
           checks: [{ target: ".cui-btn", want: record(page, "button", ["color"]) }],
         },
       ]),
-    /btn default: \.cui-btn: fixture\.ts has no button at 390px/,
+    (error: unknown) =>
+      error instanceof Error &&
+      /btn default: \.cui-btn: fixture\.ts has no button at 390px/.test(error.message) &&
+      error.cause instanceof Error,
   );
+});
+
+test("a Zola theme part's table reads the theme's pages' sheets and mends its own", () => {
+  const planned = look(join(root, "test", "zola", "list"), [
+    { name: "a", example: "list", checks: [{ target: "ul", want: kit("why", { color: "red" }) }] },
+  ]);
+  assert.deepEqual([planned.set, planned.part, planned.css], ["zola", "list", "zola/css/list.css"]);
 });
 
 test("a table refuses two cases of one name, an example not committed, and a directory no part's", () => {
@@ -161,7 +200,50 @@ test("a table refuses two cases of one name, an example not committed, and a dir
     () => look(btn, [{ name: "a", example: "gone", checks: [check] }]),
     /no example components\/site\/btn\/examples\/gone\.html/,
   );
-  assert.throws(() => look(join(root, "test"), []), /no part's directory/);
+  for (const dir of [
+    join(root, "test"),
+    join(root, "components", "site"),
+    join(root, "components", "other", "btn"),
+    join(root, "test", "look", "btn"),
+    join(root, "zola", "css", "list"),
+    join(btn, "examples"),
+  ]) {
+    assert.throws(() => look(dir, []), /no part's directory/, `${dir} is taken for a part's`);
+  }
+});
+
+test("a case's options are its own, else 800px high, motion and colors as the system's, no input, light and English", () => {
+  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
+  const [plain, own] = look(btn, [
+    { name: "plain", example: "default", checks: [check] },
+    {
+      name: "own",
+      example: "default",
+      height: 1400,
+      reducedMotion: true,
+      forcedColors: true,
+      touch: true,
+      dark: true,
+      lang: "zh-Hant",
+      inputs: [{ key: "Tab" }],
+      firstFrame: true,
+      checks: [check],
+    },
+  ]).cases;
+  const options = (one: PlannedCase | undefined): unknown[] => [
+    one?.height,
+    one?.reducedMotion,
+    one?.forcedColors,
+    one?.touch,
+    one?.dark,
+    one?.lang,
+    one?.inputs,
+    one?.firstFrame,
+  ];
+  assert.deepEqual(options(plain), [800, false, false, false, false, "en", [], false]);
+  assert.deepEqual(options(own), [1400, true, true, true, true, "zh-Hant", [{ key: "Tab" }], true]);
+  const example = readFileSync(join(btn, "examples", "default.html"), "utf8");
+  assert.equal(plain?.markup, example.trim(), "the markup is the committed example's, trimmed");
 });
 
 test("a switch is on at 1, off when empty, and refuses any other value", () => {
@@ -200,20 +282,89 @@ test("a part's proof is its look table, and no part keeps a golden record", () =
   }
 });
 
+// the directories .gitignore names: built, installed or another checkout's
+const ignoredDirs = new Set(["node_modules", ".build", ".swiftpm", ".git", "test-results", "worktrees"]);
+
 test("the repository holds no Go: the kit is Swift, its checks TypeScript and Swift (decision 106)", () => {
-  const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+  const goFiles = globSync("**/{*.go,go.mod,go.sum,go.work,tools.mod,tools.sum,.golangci.yml,.golangci.yaml}", {
     cwd: root,
-    encoding: "utf8",
-  })
-    .split("\n")
-    .filter((file) => /\.go$|(^|\/)(go\.(mod|sum|work)|tools\.(mod|sum)|\.golangci\.ya?ml)$/.test(file));
-  assert.deepEqual(tracked, [], "delete them (decision 106): the last Go kit is the tag go-last");
+    exclude: (path) => ignoredDirs.has(basename(path)),
+  });
+  assert.deepEqual(goFiles, [], "delete them (decision 106): the last Go kit is the tag go-last");
 });
 
-test("the parts are listed by name across both sets, a set's sheet importing them in that order (decision 22)", () => {
-  const names = parts().map((part) => part.name);
-  assert.deepEqual(names, names.toSorted());
-  assert.ok(new Set(parts().map((part) => part.set)).size === sets.length, "a set lists no part");
+test("the parts are each set's directories, by name across both sets, and their examples each part's by file name", () => {
+  const tree = mkdtempSync(join(tmpdir(), "ciderui-parts-"));
+  const example = (dir: string, file: string): void => {
+    mkdirSync(join(tree, dir, "examples"), { recursive: true });
+    writeFileSync(join(tree, dir, "examples", file), `<p>${file}</p>`);
+  };
+  example("components/site/b", "z.html");
+  example("components/site/b", "a.html");
+  writeFileSync(join(tree, "components", "site", "b", "examples", "notes.txt"), "not an example");
+  example("components/site/d", "x.html");
+  example("components/console/c", "y.html");
+  writeFileSync(join(tree, "components", "site", "README.md"), "a file beside the parts");
+  assert.deepEqual(parts(tree), [
+    { set: "site", name: "b", dir: "components/site/b" },
+    { set: "console", name: "c", dir: "components/console/c" },
+    { set: "site", name: "d", dir: "components/site/d" },
+  ]);
+  assert.deepEqual(everyExample(tree), [
+    { set: "site", part: "b", id: "a", markup: "<p>a.html</p>" },
+    { set: "site", part: "b", id: "z", markup: "<p>z.html</p>" },
+    { set: "console", part: "c", id: "y", markup: "<p>y.html</p>" },
+    { set: "site", part: "d", id: "x", markup: "<p>x.html</p>" },
+  ]);
+});
+
+test("an example is framed as its set's page holds it, and shown on a surface inside its wrapper", () => {
+  const site = { set: "site", part: "btn", id: "default", markup: "<a>x</a>" } as const;
+  const console = { set: "console", part: "console-btn", id: "default", markup: "<a>x</a>" } as const;
+  assert.equal(framed(site), "<a>x</a>");
+  assert.equal(framed(console), '<div class="cui-console-page"><a>x</a></div>');
+  assert.deepEqual(
+    surfaces.console.map((surface) => [surface.name, on(surface, console)]),
+    [
+      ["page", '<div class="cui-console-page"><a>x</a></div>'],
+      ["dark", '<div class="cui-console-page cui-dark"><a>x</a></div>'],
+      ["card", '<div class="cui-console-page"><div class="cui-console-card"><a>x</a></div></div>'],
+      ["card dark", '<div class="cui-console-page cui-dark"><div class="cui-console-card"><a>x</a></div></div>'],
+    ],
+  );
+  assert.deepEqual(
+    surfaces.site.map((surface) => [surface.name, on(surface, site)]),
+    [
+      ["page", '<div class="cui-light"><a>x</a></div>'],
+      ["dark", '<div class="cui-dark"><a>x</a></div>'],
+    ],
+  );
+});
+
+test("a page's sheet is each file it links as it ships, its fonts served from the run's origin", () => {
+  const moved = (file: string): string =>
+    readFileSync(join(root, file), "utf8").replaceAll("url(fonts/", "url(http://fonts.test/");
+  assert.equal(readSheet("console", "http://fonts.test/"), moved("dist/console.css"));
+  assert.equal(
+    readSheet("zola", "http://fonts.test/"),
+    [moved("dist/site.css"), moved("zola/static/ciderui-zola.css")].join("\n"),
+  );
+  assert.match(readSheet("site", "http://fonts.test/"), /url\(http:\/\/fonts\.test\/inter-/);
+  assert.equal(shipped("site"), readFileSync(join(root, "dist", "site.css"), "utf8"));
+});
+
+test("a sweep's document is its markup on its sheet, its fonts served, a font's url of another form refused", () => {
+  assert.equal(
+    sweepDocument("@font-face{src:url(fonts/a.woff2)}", "<p>x</p>"),
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>@font-face{src:url(${fontsOrigin}a.woff2)}</style></head><body><p>x</p></body></html>`,
+  );
+  for (const form of ['url("fonts/a.woff2")', "url('../fonts/a.woff2')", "url(../../fonts/a.woff2)"]) {
+    assert.throws(
+      () => sweepDocument(`@font-face{src:${form}}`, ""),
+      new RegExp(`^Error: a sweep's sheet names its fonts in a form document\\.ts does not move to ${fontsOrigin}$`),
+      form,
+    );
+  }
 });
 
 test("an example is written in the page's language, a dark one inside a cui-dark section", () => {
@@ -244,10 +395,11 @@ test("a check's verdict names the part, the case, the width, the target and the 
 });
 
 test("a value named at a width the case does not read is refused", () => {
-  const check = { target: ".cui-btn", want: kit("why", { "box-width": { 1600: "1600px", 1200: "1200px" } }) };
+  const values = { 1600: "1600px", 1440: "1440px", 1200: "1200px" };
+  const check = { target: ".cui-btn", want: kit("why", { "box-width": values }) };
   assert.throws(
-    () => look(btn, [{ name: "a", example: "default", widths: [1200], checks: [check] }]),
-    /btn a: \.cui-btn names a value at 1600px, a width the case does not read \(1200\)/,
+    () => look(btn, [{ name: "a", example: "default", widths: [1200, 900], checks: [check] }]),
+    /btn a: \.cui-btn names a value at 1600, 1440px, a width the case does not read \(1200, 900\)/,
   );
 });
 
@@ -275,6 +427,11 @@ test("a failure's rerun names its file, its project and its title, escaped for -
     rerun("test/axe/axe.spec.ts", "webkit", "list (zh) at 390px: it's"),
     `npm run pw -- test/axe/axe.spec.ts --project=webkit -g ' list \\(zh\\) at 390px: it'\\''s$'`,
   );
+  assert.equal(
+    rerun("test/a b.spec.ts", "web kit", "x"),
+    "npm run pw -- 'test/a b.spec.ts' --project='web kit' -g ' x$'",
+    "a file or project of more than one word is quoted",
+  );
 });
 
 interface Rect {
@@ -286,6 +443,8 @@ interface Rect {
 
 interface FakeElement {
   readonly styles: Readonly<Record<string, string>>;
+  // its pseudo-element's computed styles, where a read names one
+  readonly pseudoStyles?: Readonly<Record<string, string>>;
   readonly parentElement: FakeElement | null;
   getBoundingClientRect(): Rect & { readonly right: number };
   getAttribute(name: string): string | null;
@@ -327,18 +486,39 @@ class FakeShape {
   }
 }
 
-// an <svg>, a CSS box: readValues reads its getBoundingClientRect
-class FakeSvg {
-  readonly svg = true;
+// an <svg>, a CSS box though an SVGGraphicsElement too: readValues reads its getBoundingClientRect
+class FakeSvg extends FakeShape {}
+
+// what elementFromPoint finds: an element's tag and classes
+interface Found {
+  readonly tagName: string;
+  readonly classList: readonly string[];
+}
+
+// the page around the target: the element with the focus, and what each point of the window finds
+interface FakePage {
+  readonly activeElement?: unknown;
+  readonly elementFromPoint?: (x: number, y: number) => Found | null;
 }
 
 // readValues run as page.evaluate sends it, its source alone, in a context of a fake page: target is what the selector
 // finds, each element's computed style its styles; the engine knows user-select by its -webkit- name alone
-function readFake(target: FakeElement | FakeShape, props: readonly string[], pseudo: string | null = null): unknown {
+function readFake(
+  target: FakeElement | FakeShape | null,
+  props: readonly string[],
+  pseudo: string | null = null,
+  around: FakePage = {},
+): unknown {
   const known = new Set(["-webkit-user-select", "color", "content"]);
   const page = createContext({
-    document: { querySelector: () => target, activeElement: null },
-    getComputedStyle: (el: FakeElement) => ({ getPropertyValue: (prop: string) => el.styles[prop] ?? "" }),
+    document: {
+      querySelector: () => target,
+      activeElement: around.activeElement ?? null,
+      elementFromPoint: around.elementFromPoint ?? (() => null),
+    },
+    getComputedStyle: (el: FakeElement, of: string | null = null) => ({
+      getPropertyValue: (prop: string) => (of === null ? el.styles : (el.pseudoStyles ?? el.styles))[prop] ?? "",
+    }),
     CSS: { supports: (prop: string) => known.has(prop) },
     SVGGraphicsElement: FakeShape,
     SVGSVGElement: FakeSvg,
@@ -351,9 +531,11 @@ function fake(
   styles: Readonly<Record<string, string>>,
   parentElement: FakeElement | null = null,
   attributes: Readonly<Record<string, string>> = {},
+  pseudoStyles?: Readonly<Record<string, string>>,
 ): FakeElement {
   return {
     styles,
+    ...(pseudoStyles === undefined ? {} : { pseudoStyles }),
     parentElement,
     getBoundingClientRect: () => ({ height: 0, width: 0, top: 0, left: 0, right: 0 }),
     getAttribute: (name) => attributes[name] ?? null,
@@ -393,6 +575,38 @@ test("a user-select of auto is its nearest ancestor's not auto, as Chromium and 
   assert.deepEqual(read("auto"), { "user-select": "auto" });
 });
 
+test("a pseudo-element's user-select of auto is its element's, then its ancestors'", () => {
+  const parent = fake({ "-webkit-user-select": "text" });
+  const el = fake({ "-webkit-user-select": "none" }, parent, {}, { "-webkit-user-select": "auto" });
+  assert.deepEqual(plain(readFake(el, ["user-select"], "::before")), { "user-select": "none" });
+});
+
+test("a read of a selector that finds nothing is refused, naming the selector", () => {
+  assert.throws(() => readFake(null, ["color"]), /^Error: no element for p$/);
+});
+
+test("focused is whether the target has the focus", () => {
+  const el = fake({});
+  assert.deepEqual(plain(readFake(el, ["focused"], null, { activeElement: el })), { focused: "true" });
+  assert.deepEqual(plain(readFake(el, ["focused"], null, { activeElement: fake({}) })), { focused: "false" });
+});
+
+test("hit is what the pointer finds at the box's four corners, a tenth in, and its center", () => {
+  const el = {
+    ...fake({}),
+    getBoundingClientRect: () => ({ top: 100, left: 200, width: 50, height: 10, right: 250 }),
+  };
+  const points: string[] = [];
+  const elementFromPoint = (x: number, y: number): Found | null => {
+    points.push(`${String(x)},${String(y)}`);
+    return x === 225 ? { tagName: "A", classList: ["cui-btn", "x"] } : null;
+  };
+  assert.deepEqual(plain(readFake(el, ["hit"], null, { elementFromPoint })), {
+    hit: "none none none none a.cui-btn.x",
+  });
+  assert.deepEqual(points, ["205,101", "245,101", "205,109", "245,109", "225,105"]);
+});
+
 test("an SVG shape's box is its geometry's through its transforms, not a box holding its stroke", () => {
   // a 1px gridline at y 70, 576 long, in an svg at (0, 0); its stroke's box would be 69.5px down and 1px tall
   const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -422,6 +636,28 @@ test("an SVG shape's box is its geometry's through its transforms, not a box hol
   // a shape not drawn (under display: none) reads its box as any element's, as Firefox refuses its getBBox
   const hidden = new FakeShape({ x: 0, y: 70, width: 576, height: 0, top: 70, left: 0 }, identity, fake({}), false);
   assert.deepEqual(plain(readFake(hidden, ["box-height"])), { "box-height": "999px" });
+  // a 10px square turned a quarter and moved 100px right: every term of the transform moves a corner
+  const square = new FakeShape(
+    { x: 0, y: 0, width: 10, height: 10, top: 0, left: 0 },
+    { a: 0, b: 1, c: -1, d: 0, e: 100, f: 0 },
+  );
+  assert.deepEqual(plain(readFake(square, ["box-left", "box-top", "box-width", "box-height", "box-right"])), {
+    "box-left": "90px",
+    "box-top": "0px",
+    "box-width": "10px",
+    "box-height": "10px",
+    "box-right": "100px",
+  });
+  // placed across in its group's geometry too
+  const column = new FakeShape({ x: 40, y: 0, width: 10, height: 10, top: 0, left: 40 }, identity);
+  const cell = new FakeShape({ x: 50, y: 0, width: 4, height: 4, top: 0, left: 50 }, identity, column);
+  assert.deepEqual(plain(readFake(cell, ["box-x"])), { "box-x": "10px" });
+});
+
+test("an <svg> is read as a CSS box, its box the element's", () => {
+  const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const svg = new FakeSvg({ x: 0, y: 0, width: 10, height: 10, top: 0, left: 0 }, identity);
+  assert.deepEqual(plain(readFake(svg, ["box-height"])), { "box-height": "999px" });
 });
 
 // the live probe read the elements the 2026-10-19 records read: at rest and hovered, each value it shares with them
@@ -481,7 +717,19 @@ test("an App Store Connect want names its page, probe and window, at every width
     value: "28px",
     source: "asc.ts button:button box-height at 1920px (Chrome/154.0.0.0, 2026-10-24)",
   });
-  assert.throws(() => asc(ascPage, "button", ["box-width"]), /reads no width/);
+  assert.throws(
+    () => asc(ascPage, "button", ["box-width"]),
+    /^Error: asc\(button, "button"\): a record reads no width \(box-width\): it is the text's$/,
+  );
+});
+
+test("an App Store Connect want fails, naming its file, on a probe or property it does not hold", () => {
+  // a page read as any page: its probes' names are no literal a reader's tsc holds it to
+  const read: AscPage = ascPage;
+  assert.throws(() => asc(read, "link", ["color"]).at(1200), /^Error: asc\.ts has no link$/);
+  assert.throws(() => asc(ascPage, "button", ["padding"]).at(1200), /^Error: asc\.ts has no padding in button:button$/);
+  const boxless: AscPage = { ...ascPage, probes: { button: { styles: {} } } };
+  assert.throws(() => asc(boxless, "button", ["box-height"]).at(1200), /has no box-height in button:button/);
 });
 
 test("an App Store Connect want read at a narrower window holds between the console's steps around it alone", () => {
@@ -501,28 +749,35 @@ test("an App Store Connect want read at a narrower window holds between the cons
 });
 
 test("a token's want is computed in the page on its property, a box's on height or width", () => {
-  const wants = tb(ascTokens, {
-    "box-top": "space-pageMarginSm",
-    "padding-top": "space-pageMarginSm",
-    "box-shadow": "space-pageMarginSm",
-  }).at(1200);
+  const props = ["box-top", "box-left", "box-right", "box-x", "box-y", "box-width", "box-height", "padding-top"];
+  const wants = tb(ascTokens, Object.fromEntries(props.map((prop) => [prop, "space-pageMarginSm"]))).at(1200);
   assert.deepEqual(wants.get("box-top"), {
     value: "1rem",
     source: "tokens.ts --tb-space-pageMarginSm: 1rem (Chrome/154.0.0.0, 2026-10-24)",
     computed: "width",
   });
-  assert.equal(wants.get("padding-top")?.computed, "padding-top");
-  assert.equal(wants.get("box-shadow")?.computed, "box-shadow");
+  assert.deepEqual(
+    props.map((prop) => [prop, wants.get(prop)?.computed]),
+    [
+      ["box-top", "width"],
+      ["box-left", "width"],
+      ["box-right", "width"],
+      ["box-x", "width"],
+      ["box-y", "width"],
+      ["box-width", "width"],
+      ["box-height", "height"],
+      ["padding-top", "padding-top"],
+    ],
+  );
+  assert.equal(
+    tb(ascTokens, { "box-shadow": "space-pageMarginSm" }).at(1200).get("box-shadow")?.computed,
+    "box-shadow",
+  );
 });
 
-test("a case's window height and reduced motion are its own, else 800px and the system's default", () => {
-  const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
-  const [plain, own] = look(btn, [
-    { name: "plain", example: "default", checks: [check] },
-    { name: "own", example: "default", height: 1400, reducedMotion: true, checks: [check] },
-  ]).cases;
-  assert.deepEqual([plain?.height, plain?.reducedMotion], [800, false]);
-  assert.deepEqual([own?.height, own?.reducedMotion], [1400, true]);
+test("a token the record does not hold fails, naming its file and the token", () => {
+  const read: AscTokens = ascTokens;
+  assert.throws(() => tb(read, { color: "color-label" }).at(1200), /^Error: tokens\.ts has no --tb-color-label$/);
 });
 
 test("a first frame needs an input to start it", () => {
@@ -568,6 +823,7 @@ test("a run reads the parts named, every part with none, and refuses a name of n
   assert.equal(lookFiles("every part").length, parts().length + themeParts().length);
   assert.deepEqual(lookFiles(["list"]), [join(root, "test", "zola", "list", "list.look.ts")]);
   assert.throws(() => lookFiles(["console-tabel"]), /^Error: no part console-tabel: a part is a directory of/);
+  assert.throws(() => lookFiles(["btn", "bnt", "lsit"]), /^Error: no part bnt, lsit: /);
 });
 
 test("a table is its look file's export, the value look() plans, read with no browser", async () => {

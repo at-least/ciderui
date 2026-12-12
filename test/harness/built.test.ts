@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
 import { test } from "node:test";
-import { builds, readSources, stale } from "./built.ts";
+import { builds, readBuiltHash, readSources, stale } from "./built.ts";
+import { parts, root } from "./parts.ts";
 import type { Manifest } from "./built.ts";
 
 const mend = "run npm run dist";
@@ -43,4 +48,99 @@ test("a built sheet is stale where its sheet or a source moved, a source came or
     `dist/site.css was built from b.css, which it no longer reads: ${mend}`,
   ]);
   assert.deepEqual(stale({}, now("s", {})), [`dist/site.css is not in node_modules/.cache/ciderui-dist.json: ${mend}`]);
+});
+
+// a tree of CSS of the test's own, outside the root: a path from the root is read as Tailwind reads it
+function plantedTree(): string {
+  const tree = mkdtempSync(join(tmpdir(), "ciderui-built-"));
+  mkdirSync(join(tree, "parts", "a"), { recursive: true });
+  writeFileSync(join(tree, "parts", "a", "a.html"), "<p>a</p>");
+  writeFileSync(join(tree, "parts", "b.html"), "<p>b</p>");
+  writeFileSync(join(tree, "inner.css"), `@import "./base.css";\n.inner {}`);
+  writeFileSync(join(tree, "base.css"), `@import "./inner.css";\n.base {}`);
+  writeFileSync(
+    join(tree, "entry.css"),
+    `@import "tailwindcss" source(none);\n@import "./inner.css";\n@source "./parts";`,
+  );
+  return tree;
+}
+
+const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+
+test("a sheet's sources follow each @import and @source of a quoted path, once each, Tailwind's own and inline sources none", () => {
+  const tree = plantedTree();
+  const from = relative(root, tree);
+  const entry = [
+    `@import "tailwindcss" source(none);`,
+    `@source inline("cui-x");`,
+    `@import ${JSON.stringify(join(tree, "inner.css"))};`,
+    `@source   ${JSON.stringify(join(tree, "parts"))};`,
+  ].join("\n");
+  assert.deepEqual(readSources({ output: "x.css", entry: { text: entry } }), {
+    entry: sha256(entry),
+    [join(from, "base.css")]: sha256(`@import "./inner.css";\n.base {}`),
+    [join(from, "inner.css")]: sha256(`@import "./base.css";\n.inner {}`),
+    [join(from, "parts", "a", "a.html")]: sha256("<p>a</p>"),
+    [join(from, "parts", "b.html")]: sha256("<p>b</p>"),
+  });
+  const file = readSources({ output: "x.css", entry: { file: join(from, "entry.css") } });
+  assert.deepEqual(Object.keys(file), [
+    join(from, "base.css"),
+    join(from, "entry.css"),
+    join(from, "inner.css"),
+    join(from, "parts", "a", "a.html"),
+    join(from, "parts", "b.html"),
+  ]);
+});
+
+test("a written entry's hash is its text with the root taken out, alike in any checkout", () => {
+  const text = `@source inline("cui-x");\n/* ${root} */`;
+  assert.equal(readSources({ output: "x.css", entry: { text } })["entry"], sha256(`@source inline("cui-x");\n/*  */`));
+});
+
+test("an @import of a path neither from / nor from . is refused, naming the statement", () => {
+  assert.throws(
+    () => readSources({ output: "x.css", entry: { text: `@import "inner.css" layer(base);` } }),
+    /^Error: built\.ts follows an @import or @source of a quoted path from \/ or \., or of tailwindcss: write @import "inner\.css" layer\(base\); so$/,
+  );
+});
+
+// a set's built entry's lines, and the classes its inline source names
+function setEntry(output: string): { readonly lines: string[]; readonly inline: string[] } {
+  const build = builds().find((one) => one.output === output);
+  if (build === undefined || !("text" in build.entry)) {
+    throw new Error(`${output} is not built from a written entry`);
+  }
+  const lines = build.entry.text.split("\n");
+  return { lines, inline: /^@source inline\("([^"]*)"\);$/.exec(lines[1] ?? "")?.[1]?.split(" ") ?? [] };
+}
+
+test("a set's sheet is built from Tailwind's base, every class of the type and of its parts' @utility rules, and its parts' examples", () => {
+  const console = setEntry("dist/console.css");
+  assert.equal(console.lines[0], `@import "tailwindcss" source(none);`);
+  for (const name of ["cui-headline", "cui-console-h1", "cui-console-h1-plus-emph"]) {
+    assert.ok(console.inline.includes(name), `dist/console.css builds no ${name}`);
+  }
+  assert.ok(
+    console.lines.includes(`@source ${JSON.stringify(join(root, "components/console/console-page/examples"))};`),
+    "dist/console.css reads no example of console-page",
+  );
+  const sheets = parts()
+    .filter((part) => part.set === "console")
+    .map((part) => `${part.dir}/${part.name}.css`);
+  assert.deepEqual(
+    console.lines.filter((line) => line.startsWith('@import "/')),
+    ["fonts.css", "index.css", ...sheets, "console.css"].map(
+      (sheet) => `@import ${JSON.stringify(join(root, sheet))};`,
+    ),
+    "dist/console.css imports the base, its parts by name (decision 22), then its slots",
+  );
+  const site = setEntry("dist/site.css");
+  assert.ok(site.inline.includes("cui-headline"), "dist/site.css builds no type class");
+  assert.ok(!site.inline.includes("cui-console-h1"), "dist/site.css builds another set's class");
+});
+
+test("a sheet just built reads as its hash, and one not written is refused", () => {
+  assert.equal(readBuiltHash("dist/site.css"), sha256(readFileSync(join(root, "dist", "site.css"), "utf8")));
+  assert.throws(() => readBuiltHash("dist/none.css"), /^Error: dist: dist\/none\.css was not written$/);
 });

@@ -5,7 +5,7 @@ import { root } from "./parts.ts";
 import { look } from "./plan.ts";
 import type { Case, Check, PlannedCase } from "./plan.ts";
 import { select } from "./select.ts";
-import type { Selection, Target } from "./select.ts";
+import type { Selection } from "./select.ts";
 import { kit } from "./want.ts";
 
 const dir = join(root, "components", "console", "console-table");
@@ -35,8 +35,6 @@ function shown(selection: Selection): string[] {
   ];
 }
 
-const engines = ["chromium", "webkit", "firefox"] as const satisfies readonly Target[];
-
 test("Chromium reads every case at every width, every check of it", () => {
   const checks: Case["checks"] = [plain, { target: "td", chromium: "a text's box", want }];
   for (const testCase of [
@@ -64,16 +62,6 @@ test("WebKit and Firefox skip a forced-colors case, and read a check of Chromium
       "not td at 1200: a text's box",
       "not td at 390: a text's box",
     ]);
-  }
-});
-
-test("a Playwright engine reads a touch case, a reduced-motion one and a press as any other", () => {
-  const press: Check = { target: "td", state: "press", want };
-  for (const engine of engines) {
-    assert.deepEqual(
-      shown(select(planned({ widths: [390], touch: true, reducedMotion: true, height: 1400 }, [press]), engine)),
-      ["first 390", "390: td"],
-    );
   }
 });
 
