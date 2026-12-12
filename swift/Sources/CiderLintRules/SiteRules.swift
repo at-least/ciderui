@@ -2,7 +2,7 @@ import SourceRules
 
 /// What a site's own source may not write: a `cui-` name, which only the kit's parts write, and a theme slot's
 /// utility (`text-(--cui-c-text)`), which the sets name by the color (`text-body`). Each finding names what to write.
-public func siteFindings(_ source: String) -> [SourceFinding] {
+package func siteFindings(_ source: String) -> [SourceFinding] {
   lex(source).filter { $0.kind == .string }.flatMap(literalFindings)
 }
 
