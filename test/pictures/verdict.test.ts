@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { line, named, pictureName, verdict } from "./verdict.ts";
+import { line, named, pictureName, tally, verdict } from "./verdict.ts";
 
 // a message of this repository's shape: the subject, a body, the trailers' paragraph, the attribution after it
 const message = (pictures: string): string =>
@@ -39,4 +39,15 @@ test("a commit passes naming exactly the pictures changed, and fails naming one 
     verdict(new Set(), message("")),
     "the commit names no Pictures-changed: line: write Pictures-changed: none",
   );
+});
+
+test("a run's tally sums each example's pictures, and judges nothing where a side took other than every picture", () => {
+  const one = { compared: [btn390, btn900], changed: [btn900], base: 2, head: 2 };
+  const two = { compared: ["a/b at 390", "a/b at 900"], changed: [btn900, "a/b at 390"], base: 2, head: 2 };
+  assert.deepEqual(tally([one, two], { base: 2, head: 2 }, 2), { compared: 4, changed: ["a/b at 390", btn900] });
+  assert.deepEqual(tally([one, { ...two, head: 1 }], { base: 2, head: 2 }, 2), {
+    wrong: "head took 3 pictures, want 4",
+  });
+  assert.deepEqual(tally([], { base: 0, head: 0 }, 3), { wrong: "base took 0 pictures, want 0" });
+  assert.deepEqual(tally([one], { base: 2, head: 1 }, 2), { wrong: "base took 2 pictures, want 4" });
 });

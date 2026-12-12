@@ -4,8 +4,11 @@
 // probes' hold each record to what the looks and sweeps read), npm audit, the Swift kit's gate, then the looks and
 // sweeps in Playwright's image, Chromium and WebKit.
 import { spawnSync } from "node:child_process";
+import { environment } from "../test/harness/environment.ts";
+import { root } from "../test/harness/parts.ts";
+import { buildTestSite } from "../test/zola/site.ts";
 import { rewrote } from "./dist.ts";
-import { playwright, root } from "./pw.ts";
+import { playwright } from "./pw.ts";
 
 interface Step {
   readonly name: string;
@@ -71,8 +74,10 @@ async function main(): Promise<number> {
     }
     times.push(time);
   }
+  // dist/ is the dist step's; the Zola theme's test site is built for the run
   const browsers = Date.now();
-  const status = await playwright([]);
+  await buildTestSite();
+  const status = playwright({ args: [], firefox: process.env[environment.firefox] ?? "" });
   times.push(`pw ${((Date.now() - browsers) / 1000).toFixed(1)}s`);
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`gate: ${status === 0 ? "passed" : "failed"} in ${seconds}s (${times.join(", ")})`);

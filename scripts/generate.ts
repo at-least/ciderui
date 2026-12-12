@@ -3,7 +3,7 @@
 // 104), then the Swift kit's generated sources from dist/, fonts/ and the parts (`swift run generate`). Run after
 // changing a part; then read the diff of what it wrote.
 import { spawnSync } from "node:child_process";
-import { buildDist, rewrote } from "./dist.ts";
+import { rewrote, runDist } from "./dist.ts";
 import { root } from "../test/harness/parts.ts";
 
 function swift(product: string): void {
@@ -18,7 +18,7 @@ function swift(product: string): void {
 if (import.meta.main) {
   try {
     swift("examples");
-    for (const path of buildDist()) {
+    for (const path of runDist()) {
       console.log(`${rewrote}${path}`);
     }
     swift("generate");

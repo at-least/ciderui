@@ -5,7 +5,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
-import { buildDist } from "./dist.ts";
+import { runDist } from "./dist.ts";
 import { refuseStale } from "../test/harness/built.ts";
 import { root } from "../test/harness/parts.ts";
 import type { PlannedLook } from "../test/harness/plan.ts";
@@ -31,7 +31,7 @@ function run(command: string, args: readonly string[]): string {
   return result.stdout;
 }
 
-export interface SimDevice {
+interface SimDevice {
   readonly name: string;
   readonly udid: string;
   readonly state: string;
@@ -45,7 +45,7 @@ export interface SimRuntime {
   readonly isAvailable: boolean;
 }
 
-export interface Simctl {
+interface Simctl {
   // each runtime's devices, by the runtime's identifier
   readonly devices: ReadonlyMap<string, readonly SimDevice[]>;
   readonly runtimes: readonly SimRuntime[];
@@ -125,9 +125,9 @@ export function chooseDevice(
   return { create: newest.identifier };
 }
 
-// this checkout's device, created if it is not there, booted, light, Safari's remote automation on
-export function device(): string {
-  const name = deviceName(root);
+// the checkout's device, created if it is not there, booted, light, Safari's remote automation on; its UDID
+export function bootDevice(checkout: string): string {
+  const name = deviceName(checkout);
   const listed: unknown = JSON.parse(run("xcrun", ["simctl", "list", "--json", "devices", "runtimes"]));
   const chosen = chooseDevice(parseSimctl(listed), name);
   const udid =
@@ -163,7 +163,7 @@ const macAppearance: Appearance = {
 // written while a run holds a dark Mac light, removed once it gives the dark back: a run killed before it could
 // (SIGKILL, a crash of node itself) leaves it, and the next run gives the dark back first. One per Mac, as the
 // appearance is
-export const appearanceMarker = join(homedir(), "Library", "Caches", "ciderui-safari-dark-mode");
+const appearanceMarker = join(homedir(), "Library", "Caches", "ciderui-safari-dark-mode");
 
 // gives back the dark a run cut off left light, if a marker says one did; true where it did
 export function restoreLeft(marker: string, appearance: Appearance): boolean {
@@ -175,10 +175,9 @@ export function restoreLeft(marker: string, appearance: Appearance): boolean {
   return true;
 }
 
-// the appearance light while work runs, and given back however it ends: done, thrown, or a signal (whose handler
-// calls the returned give-back); an appearance a run killed outright left is given back first
+// the appearance light while work runs, a marker naming owner left while it is held; the returned function gives the
+// dark back, which the caller calls however the work ends: done, thrown, or a signal
 export function holdLight(marker: string, appearance: Appearance, owner: string): () => void {
-  restoreLeft(marker, appearance);
   if (!appearance.dark()) {
     return () => undefined;
   }
@@ -226,19 +225,26 @@ export async function holdLock(path: string, waiting: (line: string) => void): P
   };
 }
 
-export interface Screen {
+interface Screen {
   readonly lock: string;
   readonly marker: string;
   readonly appearance: Appearance;
-  // whether the run holds the Mac light: the Mac's run does, the iPhone's does not
-  readonly light: boolean;
+  // the Mac's appearance while the work runs: held light (the Mac's Safari run), or as it is (the iPhone's)
+  readonly held: "light" | "as it is";
   readonly owner: string;
 }
 
-// work run holding the screen's lock and, for the Mac's run, the Mac light; the appearance given back and the lock
-// released however it ends: done, thrown, or stopped by SIGINT or SIGTERM. A dark Mac a run killed outright left light
-// is given back first, by an iPhone run too
-export async function onScreen<T>(screen: Screen, work: () => Promise<T>): Promise<T> {
+// SIGINT and SIGTERM: a run stopped by either gives the screen back and exits 1
+export const stopSignals: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM"];
+
+// work run holding the screen's lock and the appearance as screen.held says, a dark Mac a run killed outright left
+// light given back first; the appearance given back and the lock released however it ends: done, thrown, or one of
+// exitOn's signals, on which the process exits 1
+export async function onScreen<T>(
+  screen: Screen,
+  exitOn: readonly NodeJS.Signals[],
+  work: () => Promise<T>,
+): Promise<T> {
   const release = await holdLock(screen.lock, (line) => {
     console.error(line);
   });
@@ -248,19 +254,20 @@ export async function onScreen<T>(screen: Screen, work: () => Promise<T>): Promi
     giveBack();
     process.exit(1);
   };
-  process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
+  for (const signal of exitOn) {
+    process.once(signal, stop);
+  }
   try {
-    if (screen.light) {
+    restoreLeft(screen.marker, screen.appearance);
+    if (screen.held === "light") {
       giveBack = holdLight(screen.marker, screen.appearance, screen.owner);
-    } else {
-      restoreLeft(screen.marker, screen.appearance);
     }
     return await work();
   } finally {
     giveBack();
-    process.off("SIGINT", stop);
-    process.off("SIGTERM", stop);
+    for (const signal of exitOn) {
+      process.off(signal, stop);
+    }
     await release();
   }
 }
@@ -279,8 +286,8 @@ function report(target: Target, tally: Tally, seconds: number): void {
 }
 
 // this Mac's screen, as a run on it holds it: owner names the run in the marker a dark Mac held light leaves
-export function macScreen(owner: string, light: boolean): Screen {
-  return { lock: screenLockPath, marker: appearanceMarker, appearance: macAppearance, light, owner };
+export function macScreen(owner: string, held: Screen["held"]): Screen {
+  return { lock: screenLockPath, marker: appearanceMarker, appearance: macAppearance, held, owner };
 }
 
 // whether this Mac's screen is locked, where Safari draws no frame and takes no input
@@ -314,9 +321,14 @@ export function parseArguments(args: readonly string[]): Arguments {
 // a target's run; false where a case failed or the screen was locked
 async function runTarget(target: Target, looks: readonly PlannedLook[]): Promise<boolean> {
   const started = Date.now();
-  const screen = macScreen(`npm run safari in ${root}, pid ${String(process.pid)}`, target === "mac");
-  const tally = await onScreen(screen, async () =>
-    macScreenLocked() ? undefined : runSafari(target === "mac" ? { target } : { target, device: device() }, looks),
+  const screen = macScreen(
+    `npm run safari in ${root}, pid ${String(process.pid)}`,
+    target === "mac" ? "light" : "as it is",
+  );
+  const tally = await onScreen(screen, stopSignals, async () =>
+    macScreenLocked()
+      ? undefined
+      : runSafari(target === "mac" ? { target } : { target, device: bootDevice(root) }, looks),
   );
   if (tally === undefined) {
     console.error(`safari: ${lockedScreen}`);
@@ -332,7 +344,7 @@ if (import.meta.main) {
     const looks = await tables(parts).catch((error: unknown) => {
       throw new Error(`safari: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     });
-    buildDist();
+    runDist();
     refuseStale();
     let passed = true;
     for (const target of targets) {

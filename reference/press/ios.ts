@@ -15,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { device, macScreen, macScreenLocked, onScreen, lockedScreen } from "../../scripts/safari.ts";
+import { bootDevice, lockedScreen, macScreen, macScreenLocked, onScreen, stopSignals } from "../../scripts/safari.ts";
 import { openSafari } from "../../test/safari/safari.ts";
 import type { Browser } from "../../test/safari/safari.ts";
 import { root } from "../../test/harness/parts.ts";
@@ -287,12 +287,12 @@ async function main(write: boolean): Promise<void> {
   if (address === null || typeof address === "string") {
     throw new Error("ios: the control's server has no port");
   }
-  const screen = macScreen(`node reference/press/ios.ts in ${root}, pid ${String(process.pid)}`, false);
-  const result = await onScreen(screen, async () => {
+  const screen = macScreen(`node reference/press/ios.ts in ${root}, pid ${String(process.pid)}`, "as it is");
+  const result = await onScreen(screen, stopSignals, async () => {
     if (macScreenLocked()) {
       return undefined;
     }
-    const udid = device();
+    const udid = bootDevice(root);
     // Safari's user agent names a frozen iOS version: the simulator's own runtime is asked
     const runtime = execFileSync("xcrun", ["simctl", "getenv", udid, "SIMULATOR_RUNTIME_VERSION"], {
       encoding: "utf8",

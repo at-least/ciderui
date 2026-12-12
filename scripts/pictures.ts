@@ -4,31 +4,35 @@
 // pixel for pixel in Playwright's image (test/pictures/), and the pictures changed held to HEAD's Pictures-changed:
 // lines, which name what the push changes (decision 102). Run at integration, before a push that changes CSS or
 // examples. Each changed picture's before, after and diff are written to a directory of the run's own, named last.
-// The result is kept under the two sides' tree ids, so a run after only HEAD's message was amended compares nothing
-// again and checks the message alone (the spec and the harness are the working tree's: a change to them alone is not
-// a new key).
+// The result is kept under the two sides' tree ids and a hash of what draws them (the spec, the harness, Playwright's
+// config and image), so a run after only HEAD's message was amended compares nothing again and checks the message
+// alone, and a change to what draws the pictures is a new key.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { everyExample } from "../test/harness/parts.ts";
-import { sides, verdict } from "../test/pictures/verdict.ts";
+import { environment } from "../test/harness/environment.ts";
+import { everyExample, root } from "../test/harness/parts.ts";
+import { tally, verdict } from "../test/pictures/verdict.ts";
+import type { Manifest } from "../test/pictures/verdict.ts";
 import { widths } from "../test/harness/want.ts";
-import { container, ensureContainer, root, workdir } from "./pw.ts";
+import {
+  container,
+  containerPathOf,
+  copyFromContainer,
+  git,
+  image,
+  playwrightInContainer,
+  removeInContainer,
+} from "./pw.ts";
 
-function run(command: string, args: readonly string[], input?: Buffer): Buffer {
-  const result = spawnSync(command, args, { cwd: root, input, maxBuffer: 1024 * 1024 * 1024 });
+// an archive unpacked into dir
+function untar(archive: string, dir: string): void {
+  const result = spawnSync("tar", ["-x", "-f", archive, "-C", dir], { encoding: "utf8" });
   if (result.status !== 0) {
-    throw new Error(`pictures: ${command} ${args.join(" ")}: ${result.stderr.toString()}`);
+    throw new Error(`pictures: tar -x -f ${archive} -C ${dir}: ${result.stderr}`);
   }
-  return result.stdout;
-}
-
-interface Manifest {
-  readonly compared: readonly string[];
-  readonly changed: readonly string[];
-  readonly base: number;
-  readonly head: number;
 }
 
 function isManifest(value: unknown): value is Manifest {
@@ -48,8 +52,8 @@ function isManifest(value: unknown): value is Manifest {
   );
 }
 
-// a comparison's result, kept under the base's and HEAD's tree ids: a run after only HEAD's message was amended reads it
-// and checks the message alone
+// a comparison's result, kept under the base's and HEAD's tree ids and drawnByHash: a run after only HEAD's message was
+// amended reads it and checks the message alone
 interface Kept {
   readonly compared: number;
   readonly changed: readonly string[];
@@ -74,11 +78,27 @@ function isKept(value: unknown): value is Kept {
 // outside the trees' cache, which each run empties
 const keptDir = join(root, "node_modules", ".cache", "ciderui-pictures-kept");
 
-const git = (args: readonly string[]): string => run("git", args).toString().trim();
+// what draws both sides' pictures, hashed: the spec and every file of the harness (widths among them), Playwright's
+// config and its image
+function drawnByHash(): string {
+  const files = [
+    "playwright.config.ts",
+    ...["test/pictures", "test/harness"].flatMap((dir) =>
+      readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(root, join(entry.parentPath, entry.name))),
+    ),
+  ].toSorted();
+  const hash = createHash("sha256").update(image);
+  for (const file of files) {
+    hash.update(`\0${file}\0`).update(readFileSync(join(root, file)));
+  }
+  return hash.digest("hex").slice(0, 16);
+}
 
-// every example at every width at both sides, compared in Playwright's image; undefined where the run or a control
-// failed, said on stderr
-function compare(base: string): Kept | undefined {
+// every example at every width at both sides taken and compared in Playwright's image; undefined where the run or a
+// control failed, said on stderr
+function takePictures(base: string): Kept | undefined {
   const stamp = new Date().toISOString().replaceAll(/[:.]/g, "-");
   // under the checkout, which the container reads
   const cache = join(root, "node_modules", ".cache", "ciderui-pictures");
@@ -93,35 +113,25 @@ function compare(base: string): Kept | undefined {
       ["head", "HEAD"],
     ] as const) {
       mkdirSync(join(trees, side), { recursive: true });
-      run("tar", ["-x", "-C", join(trees, side)], run("git", ["archive", rev, "dist", "fonts", "components"]));
+      const archive = join(trees, `${side}.tar`);
+      git(["archive", "--output", archive, rev, "dist", "fonts", "components"], "pictures");
+      untar(archive, join(trees, side));
     }
-    const examples = Object.fromEntries(sides.map((side) => [side, everyExample(join(trees, side)).length]));
-    ensureContainer();
-    const status = spawnSync(
-      "docker",
-      [
-        "exec",
-        "--env",
-        `CIDERUI_PICTURES=${workdir}/${relative(root, trees)}`,
-        "--env",
-        `CIDERUI_PICTURES_OUT=${inContainer}`,
-        "--env",
-        `CIDERUI_RUN_DIR=${inContainer}/run`,
-        container,
-        "npx",
-        "playwright",
-        "test",
-        "test/pictures/pictures.spec.ts",
-        "--project=chromium",
-      ],
-      { stdio: "inherit" },
-    ).status;
+    const examples = { base: everyExample(join(trees, "base")).length, head: everyExample(join(trees, "head")).length };
+    const status = playwrightInContainer(["test/pictures/pictures.spec.ts", "--project=chromium"], {
+      [environment.pictures]: containerPathOf(trees),
+      [environment.picturesOut]: inContainer,
+      [environment.runDir]: `${inContainer}/run`,
+    });
     if (status !== 0) {
-      const copied = spawnSync("docker", ["cp", `${container}:${inContainer}`, out]).status === 0;
+      const copied = copyFromContainer(inContainer, out) === undefined;
       console.error(`pictures: the run failed${copied ? `; its output is ${out}` : ", writing nothing"}`);
       return undefined;
     }
-    run("docker", ["cp", `${container}:${inContainer}`, out]);
+    const uncopied = copyFromContainer(inContainer, out);
+    if (uncopied !== undefined) {
+      throw new Error(`pictures: docker cp ${container}:${inContainer} ${out}: ${uncopied}`);
+    }
     const read = readdirSync(join(out, "manifest")).map((file) => {
       const manifest: unknown = JSON.parse(readFileSync(join(out, "manifest", file), "utf8"));
       if (!isManifest(manifest)) {
@@ -131,38 +141,29 @@ function compare(base: string): Kept | undefined {
       }
       return manifest;
     });
-    const taken = {
-      base: read.reduce((sum, one) => sum + one.base, 0),
-      head: read.reduce((sum, one) => sum + one.head, 0),
-    };
     // the control: a run that compared nothing, or less than every example at every width, judges nothing
-    for (const side of sides) {
-      const want = (examples[side] ?? 0) * widths.length;
-      if (want === 0 || taken[side] !== want) {
-        console.error(`pictures: ${side} took ${String(taken[side])} pictures, want ${String(want)}`);
-        return undefined;
-      }
+    const summed = tally(read, examples, widths.length);
+    if ("wrong" in summed) {
+      console.error(`pictures: ${summed.wrong}`);
+      return undefined;
     }
-    return {
-      compared: read.reduce((sum, one) => sum + one.compared.length, 0),
-      changed: [...new Set(read.flatMap((one) => one.changed))].toSorted(),
-      out: join(out, "changed"),
-    };
+    return { ...summed, out: join(out, "changed") };
   } finally {
     rmSync(trees, { recursive: true, force: true });
-    spawnSync("docker", ["exec", container, "rm", "-rf", inContainer]);
+    removeInContainer(inContainer);
   }
 }
 
 function main(base: string): number {
   // the commits compared, as base names a branch that moves on with each push
-  const baseCommit = git(["rev-parse", "--short", base]);
-  const headCommit = git(["rev-parse", "--short", "HEAD"]);
-  const keptPath = join(keptDir, `${git(["rev-parse", `${base}^{tree}`])}-${git(["rev-parse", "HEAD^{tree}"])}.json`);
+  const baseCommit = git(["rev-parse", "--short", base], "pictures");
+  const headCommit = git(["rev-parse", "--short", "HEAD"], "pictures");
+  const trees = `${git(["rev-parse", `${base}^{tree}`], "pictures")}-${git(["rev-parse", "HEAD^{tree}"], "pictures")}`;
+  const keptPath = join(keptDir, `${trees}-${drawnByHash()}.json`);
   const before: unknown = existsSync(keptPath) ? JSON.parse(readFileSync(keptPath, "utf8")) : undefined;
   let result = isKept(before) ? before : undefined;
   if (result === undefined) {
-    result = compare(base);
+    result = takePictures(base);
     if (result === undefined) {
       return 1;
     }
@@ -173,7 +174,7 @@ function main(base: string): number {
   console.log(
     `pictures: ${String(result.compared)} compared between ${base} (${baseCommit}) and HEAD (${headCommit}), ${String(changed.size)} changed${isKept(before) ? " (kept from a run of the same trees)" : ""}`,
   );
-  const wrong = verdict(changed, git(["log", "-1", "--format=%B", "HEAD"]));
+  const wrong = verdict(changed, git(["log", "-1", "--format=%B", "HEAD"], "pictures"));
   if (wrong !== "") {
     console.error(`pictures: HEAD's message: ${wrong}`);
   }

@@ -178,9 +178,12 @@ test("a run killed outright releases the screen's lock, and the next run gives b
   assert.ok(await freed(lock), "the lock is held after its run was killed");
   assert.equal(readFileSync(mac, "utf8"), "light");
   assert.ok(existsSync(marker), "a run killed left no marker");
-  const giveBack = holdLight(marker, fileAppearance(mac), "the next run");
-  assert.equal(readFileSync(mac, "utf8"), "light", "the next run holds the Mac light");
-  giveBack();
+  const during = await onScreen(
+    { lock, marker, appearance: fileAppearance(mac), held: "light", owner: "the next run" },
+    [],
+    () => Promise.resolve(readFileSync(mac, "utf8")),
+  );
+  assert.equal(during, "light", "the next run holds the Mac light");
   assert.equal(readFileSync(mac, "utf8"), "dark", "the dark the killed run took is not given back");
   writeFileSync(marker, "an iPhone run's start");
   assert.ok(restoreLeft(marker, fileAppearance(mac)));
@@ -200,10 +203,10 @@ test("a run stopped by a signal gives the Mac's dark back and releases the scree
       "--input-type=module",
       "-e",
       `import { readFileSync, writeFileSync } from "node:fs";
-      import { onScreen } from ${JSON.stringify(module)};
+      import { onScreen, stopSignals } from ${JSON.stringify(module)};
       const { LOCK, MARKER, MAC } = process.env;
       const appearance = { dark: () => readFileSync(MAC, "utf8") === "dark", setDark: (dark) => writeFileSync(MAC, dark ? "dark" : "light") };
-      await onScreen({ lock: LOCK, marker: MARKER, appearance, light: true, owner: "stopped" }, () => {
+      await onScreen({ lock: LOCK, marker: MARKER, appearance, held: "light", owner: "stopped" }, stopSignals, () => {
         console.log("switched");
         return new Promise(() => setInterval(() => {}, 1000));
       });`,
@@ -237,7 +240,8 @@ test("an iPhone run gives back the dark a killed Mac run left light, holds the l
   writeFileSync(mac, "light");
   writeFileSync(marker, "a Mac run killed outright");
   const seen = await onScreen(
-    { lock, marker, appearance: fileAppearance(mac), light: false, owner: "an iPhone run" },
+    { lock, marker, appearance: fileAppearance(mac), held: "as it is", owner: "an iPhone run" },
+    [],
     () => Promise.resolve({ mac: readFileSync(mac, "utf8"), marker: existsSync(marker), held: !free(lock) }),
   );
   assert.deepEqual(seen, { mac: "dark", marker: false, held: true });

@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, firefox } from "@playwright/test";
-import { device, lockedScreen, macScreen, macScreenLocked, onScreen } from "../../scripts/safari.ts";
+import { bootDevice, lockedScreen, macScreen, macScreenLocked, onScreen, stopSignals } from "../../scripts/safari.ts";
 import { chromiumArgs } from "../../test/harness/page.ts";
 import { root } from "../../test/harness/parts.ts";
 import { openSafari } from "../../test/safari/safari.ts";
@@ -97,12 +97,14 @@ async function viaPlaywright(name: "chrome" | "chromium" | "firefox", expr: stri
 }
 
 async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
-  const screen = macScreen(`node reference/tracking/probe.ts in ${root}, pid ${String(process.pid)}`, false);
-  return onScreen(screen, async () => {
+  const screen = macScreen(`node reference/tracking/probe.ts in ${root}, pid ${String(process.pid)}`, "as it is");
+  return onScreen(screen, stopSignals, async () => {
     if (macScreenLocked()) {
       throw new Error(`tracking: ${lockedScreen}`);
     }
-    const browser = await openSafari(name === "safari" ? { target: "mac" } : { target: "ios", device: device() });
+    const browser = await openSafari(
+      name === "safari" ? { target: "mac" } : { target: "ios", device: bootDevice(root) },
+    );
     try {
       await browser.setTimeout({ script: 120_000, pageLoad: 180_000 });
       await browser.url(page);

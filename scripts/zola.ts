@@ -7,7 +7,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writ
 import { join } from "node:path";
 import { root } from "../test/harness/parts.ts";
 
-export const zolaVersion = "0.23.6";
+const zolaVersion = "0.23.6";
 
 interface Asset {
   readonly url: string;
@@ -25,7 +25,7 @@ export const zolaAssets: Readonly<Record<string, Asset>> = {
   },
 };
 
-export const zolaCache = join(root, "node_modules", ".cache", "ciderui-zola");
+const zolaCache = join(root, "node_modules", ".cache", "ciderui-zola");
 
 export function zolaAsset(platform: string): Asset {
   const asset = zolaAssets[platform];
