@@ -12,9 +12,8 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { playwrightDriver } from "../../test/harness/driver.ts";
 import { settle } from "../../test/harness/input.ts";
-import { chromiumArgs } from "../../test/harness/page.ts";
+import { chromiumArgs, playwrightDriver } from "../../test/harness/page.ts";
 
 interface Target {
   readonly probe: string;

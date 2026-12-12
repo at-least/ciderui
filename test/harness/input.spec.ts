@@ -2,16 +2,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { playwrightDriver } from "./driver.ts";
 import { focus, give, rest } from "./input.ts";
-import { defaultHeight as height, open } from "./page.ts";
+import { open, playwrightDriver } from "./page.ts";
 import { root } from "./parts.ts";
 import type { Set } from "./parts.ts";
-import { runCase } from "./look.ts";
-import { judge } from "./matcher.ts";
-import type { Look } from "./matcher.ts";
+import type { Verdict } from "./judge.ts";
+import { defaultHeight as height } from "./plan.ts";
 import type { Check, PlannedCase } from "./plan.ts";
 import { computeTokens } from "./read.ts";
+import { runCase } from "./run.ts";
+import type { Reading } from "./select.ts";
 import { kit } from "./want.ts";
 
 // the harness's input and its in-page reads, on committed examples
@@ -209,7 +209,7 @@ test("a check wanted at rest wants what its target reads before the press, with 
   const check: Check = { target: ".cui-btn", state: "press", want: kit("any", { "background-color": "red" }) };
   const testCase: PlannedCase = {
     name: "press",
-    example: "default",
+    markup: "",
     forcedColors: false,
     height,
     reducedMotion: false,
@@ -218,30 +218,26 @@ test("a check wanted at rest wants what its target reads before the press, with 
     touch: false,
     dark: false,
     lang: "en",
-    first: 1200,
     steps: new Map([[1200, [{ check, wants: check.want.at(1200) }]]]),
   };
   const at = await page.evaluate(
     () => getComputedStyle(document.querySelector(".cui-btn") ?? document.body).backgroundColor,
   );
-  const judged = async (wantAtRest?: () => string): Promise<{ wants: Look["wants"]; pass: boolean }[]> => {
-    const seen: { wants: Look["wants"]; pass: boolean }[] = [];
-    await runCase("btn", "dist/site.css", testCase, {
-      driver,
-      widths: [1200],
-      skip: () => undefined,
-      judge: async (one) => {
-        seen.push({ wants: one.wants, pass: (await judge(driver, one)).pass });
-      },
-      note: () => undefined,
-      ...(wantAtRest === undefined ? {} : { wantAtRest }),
+  const wants = check.want.at(1200);
+  const verdicts = async (reading: Reading): Promise<Verdict[]> => {
+    const seen: Verdict[] = [];
+    await runCase(driver, { part: "btn", css: "dist/site.css" }, testCase, new Map([[1200, [reading]]]), (verdict) => {
+      seen.push(verdict);
     });
     return seen;
   };
-  const [restful] = await judged(() => "at rest: a test's reason");
-  expect(restful?.wants.get("background-color")).toEqual({ value: at, source: "at rest: a test's reason" });
+  // pressed, the button reads otherwise than at rest: a want of its rest is not met, its source the reason
+  const [restful] = await verdicts({ check, wants, atRest: "at rest: a test's reason" });
   expect(restful?.pass).toBe(false);
-  const [pressed] = await judged();
-  expect(pressed?.wants.get("background-color")?.value).toBe("red");
+  expect(restful?.message).toMatch(
+    new RegExp(`^  background-color .* ${at.replaceAll(/[()]/g, "\\$&")}  at rest: a test's reason$`, "m"),
+  );
+  const [pressed] = await verdicts({ check, wants });
+  expect(pressed?.message).toMatch(/^ {2}background-color .* red +kit: any$/m);
   await page.context().close();
 });

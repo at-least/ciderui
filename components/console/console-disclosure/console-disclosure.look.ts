@@ -5,7 +5,7 @@ const closed = `${disclosure}:not([open])`;
 const open = `${disclosure}[open]`;
 const secondary = "oklch(0.359 0.012 285.8 / 0.76)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "disclosure",
     example: "disclosure",

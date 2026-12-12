@@ -1,58 +1,27 @@
 // The look tables in real Safari, at integration on the mini's host (decision 102): Safari on macOS through its
 // safaridriver, and Safari on the iOS simulator's iPhone through the same driver, each a WebDriver session WebdriverIO
-// opens. Each case is read by look.ts's runCase, input.ts's real input and matcher.ts's judge, as in Playwright; what
-// Safari cannot be given (a touch screen on the Mac, a pointer on the iPhone, forced colors, reduced motion) is skipped
-// with its reason, and every skip is counted in the run's report.
+// opens. Each table is the value Playwright's look spec reads (test/harness/tables.ts), each case read as select.ts
+// chooses for the target by run.ts's runCase, input.ts's real input and judge.ts's judge, as in Playwright; what Safari
+// cannot be given (a touch screen on the Mac, a pointer on the iPhone, forced colors, reduced motion) is skipped with
+// its reason, and every skip is counted in the run's report. One of the harness's two drivers, with
+// test/harness/page.ts (eslint.config.js).
 import { createServer } from "node:http";
 import type { Server } from "node:http";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { Key, remote } from "webdriverio";
+import { html } from "../harness/document.ts";
 import { call, centerOf } from "../harness/driver.ts";
 import type { Driver } from "../harness/driver.ts";
 import { rest } from "../harness/input.ts";
-import { body, checkSkipped, collect, runCase } from "../harness/look.ts";
-import { judge } from "../harness/matcher.ts";
-import { defaultHeight, html, ready } from "../harness/page.ts";
-import { parts, root, themeParts } from "../harness/parts.ts";
-import { iosPress } from "../../reference/press/ios-records.ts";
-import type { Check, PlannedCase, PlannedLook } from "../harness/plan.ts";
-import type { Width } from "../harness/want.ts";
+import { root } from "../harness/parts.ts";
+import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
+import { ready, runCase } from "../harness/run.ts";
+import { select } from "../harness/select.ts";
+import type { Target as SelectTarget } from "../harness/select.ts";
 
 // Safari on the Mac, or on the iOS simulator's iPhone
-export type Target = "mac" | "ios";
-
-// the simulator's iPhone (an iPhone 17e) lays out this wide, as apple.com's phone width
-export const phoneWidth: Width = 390;
-
-// why a case is not read in Safari on the target, or undefined where it is
-export function caseSkipped(testCase: PlannedCase, target: Target): string | undefined {
-  if (testCase.forcedColors) {
-    return "forced colors: Safari has no emulation of a high-contrast theme";
-  }
-  if (testCase.reducedMotion) {
-    return "reduced motion is the system's setting, which a run does not change";
-  }
-  if (target === "mac" && testCase.touch) {
-    return "a touch screen: the iOS simulator's (npm run safari -- --ios)";
-  }
-  if (target === "ios" && !testCase.touch) {
-    return "the iPhone is a touch screen: a case of a mouse and keyboard is Safari's on the Mac";
-  }
-  if (target === "ios" && !testCase.steps.has(phoneWidth)) {
-    return `the iPhone's window is ${String(phoneWidth)}px wide, a width the case does not read`;
-  }
-  if (target === "ios" && testCase.height !== defaultHeight) {
-    return `the iPhone's window is its own height, where the case reads ${String(testCase.height)}px`;
-  }
-  return undefined;
-}
-
-// a finger's press on the iPhone reads as the target at rest: Safari on iOS draws no :active under a held finger on a
-// page with no touch listener, and drew none on apple.com's pills (rule 5 keeps the hover apple.com draws there behind
-// (hover: hover))
-const fingerPress = `reference/press/ios-records.ts: Safari on an iPhone drew no :active under a held finger on apple.com's pills (${iosPress.browser}, ${iosPress.date.slice(0, 10)}), nor on the kit, which writes no script (decision 11)`;
+export type Target = Extract<SelectTarget, "mac" | "ios">;
 
 // each reason a run did not read a case or a check and how many, a line each, by count
 export function skipLines(skips: ReadonlyMap<string, number>): string[] {
@@ -61,53 +30,10 @@ export function skipLines(skips: ReadonlyMap<string, number>): string[] {
     .map(([reason, count]) => `safari: ${String(count)} not read: ${reason}`);
 }
 
-// the reason a check's want is the target at rest on the target: a finger's press on the iPhone
-export function wantAtRest(check: Check, target: Target): string | undefined {
-  return target === "ios" && check.state === "press" ? fingerPress : undefined;
-}
-
-// why a check is not read in Safari on the target, or undefined where it is
-export function safariCheckSkipped(check: Check, target: Target): string | undefined {
-  const engine = checkSkipped(check, "safari") ?? check.safari;
-  if (engine !== undefined) {
-    return engine;
-  }
-  if (target === "ios" && check.state === "hover") {
-    return "a hover: a finger hovers nothing";
-  }
-  if (target === "ios" && check.state === "focus") {
-    return "a Tab: the simulator's iPhone has no keyboard";
-  }
-  return undefined;
-}
-
-// the widths a case is read at: every one on the Mac, the iPhone's alone on it
-export function widthsIn(testCase: PlannedCase, target: Target): Width[] {
-  const widths = [...testCase.steps.keys()];
-  return target === "mac" ? widths : widths.filter((width) => width === phoneWidth);
-}
-
 // whether the console's screen is locked, read off ioreg -n Root -d1 -a: a locked screen's Safari draws no frame and
 // takes no input
 export function screenLocked(ioreg: string): boolean {
   return /<key>CGSSessionScreenIsLocked<\/key>\s*<true\/>/.test(ioreg);
-}
-
-// the parts a run reads: those named, each a directory of components/<set>/, or every one; a name of none refused
-export function lookFiles(names: readonly string[]): string[] {
-  const all = [
-    ...parts().map((part) => ({ name: part.name, dir: part.dir })),
-    ...themeParts().map((name) => ({ name, dir: `test/zola/${name}` })),
-  ];
-  const unknown = names.filter((name) => !all.some((part) => part.name === name));
-  if (unknown.length > 0) {
-    throw new Error(
-      `safari: no part ${unknown.join(", ")}: a part is a directory of components/site, components/console or, the Zola theme's, test/zola`,
-    );
-  }
-  return all
-    .filter((part) => names.length === 0 || names.includes(part.name))
-    .map((part) => join(root, part.dir, `${part.name}.look.ts`));
 }
 
 // a page and the faces it names, served from 127.0.0.1: each case's document at a path of its own, so none is cached
@@ -237,6 +163,8 @@ function skip(tally: Tally, reason: string): void {
   tally.skips.set(reason, (tally.skips.get(reason) ?? 0) + 1);
 }
 
+// a case read in Safari on the target as select.ts chose: its first width's window, ready, the pointer at rest on the
+// Mac, then runCase; a window the Mac's screen cannot give it is counted as not read
 async function readCase(
   browser: Browser,
   pages: Pages,
@@ -245,12 +173,16 @@ async function readCase(
   testCase: PlannedCase,
   tally: Tally,
 ): Promise<void> {
+  const selection = select(testCase, target);
+  if ("skip" in selection) {
+    skip(tally, selection.skip);
+    return;
+  }
   const driver = safariDriver(browser, target);
-  const widths = widthsIn(testCase, target);
-  const first = widths[0] ?? testCase.first;
-  await browser.url(pages.show(html(look.set, body(testCase), `${pages.origin}/fonts/`)));
+  const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
+  await browser.url(pages.show(html(look.set, body, `${pages.origin}/fonts/`)));
   try {
-    await driver.resize(first, testCase.height);
+    await driver.resize(selection.first, testCase.height);
   } catch (error) {
     if (error instanceof WindowRefused) {
       skip(tally, `a window the Mac's screen does not hold: ${error.message}`);
@@ -258,41 +190,25 @@ async function readCase(
     }
     throw error;
   }
+  for (const { reason } of selection.unread) {
+    skip(tally, reason);
+  }
   await ready(driver, { touch: testCase.touch, forcedColors: false });
   if (target === "mac") {
     await rest(driver);
   }
   const failures: string[] = [];
-  let judged = 0;
   try {
-    await runCase(
-      look.part,
-      look.css,
-      { ...testCase, first },
-      {
-        driver,
-        widths,
-        skip: (check) => safariCheckSkipped(check, target),
-        wantAtRest: (check) => wantAtRest(check, target),
-        judge: async (one) => {
-          judged += 1;
-          const { pass, message } = await judge(driver, one);
-          if (!pass) {
-            failures.push(message);
-          }
-        },
-        note: (_, reason) => {
-          skip(tally, reason);
-        },
-      },
-    );
+    await runCase(driver, look, testCase, selection.steps, ({ pass, message }) => {
+      if (!pass) {
+        failures.push(message);
+      }
+    });
   } finally {
     // a button or a finger a failed case left down is let go before the next case
     await browser.releaseActions();
   }
-  if (judged === 0) {
-    skip(tally, "a case none of whose checks is read here");
-  } else if (failures.length === 0) {
+  if (failures.length === 0) {
     tally.passed += 1;
   } else {
     tally.failed += 1;
@@ -322,24 +238,14 @@ export async function openSafari(session: Session): Promise<Browser> {
   });
 }
 
-// every case of the parts' look tables read in one Safari session
-export async function runSafari(session: Session, files: readonly string[]): Promise<Tally> {
-  const looks = await collect(async () => {
-    for (const file of files) {
-      await import(pathToFileURL(file).href);
-    }
-  });
+// every case of the tables read in one Safari session
+export async function runSafari(session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
   const pages = await serve();
   const browser = await openSafari(session);
   try {
     for (const look of looks) {
       for (const testCase of look.cases) {
-        const reason = caseSkipped(testCase, session.target);
-        if (reason !== undefined) {
-          skip(tally, reason);
-          continue;
-        }
         try {
           await readCase(browser, pages, session.target, look, testCase, tally);
         } catch (error) {

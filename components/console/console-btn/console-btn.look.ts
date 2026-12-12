@@ -10,7 +10,7 @@ const red = ".flex > :nth-child(4)";
 const redFilled = ".flex > :nth-child(5)";
 const redPlain = ".flex > :nth-child(6)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "variants",
     example: "variants",

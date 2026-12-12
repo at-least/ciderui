@@ -5,7 +5,7 @@ const dialog = ".cui-console-dialog";
 // the page's button opens it, as a page's does (command="show-modal", no script)
 const opened = [{ click: '[command="show-modal"]' }];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "dialog",
     example: "dialog",

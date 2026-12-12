@@ -11,9 +11,11 @@ is written for agents.
   `npm audit` (it needs the network), `swift/scripts/gate.sh`, then every look table and sweep in
   Playwright's image, Chromium and WebKit. Run once before a commit. `npm ci` first in a new
   checkout, which the Swift gate needs too (Lucide is npm's). Iterate narrow:
-  `npm run pw -- components/<set>/<name> --project=chromium` or a sweep's
+  a part's look table `npm run pw -- test/look -g 'look.spec.ts <name> ' --project=chromium` (a
+  failure prints the command that reruns its case alone) or a sweep's
   `npm run pw -- test/<sweep> --project=chromium`, seconds, in a container kept for the checkout;
-  `CIDERUI_FIREFOX=1` adds Firefox, at integration.
+  `CIDERUI_FIREFOX=1` adds Firefox, at integration. A run refuses stylesheets `npm run dist` did
+  not build from the tree as it is (`npm run pw` and `npm run safari` build them first).
 - `npm run pictures [-- <base>]` — every example's picture at the base (`origin/main`) and at
   HEAD, each from its commit, compared pixel for pixel: run at integration before a push that
   changes CSS or examples; it fails unless HEAD's message has `Pictures-changed:` lines naming

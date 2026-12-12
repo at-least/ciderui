@@ -6,14 +6,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser, Page } from "@playwright/test";
 import { test } from "@playwright/test";
-import { defaultHeight, openDocument, sweepDocument } from "../harness/page.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { everyExample, framed } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import type { Side } from "./verdict.ts";
 import { pictureName } from "./verdict.ts";
-import { playwrightDriver } from "../harness/driver.ts";
 import { settle } from "../harness/input.ts";
 import { widths } from "../harness/want.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { sweepDocument } from "../harness/document.ts";
 
 const sidesDir = process.env["CIDERUI_PICTURES"] ?? "";
 const out = process.env["CIDERUI_PICTURES_OUT"] ?? "";

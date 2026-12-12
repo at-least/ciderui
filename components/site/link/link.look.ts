@@ -4,7 +4,7 @@ import { product } from "../../../reference/apple.com/records/product.ts";
 
 const link = ["color", "text-decoration-line", "text-decoration-color"];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "inline",
     example: "inline",

@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { defaultHeight } from "../harness/page.ts";
 import { pages, siteOrigin, testSitePublicDir } from "./site.ts";
+import { defaultHeight } from "../harness/plan.ts";
 
 const types: Readonly<Record<string, string>> = {
   ".html": "text/html",

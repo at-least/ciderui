@@ -6,7 +6,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 const sidebar = ".cui-console-sidebar";
 const opened = [{ click: ".cui-console-sidebar-open" }];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "sidebar",
     example: "sidebar",

@@ -6,7 +6,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const page = ".cui-console-page";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "page",
     example: "page",

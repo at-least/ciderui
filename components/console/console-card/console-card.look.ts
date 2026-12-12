@@ -4,7 +4,7 @@ import { analyticsPage } from "../../../reference/asc/records/analytics-page.ts"
 
 const card = ".cui-console-card";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "card",
     example: "list",

@@ -3,7 +3,7 @@ import { kit, look } from "../../../test/harness/look.ts";
 const dl = ".cui-dl";
 const term = ".cui-dl > div:first-child > dt";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "dl",
     example: "dl",

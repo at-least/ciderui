@@ -9,7 +9,10 @@ const engines = switchOn("CIDERUI_FIREFOX", process.env["CIDERUI_FIREFOX"], "at 
 
 export default defineConfig({
   testDir: ".",
-  testMatch: ["components/*/*/*.look.ts", "test/zola/*/*.look.ts", "test/*/*.spec.ts", "reference/*/*.spec.ts"],
+  // every look table is read by test/look/look.spec.ts
+  testMatch: ["test/*/*.spec.ts", "reference/*/*.spec.ts"],
+  // a stylesheet npm run dist did not build from the tree as it is refused before any test
+  globalSetup: "./test/harness/setup.ts",
   outputDir: process.env["CIDERUI_RUN_DIR"] ?? "test-results",
   fullyParallel: true,
   forbidOnly: true,

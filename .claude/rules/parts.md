@@ -19,7 +19,7 @@ One directory per part, `components/<set>/<name>/` (rule 1):
 - `examples/<id>.html` — the **one copy** of the markup, written by `swift run examples` from the
   fixtures in `swift/Sources/examples` (decision 78); never edited by hand but the two
   `handWritten` names.
-- `<name>.look.ts` — the cases, each check's wants a `record` (apple.com's, `reference/apple.com/records/`, or a
+- `<name>.look.ts` — `export const table = look(import.meta.dirname, [...])`: the cases, each check's wants a `record` (apple.com's, `reference/apple.com/records/`, or a
   live TypeScript probe's, `reference/<probe>/records.ts`), an `asc` (App Store Connect's,
   `reference/asc/records/`), a `tb` (its toolkit's tokens, `reference/asc/records/tokens.ts`) or a `kit`
   value with its reason (decision 102).
@@ -32,8 +32,9 @@ One directory per part, `components/<set>/<name>/` (rule 1):
    written only in its module's `Kit.swift` (decision 83). `swift test`.
 2. `npm run generate` (the examples, `dist/` with CiderLint's slot table, the Swift kit's generated
    sources), and read the diff of what it wrote.
-3. The part's browser cases: `npm run pw -- components/<set>/<name> --project=chromium`. A failure's
-   table names the stylesheet to mend, or the want's source when the look moved on purpose.
+3. The part's browser cases: `npm run pw -- test/look -g 'look.spec.ts <name> ' --project=chromium`.
+   A failure's table names the stylesheet to mend, or the want's source when the look moved on
+   purpose.
 4. A new or changed example has no value yet: its look table's is written in it, with its reason
    or its record; its pictures are compared at integration by `npm run pictures`, which names the
    directory of each changed picture's before, after and diff: look at them, and name them in the

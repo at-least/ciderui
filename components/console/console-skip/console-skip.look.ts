@@ -3,7 +3,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const skip = ".cui-console-skip";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "skip link",
     example: "skip",

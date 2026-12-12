@@ -7,12 +7,14 @@ import { store } from "../../reference/apple.com/records/store.ts";
 import { storeTw } from "../../reference/apple.com/records/store-tw.ts";
 import { tracking } from "../../reference/tracking/table.ts";
 import { same } from "../harness/normalize.ts";
-import { defaultHeight, openDocument, sweepDocument } from "../harness/page.ts";
+import { openDocument } from "../harness/page.ts";
 import type { Page } from "@playwright/test";
 import { sweepSheet, typeClasses } from "../harness/sheets.ts";
 import { style } from "../harness/sweep.ts";
 import type { Wanted, Width } from "../harness/want.ts";
 import { record, widths } from "../harness/want.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { sweepDocument } from "../harness/document.ts";
 
 const stack =
   '-apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif';

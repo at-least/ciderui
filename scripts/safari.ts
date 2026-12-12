@@ -6,8 +6,11 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { buildDist } from "./dist.ts";
+import { refuseStale } from "../test/harness/built.ts";
 import { root } from "../test/harness/parts.ts";
-import { lookFiles, runSafari, screenLocked, skipLines } from "../test/safari/safari.ts";
+import type { PlannedLook } from "../test/harness/plan.ts";
+import { tables } from "../test/harness/tables.ts";
+import { runSafari, screenLocked, skipLines } from "../test/safari/safari.ts";
 import type { Tally, Target } from "../test/safari/safari.ts";
 
 // the simulator's device of this checkout, <project>-<checkout folder>: a device another checkout boots or erases
@@ -307,11 +310,11 @@ export function parseArguments(args: readonly string[]): Arguments {
 }
 
 // a target's run; false where a case failed or the screen was locked
-async function runTarget(target: Target, files: readonly string[]): Promise<boolean> {
+async function runTarget(target: Target, looks: readonly PlannedLook[]): Promise<boolean> {
   const started = Date.now();
   const screen = macScreen(`npm run safari in ${root}, pid ${String(process.pid)}`, target === "mac");
   const tally = await onScreen(screen, async () =>
-    macScreenLocked() ? undefined : runSafari(target === "mac" ? { target } : { target, device: device() }, files),
+    macScreenLocked() ? undefined : runSafari(target === "mac" ? { target } : { target, device: device() }, looks),
   );
   if (tally === undefined) {
     console.error(`safari: ${lockedScreen}`);
@@ -324,11 +327,14 @@ async function runTarget(target: Target, files: readonly string[]): Promise<bool
 if (import.meta.main) {
   try {
     const { targets, parts } = parseArguments(process.argv.slice(2));
-    const files = lookFiles(parts);
+    const looks = await tables(parts).catch((error: unknown) => {
+      throw new Error(`safari: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    });
     buildDist();
+    refuseStale();
     let passed = true;
     for (const target of targets) {
-      passed = (await runTarget(target, files)) && passed;
+      passed = (await runTarget(target, looks)) && passed;
     }
     process.exit(passed ? 0 : 1);
   } catch (error) {

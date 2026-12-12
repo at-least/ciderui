@@ -10,7 +10,7 @@ const size = ["font-size", "font-weight"];
 const clamp = ["-webkit-line-clamp", "-webkit-box-orient", "overflow-x", "overflow-y"];
 const rowWidth = "the row's text, its width the window's, which WebKit's text a fraction wider shares out otherwise";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "list",
     example: "list",

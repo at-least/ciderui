@@ -13,7 +13,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 const content = ".cui-console-content";
 const room = "the sidebar's room dropped in the column (the toolkit's sidebar stands at the window's edge)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "content wide",
     example: "content",

@@ -6,7 +6,7 @@ const on = "label:nth-child(2)";
 const disabled = "label:nth-child(3)";
 const box = ".cui-console-checkbox-box";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "checkbox",
     example: "checkbox",

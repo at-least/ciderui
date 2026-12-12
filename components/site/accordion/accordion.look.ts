@@ -10,7 +10,7 @@ const title = ".cui-accordion-title";
 const openFirst = `${item}:nth-child(1) > ${title}`;
 const size = ["font-size", "line-height", "font-weight"];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "zh-hant",
     example: "accordion",

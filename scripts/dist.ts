@@ -1,38 +1,21 @@
 // npm run dist: writes dist/site.css, dist/console.css and zola/static/ciderui-zola.css with Tailwind (the lockfile's),
 // each set's sheet Tailwind's base, Inter, every part of the set by name, the set's slots, every class of the type and
 // of the parts' @utility rules, and every utility an example writes (decision 34), the sweeps' own sheets
-// (test/harness/sheets.ts) into node_modules/.cache, and CiderLint's table of each theme slot's utility
-// (test/harness/slots.ts's slotTablePath) from theme.css and both sets' built sheets (decision 104). pw.ts runs it
-// before each run, so a run reads the stylesheets as the tree's CSS makes them. It prints each committed file it
-// rewrote, which the gate refuses (decision 106).
+// (test/harness/sheets.ts) into node_modules/.cache, each from its entry in test/harness/built.ts, the manifest of what
+// each was built from (built.ts's manifestPath, which a run refuses a stale sheet by), and CiderLint's table of each
+// theme slot's utility (test/harness/slots.ts's slotTablePath) from theme.css and both sets' built sheets (decision
+// 104). pw.ts runs it before each run, so a run reads the stylesheets as the tree's CSS makes them. It prints each
+// committed file it rewrote, which the gate refuses (decision 106).
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { parts, root, sets } from "../test/harness/parts.ts";
-import { sweepDir, sweepSheets } from "../test/harness/sheets.ts";
+import { dirname, join } from "node:path";
+import { builds, builtHash, manifestPath, sources } from "../test/harness/built.ts";
+import { root, sets } from "../test/harness/parts.ts";
+import { sweepDir } from "../test/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../test/harness/slots.ts";
 
 // the start of the line naming a committed file a build rewrote: the gate's dist step fails on one
 export const rewrote = "dist: rewrote ";
-
-function utilities(sheet: string): string[] {
-  return [...readFileSync(join(root, sheet), "utf8").matchAll(/^@utility (cui-[\w-]+)/gm)].map(([, name = ""]) => name);
-}
-
-function entry(set: string): string {
-  const own = parts().filter((part) => part.set === set);
-  const sheets = own.map((part) => `${part.dir}/${part.name}.css`);
-  const classes = ["type.css", ...sheets].flatMap(utilities).join(" ");
-  return [
-    `@import "tailwindcss" source(none);`,
-    `@source inline(${JSON.stringify(classes)});`,
-    ...own.map((part) => `@source ${JSON.stringify(join(root, part.dir, "examples"))};`),
-    ...["fonts.css", "index.css", ...sheets, `${set}.css`].map(
-      (sheet) => `@import ${JSON.stringify(join(root, sheet))};`,
-    ),
-    "",
-  ].join("\n");
-}
 
 function tailwind(input: string, output: string): void {
   const result = spawnSync(join(root, "node_modules", ".bin", "tailwindcss"), ["-i", input, "-o", output, "--minify"], {
@@ -64,30 +47,35 @@ function slotTable(): string {
 export function buildDist(): string[] {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
+  mkdirSync(sweepDir, { recursive: true });
   const work = mkdtempSync(join(cache, "ciderui-dist-"));
   try {
-    const built: [string, string][] = sets.map((set) => {
-      const input = join(work, `${set}.entry.css`);
-      writeFileSync(input, entry(set));
-      tailwind(input, join(work, `${set}.css`));
-      return [join(work, `${set}.css`), join(root, "dist", `${set}.css`)];
-    });
-    tailwind(join(root, "zola", "css", "ciderui-zola.css"), join(work, "ciderui-zola.css"));
-    built.push([join(work, "ciderui-zola.css"), join(root, "zola", "static", "ciderui-zola.css")]);
-    mkdirSync(sweepDir, { recursive: true });
-    for (const [name, text] of Object.entries(sweepSheets)) {
-      const input = join(work, `${name}.sweep.css`);
-      writeFileSync(input, text);
-      tailwind(input, join(work, `${name}.sweep.out.css`));
-      built.push([join(work, `${name}.sweep.out.css`), join(sweepDir, `${name}.css`)]);
-    }
-    const changed: string[] = [];
-    for (const [from, to] of built) {
-      if (!to.startsWith(sweepDir) && read(from) !== read(to)) {
-        changed.push(to.slice(root.length + 1));
+    const built = builds().map((build, i) => {
+      // hashed before Tailwind reads them, so a file changed during the build is stale after it
+      const read = sources(build);
+      let input = join(work, `${String(i)}.entry.css`);
+      if ("text" in build.entry) {
+        writeFileSync(input, build.entry.text);
+      } else {
+        input = join(root, build.entry.file);
       }
+      const from = join(work, `${String(i)}.css`);
+      tailwind(input, from);
+      return { build, from, read };
+    });
+    const changed: string[] = [];
+    for (const { build, from } of built) {
+      const to = join(root, build.output);
+      if (!to.startsWith(sweepDir) && read(from) !== read(to)) {
+        changed.push(build.output);
+      }
+      mkdirSync(dirname(to), { recursive: true });
       renameSync(from, to);
     }
+    const manifest = Object.fromEntries(
+      built.map(({ build, read: hashes }) => [build.output, { sheet: builtHash(build.output), sources: hashes }]),
+    );
+    writeFileSync(join(root, manifestPath), `${JSON.stringify(manifest, null, 1)}\n`);
     const table = slotTable();
     if (table !== read(join(root, slotTablePath))) {
       writeFileSync(join(root, slotTablePath), table);

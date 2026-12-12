@@ -1,7 +1,7 @@
-// A browser as the harness drives it: real input and code run in the page. Playwright's page (every gate's Chromium
-// and WebKit, Firefox at integration) and a WebDriver session of Safari (test/safari/) each implement it, so a look
-// table is read by one loop (look.ts's runCase), one input (input.ts) and one matcher in every browser.
-import type { Page } from "@playwright/test";
+// A browser as the harness drives it: real input and code run in the page. Playwright's page (page.ts: every gate's
+// Chromium and WebKit, Firefox at integration) and a WebDriver session of Safari (test/safari/) each implement it, so a
+// look table is read by one loop (run.ts's runCase), one input (input.ts) and one judge (judge.ts) in every browser. No
+// browser package is imported here.
 
 // what a page is sent as a function's argument: JSON, which both drivers send, so tsc refuses a value JSON would change
 // (undefined inside an object, a Map, NaN)
@@ -30,21 +30,6 @@ export interface Driver {
 // a call of fn on arg as the page runs it: fn's source and arg's JSON, which is all either driver sends
 export function call<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A): string {
   return `(${fn.toString()})(${arg === undefined ? "" : JSON.stringify(arg)})`;
-}
-
-export function playwrightDriver(page: Page): Driver {
-  return {
-    evaluate: <A extends Json | undefined, R>(fn: (arg: A) => R | Promise<R>, arg: A) =>
-      page.evaluate<R>(call(fn, arg)),
-    stickyHover: false,
-    hover: (selector) => page.locator(selector).first().hover(),
-    click: (selector) => page.locator(selector).first().click(),
-    down: () => page.mouse.down(),
-    up: () => page.mouse.up(),
-    move: (x, y) => page.mouse.move(x, y),
-    key: (key) => page.keyboard.press(key),
-    resize: (width, height) => page.setViewportSize({ width, height }),
-  };
 }
 
 declare global {

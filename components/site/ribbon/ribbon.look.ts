@@ -5,7 +5,7 @@ import { ribbon } from "../../../reference/apple.com/records/ribbon.ts";
 const size = ["font-size", "line-height", "font-weight"];
 const link = ".cui-ribbon .cui-link";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "ribbon",
     example: "ribbon",

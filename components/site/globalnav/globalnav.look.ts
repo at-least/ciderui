@@ -24,7 +24,7 @@ const xLine =
 const opened: Input[] = [{ click: button }];
 const tab: Input[] = [{ key: "Tab" }];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "post-bar",
     example: "post",

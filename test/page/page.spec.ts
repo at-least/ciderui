@@ -5,15 +5,16 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
-import { playwrightDriver } from "../harness/driver.ts";
 import { focus } from "../harness/input.ts";
 import { same } from "../harness/normalize.ts";
 import type { PageOptions, Settings } from "../harness/page.ts";
-import { defaultHeight, openDocument, shipped, sweepDocument } from "../harness/page.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
 import { sweepSheet } from "../harness/sheets.ts";
-import { linkAfter, one, style } from "../harness/sweep.ts";
+import { one, style } from "../harness/sweep.ts";
 import { record } from "../harness/want.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { shipped, sweepDocument } from "../harness/document.ts";
 
 const markup = `<p id="text">Text <strong id="strong">bold</strong> <b id="b">bold</b></p><p id="sans" class="font-sans">sans</p><button id="button">Buy</button>
 <section id="dark" class="cui-dark dark:underline"><p id="in-dark" class="dark:underline">in a dark block</p>
@@ -268,7 +269,7 @@ const setColors = [
 // a site's setup as README.md tells it: the set's sheet as it ships, its own sheet after it
 async function sitePage(browser: Browser, set: (typeof sets)[number], body: string): Promise<Page> {
   const page = await openDocument(browser, sweepDocument(shipped(set), body), { ...desktop, reducedMotion: true });
-  await linkAfter(page, sweepSheet("own"));
+  await page.addStyleTag({ content: sweepSheet("own") });
   return page;
 }
 

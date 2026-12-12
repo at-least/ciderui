@@ -30,10 +30,46 @@ export default defineConfig(
     },
   },
   { files: ["eslint.config.js"], extends: [tseslint.configs.disableTypeChecked] },
-  // Playwright reads its configuration and a reporter as a module's default export, and ESLint its configuration
+  // Playwright reads its configuration, a reporter and a global setup as a module's default export, and ESLint its
+  // configuration
   {
-    files: ["playwright.config.ts", "test/harness/reporter.ts", "eslint.config.js"],
+    files: ["playwright.config.ts", "test/harness/reporter.ts", "test/harness/setup.ts", "eslint.config.js"],
     rules: { "no-restricted-syntax": "off" },
+  },
+  // the harness reads a case through a Driver: a browser package is imported by the two drivers alone, Playwright's
+  // (page.ts) and Safari's (test/safari/safari.ts), and by what Playwright itself loads (a spec, its reporter), so the
+  // tables, the planning, select, the case's loop and the judge load in node with no browser, and Safari's run loads
+  // no Playwright
+  {
+    files: [
+      "test/harness/*.ts",
+      "test/safari/*.ts",
+      "test/look/*.ts",
+      "scripts/*.ts",
+      "components/*/*/*.look.ts",
+      "test/zola/*/*.look.ts",
+    ],
+    ignores: [
+      "test/harness/page.ts",
+      "test/harness/sweep.ts",
+      "test/harness/reporter.ts",
+      "test/safari/safari.ts",
+      "**/*.spec.ts",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@playwright/*", "playwright", "playwright-core", "playwright/*", "webdriverio", "webdriverio/*"],
+              message:
+                "a browser package is imported by a driver alone (test/harness/page.ts, test/safari/safari.ts): take a Driver (test/harness/driver.ts), or move the code to a driver",
+            },
+          ],
+        },
+      ],
+    },
   },
   // apple.com's probe forces a state on apple.com's own page, where no real input reaches it (a link's :focus-visible
   // with no keyboard path to it, a frame's element), and taps through Chromium's touch events: a record, not a check

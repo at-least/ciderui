@@ -2,7 +2,7 @@ import { kit, look } from "../../../test/harness/look.ts";
 
 const header = ".cui-console-header";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "header",
     example: "page",

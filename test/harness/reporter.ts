@@ -2,7 +2,7 @@ import type { FullResult, Reporter, Suite, TestCase, TestResult } from "@playwri
 
 const slowestShown = 3;
 
-// the spec or look file a test is declared from: a look's test() is called in test/harness/look.ts, its location
+// the spec a test is declared from, from the root: every look table's is test/look/look.spec.ts
 function fileOf(test: TestCase): string {
   let suite: Suite | undefined = test.parent;
   while (suite !== undefined && suite.type !== "file") {
@@ -15,7 +15,7 @@ export interface Tally {
   readonly passed: number;
   readonly failed: number;
   readonly skipped: number;
-  // each file's tests' time, in ms
+  // each file's tests' time (a look table's, its part's), in ms
   readonly files: ReadonlyMap<string, number>;
   readonly ms: number;
   readonly status: FullResult["status"];
@@ -36,10 +36,15 @@ export function summary(tally: Tally): string {
 const shellWord = (text: string): string => (/^[\w./:=@-]+$/.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`);
 
 // the command that runs a failed test again alone: its file, its project and its title as -g's regular expression,
-// anchored at the end of the title path Playwright matches, so a case whose title another's starts is not run too
+// anchored at both ends of the title in the line Playwright matches (the file, then the title, a space between), so
+// neither a case whose title another's starts nor one whose title ends another's is run too (btn's and console-btn's)
 export function rerun(file: string, project: string, title: string): string {
-  const pattern = `${title.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
-  return `npm run pw -- ${shellWord(file)} --project=${shellWord(project)} -g ${shellWord(pattern)}`;
+  return `npm run pw -- ${shellWord(file)} --project=${shellWord(project)} -g ${shellWord(alone(title))}`;
+}
+
+// -g's regular expression of a test's title alone
+export function alone(title: string): string {
+  return ` ${title.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
 }
 
 // a failure as it comes, its rerun and its trace, then one line: the counts, the time and the slowest files
@@ -51,7 +56,9 @@ export default class Quiet implements Reporter {
 
   onTestEnd(test: TestCase, result: TestResult): void {
     const file = fileOf(test);
-    this.files.set(file, (this.files.get(file) ?? 0) + result.duration);
+    // timed by its file and its describe's titles: a look case by test/look/look.spec.ts and its part
+    const timed = [file, ...test.titlePath().slice(3, -1)].join(" ");
+    this.files.set(timed, (this.files.get(timed) ?? 0) + result.duration);
     if (result.status === "skipped") {
       this.skipped++;
       return;

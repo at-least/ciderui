@@ -3,11 +3,12 @@
 // transparency.spec.ts).
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openDocument, shipped, sweepDocument } from "../harness/page.ts";
+import { openDocument } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
 import type { Set } from "../harness/parts.ts";
 import { one } from "../harness/sweep.ts";
 import { chromiumAlone, colorOf, desktop, examples, setPage, show } from "./settings.ts";
+import { shipped, sweepDocument } from "../harness/document.ts";
 
 // Increase Contrast: secondary text and edges at the text's color
 const contrast: Readonly<Record<Set, readonly { strong: string; names: readonly string[] }[]>> = {

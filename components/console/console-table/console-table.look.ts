@@ -6,7 +6,7 @@ import { testflight736 } from "../../../reference/asc/records/testflight-736.ts"
 import { testflightNarrow } from "../../../reference/asc/records/testflight-narrow.ts";
 import { tokens } from "../../../reference/asc/records/tokens.ts";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "table",
     example: "table",

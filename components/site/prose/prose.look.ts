@@ -21,7 +21,7 @@ const cell = [
 const outline = { "outline-style": "solid", "outline-width": "1px", "outline-offset": "-1px" };
 const zh = ["font-size", "line-height", "letter-spacing"];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "prose",
     example: "prose",

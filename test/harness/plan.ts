@@ -1,10 +1,17 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { defaultHeight } from "./page.ts";
 import { root } from "./parts.ts";
-import type { Lang, Sheet } from "./page.ts";
+import type { Set } from "./parts.ts";
 import { widths } from "./want.ts";
 import type { Want, Wanted, Width } from "./want.ts";
+
+// the window's height where a case names none
+export const defaultHeight = 800;
+
+export type Lang = "en" | "zh-Hant";
+
+// the sheets a look's page links: a set's, or the Zola theme's pages' two (decision 116)
+export type Sheet = Set | "zola";
 
 // a state is put on by real input: hover moves the pointer onto the target, press moves it there and holds the
 // button down, so a pressed target is hovered too (on a touch screen, a finger's press: no hover rule applies); focus
@@ -43,7 +50,7 @@ export interface Case {
   readonly lang?: Lang;
   // forced colors, a system setting: Chromium's emulation alone
   readonly forcedColors?: boolean;
-  // the window's height, where a part's place reads it (page.ts's defaultHeight otherwise)
+  // the window's height, where a part's place reads it (defaultHeight otherwise)
   readonly height?: number;
   // the system's setting that stills motion, which base.css answers
   readonly reducedMotion?: boolean;
@@ -60,7 +67,8 @@ export interface Planned {
 
 export interface PlannedCase {
   readonly name: string;
-  readonly example: string;
+  // the committed example's markup
+  readonly markup: string;
   readonly forcedColors: boolean;
   readonly height: number;
   readonly reducedMotion: boolean;
@@ -69,20 +77,31 @@ export interface PlannedCase {
   readonly touch: boolean;
   readonly dark: boolean;
   readonly lang: Lang;
-  readonly first: Width;
   readonly steps: ReadonlyMap<Width, readonly Planned[]>;
 }
 
-export interface PlannedLook {
+// a part's look table as a value: a class, so a run that imports a table's file (tables.ts) tells it from any other
+// value its export could hold
+export class PlannedLook {
   readonly set: Sheet;
   readonly part: string;
+  // the stylesheet a read that is not its want mends
   readonly css: string;
   readonly cases: readonly PlannedCase[];
+
+  constructor(set: Sheet, part: string, css: string, cases: readonly PlannedCase[]) {
+    this.set = set;
+    this.part = part;
+    this.css = css;
+    this.cases = cases;
+  }
 }
 
-// a look's table, every wanted value resolved when it loads, so a record's missing probe, width or property, an
-// example missing or two cases of one name fail before a browser opens
-export function plan(dir: string, cases: readonly Case[]): PlannedLook {
+// look plans a part's cases: dir is the part's directory (import.meta.dirname), its examples the committed ones, its
+// stylesheet dist/<set>.css as it ships, or a Zola theme part's the theme's pages' two. Every wanted value is resolved
+// when the table loads, so a record's missing probe, width or property, an example missing or two cases of one name
+// fail before a browser opens; it reads the part's files and nothing else
+export function look(dir: string, cases: readonly Case[]): PlannedLook {
   const where = relative(root, dir).split(sep);
   const [top, set, part] = where;
   // a set's part, its sheet the set's, or the Zola theme's (decision 116), its sheet the theme's pages' two
@@ -108,10 +127,10 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
       throw new Error(`${part} ${testCase.name}: no example ${relative(root, example)}`);
     }
     const caseWidths = testCase.widths ?? widths;
+    if (testCase.firstFrame === true && (testCase.inputs ?? []).length === 0) {
+      throw new Error(`${part} ${testCase.name}: a first frame is what an input started, and the case gives none`);
+    }
     for (const check of testCase.checks) {
-      if (testCase.firstFrame === true && (testCase.inputs ?? []).length === 0) {
-        throw new Error(`${part} ${testCase.name}: a first frame is what an input started, and the case gives none`);
-      }
       if (check.on !== undefined && check.state === undefined) {
         throw new Error(`${part} ${testCase.name}: ${check.target} names where its state goes (on) and no state`);
       }
@@ -140,7 +159,7 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
     }
     return {
       name: testCase.name,
-      example,
+      markup: readFileSync(example, "utf8").trim(),
       forcedColors: testCase.forcedColors ?? false,
       height: testCase.height ?? defaultHeight,
       reducedMotion: testCase.reducedMotion ?? false,
@@ -149,10 +168,9 @@ export function plan(dir: string, cases: readonly Case[]): PlannedLook {
       touch: testCase.touch ?? false,
       dark: testCase.dark ?? false,
       lang: testCase.lang ?? "en",
-      first: caseWidths[0] ?? 1200,
       steps,
     };
   });
   const css = sheet === "zola" ? `zola/css/${part}.css` : `components/${sheet}/${part}/${part}.css`;
-  return { set: sheet, part, css, cases: planned };
+  return new PlannedLook(sheet, part, css, planned);
 }

@@ -6,9 +6,8 @@ import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { tracking } from "../../reference/tracking/table.ts";
-import { playwrightDriver } from "../harness/driver.ts";
 import { settle } from "../harness/input.ts";
-import { defaultHeight, openDocument, shipped, sweepDocument } from "../harness/page.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { everyExample, framed } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import { style } from "../harness/sweep.ts";
@@ -17,6 +16,8 @@ import type { Ring } from "./verdict.ts";
 import { focusVerdict, idleExceptions, noRing, outline, ringInside } from "./verdict.ts";
 import type { Stop, Unread } from "./walk.ts";
 import { neverFocused, openEverything, walk } from "./walk.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { shipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "the rules are the kit's, read once: Chromium reads every example";
 

@@ -1,7 +1,6 @@
-import { expect as base } from "@playwright/test";
-import type { Page } from "@playwright/test";
+// A check's verdict: what the page read against what the table wants, in one spelling (normalize.ts), and where it is
+// not, one table of the properties and the stylesheet to mend. Through any driver: no browser package is imported here.
 import { same } from "./normalize.ts";
-import { playwrightDriver } from "./driver.ts";
 import type { Driver } from "./driver.ts";
 import { computeTokens, readValues } from "./read.ts";
 import type { Want } from "./want.ts";
@@ -34,7 +33,12 @@ function table(rows: readonly Row[]): string {
 }
 
 // the look's verdict on what was read: every want met, or one table of those not and the stylesheet to mend
-export function verdict(look: Look, read: Readonly<Record<string, string>>): { pass: boolean; message: string } {
+export interface Verdict {
+  readonly pass: boolean;
+  readonly message: string;
+}
+
+export function verdict(look: Look, read: Readonly<Record<string, string>>): Verdict {
   const differ: Row[] = [];
   for (const [prop, want] of look.wants) {
     const got = read[prop] ?? "";
@@ -57,7 +61,7 @@ export function verdict(look: Look, read: Readonly<Record<string, string>>): { p
 
 // a look read in the page through any driver: every property in one getComputedStyle, a token's want computed beside
 // the target, each side in one engine's spelling (normalize.ts)
-export async function judge(driver: Driver, look: Look): Promise<{ pass: boolean; message: string }> {
+export async function judge(driver: Driver, look: Look): Promise<Verdict> {
   const read = await driver.evaluate(readValues, {
     selector: look.target,
     pseudo: look.pseudo,
@@ -76,10 +80,3 @@ export async function judge(driver: Driver, look: Look): Promise<{ pass: boolean
   });
   return verdict({ ...look, wants }, read);
 }
-
-export const expect = base.extend({
-  async toMatchLook(page: Page, look: Look) {
-    const { pass, message } = await judge(playwrightDriver(page), look);
-    return { pass, name: "toMatchLook", message: () => message };
-  },
-});

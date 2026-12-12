@@ -1,12 +1,13 @@
 // What the settings sweeps share: every example, a page of a set's sheet as it ships under the settings asked, an
 // example swapped in, and a color as the page computes it.
 import type { Browser, Page } from "@playwright/test";
-import { playwrightDriver } from "../harness/driver.ts";
 import { settle } from "../harness/input.ts";
 import type { PageOptions, Settings } from "../harness/page.ts";
-import { defaultHeight, openDocument, shipped, sweepDocument } from "../harness/page.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { everyExample, framed } from "../harness/parts.ts";
 import type { Example, Set } from "../harness/parts.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { shipped, sweepDocument } from "../harness/document.ts";
 
 export const chromiumAlone = "a setting's emulation is Chromium's: one engine reads every example once";
 

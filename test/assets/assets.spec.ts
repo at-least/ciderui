@@ -1,8 +1,10 @@
 // What a site links: dist/<set>.css as it ships, and its own utilities' stylesheet after it (README.md).
 import { expect, test } from "@playwright/test";
-import { defaultHeight, openDocument, sweepDocument, shipped } from "../harness/page.ts";
+import { openDocument } from "../harness/page.ts";
 import { sweepSheet } from "../harness/sheets.ts";
-import { linkAfter, one } from "../harness/sweep.ts";
+import { one } from "../harness/sweep.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { shipped, sweepDocument } from "../harness/document.ts";
 
 const desktop = { width: 1200, height: defaultHeight, touch: false, forcedColors: false, reducedMotion: false };
 
@@ -17,7 +19,7 @@ test("a site's sheet ships every class of the type and every part, and its own s
     ),
     desktop,
   );
-  await linkAfter(page, sweepSheet("padding"));
+  await page.addStyleTag({ content: sweepSheet("padding") });
   expect(await one(page, "#headline", "font-size"), "every class of the type ships: cui-headline").toBe("48px");
   expect(await one(page, "#plain", "padding-left"), "a part ships: cui-btn").toBe("15px");
   expect(await one(page, "#own", "padding-left"), "a utility of the second stylesheet beats a part").toBe("32px");

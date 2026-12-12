@@ -88,7 +88,7 @@ const large: [Check, ...Check[]] = [
   },
 ];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "empty small",
     example: "small",

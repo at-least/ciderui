@@ -12,7 +12,7 @@ const ring = {
   "outline-offset": "3px",
 };
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "fields",
     example: "fields",

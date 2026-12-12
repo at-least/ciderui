@@ -7,7 +7,7 @@ const section = ".cui-footer-section:first-child";
 const size = ["font-size", "line-height", "font-weight"];
 const opened = [{ click: `${section} .cui-footer-title label` }];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "footer",
     example: "footer",

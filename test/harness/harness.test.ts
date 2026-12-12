@@ -1,24 +1,26 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { verdict } from "./matcher.ts";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
 import config from "../../playwright.config.ts";
-import { skipped } from "./look.ts";
-import { chromiumArgs, html } from "./page.ts";
-import { parts, root, sets } from "./parts.ts";
-import { plan } from "./plan.ts";
+import { html } from "./document.ts";
+import { verdict } from "./judge.ts";
+import { chromiumArgs } from "./page.ts";
+import { parts, root, sets, themeParts } from "./parts.ts";
+import { look } from "./plan.ts";
 import { readValues } from "./read.ts";
-import { rerun, summary } from "./reporter.ts";
+import { alone, rerun, summary } from "./reporter.ts";
 import type { Tally } from "./reporter.ts";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
 import { switchOn } from "./switch.ts";
+import { caseTitle, lookFiles, tableOf, tables } from "./tables.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
 import { asc, kit, record, tb } from "./want.ts";
 
@@ -126,14 +128,14 @@ test("a verdict prints the properties not their want, each with its source, and 
 const btn = join(root, "components", "site", "btn");
 
 test("a table resolves every want when it loads, naming the part, the case and the target of one it lacks", () => {
-  const planned = plan(btn, [
+  const planned = look(btn, [
     { name: "default", example: "default", checks: [{ target: ".cui-btn", want: kit("why", { color: "red" }) }] },
   ]);
   assert.equal(planned.css, "components/site/btn/btn.css");
   assert.deepEqual([...(planned.cases[0]?.steps.keys() ?? [])], [1200, 900, 390]);
   assert.throws(
     () =>
-      plan(btn, [
+      look(btn, [
         {
           name: "default",
           example: "default",
@@ -148,17 +150,17 @@ test("a table refuses two cases of one name, an example not committed, and a dir
   const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
   assert.throws(
     () =>
-      plan(btn, [
+      look(btn, [
         { name: "a", example: "default", checks: [check] },
         { name: "a", example: "sizes", checks: [check] },
       ]),
     /two cases are named "a"/,
   );
   assert.throws(
-    () => plan(btn, [{ name: "a", example: "gone", checks: [check] }]),
+    () => look(btn, [{ name: "a", example: "gone", checks: [check] }]),
     /no example components\/site\/btn\/examples\/gone\.html/,
   );
-  assert.throws(() => plan(join(root, "test"), []), /no part's directory/);
+  assert.throws(() => look(join(root, "test"), []), /no part's directory/);
 });
 
 test("a switch is on at 1, off when empty, and refuses any other value", () => {
@@ -226,7 +228,7 @@ test("an example is written in the page's language, a dark one inside a cui-dark
 test("a value named at a width the case does not read is refused", () => {
   const check = { target: ".cui-btn", want: kit("why", { "box-width": { 1600: "1600px", 1200: "1200px" } }) };
   assert.throws(
-    () => plan(btn, [{ name: "a", example: "default", widths: [1200], checks: [check] }]),
+    () => look(btn, [{ name: "a", example: "default", widths: [1200], checks: [check] }]),
     /btn a: \.cui-btn names a value at 1600px, a width the case does not read \(1200\)/,
   );
 });
@@ -248,12 +250,12 @@ test("the run's line names its counts, a skip only where one was, and its three 
 
 test("a failure's rerun names its file, its project and its title, escaped for -g and the shell", () => {
   assert.equal(
-    rerun("components/site/btn/btn.look.ts", "chromium", "btn touch press"),
-    "npm run pw -- components/site/btn/btn.look.ts --project=chromium -g 'btn touch press$'",
+    rerun("test/look/look.spec.ts", "chromium", "btn touch press"),
+    "npm run pw -- test/look/look.spec.ts --project=chromium -g ' btn touch press$'",
   );
   assert.equal(
     rerun("test/axe/axe.spec.ts", "webkit", "list (zh) at 390px: it's"),
-    `npm run pw -- test/axe/axe.spec.ts --project=webkit -g 'list \\(zh\\) at 390px: it'\\''s$'`,
+    `npm run pw -- test/axe/axe.spec.ts --project=webkit -g ' list \\(zh\\) at 390px: it'\\''s$'`,
   );
 });
 
@@ -497,7 +499,7 @@ test("a token's want is computed in the page on its property, a box's on height 
 
 test("a case's window height and reduced motion are its own, else 800px and the system's default", () => {
   const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
-  const [plain, own] = plan(btn, [
+  const [plain, own] = look(btn, [
     { name: "plain", example: "default", checks: [check] },
     { name: "own", example: "default", height: 1400, reducedMotion: true, checks: [check] },
   ]).cases;
@@ -508,7 +510,7 @@ test("a case's window height and reduced motion are its own, else 800px and the 
 test("a first frame needs an input to start it", () => {
   const check = { target: ".cui-btn", want: kit("why", { color: "red" }) };
   assert.throws(
-    () => plan(btn, [{ name: "a", example: "default", firstFrame: true, checks: [check] }]),
+    () => look(btn, [{ name: "a", example: "default", firstFrame: true, checks: [check] }]),
     /btn a: a first frame is what an input started, and the case gives none/,
   );
 });
@@ -516,7 +518,7 @@ test("a first frame needs an input to start it", () => {
 test("a check that names where its state goes needs a state", () => {
   assert.throws(
     () =>
-      plan(btn, [
+      look(btn, [
         {
           name: "a",
           example: "default",
@@ -525,13 +527,6 @@ test("a check that names where its state goes needs a state", () => {
       ]),
     /btn a: \.cui-btn names where its state goes \(on\) and no state/,
   );
-});
-
-test("a forced-colors case is read in Chromium alone, any other case in every engine", () => {
-  assert.equal(skipped({ forcedColors: false }, "webkit"), undefined);
-  assert.equal(skipped({ forcedColors: true }, "chromium"), undefined);
-  assert.match(skipped({ forcedColors: true }, "webkit") ?? "", /Chromium's emulation alone/);
-  assert.match(skipped({ forcedColors: true }, "firefox") ?? "", /Chromium's emulation alone/);
 });
 
 test("Chromium runs with the records' font rendering, and the other engines as they come", () => {
@@ -546,4 +541,48 @@ test("a text-align of start is its side on a left-to-right page", () => {
   assert.ok(same("text-align", "left", "start"));
   assert.ok(!same("text-align", "right", "start"));
   assert.ok(!same("text-align", "center", "start"));
+});
+
+test("a run reads the parts named, every part with none, and refuses a name of no part", () => {
+  assert.deepEqual(lookFiles(["console-table"]), [
+    join(root, "components", "console", "console-table", "console-table.look.ts"),
+  ]);
+  assert.equal(lookFiles([]).length, parts().length + themeParts().length);
+  assert.deepEqual(lookFiles(["list"]), [join(root, "test", "zola", "list", "list.look.ts")]);
+  assert.throws(() => lookFiles(["console-tabel"]), /^Error: no part console-tabel: a part is a directory of/);
+});
+
+test("a table is its look file's export, the value look() plans, read with no browser", async () => {
+  const [table] = await tables(["console-table"]);
+  assert.equal(table?.part, "console-table");
+  assert.equal(table.css, "components/console/console-table/console-table.css");
+  assert.ok(table.cases.length > 10);
+  const other = join(mkdtempSync(join(tmpdir(), "ciderui-table-")), "other.look.ts");
+  writeFileSync(other, "export const table = { part: 'other', cases: [] };\n");
+  await assert.rejects(
+    tableOf(other),
+    /other\.look\.ts exports no table: write export const table = look\(import\.meta\.dirname, \[\.\.\.\]\)$/,
+  );
+});
+
+test("a case's rerun runs it alone, and a part's narrow run its cases alone, among every case of every table", async () => {
+  const all = await tables([]);
+  // the line -g matches: the project, the spec's file, its describe (the part), the test's title
+  const lines = all.flatMap((table) =>
+    table.cases.map((testCase) => ({
+      part: table.part,
+      line: ` chromium test/look/look.spec.ts ${table.part} ${caseTitle(table, testCase)}`,
+    })),
+  );
+  for (const table of all) {
+    for (const testCase of table.cases) {
+      const pattern = new RegExp(alone(caseTitle(table, testCase)));
+      assert.equal(lines.filter(({ line }) => pattern.test(line)).length, 1, caseTitle(table, testCase));
+    }
+    const narrow = new RegExp(`look\\.spec\\.ts ${table.part} `);
+    assert.deepEqual(
+      lines.filter(({ line }) => narrow.test(line)).map(({ part }) => part),
+      table.cases.map(() => table.part),
+    );
+  }
 });

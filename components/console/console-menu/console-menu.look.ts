@@ -9,7 +9,7 @@ const derived = "the dark side derived (tokens.css, decision 18)";
 const hoverFill =
   "component-DisplayList-variant-variant-sidebar-anatomy-Item-variant-effect-hover-focus-off-selected-none-backgroundColor";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "menu long label",
     example: "long",

@@ -2,7 +2,7 @@ import { kit, look } from "../../../test/harness/look.ts";
 
 const section = ".cui-console-section";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "section",
     example: "section",

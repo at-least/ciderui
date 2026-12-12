@@ -5,7 +5,7 @@ const status = ".cui-console-status";
 const mark = ".cui-console-status-mark";
 const derived = "the dark side derived (tokens.css, decision 18)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "statuses",
     example: "status",

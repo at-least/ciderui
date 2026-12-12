@@ -7,7 +7,7 @@ const props = ["color", "text-decoration-line", "cursor"];
 const textWidth =
   "the link's box, its words' width and its line's height, which WebKit draws in Inter a fraction wider and half a pixel taller";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "link",
     example: "link",

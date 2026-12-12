@@ -41,7 +41,7 @@ const fullWidth = kit(fullWidthReason, {
   "box-width": { 1200: "1200px", 900: "900px", 390: "390px" },
 });
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "default",
     example: "default",

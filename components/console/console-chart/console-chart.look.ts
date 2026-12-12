@@ -4,7 +4,7 @@ import { analytics } from "../../../reference/asc/records/analytics.ts";
 const chart = ".cui-console-chart";
 const derived = "the dark side derived (tokens.css, decision 18)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "chart",
     example: "chart",

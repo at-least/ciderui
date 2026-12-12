@@ -5,7 +5,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 const row = ".cui-console-list-row:nth-child(2)";
 const derived = "the dark side derived (tokens.css, decision 18)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "list",
     example: "list",

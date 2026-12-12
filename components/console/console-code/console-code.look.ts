@@ -3,7 +3,7 @@ import { kit, look } from "../../../test/harness/look.ts";
 const code = "p:first-child .cui-console-code";
 const docc = "as cui-console-prose's code (DocC's inline code)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "code",
     example: "code",

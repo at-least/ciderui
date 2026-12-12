@@ -5,7 +5,7 @@ import { version } from "../../../reference/asc/records/version.ts";
 const rest = '.cui-console-tab[href="#issues"]';
 const current = '[aria-current="page"]';
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "tabs",
     example: "tabs",

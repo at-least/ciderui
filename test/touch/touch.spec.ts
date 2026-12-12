@@ -2,10 +2,11 @@
 // (verdict.ts): a new part is held with no line of its own.
 import type { Browser } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { defaultHeight, open } from "../harness/page.ts";
+import { open } from "../harness/page.ts";
 import { everyExample } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import { fails, verdictOf } from "./verdict.ts";
+import { defaultHeight } from "../harness/plan.ts";
 
 interface Reading {
   readonly name: string;

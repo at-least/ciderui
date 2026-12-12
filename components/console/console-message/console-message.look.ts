@@ -2,7 +2,7 @@ import { kit, look } from "../../../test/harness/look.ts";
 
 const message = ".cui-console-message";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "message",
     example: "message",

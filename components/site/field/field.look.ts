@@ -19,7 +19,7 @@ const edge = [
   "border-top-left-radius",
 ];
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "field",
     example: "field",

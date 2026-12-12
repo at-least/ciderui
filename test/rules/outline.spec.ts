@@ -3,14 +3,15 @@
 // over what is under it as the page lays one color over another.
 import type { Browser, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { playwrightDriver } from "../harness/driver.ts";
-import { defaultHeight, openDocument, shipped, sweepDocument } from "../harness/page.ts";
+import { openDocument, playwrightDriver } from "../harness/page.ts";
 import { everyExample, on, surfaces } from "../harness/parts.ts";
 import type { Example } from "../harness/parts.ts";
 import { style } from "../harness/sweep.ts";
 import type { OutlineRead, Painted } from "./verdict.ts";
 import { contrast, focusContrast, outline, outlineVerdict, shortOnADarkCardsBanner } from "./verdict.ts";
 import { neverFocused, walk } from "./walk.ts";
+import { defaultHeight } from "../harness/plan.ts";
+import { shipped, sweepDocument } from "../harness/document.ts";
 
 const chromiumAlone = "a ground's contrast is the kit's colors', read once: Chromium reads every example";
 

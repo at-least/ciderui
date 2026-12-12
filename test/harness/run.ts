@@ -1,0 +1,90 @@
+// A case read through a Driver, as select.ts chose it for the target: one loop for Playwright's engines and Safari
+// (test/safari/). No browser package is imported here.
+import { failedFaces, listenForCancelledClicks, matchesMedia } from "./driver.ts";
+import type { Driver } from "./driver.ts";
+import { give, put, release, settle } from "./input.ts";
+import { judge } from "./judge.ts";
+import type { Verdict } from "./judge.ts";
+import type { Check, PlannedCase, PlannedLook } from "./plan.ts";
+import { readValues } from "./read.ts";
+import type { Reading } from "./select.ts";
+import type { Want, Width } from "./want.ts";
+
+// a page loaded made ready for a case: clicks cancellable, every face loaded, the emulated media what the case asked,
+// settled
+export async function ready(driver: Driver, options: { readonly touch: boolean; readonly forcedColors: boolean }) {
+  await driver.evaluate(listenForCancelledClicks, undefined);
+  const failed = await driver.evaluate(failedFaces, undefined);
+  if (failed.length > 0) {
+    throw new Error(`font faces did not load: ${failed.join("; ")}`);
+  }
+  const hover = await driver.evaluate(matchesMedia, "(hover: hover)");
+  if (hover === options.touch) {
+    throw new Error(`(hover: hover) is ${String(hover)} on a page of touch ${String(options.touch)}`);
+  }
+  const forced = await driver.evaluate(matchesMedia, "(forced-colors: active)");
+  if (forced !== options.forcedColors) {
+    throw new Error(`(forced-colors: active) is ${String(forced)} on a page asked for ${String(options.forcedColors)}`);
+  }
+  await settle(driver);
+}
+
+// a case on a page loaded at the first of steps' widths: its inputs, then at each width each check read there, its
+// state put on by real input and taken off again, each verdict handed to judged as it comes
+export async function runCase(
+  driver: Driver,
+  table: Pick<PlannedLook, "part" | "css">,
+  testCase: PlannedCase,
+  steps: ReadonlyMap<Width, readonly Reading[]>,
+  judged: (verdict: Verdict) => void,
+): Promise<void> {
+  await give(driver, testCase.inputs, testCase.firstFrame);
+  const [first] = steps.keys();
+  for (const [width, readings] of steps) {
+    if (width !== first) {
+      await driver.resize(width, testCase.height);
+      await settle(driver);
+    }
+    for (const { check, wants, atRest } of readings) {
+      const wanted = atRest === undefined ? wants : await restWants(driver, check, wants, atRest);
+      await put(driver, check.on ?? check.target, check.state);
+      const state =
+        check.state === undefined
+          ? ""
+          : ` ${check.state === "focus" ? "focused" : `${check.state}ed`}${check.on === undefined ? "" : ` on ${check.on}`}`;
+      judged(
+        await judge(driver, {
+          label: `${table.part} ${testCase.name} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`,
+          target: check.target,
+          pseudo: check.pseudo ?? null,
+          wants: wanted,
+          css: table.css,
+        }),
+      );
+      await release(driver, check.state);
+    }
+  }
+}
+
+// each of a check's properties as the target reads before its state is put on, wanted with the reason
+async function restWants(
+  driver: Driver,
+  check: Check,
+  wants: ReadonlyMap<string, Want>,
+  reason: string,
+): Promise<ReadonlyMap<string, Want>> {
+  const read = await driver.evaluate(readValues, {
+    selector: check.target,
+    pseudo: check.pseudo ?? null,
+    props: [...wants.keys()],
+  });
+  return new Map(
+    [...wants.keys()].map((prop) => {
+      const value = read[prop];
+      if (value === undefined) {
+        throw new Error(`${check.target}: ${prop} read nothing at rest`);
+      }
+      return [prop, { value, source: reason }];
+    }),
+  );
+}

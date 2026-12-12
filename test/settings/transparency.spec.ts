@@ -2,9 +2,10 @@
 // refuses the DevTools protocol, so this file's browser is launched with Chromium's own setting, a file of its own as a
 // launch option holds a worker.
 import { expect, test } from "@playwright/test";
-import { chromiumArgs, defaultHeight } from "../harness/page.ts";
+import { chromiumArgs } from "../harness/page.ts";
 import { sets } from "../harness/parts.ts";
 import { chromiumAlone, colorOf, examples, setPage, show } from "./settings.ts";
+import { defaultHeight } from "../harness/plan.ts";
 
 // Reduce Transparency: nothing blurs what is behind it, no ground lets it show. A tint or a dim is not a ground: under
 // this alpha it colors what is behind on purpose. A mark too small to hold text is not one either. A field is near white

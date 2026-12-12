@@ -2,7 +2,7 @@ import { kit, look } from "../../../test/harness/look.ts";
 
 const prose = ".cui-console-prose";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "console prose",
     example: "prose",

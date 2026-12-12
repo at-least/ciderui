@@ -3,7 +3,7 @@ import { tokens } from "../../../reference/asc/records/tokens.ts";
 
 const derived = "the dark side derived (tokens.css, decision 18)";
 
-look(import.meta.dirname, [
+export const table = look(import.meta.dirname, [
   {
     name: "dl",
     example: "dl",
