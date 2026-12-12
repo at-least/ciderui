@@ -220,6 +220,32 @@ extension ConsoleTable {
   }
 }
 
+extension ConsoleConfirm {
+  @available(
+    *, unavailable,
+    message:
+      "the question is htmx's hx-confirm, on the asking element's hx: Hx(confirm:), which asks through the browser's confirm() where the page's script is not loaded; ConsoleConfirm holds what the page's dialog reads beside it"
+  )
+  public init(
+    question: String, action: Words, detail: Words? = nil, destructive: Bool = false,
+    fileID: StaticString = #fileID, line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a go-ahead that destroys is destructive: true, written data-confirm-color=\"error\", the one color the dialog's button takes"
+  )
+  public init(
+    action: Words, detail: Words? = nil, color: ConsoleColor, fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
 extension ConsoleMessage.Content {
   @available(
     *, unavailable,

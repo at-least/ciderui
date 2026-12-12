@@ -7,30 +7,33 @@ public struct ConsoleButton: PhrasingPart {
   public init(
     label: Words, action: Action, icon: SVG? = nil, variant: Variant? = nil,
     size: Size? = nil, destructive: Bool = false, id: ID? = nil, class: [Class] = [],
-    aria: ARIA? = nil, hx: Hx? = nil, scriptData: [ScriptData] = [],
-    fileID: StaticString = #fileID, line: UInt = #line
+    aria: ARIA? = nil, hx: Hx? = nil, confirm: ConsoleConfirm? = nil,
+    scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
   ) {
     content = Self.content(
       label: label, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, scriptData: scriptData,
+      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: confirm,
+      scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
 
   public init(
     action: Action, icon: SVG? = nil, variant: Variant? = nil, size: Size? = nil,
     destructive: Bool = false, id: ID, class: [Class] = [], aria: ARIA? = nil, hx: Hx? = nil,
-    scriptData: [ScriptData] = [], fileID: StaticString = #fileID, line: UInt = #line
+    confirm: ConsoleConfirm? = nil, scriptData: [ScriptData] = [], fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     content = Self.content(
       label: nil, action: action, icon: icon, variant: variant, size: size,
-      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, scriptData: scriptData,
+      destructive: destructive, id: id, class: `class`, aria: aria, hx: hx, confirm: confirm,
+      scriptData: scriptData,
       site: CallSite(fileID: fileID, line: line))
   }
 
   private static func content(
     label: Words?, action: Action, icon: SVG?, variant: Variant?, size: Size?,
-    destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, scriptData: [ScriptData],
-    site: CallSite
+    destructive: Bool, id: ID?, class: [Class], aria: ARIA?, hx: Hx?, confirm: ConsoleConfirm?,
+    scriptData: [ScriptData], site: CallSite
   ) -> [any Phrasing] {
     site.check(label, named: "ConsoleButton label")
     site.check(id, named: "ConsoleButton id")
@@ -58,7 +61,7 @@ public struct ConsoleButton: PhrasingPart {
       dataset.append(
         DataAttribute(name: OwnData.size, value: size.value, fileID: fileID, line: line))
     }
-    dataset += scriptData.map(\.attribute)
+    dataset += (confirm?.dataset ?? []) + scriptData.map(\.attribute)
     let classes = [Kit.btn] + `class`
     switch action {
     case .link(let href):
@@ -146,6 +149,8 @@ public struct ConsoleButton: PhrasingPart {
     /// Each name, and the parameter that writes it.
     static let setters = [
       color.description: "destructive:", variant.description: "variant:", size.description: "size:",
+      ConsoleConfirm.action.description: "confirm:", ConsoleConfirm.detail.description: "confirm:",
+      ConsoleConfirm.color.description: "confirm:",
     ]
   }
 

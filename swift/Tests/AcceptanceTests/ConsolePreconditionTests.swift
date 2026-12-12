@@ -107,6 +107,27 @@ private func writeTableOfAnEmptyColumn() {
   )
 }
 
+@Test func aButtonsScriptDataOfTheConfirmDialogsTrapsNamingConfirm() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton.ScriptData(name: "confirm-action", value: "Delete")
+  }
+  expectTrap(
+    result, line: line,
+    saying:
+      "ConsoleButton.ScriptData name \"confirm-action\": data-confirm-action is the button's own, set by confirm:;"
+  )
+}
+
+@Test func aConfirmOfEmptyWordsTrapsNamingItsParameter() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleConfirm(action: "Delete", detail: " ")
+  }
+  expectTrap(
+    result, line: line, saying: #"ConsoleConfirm detail: Words " " are empty or whitespace"#)
+}
+
 @Test func aButtonsScriptDataOfItsSizeTraps() async {
   let line = #line + 1
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {

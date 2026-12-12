@@ -43,6 +43,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -62,6 +63,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -80,6 +82,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -99,6 +102,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -118,6 +122,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -137,6 +142,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -156,6 +162,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     dataset: [DataAttribute],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -176,6 +183,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -193,6 +201,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -211,6 +220,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -229,6 +239,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     scriptData: [ScriptData] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -247,6 +258,7 @@ extension ConsoleButton {
     class: [Class] = [],
     aria: ARIA? = nil,
     hx: Hx? = nil,
+    confirm: ConsoleConfirm? = nil,
     dataset: [DataAttribute],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -399,6 +411,30 @@ extension ConsoleCode {
     class: [Class] = [],
     dataset: [DataAttribute],
     children: [any Phrasing],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}
+
+extension ConsoleConfirm {
+  @available(*, unavailable, message: "action takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    action: String,
+    detail: Words? = nil,
+    destructive: Bool = false,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "detail takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    action: Words,
+    detail: String?,
+    destructive: Bool = false,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {

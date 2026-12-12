@@ -4,7 +4,7 @@ Decision 107, TypedHTML decision 45's method applied to `CiderSite`, `CiderConso
 has no row, as a page writes nothing of it: a site's router reads `Font.all`, each its `path` and `bytes`, and `Font.contentType` and `Font.cacheControl`. Each row is a
 mistake an agent makes writing pages with the kit, the fixture `swift/Tests/CompileFail/<mistake>.swift` (its code),
 and the compiler's first error under `-warnings-as-errors` before decision 107 (decision 109 for an
-`icon:` given phrasing, which compiled before it; decision 110 for its rows, each of a parameter it added; decisions 111 to 114 for theirs; decisions 117 to 119 for the forms they replaced, which compiled before them; decision 122 for the forms it renamed, which compiled before it) and now; `swift/scripts/compile-fail.sh`
+`icon:` given phrasing, which compiled before it; decision 110 for its rows, each of a parameter it added; decisions 111 to 114 for theirs; decisions 117 to 119 for the forms they replaced, which compiled before them; decision 122 for the forms it renamed, which compiled before it; decisions 124 on for theirs, each without its refusal) and now; `swift/scripts/compile-fail.sh`
 holds each fixture's first error to its first line and to its row's Now (its Before where Now is "same"), each row to
 a fixture, and the counts below to the Named column. A first error names the fix
 when it says what to write, or when the change is plain from it alone: wrap a value in a list, drop an argument, take
@@ -12,7 +12,7 @@ a label it names, call a function, write the type it names as the given one is w
 whose value is a literal (a `String`, `Words`, an `ID`, a URL). `init(…)` stands for the label list the compiler prints
 before an unavailable init's message.
 
-Named the fix: 60 of 198 before, 190 of 198 now. The 8 left cannot be improved, each for the reason in its row. A new
+Named the fix: 60 of 201 before, 193 of 201 now. The 8 left cannot be improved, each for the reason in its row. A new
 mistake gets a fixture and a row here, its refusal added before the code that makes it (CLAUDE.md).
 
 | Mistake | Code | Before | Now | Named |
@@ -62,6 +62,9 @@ mistake gets a fixture and a row here, its refusal added before the code that ma
 | console-checkbox-without-label | `let box = ConsoleCheckbox(name: "mute")` | missing argument for parameter 'label' in call | same | yes → yes |
 | console-code-dataset | `let code = ConsoleCode(dataset: [DataAttribute(name: "date", value: "20261211")], children: ["B1"])` | extra argument 'dataset' in call | init(…) is unavailable: a page's data-* on a code is its script's: scriptData: [ConsoleCode.ScriptData(name:value:)] | no → yes |
 | console-color-from-string | `let banner = ConsoleBanner(color: "error", title: "Failed")` | cannot convert value of type 'String' to expected argument type 'ConsoleColor' | init(…) is unavailable: a ConsoleColor is .info, .success, .warning or .error | no → yes |
+| console-confirm-color | `let ask = ConsoleConfirm(action: "Delete", color: .error)` | extra argument 'color' in call | init(…) is unavailable: a go-ahead that destroys is destructive: true, written data-confirm-color="error", the one color the dialog's button takes | no → yes |
+| console-confirm-detail-from-string | `let detail = "The job's runs are deleted too." / let ask = ConsoleConfirm(action: "Delete", detail: detail)` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: detail takes Words, not a String: pass along the Words the text was made as, or write "\(text)" for a String known never to be empty | no → yes |
+| console-confirm-question | `let ask = ConsoleConfirm(question: "Delete job 12?", action: "Delete")` | extra argument 'question' in call | init(…) is unavailable: the question is htmx's hx-confirm, on the asking element's hx: Hx(confirm:), which asks through the browser's confirm() where the page's script is not loaded; ConsoleConfirm holds what the page's dialog reads beside it | no → yes |
 | console-content-title-from-string | `let title = "Jobs" / let content = ConsoleContent(title: title)` | cannot convert value of type 'String' to expected argument type 'Words' | init(…) is unavailable: title takes Words, not a String: pass along the Words the text was made as, or write "\(text)" for a String known never to be empty | no → yes |
 | console-dialog-actions-list | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", / actions: [ / ConsoleButton(label: "Delete", action: .submit()), / ConsoleButton(label: "Cancel", action: .submit()), / ])` | incorrect argument label in call (have 'id:title:actions:', expected 'id:title:action:') | init(…) is unavailable: ConsoleDialog takes action: the first and otherActions: the rest, so it has one at least | no → yes |
 | console-dialog-aria | `let dialog = ConsoleDialog( / id: "confirm", title: "Delete?", action: ConsoleButton(label: "OK", action: .submit()), / aria: ARIA(labelledby: ["other"]))` | extra argument 'aria' in call | same | yes → yes |
