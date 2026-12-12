@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 
 @main
 enum Generate {
@@ -11,7 +12,7 @@ enum Generate {
       )
     ]
     for sheet in stylesheets {
-      let css = try String(contentsOfFile: repositoryRoot + "/" + sheet.distPath, encoding: .utf8)
+      let css = try repositoryFile(sheet.distPath)
       outputs.append(
         (
           sheet.generatedPath, sheet.source(css: css),
@@ -48,10 +49,6 @@ enum Generate {
 }
 
 let lucidePath = "swift/Sources/CiderIcons/Lucide.generated.swift"
-
-/// Found from this file's place, so the generator runs from any directory.
-let repositoryRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-  .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().path
 
 struct SpecError: Error, Equatable, CustomStringConvertible {
   let description: String

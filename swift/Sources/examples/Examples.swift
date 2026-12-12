@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import TypedHTML
 
 @main
@@ -8,7 +9,7 @@ enum WriteExamples {
     let markups = try everyExample.map { (path: $0.path, text: try $0.markup()) }
     for markup in markups {
       try markup.text.write(
-        to: repositoryRoot.appendingPathComponent(markup.path), atomically: true, encoding: .utf8)
+        toFile: repositoryRoot + "/" + markup.path, atomically: true, encoding: .utf8)
     }
     print("wrote \(everyExample.count) examples under components/")
   }
@@ -42,14 +43,6 @@ struct Example: Sendable, CustomStringConvertible {
   func markup() throws -> String {
     try nodes().map { $0.render() + "\n" }.joined()
   }
-}
-
-/// Found from this file's place, so the writer runs from any directory.
-let repositoryRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-  .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-
-func repositoryFile(_ path: String) throws -> String {
-  try String(contentsOf: repositoryRoot.appendingPathComponent(path), encoding: .utf8)
 }
 
 /// Nodes checked by TypedHTML's page check as the fragment of a page an example is (TypedHTML decision 33).

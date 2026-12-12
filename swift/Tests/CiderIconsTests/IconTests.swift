@@ -1,11 +1,12 @@
 import Foundation
+import Repository
 import Testing
 
 @testable import generate
 
 @Test func theGeneratedFileIsWhatTheGeneratorWritesNow() throws {
   let want = try readLucide(root: repositoryRoot).source
-  let got = try String(contentsOfFile: repositoryRoot + "/" + lucidePath, encoding: .utf8)
+  let got = try repositoryFile(lucidePath)
   #expect(
     got == want, "swift/Sources/CiderIcons/Lucide.generated.swift is stale: run swift run generate")
 }

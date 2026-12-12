@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import Testing
 import TypedHTML
 
@@ -16,7 +17,7 @@ import TypedHTML
 }
 
 @Test func eachKitClassIsOneCiderUIsStylesheetsDefine() throws {
-  let root = repositoryRoot
+  let root = URL(fileURLWithPath: repositoryRoot)
   var css = try repositoryFile("base.css")
   for part in try FileManager.default.contentsOfDirectory(
     atPath: root.appendingPathComponent("components/site").path)

@@ -48,23 +48,32 @@ let package = Package(
     .plugin(
       name: "CiderLint", capability: .buildTool(), dependencies: ["ciderui-lint"],
       path: "swift/Plugins/CiderLint"),
-    .executableTarget(name: "generate", path: "swift/Sources/generate", swiftSettings: gated),
+    // The repository's root, which the generator, the examples' writer and the tests read files under.
+    .target(name: "Repository", path: "swift/Sources/Repository", swiftSettings: strict),
+    .executableTarget(
+      name: "generate", dependencies: ["Repository"], path: "swift/Sources/generate",
+      swiftSettings: gated),
     .executableTarget(
       name: "examples",
-      dependencies: ["CiderSite", "CiderConsole", "CiderIcons", "CiderKit", typedHTML],
+      dependencies: [
+        "CiderSite", "CiderConsole", "CiderIcons", "CiderKit", "Repository", typedHTML,
+      ],
       path: "swift/Sources/examples", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderSiteTests",
       dependencies: [
-        "CiderSite", "CiderKit", "CiderFonts", "examples", "generate", typedHTML,
+        "CiderSite", "CiderKit", "CiderFonts", "examples", "generate", "Repository", typedHTML,
       ],
       path: "swift/Tests/CiderSiteTests", swiftSettings: gated, plugins: lint),
     .testTarget(
       name: "CiderConsoleTests",
-      dependencies: ["CiderConsole", "CiderIcons", "examples", "generate", typedHTML],
+      dependencies: [
+        "CiderConsole", "CiderIcons", "examples", "generate", "Repository", typedHTML,
+      ],
       path: "swift/Tests/CiderConsoleTests", swiftSettings: gated, plugins: lint),
     .testTarget(
-      name: "CiderIconsTests", dependencies: ["generate"], path: "swift/Tests/CiderIconsTests",
+      name: "CiderIconsTests", dependencies: ["generate", "Repository"],
+      path: "swift/Tests/CiderIconsTests",
       swiftSettings: gated),
     // Decision 121: what a site imports, and nothing else (SourceRulesTests holds the list).
     .testTarget(

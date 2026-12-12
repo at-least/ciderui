@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import Testing
 
 @testable import examples
@@ -62,7 +63,7 @@ private func markup(of set: String) throws -> [(path: String, tags: [StartTag])]
 /// The classes the stylesheets name (`.cui-x`, `@utility cui-x`) under `folder`, its comments left out.
 private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
   var names: Set<String> = []
-  var entries = [repositoryRoot.appendingPathComponent(folder)]
+  var entries = [URL(fileURLWithPath: repositoryRoot + "/" + folder)]
   for _ in 0...depth {
     entries = try entries.flatMap { url -> [URL] in
       var isFolder: ObjCBool = false

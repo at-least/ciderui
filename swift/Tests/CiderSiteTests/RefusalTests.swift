@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import Testing
 
 @testable import generate
@@ -6,8 +7,7 @@ import Testing
 @Test(arguments: refusals.map(\.module))
 func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
   let refusal = try #require(refusals.first { $0.module == module })
-  let got = try String(
-    contentsOfFile: repositoryRoot + "/" + refusal.generatedPath, encoding: .utf8)
+  let got = try repositoryFile(refusal.generatedPath)
   // a Bool, so a failure prints the fix and not both files
   let isFresh =
     try got == refusal.source(files: readPartFiles(of: refusal.module, root: repositoryRoot))
@@ -191,8 +191,7 @@ private let pillFile = SourceFile(
 @Test(arguments: autocompletes.map(\.module))
 func theAutocompleteTokensAreWhatTheGeneratorWritesNow(module: String) throws {
   let autocomplete = try #require(autocompletes.first { $0.module == module })
-  let got = try String(
-    contentsOfFile: repositoryRoot + "/" + autocomplete.generatedPath, encoding: .utf8)
+  let got = try repositoryFile(autocomplete.generatedPath)
   // a Bool, so a failure prints the fix and not both files
   let isFresh = got == autocomplete.source
   #expect(isFresh, "\(autocomplete.generatedPath) is stale: run swift run generate")

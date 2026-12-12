@@ -1,4 +1,5 @@
 import Foundation
+import Repository
 import Testing
 
 @testable import examples
@@ -10,14 +11,14 @@ func eachExampleIsCheckedAsAFragment(_ example: Example) throws {
 }
 
 @Test func everyExampleFileIsWrittenByAFixtureOrByHand() throws {
-  let components = repositoryRoot.appendingPathComponent("components")
+  let components = URL(fileURLWithPath: repositoryRoot + "/components")
   var files: [String] = []
   for set in try FileManager.default.contentsOfDirectory(atPath: components.path) {
     let parts = components.appendingPathComponent(set)
     for part in (try? FileManager.default.contentsOfDirectory(atPath: parts.path)) ?? [] {
       let folder = "components/\(set)/\(part)/examples"
       let found = try? FileManager.default.contentsOfDirectory(
-        atPath: repositoryRoot.appendingPathComponent(folder).path)
+        atPath: repositoryRoot + "/" + folder)
       for file in found ?? [] where file.hasSuffix(".html") {
         files.append("\(folder)/\(file)")
       }

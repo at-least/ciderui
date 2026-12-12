@@ -1,11 +1,12 @@
 import CiderFonts
 import Foundation
+import Repository
 import Testing
 
 @testable import generate
 
 @Test func theFontsAreFontsFolder() throws {
-  let got = try String(contentsOfFile: repositoryRoot + "/" + fontsPath, encoding: .utf8)
+  let got = try repositoryFile(fontsPath)
   // a Bool, so a failure prints the fix and not both sources
   let isFresh = try got == fontsSource(readFonts(root: repositoryRoot))
   #expect(isFresh, "\(fontsPath) is not fonts/: run swift run generate")
@@ -21,7 +22,7 @@ import Testing
 @Test func theFontsAreEveryFontTheStylesheetsName() throws {
   var named: Set<String> = []
   for sheet in stylesheets {
-    let css = try String(contentsOfFile: repositoryRoot + "/" + sheet.distPath, encoding: .utf8)
+    let css = try repositoryFile(sheet.distPath)
     for match in css.matches(of: /url\(["']?fonts\/([^)"']+)["']?\)/) {
       named.insert("/ciderui/fonts/" + match.output.1)
     }

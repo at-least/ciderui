@@ -1,13 +1,14 @@
 import CiderSite
 import Foundation
+import Repository
 import Testing
 
 @testable import generate
 
 @Test func theSiteStylesheetIsDistSiteCSS() throws {
   let sheet = try #require(stylesheets.first { $0.set == "site" })
-  let css = try String(contentsOfFile: repositoryRoot + "/" + sheet.distPath, encoding: .utf8)
-  let got = try String(contentsOfFile: repositoryRoot + "/" + sheet.generatedPath, encoding: .utf8)
+  let css = try repositoryFile(sheet.distPath)
+  let got = try repositoryFile(sheet.generatedPath)
   // a Bool, so a failure prints the fix and not both stylesheets
   let isFresh = got == sheet.source(css: css)
   #expect(
