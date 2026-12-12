@@ -4,28 +4,41 @@ import Foundation
 enum Generate {
   static func main() throws {
     let lucide = try readLucide(root: repositoryRoot)
-    try lucide.source.write(
-      toFile: repositoryRoot + "/" + lucidePath, atomically: true, encoding: .utf8)
-    print("wrote \(lucidePath): \(lucide.icons.count) icons of lucide-static \(lucide.version)")
+    var outputs: [(path: String, text: String, said: String)] = [
+      (
+        lucidePath, lucide.source,
+        "wrote \(lucidePath): \(lucide.icons.count) icons of lucide-static \(lucide.version)"
+      )
+    ]
     for sheet in stylesheets {
       let css = try String(contentsOfFile: repositoryRoot + "/" + sheet.distPath, encoding: .utf8)
-      try sheet.source(css: css).write(
-        toFile: repositoryRoot + "/" + sheet.generatedPath, atomically: true, encoding: .utf8)
-      print("wrote \(sheet.generatedPath) from \(sheet.distPath)")
+      outputs.append(
+        (
+          sheet.generatedPath, sheet.source(css: css),
+          "wrote \(sheet.generatedPath) from \(sheet.distPath)"
+        ))
     }
-    try fontsSource(root: repositoryRoot).write(
-      toFile: repositoryRoot + "/" + fontsPath, atomically: true, encoding: .utf8)
-    print("wrote \(fontsPath) from fonts/")
+    outputs.append(
+      (fontsPath, try fontsSource(root: repositoryRoot), "wrote \(fontsPath) from fonts/"))
     for autocomplete in autocompletes {
-      try autocomplete.source.write(
-        toFile: repositoryRoot + "/" + autocomplete.generatedPath, atomically: true,
-        encoding: .utf8)
-      print("wrote \(autocomplete.generatedPath) from HTML's autofill field names")
+      outputs.append(
+        (
+          autocomplete.generatedPath, autocomplete.source,
+          "wrote \(autocomplete.generatedPath) from HTML's autofill field names"
+        ))
     }
     for refusal in refusals {
-      try refusal.source(root: repositoryRoot).write(
-        toFile: repositoryRoot + "/" + refusal.generatedPath, atomically: true, encoding: .utf8)
-      print("wrote \(refusal.generatedPath) from \(refusal.sourcesPath)")
+      outputs.append(
+        (
+          refusal.generatedPath, try refusal.source(root: repositoryRoot),
+          "wrote \(refusal.generatedPath) from \(refusal.sourcesPath)"
+        ))
+    }
+    // Every file is made before any is written, so a refusal leaves the tree as it was.
+    for output in outputs {
+      try output.text.write(
+        toFile: repositoryRoot + "/" + output.path, atomically: true, encoding: .utf8)
+      print(output.said)
     }
   }
 }
@@ -36,6 +49,6 @@ let lucidePath = "swift/Sources/CiderIcons/Lucide.generated.swift"
 let repositoryRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().path
 
-struct SpecError: Error, CustomStringConvertible {
+struct SpecError: Error, Equatable, CustomStringConvertible {
   let description: String
 }

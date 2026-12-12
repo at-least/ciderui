@@ -4,10 +4,11 @@ import TypedHTML
 @main
 enum WriteExamples {
   static func main() throws {
-    for example in everyExample {
-      try example.markup().write(
-        to: repositoryRoot.appendingPathComponent(example.path), atomically: true,
-        encoding: .utf8)
+    // Every example is made before any is written, so a throw leaves components/ as it was.
+    let markups = try everyExample.map { (path: $0.path, text: try $0.markup()) }
+    for markup in markups {
+      try markup.text.write(
+        to: repositoryRoot.appendingPathComponent(markup.path), atomically: true, encoding: .utf8)
     }
     print("wrote \(everyExample.count) examples under components/")
   }

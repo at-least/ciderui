@@ -10,15 +10,15 @@ private let checkedTypes: Set<String> = [
 
 /// Each parameter of a checked type the init's text, or a `Self.<name>(` function it calls, checks by name: its label,
 /// the name it is read by and its type.
-func uncheckedParameters(of partInit: PartInit, in source: String) throws -> [(
+func uncheckedParameters(of partInit: PartInit, in file: SourceFile) throws -> [(
   label: String, name: String, type: String
 )] {
-  let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
+  let lines = file.text.split(separator: "\n", omittingEmptySubsequences: false)
   var text = partInit.text
   for call in partInit.text.matches(of: #/Self\.(\w+)\(/#) {
     let opener = "static func \(call.output.1)("
     if let place = lines.firstIndex(where: { $0.contains(opener) }) {
-      text += "\n" + declaration(in: lines, at: place)
+      text += "\n" + (try declaration(in: lines, at: place, of: file.path))
     }
   }
   return try partInit.parameters.filter { checkedTypes.contains($0.type) }.compactMap { parameter in
@@ -38,25 +38,17 @@ func uncheckedParameters(of partInit: PartInit, in source: String) throws -> [(
 
 @Test(arguments: ["CiderSite", "CiderConsole", "CiderIcons"])
 func eachValueAPageGivesAPartIsCheckedUnderItsParametersName(module: String) throws {
-  let folder = repositoryRoot + "/swift/Sources/" + module
-  let names = try FileManager.default.contentsOfDirectory(atPath: folder)
-    .filter {
-      $0.hasSuffix(".swift") && !$0.hasSuffix(".generated.swift") && $0 != "Refusals.swift"
-    }
-    .sorted()
   var misses: [String] = []
-  for file in names {
-    let source = try String(contentsOfFile: folder + "/" + file, encoding: .utf8)
+  for file in try partFiles(of: module, root: repositoryRoot) {
     var types: Set<String> = []
-    for partInit in try partInits(in: source, types: &types) {
-      let part = partInit.type.replacing(#/<.*>/#, with: "")
-      for miss in try uncheckedParameters(of: partInit, in: source) {
+    for partInit in try partInits(in: file, types: &types) {
+      for miss in try uncheckedParameters(of: partInit, in: file) {
         let fix =
           miss.type == "[Class]"
-          ? "site.requirePageClasses(\(miss.name), named: \"\(part) \(miss.label)\")"
-          : "site.check(\(miss.name), named: \"\(part) \(miss.label)\")"
+          ? "site.requirePageClasses(\(miss.name), named: \"\(partInit.type) \(miss.label)\")"
+          : "site.check(\(miss.name), named: \"\(partInit.type) \(miss.label)\")"
         misses.append(
-          "swift/Sources/\(module)/\(file):\(partInit.line): \(part)'s init checks no \(miss.label) (\(miss.type)): add `\(fix)` before it builds an element"
+          "\(file.path):\(partInit.line): \(partInit.type)'s init checks no \(miss.label) (\(miss.type)): add `\(fix)` before it builds an element"
         )
       }
     }
