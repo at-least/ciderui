@@ -110,19 +110,14 @@ public struct ConsoleTableCell: PhrasingPart {
     let site = CallSite(fileID: fileID, line: line)
     var words: [any Phrasing] = []
     if let href {
-      // Decision 74: a record of a blank name still links, its href the words, so the row keeps its way and a name.
-      let text = label.allSatisfy(\.isWhitespace) ? Self.text(of: href) : label
+      // Decision 74: a record of a blank name still links, its words the table's mark for none (decision 97), so the
+      // row keeps its way and the link a name.
+      let text = label.allSatisfy(\.isWhitespace) ? "—" : label
       words.append(
         A(href: href, class: [Kit.tableLink], children: [text], fileID: fileID, line: line))
     } else if !label.isEmpty {
       words.append(label)
     }
     content = words + site.optionalSpan(Kit.tableDetail, words: detail)
-  }
-
-  /// TypedHTML gives a `URLValue`'s text to no reader but its element (decision 92): its one stored `value`, read by
-  /// reflection and held by `consoleDataRendersWhateverItIs`'s cell of no label.
-  private static func text(of href: URLValue) -> String {
-    Mirror(reflecting: href).children.first { $0.label == "value" }?.value as? String ?? ""
   }
 }
