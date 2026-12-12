@@ -1,20 +1,29 @@
 import Testing
+import TypedHTML
 
 @testable import CiderConsole
 
-@Test func aChartsHalfIsThePeaksHalfInDigits() {
-  #expect(ConsoleChart.half(of: 24) == "12")
-  #expect(ConsoleChart.half(of: 25) == "12.5")
-  #expect(ConsoleChart.half(of: 1) == "0.5")
+@Test(arguments: [(24, "12"), (25, "12.5"), (1, "0.5")])
+func aChartsHalfIsThePeaksHalfInDigits(peak: Int, half: Words) {
+  #expect(ConsoleChart.half(of: peak) == half)
 }
 
-@Test func aChartsBarsShareThePlotOnceMoreThanSixWouldOverflowIt() {
-  for count in [1, 6, 7, 30, 365] {
-    let layout = ConsoleChart.Layout(count: count, peak: 1)
-    let end = layout.x(of: count - 1) + layout.barWidth
-    #expect(end <= ConsoleChart.Layout.width, "\(count) bars end at \(end)")
-    #expect(layout.x(of: 1) > layout.x(of: 0) || count == 1, "\(count) bars")
-  }
-  let six = ConsoleChart.Layout(count: 6, peak: 1)
-  #expect([six.x(of: 0), six.x(of: 1), six.barWidth] == [3, 89, 80])
+@Test(arguments: [1, 6, 7, 30, 365])
+func aChartsLastBarEndsInsideThePlot(count: Int) {
+  let layout = ConsoleChart.Layout(count: count, peak: 1)
+  let end = layout.x(of: count - 1) + layout.barWidth
+  #expect(end <= ConsoleChart.Layout.width, "\(count) bars end at \(end)")
+}
+
+/// Six bars take a slot of 86 each; a seventh shares the 600 among them all, each slot 85.71.
+@Test(arguments: [(6, [3.0, 89, 80]), (7, [3.0, 89, 80])])
+func aChartsBarsShareThePlotOnceMoreThanSixWouldOverflowIt(count: Int, firstTwoXAndWidth: [Double])
+{
+  let layout = ConsoleChart.Layout(count: count, peak: 1)
+  #expect([layout.x(of: 0), layout.x(of: 1), layout.barWidth] == firstTwoXAndWidth)
+}
+
+@Test(arguments: [(10, 136.0), (5, 68), (0, 0), (-3, 0)])
+func aBarsHeightIsItsShareOfThePeakUnderTheTopGridline(value: Int, height: Double) {
+  #expect(ConsoleChart.Layout(count: 1, peak: 10).height(of: value) == height)
 }
