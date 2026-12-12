@@ -2,20 +2,19 @@ import CiderLintRules
 import Foundation
 
 // CiderLint's tool: each Swift file named is read and its findings printed as the compiler's errors, so a site's
-// build fails on them.
-var failed = false
+// build fails on them. Every file is read before any is judged, so an unreadable one stops the run with its error
+// alone.
+var sources: [(path: String, text: String)] = []
 for path in CommandLine.arguments.dropFirst() {
-  let source: String
   do {
-    source = try String(contentsOfFile: path, encoding: .utf8)
+    sources.append((path, try String(contentsOfFile: path, encoding: .utf8)))
   } catch {
     FileHandle.standardError.write(Data("ciderui-lint: \(path): \(error)\n".utf8))
     exit(2)
   }
-  for finding in siteFindings(source) {
-    FileHandle.standardError.write(
-      Data("\(path):\(finding.line): error: \(finding.problem): \(finding.fix)\n".utf8))
-    failed = true
-  }
 }
-exit(failed ? 1 : 0)
+let lines = sources.flatMap { source in
+  siteFindings(source.text).map { "\(source.path):\($0.line): error: \($0.problem): \($0.fix)\n" }
+}
+FileHandle.standardError.write(Data(lines.joined().utf8))
+exit(lines.isEmpty ? 0 : 1)
