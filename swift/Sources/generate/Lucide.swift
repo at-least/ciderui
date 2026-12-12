@@ -186,7 +186,7 @@ func swiftValue(_ text: String, as kind: LucideValue) -> String? {
   case .length:
     return swiftValue(text, as: .number).map { ".number(\($0))" }
   case .string:
-    return text.contains(where: { "\"\\#".contains($0) }) ? nil : "\"\(text)\""
+    return text.contains(where: { "\"\\#\n\r".contains($0) }) ? nil : "\"\(text)\""
   case .paint:
     switch text {
     case "currentColor": return ".currentColor"
