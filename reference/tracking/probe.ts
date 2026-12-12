@@ -49,16 +49,18 @@ import {
 } from "./tracking.ts";
 import type { BrowserName, Mode } from "./tracking.ts";
 
-function font(): { stack: string; families: string[] } {
+// the kit's font stack and its names, read from the tree's tokens.css
+function readFont(): { stack: string; families: string[] } {
   return fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
 }
 
-// the mode's script, called with its arguments, as an expression whose value is a promise of the result
-function expression(mode: Mode): string {
+// the mode's script, read from <mode>.js and called with its arguments (verify's font and inter's face read from the
+// tree), as an expression whose value is a promise of the result
+function readExpression(mode: Mode): string {
   const sizes = scale.map(({ size }) => size);
   const args: Record<Mode, () => unknown[]> = {
     measure: () => [sizes, weights, sample],
-    verify: () => [scaleArgument(), tableArgument(tracking), weights, sample, font().families],
+    verify: () => [scaleArgument(), tableArgument(tracking), weights, sample, readFont().families],
     inter: () => [
       scaleArgument(),
       tableArgument(tracking),
@@ -133,9 +135,9 @@ async function viaSafari(name: "safari" | "ios", expr: string): Promise<Read> {
   });
 }
 
-// the analysis's font: the stack and its names, which verify alone reads
-function fontOf(mode: Mode): { stack: string; families: string[] } {
-  return mode === "verify" ? font() : { stack: "", families: [] };
+// the analysis's font: the stack and its names, which verify alone reads, from the tree
+function readFontOf(mode: Mode): { stack: string; families: string[] } {
+  return mode === "verify" ? readFont() : { stack: "", families: [] };
 }
 
 async function run(name: BrowserName, mode: Mode): Promise<boolean> {
@@ -144,21 +146,21 @@ async function run(name: BrowserName, mode: Mode): Promise<boolean> {
       `tracking: ${name} is read on Linux, the records' control: docker run --rm --ipc=host -v "$PWD:/src/ciderui" -w /src/ciderui <the image scripts/pw.ts names> node reference/tracking/probe.ts run ${name} ${mode}`,
     );
   }
-  const expr = expression(mode);
+  const expr = readExpression(mode);
   const read = name === "safari" || name === "ios" ? await viaSafari(name, expr) : await viaPlaywright(name, expr);
   const got: unknown = JSON.parse(read.json);
   if (typeof got !== "object" || got === null || Array.isArray(got)) {
     throw new Error(`${mode}() gave no object`);
   }
   writeFileSync(join(resultsDir, `${name}-${mode}.json`), recordText(read.label, new Date().toISOString(), got));
-  const { pass, report } = analysis(mode, read.label, parseResult(got, `${name} ${mode}`), fontOf(mode));
+  const { pass, report } = analysis(mode, read.label, parseResult(got, `${name} ${mode}`), readFontOf(mode));
   process.stdout.write(report);
   return pass;
 }
 
 function reanalyze(name: BrowserName, mode: Mode): boolean {
   const measured = load(resultsDir, `${name}-${mode}`);
-  const { pass, report } = analysis(mode, measured.browser, measured, fontOf(mode));
+  const { pass, report } = analysis(mode, measured.browser, measured, readFontOf(mode));
   process.stdout.write(report);
   return pass;
 }

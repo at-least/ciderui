@@ -8,7 +8,7 @@ export const here = import.meta.dirname;
 export const resultsDir = join(here, "results");
 export const tablePath = join(here, "table.ts");
 
-export interface ScaleEntry {
+interface ScaleEntry {
   readonly size: number;
   readonly cut: "Text" | "Display";
   readonly letterSpacing: number;
@@ -56,7 +56,7 @@ export const tolerance = 0.003;
 // browser has: -apple-system in Safari, BlinkMacSystemFont in Chrome, which has no -apple-system) at ciderui's
 // letter-spacing within 0.0015em per character of apple.com's text (the table averages two weights and two browsers;
 // at 56px 0.0015em is 0.08px a character); each name read beside it, system-ui too, which derived it
-export const verifyTolerance = 0.0015;
+const verifyTolerance = 0.0015;
 
 // tokens.css's --cui-font, and the names verify reads: the three system names, then the stack itself
 export function fontStack(tokensCSS: string): { stack: string; families: string[] } {
@@ -165,11 +165,11 @@ export function find(result: Result, size: number, weight: number): Row {
 
 const sampleCharacters = Array.from(sample).length;
 
-export function emDelta(pxDelta: number, size: number): number {
+function emDelta(pxDelta: number, size: number): number {
   return pxDelta / (sampleCharacters * size);
 }
 
-export function cutDelta(row: Row, cut: ScaleEntry["cut"]): number {
+function cutDelta(row: Row, cut: ScaleEntry["cut"]): number {
   return emDelta(row.sys - (cut === "Text" ? row.text : row.display), row.size);
 }
 
@@ -186,7 +186,7 @@ export function padEnd(text: string, width: number): string {
   return text + " ".repeat(Math.max(0, width - Array.from(text).length));
 }
 
-export interface Analysis {
+interface Analysis {
   readonly pass: boolean;
   readonly report: string;
 }
@@ -312,12 +312,12 @@ export function analysis(
   }
 }
 
-export interface Tracking {
+interface Tracking {
   readonly size: number;
   readonly em: number;
 }
 
-export interface Derived {
+interface Derived {
   readonly rows: readonly Tracking[];
   readonly maxGap: number;
 }
@@ -353,7 +353,7 @@ export function tableText(rows: readonly Tracking[]): string {
 }
 
 // what MEASURED.md's tables are made from: Safari's, Chrome's and iOS's measure runs and Safari's inter run
-export interface TableRuns {
+interface TableRuns {
   readonly safari: Result;
   readonly chrome: Result;
   readonly ios: Result;

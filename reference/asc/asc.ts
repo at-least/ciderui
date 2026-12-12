@@ -320,15 +320,19 @@ export function tokensRecord(read: Read, literals: ReadonlySet<string>): string 
   ].join("\n");
 }
 
-// the records written from what the page handed back, into dir, once it passes: its lines (the verdict, what was
-// written or that nothing was) and whether it passed
-export async function save(
+// what the page handed back judged, and the record its readers read made of it where it passes: the lines to print
+// (the verdict, or that nothing is to be written) and the record's path in dir and text, where a reader reads it
+function recordOf(
   name: string,
   spec: Spec,
   file: unknown,
   reads: Reads,
   dir: string,
-): Promise<{ pass: boolean; lines: string[] }> {
+): {
+  readonly pass: boolean;
+  readonly lines: string[];
+  readonly record?: { readonly path: string; readonly text: string };
+} {
   if (!isObject(file)) {
     throw new Error(`${name}: what the page handed back is no object`);
   }
@@ -342,7 +346,26 @@ export async function save(
   if (text === undefined) {
     return { pass: true, lines: [verdict.ok, `${name}: no look table or sweep reads it: nothing written`] };
   }
-  const path = join(dir, `${"tokens" in spec ? "tokens" : name}.ts`);
-  await writeRecord(path, text);
-  return { pass: true, lines: [verdict.ok, `${name}: wrote ${path}`] };
+  return {
+    pass: true,
+    lines: [verdict.ok],
+    record: { path: join(dir, `${"tokens" in spec ? "tokens" : name}.ts`), text },
+  };
+}
+
+// recordOf's record written, where there is one: its lines (the verdict, what was written or that nothing was) and
+// whether it passed
+export async function save(
+  name: string,
+  spec: Spec,
+  file: unknown,
+  reads: Reads,
+  dir: string,
+): Promise<{ pass: boolean; lines: string[] }> {
+  const { pass, lines, record } = recordOf(name, spec, file, reads, dir);
+  if (record === undefined) {
+    return { pass, lines };
+  }
+  await writeRecord(record.path, record.text);
+  return { pass, lines: [...lines, `${name}: wrote ${record.path}`] };
 }

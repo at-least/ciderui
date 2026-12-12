@@ -26,7 +26,7 @@ import {
   verify,
   wrongPage,
 } from "./asc.ts";
-import { cookieOf } from "./probe.ts";
+import { commandOf, cookieOf } from "./probe.ts";
 import { tokens as tokensRecorded } from "./records/tokens.ts";
 import { specs } from "./pages.ts";
 import type { Spec } from "./pages.ts";
@@ -277,4 +277,16 @@ test("a result whose browser names no full version and OS is refused, so a recor
   assert.deepEqual(verify("overview", probeSpec, { ...old, sha256: digest(canonical(old)) }), {
     fails: ['browser Chrome/154.0.0.0 is not "chrome <full version> on <os>": run the reader as it is now'],
   });
+});
+
+test("the probe's arguments name a command, none, or too many", () => {
+  assert.deepEqual(commandOf(["--login"]), { kind: "login" });
+  assert.deepEqual(commandOf(["--run", "apps"]), { kind: "run", name: "apps" });
+  assert.deepEqual(commandOf(["--save", "apps", "a.json"]), { kind: "save", name: "apps", file: "a.json" });
+  assert.deepEqual(commandOf(["apps"]), { kind: "script", name: "apps" });
+  assert.equal(commandOf([]), undefined);
+  assert.equal(commandOf(["--login", "apps"]), undefined);
+  assert.equal(commandOf(["--run"]), undefined);
+  assert.equal(commandOf(["--save", "apps"]), undefined);
+  assert.throws(() => commandOf(["--save", "apps", "a.json", "b"]), /^Error: usage: node reference\/asc\/probe.ts/);
 });

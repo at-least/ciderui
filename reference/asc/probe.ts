@@ -184,8 +184,8 @@ async function run(name: string, spec: Spec): Promise<unknown> {
   }
 }
 
-async function saved(name: string, spec: Spec, file: unknown): Promise<boolean> {
-  const { pass, lines } = await save(name, spec, file, readsIn(root), recordsDir);
+// a save's lines printed; whether it passed
+function report({ pass, lines }: { readonly pass: boolean; readonly lines: readonly string[] }): boolean {
   for (const line of lines) {
     console.log(line);
   }
@@ -194,28 +194,61 @@ async function saved(name: string, spec: Spec, file: unknown): Promise<boolean> 
 
 const usage = "usage: node reference/asc/probe.ts --login | --run <spec> | <spec> | --save <spec> <file>";
 
-async function main(args: readonly string[]): Promise<boolean> {
+type Command =
+  | { readonly kind: "login" }
+  | { readonly kind: "run"; readonly name: string }
+  | { readonly kind: "save"; readonly name: string; readonly file: string }
+  | { readonly kind: "script"; readonly name: string };
+
+// the command the arguments name, or undefined where they name none (the usage is printed); an argument past the
+// last refused
+export function commandOf(args: readonly string[]): Command | undefined {
   const [verb, name, file, ...rest] = args;
   if (rest.length > 0) {
     throw new Error(usage);
   }
   if (verb === "--login" && name === undefined) {
-    await login();
-    return true;
+    return { kind: "login" };
   }
   if (verb === "--run" && name !== undefined && file === undefined) {
-    const spec = specOf(name);
-    return saved(name, spec, await run(name, spec));
+    return { kind: "run", name };
   }
   if (verb === "--save" && name !== undefined && file !== undefined) {
-    return saved(name, specOf(name), JSON.parse(readFileSync(file, "utf8")));
+    return { kind: "save", name, file };
   }
   if (verb !== undefined && !verb.startsWith("--") && name === undefined) {
-    console.log(`await ${pageCall(verb, specOf(verb))}`);
-    return true;
+    return { kind: "script", name: verb };
   }
-  console.error(usage);
-  process.exit(2);
+  return undefined;
+}
+
+async function main(args: readonly string[]): Promise<boolean> {
+  const command = commandOf(args);
+  switch (command?.kind) {
+    case "login":
+      await login();
+      return true;
+    case "run": {
+      const spec = specOf(command.name);
+      return report(await save(command.name, spec, await run(command.name, spec), readsIn(root), recordsDir));
+    }
+    case "save":
+      return report(
+        await save(
+          command.name,
+          specOf(command.name),
+          JSON.parse(readFileSync(command.file, "utf8")),
+          readsIn(root),
+          recordsDir,
+        ),
+      );
+    case "script":
+      console.log(`await ${pageCall(command.name, specOf(command.name))}`);
+      return true;
+    case undefined:
+      console.error(usage);
+      process.exit(2);
+  }
 }
 
 if (import.meta.main) {

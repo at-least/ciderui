@@ -17,6 +17,7 @@ const html = `<!doctype html><html><head><style>
 </body></html>`;
 
 test("the probe reads a page's probes at each width, forces a state, and names what matched nothing", async ({
+  browser,
   browserName,
 }) => {
   test.skip(browserName !== "chromium", "the probe reads in Chromium, through its DevTools protocol");
@@ -32,7 +33,7 @@ test("the probe reads a page's probes at each width, forces a state, and names w
       { name: "gone", select: ".nothing", props: ["color"], widths: [390] },
     ],
   };
-  const { raw, nulls } = await measure(page);
+  const { raw, nulls } = await measure(browser, page);
   expect(Object.keys(raw)).toEqual(["url", "finalUrl", "browser", "date", "widths"]);
   const widths = raw["widths"];
   expect(typeof widths === "object" && widths !== null ? Object.keys(widths) : []).toEqual(["390", "900"]);

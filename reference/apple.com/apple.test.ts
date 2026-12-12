@@ -7,7 +7,18 @@ import { root } from "../../test/harness/parts.ts";
 import { readsIn } from "../records.ts";
 import { ident, pageRecord, readingOf, recordsDir } from "./apple.ts";
 import { specs } from "./pages.ts";
-import { actionAt, actionOf, domNode, find, keyframeNulls, lines, pageFunctions, specOf, strip } from "./probe.ts";
+import {
+  actionAt,
+  actionOf,
+  domNode,
+  find,
+  keyframeNulls,
+  lines,
+  pageFunctions,
+  specOf,
+  strip,
+  widthsOf,
+} from "./probe.ts";
 import type { Action } from "./probe.ts";
 import { at, attr, defaultWidths, given, pick, touched } from "./spec.ts";
 import type { Page, Probe } from "./spec.ts";
@@ -16,7 +27,7 @@ test("every spec builds, names a url and probes, and reads each probe at one of 
   for (const [name, build] of Object.entries(specs)) {
     const page = build();
     assert.ok(page.url !== "" && page.probes.length > 0, `${name}: no url or no probes`);
-    const widths = page.widths ?? defaultWidths;
+    const widths = widthsOf(page);
     for (const probe of page.probes) {
       assert.ok(
         probe.widths === undefined || probe.widths.some((width) => widths.includes(width)),
@@ -273,4 +284,18 @@ test("a page is named by its spec, and the report names a keyframes rule the pag
     "NULL 390px row: @keyframes rise not found",
     "own: 1 probes at 1600, 1200, 900, 390px, 1 null; chromium 151 on linux; https://example.com/",
   ]);
+});
+
+test("an empty list of widths is refused, a page's and a probe's alike, and none read is every one", () => {
+  const page: Page = { url: "https://example.com/", probes: [{ name: "a", select: "a" }] };
+  assert.deepEqual(widthsOf(page), defaultWidths);
+  assert.deepEqual(widthsOf({ ...page, widths: [390] }), [390]);
+  assert.throws(
+    () => widthsOf({ ...page, widths: [] }),
+    /^Error: https:\/\/example\.com\/: widths: \[\] reads at no width/,
+  );
+  assert.throws(
+    () => widthsOf({ ...page, probes: [{ name: "a", select: "a", widths: [] }] }),
+    /^Error: probe a: widths: \[\] reads at no width/,
+  );
 });

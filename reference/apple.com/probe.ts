@@ -29,7 +29,7 @@
 //   - touch: the DevTools protocol's emulation before a reload makes (hover: none) match; the run fails if
 //     (hover: hover) still matches.
 import { chromium } from "@playwright/test";
-import type { CDPSession, Frame, Page as Window } from "@playwright/test";
+import type { Browser, CDPSession, Frame, Page as Window } from "@playwright/test";
 import { chromiumArgs } from "../../test/harness/page.ts";
 import { root } from "../../test/harness/parts.ts";
 import { readsIn, writeRecord } from "../records.ts";
@@ -120,9 +120,12 @@ const watchAnimations = `(within) => {
   window.cuiWatch = setInterval(look, 4);
 }`;
 
+// the first element s finds in root or a shadow root in it, or null: the page functions below each hold a copy, as a
+// function sent to the page carries no other
+const walk = `(root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null`;
+
 const read = `(probe) => {
-  // in the document or a shadow root in it
-  const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
+  const walk = ${walk};
   const el = walk(document, '[data-cui-probe]');
   const cs = getComputedStyle(el, probe.pseudo ?? null);
   const out = { styles: {} };
@@ -174,7 +177,7 @@ const still = `*, *::before, *::after { transition: none !important; }`;
 
 // a document's style does not reach into a shadow root: one there too
 const stillInShadow = `() => {
-  const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
+  const walk = ${walk};
   const root = walk(document, '[data-cui-state]').getRootNode();
   if (root === document) return;
   const still = document.createElement('style');
@@ -186,7 +189,7 @@ const stillInShadow = `() => {
 // the state's last change must land while transitions are still off, or it starts one that a later probe reads in
 // flight: flush, then remove
 const unstill = `() => {
-  const walk = (root, s) => root.querySelector(s) ?? [...root.querySelectorAll('*')].filter(e => e.shadowRoot).map(e => walk(e.shadowRoot, s)).find(Boolean) ?? null;
+  const walk = ${walk};
   void document.body.offsetHeight;
   for (let still; (still = walk(document, '[data-cui-still]'));) still.remove();
 }`;
@@ -365,7 +368,7 @@ export function keyframeNulls(entry: Readonly<Record<string, unknown>>): string[
 
 // a probe that read nothing where the page was asked for it, or a keyframes rule it names that the page's stylesheets
 // lack
-export interface Null {
+interface Null {
   readonly width: number;
   readonly probe: Probe;
   readonly keyframes?: string;
@@ -394,7 +397,7 @@ class Reading {
     await this.settle(this.page.settle ?? 800);
     const got: Record<string, unknown> = {};
     for (const probe of this.page.probes) {
-      if (probe.widths !== undefined && probe.widths.length > 0 && !probe.widths.includes(width)) {
+      if (probe.widths !== undefined && !probe.widths.includes(width)) {
         continue;
       }
       const frame = frameOf(this.session, probe);
@@ -588,12 +591,33 @@ async function prepare(window: Window, page: Page): Promise<Session> {
   return { window, devTools, touch };
 }
 
-// the page read: its reading as the page's functions handed it back, and the probes that matched nothing
-export async function measure(page: Page): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[] }> {
+// the page's widths, its own or the default ones; a page's or a probe's empty list refused, as a probe's would read at
+// every width and a page's at none
+export function widthsOf(page: Page): readonly number[] {
+  const empty = [page, ...page.probes].find((one) => one.widths?.length === 0);
+  if (empty !== undefined) {
+    throw new Error(
+      `${"name" in empty ? `probe ${empty.name}` : page.url}: widths: [] reads at no width: name the widths, or leave widths out for every width`,
+    );
+  }
+  return page.widths ?? defaultWidths;
+}
+
+// the browser a page is read in: Playwright's Chromium, or Google Chrome where the page names it
+function launchFor(page: Page): Promise<Browser> {
+  return chromium.launch(page.browser === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
+}
+
+// the page read in a window of browser (launchFor's), closed after: its reading as the page's functions handed it
+// back, and the probes that matched nothing
+export async function measure(
+  browser: Browser,
+  page: Page,
+): Promise<{ raw: Record<string, unknown>; nulls: readonly Null[] }> {
   const browserName = page.browser ?? "chromium";
-  const browser = await chromium.launch(browserName === "chrome" ? { channel: "chrome" } : { args: [...chromiumArgs] });
+  const widths = widthsOf(page);
+  const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   try {
-    const window = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await window.goto(page.url, { waitUntil: "load", timeout: 120_000 });
     const session = await prepare(window, page);
     const final = new URL(window.url());
@@ -603,7 +627,7 @@ export async function measure(page: Page): Promise<{ raw: Record<string, unknown
       await window.waitForTimeout(page.wait);
     }
     const byWidth = new Map<number, Record<string, unknown>>();
-    for (const width of page.widths ?? defaultWidths) {
+    for (const width of widths) {
       byWidth.set(width, await reading.atWidth(width));
     }
     return {
@@ -619,7 +643,7 @@ export async function measure(page: Page): Promise<{ raw: Record<string, unknown
       nulls: reading.nulls,
     };
   } finally {
-    await browser.close();
+    await window.close();
   }
 }
 
@@ -631,7 +655,7 @@ export function lines(
   raw: Readonly<Record<string, unknown>>,
   nulls: readonly Null[],
 ): string[] {
-  const widths = (page.widths ?? defaultWidths).join(", ");
+  const widths = widthsOf(page).join(", ");
   return [
     ...nulls.map(({ width, probe, keyframes }) =>
       keyframes === undefined
@@ -652,7 +676,8 @@ export function specOf(name: string | undefined): Page {
 
 async function main(name: string | undefined): Promise<boolean> {
   const page = specOf(name);
-  const { raw, nulls } = await measure(page);
+  const browser = await launchFor(page);
+  const { raw, nulls } = await measure(browser, page).finally(() => browser.close());
   const report = lines(name ?? "", page, raw, nulls);
   const probes = readsIn(root).apple.get(ident(name ?? ""));
   if (probes === undefined) {

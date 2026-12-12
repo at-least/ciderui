@@ -11,7 +11,7 @@ export const recordsDir = join(here, "records");
 // shapes), which no check compares
 export type Style = string | { readonly viewBox: string | null; readonly shapes: readonly unknown[] };
 
-export interface Entry {
+interface Entry {
   readonly styles: ReadonlyMap<string, Style>;
   readonly states: ReadonlyMap<string, ReadonlyMap<string, Style>>;
   readonly box?: { readonly width: number; readonly height: number; readonly top?: number; readonly left?: number };

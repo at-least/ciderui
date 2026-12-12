@@ -33,8 +33,12 @@ function add(read: Map<string, Set<string>>, page: string, probe: string): void 
   read.set(page, probes);
 }
 
-// what one reader reads, added to reads; a call of a page it imports from nowhere a record is refused, naming the import to write
-export function readsOf(file: string, text: string, reads: Reads): void {
+const noReads = (): Reads => ({ apple: new Map(), asc: new Map(), tokens: new Set() });
+
+// what one reader reads, the file's text given; a call of a page it imports from nowhere a record is refused, naming the
+// import to write
+export function readsOf(file: string, text: string): Reads {
+  const reads = noReads();
   const imported = {
     apple: new Set<string>(),
     tokens: new Set<string>(),
@@ -71,6 +75,7 @@ export function readsOf(file: string, text: string, reads: Reads): void {
       reads.tokens.add(name);
     }
   }
+  return reads;
 }
 
 function files(dir: string, skip: string): string[] {
@@ -83,13 +88,23 @@ function files(dir: string, skip: string): string[] {
   });
 }
 
-// what every reader in the repository at root reads
+// what every reader in the repository at root reads, read from its files
 export function readsIn(root: string): Reads {
-  const reads: Reads = { apple: new Map(), asc: new Map(), tokens: new Set() };
+  const reads = noReads();
   const harness = join(root, "test", "harness");
   for (const dir of ["components", "test"]) {
     for (const file of files(join(root, dir), harness)) {
-      readsOf(relative(root, file), readFileSync(file, "utf8"), reads);
+      const one = readsOf(relative(root, file), readFileSync(file, "utf8"));
+      for (const source of ["apple", "asc"] as const) {
+        for (const [page, probes] of one[source]) {
+          for (const probe of probes) {
+            add(reads[source], page, probe);
+          }
+        }
+      }
+      for (const token of one.tokens) {
+        reads.tokens.add(token);
+      }
     }
   }
   return reads;
