@@ -5,31 +5,51 @@ import Testing
 
 @testable import generate
 
-@Test func theSiteStylesheetIsDistSiteCSS() throws {
+@Test func theSiteStylesheetIsWhatTheGeneratorWritesNow() throws {
   let sheet = try #require(stylesheets.first { $0.set == "site" })
   let css = try repositoryFile(sheet.distPath)
   let got = try repositoryFile(sheet.generatedPath)
   // a Bool, so a failure prints the fix and not both stylesheets
   let isFresh = got == sheet.source(css: css)
-  #expect(
-    isFresh,
-    "\(sheet.generatedPath) is not \(sheet.distPath): run npm run generate")
-  let isDist = SiteStylesheet.text == css
-  #expect(
-    isDist,
-    "SiteStylesheet.text is not \(sheet.distPath) as the compiler reads the generated literal")
+  #expect(isFresh, "\(sheet.generatedPath) is not \(sheet.distPath): run swift run generate")
 }
 
-@Test func aStylesheetsDelimiterOutgrowsEveryHashRunInIt() {
-  let source = Stylesheet(set: "site", module: "CiderSite", type: "SiteStylesheet").source(
-    css: "a\"##b\\#c")
-  #expect(source.contains("text = ###\"\"\"\n"))
-  #expect(source.hasSuffix("\n\"\"\"###\n}\n"))
+private let siteSheet = Stylesheet(set: "site", module: "CiderSite", type: "SiteStylesheet")
+
+/// A raw string is closed by `"` and an escape opened by `\`, each followed by its delimiter's `#`s.
+@Test(arguments: [("a{}", "#"), ("a\"##b\\#c", "###"), (##"a\#b"##, "##")])
+func aStylesheetsDelimiterOutgrowsEveryHashRunInIt(css: String, hashes: String) {
+  let source = siteSheet.source(css: css)
+  #expect(source.contains("text = \(hashes)\"\"\"\n"))
+  #expect(source.hasSuffix("\n\"\"\"\(hashes)\n}\n"))
 }
 
-@Test func theHashIsFNV1a64() {
-  #expect(fnv1a("") == "cbf29ce484222325")
-  #expect(fnv1a("a") == "af63dc4c8601ec8c")
+@Test func aStylesheetsPathCarriesItsTextsHash() {
+  #expect(siteSheet.source(css: "a{}").contains(#"path = "/ciderui/site.e73eac19055c18d8.css""#))
+}
+
+@Test func aStylesheetsGzippedLiteralIsItsTextGzipped() {
+  #expect(siteSheet.source(css: "a{}").contains("[\n\(byteRows(gzip("a{}")))\n"))
+}
+
+@Test func theBytesAreWrittenSixteenToALineInTwoHexDigits() {
+  #expect(
+    byteRows(Array(0...16)) == """
+          0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
+          0x10,
+      """)
+}
+
+@Test(arguments: [
+  ("", "cbf29ce484222325"), ("a", "af63dc4c8601ec8c"), ("10", "07f89207b4ba08a4"),
+])
+func theHashIsFNV1a64InSixteenDigits(text: String, hash: String) {
+  #expect(fnv1a(text) == hash)
+}
+
+struct GzipRefused: Error, CustomStringConvertible {
+  let status: Int32
+  var description: String { "gzip -dc exited \(status): the bytes are no gzip it reads" }
 }
 
 /// What the system's gzip reads from `bytes`, which it checks against their CRC-32 and length.
@@ -46,15 +66,18 @@ private func gunzipped(_ bytes: [UInt8]) throws -> String {
   try gzip.run()
   let data = output.fileHandleForReading.readDataToEndOfFile()
   gzip.waitUntilExit()
-  #expect(gzip.terminationStatus == 0, "gzip -dc exited \(gzip.terminationStatus)")
+  guard gzip.terminationStatus == 0 else { throw GzipRefused(status: gzip.terminationStatus) }
   return String(decoding: data, as: UTF8.self)
 }
 
-/// Decision 127: no text, one byte, the longest match over and over, matches past the window, and every byte value
-/// of UTF-8 text (the literal codes of 8 and 9 bits).
+/// Decision 127: no text, one byte, the longest match over and over, every byte value of UTF-8 text (the literal
+/// codes of 8 and 9 bits), and a repeat past the window, which is no match. The system's gzip is the decoder: what is
+/// tested is that another program reads these bytes, which bytes kept from one run could not say.
 @Test(arguments: [
   "", "a", String(repeating: "ab", count: 40_000),
   (0..<3_000).map { "\($0 * 7919 % 40_009)é→" }.joined(separator: ";"),
+  "abcdefghijklmnopqrstuvwxyz" + String(repeating: "-", count: 33_000)
+    + "abcdefghijklmnopqrstuvwxyz",
 ])
 func theGzipIsTheText(_ text: String) throws {
   #expect(try gunzipped(gzip(text)) == text)

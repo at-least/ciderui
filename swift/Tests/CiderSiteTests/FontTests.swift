@@ -1,22 +1,34 @@
-import CiderFonts
 import Foundation
 import Repository
 import Testing
 
+@testable import CiderFonts
 @testable import generate
 
-@Test func theFontsAreFontsFolder() throws {
+@Test func theFontsAreWhatTheGeneratorWritesNow() throws {
   let got = try repositoryFile(fontsPath)
   // a Bool, so a failure prints the fix and not both sources
   let isFresh = try got == fontsSource(readFonts(root: repositoryRoot))
   #expect(isFresh, "\(fontsPath) is not fonts/: run swift run generate")
-  // the six faces' lengths leave each remainder by 3, so this reads every padding the decoder takes
-  for font in Font.all {
-    let name = URL(fileURLWithPath: font.path).lastPathComponent
-    let file = try Data(contentsOf: URL(fileURLWithPath: repositoryRoot + "/fonts/" + name))
-    let isFile = font.bytes == [UInt8](file)
-    #expect(isFile, "\(font.path) is not its file in fonts/ as the library decodes it")
-  }
+}
+
+/// Each remainder by 3 of a face's length: none, one byte and two, the last group read whole, of two or of three
+/// letters; `+` and `/` the last two values.
+@Test(arguments: [
+  ("YWJj", [0x61, 0x62, 0x63]), ("YQ==", [0x61]), ("YWI=", [0x61, 0x62]), ("+/8=", [0xfb, 0xff]),
+])
+func aFacesBase64IsDecodedToItsBytes(base64: String, bytes: [UInt8]) {
+  #expect(Font.decoded(base64) == bytes)
+}
+
+@Test(arguments: Font.all.map(\.path))
+func eachFaceDecodesToItsFileInFonts(path: String) throws {
+  let font = try #require(Font.all.first { $0.path == path })
+  let name = URL(fileURLWithPath: font.path).lastPathComponent
+  let file = try Data(contentsOf: URL(fileURLWithPath: repositoryRoot + "/fonts/" + name))
+  // a Bool, so a failure names the face and not both files' bytes
+  let isFile = font.bytes == [UInt8](file)
+  #expect(isFile, "\(font.path) is not its file in fonts/ as the library decodes it")
 }
 
 @Test func theFontsAreEveryFontTheStylesheetsName() throws {

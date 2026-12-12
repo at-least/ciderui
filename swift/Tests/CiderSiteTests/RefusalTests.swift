@@ -50,7 +50,7 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
       Parameter(label: "fileID", type: "StaticString", defaultText: " = #fileID"),
       Parameter(label: "cell", type: "@escaping @Sendable (Row) -> (any Flow)?", defaultText: ""),
     ])
-  #expect(inits[1].parameters.map(\.type) == ["URLValue", "[Class: (Int, Int)]"])
+  #expect(inits.dropFirst().first?.parameters.map(\.type) == ["URLValue", "[Class: (Int, Int)]"])
 }
 
 @Test func aNestedTypesBareNameOfAnOuterTypeIsWrittenWhole() {
@@ -63,6 +63,41 @@ func theRefusalsAreWhatTheGeneratorWritesNow(module: String) throws {
       == #"action: GlobalNav.Action = .link("Action")"#)
   let kind = Parameter(label: "kind", type: "Kind?", defaultText: "")
   #expect(kind.written(qualifying: "GlobalNav.Link", types: types) == "kind: Kind?")
+}
+
+@Test func aNestedTypesOwnNameIsNotQualified() {
+  let types: Set<String> = [
+    "GlobalNav", "GlobalNav.Action", "GlobalNav.Link", "GlobalNav.Link.Action",
+  ]
+  let action = Parameter(label: "action", type: "Action", defaultText: "")
+  #expect(action.written(qualifying: "GlobalNav.Link", types: types) == "action: Action")
+}
+
+@Test func anInitAfterANestedTypeIsTheOuterTypes() throws {
+  var types: Set<String> = []
+  let inits = try partInits(
+    in: SourceFile(
+      path: "Part.swift",
+      text: """
+        public struct Part: FlowPart {
+          public struct Item: Sendable {
+            public init(label: Words) {
+            }
+          }
+
+          public init(items: [Item]) {
+          }
+        }
+        """), types: &types)
+  #expect(inits.map(\.type) == ["Part.Item", "Part"])
+}
+
+@Test func anInitOutsideATypeStopsTheGenerator() {
+  var types: Set<String> = []
+  #expect(throws: SpecError(description: "an init outside a type: public init(label: Words) {")) {
+    try partInits(
+      in: SourceFile(path: "Part.swift", text: "public init(label: Words) {\n}"), types: &types)
+  }
 }
 
 @Test func aGenericTypeIsNamedWithoutItsParameters() throws {
@@ -156,6 +191,70 @@ private let pillFile = SourceFile(
       """#)
 }
 
+/// The twins of one init of `file`'s text, under rules of no phrase and no substitution but `phrases`.
+private func twins(of text: String, phrases: [String: String] = [:]) throws -> String {
+  try Refusals(module: "Kit", imports: [], requiredPhrases: phrases, substitutions: [])
+    .source(files: [SourceFile(path: "Part.swift", text: text)])
+}
+
+@Test(arguments: [
+  ("Words", "label takes Words, not a String"), ("ID", "label takes an ID, not a String"),
+  ("URLValue", "label takes a URLValue, not a String"),
+  ("FormName", "label takes a FormName, not a String"),
+  ("LanguageTag", "label takes a LanguageTag, not a String"),
+])
+func eachValueMadeFromALiteralHasAStringTwinNamingItsType(type: String, message: String) throws {
+  let source = try twins(
+    of: """
+      public struct Part: FlowPart {
+        public init(label: \(type)) {
+        }
+      }
+      """)
+  #expect(source.contains("message: \"\(message)"))
+  #expect(source.contains("    label: String\n"))
+}
+
+@Test func anOptionalValueHasAnOptionalStringTwin() throws {
+  let source = try twins(
+    of: """
+      public struct Part: FlowPart {
+        public init(label: Words? = nil) {
+        }
+      }
+      """)
+  #expect(source.contains("    label: String?\n"))
+}
+
+@Test func oneAtLeastWrittenAsOneListHasATwin() throws {
+  let source = try twins(
+    of: """
+      public struct Nav: FlowPart {
+        public init(link: Link, otherLinks: [Link] = []) {
+        }
+      }
+      """, phrases: ["Nav.link": "the first Link"])
+  #expect(
+    source.contains(
+      """
+        @available(*, unavailable, message: "Nav takes link: the first and otherLinks: the rest, so it has one at least")
+        public init(
+          links: [Link]
+        ) {
+      """))
+}
+
+@Test func aParameterWithADefaultIsNotRequired() throws {
+  let source = try twins(
+    of: """
+      public struct Part: FlowPart {
+        public init(action: Action = .button()) {
+        }
+      }
+      """)
+  #expect(!source.contains("requires"))
+}
+
 @Test func aRequiredParameterWithNoPhraseStopsTheGenerator() {
   let rules = Refusals(
     module: "Kit", imports: ["TypedHTML"], requiredPhrases: [:],
@@ -188,11 +287,15 @@ private let pillFile = SourceFile(
   }
 }
 
-@Test(arguments: autocompletes.map(\.module))
-func theAutocompleteTokensAreWhatTheGeneratorWritesNow(module: String) throws {
-  let autocomplete = try #require(autocompletes.first { $0.module == module })
-  let got = try repositoryFile(autocomplete.generatedPath)
-  // a Bool, so a failure prints the fix and not both files
-  let isFresh = got == autocomplete.source
-  #expect(isFresh, "\(autocomplete.generatedPath) is stale: run swift run generate")
+@Test func aSubstitutionOfAnotherTypesLabelStopsTheGenerator() {
+  let rules = Refusals(
+    module: "Kit", imports: ["TypedHTML"], requiredPhrases: pillRules.requiredPhrases,
+    substitutions: pillRules.substitutions + [
+      Substitution(type: "Badge", label: "label", written: ["text: String"], message: "")
+    ])
+  #expect(
+    throws: SpecError(description: "Kit's substitutions name no parameter: [\"Badge.label\"]")
+  ) {
+    try rules.source(files: [pillFile])
+  }
 }

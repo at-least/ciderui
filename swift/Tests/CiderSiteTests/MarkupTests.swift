@@ -52,12 +52,18 @@ private func markup(of set: String) throws -> [(path: String, tags: [StartTag])]
   }
 }
 
-@Test func startTagsReadAQuotedGreaterThanAndABareAttribute() {
+@Test func startTagsReadAQuotedGreaterThanAndABareAttribute() throws {
   let tags = startTags(in: #"<p class="a [&>svg]:b c" hidden data-x="1"><svg/><br = x>t</p>"#)
   #expect(tags.map(\.name) == ["p", "svg", "br"])
-  #expect(tags[0].classes == ["a", "[&>svg]:b", "c"])
-  #expect(tags[0].attributes.map(\.name) == ["class", "hidden", "data-x"])
-  #expect(tags[0].attributes.last?.value == "1")
+  let p = try #require(tags.first)
+  #expect(p.classes == ["a", "[&>svg]:b", "c"])
+  #expect(p.attributes.map(\.name) == ["class", "hidden", "data-x"])
+  #expect(p.attributes.last?.value == "1")
+}
+
+struct NoKitClass: Error, CustomStringConvertible {
+  let folder: String
+  var description: String { "no stylesheet under \(folder) names a cui- class: was it moved?" }
 }
 
 /// The classes the stylesheets name (`.cui-x`, `@utility cui-x`) under `folder`, its comments left out.
@@ -80,7 +86,7 @@ private func classesNamed(in folder: String, depth: Int) throws -> Set<String> {
     names.formUnion(
       css.matches(of: /(?:\.|@utility\s+)(cui-[a-zA-Z0-9-]+)/).map { String($0.output.1) })
   }
-  #expect(!names.isEmpty, "no stylesheet under \(folder) names a cui- class: was it moved?")
+  guard !names.isEmpty else { throw NoKitClass(folder: folder) }
   return names
 }
 

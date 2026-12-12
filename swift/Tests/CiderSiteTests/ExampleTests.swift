@@ -1,6 +1,7 @@
 import Foundation
 import Repository
 import Testing
+import TypedHTML
 
 @testable import examples
 
@@ -30,4 +31,9 @@ func eachExampleIsCheckedAsAFragment(_ example: Example) throws {
     files.sorted() == (written + handWritten).sorted(),
     "an example file no fixture writes: add its fixture to swift/Sources/examples, or the file to handWritten with why"
   )
+}
+
+@Test func anExamplesMarkupIsEachNodeOnALineOfItsOwn() throws {
+  let example = Example(site: "part", id: "two") { [P(children: ["a"]), P(children: ["b"])] }
+  #expect(try example.markup() == "<p>a</p>\n<p>b</p>\n")
 }

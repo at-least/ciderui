@@ -56,3 +56,41 @@ func eachValueAPageGivesAPartIsCheckedUnderItsParametersName(module: String) thr
   }
   #expect(misses == [], "\(misses.joined(separator: "\n"))")
 }
+
+private func unchecked(_ text: String) throws -> [String] {
+  let file = SourceFile(path: "Part.swift", text: text)
+  var types: Set<String> = []
+  return try partInits(in: file, types: &types).flatMap {
+    try uncheckedParameters(of: $0, in: file).map(\.label)
+  }
+}
+
+@Test func aValueOfACheckedTypeTheInitDoesNotCheckIsFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(label: Words, id: ID?, class: [Class] = [], href: URLValue) {
+        site.check(label, named: "Part label")
+      }
+    }
+    """)
+  #expect(got == ["id", "class"])
+}
+
+@Test func aValueCheckedInTheInitOrAHelperItCallsIsNotFound() throws {
+  let got = try unchecked(
+    """
+    public struct Part: FlowPart {
+      public init(content message: Words, id: ID?, class: [Class] = []) {
+        site.check(message, named: "Part content")
+        site.requirePageClasses(`class`, named: "Part class")
+        Self.checkID(id)
+      }
+
+      static func checkID(_ id: ID?) {
+        site.check(id, named: "Part id")
+      }
+    }
+    """)
+  #expect(got == [])
+}
