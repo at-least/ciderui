@@ -13,7 +13,7 @@ private let siteImports: Set<String> = [
 
 /// Each item of `AcceptanceTests`' `dependencies:` in Package.swift, as its tokens spell it, strings quoted; nil when
 /// the manifest declares no such list.
-private func acceptanceDependencies(manifest: String) -> [String]? {
+func acceptanceDependencies(manifest: String) -> [String]? {
   let tokens = lex(manifest)
   guard
     let name = tokens.indices.first(where: {
@@ -49,7 +49,7 @@ private func acceptanceDependencies(manifest: String) -> [String]? {
 
 /// Each import of an acceptance test's source that is not a plain `import` of what a site imports (a `@testable` or
 /// an `@_spi(…)` one among them), as `<line>: <its tokens>`.
-private func refusedImports(in source: String) -> [String] {
+func refusedImports(in source: String) -> [String] {
   let tokens = lex(source)
   let importLines = Set(tokens.filter { $0.kind == .word && $0.text == "import" }.map(\.line))
   return importLines.sorted().compactMap { line in
@@ -59,23 +59,36 @@ private func refusedImports(in source: String) -> [String] {
   }
 }
 
-/// Each top-level `package` declaration of the products and CiderKit: visible to a test target of this package, but
-/// not to a site, so the import rule alone does not keep it out of an acceptance test.
+/// The names `source` declares `package` at the start of a line: visible to a test target of this package, but not to
+/// a site, so the import rule alone does not keep them out of an acceptance test.
+func packageDeclarations(in source: String) -> Set<String> {
+  var names: Set<String> = []
+  for line in source.split(separator: "\n") {
+    let words = line.split(whereSeparator: { " :<({".contains($0) })
+    if line.hasPrefix("package "), words.count > 2,
+      ["struct", "enum", "class", "protocol", "func", "let", "var", "typealias"].contains(words[1])
+    {
+      names.insert(String(words[2]))
+    }
+  }
+  return names
+}
+
+/// Each word of `source` that is one of `names`, as `<line>: <name>`.
+func uses(of names: Set<String>, in source: String) -> [String] {
+  lex(source).filter { $0.kind == .word && names.contains($0.text) }.map {
+    "\($0.line): \($0.text)"
+  }
+}
+
+/// The `package` declarations of the products and CiderKit.
 private func packageNames() throws -> Set<String> {
   var names: Set<String> = []
   for module in ["CiderKit", "CiderSite", "CiderConsole", "CiderIcons", "CiderFonts"] {
     for file in files(
       under: root.appendingPathComponent("swift/Sources/\(module)"), suffix: ".swift")
     {
-      for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
-        let words = line.split(whereSeparator: { " :<({".contains($0) })
-        if line.hasPrefix("package "), words.count > 2,
-          ["struct", "enum", "class", "protocol", "func", "let", "var", "typealias"].contains(
-            words[1])
-        {
-          names.insert(String(words[2]))
-        }
-      }
+      names.formUnion(packageDeclarations(in: try String(contentsOf: file, encoding: .utf8)))
     }
   }
   return names
@@ -105,11 +118,8 @@ private func packageNames() throws -> Set<String> {
   #expect(packageOnly.contains("Kit"), "read no package declaration: \(packageOnly)")
   var named: [String] = []
   for file in sources {
-    for token in lex(try String(contentsOf: file, encoding: .utf8))
-    where token.kind == .word && packageOnly.contains(token.text) {
-      named.append(
-        "swift/Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\(token.line): \(token.text)"
-      )
+    named += uses(of: packageOnly, in: try String(contentsOf: file, encoding: .utf8)).map {
+      "swift/Tests/AcceptanceTests/\(file.path.dropFirst(folder.path.count + 1)):\($0)"
     }
   }
   #expect(
@@ -120,4 +130,50 @@ private func packageNames() throws -> Set<String> {
     refused == [],
     "an acceptance test imports what a site imports, plainly (\(siteImports.sorted().joined(separator: ", "))): a test of an internal, @testable or @_spi, goes in its unit's test target (decision 121)"
   )
+}
+
+@Test func anImportOfMoreThanASiteImportsIsRefused() {
+  let got = refusedImports(
+    in: """
+      import CiderSite
+      @testable import CiderConsole
+      @_spi(Raw) import TypedHTML
+      import CiderKit
+      import struct CiderSite.Page
+      import CiderSite.Page
+      """)
+  #expect(
+    got == [
+      "2: @testable import CiderConsole", "3: @_spi ( Raw ) import TypedHTML", "4: import CiderKit",
+      "5: import struct CiderSite . Page", "6: import CiderSite . Page",
+    ])
+}
+
+@Test func theAcceptanceTargetsDependenciesAreReadItemByItem() {
+  let got = acceptanceDependencies(
+    manifest: """
+      .target(name: "AcceptanceTests", dependencies: ["Wrong"]),
+      .testTarget(
+        name: "AcceptanceTests",
+        dependencies: ["CiderSite", .product(name: "X", package: "y"), typedHTML],
+        path: "swift/Tests/AcceptanceTests"),
+      """)
+  #expect(got == [#""CiderSite""#, #".product(name:"X",package:"y")"#, "typedHTML"])
+}
+
+@Test func eachPackageDeclarationIsRead() {
+  let got = packageDeclarations(
+    in: """
+      package struct Kit {}
+      package let place = 1
+      package func check() {}
+      package typealias Name = String
+      public struct Page {}
+      struct Hidden {}
+      """)
+  #expect(got == ["Kit", "place", "check", "Name"])
+}
+
+@Test func eachUseOfAPackageNameIsFound() {
+  #expect(uses(of: ["Kit"], in: "let a = 1\nlet b = Kit.btn\n// Kit") == ["2: Kit"])
 }

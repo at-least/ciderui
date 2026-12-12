@@ -59,6 +59,18 @@ import Testing
       "1: \"group-[.cui-btn]:underline\": ciderui's class or id, written by its parts alone: use PillButton"
     ),
     (
+      "let c = \"x='cui-btn'\"",
+      "1: \"cui-btn\": ciderui's class or id, written by its parts alone: use PillButton"
+    ),
+    (
+      "let c = \"cui-linkx\"",
+      "1: \"cui-linkx\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
+    ),
+    (
+      "let s = \"\"\"\n  \\(f(\n  1)) cui-zzz\n  \"\"\"",
+      "3: \"cui-zzz\": no class of ciderui's, and every cui- name is ciderui's: name the page's own class without cui-, or use a ciderui part"
+    ),
+    (
       "let s = \"color: var(--cui-c-text)\"",
       "1: \"var(--cui-c-text)\": a variable of ciderui's, which its stylesheets set: write a theme utility (theme.css's names, text-body, bg-alt) or the part that draws it"
     ),

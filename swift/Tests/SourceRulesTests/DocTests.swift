@@ -176,6 +176,19 @@ func publicTypes(in source: String) -> [String] {
   return names
 }
 
+/// A span opened by two backquotes, a table cell's code holding a `|`, and a call whose labels repeat one.
+@Test(arguments: [
+  ("Cites ``NoSuchThing``.", ["1: `NoSuchThing`"]),
+  ("| Swift | Go |\n|---|---|\n| `a|b` | `Btn` |", []),
+  ("Cites `PillButton(label:label:)`.", ["1: `PillButton(label:label:)`"]),
+])
+func aSpansFormIsReadAsMarkdownWritesIt(document: String, stale: [String]) {
+  let swift = SwiftNames(sources: ["public struct PillButton {\n  public init(label: Words) {}\n}"])
+  let other = OtherNames(
+    typeScriptWords: [], typeScriptDeclared: [], stylesheets: [], rootFiles: [], go: ["Btn"])
+  #expect(staleNames(in: document, swift: swift, other: other).map(\.description) == stale)
+}
+
 @Test func everyPublicConsoleTypeIsNamedForTheSet() throws {
   let sources = files(
     under: root.appendingPathComponent("swift/Sources/CiderConsole"), suffix: ".swift")
@@ -308,6 +321,7 @@ func callSites(in sources: [String], of names: Set<String>) -> [String: Int] {
 
 @Test func aPlantedCallSiteIsCounted() {
   let source = """
+    func requireURL(_ url: URLValue) {}
     extension CallSite {
       func requireURL(_ url: URLValue) { require(true, "") }
     }
