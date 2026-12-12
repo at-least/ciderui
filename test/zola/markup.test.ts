@@ -34,8 +34,46 @@ test("each rule refuses its planted break, naming the element", () => {
   }
 });
 
-test("a > inside an attribute's value ends no tag", () => {
+test("a > inside an attribute's value ends no tag, in double quotes or single", () => {
   assert.deepEqual(markupProblems(`<a title="a>b" class="cui-nope" href="/">x</a>`, classes), [
     `<a title="a>b" class="cui-nope" href="/">: cui-nope is no class of dist/site.css or zola/static/ciderui-zola.css`,
+  ]);
+  assert.deepEqual(markupProblems(`<a title='a>b' class="cui-nope" href="/">x</a>`, classes), [
+    `<a title='a>b' class="cui-nope" href="/">: cui-nope is no class of dist/site.css or zola/static/ciderui-zola.css`,
+  ]);
+});
+
+test("a stateful aria attribute of a value ARIA holds passes, each attribute's own", () => {
+  const page = `<a href="/" aria-current="page" aria-disabled="false">a</a><button aria-expanded="true" aria-pressed="mixed">b</button><p role="checkbox" aria-checked="mixed" aria-selected="true" aria-invalid="grammar" aria-sort="none">c</p>`;
+  assert.deepEqual(markupProblems(page, classes), []);
+});
+
+test("an attribute is read quoted either way, bare, or spaced around its =", () => {
+  assert.deepEqual(markupProblems(`<p id = 'a'></p><p id=a></p><p title='x>y' id="b"></p>`, classes), [
+    `id="a" is written 2 times`,
+  ]);
+});
+
+test("each attribute naming an id is held to the page's ids, a bare # naming none", () => {
+  const page = `<p id="a"></p><a href="#">top</a><button popovertarget="p1">x</button><button commandfor="c1">y</button><input form="f1"><p aria-describedby="a d1" aria-controls="c2" aria-labelledby="l1"></p>`;
+  assert.deepEqual(markupProblems(page, classes), [
+    `<button popovertarget="p1">: names the id p1, which the page lacks`,
+    `<button commandfor="c1">: names the id c1, which the page lacks`,
+    `<input form="f1">: names the id f1, which the page lacks`,
+    `<p aria-describedby="a d1" aria-controls="c2" aria-labelledby="l1">: names the id d1, which the page lacks`,
+    `<p aria-describedby="a d1" aria-controls="c2" aria-labelledby="l1">: names the id c2, which the page lacks`,
+    `<p aria-describedby="a d1" aria-controls="c2" aria-labelledby="l1">: names the id l1, which the page lacks`,
+  ]);
+});
+
+test("every interactive element inside a link or a button is refused; a self-closed or a stray closing tag opens and closes nothing", () => {
+  for (const inner of ["a", "button", "select", "textarea", "input", "label", "details", "iframe", "embed"]) {
+    assert.deepEqual(markupProblems(`<button><${inner}></button>`, classes), [
+      `<${inner}>: a <${inner}> inside a <button>`,
+    ]);
+  }
+  assert.deepEqual(markupProblems(`<a href="/"/><button>x</button>`, classes), []);
+  assert.deepEqual(markupProblems(`<a href="/"></div><button>x</button></a>`, classes), [
+    `<button>: a <button> inside a <a>`,
   ]);
 });

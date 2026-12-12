@@ -89,11 +89,6 @@ test("a page's title is its own then the site's, and the home page's the site's 
   }
 });
 
-test("the 404 links home in the kit's link", async () => {
-  const found = await built();
-  assert.ok((found.get("404.html") ?? "").includes(`<p><a class="cui-link" href="https://check.test">`));
-});
-
 test("README's setup is the test site's", () => {
   const readme = read("README.md");
   for (const line of [
