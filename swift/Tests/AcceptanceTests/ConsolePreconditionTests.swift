@@ -214,3 +214,15 @@ private func writeTableOfAnEmptyColumn() {
     result, line: line,
     saying: "ConsoleField pattern: a number input ignores pattern (HTML's input element)")
 }
+
+@Test func aCustomCommandWithoutDashesTraps() async {
+  let line = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = ConsoleButton(label: "Run", action: .command(.custom("run"), for: "job"))
+  }
+  expectTrap(
+    result, line: line,
+    saying:
+      #"ConsoleButton .custom("run"): a custom command starts with "--" (HTML's button element): write .custom("--run")"#
+  )
+}

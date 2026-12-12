@@ -63,13 +63,13 @@ public struct ConsoleTableColumn<Row>: Sendable {
   let site: CallSite
 
   public init(
-    label: Words, figure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line,
+    label: Words, isFigure: Bool = false, fileID: StaticString = #fileID, line: UInt = #line,
     cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     let site = CallSite(fileID: fileID, line: line)
     site.check(label, named: "ConsoleTableColumn label")
     self.label = label
-    self.isFigure = figure
+    self.isFigure = isFigure
     self.cell = cell
     self.site = site
   }

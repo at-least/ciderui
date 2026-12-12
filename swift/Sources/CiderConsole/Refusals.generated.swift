@@ -69,7 +69,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(\"show-modal\", for: id)")
+  @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)")
   public init(
     label: Words,
     icon: SVG? = nil,
@@ -183,7 +183,7 @@ extension ConsoleButton {
     fatalError("unavailable")
   }
 
-  @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(\"show-modal\", for: id)")
+  @available(*, unavailable, message: "ConsoleButton requires action: .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)")
   public init(
     icon: SVG? = nil,
     variant: Variant? = nil,
@@ -660,7 +660,7 @@ extension ConsoleMessage {
   @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     content: Content,
-    error: Bool = false,
+    isError: Bool = false,
     id: String?,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -671,7 +671,19 @@ extension ConsoleMessage {
 
   @available(*, unavailable, message: "ConsoleMessage requires content: .line([...]) for phrasing, or .blocks([...]) for flow")
   public init(
-    error: Bool = false,
+    isError: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "an error message is isError: true, written role=\"alert\" and drawn in the error color")
+  public init(
+    content: Content,
+    error: Bool,
     id: ID? = nil,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -683,7 +695,7 @@ extension ConsoleMessage {
   @available(*, unavailable, message: "a message takes no htmx request; one htmx keeps through a swap is ConsoleMessage(content:preservedID:)")
   public init(
     content: Content,
-    error: Bool = false,
+    isError: Bool = false,
     id: ID? = nil,
     hx: Hx,
     class: [Class] = [],
@@ -696,7 +708,7 @@ extension ConsoleMessage {
   @available(*, unavailable, message: "a message's words are content: .line([\"…\"])")
   public init(
     text: String,
-    error: Bool = false,
+    isError: Bool = false,
     id: ID? = nil,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -710,7 +722,7 @@ extension ConsoleMessage {
   @available(*, unavailable, message: "preservedID takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
   public init(
     content: Content,
-    error: Bool = false,
+    isError: Bool = false,
     preservedID: String,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -721,7 +733,19 @@ extension ConsoleMessage {
 
   @available(*, unavailable, message: "ConsoleMessage requires content: .line([...]) for phrasing, or .blocks([...]) for flow")
   public init(
-    error: Bool = false,
+    isError: Bool = false,
+    preservedID: ID,
+    class: [Class] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "an error message is isError: true, written role=\"alert\" and drawn in the error color")
+  public init(
+    content: Content,
+    error: Bool,
     preservedID: ID,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -733,7 +757,7 @@ extension ConsoleMessage {
   @available(*, unavailable, message: "a message htmx keeps through a swap is ConsoleMessage(content:preservedID:), the id htmx keeps it by")
   public init(
     content: Content,
-    error: Bool = false,
+    isError: Bool = false,
     id: ID? = nil,
     preserve: Bool,
     class: [Class] = [],
@@ -746,7 +770,7 @@ extension ConsoleMessage {
   @available(*, unavailable, message: "a message's words are content: .line([\"…\"])")
   public init(
     text: String,
-    error: Bool = false,
+    isError: Bool = false,
     preservedID: ID,
     class: [Class] = [],
     fileID: StaticString = #fileID,
@@ -1076,7 +1100,7 @@ extension ConsoleTableColumn {
   @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
   public init(
     label: String,
-    figure: Bool = false,
+    isFigure: Bool = false,
     fileID: StaticString = #fileID,
     line: UInt = #line,
     cell: @escaping @Sendable (Row) -> (any Flow)?
@@ -1087,9 +1111,20 @@ extension ConsoleTableColumn {
   @available(*, unavailable, message: "ConsoleTableColumn requires cell: a closure writing the cell of a record, { (row: Row) in ... }")
   public init(
     label: Words,
-    figure: Bool = false,
+    isFigure: Bool = false,
     fileID: StaticString = #fileID,
     line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "a figure column is isFigure: true, its cells aligned to the end")
+  public init(
+    label: Words,
+    figure: Bool,
+    fileID: StaticString = #fileID,
+    line: UInt = #line,
+    cell: @escaping @Sendable (Row) -> (any Flow)?
   ) {
     fatalError("unavailable")
   }

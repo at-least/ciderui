@@ -93,7 +93,7 @@ private func sidebar(
 
 @Test func aConsoleButtonWritesItsColorSizeVariantAndCommand() {
   let got = ConsoleButton(
-    label: "Delete", action: .command("show-modal", for: "confirm"), variant: .plain,
+    label: "Delete", action: .command(.showModal, for: "confirm"), variant: .plain,
     size: .small, destructive: true
   )
   .render()
@@ -101,6 +101,20 @@ private func sidebar(
     got
       == #"<button command="show-modal" commandfor="confirm" type="button" class="cui-console-btn" data-color="error" data-variant="plain" data-size="sm">Delete</button>"#,
     "got: \(got)")
+}
+
+@Test func eachCommandWritesHTMLsKeyword() {
+  let commands: [(ConsoleButton.Command, String)] = [
+    (.showModal, "show-modal"), (.close, "close"), (.requestClose, "request-close"),
+    (.custom("--archive"), "--archive"),
+  ]
+  for (command, keyword) in commands {
+    let got = ConsoleButton(label: "Go", action: .command(command, for: "dialog")).render()
+    #expect(
+      got
+        == #"<button command="\#(keyword)" commandfor="dialog" type="button" class="cui-console-btn">Go</button>"#,
+      "got: \(got)")
+  }
 }
 
 @Test func aConsoleFieldWiresItsErrorLineAndSelect() {
@@ -147,7 +161,7 @@ private func sidebar(
     column: ConsoleTableColumn<Int>(label: "Job") {
       ConsoleTableCell(href: URLValue("/jobs/\($0)"), label: "#\($0)")
     },
-    otherColumns: [ConsoleTableColumn<Int>(label: "Count", figure: true) { _ in nil }],
+    otherColumns: [ConsoleTableColumn<Int>(label: "Count", isFigure: true) { _ in nil }],
     rows: [1]
   )
   .render()
@@ -221,7 +235,7 @@ private func sidebar(
 
 @Test func anErrorConsoleMessageIsAnAlert() {
   #expect(
-    ConsoleMessage(content: .line(["Failed."]), error: true).render()
+    ConsoleMessage(content: .line(["Failed."]), isError: true).render()
       == #"<p class="cui-console-message" role="alert" data-state="error">Failed.</p>"#)
 }
 

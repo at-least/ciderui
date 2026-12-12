@@ -31,8 +31,7 @@ public typealias ConsoleListRow = ConsoleList.Row
 
 @available(
   *, unavailable,
-  message:
-    "an Action is .link(\"/path\"), .button(), .submit() or .command(\"show-modal\", for: id)"
+  message: "an Action is .link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)"
 )
 extension ConsoleButton.Action: ExpressibleByStringLiteral {
   public init(stringLiteral value: String) {
@@ -55,8 +54,20 @@ extension ConsoleButton.Action {
     message:
       "command's for takes an ID, not a String: pass along the dialog's ID, or write \"\\(text)\" for a String known to be one token"
   )
-  public static func command(_ command: String, for target: String, disabled: Bool = false) -> Self
-  {
+  public static func command(
+    _ command: ConsoleButton.Command, for target: String, disabled: Bool = false
+  ) -> Self {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a command is a ConsoleButton.Command, HTML's keyword: .command(.showModal, for: id), .close or .requestClose, or .custom(\"--name\") for the page's script"
+  )
+  public static func command<Target>(
+    _ command: String, for target: Target, disabled: Bool = false
+  ) -> Self {
     fatalError("unavailable")
   }
 }

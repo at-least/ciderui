@@ -29,7 +29,7 @@ private func content(title: Words, wordmark: Words) -> ConsoleContent {
                 ConsoleTableCell(href: "/jobs/7", label: $0)
               },
               rows: ["backup"]),
-            ConsoleButton(label: "Delete…", action: .command("show-modal", for: "delete")),
+            ConsoleButton(label: "Delete…", action: .command(.showModal, for: "delete")),
           ])
       ]),
     overlays: [

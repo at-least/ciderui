@@ -34,8 +34,14 @@ public struct ConsoleButton: PhrasingPart {
   ) -> [any Phrasing] {
     site.check(label, named: "ConsoleButton label")
     site.check(id, named: "ConsoleButton id")
-    if case .command(_, let target, _) = action {
+    if case .command(let command, let target, _) = action {
       site.check(target, named: "ConsoleButton .command(for:)")
+      if case .custom(let name) = command {
+        site.require(
+          name.hasPrefix("--"),
+          "ConsoleButton .custom(\"\(name)\"): a custom command starts with \"--\" (HTML's button element): write .custom(\"--\(name)\")"
+        )
+      }
     }
     site.requirePageClasses(`class`, named: "ConsoleButton class")
     let (fileID, line) = (site.fileID, site.line)
@@ -76,7 +82,7 @@ public struct ConsoleButton: PhrasingPart {
     case .command(let command, let target, let disabled):
       return [
         Button(
-          command: command, commandfor: target, disabled: disabled, type: .button, id: id,
+          command: command.keyword, commandfor: target, disabled: disabled, type: .button, id: id,
           class: classes, aria: aria, hx: hx, dataset: dataset, children: children,
           fileID: fileID, line: line)
       ]
@@ -87,7 +93,26 @@ public struct ConsoleButton: PhrasingPart {
     case link(URLValue)
     case button(disabled: Bool = false)
     case submit(disabled: Bool = false, value: String? = nil)
-    case command(String, for: ID, disabled: Bool = false)
+    case command(Command, for: ID, disabled: Bool = false)
+  }
+
+  /// HTML's `command` keywords a dialog takes, and a custom one, which only sends the target its `command` event for
+  /// the page's script. The popover keywords come with a part that writes a popover.
+  public enum Command: Sendable {
+    case showModal
+    case close
+    case requestClose
+    /// Starts with `--`, or traps where the button is written.
+    case custom(String)
+
+    var keyword: String {
+      switch self {
+      case .showModal: "show-modal"
+      case .close: "close"
+      case .requestClose: "request-close"
+      case .custom(let name): name
+      }
+    }
   }
 
   public enum Variant: Sendable {

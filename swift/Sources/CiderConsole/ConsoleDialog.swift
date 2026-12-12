@@ -1,7 +1,7 @@
 import CiderKit
 import TypedHTML
 
-/// Opened by `showModal()` or `.command("show-modal", for: id)`: an `open` attribute would show it with no backdrop, and
+/// Opened by `showModal()` or `.command(.showModal, for: id)`: an `open` attribute would show it with no backdrop, and
 /// Escape would not close it.
 public struct ConsoleDialog: FlowPart {
   public let content: [any Flow]

@@ -230,7 +230,7 @@ let refusals = [
     module: "CiderConsole",
     requiredPhrases: [
       "ConsoleButton.action":
-        ".link(\"/path\"), .button(), .submit() or .command(\"show-modal\", for: id)",
+        ".link(\"/path\"), .button(), .submit() or .command(.showModal, for: id)",
       "ConsoleBanner.color": ".info, .success, .warning or .error",
       "ConsoleStatus.color": ".info, .success, .warning or .error",
       "ConsoleEmptyState.size": ".small or .large",
@@ -276,6 +276,14 @@ let refusals = [
         message:
           "a page's data-* on a console button is its script's: scriptData: [ConsoleButton.ScriptData(name:value:)]"
       ),
+      Substitution(
+        type: "ConsoleMessage", label: "isError", written: ["error: Bool"],
+        message:
+          "an error message is isError: true, written role=\"alert\" and drawn in the error color"
+      ),
+      Substitution(
+        type: "ConsoleTableColumn", label: "isFigure", written: ["figure: Bool"],
+        message: "a figure column is isFigure: true, its cells aligned to the end"),
       Substitution(
         type: "ConsoleCode", label: "scriptData", written: ["dataset: [DataAttribute]"],
         message:

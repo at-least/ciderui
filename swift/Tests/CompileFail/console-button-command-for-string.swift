@@ -2,4 +2,4 @@
 import CiderConsole
 
 let dialog = "confirm"
-let button = ConsoleButton(label: "Delete", action: .command("show-modal", for: dialog))
+let button = ConsoleButton(label: "Delete", action: .command(.showModal, for: dialog))

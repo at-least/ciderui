@@ -37,8 +37,8 @@ private func sidebar(
     closeAriaLabel: "Close", footer: footer, current: current)
 }
 
-private func message(_ words: String, error: Bool = false) -> ConsoleMessage {
-  ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), error: error)
+private func message(_ words: String, isError: Bool = false) -> ConsoleMessage {
+  ConsoleMessage(content: .line(words.isEmpty ? [] : [words]), isError: isError)
 }
 
 private func status(_ label: String, color: ConsoleColor, detail: String? = nil) -> ConsoleStatus {
@@ -256,7 +256,7 @@ let consoleExamples: [Example] = [
             column: ConsoleTableColumn(label: "Version") { (version: Version) in
               ConsoleTableCell(href: version.href, label: version.name)
             },
-            otherColumns: [ConsoleTableColumn(label: "Crashes", figure: true) { $0.crashes }],
+            otherColumns: [ConsoleTableColumn(label: "Crashes", isFigure: true) { $0.crashes }],
             rows: [
               Version(href: "#v1", name: "2025.10.16 (iOS)", crashes: "86"),
               Version(href: "#v2", name: "2026.04.24 (iOS)", crashes: "18"),
@@ -367,7 +367,7 @@ let consoleExamples: [Example] = [
   },
   Example(console: "dialog", id: "dialog") {
     [
-      ConsoleButton(label: "Ignore…", action: .command("show-modal", for: "ignore")),
+      ConsoleButton(label: "Ignore…", action: .command(.showModal, for: "ignore")),
       ConsoleDialog(
         id: "ignore", title: "Ignore 3 issues?",
         children: [p("Ignored issues come back when the condition you choose is met.")],
@@ -543,7 +543,7 @@ let consoleExamples: [Example] = [
       div(
         [Kit.page, "max-w-md"],
         children: [
-          message("Saved."), message("The batch could not be saved. Try again.", error: true),
+          message("Saved."), message("The batch could not be saved. Try again.", isError: true),
           message(""),
         ])
     ]
@@ -711,7 +711,7 @@ let consoleExamples: [Example] = [
                   ? nil
                   : Div(children: [
                     ConsoleButton(
-                      label: "Edit…", action: .command("show-modal", for: "edit-\(row.id)"),
+                      label: "Edit…", action: .command(.showModal, for: "edit-\(row.id)"),
                       variant: .plain),
                     ConsoleDialog(
                       id: "edit-\(row.id)", title: "Edit \(row.name)",
@@ -754,7 +754,7 @@ let consoleExamples: [Example] = [
         },
         otherColumns: [
           ConsoleTableColumn(label: "Released") { $0.released },
-          ConsoleTableColumn(label: "Crashes", figure: true) { $0.crashes },
+          ConsoleTableColumn(label: "Crashes", isFigure: true) { $0.crashes },
         ],
         rows: [
           Release(
@@ -777,8 +777,8 @@ let consoleExamples: [Example] = [
           ConsoleTableColumn(label: "Issue") {
             ConsoleTableCell(href: $0.href, label: $0.name, detail: $0.place)
           },
-          ConsoleTableColumn(label: "Events", figure: true) { $0.events },
-          ConsoleTableColumn(label: "Last Seen", figure: true) { $0.lastSeen },
+          ConsoleTableColumn(label: "Events", isFigure: true) { $0.events },
+          ConsoleTableColumn(label: "Last Seen", isFigure: true) { $0.lastSeen },
         ],
         rows: [
           Issue(
@@ -862,7 +862,7 @@ func jobsTable() -> ConsoleTable<Job> {
     column: ConsoleTableColumn(label: "Job") { ConsoleTableCell(href: $0.href, label: $0.name) },
     otherColumns: [
       ConsoleTableColumn(label: "Schedule") { $0.schedule },
-      ConsoleTableColumn(label: "Runs", figure: true) { $0.runs },
+      ConsoleTableColumn(label: "Runs", isFigure: true) { $0.runs },
       ConsoleTableColumn(label: "Paused until") { $0.pausedUntil },
     ],
     rows: jobs)
