@@ -156,6 +156,33 @@ test("a record holds the probes its readers read, and refuses one the result lac
   assert.equal(ident("testflight-narrow"), "testflightNarrow");
 });
 
+test("a result of another shape than verify passes is refused by readOf, naming where it is wrong", () => {
+  const head = { path: "/apps/1", browser: "chrome", date: "d", window: [1920, 1080, 1] };
+  const cases: [Record<string, unknown>, string][] = [
+    [{ ...head, window: [1920, 1080] }, "p: window is not its three values"],
+    [{ ...head, window: "1920" }, "p: window is not its three values"],
+    [{ ...head, probes: { a: [] } }, "p: a is not an object"],
+    [{ ...head, probes: { a: { styles: null } } }, "p: a: styles is not an object"],
+    [{ ...head, probes: { a: { styles: { color: 1 } } } }, "p: a: color is not a string"],
+    [{ ...head, probes: { a: { styles: {}, box: 1 } } }, "p: a: box is not an object"],
+    [{ ...head, probes: { a: { styles: {}, box: { width: "1", height: 2 } } } }, "p: a: box's width is not a number"],
+    [{ ...head, probes: { a: { styles: {}, box: { width: 1 } } } }, "p: a: box's height is not a number"],
+    [{ ...head, tokens: { "space-x": 1 } }, "p: space-x is not a string"],
+    [{ ...head, path: 1 }, "p: path is not a string"],
+    [{ ...head, browser: null }, "p: browser is not a string"],
+    [{ ...head, date: [] }, "p: date is not a string"],
+    [{ ...head, window: ["1920", 1080, 1] }, "p: window's width is not a number"],
+  ];
+  for (const [file, message] of cases) {
+    assert.throws(() => readOf("p", file), { message }, message);
+  }
+  const read = readOf("p", { ...head, probes: { a: { styles: { color: "red" } } }, tokens: "none" });
+  assert.deepEqual(
+    [read.width, read.probes.get("a"), read.tokens.size],
+    [1920, { styles: new Map([["color", "red"]]) }, 0],
+  );
+});
+
 test("the tokens record holds the tokens named and every one a literal ending in - starts, in the result's order", () => {
   const read = readOf(
     "tokens",
@@ -276,10 +303,16 @@ test("a kept cookie's null partitionKey is dropped, a string one kept, and one w
 test("a result whose browser names no full version and OS is refused, so a record says what read it", () => {
   const result = handed(probeSpec, probeSpec.path, "probes", validProbes, probeReader);
   delete result["sha256"];
-  const old = { ...result, browser: "Chrome/154.0.0.0" };
-  assert.deepEqual(verify("overview", probeSpec, { ...old, sha256: digest(canonical(old)) }), {
-    fails: ['browser Chrome/154.0.0.0 is not "chrome <full version> on <os>": run the reader as it is now'],
-  });
+  const verified = (browser: string): ReturnType<typeof verify> => {
+    const read = { ...result, browser };
+    return verify("overview", probeSpec, { ...read, sha256: digest(canonical(read)) });
+  };
+  for (const browser of ["Chrome/154.0.0.0", "a chrome 154.0.0.0 on mac", "chrome 154.0.0.0 on mac os"]) {
+    assert.deepEqual(verified(browser), {
+      fails: [`browser ${browser} is not "chrome <full version> on <os>": run the reader as it is now`],
+    });
+  }
+  assert.ok("ok" in verified("chrome 154.10.0.0 on mac"), "a full version of a part of two digits is refused");
 });
 
 test("the probe's arguments name a command, none, or too many", () => {

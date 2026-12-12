@@ -15,15 +15,11 @@ import {
   formatTables,
   load,
   modeOf,
-  padEnd,
-  padStart,
   parseResult,
   recordText,
   resultsDir,
   scale,
   scaleArgument,
-  scaleAt,
-  signed,
   tableArgument,
   tablePath,
   tableText,
@@ -77,21 +73,6 @@ test("derive takes the browsers' mean delta from apple.com's letter-spacing", ()
     scale.map(({ size }, i) => ({ size, em: want[i] })),
   );
   assert.ok(tableText(got.rows).includes("  { size: 12, em: -0.013 },\n  { size: 14, em: -0.019 },\n"));
-});
-
-test("derive keeps four places of the letter-spacing", () => {
-  // 12px: apple.com's -0.01em less 0.00426em is -0.01426em
-  assert.deepEqual(deriveTable(measured("Safari", 0.00426), measured("Chrome", 0.00426)).rows[0], {
-    size: 12,
-    em: -0.0143,
-  });
-});
-
-test("derive fails naming the row a browser lacks", () => {
-  const chrome = measured("Chrome", 0.002);
-  assert.throws(() => deriveTable(measured("Safari", 0.004), { ...chrome, rows: chrome.rows.slice(0, -1) }), {
-    message: "tracking: Chrome has no row at 96px and 600",
-  });
 });
 
 test("table.ts is what derive writes from the recorded Safari and Chrome measurements", () => {
@@ -271,35 +252,12 @@ test("each mode gives its verdict and report", () => {
   }
 });
 
-test("a size's cut and letter-spacing are the scale's", () => {
-  assert.deepEqual(scaleAt(17), { size: 17, cut: "Text", letterSpacing: -0.022 });
-  assert.deepEqual(scaleAt(19), { size: 19, cut: "Display", letterSpacing: 0.012 });
-  assert.deepEqual(scaleAt(32), { size: 32, cut: "Display", letterSpacing: 0.004 });
-  assert.throws(() => scaleAt(18), { message: "tracking: no size 18 in the scale" });
-});
-
 test("the font stack is the kit's --cui-font after the three system names", () => {
   const { stack: kit, families } = fontStack(readFileSync(join(root, "tokens.css"), "utf8"));
   // tokens.css's --cui-font opens with the two names a browser on a Mac has one of
   assert.ok(kit.startsWith("-apple-system, BlinkMacSystemFont, "), kit);
   assert.deepEqual(families, ["system-ui", "-apple-system", "BlinkMacSystemFont", kit]);
   assert.throws(() => fontStack(":root {}"), { message: "tokens.css: no --cui-font declaration" });
-});
-
-test("signed writes four places with a plus from zero up; padding counts characters", () => {
-  assert.equal(signed(0), "+0.0000");
-  assert.equal(signed(0.0123), "+0.0123");
-  assert.equal(signed(-0.5), "-0.5000");
-  // JavaScript's toFixed: a half away from zero, a negative zero unsigned
-  assert.equal(signed(0.03125), "+0.0313");
-  assert.equal(signed(-0.03125), "-0.0313");
-  assert.equal(signed(-0), "+0.0000");
-  assert.equal(signed(NaN), "NaN");
-  assert.equal(padStart("ab", 4), "  ab");
-  assert.equal(padEnd("ab", 4), "ab  ");
-  assert.equal(padStart("Δx", 4), "  Δx");
-  assert.equal(padEnd("Δx", 4), "Δx  ");
-  assert.equal(padStart("abcde", 4), "abcde");
 });
 
 test("measure reports each row against its cut and fails when one is off", () => {

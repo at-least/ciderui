@@ -103,9 +103,55 @@ test("a reading's record holds each probe read at every width it was read at, an
     ),
     text,
   );
+  assert.ok(text.includes("        box: { width: 10, height: 20 },\n"), "a box read with no place is its size alone");
   assert.throws(() => pageRecord(reading, new Set(["gone"])), {
     message: `record(buyTw, "gone"): the buy-tw page's reading has no such probe`,
   });
+});
+
+test("a reading of another shape than the page functions hand back is refused, naming where it is wrong", () => {
+  const head = { url: "u", browser: "b", date: "d" };
+  const at = (probes: unknown): unknown => ({ ...head, widths: { "390": probes } });
+  const cases: [unknown, string][] = [
+    [null, "p: no reading with widths"],
+    [{ ...head, widths: [] }, "p: no reading with widths"],
+    [at([]), "p at 390px: not an object"],
+    [at({ a: "x" }), "p at 390px, a: not an object"],
+    [at({ a: { styles: [] } }), "p at 390px, a: styles are not an object"],
+    [at({ a: { styles: { color: 1 } } }), "p at 390px, a: color: neither a string nor a picture"],
+    [at({ a: { styles: { mask: { viewBox: "0 0 1 1" } } } }), "p at 390px, a: mask: neither a string nor a picture"],
+    [at({ a: { styles: {}, states: { hover: null } } }), "p at 390px, a: hover: styles are not an object"],
+    [at({ a: { styles: {}, box: [] } }), "p at 390px, a: box is not an object"],
+    [at({ a: { styles: {}, box: { width: "1", height: 2 } } }), "p at 390px, a: box's width: not a number"],
+    [at({ a: { styles: {}, box: { width: 1, height: null } } }), "p at 390px, a: box's height: not a number"],
+    [at({ a: { styles: {}, box: { width: 1, height: 2, left: 4 } } }), "p at 390px, a: box's top: not a number"],
+    [at({ a: { styles: {}, box: { width: 1, height: 2, top: 3 } } }), "p at 390px, a: box's left: not a number"],
+    [{ ...head, url: 1, widths: {} }, "p: url: not a string"],
+    [{ ...head, browser: null, widths: {} }, "p: browser: not a string"],
+    [{ ...head, date: undefined, widths: {} }, "p: date: not a string"],
+  ];
+  for (const [raw, message] of cases) {
+    assert.throws(() => readingOf("p", raw), { message }, message);
+  }
+});
+
+test("a reading keeps its widths ascending, a probe that matched nothing null, a picture's viewBox or none", () => {
+  const reading = readingOf("p", {
+    url: "u",
+    browser: "b",
+    date: "d",
+    widths: {
+      "1200": { a: null },
+      "390": { a: { styles: { mask: { shapes: [1] }, icon: { viewBox: 7, shapes: [] } }, states: "none" } },
+    },
+  });
+  assert.deepEqual([...reading.widths.keys()], [390, 1200]);
+  assert.equal(reading.widths.get(1200)?.get("a"), null);
+  const entry = reading.widths.get(390)?.get("a");
+  assert.deepEqual(entry?.styles.get("mask"), { viewBox: null, shapes: [1] });
+  assert.deepEqual(entry.styles.get("icon"), { viewBox: null, shapes: [] });
+  assert.equal(entry.states.size, 0, "states of another shape read as none");
+  assert.equal(entry.box, undefined);
 });
 
 test("a record names where a value was read, not what the page says", () => {
@@ -199,6 +245,8 @@ test("the page is handed a probe's data, each field unset left out, and reads no
     select: ".a",
     props: ["color"],
     box: true,
+    pseudo: "",
+    vars: [],
     position: false,
     scroll: 0,
     states: ["hover"],

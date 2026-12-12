@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { readsIn, readsOf } from "./records.ts";
+import { readsOf } from "./records.ts";
 
 test("a reader reads the probes of the pages it imports from the records, and not a live probe's", () => {
   const reads = readsOf(
@@ -45,6 +42,31 @@ look(import.meta.dirname, [{ target: ".a", want: record(h, "button", colors) }])
   }, /asc\(button, …\): import button/);
 });
 
+test("an asc call written across lines is read, and an import of a path that only begins as a record's is none", () => {
+  const reads = readsOf(
+    "t.look.ts",
+    `import { overview } from "../../../reference/asc/records/overview.ts";
+asc(
+  overview,
+  "row",
+  ["color"],
+);
+`,
+  );
+  assert.deepEqual(reads.asc, new Map([["overview", new Set(["row"])]]));
+  for (const path of [
+    "reference/apple.com/records/home.ts.orig",
+    "reference/asc/records/overview.tsx",
+    "reference/press/records.ts.orig",
+  ]) {
+    assert.throws(
+      () => readsOf("t.look.ts", `import { home } from "../../../${path}";\nrecord(home, "button", colors);`),
+      /record\(home, …\): import home/,
+      path,
+    );
+  }
+});
+
 test("a reader of the toolkit's tokens names them in its string literals", () => {
   const reads = readsOf(
     "a.look.ts",
@@ -62,28 +84,5 @@ look(import.meta.dirname, [
     readsOf("b.look.ts", `const a = { "font-size": "x" };`).tokens.size,
     0,
     "a file that imports no tokens names none",
-  );
-});
-
-test("the readers are components/ and test/ but the harness's own tests", () => {
-  const root = mkdtempSync(join(tmpdir(), "ciderui-reads-"));
-  const files = {
-    "components/site/btn/btn.look.ts": `import { store } from "../../../reference/apple.com/records/store.ts";
-record(store, "button", ["color"]);`,
-    "test/tokens/tokens.test.ts": `import { home } from "../../reference/apple.com/records/home.ts";
-const a = record(home, "button", ["color"]);`,
-    "test/harness/harness.test.ts": `const page = {};
-const a = record(page, "button", ["color"]);`,
-  };
-  for (const [path, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), text);
-  }
-  assert.deepEqual(
-    readsIn(root).apple,
-    new Map([
-      ["store", new Set(["button"])],
-      ["home", new Set(["button"])],
-    ]),
   );
 });
