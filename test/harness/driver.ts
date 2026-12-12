@@ -34,8 +34,9 @@ export function call<A extends Json | undefined, R>(fn: (arg: A) => R | Promise<
 
 declare global {
   interface Window {
-    // while true, a click is cancelled before the page sees it: input.ts's release of a press
-    cuiCancelClicks: boolean;
+    // while true, a click is cancelled before the page sees it: input.ts's release of a press; undefined until
+    // listenForCancelledClicks listens
+    cuiCancelClicks?: boolean;
   }
 }
 
@@ -47,7 +48,7 @@ export function listenForCancelledClicks(): void {
   addEventListener(
     "click",
     (event) => {
-      if (window.cuiCancelClicks) {
+      if (window.cuiCancelClicks === true) {
         event.preventDefault();
         event.stopImmediatePropagation();
       }
@@ -56,7 +57,13 @@ export function listenForCancelledClicks(): void {
   );
 }
 
+// refused before listenForCancelledClicks ran (run.ts's ready), where a click would be followed after all
 export function cancelClicks(on: boolean): void {
+  if (window.cuiCancelClicks === undefined) {
+    throw new Error(
+      "cancelClicks before listenForCancelledClicks: a page is made ready (run.ts's ready) before a press",
+    );
+  }
   window.cuiCancelClicks = on;
 }
 
@@ -166,9 +173,9 @@ export function setIndeterminate(selector: string): void {
   el.indeterminate = true;
 }
 
-// the center of the first element the selector finds, in the window, scrolled into view first where it is not: where
-// a pointer moved onto it lands, as Playwright's hover lands
-export function centerOf(selector: string): [number, number] {
+// the first element the selector finds scrolled into view where it is not, then its center in the window: where a
+// pointer moved onto it lands, as Playwright's hover lands
+export function centerScrolledIntoView(selector: string): [number, number] {
   const el = document.querySelector(selector);
   if (el === null) {
     throw new Error(`no element for ${selector}`);

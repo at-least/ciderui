@@ -10,15 +10,15 @@ import type { Server } from "node:http";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Key, remote } from "webdriverio";
-import { html } from "../harness/document.ts";
-import { call, centerOf } from "../harness/driver.ts";
+import { html, readSheet } from "../harness/document.ts";
+import { call, centerScrolledIntoView } from "../harness/driver.ts";
 import type { Driver } from "../harness/driver.ts";
 import { rest } from "../harness/input.ts";
 import { root } from "../harness/parts.ts";
 import type { PlannedCase, PlannedLook } from "../harness/plan.ts";
 import { ready, runCase } from "../harness/run.ts";
 import { select } from "../harness/select.ts";
-import type { Target as SelectTarget } from "../harness/select.ts";
+import type { Selection, Target as SelectTarget } from "../harness/select.ts";
 
 // Safari on the Mac, or on the iOS simulator's iPhone
 export type Target = Extract<SelectTarget, "mac" | "ios">;
@@ -106,7 +106,7 @@ function safariDriver(browser: Browser, target: Target): Driver {
   // WebDriver moves the pointer to a whole pixel; safaridriver refuses some elements (a table row) as an origin, so the
   // pointer goes to the element's center as the page places it
   const onto = async (selector: string): Promise<Record<string, unknown>> => {
-    const [x, y] = await driver.evaluate(centerOf, selector);
+    const [x, y] = await driver.evaluate(centerScrolledIntoView, selector);
     return { type: "pointerMove", duration: 0, origin: "viewport", x: Math.round(x), y: Math.round(y) };
   };
   const driver: Driver = {
@@ -171,16 +171,16 @@ async function readCase(
   target: Target,
   look: PlannedLook,
   testCase: PlannedCase,
+  selection: Selection,
   tally: Tally,
 ): Promise<void> {
-  const selection = select(testCase, target);
   if ("skip" in selection) {
     skip(tally, selection.skip);
     return;
   }
   const driver = safariDriver(browser, target);
   const body = { example: testCase.markup, dark: testCase.dark, lang: testCase.lang };
-  await browser.url(pages.show(html(look.set, body, `${pages.origin}/fonts/`)));
+  await browser.url(pages.show(html(readSheet(look.set, `${pages.origin}/fonts/`), body)));
   try {
     await driver.resize(selection.first, testCase.height);
   } catch (error) {
@@ -199,7 +199,7 @@ async function readCase(
   }
   const failures: string[] = [];
   try {
-    await runCase(driver, look, testCase, selection.steps, ({ pass, message }) => {
+    await runCase(driver, look, testCase, selection.first, selection.steps, ({ pass, message }) => {
       if (!pass) {
         failures.push(message);
       }
@@ -238,23 +238,24 @@ export async function openSafari(session: Session): Promise<Browser> {
   });
 }
 
-// every case of the tables read in one Safari session
+// every case of the tables read in one Safari session, what each reads chosen before Safari opens
 export async function runSafari(session: Session, looks: readonly PlannedLook[]): Promise<Tally> {
   const tally: Tally = { passed: 0, failed: 0, failures: [], skips: new Map() };
+  const chosen = looks.flatMap((look) =>
+    look.cases.map((testCase) => ({ look, testCase, selection: select(testCase, session.target) })),
+  );
   const pages = await serve();
   const browser = await openSafari(session);
   try {
-    for (const look of looks) {
-      for (const testCase of look.cases) {
-        try {
-          await readCase(browser, pages, session.target, look, testCase, tally);
-        } catch (error) {
-          tally.failed += 1;
-          tally.failures.push(
-            `✘ [safari ${session.target}] ${look.part} ${testCase.name}`,
-            error instanceof Error ? error.message : String(error),
-          );
-        }
+    for (const { look, testCase, selection } of chosen) {
+      try {
+        await readCase(browser, pages, session.target, look, testCase, selection, tally);
+      } catch (error) {
+        tally.failed += 1;
+        tally.failures.push(
+          `✘ [safari ${session.target}] ${look.part} ${testCase.name}`,
+          error instanceof Error ? error.message : String(error),
+        );
       }
     }
   } finally {

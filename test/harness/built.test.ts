@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { builds, sources, stale } from "./built.ts";
+import { builds, readSources, stale } from "./built.ts";
 import type { Manifest } from "./built.ts";
 
 const mend = "run npm run dist";
 
 test("a sheet's sources are what Tailwind reads for it: its imports and theirs, and its @source directories' files", () => {
-  const byOutput = new Map(builds().map((build) => [build.output, Object.keys(sources(build))]));
+  const byOutput = new Map(builds().map((build) => [build.output, Object.keys(readSources(build))]));
   const site = byOutput.get("dist/site.css") ?? [];
   for (const file of ["entry", "index.css", "tokens.css", "base.css", "components/site/btn/btn.css"]) {
     assert.ok(site.includes(file), `dist/site.css reads ${file}`);

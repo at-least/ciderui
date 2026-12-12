@@ -10,7 +10,7 @@ import type { Want, Width } from "./want.ts";
 export type Target = "chromium" | "webkit" | "firefox" | "mac" | "ios";
 
 // the simulator's iPhone (an iPhone 17e) lays out this wide, as apple.com's phone width
-export const phoneWidth: Width = 390;
+const phoneWidth: Width = 390;
 
 // a check read at a width: its wants, or where atRest names a reason, what its target reads before its state is put on
 export interface Reading {

@@ -29,32 +29,40 @@ export async function ready(driver: Driver, options: { readonly touch: boolean; 
   await settle(driver);
 }
 
-// a case on a page loaded at the first of steps' widths: its inputs, then at each width each check read there, its
-// state put on by real input and taken off again, each verdict handed to judged as it comes
+// what a verdict names a check by: the part, the case, the width, the target and the state put on it
+export function checkLabel(part: string, caseName: string, width: Width, check: Check): string {
+  const state =
+    check.state === undefined
+      ? ""
+      : ` ${check.state === "focus" ? "focused" : `${check.state}ed`}${check.on === undefined ? "" : ` on ${check.on}`}`;
+  return `${part} ${caseName} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`;
+}
+
+// a case on a page whose window is opened's width: its inputs, then at each of steps' widths (the window resized to
+// it) each check read there, its state put on by real input and taken off again, each verdict handed to judged as it
+// comes
 export async function runCase(
   driver: Driver,
   table: Pick<PlannedLook, "part" | "css">,
   testCase: PlannedCase,
+  opened: Width,
   steps: ReadonlyMap<Width, readonly Reading[]>,
   judged: (verdict: Verdict) => void,
 ): Promise<void> {
   await give(driver, testCase.inputs, testCase.firstFrame);
-  const [first] = steps.keys();
+  let at = opened;
   for (const [width, readings] of steps) {
-    if (width !== first) {
+    if (width !== at) {
       await driver.resize(width, testCase.height);
       await settle(driver);
+      at = width;
     }
     for (const { check, wants, atRest } of readings) {
       const wanted = atRest === undefined ? wants : await restWants(driver, check, wants, atRest);
       await put(driver, check.on ?? check.target, check.state);
-      const state =
-        check.state === undefined
-          ? ""
-          : ` ${check.state === "focus" ? "focused" : `${check.state}ed`}${check.on === undefined ? "" : ` on ${check.on}`}`;
       judged(
         await judge(driver, {
-          label: `${table.part} ${testCase.name} at ${String(width)}px: ${check.target}${check.pseudo ?? ""}${state}`,
+          label: checkLabel(table.part, testCase.name, width, check),
           target: check.target,
           pseudo: check.pseudo ?? null,
           wants: wanted,

@@ -45,7 +45,7 @@ export interface Wanted {
   at(width: Width): ReadonlyMap<string, Want>;
 }
 
-export interface RecordOptions {
+interface RecordOptions {
   readonly state?: string;
   // the width of the record read at the case's width, where apple.com's step is elsewhere
   readonly at?: Partial<Record<Width, number>>;
@@ -127,7 +127,7 @@ function widthKeys(byWidth: Readonly<Partial<Record<Width, unknown>>>): Width[] 
   return allWidths.filter((width) => width in byWidth);
 }
 
-export type KitValue = string | Readonly<Partial<Record<Width, string>>>;
+type KitValue = string | Readonly<Partial<Record<Width, string>>>;
 
 // the kit's own value where no record is the standard: the reason says why, or names the decision that does
 export function kit(reason: string, values: Readonly<Record<string, KitValue>>): Wanted {

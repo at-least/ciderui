@@ -9,7 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { builds, builtHash, manifestPath, sources } from "../test/harness/built.ts";
+import { builds, manifestPath, readBuiltHash, readSources } from "../test/harness/built.ts";
 import { root, sets } from "../test/harness/parts.ts";
 import { sweepDir } from "../test/harness/sheets.ts";
 import { slotBindings, slotTablePath, slotTableSwift, slotUtilities, themeColors } from "../test/harness/slots.ts";
@@ -52,7 +52,7 @@ export function buildDist(): string[] {
   try {
     const built = builds().map((build, i) => {
       // hashed before Tailwind reads them, so a file changed during the build is stale after it
-      const read = sources(build);
+      const read = readSources(build);
       let input = join(work, `${String(i)}.entry.css`);
       if ("text" in build.entry) {
         writeFileSync(input, build.entry.text);
@@ -73,7 +73,7 @@ export function buildDist(): string[] {
       renameSync(from, to);
     }
     const manifest = Object.fromEntries(
-      built.map(({ build, read: hashes }) => [build.output, { sheet: builtHash(build.output), sources: hashes }]),
+      built.map(({ build, read: hashes }) => [build.output, { sheet: readBuiltHash(build.output), sources: hashes }]),
     );
     writeFileSync(join(root, manifestPath), `${JSON.stringify(manifest, null, 1)}\n`);
     const table = slotTable();

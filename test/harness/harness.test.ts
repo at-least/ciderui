@@ -9,6 +9,7 @@ import { image } from "../../scripts/pw.ts";
 import { same } from "./normalize.ts";
 import config from "../../playwright.config.ts";
 import { html } from "./document.ts";
+import { checkLabel } from "./run.ts";
 import { verdict } from "./judge.ts";
 import { chromiumArgs } from "./page.ts";
 import { parts, root, sets, themeParts } from "./parts.ts";
@@ -19,7 +20,7 @@ import type { Tally } from "./reporter.ts";
 import { home } from "../../reference/apple.com/records/home.ts";
 import { store } from "../../reference/apple.com/records/store.ts";
 import { homePress, storePress } from "../../reference/press/records.ts";
-import { switchOn } from "./switch.ts";
+import { switchOn } from "./environment.ts";
 import { caseTitle, lookFiles, tableOf, tables } from "./tables.ts";
 import type { ApplePage, AscPage, AscTokens } from "./record.ts";
 import { asc, kit, record, tb } from "./want.ts";
@@ -216,12 +217,29 @@ test("the parts are listed by name across both sets, a set's sheet importing the
 });
 
 test("an example is written in the page's language, a dark one inside a cui-dark section", () => {
-  const document = html("site", { example: "<p>x</p>", dark: true, lang: "zh-Hant" });
-  assert.match(document, /^<!doctype html><html lang="zh-Hant">/);
+  const document = html("p{}", { example: "<p>x</p>", dark: true, lang: "zh-Hant" });
+  assert.match(document, /^<!doctype html><html lang="zh-Hant">.*<style>p\{\}<\/style>/);
   assert.match(document, /<body><section class="cui-dark"><p>x<\/p><\/section><\/body><\/html>$/);
   assert.match(
-    html("site", { example: "<p>x</p>", dark: false, lang: "en" }),
+    html("p{}", { example: "<p>x</p>", dark: false, lang: "en" }),
     /<html lang="en">.*<body><p>x<\/p><\/body>/s,
+  );
+});
+
+test("a check's verdict names the part, the case, the width, the target and the state put on it", () => {
+  const want = kit("why", { color: "red" });
+  assert.equal(checkLabel("btn", "default", 1200, { target: ".cui-btn", want }), "btn default at 1200px: .cui-btn");
+  assert.equal(
+    checkLabel("btn", "a", 390, { target: ".cui-btn", pseudo: "::before", state: "hover", want }),
+    "btn a at 390px: .cui-btn::before hovered",
+  );
+  assert.equal(
+    checkLabel("field", "b", 900, { target: "input", state: "focus", on: "label", want }),
+    "field b at 900px: input focused on label",
+  );
+  assert.equal(
+    checkLabel("btn", "c", 1200, { target: ".cui-btn", state: "press", want }),
+    "btn c at 1200px: .cui-btn pressed",
   );
 });
 
@@ -547,7 +565,7 @@ test("a run reads the parts named, every part with none, and refuses a name of n
   assert.deepEqual(lookFiles(["console-table"]), [
     join(root, "components", "console", "console-table", "console-table.look.ts"),
   ]);
-  assert.equal(lookFiles([]).length, parts().length + themeParts().length);
+  assert.equal(lookFiles("every part").length, parts().length + themeParts().length);
   assert.deepEqual(lookFiles(["list"]), [join(root, "test", "zola", "list", "list.look.ts")]);
   assert.throws(() => lookFiles(["console-tabel"]), /^Error: no part console-tabel: a part is a directory of/);
 });
@@ -566,7 +584,7 @@ test("a table is its look file's export, the value look() plans, read with no br
 });
 
 test("a case's rerun runs it alone, and a part's narrow run its cases alone, among every case of every table", async () => {
-  const all = await tables([]);
+  const all = await tables("every part");
   // the line -g matches: the project, the spec's file, its describe (the part), the test's title
   const lines = all.flatMap((table) =>
     table.cases.map((testCase) => ({

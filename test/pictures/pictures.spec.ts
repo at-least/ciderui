@@ -15,9 +15,10 @@ import { settle } from "../harness/input.ts";
 import { widths } from "../harness/want.ts";
 import { defaultHeight } from "../harness/plan.ts";
 import { sweepDocument } from "../harness/document.ts";
+import { environment } from "../harness/environment.ts";
 
-const sidesDir = process.env["CIDERUI_PICTURES"] ?? "";
-const out = process.env["CIDERUI_PICTURES_OUT"] ?? "";
+const sidesDir = process.env[environment.pictures] ?? "";
+const out = process.env[environment.picturesOut] ?? "";
 
 // a side's pictures of one example, each width's PNG; none where the side has no such example
 async function picturesOf(browser: Browser, side: string, example: Example): Promise<Map<number, Buffer>> {

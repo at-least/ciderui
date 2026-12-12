@@ -13,7 +13,7 @@ const namespaces: readonly { readonly variablePrefix: string; readonly prefixes:
   },
 ];
 
-export interface ThemeColor {
+interface ThemeColor {
   // theme.css's variable, --color-divider
   readonly themeVar: string;
   // the utility Tailwind makes of it, border-divider
@@ -64,7 +64,7 @@ export function themeColors(themeCSS: string): ThemeColor[] {
   );
 }
 
-export interface Bindings {
+interface Bindings {
   // the stylesheet a set's bindings are written in, site.css or console.css
   readonly sheet: string;
   // each --cui-set-* variable to its --cui-c-* slot

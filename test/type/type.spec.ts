@@ -9,7 +9,7 @@ import { tracking } from "../../reference/tracking/table.ts";
 import { same } from "../harness/normalize.ts";
 import { openDocument } from "../harness/page.ts";
 import type { Page } from "@playwright/test";
-import { sweepSheet, typeClasses } from "../harness/sheets.ts";
+import { readTypeClasses, sweepSheet } from "../harness/sheets.ts";
 import { style } from "../harness/sweep.ts";
 import type { Wanted, Width } from "../harness/want.ts";
 import { record, widths } from "../harness/want.ts";
@@ -105,6 +105,7 @@ const rungs: Readonly<Record<string, { readonly store: Wanted; readonly tw: Want
 
 const wanted = (rung: Wanted, width: Width, prop: string): string => rung.at(width).get(prop)?.value ?? "";
 
+const typeClasses = readTypeClasses();
 const markup = [
   ...typeClasses.map((name) => `<p id="${name}" class="${name}">Sample text</p>`),
   `<p id="variant" class="cui-headline lg:cui-headline-elevated">v</p><p id="plain" class="cui-headline text-[20px]">p</p>`,

@@ -60,7 +60,7 @@ export interface Case {
   readonly checks: readonly [Check, ...Check[]];
 }
 
-export interface Planned {
+interface Planned {
   readonly check: Check;
   readonly wants: ReadonlyMap<string, Want>;
 }

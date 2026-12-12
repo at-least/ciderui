@@ -7,22 +7,25 @@ import { parts, root, themeParts } from "./parts.ts";
 import { PlannedLook } from "./plan.ts";
 import type { PlannedCase } from "./plan.ts";
 
-// the look files of the parts named, each a directory of components/<set>/ or test/zola/, or of every part; a name of
-// none refused
-export function lookFiles(names: readonly string[]): string[] {
+// the parts a run reads: every one, or those named, each a directory of components/<set>/ or test/zola/
+export type Parts = "every part" | readonly [string, ...string[]];
+
+// the look files of the parts, in the parts' order; a name of none refused
+export function lookFiles(names: Parts): string[] {
   const all = [
     ...parts().map((part) => ({ name: part.name, dir: part.dir })),
     ...themeParts().map((name) => ({ name, dir: `test/zola/${name}` })),
   ];
+  if (names === "every part") {
+    return all.map((part) => join(root, part.dir, `${part.name}.look.ts`));
+  }
   const unknown = names.filter((name) => !all.some((part) => part.name === name));
   if (unknown.length > 0) {
     throw new Error(
       `no part ${unknown.join(", ")}: a part is a directory of components/site, components/console or, the Zola theme's, test/zola`,
     );
   }
-  return all
-    .filter((part) => names.length === 0 || names.includes(part.name))
-    .map((part) => join(root, part.dir, `${part.name}.look.ts`));
+  return all.filter((part) => names.includes(part.name)).map((part) => join(root, part.dir, `${part.name}.look.ts`));
 }
 
 // the table a look file exports; a file whose table is not look()'s refused
@@ -37,8 +40,8 @@ export async function tableOf(file: string): Promise<PlannedLook> {
   return table;
 }
 
-// the tables of the parts named, or of every part, in the parts' order
-export async function tables(names: readonly string[]): Promise<PlannedLook[]> {
+// the tables of the parts, in the parts' order
+export async function tables(names: Parts): Promise<PlannedLook[]> {
   const found: PlannedLook[] = [];
   for (const file of lookFiles(names)) {
     found.push(await tableOf(file));

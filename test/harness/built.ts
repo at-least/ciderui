@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { parts, root, sets } from "./parts.ts";
-import { sweepDir, sweepSheets } from "./sheets.ts";
+import { readSweepEntries, sweepDir } from "./sheets.ts";
 
 // a sheet npm run dist builds: its entry, a text written for Tailwind or a file of the tree, and where it goes
 export interface Build {
@@ -43,7 +43,7 @@ export function builds(): Build[] {
   return [
     ...sets.map((set) => ({ output: `dist/${set}.css`, entry: { text: setEntry(set) } })),
     { output: "zola/static/ciderui-zola.css", entry: { file: "zola/css/ciderui-zola.css" } },
-    ...Object.entries(sweepSheets).map(([name, text]) => ({
+    ...Object.entries(readSweepEntries()).map(([name, text]) => ({
       output: relative(root, join(sweepDir, `${name}.css`)),
       entry: { text },
     })),
@@ -88,7 +88,7 @@ function readBy(css: string, from: string, found: Set<string>): void {
 }
 
 // the sources of a build as the tree holds them now, each with its hash
-export function sources(build: Build): Record<string, string> {
+export function readSources(build: Build): Record<string, string> {
   const found = new Set<string>();
   const hashes: Record<string, string> = {};
   if ("text" in build.entry) {
@@ -105,24 +105,24 @@ export function sources(build: Build): Record<string, string> {
 }
 
 // a built sheet's hash, or undefined where it is not built
-export function sheetHash(output: string): string | undefined {
+function readSheetHash(output: string): string | undefined {
   const path = join(root, output);
   return existsSync(path) ? hash(readFileSync(path)) : undefined;
 }
 
 // a sheet npm run dist has just built: its hash
-export function builtHash(output: string): string {
-  const digest = sheetHash(output);
+export function readBuiltHash(output: string): string {
+  const digest = readSheetHash(output);
   if (digest === undefined) {
     throw new Error(`dist: ${output} was not written`);
   }
   return digest;
 }
 
-// what a manifest of the tree now would hold: each build's sources now, and its sheet as built
-export function current(): Manifest {
+// what a manifest of the tree now would hold, read from the tree: each build's sources now, and its sheet as built
+function readTreeManifest(): Manifest {
   return Object.fromEntries(
-    builds().map((build) => [build.output, { sheet: sheetHash(build.output) ?? "", sources: sources(build) }]),
+    builds().map((build) => [build.output, { sheet: readSheetHash(build.output) ?? "", sources: readSources(build) }]),
   );
 }
 
@@ -182,7 +182,7 @@ export function refuseStale(): void {
   if (!isManifest(recorded)) {
     throw new Error(`${manifestPath} is no manifest npm run dist writes: run npm run dist`);
   }
-  const lines = stale(recorded, current());
+  const lines = stale(recorded, readTreeManifest());
   if (lines.length > 0) {
     throw new Error(`the built stylesheets are stale:\n${lines.join("\n")}`);
   }

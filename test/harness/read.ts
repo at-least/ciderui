@@ -8,7 +8,7 @@
 // - a user-select of auto is its nearest ancestor's not auto, inherited as Chromium and WebKit compute it, where Firefox
 //   reports auto (and selects as they do).
 // a type, not an interface: an interface is no Json (driver.ts), having no index signature
-export type ReadArgs = {
+type ReadArgs = {
   readonly selector: string;
   readonly pseudo: string | null;
   readonly props: readonly string[];
@@ -141,7 +141,7 @@ export function readValues({ selector, pseudo, props }: ReadArgs): Record<string
 }
 
 // a type, not an interface: an interface is no Json (driver.ts), having no index signature
-export type ComputeArgs = {
+type ComputeArgs = {
   readonly selector: string;
   readonly pairs: readonly (readonly [prop: string, value: string])[];
 };

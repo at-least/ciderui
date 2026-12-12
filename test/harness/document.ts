@@ -25,8 +25,9 @@ function served(css: string, named: string, fonts: string): string {
 const sheetFiles = (name: Sheet): string[] =>
   name === "zola" ? ["dist/site.css", "zola/static/ciderui-zola.css"] : [`dist/${name}.css`];
 
-// the sheet as it ships, its fonts served from fonts
-function sheet(name: Sheet, fonts: string): string {
+// the sheet as it ships, read from the tree, its fonts served from fonts (fontsOrigin, Playwright's; Safari's own
+// server's)
+export function readSheet(name: Sheet, fonts: string): string {
   return sheetFiles(name)
     .map((file) => served(readFileSync(join(root, file), "utf8"), file, fonts))
     .join("\n");
@@ -49,10 +50,10 @@ export interface Body {
   readonly lang: Lang;
 }
 
-// the document of an example: a dark one inside a cui-dark section (a dark part of a light page, where a part is read
-// in one), in the page's language, the window's width its layout's as a page's viewport sets it (a phone's Safari lays
-// out 980px without it), its fonts from fonts
-export function html(set: Sheet, body: Body, fonts: string = fontsOrigin): string {
+// the document of an example on css (readSheet's): a dark one inside a cui-dark section (a dark part of a light page,
+// where a part is read in one), in the page's language, the window's width its layout's as a page's viewport sets it
+// (a phone's Safari lays out 980px without it)
+export function html(css: string, body: Body): string {
   const shown = body.dark ? `<section class="cui-dark">${body.example}</section>` : body.example;
-  return `<!doctype html><html lang="${body.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${sheet(set, fonts)}</style></head><body>${shown}</body></html>`;
+  return `<!doctype html><html lang="${body.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${css}</style></head><body>${shown}</body></html>`;
 }

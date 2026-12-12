@@ -3,9 +3,9 @@
 // what Playwright loads itself (a spec, the reporter) and the sweeps' sweep.ts.
 import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
-import { call } from "./driver.ts";
+import { call, matchesMedia } from "./driver.ts";
 import type { Driver, Json } from "./driver.ts";
-import { fontsOrigin, html } from "./document.ts";
+import { fontsOrigin, html, readSheet } from "./document.ts";
 import type { Body } from "./document.ts";
 import { root } from "./parts.ts";
 import type { Sheet } from "./plan.ts";
@@ -57,9 +57,10 @@ export interface Settings {
 
 const asSet: Settings = { systemDark: false, moreContrast: false };
 
-// a page of body on the set's stylesheet, every face loaded and the emulated media what the options asked
+// a page of body on the set's stylesheet as the tree holds it, every face loaded and the emulated media what the
+// options asked
 export async function open(browser: Browser, set: Sheet, body: Body, options: PageOptions): Promise<Page> {
-  return openDocument(browser, html(set, body), options);
+  return openDocument(browser, html(readSheet(set, fontsOrigin), body), options);
 }
 
 // a page of a document (html() or sweepDocument()), every face loaded from fonts (this checkout's, or another commit's
@@ -82,14 +83,13 @@ export async function openDocument(
   await routeFonts(context, fonts);
   const page = await context.newPage();
   await page.setContent(shown);
-  await ready(playwrightDriver(page), options);
-  const scheme = await page.evaluate(() => [
-    matchMedia("(prefers-color-scheme: dark)").matches,
-    matchMedia("(prefers-contrast: more)").matches,
-  ]);
-  if (scheme[0] !== settings.systemDark || scheme[1] !== settings.moreContrast) {
+  const driver = playwrightDriver(page);
+  await ready(driver, options);
+  const dark = await driver.evaluate(matchesMedia, "(prefers-color-scheme: dark)");
+  const moreContrast = await driver.evaluate(matchesMedia, "(prefers-contrast: more)");
+  if (dark !== settings.systemDark || moreContrast !== settings.moreContrast) {
     throw new Error(
-      `a page asked for ${JSON.stringify(settings)} matches dark ${String(scheme[0])}, more contrast ${String(scheme[1])}`,
+      `a page asked for ${JSON.stringify(settings)} matches dark ${String(dark)}, more contrast ${String(moreContrast)}`,
     );
   }
   return page;

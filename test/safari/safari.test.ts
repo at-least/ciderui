@@ -261,7 +261,7 @@ test("the screen's lock is the one the mini's xcodebuild takes", () => {
 });
 
 test("npm run safari reads the Mac then the iPhone, --mac or --ios one alone, and refuses another option", () => {
-  assert.deepEqual(parseArguments([]), { targets: ["mac", "ios"], parts: [] });
+  assert.deepEqual(parseArguments([]), { targets: ["mac", "ios"], parts: "every part" });
   assert.deepEqual(parseArguments(["btn", "--ios"]), { targets: ["ios"], parts: ["btn"] });
   assert.deepEqual(parseArguments(["--mac", "btn", "field"]), { targets: ["mac"], parts: ["btn", "field"] });
   assert.throws(() => parseArguments(["--mac", "--ios"]), /--mac and --ios together: write neither to read both/);

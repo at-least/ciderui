@@ -15,7 +15,7 @@ const expect = base.extend({
   },
 });
 
-for (const table of await tables([])) {
+for (const table of await tables("every part")) {
   // a describe per part, so the run's slowest names a part (reporter.ts)
   test.describe(table.part, () => {
     for (const testCase of table.cases) {
@@ -40,7 +40,7 @@ for (const table of await tables([])) {
             reducedMotion: testCase.reducedMotion,
           },
         );
-        await runCase(playwrightDriver(page), table, testCase, selection.steps, (verdict) => {
+        await runCase(playwrightDriver(page), table, testCase, selection.first, selection.steps, (verdict) => {
           expect.soft(verdict).toBeItsWant();
         });
         await page.context().close();

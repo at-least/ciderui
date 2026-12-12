@@ -226,9 +226,16 @@ test("a check wanted at rest wants what its target reads before the press, with 
   const wants = check.want.at(1200);
   const verdicts = async (reading: Reading): Promise<Verdict[]> => {
     const seen: Verdict[] = [];
-    await runCase(driver, { part: "btn", css: "dist/site.css" }, testCase, new Map([[1200, [reading]]]), (verdict) => {
-      seen.push(verdict);
-    });
+    await runCase(
+      driver,
+      { part: "btn", css: "dist/site.css" },
+      testCase,
+      1200,
+      new Map([[1200, [reading]]]),
+      (verdict) => {
+        seen.push(verdict);
+      },
+    );
     return seen;
   };
   // pressed, the button reads otherwise than at rest: a want of its rest is not met, its source the reason

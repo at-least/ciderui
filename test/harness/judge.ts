@@ -5,7 +5,7 @@ import type { Driver } from "./driver.ts";
 import { computeTokens, readValues } from "./read.ts";
 import type { Want } from "./want.ts";
 
-export interface Look {
+interface Look {
   readonly label: string;
   readonly target: string;
   readonly pseudo: string | null;

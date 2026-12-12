@@ -10,6 +10,7 @@ import { refuseStale } from "../test/harness/built.ts";
 import { root } from "../test/harness/parts.ts";
 import type { PlannedLook } from "../test/harness/plan.ts";
 import { tables } from "../test/harness/tables.ts";
+import type { Parts } from "../test/harness/tables.ts";
 import { runSafari, screenLocked, skipLines } from "../test/safari/safari.ts";
 import type { Tally, Target } from "../test/safari/safari.ts";
 
@@ -290,9 +291,9 @@ export function macScreenLocked(): boolean {
 export const lockedScreen =
   "the screen is locked: Safari draws no frame and takes no input until it is unlocked and shown";
 
-export interface Arguments {
+interface Arguments {
   readonly targets: readonly Target[];
-  readonly parts: readonly string[];
+  readonly parts: Parts;
 }
 
 // the command's arguments: the Mac and then the iPhone, or the one --mac or --ios names, and the parts named
@@ -306,7 +307,8 @@ export function parseArguments(args: readonly string[]): Arguments {
     throw new Error("safari: --mac and --ios together: write neither to read both");
   }
   const targets: Target[] = flags.includes("--mac") ? ["mac"] : flags.includes("--ios") ? ["ios"] : ["mac", "ios"];
-  return { targets, parts: args.filter((arg) => !arg.startsWith("-")) };
+  const [first, ...rest] = args.filter((arg) => !arg.startsWith("-"));
+  return { targets, parts: first === undefined ? "every part" : [first, ...rest] };
 }
 
 // a target's run; false where a case failed or the screen was locked

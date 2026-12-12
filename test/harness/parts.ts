@@ -66,7 +66,7 @@ export function everyExample(from: string = root): Example[] {
 }
 
 // a wrapper an example is shown in: a set's surface (a ground its parts are drawn on), or the frame a set's page gives
-export interface Surface {
+interface Surface {
   readonly name: string;
   readonly open: string;
   readonly close: string;
